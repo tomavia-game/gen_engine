@@ -1,9 +1,3 @@
-/**
- * Survive stages in a wave game (L phase 3): a ranged bot used to stand off behind a wall from
- * enemies it could not hit, and waves count only once their enemies are down, so "Survive 5
- * waves" made no progress and the playtest softlocked. Straw Sentinel (pumpkin-watch) on its play
- * seed with no balance applied, as the pipeline's first playtest runs it.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";

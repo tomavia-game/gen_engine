@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { GENRES } from "./genre_ids";
 import { findProtectedNames } from "./names";
-import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, available } from "@gen/spec";
+import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, TEXT_VOICES, available } from "@gen/spec";
+import { pickTextStyle } from "./voices";
 import {
   CAMERA_OPTIONS, DIFFICULTY_SHEET, FEATURE_DEFAULTS, FEATURE_OPTIONS, ONBOARDING_AXES, QUESTION_GUIDANCE, SHEET_GROUPS, SHEET_PLACE, SIZE_OPTIONS,
   camerasFor, defaultCamera, designSheet, sheetDifficulty, featuresFor, impliedBy, pickOnboardingQuestions, sheetFamily, type AxisId,
@@ -106,7 +107,6 @@ describe("design sheet", () => {
       ...Object.values(SHEET_PLACE).map((p) => p.help),
     ].join(" ");
     expect(findProtectedNames(text)).toEqual([]);
-    // Every camera mode and system in the vocabulary has a card.
     expect(Object.keys(CAMERA_OPTIONS).sort()).toEqual([...ALL_CAMERAS].sort());
     expect(Object.keys(FEATURE_OPTIONS).sort()).toEqual([...ALL_FEATURES].sort());
   });
@@ -118,21 +118,32 @@ describe("design sheet", () => {
     expect(ids).not.toContain("camera");
     expect(ids).not.toContain("size");
     expect(ids).not.toContain("features");
-    // The adventure recipe fixes the view and its rule settles the structure.
     expect(ids).not.toContain("view");
     expect(ids).not.toContain("structure");
     expect(ids).toContain("genre");
-    // Up front: the three questions intake is least sure about, and always the difficulty.
     expect(sheet.filter((q) => !q.advanced && q.kind === "one").map((q) => q.id).sort()).toEqual(
       [...new Set([...pickOnboardingQuestions(known, 3).map((a) => a.id), "difficulty"])].sort(),
     );
     const notes = sheet.find((q) => q.id === "notes")!;
     expect(notes).toMatchObject({ kind: "text", max: PLAN_LIMITS.notesChars, advanced: false, default: "", options: [] });
-    // Sections come in sheet order and every default is an option.
     const groups = sheet.map((q) => SHEET_GROUPS.indexOf(q.group));
     expect(groups).toEqual([...groups].sort((a, b) => a - b));
     for (const q of sheet.filter((x) => x.kind === "one")) expect(q.options.map((o) => o.id), q.id).toContain(q.default);
     expect(sheet.find((q) => q.id === "genre")!.default).toBe("top_down_adventure");
+  });
+
+  it("every sheet asks how people talk and how much the game says, under More options, with the pick as the default", () => {
+    for (const choice of [choiceOf({ genre: "top_down_adventure", view: "top" }), choiceOf({ genre: "city_sandbox", structure: "open_world", view: "top" }), choiceOf({ genre: "precision_platformer", view: "side", narrative: "light" })]) {
+      const sheet = designSheet({ known: {}, choice });
+      const pick = pickTextStyle({ genre: choice.genre, mood: choice.tone, narrative: choice.narrative });
+      const voice = sheet.find((q) => q.id === "voice")!;
+      const words = sheet.find((q) => q.id === "words")!;
+      expect(voice).toMatchObject({ kind: "one", group: "Story", advanced: true, default: pick.voice });
+      expect(voice.options.map((o) => o.id)).toEqual([...TEXT_VOICES]);
+      expect(words).toMatchObject({ kind: "one", group: "Story", advanced: true, default: pick.density });
+      expect(words.options.map((o) => o.id)).toEqual(["lean", "bare"]);
+      for (const o of [...voice.options, ...words.options]) expect(o.hint, o.id).toBeTruthy();
+    }
   });
 
   it("a side-view genre is never offered an open world, so no open-world questions (#119)", () => {
@@ -233,7 +244,6 @@ describe("design sheet", () => {
     const families = [{}, { structure: "open_world" }] as const;
     for (const genre of GENRES) {
       for (const extra of families) {
-        // Known genre (its guidance rule may skip difficulty) and the prompt's reading of a tough game.
         const sheet = designSheet({ known: { genre }, choice: choiceOf({ genre, ...extra, difficulty: "tough" }), cameras: ALL_CAMERAS, features: ALL_FEATURES });
         const d = sheet.filter((q) => q.id === "difficulty");
         expect(d, genre).toHaveLength(1);
@@ -266,7 +276,6 @@ describe("design sheet", () => {
       const sheet = designSheet({ known, choice: choiceOf({ genre }) });
       const picks = pickOnboardingQuestions(known, 3).map((a) => a.id).filter((id) => id !== "difficulty");
       const upFrontOthers = sheet.filter((q) => !q.advanced && q.kind === "one" && q.id !== "difficulty" && q.id !== "camera").map((q) => q.id);
-      // Every pick the sheet can show is up front (a pick the genre settles is left out, as before).
       for (const id of upFrontOthers) expect(picks, genre).toContain(id);
     }
   });
@@ -284,7 +293,6 @@ describe("the sheet's difficulty starts where the other answers point (#100)", (
     expect(diff(designSheet({ known: {}, choice: choiceOf({ genre: "story_adventure", combat: "none" }) }))).toBe("relaxed");
     expect(diff(designSheet({ known: {}, choice: choiceOf({ genre: "top_down_adventure", tone: "intense" }) }))).toBe("tough");
     expect(diff(designSheet({ known: { difficulty: "tough" }, choice: choiceOf({ genre: "story_adventure", combat: "none", difficulty: "tough" }) }))).toBe("tough");
-    // Nothing points anywhere: the default stays as it was.
     expect(diff(designSheet({ known: {}, choice: choiceOf({ genre: "action_platformer", combat: "close", tone: "heroic" }) }))).toBe("standard");
   });
 });

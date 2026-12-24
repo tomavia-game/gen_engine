@@ -1,12 +1,5 @@
-/**
- * The fake image model of a dry run: a deterministic picture per brief, drawn in code and encoded
- * as PNG, laid out the way the brief asks (sprites in their grid cells on a transparent ground, an
- * opaque tileable texture, a backdrop silhouette filled to the bottom). It goes through the same
- * processing and metrics as a real image, so a dry run exercises everything but the network.
- */
 import { type Job, type Raster, blank, blit, decode, encodePng, resize, trim } from "@gen/assets";
 
-/** Small integer hash (no floats, no clock): the same inputs give the same colours on any machine. */
 function hash(...xs: number[]): number {
   let h = 2166136261;
   for (const x of xs) {
@@ -31,7 +24,6 @@ function put(img: Raster, x: number, y: number, rgb: [number, number, number], a
 
 const shade = (c: [number, number, number], k: number): [number, number, number] => [Math.min(255, Math.round(c[0] * k)), Math.min(255, Math.round(c[1] * k)), Math.min(255, Math.round(c[2] * k))];
 
-/** A filled ellipse with a dark outline and a lighter upper-left half, the way the style bible shades. */
 function blob(img: Raster, cx: number, cy: number, rx: number, ry: number, rgb: [number, number, number]) {
   const ink: [number, number, number] = [58, 40, 30];
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
@@ -53,7 +45,6 @@ function sprites(img: Raster, job: Job, count: number, cols: number, rows: numbe
   for (let k = 0; k < count; k++) {
     const c = k % cols, r = Math.floor(k / cols);
     const cx = Math.round(cw * (c + 0.5)), cy = Math.round(ch * (r + 0.5));
-    // Pose and direction sheets show one subject: one colour, similar size. Other sheets vary.
     const rgb = palette(same ? seed : seed + k * 7919);
     const size = same ? 0.3 : 0.22 + ((hash(seed, k) % 9) / 100);
     const rx = Math.round(cw * size), ry = Math.round(ch * (size + 0.04));
@@ -63,8 +54,6 @@ function sprites(img: Raster, job: Job, count: number, cols: number, rows: numbe
 }
 
 function texture(img: Raster, seed: number) {
-  // Soft diagonal bands whose period divides the image, plus fine per-pixel grain: it wraps without
-  // a seam, and the grain gives the seam check an interior to compare the wrap edge with.
   const base = palette(seed);
   const tri = (v: number, p: number) => Math.abs(2 * ((v % p) / p) - 1);
   for (let y = 0; y < img.h; y++)
@@ -78,14 +67,12 @@ function backdrop(img: Raster, seed: number) {
   const rgb = palette(seed);
   const period = img.w / 3;
   for (let x = 0; x < img.w; x++) {
-    // Triangle-wave hills whose period divides the width, so the layer tiles horizontally.
     const t = (x % period) / period;
     const top = Math.round(img.h * (0.38 + 0.18 * Math.abs(2 * t - 1)));
     for (let y = top; y < img.h; y++) put(img, x, y, y - top < 6 ? shade(rgb, 0.6) : shade(rgb, 0.9 + ((hash(x, y, seed) % 12) / 100)));
   }
 }
 
-/** A deterministic stand-in for the image a model would return for `job`, as PNG bytes. */
 export async function syntheticImage(job: Job, seedText: string): Promise<Uint8Array> {
   const [w, h] = job.size.split("x").map(Number) as [number, number];
   const img = blank(w, h);
@@ -101,12 +88,6 @@ export async function syntheticImage(job: Job, seedText: string): Promise<Uint8A
   return encodePng(img);
 }
 
-/**
- * The fake image model's answer to a state-picture edit: the input figure leaned back (each row shifted by
- * 18% of its height above the feet), slightly warmer, scaled up and placed bottom-centre with padding on a
- * transparent 1024 square. A pose change in miniature: it goes through the same measures as a real edit and
- * passes them, and the same input always gives the same bytes.
- */
 export async function syntheticEdit(input: Uint8Array): Promise<Uint8Array> {
   const src = trim(await decode(input), 0, 16);
   const lean = Math.round(src.h * 0.18);

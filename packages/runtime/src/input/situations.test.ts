@@ -1,10 +1,3 @@
-/**
- * Design review 15: Get out, the handbrake, the horn, Place and Mine have rows of their own.
- * The input core uses the button map of the situation in force (on foot, in a vehicle, in
- * build mode), a rebound row works there and its old key does not, the foot rows keep their
- * keys, and a key held while the situation changes does not fire the new situation's action
- * until it is pressed again. At the defaults nothing changes (compiled.test.ts holds the maps).
- */
 import { describe, expect, it } from "vitest";
 import { Button, resolveControls, type ControlsSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -31,7 +24,6 @@ function open(controls?: ControlsSpec): InputCore {
   return c;
 }
 
-/** Press a key, read one frame, release it, read again: the frame's buttons. */
 function tap(c: InputCore, code: string): number {
   c.keyDown(code);
   const b = c.read().buttons;
@@ -151,13 +143,12 @@ describe("build mode rows of their own", () => {
 
 describe("a key held while the situation changes", () => {
   it("does not fire the new situation's action until it is pressed again", () => {
-    // E talks on foot and is the horn in a vehicle (Get out moved to O).
     const c = open({ keyboard: { exit: ["KeyO"], horn: ["KeyE"] } });
     c.keyDown("KeyE");
     expect(c.read().buttons & Button.Interact).toBeTruthy();
     c.setDriving(true);
     expect(c.read().buttons).toBe(0);
-    c.keyDown("KeyE", true); // the browser's key repeat
+    c.keyDown("KeyE", true);
     expect(c.read().buttons).toBe(0);
     c.keyUp("KeyE");
     c.read();
@@ -187,7 +178,7 @@ describe("a key held while the situation changes", () => {
   it("a mouse button held into build mode places only once pressed again when Place is elsewhere", () => {
     const c = open({ keyboard: { place: ["KeyU", "Mouse2"], mine: ["KeyN"], option2: [] } });
     c.mouseMove(10, 10, 0);
-    c.setLook(true); // the right button is a plain button in look mode
+    c.setLook(true);
     c.mouseButton(2, true, 0);
     expect(c.read().buttons).toBe(Button.Secondary);
     c.setBuilding(true);

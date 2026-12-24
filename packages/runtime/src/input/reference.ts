@@ -1,37 +1,24 @@
-/**
- * The controls list for open worlds, as data for the HUD's "What now?" panel and the
- * pause menu (docs/OPENWORLD.md, "Input"). Rows come from the same tables the input
- * layer acts on (`controlLabel`), grouped by situation so a player in a car reads how
- * to drive, and one on foot how to fight and build. Pure.
- */
 import { Button, type CameraMode, type GameSpec, type SimState, type View } from "@gen/spec";
 import type { InputKind } from "../contracts";
 import type { Action } from "./bindings";
 import { controlLabel, type OpenAction } from "./openBindings";
+import { handlingFor } from "../feel";
 import { heldBlockItems } from "./camera";
 
 export interface ControlRow {
   action: Action | "move" | "aim" | OpenAction;
-  /** What it does, in plain words. */
   name: string;
-  /** Keys or buttons, first is the main one. */
   labels: string[];
 }
 
 export interface ControlGroup {
   title: "On foot" | "Driving" | "Building" | "Menus";
   rows: ControlRow[];
-  /** The group that matches what the player is doing now; the HUD lists it first. */
   current: boolean;
 }
 
-/**
- * Controls of an open world for a device. `relevant` is the HUD's button mask (which
- * classic actions the game uses); `twinStick` whether the game aims with a second stick.
- */
 export function openControlGroups(
   spec: GameSpec, state: SimState, kind: InputKind, view: View, relevant: number, twinStick: boolean,
-  /** F1: the camera in use; "chase" and "first" look with the mouse, stick or a drag. */
   camera: CameraMode = "overhead",
 ): ControlGroup[] {
   const looking = camera !== "overhead" && spec.meta.render === "3d";
@@ -48,11 +35,12 @@ export function openControlGroups(
   if (looking) foot.push(row("camera", "Look and aim"));
   else if (twinStick || kind === "keyboard") foot.push(row(kind === "keyboard" ? "target" : "aim", "Aim"));
   if (has(Button.Attack)) foot.push(row("attack", arsenal ? "Fire" : "Attack"));
-  if (has(Button.Secondary)) foot.push(row("secondary", blocks ? "Secondary, mine" : "Secondary"));
+  const H = handlingFor(spec);
+  const sights = !!H?.weapons.sights && arsenal && !state.player.weapons.secondary;
+  if (has(Button.Secondary)) foot.push(row("secondary", sights ? (blocks ? "Aim down the sights, mine" : "Aim down the sights") : blocks ? "Secondary, mine" : "Secondary"));
   if (has(Button.Special)) foot.push(row("special", "Special"));
   if (has(Button.Dash)) foot.push(row("dash", "Sprint or dodge"));
   foot.push(row("interact", vehicles ? "Talk, use, get in" : "Talk, use"));
-  // G2: the prompt stack's other choices, climbing and sneaking, only when the game has them.
   if ((spec.jobs?.length ?? 0) > 0 || (spec.properties?.length ?? 0) > 0 || !!spec.open?.life) {
     if (kind === "touch") foot.push(row("option", "Other choices: tap the line"));
     else {
@@ -60,12 +48,17 @@ export function openControlGroups(
       foot.push(row("option2", "Third choice at a prompt"));
     }
   }
-  if (has(Button.Jump)) foot.push(row("jump", "Jump, climb"));
-  if (has(Button.Sneak)) foot.push(row("sneak", "Sneak (on or off)"));
+  if (has(Button.Jump)) foot.push(row("jump", H && !spec.open?.explore ? (H.move.jump ? "Jump, climb over" : "Climb over") : "Jump, climb"));
+  if (has(Button.Sneak)) {
+    const sneak = state.player.abilities.includes("sneak");
+    const crouch = H?.move.crouch ? (H.move.slide ? "Crouch, slide from a sprint" : "Crouch") : "";
+    foot.push(row("sneak", crouch ? `${crouch}${sneak ? ", sneak" : ""} (on or off)` : "Sneak (on or off)"));
+  }
   if (has(Button.Item)) foot.push(row("item", "Use item"));
   if (arsenal) {
     foot.push(row("reload", "Reload"));
     foot.push(row("next", "Next weapon"));
+    if (H && H.weapons.quick !== null && kind !== "touch") foot.push(row("prev", "Last weapon, fast"));
     if (kind !== "touch") foot.push(row("wheel", "Weapon wheel"));
     if (kind === "keyboard") foot.push(row("select", "Pick a weapon"));
   }

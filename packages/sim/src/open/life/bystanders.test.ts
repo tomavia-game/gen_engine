@@ -1,4 +1,3 @@
-/** Bystanders who answer, react, get hit, fight back, call the law and can be robbed (L1). */
 import { describe, expect, it } from "vitest";
 import { Button, ECONOMY, FAIR, LIFE, WANTED, type SimEvent } from "@gen/spec";
 import { crime } from "../crime/data";
@@ -27,7 +26,6 @@ describe("talking to bystanders", () => {
     expect(e.say).toBe(said!.text);
     expect(e.vx).toBe(0);
     expect(Math.cos(e.dir)).toBeLessThan(-0.9);
-    // The line fades after LIFE.saySeconds and they walk on.
     step(g, secs(LIFE.saySeconds) + 2);
     expect(e.say).toBe("");
     expect(e.ai.lf).toBe("");
@@ -115,7 +113,6 @@ describe("hitting bystanders", () => {
     step(g, 3);
     expect(caller.ai.lf).toBe("call");
     expect(crime(g).witnesses.some((w) => w.id === caller.id)).toBe(false);
-    // Run off out of sight before the call ends: the call still goes through.
     stand(g, X - 60, ROAD_Y);
     const ev = step(g, secs(WANTED.reportDelay) + 5);
     expect(ev.some((x) => x.t === "crime" && x.crime === "assault")).toBe(true);
@@ -160,7 +157,6 @@ describe("robbing", () => {
     expect(money(g) - before).toBe(robAmount());
     expect(robAmount()).toBe(Math.round(ECONOMY.reward[1]! * LIFE.robMoney));
     expect(e.ai.robbed).toBe(true);
-    // Once robbed, never again.
     stand(g, e.x - 1.2, e.y, 0);
     step(g, 1);
     expect(g.state.open!.nearby?.acts.some((a) => a.id === "rob") ?? false).toBe(false);

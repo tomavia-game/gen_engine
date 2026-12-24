@@ -1,7 +1,3 @@
-/**
- * Every enabled district style is implemented by the generator: it has an entry
- * in STYLES and a district of that style builds and passes the world check.
- */
 import { describe, expect, it } from "vitest";
 import { DISTRICT_STYLES, available, parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -9,7 +5,6 @@ import { buildWorld } from "../build";
 import { checkWorld } from "../check";
 import { STYLES } from "./styles";
 
-/** The city fixture with its Palm Heights district restyled (and the survival one for natural styles). */
 function withStyle(style: string): GameSpec {
   const urban = !!STYLES[style]?.urban;
   const base = urban ? OPEN_FIXTURES.open_saltmarrow! : OPEN_FIXTURES.open_sundered_vale!;

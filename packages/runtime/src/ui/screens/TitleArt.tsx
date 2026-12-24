@@ -1,8 +1,3 @@
-/**
- * Generated title card for games without one: the start region's palette as
- * a painted-looking landscape (sky, sun glow, three ridge layers in haze).
- * Deterministic from the game seed, so the same game always shows the same art.
- */
 import { useMemo, type ReactElement } from "react";
 import { paletteById } from "@gen/design";
 import type { GameSpec } from "@gen/spec";

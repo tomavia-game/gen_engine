@@ -1,8 +1,3 @@
-/**
- * The bot plays side jobs and buys property on a generated city: a side mission asking
- * for two cab fares, one asking for two courier deliveries, and one asking the player to
- * buy a loft (short of money: earn it with a job first).
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -33,7 +28,6 @@ describe("side jobs and property played by the bot", () => {
   const places: Record<string, string> = { c_cab: "cab_rank", c_parcels: "courier_depot", c_loft: "quay_loft" };
   for (const quest of ["c_cab", "c_parcels", "c_loft"]) {
     it(`${quest}: done`, () => {
-      // Side missions off the winning path are not in the plan: start each from the first story mission's start.
       const first = plan.missions[0]!;
       const m = { ...first, quest, kind: "side" as const, giver: "", at: places[quest]!, district: "old_quarter" };
       const { run } = playMission(spec, buildWorld(spec, 1), 1, m);
@@ -42,7 +36,6 @@ describe("side jobs and property played by the bot", () => {
   }
 
   it("loses four stars by hiding in a building, not in the police station", () => {
-    // Only this side mission at its place (the others would be offered there too).
     const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
     cityAdditions(s);
     s.quests.push({

@@ -5,7 +5,6 @@ import { hash } from "../core/test-helpers";
 import { enterVehicle, isDriving, spawnVehicle, vdata } from "./index";
 import { ROAD_Y, cityVehicleSpec, vehicleWorld } from "./testkit";
 
-/** A scripted session: walk to a car, take it, drive around town with turns, drifts and horn, with traffic and pedestrians. */
 function script(tick: number): InputFrame {
   const phase = Math.floor(tick / 240) % 6;
   const dirs = [[1, 0], [0, 1], [-1, 0.2], [0, -1], [0.7, 0.7], [-1, -1]] as const;
@@ -75,7 +74,6 @@ describe("determinism and saves", () => {
     const rec = vdata(g).dyn.find((r) => r.ref === "sedan" && r.live)!;
     expect(rec).toBeDefined();
     const x = rec.x;
-    // Walk (teleport) far away and back.
     g.player.x = 230;
     g.player.y = 230;
     for (let i = 0; i < 40; i++) g.step(NO_INPUT);

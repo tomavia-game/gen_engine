@@ -1,13 +1,3 @@
-/**
- * Careless pushes (#2): the planned pushes of the bot (push.ts) never corner a
- * block, but a person does. For every push block of a top-view area that has a
- * pressure plate, a fresh sim puts the player beside the block and shoves it in
- * seeded random directions, then walks away; afterwards the block must still be
- * able to reach a plate (the sim sends a block that cannot back to its start).
- *
- * The player is invulnerable and the area's enemies are cleared, so only the
- * puzzle is tested. Deterministic: the directions come from BotRng.
- */
 import { NO_INPUT, Tile, type BuiltWorld, type GameSpec, type Issue, type Sim } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import { LiveGrid } from "./grid";
@@ -18,9 +8,7 @@ import { issue, placePath } from "./shared";
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
 export interface CarelessOptions {
-  /** Random pushes tried per block. */
   pushes: number;
-  /** Ticks the push direction is held (longer than the sim's push hold, so each attempt pushes once or twice). */
   holdTicks: number;
 }
 
@@ -28,7 +16,6 @@ export const CARELESS: CarelessOptions = { pushes: 14, holdTicks: 40 };
 
 export interface CarelessResult {
   issues: Issue[];
-  /** Blocks fuzzed, pushes that moved a block, and times the sim sent a stuck block back to its start. */
   blocks: number;
   moved: number;
   resets: number;
@@ -37,7 +24,6 @@ export interface CarelessResult {
 const kindOf = (spec: GameSpec, s: { kind: string; ref: string; objectType?: string }) =>
   s.kind !== "object" ? "" : s.objectType ?? spec.objects.find((o) => o.id === s.ref)?.type ?? s.ref;
 
-/** Cells a block may move into and the player may stand in, as the sim allows (top view). */
 function freeFn(grid: LiveGrid, bx: number, by: number) {
   return (x: number, y: number) => {
     if (x === bx && y === by) return true;
@@ -46,7 +32,6 @@ function freeFn(grid: LiveGrid, bx: number, by: number) {
   };
 }
 
-/** Can the live block at (bx, by) still be pushed onto a plate? */
 export function blockCanReachPlate(sim: Sim, world: BuiltWorld, areaId: string, bx: number, by: number): boolean {
   const area = world.areas[areaId]!;
   const plates = new Set<number>();
@@ -88,7 +73,6 @@ export function carelessPushes(spec: GameSpec, world: BuiltWorld, seed: number, 
         const a = live();
         if (a && (Math.floor(a.x) !== bx || Math.floor(a.y) !== by)) out.moved++;
       }
-      // Walk away, as a player who gave up on the block would.
       const b = live();
       if (!b) return;
       const away = farCell(new LiveGrid(area, sim), b.x, b.y, sx + 0.5, sy + 0.5);
@@ -110,12 +94,10 @@ export function carelessPushes(spec: GameSpec, world: BuiltWorld, seed: number, 
   return out;
 }
 
-/** Stuck-block returns among the events since the last drain (the sim announces each with a toast). */
 function resetsIn(sim: Sim): number {
   return sim.drainEvents().filter((e) => e.t === "toast" && /slid back/.test(e.text)).length;
 }
 
-/** A standable cell at least three tiles from both the block and its start cell (nearest first). */
 function farCell(grid: LiveGrid, bx: number, by: number, sx: number, sy: number): { x: number; y: number } | null {
   for (let r = 3; r < 14; r++)
     for (let dy = -r; dy <= r; dy++)

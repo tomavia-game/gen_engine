@@ -8,7 +8,6 @@ import { FIXTURE_REQUESTS, fixtureCard, referenceHost } from "./testkit";
 const vector = (seed: number) => Array.from({ length: EMBED_DIMS }, (_, i) => Math.cos(i * 0.21 + seed));
 const embedded = (c: ReferenceCard, seed = 1): ReferenceCard => ({ ...c, what: { ...c.what, embedding: { model: EMBED_MODEL, vector: vector(seed) } } });
 
-/** A fetch that answers like the embeddings endpoint, recording what it was asked. */
 function fakeFetch(answer: (body: { model: string; input: string; dimensions: number }) => unknown, status = 200) {
   const calls: { url: string; init: RequestInit }[] = [];
   const fn = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -136,7 +135,6 @@ describe("the check always says what it did, and a library that could not be rea
 
   it("a host that does not answer in time", async () => {
     const { told } = await check(() => new Promise<ReferenceCard[]>(() => {}), { loadTimeoutMs: 20 });
-    // Slow is not broken: its own state, on the record and in the log, and the creator is not told.
     expect(told).toEqual([{ state: "late", cards: 0, compared: 0, bar: REFERENCE_TUNING.useAt }]);
     expect(referenceCheckNote({ mode: "art", ...told[0]! })).toBe("references: mode art; the library did not answer in time; the game was made without references");
   });

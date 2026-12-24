@@ -1,10 +1,3 @@
-/**
- * teleport_strike: the boss vanishes (hidden: harmless and unhittable),
- * reappears beside the player on the side with more room, shows a circle
- * telegraph around itself and strikes. Stepping away from it during the
- * tell is always enough; its body is harmless until the strike resolves.
- * Power 4+ does it twice.
- */
 import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { halt, strike, tellReady } from "../../ai/helpers";
@@ -64,7 +57,6 @@ export const teleport_strike: BossPatternModule = {
         b.x = s[0];
         b.y = s[1];
       }
-      // Harmless to touch until its strike resolves: it may pop in where the player is heading.
       setHidden(b, false, 0);
       g.emit({ t: "move_fx", fx: "dash", id: b.id, x: b.x, y: b.y });
       b.facing = g.player.x >= b.x ? 1 : -1;

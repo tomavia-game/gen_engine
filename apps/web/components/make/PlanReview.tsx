@@ -7,11 +7,6 @@ import { counter, minutesLabel, roundsLabel, roundsLeft, viewLabel } from "../..
 import { ModelTag } from "../ModelTag";
 import styles from "./planreview.module.css";
 
-/**
- * The plan review (docs/FLESHOUT.md, O1): what the workshop intends to build, in plain
- * words, with "Build this game" and "Change something". A change is checked and the
- * plan rewritten; a refused change shows the reason and leaves the plan as it was.
- */
 export function PlanReview({
   job,
   busy,
@@ -21,7 +16,6 @@ export function PlanReview({
 }: {
   job: Job;
   busy: "build" | "change" | null;
-  /** Message from the last approve call (a refused change, a network error). */
   error?: string;
   onBuild(): void;
   onChange(changes: string): void;

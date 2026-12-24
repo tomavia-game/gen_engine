@@ -1,48 +1,3 @@
-/**
- * Rewriting only what a revision request touches (docs/feedback/streams/e-revise.md,
- * step 3). Each area maps to authoring sections and keys; one mid-model call per section
- * (and per skeleton part, so each schema stays small for strict decoding) receives the
- * brief, the digest, the request, the earlier requests and the current entries of those
- * keys, and returns only what it changes or adds plus a list of ids to remove. Replies
- * are merged by id, so everything a reply leaves out stays exactly as it was.
- *
- * Area to sections and keys (regional / open world):
- *
- *   text      tables: goal, tagline, synopsis, intro, items, winText, loseText
- *             narrative: dialogues (+ barks in an open world)
- *             encounters: bosses (intro, defeat and phase lines)
- *             skeleton: quests / open: missions (titles, descriptions, stage lines)
- *             with `rename`, also brief: title, and skeleton: player, weapons, enemies,
- *             bosses, npcs, items, objects, regions (their names)
- *   enemies   skeleton: enemies, bosses, regions; encounters: bosses, regions
- *             (+ sandbox: factions in a city)
- *   items     skeleton: player, weapons, npcs, items, upgrades, objects; tables: items
- *             (+ crafting: recipes, tools, materials; sandbox: guns)
- *   missions  skeleton: quests, objects, win / open: missions; narrative: dialogues
- *   places    skeleton: regions, start, objects; encounters: regions; tables: regions
- *             (+ briefOpen: districts, places)
- *   look      tables: look, regions; skeleton: player, enemies, bosses, npcs, items,
- *             objects (look tags only)
- *   balance   no call: balance.ts applies it in code.
- *
- * The fleshed-out parts of an open world (docs/FLESHOUT.md), where the game has them:
- *
- *   enemies   wild: creatures (animals and fish)
- *   items     wild: foods (cooking), crops, rod, collectible; streets: armor, collectible
- *   missions  streets: jobs (side jobs), companions; wild: companions
- *   places    streets: properties (places to buy)
- *   text      streets / wild: notes (their text only); settings: peds (passer-by lines only);
- *             with `rename`, the names of creatures, jobs and properties
- *
- * A request whose areas are only text, balance and look never comes here: direct.ts edits the
- * spec itself. Here text rides along with a structural area.
- *
- * A request whose only areas are text (and balance) is text-only: its replies may change
- * names and player-facing wording, nothing else (TEXT_FIELDS, applied in code whatever
- * the model returns), and cannot add or remove entries. The `look` keys of the skeleton
- * are guarded the same way to look tags. A renamed thing is renamed everywhere its old
- * name appears in the game's text (`propagateRenames`), whichever part wrote it.
- */
 import type { GameSpec, RevisionArea } from "@gen/spec";
 import { OPEN_SKELETON_PARTS, SKELETON_PARTS, briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema, type OpenSections } from "../authoring/open";
@@ -62,22 +17,18 @@ type Guard = "text" | "look";
 export interface EditTarget {
   section: SectionId;
   keys: string[];
-  /** Only these fields may change (TEXT_FIELDS, LOOK_FIELDS) and nothing is added or removed; unset: anything may change. */
   allow?: string[];
 }
 
-/** Fields a text-only edit may change. */
 export const TEXT_FIELDS: readonly string[] = [
   "name", "title", "desc", "text", "intro", "defeat", "bark", "personality", "voice", "wants", "role",
   "goal", "tagline", "synopsis", "winText", "loseText", "titleCard", "fantasy", "purpose", "concept",
 ];
-/** Fields a look edit of the skeleton may change. */
 export const LOOK_FIELDS: readonly string[] = ["lookTags", "palette"];
 const ALLOWED: Record<Guard, readonly string[]> = { text: TEXT_FIELDS, look: LOOK_FIELDS };
 
 const TABLE_TEXT = ["goal", "tagline", "synopsis", "intro", "items", "winText", "loseText"];
 
-/** The sections and keys a set of areas touches, merged; a text-only request guards its targets to text fields. */
 export function targetsFor(areas: readonly RevisionArea[], o: { open: OpenSections | undefined; rename: boolean }): EditTarget[] {
   const open = !!o.open;
   const city = !!o.open?.sandbox;
@@ -88,7 +39,6 @@ export function targetsFor(areas: readonly RevisionArea[], o: { open: OpenSectio
   const only = (section: SectionId, keys: string[], fields: string[]) => out.push({ section, keys, allow: fields });
   const st = o.open?.streets ?? null;
   const wd = o.open?.wild ?? null;
-  /** The fleshed-out keys this game has (a list with entries, or a single value). */
   const has = (sec: Record<string, unknown> | null, k: string) => !!sec && sec[k] !== undefined && sec[k] !== null && !(Array.isArray(sec[k]) && !(sec[k] as unknown[]).length);
   const flesh = (section: "streets" | "wild", keys: string[], guard?: string[]) => {
     const sec = (section === "streets" ? st : wd) as Record<string, unknown> | null;
@@ -146,11 +96,6 @@ export function targetsFor(areas: readonly RevisionArea[], o: { open: OpenSectio
   return mergeTargets(out);
 }
 
-/**
- * One target per section and set of allowed fields. Per key, an unguarded target wins
- * over a guarded one; guards of the same key are joined (a text and a look edit of the
- * same entries may change both kinds of fields).
- */
 export function mergeTargets(ts: EditTarget[]): EditTarget[] {
   const free = new Map<SectionId, Set<string>>();
   for (const t of ts) if (!t.allow) t.keys.forEach((k) => (free.get(t.section) ?? free.set(t.section, new Set()).get(t.section)!).add(k));
@@ -176,7 +121,6 @@ export function mergeTargets(ts: EditTarget[]): EditTarget[] {
   return out.filter((t) => t.keys.length);
 }
 
-/** The schema of a section for this game. */
 function sectionSchema(run: Run, section: SectionId): JsonSchema {
   const open = !!run.open;
   switch (section) {
@@ -195,14 +139,8 @@ function sectionSchema(run: Run, section: SectionId): JsonSchema {
   }
 }
 
-/** The passer-by lines a compiled open world carries in its settings (compile/open/flesh/decompile.ts). */
 const settingsSchema = () => S.obj({ peds: S.arr(S.obj({ id: S.str("passer-by id, exactly as given"), lines: S.arr(S.str("Small talk, under 90 chars, never an instruction.")), nerve: S.str() })) });
 
-/**
- * A fleshed-out section's schema with an `id` on every entry, so a reply merges by id: some lists
- * have one from decompile (creatures, jobs, properties), the others get one for the edit (edit ids,
- * stripped again after the merge).
- */
 function withIds(schema: JsonSchema): JsonSchema {
   const props: Record<string, JsonSchema> = {};
   for (const [k, v] of Object.entries(schema.properties ?? {})) {
@@ -214,13 +152,11 @@ function withIds(schema: JsonSchema): JsonSchema {
   return { ...schema, properties: props };
 }
 
-/** Fleshed-out lists whose entries have no id of their own: their edit id, from what names them. */
 const EDIT_ID: Record<string, (x: Record<string, unknown>) => string> = {
   companions: (x) => String(x.npc ?? ""), foods: (x) => slug(x.name, "food"), crops: (x) => slug(x.block ?? x.name, "crop"),
   notes: (x) => slug(x.name, "note"), armor: (x) => slug(x.name, "armor"),
 };
 
-/** A fleshed-out section with an edit id on every entry that has none (undone by stripEditIds). */
 function addEditIds(sec: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...sec };
   for (const [k, f] of Object.entries(EDIT_ID)) {
@@ -230,7 +166,6 @@ function addEditIds(sec: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
-/** Remove the edit ids again from lists whose entries had none in `before`. */
 function stripEditIds(sec: Record<string, unknown>, before: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...sec };
   for (const k of Object.keys(EDIT_ID)) {
@@ -245,7 +180,6 @@ function stripEditIds(sec: Record<string, unknown>, before: Record<string, unkno
   return out;
 }
 
-/** The current value of a section. */
 function sectionOf(s: Sections, id: SectionId): Record<string, unknown> | null {
   if (id === "settings") return (s.open?.settings ?? null) as Record<string, unknown> | null;
   if (OPEN_IDS.has(id)) return (s.open?.[id as "briefOpen"] ?? null) as Record<string, unknown> | null;
@@ -257,7 +191,6 @@ function setSection(s: Sections, id: SectionId, v: Record<string, unknown>): voi
   else (s as unknown as Record<string, unknown>)[id] = v;
 }
 
-/** One request per section, and per skeleton part. */
 interface EditJob {
   section: SectionId;
   keys: string[];
@@ -265,7 +198,6 @@ interface EditJob {
   label: string;
 }
 
-/** What an edit may change, for its prompt: anything, words and names, or look tags. */
 const modeOf = (allow?: string[]): "free" | "text" | "look" => (!allow ? "free" : allow.includes("name") ? "text" : "look");
 
 function jobsFor(run: Run, targets: EditTarget[]): EditJob[] {
@@ -289,45 +221,27 @@ export interface EditInput {
   earlier: string[];
   areas: RevisionArea[];
   rename: boolean;
-  /** The game the sections were decompiled from (its digest goes to every call; removals look names up in it). */
   spec: GameSpec;
-  /**
-   * Ids of the things the request is about (triage). When set, each call gets those entries in full
-   * and only an id and name listing of the rest, and a call with nothing concerned is skipped unless
-   * the request adds something. Empty: every call gets its whole part, as before.
-   */
   concerns?: string[];
-  /** The request adds something new: a call that may add entries is made even with nothing concerned. */
   adds?: boolean;
-  /**
-   * The second attempt only (run.ts, again.ts): what the playtest found in the first rewrite, appended to the user
-   * prompt of every call. Unset: the prompts are exactly those of a first attempt.
-   */
   feedback?: string;
 }
 
 export interface EditResult {
   sections: Sections;
-  /** Model calls made (and how many failed). */
   calls: number;
   failed: number;
-  /** Labels of the calls that failed (after their retry). */
   failedLabels: string[];
-  /** A provider refused a call: nothing is changed. */
   refused: boolean;
   removed: string[];
-  /** Ids a reply asked to remove that its part does not hold (outside the request's areas): ignored. */
   ignored: string[];
   renamed: [string, string][];
-  /** Labels of the calls, for logs and tests. */
   labels: string[];
-  /** Characters of each call's user message, by label (prompt sizes). */
   sizes: Record<string, number>;
 }
 
 const EDIT_MS = 90_000;
 
-/** Every id-like string an entry holds (its own id and what it refers to). */
 function refsOf(x: unknown, out: Set<string> = new Set()): Set<string> {
   if (typeof x === "string") out.add(x);
   else if (Array.isArray(x)) x.forEach((y) => refsOf(y, out));
@@ -335,20 +249,17 @@ function refsOf(x: unknown, out: Set<string> = new Set()): Set<string> {
   return out;
 }
 
-/** The id of a section entry (its merge key without the field name). */
 const idOf = (x: unknown) => {
   const k = keyOf(x);
   return k ? k.slice(k.indexOf(":") + 1) : undefined;
 };
 
-/** A compact listing of the entries a call is not given: "id (name)". */
 const listing = (xs: unknown[]) => xs.map((x) => {
   const id = idOf(x);
   const name = isObj(x) ? (x.name ?? x.title) : undefined;
   return id ? (typeof name === "string" && name ? `${id} (${name})` : id) : "";
 }).filter(Boolean).join(", ");
 
-/** Run the edit calls and merge their replies into a copy of the sections. */
 export async function editSections(run: Run, current: Sections, input: EditInput): Promise<EditResult> {
   const targets = targetsFor(input.areas, { open: current.open, rename: input.rename });
   const jobs = jobsFor(run, targets).filter((j) => sectionOf(current, j.section));
@@ -356,7 +267,6 @@ export async function editSections(run: Run, current: Sections, input: EditInput
   const briefJson = JSON.stringify(current.brief);
   const dg = digest(input.spec);
   const timeout = run.deadline.callTimeout(Math.max(EDIT_MS, budgetOf(run).repairMs));
-  // What the request concerns, with a character's conversation (its own id) along.
   const concerned = new Set(input.concerns ?? []);
   for (const n of input.spec.npcs) if (concerned.has(n.id) && n.dialogue) concerned.add(n.dialogue);
   const focus = concerned.size > 0;
@@ -388,7 +298,6 @@ export async function editSections(run: Run, current: Sections, input: EditInput
         if (rest.length) others.push(`${k}: ${listing(rest)}`);
       } else shown[k] = v;
     }
-    // Nothing this call holds is concerned: it is not made, unless it may add what the request adds.
     if (focus && !any && (job.allow || !input.adds)) return;
     sent.push(job);
     const user = reviseUser({ briefJson, digest: dg, request: input.request, earlier: input.earlier, part: `${job.section}: ${keys.join(", ")}`, currentJson: JSON.stringify(shown), ...(others.length ? { others: others.join("\n") } : {}), ...(input.feedback ? { feedback: input.feedback } : {}) });
@@ -407,7 +316,6 @@ export async function editSections(run: Run, current: Sections, input: EditInput
       run.log(`[${job.label}] failed: ${String((err as Error).message).slice(0, 200)}`);
     }
   }));
-  // Merge in a fixed order (the jobs' order), whatever order the replies arrived in.
   replies.sort((a, b) => jobs.indexOf(a.job) - jobs.indexOf(b.job));
   for (const { job, out } of replies) {
     const { remove, ...rest } = out as { remove?: unknown };
@@ -419,9 +327,6 @@ export async function editSections(run: Run, current: Sections, input: EditInput
     const merged = mergeReply(sec, Object.fromEntries(keys.map((k) => [k, (rest as Record<string, unknown>)[k]])), allowed);
     setSection(next, job.section, fleshy ? stripEditIds(merged, raw) : merged);
     if (job.allow || !Array.isArray(remove)) continue;
-    // A removal is honoured only for an entry of this call's own part: a reply cannot remove a kind of thing
-    // the request's areas do not cover (a missions edit dropping a region).
-    // Entries this part owns by their own id: a boss's or region's row elsewhere (keyed `boss:`, `region:`) only refers to it.
     const own = new Set(job.keys.flatMap((k) => (Array.isArray(sec[k]) ? (sec[k] as unknown[]).filter((x) => keyOf(x)?.startsWith("id:")).map(idOf).filter((x): x is string => !!x) : [])));
     for (const id of remove) {
       if (typeof id !== "string" || !id.trim()) continue;
@@ -435,11 +340,8 @@ export async function editSections(run: Run, current: Sections, input: EditInput
   return { sections: next, calls: sent.length, failed: failedLabels.length, failedLabels, refused, removed, ignored, renamed, labels: sent.map((j) => j.label), sizes };
 }
 
-/* ------------------------------------------------------------------ merge */
-
 const KEYS = ["id", "boss", "region", "landmark"] as const;
 
-/** The merge key of a section entry: its id (or boss, region, landmark). */
 export function keyOf(x: unknown): string | undefined {
   if (!x || typeof x !== "object" || Array.isArray(x)) return undefined;
   const r = x as Record<string, unknown>;
@@ -449,14 +351,6 @@ export function keyOf(x: unknown): string | undefined {
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 
-/**
- * Merge a reply into a section. Lists of entries with ids are merged by id: a returned
- * entry replaces its original field by field (fields outside the reply's schema, such as
- * a mission's act, are kept), a new one is appended, and entries the reply leaves out are
- * kept. A keyless list (intro lines) is replaced when the reply has lines and kept when
- * it is empty. Single values are replaced. With `allowed`, only those fields change and
- * nothing is added (guardMerge).
- */
 export function mergeReply(current: Record<string, unknown>, reply: Record<string, unknown>, allowed?: Set<string>): Record<string, unknown> {
   const merged: Record<string, unknown> = { ...current };
   for (const [k, v] of Object.entries(reply)) {
@@ -483,11 +377,6 @@ export function mergeReply(current: Record<string, unknown>, reply: Record<strin
   return merged;
 }
 
-/**
- * The old value with only `allowed` fields taken from the new one, recursively: entries
- * are matched by id (or by position when both lists are the same length and keyless);
- * nothing is added or removed, and an empty string never replaces text.
- */
 export function guardMerge(old: unknown, next: unknown, allowed: Set<string>, key = ""): unknown {
   if (typeof old === "string") return allowed.has(key) && typeof next === "string" && next.trim() ? next : old;
   if (Array.isArray(old)) {
@@ -508,14 +397,6 @@ export function guardMerge(old: unknown, next: unknown, allowed: Set<string>, ke
   return old;
 }
 
-/* --------------------------------------------------------------- removals */
-
-/**
- * Remove entries by id from every section (an enemy's encounter rows, a region's
- * palette, an item's description go with it) and the brief's entries of the same name.
- * References elsewhere are cleaned by compile (compile/prune.ts). The player and the
- * start cannot be removed. Returns the ids actually removed.
- */
 export function applyRemovals(s: Sections, ids: string[], spec: GameSpec): string[] {
   if (!ids.length) return [];
   const drop = new Set(ids.filter((id) => id !== "player"));
@@ -538,13 +419,11 @@ export function applyRemovals(s: Sections, ids: string[], spec: GameSpec): strin
   };
   for (const id of ["skeleton", "narrative", "encounters", "tables"] as const) filterSection(s[id] as unknown as Record<string, unknown>);
   if (s.open) for (const id of ["briefOpen", "sandbox", "crafting", "missions"] as const) filterSection(s.open[id] as unknown as Record<string, unknown>);
-  // The brief lists things by name.
   const b = s.brief as unknown as Record<string, unknown>;
   for (const k of ["enemies", "bosses", "items", "cast", "regions", "weapons"]) {
     const v = b[k];
     if (Array.isArray(v)) b[k] = v.filter((x) => !(isObj(x) && typeof x.name === "string" && names.has(x.name)));
   }
-  // A region's boss slot and the player's start kit name ids directly.
   for (const r of s.skeleton.regions ?? []) if (r.boss && drop.has(r.boss)) r.boss = "";
   const p = s.skeleton.player as unknown as Record<string, unknown>;
   for (const k of ["startItems", "abilities"]) if (Array.isArray(p[k])) p[k] = (p[k] as unknown[]).filter((x) => !(typeof x === "string" && drop.has(x)));
@@ -552,14 +431,10 @@ export function applyRemovals(s: Sections, ids: string[], spec: GameSpec): strin
   return [...hit];
 }
 
-/* ---------------------------------------------------------------- renames */
-
-/** Keys whose strings are ids or vocabulary, never text. */
 const ID_KEYS = new Set(["id", "ref", "to", "npc", "boss", "region", "enemy", "item", "giver", "at", "flag", "node", "next", "who", "minion", "faction", "quest", "behavior", "dialogue", "kind", "archetype", "layout", "biome", "type", "on", "do", "test", "op", "when", "station", "primary", "secondary", "special", "landmark"]);
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Names changed between two versions of the sections: [old, new]. */
 export function renamesOf(before: Sections, after: Sections): [string, string][] {
   const out = new Map<string, string>();
   const pair = (a: unknown, b: unknown) => {
@@ -573,7 +448,6 @@ export function renamesOf(before: Sections, after: Sections): [string, string][]
     const now = (after.skeleton[k] ?? []) as unknown[];
     for (const x of old) pair(x, now.find((y) => keyOf(y) && keyOf(y) === keyOf(x)));
   }
-  // Quest and mission titles are names too: the story settings of an open world and dialogue quote them.
   const titled = (s: Sections) => [...(s.skeleton.quests ?? []), ...(s.open?.missions?.missions ?? [])] as unknown as { id: string; title: string }[];
   for (const q of titled(before)) {
     const n = titled(after).find((x) => x.id === q.id);
@@ -583,7 +457,6 @@ export function renamesOf(before: Sections, after: Sections): [string, string][]
   return [...out];
 }
 
-/** Rename everywhere: every text string of every section that names an old name gets the new one. */
 export function propagateRenames(before: Sections, after: Sections): [string, string][] {
   const pairs = renamesOf(before, after);
   if (!pairs.length) return pairs;
@@ -598,7 +471,6 @@ export function propagateRenames(before: Sections, after: Sections): [string, st
     return x;
   };
   for (const k of ["brief", "skeleton", "narrative", "encounters", "tables"] as const) walk(after[k], "");
-  // Every open-world part, the settings a compiled game carries (story acts and endings, notes) included.
   if (after.open) walk(after.open, "");
   if (after.textFixes) walk(after.textFixes, "");
   return pairs;

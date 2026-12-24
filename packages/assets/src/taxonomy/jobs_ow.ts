@@ -1,8 +1,3 @@
-/**
- * Generation jobs for open-world art (docs/OPENWORLD-ASSETS.md). Built after
- * every older job so that the id de-duplication of the older taxonomy never
- * changes: existing library ids stay exactly as they were.
- */
 import type { AnimName } from "@gen/spec";
 import { VEHICLE } from "@gen/spec";
 import type { ImageModel, ImageSize } from "../client";
@@ -24,9 +19,6 @@ export type Uid = (id: string) => string;
 
 const roles = (r: string) => r.split(",").map((x) => x.trim()).filter(Boolean);
 
-/* ---------------------------------------------------------------- vehicles */
-
-/** Light colour of vehicles with roof lights (the renderer flashes it while the siren runs). */
 const SIREN_LIGHT = { r: 2, color: "#7fb0ff" };
 const VEHICLE_THEME_ROLES = ["police", "law", "siren", "taxi", "medical", "pirate", "horse", "civilian", "modern", "scifi", "fantasy"];
 
@@ -39,7 +31,6 @@ function vehicleJobs(): Job[] {
       desc: `${v.kind === "mount" ? "Mount" : "Vehicle"}: ${v.subject}. Directional sprite set: five angled views and a top view.`,
       tags: makeTags([[...words(v.name)], ["vehicle", v.kind.replace(/_/g, " ")], v.themes, colorsIn(v.subject), words(v.subject).slice(0, 6), ["directional"]]),
       biomes: [], roles: [v.kind, "vehicle", ...v.themes.filter((t) => VEHICLE_THEME_ROLES.includes(t))],
-      // Vehicles: `tiles` is the length in tiles, the sim's collider length for the kind.
       tiles: VEHICLE.kind[v.kind].w, facing: "none",
       ...(v.themes.includes("siren") ? { light: SIREN_LIGHT } : {}),
     }],
@@ -59,9 +50,6 @@ function vehicleJobs(): Job[] {
   return jobs;
 }
 
-/* -------------------------------------------------------------- characters */
-
-/** The modern cast's biomes: the three city biomes and the old town. */
 export const MODERN_BIOMES = ["downtown", "suburbs", "harbor", "city"];
 const OW_THEME_BIOMES: Record<string, string[]> = { ...THEME_BIOMES, modern: MODERN_BIOMES, night: ["forest", "meadow", "swamp", "mountain", "farm", "suburbs", "autumn_woods"] };
 export const ADULT = "adult proportions, a grown-up figure about five heads tall in the same painted storybook style";
@@ -126,8 +114,6 @@ function modernBossJobs(): Job[] {
   }));
 }
 
-/* ------------------------------------------------------------------- items */
-
 export interface RowBase extends Omit<Entry, "id" | "name" | "desc" | "tags"> {
   tagWords: string[];
   descOf: (d: string) => string;
@@ -177,8 +163,6 @@ export function heldJob(uid: Uid, id: string, rows: Row[], vertical: boolean, wh
 }
 
 function itemJobsOw(uid: Uid): Job[] {
-  // Not generated: the held rocket launcher, flamethrower and taser (GUNS_B) and the gun icons; the image
-  // provider declined both sheets, also in a plainer rewording. Only the melee part of the icon sheet is made.
   const jobs: Job[] = [
     heldJob(uid, "ow_guns_a", GUNS_A, false, "storybook game weapon props"),
     heldJob(uid, "ow_melee_street", STREET_MELEE, true, "held melee weapons"),
@@ -186,7 +170,6 @@ function itemJobsOw(uid: Uid): Job[] {
     iconJob(uid, "ow_icons_ammo_money", AMMO_MONEY, 4),
     iconJob(uid, "ow_icons_street", STREET_ICONS, 4),
   ];
-  // Effects: three are projectiles (they fly right); the paint splash is the only red effect.
   jobs.push({
     id: "ow_effects", group: "ow_items", slice: false, type: "sheet", model: SUN, size: "1024x1024", quality: "medium", cols: 3, rows: 3,
     prompt: sheetPrompt({ what: "game visual effects", cols: 3, rows: 3, items: OW_EFFECTS.map((x) => splitEntry(x[0]).desc), view: "Each a bold stylised effect drawing with soft painted edges, consistent style." }),
@@ -199,7 +182,6 @@ function itemJobsOw(uid: Uid): Job[] {
       });
     }),
   });
-  // Tools: icons in five tiers, then held picks and axes.
   const toolRows: Row[] = TOOL_KINDS_ART.flatMap((k) => TOOL_TIERS.map((t): Row => [`${t.word} ${k}: a ${t.word} ${TOOL_NOUN[k]} ${t.desc}`, `${k === "sword" ? "weapon" : "tool"},${k},tier${t.tier},${t.word}`]));
   jobs.push(iconJob(uid, "ow_icons_tools_1", toolRows.slice(0, 12), 4), iconJob(uid, "ow_icons_tools_2", toolRows.slice(12), 4));
   for (const k of ["pick", "axe"] as const) {
@@ -210,9 +192,6 @@ function itemJobsOw(uid: Uid): Job[] {
   return jobs;
 }
 
-/* ------------------------------------------------------------------ blocks */
-
-/** A facade tile with nothing at its edges: one storey, one opening in the middle, plain wall all round. */
 const FACADE_VIEW = "seen straight on as a flat front elevation with no perspective. The tile is exactly one storey of the wall and repeats left to right along the wall and once per floor. Exactly ONE window or opening, centred in the tile and no wider than half of it; the outer fifth of the tile on all four sides is plain wall material only, so nothing is cut by an edge; any ledge, sill or trim line sits well inside the tile. No ground, no roofline, no sky, no plants, nothing that appears only once on a real building. Soft flat brushwork";
 
 export function textureJob(id: string, group: string, entry: Entry, subject: string, view: "top" | "front" | "facade"): Job {
@@ -272,8 +251,6 @@ function blockJobs(uid: Uid): Job[] {
   return jobs;
 }
 
-/* ------------------------------------------------------------ POIs, interiors */
-
 function propJobsOw(uid: Uid): Job[] {
   const jobs: Job[] = [];
   for (let i = 0; i < POIS.length; i += 2) {
@@ -289,8 +266,6 @@ function propJobsOw(uid: Uid): Job[] {
   }));
   return jobs;
 }
-
-/* ---------------------------------------------------------------- textures */
 
 export function texEntry(id: string, name: string, part: string, subject: string, biomes: string[], extra: string[], view: string): Entry {
   return {
@@ -323,7 +298,6 @@ function textureJobsOw(): Job[] {
   return jobs;
 }
 
-/** Every open-world job, in the generation order of the shopping list. */
 export function openWorldJobs(uid: Uid): Job[] {
   return [
     ...vehicleJobs(),

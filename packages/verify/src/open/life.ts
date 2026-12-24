@@ -1,14 +1,3 @@
-/**
- * L1 life static checks (docs/FLESHOUT.md): companions, street events, and the actions
- * and condition that name them.
- *
- * - life.ref (error): a companion names an NPC, weapon or quest that does not
- *   exist, the same NPC twice, or a `recruit`, `dismiss` or `has_companion` names
- *   someone who is not a companion; a `world_event` action names a kind the game cannot run.
- * - life.event_unfit: a street event kind in `eventKinds` that cannot happen in this game
- *   (error; the reason comes from the engine's own event module), events switched on
- *   with no kinds or kinds listed with events at 0 (warn).
- */
 import { WORLD_EVENTS, type GameSpec } from "@gen/spec";
 import { eventUnfit } from "@gen/sim/open/life/fit";
 import type { Ctx } from "../context";
@@ -70,7 +59,6 @@ function fitting(spec: GameSpec): string[] {
   return Object.keys(WORLD_EVENTS).filter((k) => !eventUnfit(spec, k));
 }
 
-/** Every object in the spec with its path (actions and conditions live in many tables). */
 function walk(v: unknown, path: string, fn: (o: Record<string, unknown>, path: string) => void): void {
   if (Array.isArray(v)) {
     v.forEach((x, i) => walk(x, `${path}[${i}]`, fn));

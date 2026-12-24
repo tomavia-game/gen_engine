@@ -1,4 +1,3 @@
-/** Death and respawn, saving and loading, determinism, spawn fairness. */
 import { describe, expect, it } from "vitest";
 import { AMBIENT, ECONOMY, OPEN_FAIR, type SimEvent } from "@gen/spec";
 import { Game } from "../../game";
@@ -16,7 +15,6 @@ describe("death and respawn", () => {
     const g = openGame(spec);
     const o = g.area.open!;
     g.inject({ items: { chits: 200, firebombs: 2 } });
-    // Discover the clinic, then fall near it.
     const clinic = o.pois.find((p) => p.kind === "clinic")!;
     place(g, clinic.x + 3, clinic.y);
     run(g, 20);
@@ -65,7 +63,6 @@ describe("save and load", () => {
       const saved = a.save();
       const b = new Game({ spec, world, seed: 99, autostart: false });
       b.load(saved);
-      // The guide's no-progress timer counts view syncs, and load() runs one; everything else matches exactly.
       const strip = (x: string) => JSON.stringify({ ...JSON.parse(x), nag: null });
       expect(strip(b.save())).toBe(strip(saved));
       for (let t = 2400; t < 4800; t++) {
@@ -140,7 +137,6 @@ describe("ambient spawn fairness", () => {
       g.inject({ hour: 21 });
     }
     expect(spawned).toBeGreaterThan(0);
-    // Respawn grace: nothing new for OPEN_FAIR.respawnGrace.
     for (const e of live(g)) if (ambientKind(e)) g.remove(e);
     g.inject({ godMode: false });
     playerDie(g);

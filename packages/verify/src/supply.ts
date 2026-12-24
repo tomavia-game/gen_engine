@@ -1,32 +1,7 @@
-/**
- * How copies of an item come to exist, as far as the spec alone can tell.
- * Shared by the static solver, the static quest checks and the world stage so
- * the layers count the same way.
- *
- * Copies the generated world holds (see @gen/worldgen):
- * - a `treasure` (or `choice`) beat with a valid item ref: one chest with that item;
- * - a spec object of type chest, pickup or breakable with `item`: one copy
- *   (an altar's `item` is what it takes, not what it gives);
- * - scatter the spec cannot count: `secret` beats ignore their ref and drop a
- *   random item of the first present kind among collectible, currency, heal,
- *   upgrade, consumable (dungeons and mazes add more secrets); treasure beats
- *   without a valid ref pick from upgrade, heal, consumable, collectible,
- *   currency; side-view stages lay coin trails of the first currency item (or
- *   collectible).
- * - open-world exploration (`open.explore`, X1): the collectible is hidden in every
- *   district when secrets are on; each note is hidden once when secrets or enterable
- *   buildings are; loot items fill searched stashes and rooms. Placement depends on the
- *   seed, so these count as scatter over the districts.
- * Copies from play: start items; boss drops (once, guaranteed only at chance 1);
- * enemy drops (repeat for as long as enemies spawn); shops (repeat, bounded by
- * money); give_item / spawn_item actions (once per firing: quest stages and
- * rewards once, dialogue nodes once per path, rules once unless `once: false`).
- */
 import type { GameSpec, Item } from "@gen/spec";
 import { forEachActionList } from "./view";
 import { openEnemies, openRenewable } from "./open/presence";
 
-/** Object types that hand the player their `item`. */
 export const GIVING_OBJECTS = new Set(["chest", "pickup", "breakable"]);
 
 const SECRET_PREFS: Item["kind"][] = ["collectible", "currency", "heal", "upgrade", "consumable"];
@@ -34,7 +9,6 @@ const TREASURE_PREFS: Item["kind"][] = ["upgrade", "heal", "consumable", "collec
 
 const firstKind = (spec: GameSpec, prefs: Item["kind"][]) => prefs.find((k) => spec.items.some((i) => i.kind === k));
 
-/** Items the generator may place in numbers the spec does not state, with the regions where it may. */
 export function scatterRegions(spec: GameSpec): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
   const addItem = (id: string, region: string) => {
@@ -56,7 +30,6 @@ export function scatterRegions(spec: GameSpec): Map<string, Set<string>> {
   return out;
 }
 
-/** Items open-world exploration hides in the generated world (worldgen open/explore.ts), with the districts they may be in. */
 export function exploreScatter(spec: GameSpec): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const ex = spec.open?.explore;
@@ -77,17 +50,12 @@ export function scatteredItems(spec: GameSpec): Set<string> {
 }
 
 export interface Supply {
-  /** Number of distinct sources. */
   sources: number;
-  /** Copies the spec guarantees, counting each one-shot source once. */
   finite: number;
-  /** Some source repeats without bound (enemy drops, shops, repeatable rules). */
   renewable: boolean;
-  /** The generator may scatter more copies than `finite`; only a built world can tell. */
   scatter: boolean;
 }
 
-/** Spec-level enemies that can appear: region mixes, minions, spawns. */
 function presentEnemies(spec: GameSpec): Set<string> {
   const used = new Set<string>();
   for (const r of spec.regions) for (const e of r.enemies) used.add(e.enemy);
@@ -118,7 +86,6 @@ export function staticSupply(spec: GameSpec, item: string, scattered = scattered
     }
   }));
   for (const b of spec.behaviors) for (const s of b.states) for (const st of [...s.enter, ...s.tick]) if (st.do === "give_item" && st.ref === item) { sources++; renewable = true; }
-  // Open worlds: natural blocks and recipes (their own supply is the open-world supply estimate's business).
   const open = openRenewable(spec, item);
   if (open) { sources += open; renewable = true; }
   const scatter = scattered.has(item);

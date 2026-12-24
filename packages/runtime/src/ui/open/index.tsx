@@ -1,9 +1,3 @@
-/**
- * The open-world HUD (U1, docs/OPENWORLD.md). Games without `state.open` never reach
- * any of this: PlayHud mounts `OpenHud` only when `state.open` exists, the HUD root
- * shows `OpenScreen` only in the open-world modes, and `OpenTitle` falls back to the
- * ordinary title screen when there is no save.
- */
 import { useInsertionEffect, type ReactElement } from "react";
 import { useHud } from "../context";
 import { BagScreen } from "./BagScreen";
@@ -18,7 +12,6 @@ export { OpenTouch } from "./OpenTouch";
 export { OpenControls } from "./Controls";
 export { handleOpenEvents } from "./status";
 
-/** The screen for the open-world modes: a menu, the mission offer, a failed mission, or sleep. */
 export function OpenScreen({ active }: { active: boolean }): ReactElement | null {
   const { state } = useHud();
   useInsertionEffect(() => injectOpenStyles(), []);

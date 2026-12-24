@@ -1,7 +1,3 @@
-/**
- * Element status effects, keyed by ELEMENTS id. `apply` runs when a hit lands;
- * `tickStatus` advances timers, damage over time and status flags.
- */
 import { Flag } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setFlag } from "../entity";
@@ -39,7 +35,6 @@ export const ELEMENT_IMPLS: Record<string, ElementImpl> = {
       if (t.kind === "player") t.stunT = Math.max(t.stunT, FEEL.playerShockStun);
       else if (t.kind !== "boss") t.stunT = Math.max(t.stunT, FEEL.shockStun);
       if (o.chained || t.kind === "player") return;
-      // Chain to the nearest other target on the same team.
       const near = g.spatial.query(t.x - FEEL.chainRange, t.y - FEEL.chainRange, t.x + FEEL.chainRange, t.y + FEEL.chainRange, g.q2);
       let best: Entity | null = null;
       let bd = FEEL.chainRange * FEEL.chainRange;
@@ -54,7 +49,6 @@ export const ELEMENT_IMPLS: Record<string, ElementImpl> = {
       if (best) damage(g, best, dmg * FEEL.chainFrac, { ...o, kb: 0, chained: true, crit: false });
     },
   },
-  /** Arcane's effect (ignoring shields and armour) lives in the damage pipeline. */
   arcane: { apply() {} },
 };
 

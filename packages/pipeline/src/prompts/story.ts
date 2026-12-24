@@ -1,9 +1,3 @@
-/**
- * Prompts of the story stages of an open world (docs/FLESHOUT.md, P1): the story
- * bible, the missions of one act, the plan revision, and the creator's notes block.
- * Systems are byte-stable per family (cached prefixes); everything specific to one
- * game goes in the user message.
- */
 import { OBJECTIVES } from "@gen/spec";
 import { openAvailable } from "@gen/design";
 import type { Axes } from "../authoring/axes";
@@ -13,7 +7,6 @@ import { HOUSE, axesText } from "./stages";
 import { stageSkills } from "./skills";
 import { vocabText } from "./vocab";
 
-/** The creator's free-text note (PipelineInput.notes, already checked), as binding wishes. */
 export function notesBlock(notes: string | undefined): string {
   const n = (notes ?? "").trim();
   return n ? `The creator's own notes (binding wishes: follow them unless they break the studio rules or the content limits):\n"""${n.slice(0, 800)}"""` : "";
@@ -30,7 +23,7 @@ The brief of this open-world game is written. You are the story lead. Write the 
 - The player character (the brief's player): what they want and what gets in their way inside themselves.
 - The rival: one named character who works against the player the whole game, stands at a landmark in a district (so the player can meet them) and is in the cast. The finale settles things with the rival or the power behind them.
 - Cast: 8-12 named characters. Keep every character of the brief's cast with the same name and region, then add the rest. Each wants something from the player or the world and relates to the player and to one other named character (owes them, fears them, works for them, loves them, betrayed them). Include a main giver for each act (one person may carry two acts), a shopkeeper, an informant, and someone the player can lose or save.
-- Exactly three acts. Act 1 starts next door, at home, and teaches the basics; its turning point raises the stakes. Act 2 widens into the sealed districts and gives the player power; its turning point is the rival striking back. Act 3 is the push to the finale. Each act: a title, an intro (one plain sentence: what changed and what the player is after now), the turning point, its 3-4 story missions in order (title, giver, and the beat: what happens and what it opens), and 1-2 side missions or activities it opens.
+- Exactly three acts. Act 1 starts next door, at home, and teaches the basics; its turning point raises the stakes. Act 2 widens into the sealed districts and gives the player power; its turning point is the rival striking back. Act 3 is the push to the finale. Each act: a title of a few words, an intro (one short sentence: what changed), the turning point, its 3-4 story missions in order (title, giver, and the beat: what happens and what it opens), and 1-2 side missions or activities it opens.
 - In all, nine or ten story missions, then the finale: three or four per act, as the mission-chains skill teaches, keeping its other rules: each story mission opens something visible, one new system per mission, a quiet mission after a loud one, difficulty rising with the districts, and a finale that only uses what the player learned.
 - Choices: one or two moments where a named character puts a choice to the player. Each sets a flag named chose_<option> and changes something later that the player sees: a character's line, a side mission, or the ending.
 - Endings: two or three. Earlier endings need a choice flag set (or not set); the last one has flag "" and always applies. Each says plainly what happened to the player, the rival and the city or land.
@@ -49,7 +42,6 @@ export function storyUser(prompt: string, axes: Axes, family: string, briefJson:
   ].filter(Boolean).join("\n\n");
 }
 
-/** Ids of the bible's story missions and finale, shared by the per-act mission calls. */
 export interface MissionPlan {
   acts: { act: number; title: string; missions: { id: string; title: string; giver: string; beat: string }[]; side: string[] }[];
   finale: { id: string; title: string; beat: string };
@@ -78,7 +70,6 @@ export function missionPlanText(plan: MissionPlan): string {
   return lines.join("\n");
 }
 
-/** What one act's call writes, with the ids it must use and the mission before it. */
 export function actTask(plan: MissionPlan, act: number, story: StoryOut): string {
   const a = plan.acts.find((x) => x.act === act);
   const last = act === plan.acts.length;
@@ -98,7 +89,6 @@ export function actTask(plan: MissionPlan, act: number, story: StoryOut): string
   ].filter(Boolean).join("\n");
 }
 
-/** The user message of one act's missions call. */
 export function actUser(prompt: string, axes: Axes, family: string, briefJson: string, plans: string, story: StoryOut, plan: MissionPlan, act: number): string {
   return [
     `Player's request:\n"""${prompt.slice(0, 800)}"""`,
@@ -111,7 +101,6 @@ export function actUser(prompt: string, axes: Axes, family: string, briefJson: s
   ].filter(Boolean).join("\n\n");
 }
 
-/** The parts of the bible a missions designer needs (the cast's voices are the dialogue designer's). */
 function storyForMissions(story: StoryOut): unknown {
   return {
     premise: story.premise, rival: story.rival,
@@ -121,7 +110,6 @@ function storyForMissions(story: StoryOut): unknown {
   };
 }
 
-/** For the narrative stage: the story every conversation and bark must agree with. */
 export function storyForDialogue(story: StoryOut | null | undefined): string {
   if (!story) return "";
   return `Story bible (characters' wants, relations and voices; the acts; the choices to offer):\n${JSON.stringify({
@@ -129,8 +117,6 @@ export function storyForDialogue(story: StoryOut | null | undefined): string {
     acts: (story.acts ?? []).map((a) => ({ title: a.title, intro: a.intro, turn: a.turn })), choices: story.choices,
   })}`;
 }
-
-/* ------------------------------------------------------------------ plan revision */
 
 export function reviseUser(briefJson: string, storyJson: string, changes: string[]): string {
   return [

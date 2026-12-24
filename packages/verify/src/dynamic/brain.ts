@@ -1,31 +1,19 @@
-/**
- * Goal direction: turns the live quest state into the next concrete task, and
- * a task whose target is locked into the task that unlocks it (keys, ability
- * items, switches, bosses), recursively. The static solver's winning path
- * supplies the decisions a quest state cannot: which dialogue choices to take.
- */
 import { Flag, SIM_PICKUP_GATE, type Action, type Cond, type GameSpec, type Objective, type SimState } from "@gen/spec";
 import { buildModel, type Model } from "../solver/model";
 import type { GateRef, Placement, WorldKnowledge } from "./knowledge";
 import type { Task } from "./types";
 
 export interface PlanHints {
-  /** Flags set somewhere along the static solver's winning path. */
   flags: Set<string>;
-  /** Event labels of the winning path, in order (for reports). */
   steps: string[];
 }
 
-/** What the bot body can tell the brain about the live game. */
 export interface BrainHost {
   readonly state: SimState;
   readonly know: WorldKnowledge;
   readonly bossesDown: Set<string>;
-  /** Spawn uids (area:uid) the bot has seen used up: opened chests, taken pickups, used altars. */
   readonly consumed: Set<string>;
-  /** Gates the navigator found standing between the player and a task target, by task key. */
   readonly blockers: Map<string, GateRef[]>;
-  /** Tasks that failed recently (by key) and should be avoided for a while. */
   readonly failed: Map<string, number>;
   readonly tick: number;
 }
@@ -47,17 +35,13 @@ export const taskKey = (t: Task): string => {
 
 export class Brain {
   readonly model: Model;
-  /** Item the bot is currently trying to buy, for the shop mode. */
   wantBuy = "";
-  /** The shop good the last plan (next()) went to a shop for, earning its price first or buying it (the wallet's `want` marks). */
   shopNeed: { item: string; npc: string; price: number } | null = null;
   private visiting = new Set<string>();
 
   constructor(readonly spec: GameSpec, readonly host: BrainHost, readonly hints: PlanHints) {
     this.model = buildModel(spec);
   }
-
-  /* --------------------------------------------------------------- queries */
 
   private get st(): SimState {
     return this.host.state;
@@ -83,7 +67,6 @@ export class Brain {
     }
   }
 
-  /** The objective the bot works toward: the first active main quest stage, else the win condition. */
   objective(): { o: Objective; label: string } | null {
     const main = this.st.quests.find((q) => q.main && q.state === "active");
     const q = main ?? null;
@@ -97,7 +80,6 @@ export class Brain {
     if (w.kind === "flag") return { o: { type: "choice", ref: w.ref, to: "", n: 1 }, label: `win: flag ${w.ref}` };
     if (w.kind === "survive") return { o: { type: "survive", ref: "", to: "", n: w.n }, label: `win: survive ${w.n}s` };
     if (w.kind === "quest") {
-      // A quest win whose quest is not active yet: start it via whatever starts it.
       const qs = this.st.quests.find((x) => x.id === w.ref);
       if (qs && qs.state === "inactive") {
         const starter = (this.model.questStarters.get(w.ref) ?? []).find((s) => s.home.type === "dialogue");
@@ -110,8 +92,6 @@ export class Brain {
     }
     return null;
   }
-
-  /* ----------------------------------------------------------------- tasks */
 
   next(): { task: Task; label: string } {
     const obj = this.objective();
@@ -215,7 +195,6 @@ export class Brain {
 
   private setFlag(flag: string, depth: number, why: string): Task {
     if (depth > MAX_DEPTH) return stuck(why, `Requirement chain too deep at flag ${flag}.`);
-    // Objects that set it: switches, plates, torches.
     for (const p of [...this.host.know.byRef.values()].flat()) {
       if (p.spawn.kind !== "object") continue;
       const def = this.spec.objects.find((o) => o.id === p.spawn.ref);
@@ -223,8 +202,6 @@ export class Brain {
       if (f !== flag) continue;
       const type = this.host.know.typeOf(p.spawn);
       if (type === "pressure_plate") {
-        // The block for THIS plate: the nearest one. A place with two block-and-plate puzzles (round B's hotel,
-        // #170) has two blocks, and the first in the list belongs to the other room, which no push can bring here.
         const block = this.host.know.world.areas[p.area]!.spawns
           .filter((s) => this.host.know.typeOf(s) === "push_block")
           .sort((a, b) => Math.hypot(a.x - p.spawn.x, a.y - p.spawn.y) - Math.hypot(b.x - p.spawn.x, b.y - p.spawn.y))[0];
@@ -236,8 +213,6 @@ export class Brain {
     for (const s of this.model.flagSources.get(flag) ?? []) {
       const h = s.home;
       if (h.type === "dialogue") {
-        // The conversation must open on a start that leads there and offer the option that does it: meet what
-        // those ask first (a flag another talk sets, an item to fetch), as the solver's own plan does.
         const need = dialogueNeed(this.spec, h.dialogue, h.node, h.choice, (c) => this.condHolds(c));
         const pre = need ? this.meet(need, depth + 1, why) : null;
         if (pre) return pre;
@@ -255,7 +230,6 @@ export class Brain {
     return stuck(why, `Nothing the bot can reach sets flag ${flag}.`);
   }
 
-  /** Make hidden object `id` appear: talk through the conversation whose node or option reveals it. */
   private reveal(id: string, depth: number, why: string): Task | null {
     for (const d of this.spec.dialogues) {
       for (const n of d.nodes) {
@@ -282,14 +256,12 @@ export class Brain {
     }
   }
 
-  /** A task that makes an unmet dialogue condition hold, when the bot knows how (a flag to set, an item to fetch). */
   private meet(c: Cond, depth: number, why: string): Task | null {
     if (c.test === "flag" && c.op !== "not") return this.setFlag(c.ref, depth, why);
     if (c.test === "has_item" && ["ge", "gt", "eq"].includes(c.op)) return this.acquire(c.ref, Math.max(1, c.op === "gt" ? c.n + 1 : c.n), depth, why);
     return null;
   }
 
-  /** Get `n` of an item: chests and pickups first, then dialogue, shops, bosses and drops. */
   acquire(item: string, n: number, depth: number, why: string): Task {
     if (depth > MAX_DEPTH) return stuck(why, `Requirement chain too deep at item ${item}.`);
     const key = `item:${item}`;
@@ -300,7 +272,6 @@ export class Brain {
       const spots: Placement[] = [];
       for (const p of know.chestsWith.get(item) ?? []) if (!this.host.consumed.has(`${p.area}:${p.spawn.uid}`)) spots.push(p);
       for (const p of know.placements(item, "pickup")) if (!this.host.consumed.has(`${p.area}:${p.spawn.uid}`)) spots.push(p);
-      // Spots whose task failed recently are tried last.
       const shut = (p: Placement) => (this.spec.meta.sim ?? 1) >= SIM_PICKUP_GATE && know.typeOf(p.spawn) === "pickup" && !this.gateOpen(know.gateOf(p.spawn));
       const free = spots.filter((p) => !shut(p));
       if (free.length) spots.splice(0, spots.length, ...free);
@@ -314,10 +285,8 @@ export class Brain {
         if (gate && !this.gateOpen(gate)) return this.forGate(gate, depth + 1, `${why}: open the chest with ${item}`);
         return this.ensure({ kind: "use", area: pl.area, ref: pl.spawn.ref, x: pl.spawn.x, y: pl.spawn.y, why: `${why}: open the chest with ${item}` }, depth);
       }
-      // A hidden pickup (a clue a conversation reveals): once it shows, walk to it; before, earn its reveal.
       for (const [area, a] of Object.entries(know.world.areas)) {
         for (const sp of a.spawns) {
-          // Not checked against `consumed`: a spot still hidden looks used up to the body, which saw nothing there.
           if (sp.kind !== "object" || sp.props?.item !== item || !sp.props?.hidden) continue;
           const shown = this.st.areaId === area && this.st.entities.some((e) => e.kind === "pickup" && e.ref === item && Math.abs(e.x - sp.x) < 1 && Math.abs(e.y - sp.y) < 1);
           if (shown) return this.ensure({ kind: "go", area, x: sp.x, y: sp.y, r: 0.4, why: `${why}: pick up ${item}` }, depth);
@@ -355,7 +324,6 @@ export class Brain {
     }
   }
 
-  /** The task that satisfies a gate. */
   forGate(g: GateRef, depth: number, why: string): Task {
     if (depth > MAX_DEPTH) return stuck(why, `Requirement chain too deep at ${g.kind} gate ${g.ref}.`);
     switch (g.kind) {
@@ -384,12 +352,10 @@ export class Brain {
     }
   }
 
-  /** A task is usable only if its area is reachable through open exits; otherwise unlock the way first. */
   ensure(t: Task, depth: number): Task {
     if (t.kind === "stuck") return t;
     const key = taskKey(t);
     if (this.visiting.has(key)) return stuck(t.why, `Circular requirement while trying to ${t.why}.`);
-    // Gates the navigator reported inside the area.
     const blocks = this.host.blockers.get(key);
     if (blocks) {
       const need = blocks.find((g) => !this.gateOpen(g));
@@ -397,10 +363,7 @@ export class Brain {
         this.visiting.add(key);
         try {
           const sub = this.forGate(need, depth + 1, t.why);
-          // A requirement that leads back here is a navigation misreading: try the task itself.
           if (sub.kind !== "stuck" || !/Circular/.test(sub.note)) return sub;
-          // Or a door that needs the very thing being fetched: another way shut by something
-          // else (a dark passage the lantern opens) is the way, as the guide says (guide/plan.ts go).
           const alt = this.host.know.route(this.st.areaId, t.area);
           const other = alt?.find((e) => e.gate && !this.gateOpen(e.gate) && !(e.gate.kind === need.kind && e.gate.ref === need.ref));
           if (other?.gate) {
@@ -434,7 +397,6 @@ export class Brain {
     return t !== undefined && this.host.tick - t < 60 * 60;
   }
 
-  /** The placement closest to the player: same area first, then by exits. */
   private nearest(list: Placement[]): Placement | undefined {
     if (list.length <= 1) return list[0];
     const here = this.st.areaId;
@@ -452,10 +414,6 @@ export class Brain {
     return best;
   }
 
-  /* -------------------------------------------------------------- dialogue */
-
-  /** Pick a dialogue choice: prefer ones that set flags the winning path sets, avoid ones that set others. */
-  /** How often each choice of a node has been given, per conversation node ("dialogue:node"). */
   private readonly given = new Map<string, number[]>();
 
   choose(dialogueId: string, choices: { text: string; enabled: boolean }[]): number {
@@ -476,10 +434,6 @@ export class Brain {
       }
       scores[i] = s;
     });
-    // A conversation that leads back to its own list of questions (#170: "Ask Ada" > "Talk to Ada and Bo" > "Ask
-    // Ada" ...) held the bot until the playtest gave up: the first of several equal choices was taken every time.
-    // Once the same answer has been given twice at a node, the bot takes the equal choice it has given least,
-    // the one that ends the conversation first among those. The first two visits are as they always were.
     const key = `${dlg.id}:${node.id}`;
     const given = this.given.get(key) ?? [];
     this.given.set(key, given);
@@ -515,7 +469,6 @@ export class Brain {
     }
   }
 
-  /** Is this entity (live) the target of a use/talk task? */
   static isInteractable(flags: number): boolean {
     return (flags & Flag.Interactable) !== 0;
   }
@@ -527,11 +480,6 @@ function stuck(why: string, note: string): Task {
 
 export const spotTaskKey = (p: Placement): string => (p.spawn.kind === "pickup" ? `go:${p.area}:${Math.round(p.spawn.x)},${Math.round(p.spawn.y)}` : `use:${p.area}:${p.spawn.ref}`);
 
-/**
- * The first unmet condition on the way to a dialogue node (and option): the first start, in order, from which the
- * node can be reached, then the option leading there. Used by the brain so a "choice" or flag target in a
- * conversation that opens only after other talks or clues (a detective's accusation) is prepared first.
- */
 export function dialogueNeed(spec: GameSpec, dialogueId: string, nodeId: string, choice: number | undefined, holds: (c: Cond) => boolean): Cond | null {
   const d = spec.dialogues.find((x) => x.id === dialogueId);
   if (!d) return null;

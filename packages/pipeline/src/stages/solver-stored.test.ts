@@ -1,11 +1,3 @@
-/**
- * Round B's detective hotel (2026-12-14): the solver called a won game unwinnable. Over every
- * stored regional game (smoke results and the study's bundles): a game the bot wins carries none
- * of the solver's claims that no order of play wins (progress.softlock, win.unreachable,
- * quest.stage_unreachable). "Wins" is the stored verdict (`verify.ok`) or, for a stored game
- * without one, a fresh mid-skill playthrough on seed 1. A game that still carries a claim must be
- * listed in KNOWN with its cause.
- */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -16,7 +8,6 @@ import { playGame } from "@gen/verify/dynamic/bot";
 
 const ROOT = new URL("../../../../", import.meta.url).pathname;
 const CLAIMS = new Set(["progress.softlock", "win.unreachable", "quest.stage_unreachable"]);
-/** Stored games that still carry a claim although the bot wins them, by file, with the cause. */
 const KNOWN: Record<string, string> = {};
 
 function files(dir: string): string[] {
@@ -36,13 +27,13 @@ function stored(): { name: string; spec: GameSpec; ok?: boolean }[] {
     try {
       const spec = parseSpec(raw.spec);
       if (!spec.open) out.push({ name: p.slice(ROOT.length), spec, ok: raw.verify?.ok });
-    } catch { /* a record from an older contract */ }
+    } catch { }
   };
   for (const p of files(join(ROOT, "packages/pipeline/smoke-results"))) add(p, JSON.parse(readFileSync(p, "utf8")));
   const study = join(ROOT, "docs/study");
   for (const day of readdirSync(study)) {
     const b = join(study, day, "bundles");
-    try { for (const f of readdirSync(b)) if (f.endsWith(".json")) add(join(b, f), JSON.parse(readFileSync(join(b, f), "utf8"))); } catch { /* no bundles that day */ }
+    try { for (const f of readdirSync(b)) if (f.endsWith(".json")) add(join(b, f), JSON.parse(readFileSync(join(b, f), "utf8"))); } catch { }
   }
   return out;
 }

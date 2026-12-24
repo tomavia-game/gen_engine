@@ -41,7 +41,6 @@ function Marker({ status }: { status: StageStatus["status"] }) {
   );
 }
 
-/** The work order: each pipeline stage with its live status, time taken and current note. */
 export function StageLedger({ stages }: { stages: readonly StageStatus[] }) {
   const rows = stageRows(stages);
   return (

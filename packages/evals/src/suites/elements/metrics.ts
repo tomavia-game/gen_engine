@@ -1,6 +1,5 @@
 import type { MetricDef } from "../../record";
 
-/** The columns of the "elements" suite. Pure data: the site's index is built from it without loading the suite's code. */
 export const METRICS: MetricDef[] = [
   { id: "validPicks", label: "Valid picks", about: "Share of the library elements the model chose whose id is exactly an element of the library.", unit: "share", better: "higher", kind: "measured", category: "validity" },
   { id: "picks", label: "Picks", about: "Library elements the model chose (behaviour entries with no states of their own).", unit: "count", better: "none", kind: "measured" },

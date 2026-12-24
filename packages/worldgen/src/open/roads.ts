@@ -1,17 +1,3 @@
-/**
- * Roads: urban street grids, arterials between districts and paths in the wilds.
- *
- * Urban districts are cut by two avenues through their centre and then by a
- * seeded binary space partition of each quarter, clipped to the district's
- * cells; the leaves become city blocks. Arterials join the centres of connected
- * districts (through the crossing when one side is sealed), routed by A* that
- * prefers existing roads, so they follow avenues and only cut new road where
- * the network does not reach. Natural districts get paths: a minimum spanning
- * tree over their sites and crossings plus a few extra loops.
- *
- * Every road is kept as a segment list (`OpenGen.segs`) as well as carved into
- * tiles; the road graph is built from the segments.
- */
 import { GEN_PATH_WIDTH, OPEN, Tile, VEHICLE } from "@gen/spec";
 import { route, type RouteOpts } from "./astar";
 import { S, dist, type District, type OpenGen, type RoadKind, type Seg } from "./gen";
@@ -20,7 +6,6 @@ import { segDist } from "./terrain";
 
 const PATH_SLACK = 0.3;
 
-/** Road kind and width for a role, given whether the game has vehicles. */
 export function roadOf(g: OpenGen, role: "avenue" | "street" | "lane" | "path" | "trail"): { kind: RoadKind; w: number } {
   const R = OPEN.road;
   if (!g.hasVehicles) return role === "path" ? { kind: "path", w: R.path } : { kind: "path", w: 3 };
@@ -30,7 +15,6 @@ export function roadOf(g: OpenGen, role: "avenue" | "street" | "lane" | "path" |
   return { kind: "path", w: R.path };
 }
 
-/** Carve a segment into the tiles and remember it. Never cuts the world's edge, barriers, buildings or gates. */
 export function carveSeg(g: OpenGen, s: Seg, record = true): void {
   const { N } = g;
   const hw = s.w / 2;
@@ -86,14 +70,11 @@ export function widenPaths(g: OpenGen): void {
 
 const gateCell = (g: OpenGen, i: number) => g.gate[i] === 1;
 
-/* ------------------------------------------------------------- urban grid */
-
 export function urbanStreets(g: OpenGen, d: District): void {
   const st = styleOf(d).urban;
   if (!st) return;
   const rng = g.rng.fork("streets", d.id);
   const village = d.style === "village";
-  // A village is a crossroads with a small built core; fields and woods around it.
   const av = roadOf(g, village ? "street" : "avenue");
   const stw = roadOf(g, "street");
   const lane = roadOf(g, "lane");
@@ -101,7 +82,6 @@ export function urbanStreets(g: OpenGen, d: District): void {
   const core = village ? 22 + 4 * (d.region.district?.density ?? 3) : Infinity;
   const x0 = Math.max(d.x0, cx - core), y0 = Math.max(d.y0, cy - core), x1 = Math.min(d.x1, cx + core), y1 = Math.min(d.y1, cy + core);
   const half = Math.floor(av.w / 2);
-  // The two avenues through the centre (a village's main roads run the whole district).
   addClipped(g, d, cx, d.y0, cx, d.y1, av.kind, av.w);
   addClipped(g, d, d.x0, cy, d.x1, cy, av.kind, av.w);
   const quads = [
@@ -137,7 +117,6 @@ export function urbanStreets(g: OpenGen, d: District): void {
   for (const q of quads) split(q, 0);
 }
 
-/** An axis-aligned street clipped to the district: carved and recorded where it runs on its land. */
 function addClipped(g: OpenGen, d: District, ax: number, ay: number, bx: number, by: number, kind: RoadKind, w: number): void {
   const { N } = g;
   const horiz = ay === by;
@@ -155,7 +134,6 @@ function addClipped(g: OpenGen, d: District, ax: number, ay: number, bx: number,
   while (k < n) {
     while (k < n && ok(k) !== 1) k++;
     let e = k;
-    // Short water runs are bridged; long ones end the street.
     for (;;) {
       while (e < n && ok(e) === 1) e++;
       let wEnd = e;
@@ -173,15 +151,11 @@ function addClipped(g: OpenGen, d: District, ax: number, ay: number, bx: number,
   }
 }
 
-/* -------------------------------------------------------------- arterials */
-
 const urbanGround = 7, wildGround = 3;
 
-/** Route and carve a road between two points: only the parts off the existing network become new segments. */
 export function connect(g: OpenGen, ax: number, ay: number, bx: number, by: number, o: RouteOpts, kind: RoadKind, w: number, smooth: boolean, fresh = false): boolean {
   const path = route(g, ax, ay, bx, by, o);
   if (!path) return false;
-  // Exact end points so the road meets the place it was asked to reach.
   path[0] = { x: ax, y: ay, road: path[0]!.road };
   path[path.length - 1] = { x: bx, y: by, road: path[path.length - 1]!.road };
   const L = path.length;
@@ -191,10 +165,8 @@ export function connect(g: OpenGen, ax: number, ay: number, bx: number, by: numb
     if (!isNew(k)) { k++; continue; }
     let e = k;
     while (e < L && isNew(e)) e++;
-    // Include one network cell on each side so the new piece joins it.
     const lo = Math.max(0, k - 1), hi = Math.min(L - 1, e);
     let pts = path.slice(lo, hi + 1).map((p) => ({ x: p.x, y: p.y }));
-    // Where the piece meets the network, end exactly on an existing road's centreline.
     if (lo < k) pts[0] = onNetwork(g, pts[0]!);
     if (hi >= e && hi < L) pts[pts.length - 1] = onNetwork(g, pts[pts.length - 1]!);
     if (pts.length >= 2) {
@@ -211,7 +183,6 @@ export function connect(g: OpenGen, ax: number, ay: number, bx: number, by: numb
   return true;
 }
 
-/** The nearest point on an existing road's centreline within a few tiles, or the point itself. */
 export function onNetwork(g: OpenGen, p: { x: number; y: number }): { x: number; y: number } {
   let best = p, bd = 5;
   for (const s of g.segs) {
@@ -234,7 +205,6 @@ export function arterials(g: OpenGen, conns: { a: number; b: number }[]): void {
     const smooth = !A.urban && !B.urban;
     if (cr) {
       const D = g.districts[cr.d]!, Q = g.districts[cr.q]!;
-      // The road through the crossing first (it never cuts the gate cells), then both sides join it.
       if (cr.kind === "channel") g.segs.push({ ax: cr.outer.x, ay: cr.outer.y, bx: cr.inner.x, by: cr.inner.y, kind: "water", w: OPEN.road.water });
       else carveSeg(g, { ax: cr.outer.x, ay: cr.outer.y, bx: cr.inner.x, by: cr.inner.y, kind: kind.kind, w: Math.min(kind.w, cr.width) });
       connect(g, Q.cx, Q.cy, cr.outer.x, cr.outer.y, { allowed: new Set([Q.idx]), ground: Q.urban ? urbanGround : wildGround }, kind.kind, kind.w, !Q.urban);
@@ -245,9 +215,6 @@ export function arterials(g: OpenGen, conns: { a: number; b: number }[]): void {
   }
 }
 
-/* ------------------------------------------------------------------ paths */
-
-/** Paths joining the given points of one district: a minimum spanning tree plus about 20% extra edges. */
 export function pathNetwork(g: OpenGen, d: District, pts: { x: number; y: number }[], role: "path" | "trail" = "path"): void {
   if (pts.length < 2) return;
   const n = pts.length;
@@ -282,9 +249,6 @@ export function pathNetwork(g: OpenGen, d: District, pts: { x: number; y: number
   for (const [a, b] of edges) connect(g, pts[a]!.x, pts[a]!.y, pts[b]!.x, pts[b]!.y, { allowed: new Set([d.idx]), ground: wildGround }, r.kind, r.w, true);
 }
 
-/* -------------------------------------------------------------- polylines */
-
-/** Ramer-Douglas-Peucker simplification. */
 export function simplify(pts: { x: number; y: number }[], eps: number): { x: number; y: number }[] {
   if (pts.length < 3) return pts;
   const keep = new Uint8Array(pts.length);
@@ -303,7 +267,6 @@ export function simplify(pts: { x: number; y: number }[], eps: number): { x: num
   return pts.filter((_, i) => keep[i]);
 }
 
-/** Corner cutting: curves out of a polyline, ends fixed. */
 export function chaikin(pts: { x: number; y: number }[], iters: number): { x: number; y: number }[] {
   let p = pts;
   for (let k = 0; k < iters && p.length >= 3; k++) {

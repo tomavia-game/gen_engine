@@ -1,15 +1,3 @@
-/**
- * V1 survival depth: the needs bars and the food row (docs/FLESHOUT.md).
- *
- * Mounted by OpenHud for every open world. Reads its own optional part of `state.open`
- * (`needs`) and renders nothing when that part is absent.
- *
- * - Needs bars, only for the needs the game has on (hunger, warmth), red below a third,
- *   in the flesh status column (fleshStyle.ts) with the shared bar and chip styles.
- * - The food row: the foods held, best first, each with an "Eat" button (`eat`).
- * - What the interact button does here ("Feed the Ridge Goat Wheat (0 of 2)") is a line
- *   of the prompt stack (PromptStack.tsx), with its control.
- */
 import type { ReactElement } from "react";
 import type { GameSpec, NeedsView } from "@gen/spec";
 import { UI_ATTR } from "../../../input/dom";
@@ -23,7 +11,6 @@ const NEED_LABEL: Record<string, { name: string; color: string }> = {
   warmth: { name: "Warmth", color: "#e86a40" },
 };
 
-/** Foods held, the most filling first (tier, then name). */
 export function heldFoods(spec: GameSpec, inv: Record<string, number>): { id: string; name: string; n: number; tier: number }[] {
   return spec.items
     .filter((i) => i.kind === "food" && (inv[i.id] ?? 0) > 0)
@@ -31,7 +18,6 @@ export function heldFoods(spec: GameSpec, inv: Record<string, number>): { id: st
     .sort((a, z) => z.tier - a.tier || a.name.localeCompare(z.name));
 }
 
-/** A need as a percentage, whichever scale the view uses (0..1 from the sim, 0..100 in older mocks). */
 export function needPct(v: number): number {
   const p = v <= 1 ? v * 100 : v;
   return Math.max(0, Math.min(100, p));

@@ -1,12 +1,3 @@
-/**
- * Runtime asset access: slot keys -> loaded, recoloured textures with frames.
- *
- * Resolution goes through `ResolvedAssets`. A slot may carry alternates; the
- * renderer picks one by a hash of the world position so a forest gets varied
- * trees that stay put between runs. Anything unresolved, unloaded or failed
- * falls back to a placeholder supplied by the caller, so drawing never waits
- * and never shows a hole.
- */
 import { Assets, Rectangle, Texture, type Renderer } from "pixi.js";
 import type { AnimName, Asset, ResolvedAssets } from "@gen/spec";
 import { MAX_ALTS, assetUrl, chooseSlot, slotEntry, slotPool, usesAlts, type SlotChoice } from "./slots";
@@ -16,44 +7,29 @@ import type { PlaceholderArt } from "./placeholders";
 
 export interface VisualFrame {
   tex: Texture;
-  /** Anchor (pivot) as a fraction of the frame. */
   ax: number;
   ay: number;
 }
 
 export interface Visual {
-  /** Whole texture, for tiling fills and backdrops. */
   texture: Texture;
   frames: Partial<Record<AnimName, VisualFrame[]>>;
-  /** Drawn height in tiles at scale 1 (before the slot's scale). */
   tiles: number;
   facing: "right" | "front" | "none";
-  /** Multiplied over the sprite at draw time. */
   tint: number;
   scale: number;
   light?: { r: number; color: string };
-  /** Tiles seamlessly: "xy" or "x". */
   tile?: "xy" | "x";
   placeholder: boolean;
-  /** Library roles, e.g. "vertical" for held weapons drawn pointing up. */
   roles?: string[];
-  /** Asset id, for debugging and alt choice tests. */
   id: string;
 }
 
 export { chooseSlot, type SlotChoice };
 
-/** Kinds drawn as sprites at a known size, which can be resampled to what the screen needs. */
 const SHRINK_KINDS = new Set(["prop", "item", "character", "enemy", "boss", "weapon", "projectile", "effect", "portrait", "backdrop", "creature"]);
 const PX_PER_TILE = 112;
 
-/**
- * How many libraries hold each URL through Pixi's shared `Assets` cache. Two libraries can
- * be alive at once (React StrictMode mounts the player twice; the shell switches between
- * the 3D and 2D renderers mid-game) and get the very same Texture for a URL, so a URL is
- * unloaded only when the last holder lets go; otherwise one library would destroy the
- * other's textures under it.
- */
 const holders = new Map<string, number>();
 function hold(url: string): void {
   holders.set(url, (holders.get(url) ?? 0) + 1);
@@ -71,7 +47,6 @@ export class AssetLibrary {
   private textures = new Map<string, Texture>();
   private pending = new Map<string, Promise<Texture | null>>();
   private failed = new Set<string>();
-  /** Destroyed: loads that finish late let go of their URL instead of keeping it. */
   private dead = false;
   private urlVisuals = new Map<string, string[]>();
   private assetOfUrl = new Map<string, Asset>();
@@ -86,7 +61,6 @@ export class AssetLibrary {
     this.renderer = r;
   }
 
-  /** Asset ids a slot may draw (primary and alternates in use), with their manifest entries. */
   pool(key: string): Asset[] {
     return slotPool(this.resolved, key).map((id) => this.resolved.assets[id]).filter((a): a is Asset => !!a);
   }
@@ -103,7 +77,6 @@ export class AssetLibrary {
     return assetUrl(this.resolved.base, c);
   }
 
-  /** Start (or join) loading the textures for these slot keys, including every alternate. */
   async preload(keys: Iterable<string>): Promise<void> {
     const jobs: Promise<unknown>[] = [];
     for (const key of keys) {
@@ -121,12 +94,6 @@ export class AssetLibrary {
     await Promise.all(jobs);
   }
 
-  /**
-   * Sprites are painted far larger than the screen ever shows them (a
-   * 0.6-tile flower drawn from a 200-pixel cell). Resample each to about
-   * PX_PER_TILE pixels per world tile, which covers a 1080p screen at high
-   * DPI, so an area's art fits comfortably in GPU memory on phones too.
-   */
   private downscale(url: string, t: Texture): Texture {
     const a = this.assetOfUrl.get(url);
     if (!a || !SHRINK_KINDS.has(a.kind) || typeof document === "undefined") return t;
@@ -175,11 +142,6 @@ export class AssetLibrary {
     return p;
   }
 
-  /**
-   * The visual for a slot, or the placeholder if the slot is unresolved or
-   * not loaded yet. A missing texture starts loading in the background, so a
-   * later call returns the real art.
-   */
   visual(key: string, fallbackKey: string, fallback: () => PlaceholderArt, hx?: number, hy?: number, force?: string): Visual {
     const choice = chooseSlot(this.resolved, key, hx, hy, force);
     if (choice) {
@@ -206,7 +168,6 @@ export class AssetLibrary {
       tint = 0xffffff;
     }
     const a = c.asset;
-    // The texture may have been resampled smaller than the file; frames are in file pixels.
     const sk = a && a.w ? tex.width / a.w : 1;
     const frames: Partial<Record<AnimName, VisualFrame[]>> = {};
     if (a && Object.keys(a.frames).length) {
@@ -272,7 +233,6 @@ export class AssetLibrary {
     return v;
   }
 
-  /** A canvas-backed texture cached under a key (procedural textures). */
   canvasTexture(key: string, make: () => HTMLCanvasElement): Texture {
     const k = `c|${key}`;
     const have = this.visuals.get(k);
@@ -283,7 +243,6 @@ export class AssetLibrary {
     return tex;
   }
 
-  /** Loaded texture for a slot (whole image), or null. Used for terrain and backdrops. */
   texture(key: string, hx?: number, hy?: number): { tex: Texture; choice: SlotChoice } | null {
     const c = this.choose(key, hx, hy);
     if (!c) return null;
@@ -295,7 +254,6 @@ export class AssetLibrary {
     return { tex: t, choice: c };
   }
 
-  /** Library URLs a set of slot keys can draw from (primary and alternates). */
   private urlsFor(keys: Iterable<string>): Set<string> {
     const out = new Set<string>();
     for (const key of keys) {
@@ -309,12 +267,6 @@ export class AssetLibrary {
     return out;
   }
 
-  /**
-   * Release every library texture the given slot keys (plus the player and
-   * weapons, which travel between areas) do not use. Called after an area
-   * change so only one area's art is resident: a whole game's library
-   * images can run to hundreds of megabytes, which phones cannot hold.
-   */
   retainOnly(keys: Iterable<string>): void {
     const keep = this.urlsFor([...keys, ...Object.keys(this.resolved.slots).filter((k) => k === "player" || k.startsWith("weapon:") || k.startsWith("portrait:"))]);
     for (const [url, tex] of [...this.textures]) {
@@ -335,7 +287,6 @@ export class AssetLibrary {
     }
   }
 
-  /** Number of library images currently resident (for tests and the harness). */
   get residentCount(): number {
     return this.textures.size;
   }

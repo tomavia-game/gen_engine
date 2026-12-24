@@ -1,8 +1,3 @@
-/**
- * Static rule checks: impossible triggers, game-ending rules at start,
- * contradictions and re-trigger loops. Rules that never fire in play are
- * reported by the progression search.
- */
 import type { Action, GameSpec, Rule } from "@gen/spec";
 import type { Ctx } from "./context";
 import { flagUses } from "./dialogue";
@@ -90,7 +85,6 @@ const hasAction = (spec: GameSpec, d: string, ref: string) => {
   return found;
 };
 
-/** Triggers an action list raises, as "on:ref". */
 function raised(actions: Action[]): string[] {
   const out: string[] = [];
   for (const a of actions) {
@@ -108,7 +102,6 @@ function raised(actions: Action[]): string[] {
   return out;
 }
 
-/** Repeatable rules that re-trigger themselves (directly or through others) loop forever. */
 function checkLoops(ctx: Ctx): void {
   const rules = ctx.spec.rules;
   const repeat = rules.map((r, i) => [r, i] as const).filter(([r]) => !r.once);
@@ -120,7 +113,6 @@ function checkLoops(ctx: Ctx): void {
   }
   const reported = new Set<number>();
   for (const [, start] of repeat) {
-    // DFS for a path back to start.
     const stack: number[][] = [[start]];
     const seen = new Set<number>();
     while (stack.length) {

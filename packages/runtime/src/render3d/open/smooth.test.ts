@@ -1,4 +1,3 @@
-/** Motion helpers: interpolation across frames that ran several sim steps, the camera's heading follow, directional views with hysteresis. */
 import { describe, expect, it } from "vitest";
 import { MOTION, dirView, followAngle, isJump, prevAngle, prevPose, sectorView, ticksSince, viewAngle, wrapAngle, type DirView } from "./smooth";
 import { dirFrame } from "./vehicles";
@@ -7,7 +6,6 @@ const DEG = Math.PI / 180;
 
 describe("interpolation between sim steps", () => {
   it("draws every frame one frame's travel further on, whether a frame ran 0, 1 or 2 steps", () => {
-    // A car at 1 tile per tick, a 50 Hz display over a 60 Hz sim: frames run 1, 1, 1, 1, 2 steps.
     const frame = 1 / 50, dt = 1 / 60;
     let acc = 0, tick = 0, last = 0, px = 0, cx = 0;
     const drawn: number[] = [];
@@ -23,7 +21,6 @@ describe("interpolation between sim steps", () => {
       drawn.push(px + (cx - px) * (acc / dt));
     }
     const steps = drawn.slice(1).map((d, i) => d - drawn[i]!);
-    // Each frame covers 1.2 ticks; a frame that ran two steps no longer shows the same place twice.
     for (const s of steps.slice(2)) expect(s).toBeCloseTo(1.2, 6);
   });
 
@@ -44,7 +41,6 @@ describe("interpolation between sim steps", () => {
 
 describe("the camera's heading follow", () => {
   const turn = (fps: number, t: number) => {
-    // A car turning at 80 degrees a second for 2 s, then straight for 2 s.
     const f = { v: 0, rate: 0 };
     const rate = 80 * DEG;
     let h = 0, lagMax = 0, over = 0, d2 = 0, prevStep = 0;
@@ -105,7 +101,6 @@ describe("the camera's heading follow", () => {
 
 describe("directional views", () => {
   it("without a previous view, pick what the renderer always picked", () => {
-    // The renderer's choice before hysteresis (vehicles.ts dirFrame as it was).
     const before = (heading: number, camYaw: number) => {
       const fx = Math.sin(camYaw), fy = -Math.cos(camYaw), rx = Math.cos(camYaw), ry = Math.sin(camYaw);
       const hx = Math.cos(heading), hy = Math.sin(heading);
@@ -122,7 +117,6 @@ describe("directional views", () => {
   });
 
   it("hold a view across a boundary until the heading is clearly into the next", () => {
-    // Away from the camera, wobbling across the 157.5 degree boundary between "away" and "away-right".
     let v: DirView | null = null;
     let changes = 0, changesRaw = 0, raw: DirView | null = null;
     for (let i = 0; i < 120; i++) {
@@ -136,7 +130,6 @@ describe("directional views", () => {
     }
     expect(changesRaw).toBeGreaterThan(10);
     expect(changes).toBe(0);
-    // A real turn still changes view, once.
     let w: DirView = { i: 4, flip: false };
     let k = 0;
     for (let d = 180; d >= 90; d -= 2) {
@@ -159,13 +152,11 @@ describe("drawn heading", () => {
   it("turns at most the limit per frame, the short way, and leaves ordinary steering alone", async () => {
     const { limitTurn } = await import("./smooth");
     const step = ((MOTION.maxDrawnTurn * Math.PI) / 180) / 60;
-    // A 30 degree swing from a wall glance takes several frames.
     let d = 0;
     let frames = 0;
     while (Math.abs(d - 30 * DEG) > 1e-9 && frames < 100) (d = limitTurn(d, 30 * DEG, step)), frames++;
     expect(frames).toBeGreaterThan(2);
     expect(frames).toBeLessThan(8);
-    // Steering at 200 degrees a second is drawn exactly.
     expect(limitTurn(0, (200 * DEG) / 60, step)).toBeCloseTo((200 * DEG) / 60, 12);
     expect(limitTurn(Math.PI - 0.01, -Math.PI + 0.01, step)).toBeCloseTo(-Math.PI + 0.01, 9);
     expect(limitTurn(undefined, 2, step)).toBe(2);

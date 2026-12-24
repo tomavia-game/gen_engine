@@ -1,9 +1,4 @@
-/**
- * GameSpec -> authoring sections. The inverse of compile() for well-formed
- * specs. Used by tests (round trips over the fixtures) and by the fake model
- * layer, and handy for turning a hand-written spec into repair-prompt context.
- */
-import type { GameSpec, Gate } from "@gen/spec";
+import type { FeelSpec, GameSpec, Gate, HudSpec, TextStyle } from "@gen/spec";
 import { factLines, isFactRule, isReadRule, promisesFacts, promisesReading } from "@gen/verify";
 import { readingTexts } from "./reading";
 import { defaultAxes, type Axes } from "../authoring/axes";
@@ -12,28 +7,25 @@ import type { BarkOut, BriefOut, EncountersOut, NarrativeOut, SkeletonOut, Table
 import { priceTier } from "./open/closure";
 import { decompileOpen } from "./open/decompile";
 
-/** The genre an open world's family is built from (decompiled specs carry no intake). */
 const OPEN_GENRE = { city: "city_sandbox", survival: "survival_sandbox", both: "city_sandbox", core: "open_adventure" } as const;
 
 const g = (x?: Gate) => (x ? { kind: x.kind, ref: x.ref, n: x.n } : { kind: "none", ref: "", n: 0 });
 
 export function decompile(spec: GameSpec): {
   axes: Axes; brief: BriefOut; skeleton: SkeletonOut; narrative: NarrativeOut; encounters: EncountersOut; tables: TablesOut;
-  /** Open-world sections; absent for every other game. */
   open?: OpenSections;
-  /** The game's simulation version (meta.sim, 1 when absent): compile rebuilds it with this one (compile/sim.ts). */
   sim: number;
-  /** #220: the game's run worlds (meta.runs, 0 when absent): compile keeps them on a rebuild. */
   runs: number;
+  feel: FeelSpec | null;
+  hud: HudSpec | null;
+  text: TextStyle | null;
 } {
   const open = decompileOpen(spec);
   const axes: Axes = {
     ...defaultAxes(spec.meta.view, { ...writtenAxes(spec, open?.family), difficulty: spec.meta.difficulty }),
     ...(open?.family === "both" ? { secondaryGenre: "survival_sandbox" as const } : {}),
     tone: spec.meta.tone,
-    // A game with permadeath had it chosen by its creator; compile keeps it only then (deathRule).
     ...(spec.lose.death === "permadeath" ? { permadeath: true } : {}),
-    // The camera an open world starts in was the creator's choice; compile writes it from the axes (decidedCamera).
     ...(open && spec.meta.camera ? { camera: spec.meta.camera } : {}),
   };
   const brief: BriefOut = {
@@ -47,8 +39,6 @@ export function decompile(spec: GameSpec): {
     enemies: spec.enemies.map((e) => ({ name: e.name, archetype: e.archetype, concept: e.look.tags, region: "" })),
     bosses: spec.bosses.map((b) => ({ name: b.name, title: b.title, concept: b.look.tags, phases: [], region: spec.regions.find((r) => r.boss === b.id)?.id ?? "" })),
     progression: "", beats: [], choice: "",
-    // The engagement entries are compile's own (c_engaging_*): it adds them again under the same ids, where a
-    // written-out copy would come back under a new one.
     checklist: spec.brief.checklist.filter((c) => !c.id.startsWith("c_engaging_")).map((c) => ({ text: c.text, check: c.check, ref: c.ref, n: c.n })),
     designNotes: [], titleCard: spec.meta.synopsis,
   };
@@ -63,7 +53,6 @@ export function decompile(spec: GameSpec): {
     bosses: spec.bosses.map((b) => ({ id: b.id, name: b.name, title: b.title, lookTags: b.look.tags, toughness: b.toughness, movement: b.movement, flying: b.flying, scale: b.look.scale ?? 1.2 })),
     npcs: spec.npcs.map((n) => ({
       id: n.id, name: n.name, role: n.role, lookTags: n.look.tags, personality: n.bible.personality, voice: n.bible.voice, wants: n.bible.wants, region: n.region, at: n.at,
-      // Open worlds write shop prices as tiers.
       shop: open ? n.shop.map((x) => ({ item: x.item, price: priceTier(x.price) })) : n.shop,
     })),
     items: spec.items.map((i) => ({ id: i.id, name: i.name, kind: i.kind, lookTags: i.look.tags, ref: i.ref, n: i.n })),
@@ -74,7 +63,6 @@ export function decompile(spec: GameSpec): {
       beats: r.beats, boss: r.boss, landmarks: r.landmarks, connections: r.connections.map((c) => ({ to: c.to, gate: g(c.gate) })), intro: r.intro,
     })),
     start: spec.start,
-    // Open worlds: missions live in their own section.
     quests: spec.quests.filter((q) => !q.mission).map((q) => ({ ...q })),
     rules: spec.rules.filter((r) => !isFactRule(spec, r) && !isReadRule(spec, r)).map((r) => ({ ...r })),
     ...(promisesFacts(spec) ? { facts: [...factLines(spec)].map(([region, fact]) => ({ region, fact })) } : {}),
@@ -94,7 +82,6 @@ export function decompile(spec: GameSpec): {
       enemies: open ? r.enemies.map((m) => ({ enemy: m.enemy, weight: m.weight, when: m.when ?? "any" })) : r.enemies,
       waveCount: r.waves?.count ?? 0, waveSeconds: r.waves?.seconds ?? 0,
     })),
-    // In full, on the enemy that uses each (a library element compiles to its states, so it round-trips as written-out states).
     behaviors: spec.behaviors.map((b) => ({
       id: b.id,
       enemy: spec.enemies.find((e) => e.behavior === b.id)?.id ?? "",
@@ -110,19 +97,12 @@ export function decompile(spec: GameSpec): {
     look: { treatment: spec.look.treatment, uiTheme: spec.look.uiTheme, sfxKit: spec.look.sfxKit, health: spec.look.health, music: spec.look.music },
     regions: spec.regions.map((r) => ({ region: r.id, palette: r.palette })),
   };
-  return { axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}), sim: spec.meta.sim ?? 1, runs: spec.meta.runs ?? 0 };
+  return {
+    axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}),
+    sim: spec.meta.sim ?? 1, runs: spec.meta.runs ?? 0, feel: spec.feel ?? null, hud: spec.meta.hud ?? null, text: spec.meta.text ?? null,
+  };
 }
 
-/**
- * The axes a compiled game shows it was made with, as far as compile reads them back: decompiled specs carry
- * no intake, and a revision (packages/pipeline/src/revise/) builds a published game again from its sections,
- * so what compile decided from the axes must come out the same.
- * - combat: compile adds its engagement goals (c_engaging_*) to every game with fighting and to no other, so a
- *   game with an attack and a fighting goal fought; one without either did not.
- * - genre: a fighting game without a boss goal was of a genre whose climax is no boss fight (compile adds
- *   c_engaging_boss to all others). The stand-in genre is one compile treats alike in every other respect.
- * - structure: a side-view hub survives compile only in a game built for backtracking.
- */
 function writtenAxes(spec: GameSpec, family?: keyof typeof OPEN_GENRE): { genre: string; combat: string; structure?: string } {
   if (family) return { genre: OPEN_GENRE[family], combat: "mixed", structure: "open_world" };
   const side = spec.meta.view === "side";
@@ -133,13 +113,11 @@ function writtenAxes(spec: GameSpec, family?: keyof typeof OPEN_GENRE): { genre:
   return { genre, combat, ...(side && spec.regions.some((r) => r.layout === "side_hub") ? { structure: "connected" } : {}) };
 }
 
-/** The player can attack: a primary weapon of a kind that hits, or any such weapon (compile's combatOn). */
 function hasAttack(spec: GameSpec): boolean {
   const primary = spec.weapons.find((w) => w.id === spec.player.primary);
   return primary ? primary.kind !== "none" : spec.weapons.some((w) => w.kind !== "none");
 }
 
-/** A compiled bark as the narrative section writes it (the inverse of compile/open/story.ts buildBarks). */
 function barkOut(npc: string, b: NonNullable<GameSpec["npcs"][number]["barks"]>[number]): BarkOut {
   const c = b.if[0];
   if (!c) return { npc, text: b.text, when: "always", ref: "" };

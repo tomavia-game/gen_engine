@@ -36,11 +36,9 @@ describe("protected names", () => {
     expect(COMMON_PHRASE_NAMES["Harvest Moon"]).toBe("Autumn Moon");
     expect(findProtectedNames("Harvest Moon Stag")).toEqual(["Harvest Moon"]);
     expect(findProtectedNames("A farming game like Harvest Moon.")).toEqual(["Harvest Moon"]);
-    // Longer titles are caught: no exemption by position.
     expect(findProtectedNames("Far Cry Primal")).toEqual(["Far Cry"]);
     expect(findProtectedNames("Story of Seasons Pioneers")).toEqual(["Story of Seasons"]);
     expect(findProtectedNames("Sea of Stars Odyssey")).toEqual(["Sea of Stars"]);
-    // Ordinary lower-case use is not a title.
     expect(findProtectedNames("We sang under the harvest moon, a far cry from home.")).toEqual([]);
     for (const n of Object.keys(COMMON_PHRASE_NAMES)) expect(CASE_SENSITIVE_NAMES, n).toContain(n);
   });

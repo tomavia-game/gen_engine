@@ -1,4 +1,3 @@
-/** Quest, dialogue and rule flows for both reference games, on hand-built worlds. */
 import { describe, expect, it } from "vitest";
 import { Button, type SimEvent } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -11,7 +10,6 @@ const ev = (list: SimEvent[], t: SimEvent["t"]) => list.filter((e) => e.t === t)
 const npc = (ref: string) => ({ spawn: { kind: "npc" as const, ref } });
 const ent = (g: Game, pred: (e: Entity) => boolean) => (g.state.entities as Entity[]).find(pred);
 
-/** Walk horizontally until next to x, then press Interact. Returns the events. */
 function talkAt(g: Game, x: number): SimEvent[] {
   const dir = Math.sign(x - g.player.x);
   const out: SimEvent[] = [];
@@ -88,13 +86,12 @@ describe("Emberwake (side)", () => {
     all = all.concat(run(g, 1));
     expect(ev(all, "banner").some((e) => e.t === "banner" && e.text === "The Pinewood")).toBe(true);
 
-    // Talk to Tamsin: conditional start, choices, node actions.
     talkAt(g, 8.5);
     expect(g.state.mode).toBe("dialogue");
     expect(g.state.dialogue).toMatchObject({ who: "old_tamsin", name: "Old Tamsin", emote: "smug" });
     run(g, 1, { ui: { type: "dialogue_advance" } });
     expect(g.state.dialogue?.choices.map((c) => c.enabled)).toEqual([true, true]);
-    run(g, 1, { ui: { type: "dialogue_advance" } }); // needs a choice: stays
+    run(g, 1, { ui: { type: "dialogue_advance" } });
     expect(g.state.dialogue?.choices.length).toBe(2);
     run(g, 1, { ui: { type: "dialogue_choice", index: 0 } });
     expect(g.state.flags.met_tamsin).toBe(true);
@@ -111,7 +108,6 @@ describe("Emberwake (side)", () => {
     run(g, 2);
     expect(g.state.mode).toBe("playing");
 
-    // The exit needs dash; the chest gives the boots.
     all = walkTo(g, () => g.player.x > 36.5, 1, 400);
     expect(g.state.areaId).toBe("pinewood");
     all = talkAt(g, 16.5);
@@ -125,7 +121,6 @@ describe("Emberwake (side)", () => {
     expect(g.state.player.inventory.beacon_key).toBe(1);
     expect(main().text).toBe("Defeat the Rime Warden");
 
-    // Summit: a rule banner, the boss fight, the beacon.
     all = walkTo(g, () => g.state.areaId === "summit" && g.state.mode === "playing", 1);
     all = all.concat(run(g, 2));
     expect(all.some((e) => e.t === "banner" && e.text === "Something waits in the cold.")).toBe(true);
@@ -189,7 +184,6 @@ describe("The Last Lantern Route (top)", () => {
     expect(g.state.player.inventory).toMatchObject({ letter_fen: 1, letter_sedge: 1, letter_miller: 1 });
     expect(route().text).toBe("Deliver Fen's letter");
 
-    // Fen: delivery on interact, dialogue, then her shop.
     talkAt(g, 14.5);
     expect(g.state.player.inventory.letter_fen).toBeUndefined();
     expect(route().text).toBe("Deliver Sedge's letter on the Marsh Road");
@@ -208,7 +202,6 @@ describe("The Last Lantern Route (top)", () => {
     run(g, 1, { ui: { type: "close" } });
     expect(g.state.mode).toBe("playing");
 
-    // Marsh road: Sedge's choice.
     walkTo(g, () => g.state.areaId === "marsh_road" && g.state.mode === "playing", 1);
     run(g, 2);
     talkAt(g, 8.5);
@@ -223,7 +216,6 @@ describe("The Last Lantern Route (top)", () => {
     expect(g.state.player.inventory.cellar_key).toBeUndefined();
     expect(route().text).toBe("Deliver the unaddressed letter");
 
-    // The miller: a choice that only exists after doubting.
     talkAt(g, 8.5);
     expect(route().text).toBe("Face what waits below");
     run(g, 1, { ui: { type: "dialogue_advance" } });
@@ -234,7 +226,6 @@ describe("The Last Lantern Route (top)", () => {
     expect(all.some((e) => e.t === "toast" && e.text === "The Unread is weakened.")).toBe(true);
     expect(g.state.flags.letter_read).toBe(true);
 
-    // The boss: the phase-1 rule fires at the start of the fight.
     all = walkTo(g, () => !!g.state.boss, 1, 600);
     all = all.concat(run(g, 2));
     expect(all.some((e) => e.t === "banner" && e.text === "The words reach it.")).toBe(true);

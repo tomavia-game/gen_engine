@@ -1,19 +1,10 @@
-/**
- * The objective waypoint: a bobbing marker above the target when it is on screen,
- * an arrow on the screen edge pointing at it when it is not.
- *
- * It follows the camera every animation frame (the HUD store only publishes a few
- * times a second), so it reads the store and projects through `ctx.project` in its
- * own requestAnimationFrame loop and writes styles directly, without re-rendering.
- * Absent `project` or a target, it draws nothing.
- */
 import { useEffect, useRef, type ReactElement } from "react";
 import type { SimState } from "@gen/spec";
 import { useHud } from "../context";
 import { waypointTarget } from "../objectives";
+import { useDirector } from "../screenText";
 import { dodge, formatDistance, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
 
-/** Widgets the edge arrow keeps off. Re-measured every few frames. */
 const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,[data-gx-avoid]";
 
 function rectOf(el: Element, origin: DOMRect): Rect {
@@ -27,6 +18,7 @@ function playerOf(s: SimState) {
 
 export function Waypoint(): ReactElement | null {
   const { project, drawnTop, store, view } = useHud();
+  const director = useDirector();
   const ref = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<SVGSVGElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
@@ -42,6 +34,7 @@ export function Waypoint(): ReactElement | null {
     let avoid: Rect[] = [];
     let em = 16;
     let last = { name: "", dist: "", mode: "", side: "" };
+    let pulse = false;
     const hide = () => {
       if (last.mode !== "none") {
         el.style.opacity = "0";
@@ -67,7 +60,6 @@ export function Waypoint(): ReactElement | null {
         avoid = Array.from(host.querySelectorAll(AVOID)).map((x) => rectOf(x, box)).filter((r) => r.right > r.left);
       }
 
-      // Anchor clear above the target's drawn top (sprite and its marker), else above its collider.
       const a = project(tx, pinAnchorY(ty, th, view, live ? drawnTop?.(live.id) : null));
       const o = pe ? project(pe.x, pe.y - (view === "side" ? pe.h * 0.5 : 0)) : null;
       const inset = 2.2 * em;
@@ -83,9 +75,7 @@ export function Waypoint(): ReactElement | null {
       let opacity = nearFade(dist);
       let x = p.x, y = p.y, side = "";
       if (p.mode === "on") {
-        // Never sit on the player: fade a marker that overlaps them.
         if (o && Math.abs(o.x - x) < 2.4 * em && Math.abs(o.y - y) < 2.4 * em) opacity = Math.min(opacity, 0.3);
-        // Open worlds: a target under a HUD panel (the minimap, the mission card) keeps its marker beside the panel.
         if (s.open) {
           const lw = labelRef.current?.offsetWidth ?? 0;
           const ext = { left: Math.max(1.2 * em, lw / 2), right: Math.max(1.2 * em, lw / 2), up: 3.4 * em, down: 0.4 * em };
@@ -106,6 +96,7 @@ export function Waypoint(): ReactElement | null {
       el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       el.style.opacity = opacity.toFixed(2);
       const distText = p.mode === "edge" && Number.isFinite(dist) ? formatDistance(dist) : "";
+      if (pulse !== director.pulsing) el.dataset.pulse = (pulse = director.pulsing) ? "1" : "0";
       if (last.mode !== p.mode) el.dataset.mode = p.mode;
       if (last.side !== side) el.dataset.side = side;
       if (last.name !== t.label && nameRef.current) nameRef.current.textContent = t.label;
@@ -114,7 +105,7 @@ export function Waypoint(): ReactElement | null {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [project, drawnTop, store, view]);
+  }, [project, drawnTop, store, view, director]);
 
   if (!project) return null;
   return (

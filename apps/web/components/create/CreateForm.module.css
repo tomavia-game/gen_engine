@@ -100,7 +100,6 @@
   min-width: 168px;
 }
 
-/* The access code row, shown only when the site asks for one. */
 .code {
   display: flex;
   flex-wrap: wrap;
@@ -138,7 +137,6 @@
   outline-offset: 1px;
 }
 
-/* The model switch, shown only when the server offers SubQ Savant. */
 .model {
   display: flex;
   align-items: flex-start;
@@ -182,7 +180,6 @@
   cursor: default;
   opacity: 0.6;
 }
-/* The global focus ring squares its corners; keep the pill shape. */
 .model .switch:focus-visible {
   outline: 3px solid var(--ink-600);
   outline-offset: 3px;
@@ -230,8 +227,6 @@
     flex: 1;
   }
 }
-
-/* ---------------------------------------------------------------- examples */
 
 .examples {
   display: grid;
@@ -347,7 +342,6 @@
   }
 }
 
-/* Waiting for the page's script (CreateForm's `ready`): the button cannot be pressed yet but looks as it always does. */
 .submit.submit[data-waiting] {
   opacity: 1;
   cursor: progress;

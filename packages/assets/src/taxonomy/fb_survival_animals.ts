@@ -1,20 +1,3 @@
-/**
- * Feedback round, stream I: animals (`fb_animals`) and animals with walk frames (`fb_animals_walk`).
- *
- * `fb_animals`: the kinds survival and frontier games asked for and got a wrong animal for (a husky drawn
- * as a parrot, a coyote as a donkey, an otter as a pheasant), and what the new areas need (frontier, snow,
- * tropical, far future, haunted). Same convention as the fleshing-out animals (`animalSheet` in
- * jobs_flesh.ts): kind `creature`, one side view facing right, roles for the creature kinds.
- *
- * Fish are left out on purpose: fish creatures never become entities (sim/src/open/wild/data.ts keeps only
- * land animals; OpenWorld3D preloads no fish art), so a `creature:<fish>` slot is never drawn; a catch
- * shows its item icon.
- *
- * `fb_animals_walk`: the sixteen land animals games use most, redrawn as a three-pose strip (idle, walk,
- * walk; `poses` job type) under new ids (`<old id>_w`) with the original's roles, tags and biomes plus the
- * role `animated`. The 3D layer (render3d/open/flesh/wild.ts) already plays `frames.walk` of a
- * `creature:<id>` slot; the old single views stay for published games.
- */
 import { posePrompt } from "../style";
 import { ANIMAL_SHEETS, type AnimalDef } from "./flesh";
 import type { Entry, Job } from "./jobs";
@@ -30,7 +13,6 @@ const TOWN = ["city", "downtown", "suburbs", "harbor", "village", "farm"];
 const COLD = ["snow", "mountain"];
 const FRONTIER = ["desert", "meadow", "farm", "mountain", "ruins"];
 
-/** Six animals per sheet, in sheet order. */
 export const FB_ANIMAL_SHEETS: { id: string; what: string; animals: AnimalDef[] }[] = [
   {
     id: "fb_animals_dogs", what: "working dogs, wild dogs and cats",
@@ -100,14 +82,6 @@ export const FB_ANIMAL_SHEETS: { id: string; what: string; animals: AnimalDef[] 
   },
 ];
 
-/* ------------------------------------------------------------ walk frames */
-
-/**
- * The sixteen land animals that resolved most often in the stored games (packages/pipeline/smoke-results
- * plus the fixtures, resolved offline against the library of 2026-12-14): deer 9, pony 9, white goat 7,
- * mountain goat 7, hen 5, fox 4, snow hare 4, rabbit 4, moon stag 3, then duck, horse, sheep, wolf pup,
- * camel, crab 2 each and the dog. Fish (trout 8, salmon 5, reef fish 3) are never drawn as animals.
- */
 const WALKERS = [
   "red deer", "pony", "white goat", "mountain goat", "hen", "red fox", "snow hare", "brown rabbit",
   "moon stag", "duck", "brown horse", "sheep", "wolf pup", "camel", "crab", "dog",
@@ -115,7 +89,6 @@ const WALKERS = [
 
 const ANIMALS = new Map(ANIMAL_SHEETS.flatMap((s) => s.animals).map((x) => [x.name, x]));
 
-/** The walk cycle of an animal in three cells: a calm stand and two opposite steps. */
 function walkPoses(x: AnimalDef): string[] {
   if (x.roles.includes("crab")) return ["standing still", "scuttling sideways, legs in a first position", "scuttling sideways, legs in the opposite position"];
   if (x.roles.includes("bird")) return ["standing calmly", "walking, the near foot stepping forward", "walking, the far foot stepping forward"];
@@ -123,7 +96,6 @@ function walkPoses(x: AnimalDef): string[] {
   return ["standing calmly", "walking, near front leg and far hind leg stepping forward", "walking, far front leg and near hind leg stepping forward"];
 }
 
-/** Same tags, roles and biomes as `animalEntry` gives the original, plus `animated`; a new id. */
 function walkEntry(uid: Uid, x: AnimalDef): Entry {
   return {
     id: uid(`crt_${slug(x.name)}_w`), kind: "creature", name: title(x.name),
@@ -143,7 +115,6 @@ function walkJob(uid: Uid, x: AnimalDef): Job {
       cols: 3, rows: 1, poses: walkPoses(x), scale: "natural animal proportions, drawn at the same size in every cell, filling most of its cell",
     }),
     anims: ["idle", "walk", "walk"],
-    // Height of the idle pose in the atlas: about the size the single views have (up to 384 px on the long side).
     height: low ? 200 : 300,
     entries: [walkEntry(uid, x)],
   };

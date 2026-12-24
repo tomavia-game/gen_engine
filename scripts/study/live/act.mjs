@@ -1,18 +1,12 @@
-// The person-like player of play-live.mjs: reads what the screen tells a player (the guide's
-// instruction, its "how" line and marker, the tracker, the cards) and answers with real keyboard
-// input through the page, using the game's own bindings (runtime/src/input/bindings.ts and
-// openBindings.ts). It is a simple player on purpose: where it makes no progress for a while it
-// records a stuck beat with everything it saw and tried, and in tour mode jumps ahead by injection.
 import { hudText } from "./page.mjs";
 import { routeTop, roadRoute, sideProbe, project, stepAlong, axisKeys, routeSide, sideReach } from "./nav.mjs";
 import { pickRide, steerPlan, routeLength, needsFeet, dismountNow, Approach, RIDE_OVER, RUN_OVER, footSteer, turnMs } from "./travel.mjs";
 import { Walker } from "./walker.mjs";
 import { survivalStep, craftWith, placeWith, needAction, carriedLight, nearestLight, lightItems, approachPoint, solidAround, PLACE_NEAR, WARM_ENOUGH, STATION_REACH, AT_SIDE } from "./survive.mjs";
 
-const SLICE = 20; // ticks of input between two looks at the screen
-const WALK_SLICE = 10; // shorter while walking a route, so a turn is not overshot
+const SLICE = 20;
+const WALK_SLICE = 10;
 
-/** A guide/quest signature that ignores running counts, so "2 of 5" ticking up is progress, not a new step. */
 const norm = (t) => (t || "").replace(/\d+/g, "#");
 const angDiff = (a) => {
   while (a > Math.PI) a -= Math.PI * 2;
@@ -20,11 +14,6 @@ const angDiff = (a) => {
   return a;
 };
 
-/**
- * Where to step to get out of a telegraph's area from (px, py): a direction, or null when outside it.
- * Circle: away from the centre. Ring: out of the band. Line and rect: sideways off the line. Cone: away
- * from its tip, sideways.
- */
 export function escapeFrom(t, px, py, pad = 0.6) {
   const rx = px - t.x, ry = py - t.y, d = Math.hypot(rx, ry);
   const away = d > 0.01 ? { x: rx / d, y: ry / d } : { x: 1, y: 0 };
@@ -56,16 +45,8 @@ export function escapeFrom(t, px, py, pad = 0.6) {
   }
 }
 
-/** --mode passive: foes closer than this (tiles) are run from. */
 export const PASSIVE_KEEP = 4;
 
-/**
- * --mode passive: the spot to wait at, worked out in the page from the built world (like nav.mjs routeTop):
- * the floor cell reachable from the player inside an open 5x5 patch (a room, not a corridor or a doorway),
- * farthest from what the game asks the player to look after: the targets of active defend steps, else the
- * guide's marker, else where the player stands. `fixed` ({x, y}, --passive-spot) is used as given.
- * Returns { x, y, from } or null when the area is not known.
- */
 export function hideSpot(args) {
   const [px, py, fixed] = args ?? [];
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
@@ -112,10 +93,6 @@ export function hideSpot(args) {
   return best ? { ...best, from } : null;
 }
 
-/**
- * --mode passive: which way to run from the foes close by: away from each, the nearest counting most,
- * with a pull toward the waiting spot when that does not lead back toward them. A unit vector.
- */
 export function fleeVector(px, py, foes, spot) {
   let vx = 0, vy = 0;
   for (const f of foes) {
@@ -144,7 +121,7 @@ export class Player {
   constructor(h) {
     this.h = h;
     this.prev = null;
-    this.lights = []; // torches and fires this player placed: places to warm up at (survive.mjs)
+    this.lights = [];
     this.warming = false;
     this.seen = { area: new Set(), region: new Set(), wave: new Set(), boss: new Set(), vehicle: new Set(), dialogue: new Set(), building: 0, night: 0, shop: new Set(), menu: new Set(), help: false, map: false, pause: false };
     this.lastGuideBeat = -1e9;
@@ -158,7 +135,6 @@ export class Player {
     this.interactTries = 0;
   }
 
-  // ------------------------------------------------------------ the opening: title, intro, briefing
   async opening() {
     const { h } = this;
     let s = await h.S();
@@ -183,7 +159,6 @@ export class Player {
       } else await h.page.waitForTimeout(500);
       await h.page.waitForTimeout(700);
     }
-    // The goal briefing card over the first frame of play.
     const brief = await h.page.$(".gx-brief");
     if (brief) {
       await h.shot("briefing", await this.text());
@@ -201,12 +176,10 @@ export class Player {
     return this.h.page.evaluate(hudText);
   }
 
-  /** A key press through the game's bindings (play-live.mjs keys.press). */
   async press(k) {
     await this.h.keys.press(k);
   }
 
-  /** Forget the step being worked on (a new state was loaded). */
   reset() {
     this.ended = false;
     this.route = null;
@@ -216,11 +189,6 @@ export class Player {
     this.progress = { sig: "", tick: 0, best: Infinity, episodes: 0, tried: [] };
   }
 
-  // ------------------------------------------------------------ the main loop
-  /**
-   * Play until the game ends (or the budget does). With `limitSec`, stop after that many sim seconds or
-   * when the mission active at the start passes. Returns why it stopped.
-   */
   async play({ limitSec = 0 } = {}) {
     const { h } = this;
     const s0 = await h.S();
@@ -242,8 +210,6 @@ export class Player {
       });
       await this.observe(s, tap);
       if (this.ended) return s.mode === "won" || s.mode === "lost" ? s.mode : "gave up";
-      // A beat's screenshot can take wall seconds: act on what the screen shows now, not before the shot
-      // (the live run crafted from where it had stood before a shot and was told no Workbench was near).
       s = (await h.S()) ?? s;
       if (limitSec && (s.tick - startTick) / 60 >= limitSec) return "time";
       if (limitSec && mission && s.quests.find((q) => q.id === mission)?.state === "done") {
@@ -311,7 +277,6 @@ export class Player {
         default:
           await h.page.waitForTimeout(500);
       }
-      // Passive play makes no progress on purpose: it waits for the game to end or the budget to run out.
       if (h.opts.mode !== "passive") await this.checkStuck(await h.S());
       await this.periodic();
     }
@@ -320,8 +285,6 @@ export class Player {
   async periodic() {
     const s = await this.h.S();
     if (!s || s.mode !== "playing") return;
-    // On a long drive a picture every half minute is the same street again (and costs most in 3D):
-    // while driving away from the marker's neighbourhood, take one only every three periods.
     const t = s.guide?.t;
     const far = t && t.area === s.area ? Math.hypot(t.x - (s.o?.vx ?? s.x), t.y - (s.o?.vy ?? s.y)) > 30 : true;
     const every = s.o?.vehicle && Math.abs(s.o.vehicle.speed) > 2 && far ? this.h.opts.shotEvery * 3 : this.h.opts.shotEvery;
@@ -331,7 +294,6 @@ export class Player {
     }
   }
 
-  // ------------------------------------------------------------ what changed: beats
   async observe(s, events) {
     const { h } = this;
     const p = this.prev ?? s;
@@ -350,7 +312,6 @@ export class Player {
           if (e.state === "intro" && !this.seen.boss.has(e.ref)) {
             this.seen.boss.add(e.ref);
             add(`boss_${e.ref}`, e.bark);
-            // --boss-touch: walk into it during its first seconds, once per boss (see touchBoss).
             if (this.h.opts.bossTouch !== false) this.touch = { ref: e.ref, intro: e.tick ?? s.tick, hurt: 0, hits: 0, phase: "approach" };
           } else if (e.state !== "intro") add(`boss_${e.state}`, `${e.ref} phase ${e.phase}${e.bark ? `: ${e.bark}` : ""}`);
           break;
@@ -395,7 +356,6 @@ export class Player {
           if (e.state !== "step") add(`job_${e.state}`, e.text);
           break;
         case "death":
-          // A death is what the sim says is one: the player's own death event (modes.ts).
           if (e.kind === "player") {
             this.lastDeathTick = e.tick;
             this.death(s.mode === "dead" ? s : p);
@@ -418,9 +378,6 @@ export class Player {
           }
           break;
         case "respawn":
-          // A respawn with no death before it is a hazard touch or a fall into a pit: some health lost and
-          // put back on the last safe ground (player/common.ts). Listed apart from deaths.
-          // One touch can put the player back twice in a row: one touch per health loss, merged within a second.
           if (e.tick - (this.lastDeathTick ?? -1e9) > 600 && e.tick - (this.lastHazardTick ?? -1e9) > 60) {
             this.lastHazardTick = e.tick;
             const hz = { tick: e.tick, sim: this.h.simSec(s), area: s.area, from: p.x !== undefined ? [+p.x.toFixed(1), +p.y.toFixed(1)] : null, to: [+e.x.toFixed(1), +e.y.toFixed(1)], hp: `${Math.round(s.hp)}/${s.maxHp}` };
@@ -435,18 +392,15 @@ export class Player {
         default:
       }
     }
-    // Open world: a district never seen before.
     if (s.o?.region && !this.seen.region.has(s.o.region)) {
       this.seen.region.add(s.o.region);
       if (this.seen.region.size > 1) add(`district_${s.o.region}`, "");
     }
-    // A new step from the guide without a quest event (a key to fetch first, a door to find).
     const gNew = norm(s.guide?.text), gOld = norm(p.guide?.text);
     if (gNew && gNew !== gOld && !beats.some(([n]) => n.startsWith("quest_") || n.startsWith("mission_")) && (s.tick - this.lastGuideBeat) / 60 > 4) {
       this.lastGuideBeat = s.tick;
       add("guide", s.guide.text);
     }
-    // Cards and screens.
     if (s.mode !== p.mode || (s.mode === "dialogue" && s.dialogue?.text !== p.dialogue?.text)) {
       switch (s.mode) {
         case "dialogue": {
@@ -473,7 +427,6 @@ export class Player {
           add("mission_failed_card", `${s.o?.failed?.title}: ${s.o?.failed?.why}`);
           break;
         case "dead": {
-          // Counted by the death event; the death screen adds its text (or counts it when the event was missed).
           const last = this.h.run.deaths[this.h.run.deaths.length - 1];
           if (last && s.tick - (this.lastDeathTick ?? -1e9) < 180) last.text = s.deathText || last.text;
           else this.death(s);
@@ -482,11 +435,9 @@ export class Player {
         }
         case "won":
         case "lost":
-          // Recorded by the ending capture below (the sim's end event, or this mode without one).
           this.endEvent ??= { t: "end", result: s.mode, text: "", tick: s.tick };
           break;
         case "title":
-          // Back on the title after an ending: the game restarted behind the end card.
           if (p.mode === "won" || p.mode === "lost" || this.endEvent) {
             const f = { tick: s.tick, sim: h.simSec(s), what: "the game restarted after the end card (back on the title)" };
             h.run.restartAfterEnd = f;
@@ -515,7 +466,6 @@ export class Player {
     for (const [name, note] of beats.slice(0, 4)) await h.shot(name, note);
     if (this.endEvent && !this.ended) await this.ending(this.endEvent);
     for (const [name, note] of beats.slice(4)) h.record(name, note, "", s);
-    // The help panel and the map once each, early, as a curious person would open them.
     if (s.mode === "playing" && !this.seen.help && h.simSec(s) > 20) {
       this.seen.help = true;
       await this.peek("KeyH", "what_now");
@@ -524,7 +474,6 @@ export class Player {
       this.seen.map = true;
       await this.peek("KeyM", "map");
     }
-    // The weapon wheel once in an open world, when there is more than one weapon to pick from (held V).
     if (s.mode === "playing" && s.open && !this.seen.wheel && h.simSec(s) > 50 && !s.o?.vehicle && [s.weapons.primary, s.weapons.secondary, s.weapons.special].filter(Boolean).length > 1) {
       this.seen.wheel = true;
       await h.keys.release();
@@ -540,10 +489,6 @@ export class Player {
     }
   }
 
-  /**
-   * The game ended (the sim's end event): press nothing (the page blocks the script's keys from that event
-   * on, page.mjs), let the end card come up fully, take it with the DOM pass, keep its text, and end the run.
-   */
   async ending(e) {
     const { h } = this;
     this.ended = true;
@@ -560,7 +505,6 @@ export class Player {
     }
   }
 
-  /** Open a screen, take its picture and close it again. */
   async peek(key, name) {
     const { h } = this;
     await h.keys.release();
@@ -582,18 +526,15 @@ export class Player {
     this.h.run.deaths.push(d);
   }
 
-  // ------------------------------------------------------------ cards
   async dialogue(s) {
     const { h } = this;
     await h.keys.release();
     const ch = s.dialogue?.choices ?? [];
     if (ch.length) {
-      // First choice by default; "vary" walks through the answers across the game.
       let pick = 0;
       if (h.opts.choice === "vary") pick = this.choiceN++ % ch.length;
       while (pick < ch.length && !ch[pick].enabled) pick++;
       if (pick >= ch.length) pick = 0;
-      // Let the text finish (a press finishes the typewriter first), then move down to the answer.
       await this.press("KeyE");
       await h.page.waitForTimeout(500);
       for (let i = 0; i < pick; i++) {
@@ -615,7 +556,6 @@ export class Player {
     await h.page.waitForTimeout(800);
     const n = await h.S();
     if (n?.mode === "levelup") {
-      // Confirm did not pick: click the first card as a mouse user would.
       await h.page.evaluate(() => document.querySelector(".gx-ui [data-gx-nav], .gx-ui .gx-card, .gx-ui button")?.click());
       await h.page.waitForTimeout(800);
     }
@@ -625,9 +565,6 @@ export class Player {
     const { h } = this;
     await h.keys.release();
     await h.page.waitForTimeout(500);
-    // A person buys one thing they can afford, then leaves: rounds for a gun they carry when the shop
-    // has them, else the first affordable item. The keyboard selection is moved onto it first (the shop
-    // opens with focus on some row; Enter buys the focused one).
     const k = `bought:${s.shop?.npc}`;
     if (!this.seen.shop.has(k) && s.shop?.items.some((i) => i.affordable)) {
       this.seen.shop.add(k);
@@ -647,7 +584,6 @@ export class Player {
         at = await focused();
       }
       if (at !== i) {
-        // The keys did not reach it (focus elsewhere): click it as a mouse user would.
         await h.page.evaluate((n) => document.querySelectorAll(".gx-ui .gx-shop-row")[n]?.click(), i);
       } else await this.press("Enter");
       await h.page.waitForTimeout(600);
@@ -664,44 +600,29 @@ export class Player {
     }
   }
 
-  // ------------------------------------------------------------ playing
-  /** One slice of play: pick what to do from the guide and the screen, hold the keys for a few ticks. */
   async act(s) {
     const { h } = this;
     if (s.x === undefined) return h.waitTicks(SLICE);
     const foe = this.foe(s);
     let tgt = s.guide?.t && s.guide.t.area === s.area ? s.guide.t : null;
-    // Losing the law has no marker: head away from the search circle, as the how line says.
     if (!tgt && s.open && s.o?.wanted > 0) tgt = this.escapeTarget(s);
     const dist = tgt ? Math.hypot(tgt.x - s.x, tgt.y - s.y) : Infinity;
-    // Fight what is close and hostile, unless the step is a drive.
-    // Running from the law is not a fight unless the step says so.
     const fleeing = s.o?.wanted > 0 && !/defeat|fight|take down|kill|shoot|destroy|clear/i.test(s.guide?.text ?? "");
     this.note(s, foe, tgt);
-    // --boss-touch: the first seconds after a boss's intro, walk into its body to answer "does touching it hurt".
     if (this.touch && this.touch.phase !== "done") return this.touchBoss(s);
-    // A telegraphed attack about to land where the player stands: step out of it (after the reaction delay).
     const threat = !s.o?.vehicle && this.threat(s);
     if (threat) return this.evade(s, threat);
-    // Weapons that fire by themselves: keep about their reach from the fight instead of walking into it.
     if (foe && !fleeing && !s.o?.vehicle && s.wpn?.auto && foe.d < Math.max(6, s.wpn.reach * 1.3)) return this.kite(s, foe);
-    // A shut room (its foes keep the doors shut), or a step that will not move while foes remain: hunt them.
     const hunt = !fleeing && !s.o?.vehicle && this.huntTarget(s);
     if (hunt && !(foe && foe.d < 2.4)) return this.hunt(s, hunt);
     if (foe && !fleeing && !s.o?.vehicle && (foe.d < (s.view === "side" ? 2.6 : 2.4) || (foe.kind === "boss" && foe.d < 8))) return this.fight(s, foe);
     if (s.o?.vehicle) return this.drive(s, tgt);
-    // Survival: a red Food or Warmth bar first, then a step to craft or place (often with no marker:
-    // "Make 4 Planks." is done from the crafting screen wherever the player stands).
     if (s.open && s.o?.needs && (await this.tend(s))) return;
     const sv = s.open ? survivalStep(s.guide, (await this.specInfo()).items) : null;
-    // A marker on a solid cell (a placed Workbench, a block to hit or use): walk to the free cell beside it,
-    // nearest first, and count arriving there as being at the marker.
     const ap = tgt && !tgt.escape && s.view !== "side" && dist < 40 ? await this.approachFor(s, tgt) : null;
     const walkTo = ap ? { ...tgt, x: ap.x, y: ap.y } : tgt;
-    // Within a tile of that free cell and at most two of the marker (the walker's last steps are coarse).
     const atSide = !!ap && Math.hypot(ap.x - s.x, ap.y - s.y) < AT_SIDE && dist < 2;
     if (sv && this.survivalOk(s)) {
-      // A station's recipes work within its reach (BLOCKS.stationReach), not only beside it.
       if (sv.verb === "craft" && (!tgt || dist < Math.max(this.reachFor(s), STATION_REACH) || atSide)) return this.craft(s, sv);
       if (sv.verb === "place" && (!tgt || sv.here || dist < PLACE_NEAR)) return this.build(s, tgt, sv);
     }
@@ -709,17 +630,10 @@ export class Player {
     this.travel(s, tgt);
     if (tgt && s.open && (await this.maybeRide(s, tgt))) return;
     if (tgt) return s.view === "side" ? this.sideMove(s, tgt) : this.walk(s, walkTo);
-    // No marker: hunt the nearest foe (a clear-the-room step), else look around.
     if (foe) return s.view === "side" ? this.sideMove(s, foe) : this.walk(s, foe);
     return this.wander(s);
   }
 
-  /**
-   * --mode passive: a player who never attacks. Wait at the spot farthest from what the game asks to look
-   * after (hideSpot), step out of telegraphs as in guide mode, and run from any foe within PASSIVE_KEEP
-   * tiles (turning along the wall when pinned). No attack key is ever pressed; a weapon that fires by
-   * itself still fires, as it would for a person standing still.
-   */
   async passive(s) {
     const { h } = this;
     if (s.x === undefined) return h.waitTicks(SLICE);
@@ -735,7 +649,6 @@ export class Player {
     const foes = s.near.filter((n) => (n.kind === "enemy" || n.kind === "boss") && n.hp > 0 && n.d < PASSIVE_KEEP);
     if (foes.length) {
       let v = fleeVector(s.x, s.y, foes, this.spot);
-      // Pinned against a wall since the last look: run along it instead, alternating the side.
       if (this.lastFlee && Math.hypot(this.lastFlee.x - s.x, this.lastFlee.y - s.y) < 0.05) {
         this.fleeTurn = -(this.fleeTurn ?? 1);
         v = { x: -v.y * this.fleeTurn, y: v.x * this.fleeTurn };
@@ -752,11 +665,6 @@ export class Player {
     return h.waitTicks(SLICE);
   }
 
-  /**
-   * The telegraph whose area holds the player, once the player has seen it for the reaction delay
-   * (--react, default 0.35 s: a person reads the tell, then moves; no frame-perfect dodges). Shapes as
-   * @gen/spec Telegraph: circle and ring (r, w), line and rect (length r, width w, dir), cone (r, half-angle w).
-   */
   threat(s) {
     const react = (this.h.opts.react ?? 0.35) * 60;
     this.tells ??= new Map();
@@ -790,16 +698,13 @@ export class Player {
     await h.keys.release();
   }
 
-  /** Auto-firing weapons: hold about 70% of the weapon's reach from the foe, circling, backing off when it closes in. */
   async kite(s, foe) {
     const { h } = this;
     const want = s.wpn.ranged ? Math.max(3, Math.min(8, s.wpn.reach * 0.7)) : Math.max(1.4, s.wpn.reach);
     const dx = foe.x - s.x, dy = foe.y - s.y, d = Math.hypot(dx, dy) || 1;
-    // Circle round it (alternating the side now and then), with a pull in or out to the wanted distance.
     if (!this.circleSide || s.tick % 600 < 12) this.circleSide = this.circleSide === 1 ? -1 : 1;
     const radial = d < want * 0.8 ? -1 : d > want * 1.2 ? 1 : 0;
     let mx = (dx / d) * radial + (-dy / d) * this.circleSide * 0.8, my = (dy / d) * radial + (dx / d) * this.circleSide * 0.8;
-    // Stuck against a wall while circling: turn the other way.
     if (this.lastKite && Math.hypot(this.lastKite.x - s.x, this.lastKite.y - s.y) < 0.05) {
       this.circleSide = -this.circleSide;
       mx = (dx / d) * -1;
@@ -811,7 +716,6 @@ export class Player {
     await h.waitTicks(12);
   }
 
-  /** The foe to hunt: a shut room's last foes, or any foe left when the step has not moved for a while. */
   huntTarget(s) {
     const stalled = this.progress.episodes >= 1 || (s.tick - this.progress.tick) / 60 > this.h.opts.stuckSec * 0.5;
     const list = s.seal?.length && (s.sealed || stalled || s.wave) ? s.seal : stalled ? s.near.filter((n) => (n.kind === "enemy" || n.kind === "boss") && n.hp > 0) : [];
@@ -824,8 +728,6 @@ export class Player {
     const H = this.hunting;
     if (!H || H.id !== f.id) this.hunting = { id: f.id, since: s.tick, best: f.d };
     else if (f.d < H.best - 0.5) Object.assign(H, { best: f.d, since: s.tick });
-    // Out of reach for a while (it flies, keeps its distance or sits across a gap): shoot it with a
-    // ranged weapon or throw what the game gives, aiming at it.
     const stuckOnIt = (s.tick - this.hunting.since) / 60 > 4 || (f.z ?? 0) > 0.6;
     if (stuckOnIt && (s.second?.length || s.wpn?.ranged)) {
       await this.aim(s, f);
@@ -843,11 +745,6 @@ export class Player {
     return s.view === "side" ? this.sideMove(s, f) : this.walk(s, { area: s.area, x: f.x, y: f.y });
   }
 
-  /**
-   * Walk into the boss's body right after its intro (before its first attack ends) and hold there a moment:
-   * a merge fault once left bosses harmless by touch until their first attack ended. Records health before
-   * and after, the damage events while touching, the sim time since the intro and the boss's phase.
-   */
   async touchBoss(s) {
     const { h } = this;
     const T = this.touch;
@@ -874,7 +771,6 @@ export class Player {
         T.hp0 = Math.round(s.hp);
       } else if ((s.tick - T.intro) / 60 > 6) return finish(`could not reach its body within 6 s (stopped ${boss.d} tiles away)`);
     }
-    // Keep pushing into it, no attack.
     const dx = boss.x - s.x, dy = boss.y - s.y;
     await h.keys.hold(s.view === "side" ? [dx > 0 ? "KeyD" : "KeyA"] : this.dirKeys(s, dx, dy));
     await h.waitTicks(10);
@@ -885,15 +781,8 @@ export class Player {
     }
   }
 
-  /**
-   * Open worlds: get on a vehicle or mount when the marker is far by route and one is at hand (owned first,
-   * then parked: live/travel.mjs pickRide). Walks to it and presses the interact key; when a dialogue opens
-   * instead (a person standing at the vehicle), the dialogue is closed by the play loop and the next try
-   * comes from the vehicle's other side. Returns true when it acted this slice.
-   */
   async maybeRide(s, tgt) {
     const { h } = this;
-    // Already riding, or a step that wants the player on foot and quiet.
     if (s.o?.vehicle || (!tgt.escape && /sneak|quiet|unseen|tail|follow|on foot/i.test(`${s.guide?.how} ${s.guide?.text}`))) return false;
     const key = `${Math.round(tgt.x / 4)}:${Math.round(tgt.y / 4)}`;
     this.rideSkip ??= [];
@@ -919,7 +808,6 @@ export class Player {
       return false;
     }
     if (ride.d > 1.8) {
-      // Approach from the side chosen (the other side after a dialogue got in the way).
       const ax = ride.x - s.x, ay = ride.y - s.y, l = Math.hypot(ax, ay) || 1;
       const off = F.side < 0 ? { x: (-ay / l) * 1.4, y: (ax / l) * 1.4 } : { x: 0, y: 0 };
       await this.walk(s, { area: s.area, x: ride.x + off.x, y: ride.y + off.y });
@@ -940,7 +828,6 @@ export class Player {
     return true;
   }
 
-  /** The trip log: one record per marker the player travelled to (from, to, tiles by route, how, sim s, crashes). */
   travel(s, tgt) {
     const h = this.h;
     const key = tgt ? `${s.area}:${Math.round(tgt.x / 2)}:${Math.round(tgt.y / 2)}` : "";
@@ -968,14 +855,12 @@ export class Player {
     } else t.foot += d;
   }
 
-  /** What the player is about to do, kept for the stuck report (and logged each slice with --trace). */
   note(s, foe, tgt) {
     const r = { tick: s.tick, pos: [+s.x.toFixed(2), +s.y.toFixed(2)], keys: [...this.h.keys.held].join("+"), foe: foe ? `${foe.ref}@${foe.d}${foe.los ? "" : " (hidden)"}` : "", to: tgt ? [+tgt.x.toFixed(1), +tgt.y.toFixed(1)] : null, next: this.route?.[0] ? [this.route[0].x, this.route[0].y] : null };
     this.recent = [...(this.recent ?? []).slice(-7), r];
     if (this.h.opts.trace) this.h.log({ kind: "act", ...r });
   }
 
-  /** A point well outside the search circle, away from its centre (or straight on when there is none). */
   escapeTarget(s) {
     const px = s.o.vx ?? s.x, py = s.o.vy ?? s.y;
     const c = s.o.search ?? { x: px - Math.cos(s.o.vdir ?? 0), y: py - Math.sin(s.o.vdir ?? 0), r: 10 };
@@ -987,7 +872,6 @@ export class Player {
     return { area: s.area, x, y, label: "away from the search circle", escape: true };
   }
 
-  /** The free cell beside a marker on a solid cell (survive.mjs approachPoint), looked up every two sim seconds. */
   async approachFor(s, tgt) {
     const key = `${s.area}:${Math.floor(tgt.x)}:${Math.floor(tgt.y)}`;
     const c = this.apCache;
@@ -1010,10 +894,8 @@ export class Player {
     return s.near.find((n) => (n.kind === "enemy" || n.kind === "boss") && n.hp > 0 && n.los && !((this.ignored.get(n.id) ?? -1) > s.tick)) ?? null;
   }
 
-  /** Keys for a ground direction (dx, dy in world tiles), camera-relative in open worlds. */
   dirKeys(s, dx, dy) {
     const yaw = s.open ? s.yaw : 0;
-    // The camera's forward on the ground is (sin yaw, -cos yaw), its right (cos yaw, sin yaw).
     const f = dx * Math.sin(yaw) - dy * Math.cos(yaw);
     const r = dx * Math.cos(yaw) + dy * Math.sin(yaw);
     const a = Math.atan2(r, f);
@@ -1027,8 +909,6 @@ export class Player {
   async walk(s, tgt) {
     const { h } = this;
     const key = `${s.area}:${Math.round(tgt.x)}:${Math.round(tgt.y)}`;
-    // The shared walker (walker.mjs): A* to the marker, re-route round what blocks, back off when pinned,
-    // the road route when no walkable route exists.
     this.walker ??= new Walker(
       (a) => h.page.evaluate(routeTop, a),
       (a) => (s.open ? h.page.evaluate(roadRoute, a) : Promise.resolve(null)),
@@ -1041,13 +921,8 @@ export class Player {
     this.blocked = this.walker.blocked;
     const p = st.q;
     this.routeLeft = routeLength({ x: s.x, y: s.y }, this.route);
-    // Overhead: walk in the direction on screen. Chase and first person: turn the view toward the way
-    // (Z and X) first, then walk forward (travel.mjs footSteer), as a person steers with those cameras.
     const looking = s.open && s.cam && s.cam !== "overhead";
     if (looking) {
-      // Chase and first person (travel.mjs footSteer): a timed turn toward the way, let go, then forward
-      // only when facing it; close to the marker forward is let go after the slice too, so nothing keeps
-      // moving while the script reads the screen.
       await h.keys.release();
       const fs = footSteer(s, p);
       if (fs.turn) {
@@ -1065,13 +940,11 @@ export class Player {
       return;
     }
     const keys = this.axisDirKeys(s, st.dx, st.dy);
-    // Run on foot for anything over a few tiles in open worlds (the run key), unless the step wants quiet.
     if (s.open && this.routeLeft > RUN_OVER && !/sneak|quiet|unseen|tail|follow/i.test(`${s.guide?.how} ${s.guide?.text}`)) keys.push("Space");
     await h.keys.hold(keys);
     await h.waitTicks(WALK_SLICE);
   }
 
-  /** Keys for a thresholded world offset: overhead regional games directly, open worlds camera-relative. */
   axisDirKeys(s, dx, dy) {
     if (!s.open) return axisKeys(dx, dy);
     const yaw = s.yaw;
@@ -1080,7 +953,6 @@ export class Player {
     return axisKeys(Math.abs(r) > 0.2 ? r : 0, Math.abs(f) > 0.2 ? -f : 0);
   }
 
-  /** Turn the view to face p (chase and first person), so an attack or a use goes where the person looks. */
   async face(s, p) {
     if (!s.open || !s.cam || s.cam === "overhead") return;
     for (let i = 0; i < 8; i++) {
@@ -1096,7 +968,6 @@ export class Player {
   }
 
   async wander(s) {
-    // Look around: walk in one direction for a while, change it now and then.
     if (!this.wanderDir || Math.random() < 0.15) this.wanderDir = Math.floor(Math.random() * 4);
     if (s.view === "side") {
       await this.h.keys.hold([this.wanderDir % 2 ? "KeyD" : "KeyA"]);
@@ -1109,11 +980,7 @@ export class Player {
     await h.keys.release();
     const how = s.guide?.how ?? "";
     const text = s.guide?.text ?? "";
-    // Breaking, mining and fighting are the attack button; the rest is interact.
     if (/\{attack\}/.test(how) && !/\{interact\}/.test(how)) {
-      // A short step toward it first: in games that aim by facing, a swing goes where the player faces, and
-      // the block in front wins over the one under the mouse (Last Light Ice: the axe kept hitting the Wreck
-      // Scrap beside the Driftwood Pile it was sent to).
       if (s.open && s.view !== "side") {
         await h.keys.hold(this.dirKeys(s, tgt.x - s.x, tgt.y - s.y));
         await h.waitTicks(3);
@@ -1137,7 +1004,6 @@ export class Player {
     if (/hold \{interact\}/i.test(how)) await h.keys.tap("KeyE", 45);
     else await h.keys.tap("KeyE", 3);
     await h.waitTicks(12);
-    // Nothing happened: shuffle closer to the marker (a counter, a door frame) and try again.
     if (this.interactTries % 3 === 0) {
       await h.keys.hold(s.view === "side" ? [tgt.x > s.x ? "KeyD" : "KeyA"] : this.dirKeys(s, tgt.x - s.x, tgt.y - s.y));
       await h.waitTicks(8);
@@ -1149,7 +1015,6 @@ export class Player {
     }
   }
 
-  /** The spec's items and blocks, as the survival verbs need them (read once). */
   async specInfo() {
     this.specCache ??= await this.h.page.evaluate(() => {
       const c = document.querySelector("[data-gen-player]").__genPlayer;
@@ -1161,10 +1026,6 @@ export class Player {
     return this.specCache;
   }
 
-  /**
-   * Whether to try the survival step again: after three tries at the same step that changed nothing, leave
-   * it to the stuck rules (a stuck beat says what the crafting screen or the build bar said).
-   */
   survivalOk(s) {
     const sig = norm(s.guide?.text);
     if (this.svTry?.sig !== sig) this.svTry = { sig, n: 0 };
@@ -1184,7 +1045,6 @@ export class Player {
     }
   }
 
-  /** Wait (wall time; menus freeze the sim's clock) until `test` holds for the live state. */
   async until(test, ms = 6000) {
     const t0 = Date.now();
     for (;;) {
@@ -1195,12 +1055,6 @@ export class Player {
     }
   }
 
-  /**
-   * The crafting screen as a person uses it: {craft} opens it, the row for the step's item is found by its
-   * name, its Make button is clicked as often as the step asks ("Make 4 Planks" and "Plank ×2": twice),
-   * the screen is closed. When the row is not ready its status line ("You need 2 more Plank Fibre", "Needs
-   * a Workbench nearby") is logged as what stopped it.
-   */
   async craft(s, step) {
     const { h } = this;
     await h.keys.release();
@@ -1251,12 +1105,6 @@ export class Player {
     await h.waitTicks(6);
   }
 
-  /**
-   * Build mode as a person uses it: {build}, the block picked on the hotbar, the mouse moved over a cell
-   * next to the player while the status line is read ("Place the Torch" / "Can't place here: ..."), a click
-   * where it says yes, a few steps aside when nothing in reach takes it (a road, a doorway), {build} again
-   * to leave. Torches and fires placed are remembered as places to warm up at.
-   */
   async build(s, tgt, step) {
     const { h } = this;
     await h.keys.release();
@@ -1310,11 +1158,6 @@ export class Player {
     await h.waitTicks(6);
   }
 
-  /**
-   * Needs as a person sees them on the HUD (the Food and Warmth bars, red below a third): eat from the food
-   * row's Eat button; when cold, stand by a light placed earlier, else place a carried torch and stand by
-   * it, else walk to the nearest light remembered. Returns true when it acted this slice.
-   */
   async tend(s) {
     const { h } = this;
     const hud = await h.page.evaluate(() => {
@@ -1322,7 +1165,6 @@ export class Player {
       for (const m of document.querySelectorAll(".gx-ow-wild [role=meter]")) bars[m.getAttribute("aria-label")] = Number(m.getAttribute("aria-valuenow")) / 100;
       return { bars, eat: [...document.querySelectorAll(".gx-fl-eat")].map((b) => b.getAttribute("aria-label") || "") };
     });
-    // The bars when the HUD shows them (hidden under a card: the same numbers from the state).
     const hunger = hud.bars.Food ?? s.o.needs.hunger, warmth = hud.bars.Warmth ?? s.o.needs.warmth;
     const want = needAction({ hunger, warmth, foods: hud.eat.length, warming: this.warming });
     if (!want) {
@@ -1354,7 +1196,6 @@ export class Player {
       await this.build(s, null, { verb: "place", item: light.item, name: light.name, count: 1 });
       return true;
     }
-    // None in the bag: make one on the crafting screen if a light can be made here (at most once a minute).
     if (!this.lightTry || s.tick - this.lightTry > 3600) {
       this.lightTry = s.tick;
       for (const l of lightItems(info.items, info.blocks)) {
@@ -1378,7 +1219,6 @@ export class Player {
     return false;
   }
 
-  /** Aim the mouse at a world point (open worlds and twin-stick games aim with it). */
   async aim(s, p) {
     await this.face(s, p);
     const sp = await this.h.page.evaluate(project, [p.x, p.y]);
@@ -1387,8 +1227,6 @@ export class Player {
 
   async fight(s, foe) {
     const { h } = this;
-    // A foe whose health does not move for a while cannot be hit from here (out of reach, invulnerable
-    // for now): leave it be for half a minute and get on with the step.
     const f = this.fighting;
     if (!f || f.id !== foe.id || f.hp !== foe.hp) this.fighting = { id: foe.id, hp: foe.hp, since: s.tick };
     else if ((s.tick - f.since) / 60 > 8) {
@@ -1401,7 +1239,6 @@ export class Player {
     let keys;
     if (s.view === "side") keys = [dx > 0 ? "KeyD" : "KeyA"];
     else keys = this.dirKeys(s, dx, dy);
-    // Close in, face it, swing (a telegraph aimed at the player is stepped out of first: threat/evade).
     const melee = foe.d > 1.4;
     await h.keys.hold(melee ? keys : []);
     if (s.view === "side" && foe.d < 1.6 && Math.abs(dy) < 1) await h.keys.hold([dx > 0 ? "KeyD" : "KeyA"]);
@@ -1415,8 +1252,6 @@ export class Player {
 
   async sideMove(s, goal) {
     const { h } = this;
-    // Plan over standing spots (nav.mjs routeSide) and steer at the next spot; a jump move is taken off
-    // from its own spot. Without a plan the heuristics below steer at the goal itself.
     const key = `${s.area}:${Math.round(goal.x)}:${Math.round(goal.y)}`;
     if (this.sideFor !== key || (this.sideAge = (this.sideAge ?? 0) + 1) > 10) {
       const reach = await h.page.evaluate(() => {
@@ -1445,7 +1280,6 @@ export class Player {
     const pr = await h.page.evaluate(sideProbe, [dir || s.facing || 1]);
     if (!pr) return h.waitTicks(SLICE);
     const keys = dir ? [dir > 0 ? "KeyD" : "KeyA"] : [];
-    // Climb a ladder toward a target above or below.
     if (pr.ladder && Math.abs(dy) > 1.5 && Math.abs(dx) < 2) keys.push(dy < 0 ? "KeyW" : "KeyS");
     let jump = 0;
     if (planJump && pr.grounded) jump = Math.min(26, 12 + Math.max(0, Math.round(s.y) - planJump.f) * 4);
@@ -1455,21 +1289,18 @@ export class Player {
       else if (dy < -1.5 && Math.abs(dx) < 4) jump = 22;
       else if (this.sideStuck >= 2) jump = 22;
     } else if (pr.wallAhead && pr.vy > 0 && s.abilities.includes("wall_jump")) {
-      // Sliding down a wall: jump off it, and steer back into the wall to climb.
       jump = 14;
     } else if (!pr.grounded && pr.vy > 0 && pr.gap > 2 && s.abilities.includes("double_jump") && !this.doubled) {
       jump = 12;
       this.doubled = true;
     }
     if (pr.grounded) this.doubled = false;
-    // A long gap: dash in the air, as the dash ability is for.
     if (!pr.grounded && pr.gap > 3 && s.abilities.includes("dash") && !this.dashed) {
       this.dashed = true;
       await h.keys.hold([...keys, "ShiftLeft"]);
       await h.waitTicks(4);
     }
     if (pr.grounded) this.dashed = false;
-    // Stuck in place while pushing: count it, the next slice jumps.
     if (Math.abs(pr.x - (this.lastSideX ?? 1e9)) < 0.1 && dir) this.sideStuck = (this.sideStuck ?? 0) + 1;
     else this.sideStuck = 0;
     this.lastSideX = pr.x;
@@ -1496,10 +1327,6 @@ export class Player {
     }
     const d = Math.hypot(tgt.x - x, tgt.y - y);
     const speed = Math.abs(s.o.vehicle.speed);
-    // Get off near a target that needs feet (a person, a creature, a thing to use; the how line says walk,
-    // feed, talk or press interact): brake to a stop, then the exit key (interact, through the game's
-    // bindings). A Woolwind pass sat mounted 7 to 16 tiles from a sheep to tame for 80 s under the old
-    // rule, which also waited for the speed to drop on its own.
     this.approach ??= new Approach();
     const stalled = this.approach.stalled(`${Math.round(tgt.x / 4)}:${Math.round(tgt.y / 4)}`, d, s.tick);
     if (!tgt.escape && dismountNow({ dist: d, feet: needsFeet(s.guide, tgt), stalled })) {
@@ -1510,28 +1337,22 @@ export class Player {
         await h.waitTicks(6);
       }
       await h.keys.release();
-      // The game's own Get out key (keys.mjs "@exit": the exit row of the bindings, else interact).
       await h.keys.tap("@exit", 3);
       await h.waitTicks(15);
       const n = await h.S();
       h.log({ kind: n?.o?.vehicle ? "dismount-failed" : "dismount", at: [+x.toFixed(1), +y.toFixed(1)], dist: +d.toFixed(1), step: s.guide?.text ?? "", tick: s.tick });
-      // Once off for this target, walk the rest: never fetch a ride for it again. Without this a stall
-      // dismount 14.6 tiles from Granny Wren was followed by a ride fetch (the route left was over
-      // RIDE_OVER) and 76 mount/dismount pairs in Woolwind's live3 run.
       if (!n?.o?.vehicle) {
         this.noRideFor = `${Math.round(tgt.x / 4)}:${Math.round(tgt.y / 4)}`;
         this.fetchRide = null;
       }
       return;
     }
-    // Route-following with proportional steering and slowing before turns (live/travel.mjs steerPlan).
     const plan = steerPlan({ x, y, dir: s.o.vdir ?? 0, speed: s.o.vehicle.speed, maxSpeed: s.o.vehicle.maxSpeed }, this.droute, 12);
     for (const ph of plan.phases) {
       await h.keys.hold(ph.keys);
       await h.waitTicks(ph.ticks);
     }
     const da = plan.err;
-    // Against a wall: reverse and re-route.
     if (this.lastV && Math.hypot(this.lastV.x - x, this.lastV.y - y) < 0.3) this.vStuck = (this.vStuck ?? 0) + 1;
     else this.vStuck = 0;
     this.lastV = { x, y };
@@ -1543,7 +1364,6 @@ export class Player {
     }
   }
 
-  // ------------------------------------------------------------ stuck
   async checkStuck(s) {
     const { h } = this;
     if (!s || s.mode !== "playing") {
@@ -1552,7 +1372,6 @@ export class Player {
     }
     const q = s.quests.filter((x) => x.state === "active").map((x) => `${x.id}#${x.stage}:${x.progress}`).join(",");
     const done = s.quests.filter((x) => x.state === "done").length;
-    // A boss losing health or a wave going down is progress too.
     const sig = `${norm(s.guide?.text)}|${q}|${done}|${s.area}|${s.o?.vehicle ? 1 : 0}|${s.boss ? `${s.boss.phase}:${Math.round(s.boss.hp / Math.max(1, s.boss.maxHp) * 10)}` : ""}|${s.wave ? `${s.wave.n}:${s.wave.remaining}` : ""}|${s.stats?.kills ?? 0}`;
     const t = s.guide?.t;
     const px = s.o?.vx ?? s.x, py = s.o?.vy ?? s.y;
@@ -1582,7 +1401,6 @@ export class Player {
     h.run.stuck.push({ ...info, shot: file, tick: s.tick });
     h.log({ kind: "stuck", ...info, shot: file, tick: s.tick });
     if (P.episodes === 1) {
-      // Simple recovery: jump, back off, re-path.
       P.tried.push("jump", "back off", "re-path");
       await h.keys.release();
       await h.keys.tap(s.open ? "KeyG" : "Space", 15);
@@ -1610,7 +1428,6 @@ export class Player {
     }
   }
 
-  /** Tour mode: move on by injection, logged as an injected jump. */
   async jump(s, info) {
     const { h } = this;
     const t = s.guide?.t;
@@ -1618,11 +1435,9 @@ export class Player {
     let what;
     let inj;
     if (t && t.area === s.area && Math.hypot(t.x - px, t.y - py) > 2.5 && this.progress.episodes === 2) {
-      // First jump: carry the player to the marker (as if they had found the way).
       inj = { pos: { x: t.x, y: t.y + (s.view === "side" ? -0.1 : 0.9) } };
       what = `moved to the marker (${t.label}) at ${t.x.toFixed(1)},${t.y.toFixed(1)}`;
     } else {
-      // Then: finish the step the guide is on.
       const q = s.quests.find((x) => x.state === "active" && x.main) ?? s.quests.find((x) => x.state === "active");
       if (!q) {
         inj = { clearEnemies: true };

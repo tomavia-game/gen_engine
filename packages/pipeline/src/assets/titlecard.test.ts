@@ -1,9 +1,3 @@
-/**
- * The title card draws the hero from its look tags; a library sprite is its reference only when it is the right
- * kind and names what the hero is (issue #63). The three heroes are the study's (2026-12-14): Pearls in the Snow
- * (hotel-heron), The Drowned Archive (drowned-archive) and Straw Sentinel (pumpkin-watch), whose cards drew the
- * hero as the aviator girl, the courier in the red jacket and a farm girl.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -24,7 +18,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"), "utf8")) as AssetManifest;
 const byId = new Map(manifest.assets.map((a) => [a.id, a]));
 const side = FIXTURES.side_emberwake!;
-/** The library the study's games were built on: before the feedback round drew a scarecrow hero and a librarian. */
 const studyLibrary: AssetManifest = { ...manifest, assets: manifest.assets.filter((a) => !a.source.batch.startsWith("fb_")) };
 
 function job(spec: GameSpec, lib: AssetManifest = manifest) {
@@ -46,7 +39,6 @@ function job(spec: GameSpec, lib: AssetManifest = manifest) {
 const brief = (lookTags: string) => ({ player: { lookTags }, fantasy: "", twist: "", tone: "heroic", regions: [], titleCard: "A hero on a hill." }) as unknown as BriefOut;
 const withHero = (tags: string): GameSpec => ({ ...side, player: { ...side.player, look: { tags } } });
 
-/** The study's heroes: their look tags and the library sprite their card copied. */
 const STUDY = [
   { game: "hotel-heron", tags: "slim human inspector, long grey wool coat, red scarf, flat cap, notebook in hand, snow on shoulders", copied: "chr_sky_pilot" },
   { game: "drowned-archive", tags: "young woman librarian, blue cardigan, ink-stained apron, brass lantern, quill-shaped short sword", copied: "chr_m_courier" },
@@ -65,7 +57,6 @@ describe("the title card copies no wrong hero sprite (#63)", () => {
     expect(card).toContain("no symbols or pictures paired or listed as if they were a lesson");
     expect(card).not.toContain(heroLine(byId.get(copied)!));
     expect(card).not.toContain("Draw the hero as this character");
-    // The game's hero is not forced onto the copied sprite by the title card.
     const fits = assets.planView().fits;
     if (resolved.slots.player!.asset === copied) expect(fits.get("player")).not.toBe("good");
   });
@@ -95,12 +86,10 @@ describe("the title card copies no wrong hero sprite (#63)", () => {
     const { assets } = job(withHero(STUDY[2]!.tags));
     const a = assets as unknown as { titleHero?: unknown; picks: Map<string, { slot: { asset: string }; fit: string; candidates: unknown[] }>; pinTitleHero(n: unknown[]): string };
     const need = { key: "player", kind: "character", text: STUDY[2]!.tags, prefer: ["hero"], world: false, genPriority: 100 };
-    // Wrong kind: the farm girl for a scarecrow.
     a.titleHero = byId.get("chr_farm_girl");
     a.picks.set("player", { slot: { asset: "chr_scarecrow_x" }, fit: "poor", candidates: [] });
     expect(a.pinTitleHero([need])).toBe("");
     expect(a.picks.get("player")!.slot.asset).toBe("chr_scarecrow_x");
-    // Already the pick but judged poor: it stays poor (a custom sprite may still be made).
     a.picks.set("player", { slot: { asset: "chr_farm_girl" }, fit: "poor", candidates: [] });
     expect(a.pinTitleHero([need])).toBe("");
     expect(a.picks.get("player")!.fit).toBe("poor");
@@ -116,7 +105,6 @@ describe("the title card copies no wrong hero sprite (#63)", () => {
   });
 });
 
-/** The card's hero and the game's hero are one character: a sprite the card refuses is a poor hero fit (#63, second half). */
 describe("the game's hero follows the card when the card refuses the library sprite (#63)", () => {
   const heroRun = async (tags: string, lib: AssetManifest) => {
     const spec = withHero(tags);

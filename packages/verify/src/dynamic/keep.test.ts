@@ -1,8 +1,3 @@
-/**
- * A revision keeps what it did not touch (VerifyOptions.keep). The game: study game pumpkin-watch, whose live
- * revision re-balanced a boss nobody asked about (health x1.46 to x2.31). Its spec and stored balance are copied
- * from docs/study/2026-12-14/bundles/pumpkin-watch.json.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type VerifyOptions, type VerifyReport } from "@gen/spec";
@@ -13,7 +8,6 @@ import { because, finishKeep, keepOf } from "./keep";
 
 const raw = JSON.parse(readFileSync(new URL("./fixtures/study/pumpkin-watch.json", import.meta.url), "utf8")) as { spec: GameSpec; balance: Record<string, number> };
 const STAG = "harvest_moon_stag";
-// The human stage's outer wall-clock limit is lifted so the result does not depend on how loaded the machine is.
 const HUMAN = { human: { budgetMs: 10_000_000 } } satisfies VerifyOptions;
 const run = (keep?: VerifyOptions["keep"]) => verify(parseSpec(raw.spec), { ...HUMAN, ...(keep ? { keep } : {}) });
 
@@ -43,8 +37,6 @@ describe("a revision keeps the stored balance of what it did not touch", () => {
     const hard: Record<string, number> = { [`${STAG}.hp`]: 4, [`${STAG}.damage`]: 4 };
     const { report } = await run({ balance: hard });
     const name = raw.spec.bosses[0]!.name;
-    // Steering starts at the stored numbers and moves what the fight needs (here at least the damage); each key it
-    // moved is listed with the reason, and nothing it moved went up.
     const mine = report.retuned?.filter((x) => x.key.startsWith(`${STAG}.`)) ?? [];
     expect(mine.length, JSON.stringify(report.retuned)).toBeGreaterThan(0);
     for (const r of mine) {

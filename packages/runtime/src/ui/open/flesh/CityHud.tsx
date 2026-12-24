@@ -1,17 +1,3 @@
-/**
- * C1 city depth: the side job panel and armour (docs/FLESHOUT.md).
- *
- * Mounted by OpenHud for every open world. Reads its own optional part of
- * `state.open` and renders nothing when that part is absent.
- *
- * - A running job: its name, the sim's instruction for the step, the step's clock, what
- *   the run has earned and what the next one pays, and a Stop button with the control the
- *   prompt stack gives it.
- * - The prompts at a job's sign or a place for sale (Start, Buy, how much more money it
- *   takes) are in the prompt stack (PromptStack.tsx, input/prompts.ts), so T never means
- *   two things at once.
- * - Armour: a thin bar under the health bar while armour is worn.
- */
 import { useInsertionEffect, type ReactElement } from "react";
 import type { JobView, PropertyView, UiCommand } from "@gen/spec";
 import { useHud } from "../../context";
@@ -31,10 +17,6 @@ function injectCityStyles(): void {
   if (!el.parentNode) document.head.appendChild(el);
 }
 
-/**
- * What the city's part of the prompt does now: buy here, start the job offered, or stop
- * the running one (the prompt stack lists them in this order).
- */
 export function cityCommand(job: JobView | null | undefined, here: PropertyView | undefined, money: number): UiCommand | null {
   if (here && !here.owned && money >= here.price) return { type: "buy_property", property: here.id };
   if (job?.state === "offer") return { type: "job", job: job.job };

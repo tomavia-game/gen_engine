@@ -1,9 +1,3 @@
-/**
- * Styles of the open-world HUD, injected once beside the HUD's own sheet. Built only
- * from the theme variables (ui/themes.ts) and the HUD's classes, so the six themes
- * carry over; the few colours of their own (mission kinds, the wanted stars) have
- * darker variants for the light themes.
- */
 import { injectStyles } from "../styles";
 
 const css = String.raw;
@@ -330,10 +324,6 @@ const OPEN_CSS = css`
 
 const STYLE_ID = "gx-open-styles";
 
-/**
- * Inserted after the HUD's own sheet (which is inserted first when missing): these
- * rules refine its classes at equal specificity, so they must come later.
- */
 export function injectOpenStyles(doc: Document | undefined = typeof document === "undefined" ? undefined : document): void {
   if (!doc) return;
   injectStyles(doc);

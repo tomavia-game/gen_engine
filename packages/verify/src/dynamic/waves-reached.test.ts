@@ -1,9 +1,3 @@
-/**
- * A survive stage that asks for more waves than the arena it is played in runs, while the other
- * wave region opens only when the stage is done (stored game regional-check/a_twin_stick_shooter,
- * seed 48748: "Survive 5 waves" against Seedling Bench's 4, the Great Greenhouse portal gated on
- * the stage's own flag). The stage is met once every wave the player can have reached has run.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";

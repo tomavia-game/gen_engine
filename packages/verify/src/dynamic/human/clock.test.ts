@@ -1,8 +1,3 @@
-/**
- * The human stage's clock (code review 5, e13): a caller's clock counts from the start of verification, not of the
- * stage, and the runs inside the stage stop at it (the mid bot's confirmation and the person's whole playthrough).
- * What the clock cuts is reported as unproven, never judged.
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
@@ -27,15 +22,12 @@ describe("the clock inside the human stage", () => {
   });
 
   it("counts the caller's clock from the start of verification: time the stages before it took is already spent", async () => {
-    // A stage before the dynamic ones that takes longer than the whole clock the caller gives.
     const slow: VerifyStage = { name: "slow", kind: "dynamic", run: () => { const end = performance.now() + 3_000; while (performance.now() < end); } };
     const [first, ...rest] = defaultStages();
     const verify = createVerify({ stages: [first!, slow, ...rest] });
     const { report } = await verify(structuredClone(FIXTURES.side_emberwake!), { human: { clockMs: 2_000 } });
-    // The stage found its clock already run out: no boss was fought, and that is reported, not judged.
     const cut = report.issues.filter((i) => i.code === "human.boss_unmeasured");
     expect(cut.length, report.issues.map((i) => i.code).join(",")).toBeGreaterThan(0);
-    // ... before its first fight: none of the 2 s was left for the stage (counted from its own start it would have had all of it).
     expect(cut[0]!.message).toMatch(/before .* could be fought .*outer limit, 0 s from its start/);
     expect(report.issues.some((i) => i.code === "human.boss_hard" || i.code === "balance.failed")).toBe(false);
     expect(report.human!.verdict).toBe("unproven");

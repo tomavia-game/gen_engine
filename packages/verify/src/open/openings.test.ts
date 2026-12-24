@@ -12,7 +12,6 @@ describe("promised openings (#22)", () => {
     expect(openingDistricts(s, "She is safe, and the gate to the Cinder Yards opens.")).toEqual(["cinder_yards"]);
     expect(openingDistricts(s, "You open Harbor Row and meet the Gulls.")).toEqual(["harbor_row"]);
     expect(openingDistricts(s, "Unlock the way into the Glass Mile.")).toEqual(["glass_mile"]);
-    // Naming a district is not promising it: "open" about something else, or no opening at all.
     expect(openingDistricts(s, "Smash the crates open at Pier Four in Harbor Row.")).toEqual([]);
     expect(openingDistricts(s, "Drive to Pier Four in Harbor Row.")).toEqual([]);
     expect(openingDistricts(s, "Sneak past the guards at the Cinder Gate in the Cinder Yards. It opens the tower door.")).toEqual([]);

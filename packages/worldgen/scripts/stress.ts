@@ -1,7 +1,3 @@
-/**
- * Build and check many synthetic specs per layout; print failures.
- *   pnpm --filter @gen/worldgen exec tsx scripts/stress.ts [count] [layout]
- */
 import { buildWorld, checkWorld } from "../src/index";
 import { ALL_LAYOUTS, syntheticSpec } from "../src/synthetic";
 

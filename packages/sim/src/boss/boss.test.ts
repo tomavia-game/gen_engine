@@ -75,7 +75,6 @@ describe("boss framework", () => {
       const shots = log.filter((x) => x.e.t === "shoot").map((x) => x.t);
       expect(tells.length).toBeGreaterThan(2);
       expect(shots.length).toBeGreaterThanOrEqual(5);
-      // Each volley follows its tell by at least minTell, and the next tell waits for recovery.
       const firstShot = shots[0]!;
       expect(firstShot - tells[0]!).toBeGreaterThanOrEqual(Math.floor(FAIR.minTell * 60));
       const nextTell = tells.find((t) => t > firstShot)!;
@@ -144,7 +143,6 @@ describe("boss framework", () => {
     const plain = fight("side", ph);
     const ref = plain.ref;
     const a = spawnMinion(plain.g, plain.boss, "snow_bat", 10, 4)!;
-    // Without the key nothing changes: the same numbers with an unrelated balance key present.
     const same = fight("side", ph, { "other_boss.minions": 0.3 });
     const b = spawnMinion(same.g, same.boss, "snow_bat", 10, 4)!;
     expect([b.dmg, b.maxHp, b.ai.contact]).toEqual([a.dmg, a.maxHp, a.ai.contact]);
@@ -153,10 +151,8 @@ describe("boss framework", () => {
     expect(m.dmg).toBe(Math.max(1, Math.round(a.dmg * 0.5)));
     expect(m.maxHp).toBe(Math.max(1, Math.round(a.maxHp * 0.5)));
     expect(m.hp).toBe(m.maxHp);
-    // A flyer restores its contact damage after a stagger (flyer.interrupt): the factor is on that copy too.
     archetypeFor(soft.g, m.arch).interrupt?.(m, soft.g);
     expect(m.dmg).toBe(Math.max(1, Math.round(a.dmg * 0.5)));
-    // An enemy of the same kind that is not a summon is untouched.
     const loose = spawnEnemy(soft.g, "snow_bat", 12, 4, true)!;
     expect(loose.dmg).toBe(a.dmg);
   });

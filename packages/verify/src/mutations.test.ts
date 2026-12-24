@@ -1,7 +1,3 @@
-/**
- * Mutation suite: break the reference fixtures in targeted ways and assert
- * the right code fires (and that fixable breaks come back fixed).
- */
 import { describe, expect, it } from "vitest";
 import type { GameSpec, Issue } from "@gen/spec";
 import { CODES } from "./codes";
@@ -13,7 +9,6 @@ interface Case {
   fixture: FixtureName;
   mutate(s: GameSpec): void;
   want: Want[];
-  /** Extra assertions on the fixed spec. */
   after?(spec: GameSpec, issues: Issue[]): void;
 }
 
@@ -42,7 +37,6 @@ const cases: Case[] = [
     },
     want: [{ code: "text.price_mismatch", path: /^items\[\d+\]\.desc$/, severity: "warn" }],
   },
-  /* ------------------------------------------------------------ references */
   {
     name: "text promising an ability whose item is never placed", fixture: E,
     mutate: (s) => {
@@ -210,7 +204,6 @@ const cases: Case[] = [
     want: [{ code: "id.ambiguous" }],
   },
 
-  /* ------------------------------------------------------------------ view */
   {
     name: "side-only start ability in a top game is removed", fixture: L,
     mutate: (s) => { s.player.abilities.push("double_jump"); },
@@ -267,7 +260,6 @@ const cases: Case[] = [
     want: [{ code: "view.ability", fixed: true, path: "rules[1].do[1]" }],
   },
 
-  /* ------------------------------------------------------------- structure */
   {
     name: "region not connected from start", fixture: E,
     mutate: (s) => { s.regions[1]!.connections = []; },
@@ -327,7 +319,6 @@ const cases: Case[] = [
     after: (s) => { expect(s.enemies[0]!.toughness).toBe(5); expect(s.regions[0]!.difficulty).toBe(10); expect(s.player.hp).toBe(1); },
   },
 
-  /* ---------------------------------------------------------- lock and key */
   {
     name: "deleting the key item's source strands the summit", fixture: E,
     mutate: (s) => { s.regions[1]!.beats[6]!.ref = ""; },
@@ -415,7 +406,6 @@ const cases: Case[] = [
     want: [{ code: "progress.search_truncated", severity: "info" }],
   },
 
-  /* -------------------------------------------------------------- win/lose */
   {
     name: "boss win with an unplaced boss", fixture: E,
     mutate: (s) => { s.win = { kind: "boss", ref: "rime_warden", n: 0, text: "Done." }; s.regions[2]!.boss = ""; s.regions[2]!.beats.splice(1, 1); },
@@ -457,7 +447,6 @@ const cases: Case[] = [
     want: [{ code: "lose.permadeath_long", severity: "warn" }],
   },
 
-  /* ---------------------------------------------------------------- quests */
   {
     name: "side quest nobody starts", fixture: E,
     mutate: (s) => { s.dialogues[0]!.nodes[4]!.do = []; },
@@ -492,7 +481,6 @@ const cases: Case[] = [
   {
     name: "deliver item given only after the delivery stage", fixture: L,
     mutate: (s) => {
-      // The miller's letter now only arrives when the stage after its delivery completes.
       s.dialogues[0]!.nodes[1]!.do.splice(2, 1);
       s.quests[0]!.stages[5]!.then.push(make.action({ do: "give_item", ref: "letter_miller", n: 1 }));
     },
@@ -529,8 +517,6 @@ const cases: Case[] = [
     ],
   },
   {
-    // Ice-shelf (study round A): "Bring the Mast Coil to the Ridge Seal", a door. Only people and altars take items
-    // in the sim; V1 accepted any usable object, and the mission softlocked in play.
     name: "deliver to a door", fixture: L,
     mutate: (s) => {
       s.objects.push(make.object({ id: "rusted_gate", type: "door", region: "marsh_road" }));
@@ -543,7 +529,6 @@ const cases: Case[] = [
     want: [{ code: "quest.activate_invalid", path: "quests[1].stages[0].objective.to" }],
   },
   {
-    // #35: the greeting of the person a talk stage names carries advance_quest; talking already passes the stage.
     name: "advance_quest in the conversation of a talk stage's person", fixture: L,
     mutate: (s) => {
       s.dialogues.find((d) => d.id === "ode_talk")!.nodes[0]!.do.push(make.action({ do: "advance_quest", ref: "the_route" }));
@@ -551,7 +536,6 @@ const cases: Case[] = [
     want: [{ code: "quest.action_spent", severity: "warn", path: "dialogues[0].nodes[0].do[0]" }],
   },
   {
-    // #98: a chest with neither an item nor a flag gives and does nothing.
     name: "a chest with no item and no flag", fixture: L,
     mutate: (s) => {
       s.objects.push(make.object({ id: "bare_box", type: "chest", name: "Bare Box", region: "lowmarsh" }));
@@ -559,7 +543,6 @@ const cases: Case[] = [
     want: [{ code: "object.chest_empty", severity: "error", path: /^objects\[\d+\]\.item$/ }],
   },
   {
-    // #66: a door a rule opens on a story beat has no gate, so the player opens it by hand first.
     name: "a door the story opens has no gate", fixture: L,
     mutate: (s) => {
       const door = s.objects.find((o) => o.id === "mill_door")!;
@@ -578,7 +561,6 @@ const cases: Case[] = [
     want: [{ code: "finale.early", severity: "warn", path: /^quests\[\d+\]\.stages\[\d+\]\.objective$/ }],
   },
   {
-    // #127: a game without fighting still places enemies, and every regional enemy hurts.
     name: "no fighting promised, an enemy still placed", fixture: L,
     mutate: (s) => {
       s.brief.checklist.push({ id: "c_peace", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 0 });
@@ -586,7 +568,6 @@ const cases: Case[] = [
     want: [{ code: "peace.enemy_hurts", severity: "warn", path: /^regions\[\d+\]\.enemies\[\d+\]$/ }],
   },
   {
-    // #64: an item's text says to show it to someone whose conversation has no line for it.
     name: "a clue the text says to show to someone who has no line for it", fixture: L,
     mutate: (s) => {
       const npc = s.npcs.find((n) => n.dialogue)!;
@@ -595,7 +576,6 @@ const cases: Case[] = [
     want: [{ code: "item.show_unbuilt", severity: "warn", path: "items[0].desc" }],
   },
   {
-    // #105: a top-view game hands out swim with no gate that asks for it: no water is laid.
     name: "swim granted with no gate that needs it", fixture: L,
     mutate: (s) => {
       s.items.push({ ...s.items[0]!, id: "cork_vest", name: "Cork Vest", kind: "ability", ref: "swim" });
@@ -603,7 +583,6 @@ const cases: Case[] = [
     want: [{ code: "ability.unneeded", severity: "warn" }],
   },
   {
-    // #136: a line ties the boss's shield to an authored object; the shield falls only to its own pylons or minions.
     name: "a line that ties the boss's shield to an object", fixture: E,
     mutate: (s) => {
       s.bosses[0]!.phases[0]!.attacks[0]!.pattern = "shield_phase";
@@ -615,7 +594,6 @@ const cases: Case[] = [
   {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
-      // A quest item: the generator never scatters those, so the spec's count is exact.
       s.items.push({ ...s.items[3]!, id: "lost_relic", name: "Lost Relic", kind: "quest" });
       s.objects[1]!.gate = { kind: "items", ref: "lost_relic", n: 1 };
     },
@@ -626,7 +604,6 @@ const cases: Case[] = [
     ],
   },
 
-  /* -------------------------------------------------------------- dialogue */
   {
     name: "orphan dialogue node", fixture: E,
     mutate: (s) => { s.dialogues[0]!.nodes.push({ id: "lost", who: "old_tamsin", text: "Nobody hears this.", emote: "neutral", next: "end", choices: [], do: [] }); },
@@ -663,7 +640,6 @@ const cases: Case[] = [
     want: [{ code: "dialogue.too_many_nodes", path: "dialogues[4].nodes" }, { code: "dialogue.unused", path: "dialogues[4]" }],
   },
   {
-    // #68: survive the waves, then defeat the boss, in a region whose boss is in the fight from the start.
     name: "a boss met before the waves the quest asks to survive", fixture: L,
     mutate: (s) => {
       const r = s.regions.find((x) => x.id === "mill_cellars")!;
@@ -674,7 +650,6 @@ const cases: Case[] = [
     want: [{ code: "quest.boss_before_waves", path: "quests[0].stages[6].objective" }],
   },
   {
-    // #109: a wave's reward that also lies in a chest.
     name: "a wave reward also in a treasure beat", fixture: L,
     mutate: (s) => {
       const r = s.regions.find((x) => x.id === "marsh_road")!;
@@ -697,7 +672,6 @@ const cases: Case[] = [
     want: [{ code: "item.before_payment", path: "regions[0].beats[1]" }, { code: "item.oversupplied", path: /^rules\[\d+\]\.do\[0\]$/ }],
   },
   {
-    // #69: the goal says guard, pylons exist, no defend stage names one.
     name: "a defend game with nothing to defend", fixture: L,
     mutate: (s) => {
       s.text.goal = "Guard the Beacon Stone through the night.";
@@ -706,7 +680,6 @@ const cases: Case[] = [
     want: [{ code: "quest.unguarded", path: "objects[2]" }],
   },
   {
-    // #36: the winning quest's choice stage, two options with different outcome flags nothing reads, same result.
     name: "a final choice that decides nothing; a label that spoils it", fixture: L,
     mutate: (s) => {
       s.quests[0]!.stages[4]!.objective = { type: "choice", ref: "miller_delivered", to: "", n: 1 };
@@ -740,7 +713,6 @@ const cases: Case[] = [
     want: [{ code: "flag.never_set", path: "dialogues[1].starts[0].if[0]" }, { code: "flag.unused", path: "dialogues[1].nodes[0].do[0]" }],
   },
 
-  /* ----------------------------------------------------------------- rules */
   {
     name: "impossible triggers", fixture: E,
     mutate: (s) => {
@@ -775,7 +747,6 @@ const cases: Case[] = [
     want: [{ code: "rule.contradiction", path: "rules[1].if[1]" }],
   },
 
-  /* -------------------------------------------------------------- fairness */
   {
     name: "last boss phase non-zero is normalised", fixture: E,
     mutate: (s) => { s.bosses[0]!.phases[1]!.untilHpPct = 10; },
@@ -822,7 +793,6 @@ const cases: Case[] = [
     want: [{ code: "enemy.too_tough", path: "enemies[3].toughness" }, { code: "boss.too_tough", path: "bosses[0].toughness" }],
   },
 
-  /* ------------------------------------------------------------------ text */
   {
     name: "empty, overlong and duplicate text; unknown hint topic", fixture: L,
     mutate: (s) => {
@@ -855,6 +825,24 @@ const cases: Case[] = [
       { code: "text.no_verb", path: "quests[0].stages[1].text" },
       { code: "text.region_intro", path: "regions[1].intro" },
       { code: "text.wordy", path: "rules[2].do[0].text" },
+    ],
+  },
+  {
+    name: "a written style: a long goal, a tell, a line that names everything, a speech", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean" };
+      s.text.intro = ["You must find the ancient key.", "The post office shut last week."];
+      const d = s.dialogues[0]!;
+      d.nodes = ["a", "b", "c"].map((id, i) => ({ ...d.nodes[0]!, id, text: `Rent is ${["low", "due Friday", "up again"][i]}.`, choices: [], do: [], next: ["b", "c", "end"][i]! }));
+      d.starts = [{ node: "a", if: [] }];
+      d.nodes[0]!.text = `Ask ${s.regions[0]!.name}, ${s.regions[1]!.name} and ${s.regions[2]!.name}.`;
+    },
+    want: [
+      { code: "text.same_shape", path: "dialogues[0].nodes[2].text", severity: "warn" },
+      { code: "text.over_limit", path: "text.intro", severity: "warn" },
+      { code: "text.tell", path: "text.intro[0]", severity: "warn" },
+      { code: "text.recites", path: "dialogues[0].nodes[0].text", severity: "warn" },
+      { code: "text.long_talk", path: "dialogues[0]", severity: "warn" },
     ],
   },
   {
@@ -954,7 +942,6 @@ const cases: Case[] = [
     want: [],
   },
 
-  /* ----------------------------------------------------------------- waves */
   {
     name: "wave game: survive past the waves, defend a switch, a wave 1 of shooters", fixture: L,
     mutate: (s) => {
@@ -985,7 +972,6 @@ const cases: Case[] = [
     want: [{ code: "text.wave_count", fixed: true, path: "dialogues[0].nodes[0].text" }],
     after: (s) => expect(s.dialogues[0]!.nodes[0]!.text).toBe("Hold the road through all 4 waves."),
   },
-  /* ------------------------------------------------------------- checklist */
   {
     name: "unmet checklist requirement", fixture: E,
     mutate: (s) => { s.brief.checklist.push({ id: "c_glide", text: "The player can glide", check: "has_ability", ref: "glide", n: 0 }); },
@@ -1018,28 +1004,16 @@ describe("mutation suite", () => {
   });
 
   it("exercises every issue code except those that need engine-side changes", () => {
-    // Not reachable from a spec alone: tuning tables, disabled vocabulary, pipeline stages and the external finder.
-    // World-stage codes are exercised in dynamic/world.test.ts.
     const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.runs_skipped", "verify.stage_failed", "verify.solver_disagrees", "text.protected_name",
-      // Raised by the pipeline after structural repair (it compares the final game with the authored one).
       "text.stale_name",
-      // Raised by the pipeline from the bots' measured play time against meta.minutes (stages/pace.ts).
       "pace.short",
-      // Open worlds only (mission conditions and items): exercised by open/mutations.test.ts.
       "text.condition_unkept", "text.stray_item", "text.stray_place",
-      // Statically it fires only for a row without a stand-in (visuals/reach.test.ts, fake table): a spec carries no art.
-      // On the real table it fires in the pipeline, which sees the resolved art: a state whose stand-in is drawn from
-      // the thing's own sprite is missing when that sprite is unresolved (packages/pipeline/src/visuals/plan.test.ts, act.test.ts).
       "visual.state_uncovered",
       "stealth.nothing_to_pass",
       ...Object.keys(CODES).filter((k) => k === "text.wrong_direction" || k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
-      // Open-world codes (L1's life.* and C1's city.* among them) and the content limits are exercised by open/mutations.test.ts on the open fixtures.
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
-      // V1 survival-depth codes are exercised by open/wild.test.ts.
       ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
-    // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
-    // The human stage's codes are exercised by dynamic/human/*.test.ts.
     const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance|human)\./.test(k));
     expect(missing).toEqual([]);
   });

@@ -1,20 +1,3 @@
-/**
- * The guide in an open world (docs/OPENWORLD.md, "What clear objectives means on screen").
- *
- * Registered into the planner's extension points (registry.ts), and inert for games
- * without `spec.open`, so regional games get exactly the answers they had before:
- *
- * - Route: a spot in another district behind a gated crossing (a seal, a lifting bridge,
- *   a water channel) is worked back through that gate, from the district graph of the
- *   spec rather than a flood over the world.
- * - Gates: `tool` (break the seal with the right tool, and how to get that tool), `rep`
- *   (the missions that raise a faction's goodwill) and `vehicle` (a vehicle that crosses).
- * - Item sources: mining a block that drops the item (with the tool it needs), crafting
- *   a recipe (with its inputs and station), and mission pay for money.
- *
- * Blocks are read from the world's block layer and the edits in state.open (contract
- * data), never from another system's internals.
- */
 import { BLOCKS, districtAt, placeInSentence, type Block, type GameSpec, type Recipe } from "@gen/spec";
 import type { Game } from "../game";
 import { GATE_IMPLS, gateOpen, type GateSpec } from "../logic/gates";
@@ -26,9 +9,6 @@ import { rideWords } from "./ride";
 import { openReach, walked } from "./walk";
 import { capitalize, definite, indefinite, inPlace, plural, sentence } from "./words";
 
-/* ------------------------------------------------------------- blocks */
-
-/** Block ids by 1-based index of the world's block table. */
 export function blockIds(g: Game): readonly string[] {
   return g.world.blocks ?? [""];
 }
@@ -37,7 +17,6 @@ export function blockDef(spec: GameSpec, id: string): Block | undefined {
   return spec.blocks?.find((b) => b.id === id);
 }
 
-/** The best tier held of a tool kind (0 = bare hands). */
 export function toolTier(g: Game, kind: string): number {
   if (kind === "hand") return 5;
   let best = 0;
@@ -46,12 +25,10 @@ export function toolTier(g: Game, kind: string): number {
   return best;
 }
 
-/** Can the player mine this block with what they hold? */
 export function canMine(g: Game, b: Block): boolean {
   return b.tier <= 0 || toolTier(g, b.tool) >= b.tier;
 }
 
-/** The weakest tool item of a kind that reaches a tier, if the spec has one. */
 export function toolItem(spec: GameSpec, kind: string, tier: number): string {
   let best = "";
   let bt = Infinity;
@@ -59,7 +36,6 @@ export function toolItem(spec: GameSpec, kind: string, tier: number): string {
   return best;
 }
 
-/** Edits of the current area by cell: the block index there now (0 for none). */
 function editsByCell(g: Game): Map<number, number> {
   const m = new Map<number, number>();
   const cells = g.d.state.open?.edits.cells ?? [];
@@ -67,10 +43,6 @@ function editsByCell(g: Game): Map<number, number> {
   return m;
 }
 
-/**
- * The nearest tile of the current open area holding one of these blocks, within a square
- * window around a point (after edits: mined blocks are gone, placed ones count).
- */
 export function nearestBlock(g: Game, ids: ReadonlySet<string>, x: number, y: number, radius = 64, ok?: (cell: number) => boolean): { x: number; y: number; block: string } | null {
   const a = g.area;
   const layer = a.open?.block;
@@ -124,7 +96,6 @@ export function reachableBlock(g: Game, ids: ReadonlySet<string>, x: number, y: 
   return (slot ? find(walked(g, slot, (c) => soft[edits.get(c) ?? layer[c]!] ?? false)) : null) ?? nearestBlock(g, ids, x, y);
 }
 
-/** Original tiles of each seal wall (8-connected groups of one seal block), per area and block index. */
 const WALLS = new WeakMap<object, Map<number, number[][]>>();
 
 function sealWalls(g: Game, idx: number): number[][] {
@@ -160,13 +131,6 @@ function sealWalls(g: Game, idx: number): number[][] {
   return walls;
 }
 
-/**
- * Is a seal wall of this block broken through (in the current area)? A wall several
- * blocks thick is through when the ground on its two sides is joined by mined cells,
- * not when its first block is gone: the walkable tiles touching the wall fall into two
- * or more groups in the untouched world (the sides), and the wall is through when two
- * groups meet over the live tiles, inside a window around the wall.
- */
 function sealThrough(g: Game, id: string): boolean {
   const a = g.area;
   const layer = a.open?.block;
@@ -186,8 +150,6 @@ function sealThrough(g: Game, id: string): boolean {
     x0 = Math.max(0, x0 - 3), y0 = Math.max(0, y0 - 3), x1 = Math.min(a.w - 1, x1 + 3), y1 = Math.min(a.h - 1, y1 + 3);
     const inWin = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
     const wallSet = new Set(wall);
-    // Ground is open tiles and tiles of other blocks (trees, rock and plants can be cleared): only the
-    // wall's own cells change between the untouched world and now, so the test is about the wall.
     const ground = (c: number) => a.tiles[c] === 0 || (layer[c] !== 0 && layer[c] !== idx);
     const before = (c: number) => !wallSet.has(c) && ground(c);
     const after = (c: number) => (wallSet.has(c) ? now(c) !== idx : ground(c));
@@ -215,7 +177,6 @@ function sealThrough(g: Game, id: string): boolean {
       return out;
     };
     const sides = label(before);
-    // Ground touching the wall, by side.
     const touch = new Map<number, number>();
     for (const c of wall) {
       const x = c % a.w;
@@ -235,7 +196,6 @@ function sealThrough(g: Game, id: string): boolean {
   return false;
 }
 
-/** The verb for taking a block: "Chop" a tree, "Mine" rock and ore, "Pick" a plant, "Dig" soil. */
 export function mineVerb(b: Block): string {
   switch (b.kind) {
     case "tree":
@@ -249,18 +209,15 @@ export function mineVerb(b: Block): string {
   }
 }
 
-/** Natural blocks that drop an item: what the world grows or holds, not what the player builds. */
 export function sourcesOf(spec: GameSpec, item: string): Block[] {
   return (spec.blocks ?? []).filter((b) => b.kind !== "built" && b.kind !== "station" && b.kind !== "seal" && b.kind !== "light" && b.drops.some((d) => d.item === item));
 }
 
-/** A tool as a thing to have: "a Stone Pick". */
 function toolPhrase(p: Planner, kind: string, tier: number): string {
   const id = toolItem(p.g.spec, kind, tier);
   return id ? itemOne(p.k, id) : `a better ${kind}`;
 }
 
-/** Where to go for a block: the nearest one in this area, else the nearest district that grows it. */
 function blockSpot(p: Planner, blocks: Block[]): Spot | null {
   const c = p.c;
   const g = p.g;
@@ -287,19 +244,14 @@ function blockSpot(p: Planner, blocks: Block[]): Spot | null {
   return best;
 }
 
-/* -------------------------------------------------------- item sources */
-
-/** Mine a natural block that drops the item, getting the tool it needs first. */
 function mineSource(p: Planner, item: string, n: number): Plan | null {
   const g = p.g;
   if (!g.spec.open) return null;
   const blocks = sourcesOf(g.spec, item);
   if (!blocks.length) return null;
   const k = p.k;
-  // Instructions say where it comes from; only the guide works back through the tool.
   const ok = p.guiding ? blocks.filter((b) => canMine(g, b)) : blocks;
   if (!ok.length) {
-    // Nothing that drops it can be mined yet: the easiest one says which tool to get.
     const b = blocks.reduce((a, x) => (x.tier < a.tier ? x : a));
     const tool = toolItem(g.spec, b.tool, b.tier);
     if (!p.guiding || !tool) return null;
@@ -317,7 +269,6 @@ function mineSource(p: Planner, item: string, n: number): Plan | null {
   return p.go(p.withHow(plan, "step:mine", definite(b.name)));
 }
 
-/** Craft the item: inputs first, then a station, then make it. */
 function craftSource(p: Planner, item: string, n: number): Plan | null {
   const g = p.g;
   if (!g.spec.open) return null;
@@ -327,7 +278,6 @@ function craftSource(p: Planner, item: string, n: number): Plan | null {
   return craftPlan(p, r, crafts);
 }
 
-/** "Make a Stone Pick at your Workbench.", working back through inputs and the station when guiding. */
 export function craftPlan(p: Planner, r: Recipe, crafts: number, text?: string): Plan | null {
   const g = p.g;
   const k = p.k;
@@ -339,9 +289,6 @@ export function craftPlan(p: Planner, r: Recipe, crafts: number, text?: string):
       const have = p.c.inv(input.item);
       const plan = p.sub(`item:${input.item}`, () => `${capitalize(out)} needs ${itemCount(k, input.item, input.n)}. You have ${have}.`, () => p.acquire(input.item, need));
       if (plan) return plan;
-      // An input short and no way found to get it (on a recipe cycle the only way is this very craft: issue #280,
-      // "Make 2 Planks" from Scrap while the Scrap was to be made of Planks). The craft cannot be done, so it is
-      // no step: the caller tries the item's next source (a block, a drop, a shop) or says what the stage wants.
       return null;
     }
   }
@@ -351,8 +298,6 @@ export function craftPlan(p: Planner, r: Recipe, crafts: number, text?: string):
     const placer = def?.item ?? "";
     const name = def?.name ?? r.station;
     if (placer && p.c.inv(placer) > 0) {
-      // Stations belong at home, but not at the price of a long walk back from the far end of the map with
-      // the station in the bag: out there it goes down where the player stands.
       const home = homeSpot(p);
       const far = !!home && home.spot.area === g.area.id && Math.hypot(home.spot.x - p.c.px, home.spot.y - p.c.py) > BLOCKS.stationWalk;
       const where = !home ? "" : far ? " here" : ` ${home.at}`;
@@ -370,7 +315,6 @@ export function craftPlan(p: Planner, r: Recipe, crafts: number, text?: string):
   return station ? p.go(plan) : plan;
 }
 
-/** The nearest placed station of a kind in the current area. */
 export function stationSpot(p: Planner, station: string): Spot | null {
   const g = p.g;
   if (!g.area.open) return null;
@@ -380,7 +324,6 @@ export function stationSpot(p: Planner, station: string): Spot | null {
   return { area: g.area.id, x: hit.x, y: hit.y, label: `your ${name}` };
 }
 
-/** The home point of interest: where building counts, and where stations belong. */
 export function homeSpot(p: Planner): { spot: Spot; at: string } | null {
   const g = p.g;
   const home = g.spec.open?.home;
@@ -390,7 +333,6 @@ export function homeSpot(p: Planner): { spot: Spot; at: string } | null {
   return { spot: { area: lm.area, x: lm.x, y: lm.y, label: name }, at: `at ${name}` };
 }
 
-/** Money: missions pay it. The next mission that pays, by its giver. */
 function moneySource(p: Planner, item: string, _n: number): Plan | null {
   const g = p.g;
   if (!g.spec.open || item !== g.spec.progression.currency) return null;
@@ -404,20 +346,15 @@ function moneySource(p: Planner, item: string, _n: number): Plan | null {
   return null;
 }
 
-/* --------------------------------------------------------------- gates */
-
-/** A district is sealed until the player has been inside it once (or its seal is broken). */
 function crossed(g: Game, region: string): boolean {
   return g.d.regionsSeen.includes(region);
 }
 
-/** The seal block a tool gate is built from (the spec's seal block of that tool and tier). */
 function sealOf(spec: GameSpec, gate: GateSpec): Block | undefined {
   const seals = (spec.blocks ?? []).filter((b) => b.kind === "seal" && b.tool === gate.ref);
   return seals.find((b) => b.tier === gate.n) ?? seals.find((b) => b.tier >= gate.n);
 }
 
-/** "the Ironroot Seal at Delve Mouth", "the Ironroot Seal in Stonebarrow Hills". */
 function sealPhrase(p: Planner, seal: Block, at: Spot | null, toward: string): string {
   const name = definite(seal.name);
   const g = p.g;
@@ -431,7 +368,6 @@ function sealPhrase(p: Planner, seal: Block, at: Spot | null, toward: string): s
     if (best) return `${name} at ${landmarkName(p.k, best)}`;
     return `${name} ${p.c.where(at.area, at)}`;
   }
-  // No seal tiles known: name the place it guards from the district it is entered from.
   for (const r of g.spec.regions) {
     if (!r.connections.some((cn) => cn.to === toward && cn.gate?.kind === "tool")) continue;
     const lm = r.landmarks.find((l) => l.poi === "cave") ?? r.landmarks[r.landmarks.length - 1];
@@ -481,7 +417,6 @@ function vehicleGate(p: Planner, gate: GateSpec, what: string): Plan | null {
   const kinds = (g.spec.vehicles ?? []).filter((v) => v.kind === gate.ref);
   const noun = gate.ref.replace(/_/g, " ");
   const reason = () => `${capitalize(what)} needs ${indefinite(noun)}.`;
-  // A vehicle of that kind standing in this area.
   let best: Spot | null = null;
   let bd = Infinity;
   for (const e of g.d.state.entities) {
@@ -499,7 +434,6 @@ function vehicleGate(p: Planner, gate: GateSpec, what: string): Plan | null {
   return null;
 }
 
-/** Is a district crossing passable now? */
 function crossingOpen(g: Game, gate: GateSpec | undefined, to: string): boolean {
   if (!gate) return true;
   if (crossed(g, to)) return true;
@@ -512,9 +446,6 @@ function crossingOpen(g: Game, gate: GateSpec | undefined, to: string): boolean 
   return gateOpen(g, gate);
 }
 
-/* --------------------------------------------------------------- route */
-
-/** The district of a spot in an open world: under it in the open area, at its door from an interior or special area. */
 function districtOfSpot(g: Game, area: string, x: number, y: number): string {
   const a = g.world.areas[area];
   if (!a) return "";
@@ -556,7 +487,6 @@ function districtGraph(spec: GameSpec): Map<string, Edge[]> {
 
 const graphs = new WeakMap<GameSpec, Map<string, Edge[]>>();
 
-/** Districts from one to another: the gate in the way first, null when the open way exists or none at all. */
 function blockingCrossing(g: Game, from: string, to: string): { gate: GateSpec; into: string } | null {
   let graph = graphs.get(g.spec);
   if (!graph) graphs.set(g.spec, (graph = districtGraph(g.spec)));
@@ -610,7 +540,6 @@ export function shutWords(p: Planner, s: Spot): string {
   return seal ? sentence(`The way to ${place} is shut by ${definite(seal.name)}. You need ${toolPhrase(p, block.gate.ref, block.gate.n)} to break it`) : sentence(`The way to ${place} is still shut`);
 }
 
-/** Gated district crossings between the player and a spot. */
 function districtRoute(p: Planner, s: Spot): Plan | null | undefined {
   const g = p.g;
   if (!g.spec.open) return undefined;
@@ -625,7 +554,6 @@ function districtRoute(p: Planner, s: Spot): Plan | null | undefined {
 
 let registered = false;
 
-/** Register the open-world guide (idempotent). */
 export function registerOpenGuide(): void {
   registerHows();
   if (registered) return;

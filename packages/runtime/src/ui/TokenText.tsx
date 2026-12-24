@@ -1,4 +1,3 @@
-/** Engine text with control tokens drawn as the control for the device in use. */
 import { Fragment, type ReactElement } from "react";
 import { useHud } from "./context";
 import { GlyphFor, ACTION_ICON } from "./Glyph";
@@ -7,7 +6,6 @@ import { actionName, interactTarget } from "./labels";
 import { parseTokens, plainText, type ControlToken } from "./tokens";
 import { openBindingLabel, type OpenAction } from "../input/openBindings";
 
-/** The on-screen touch button's label for a token, matching TouchControls. */
 export function useTouchLabel(): (t: ControlToken) => string {
   const { spec, state } = useHud();
   return (t) => {
@@ -16,7 +14,6 @@ export function useTouchLabel(): (t: ControlToken) => string {
     if (t === "item") return "Item";
     if (t === "move") return "Move";
     if (t === "attack" || t === "secondary" || t === "special" || t === "dash") return actionName(t, spec, state.player);
-    // Open-world tokens: the label the touch layout puts on that button.
     return openBindingLabel(t as OpenAction, "touch")[0] ?? t;
   };
 }
@@ -31,7 +28,6 @@ function TouchControl({ token, label }: { token: ControlToken; label: string }):
   );
 }
 
-/** Re-renders with the HUD, so the glyphs follow a device change while the text is up. */
 export function TokenText({ text }: { text: string }): ReactElement {
   const { kind, view, game } = useHud();
   const profile = game?.profile ?? "classic";

@@ -1,11 +1,3 @@
-/**
- * Browser-side render harness. Bundled by render.mjs and loaded in headless
- * Chromium, or opened by hand via index.html to listen.
- *
- * Every render goes through the real engine (WebAudioEngine) on an
- * OfflineAudioContext with a scripted clock, so what is measured is what the
- * game plays, master bus included.
- */
 import { MUSIC_MOODS, SFX_KITS, type GameSpec, type MusicMood, type SfxKit, type SimEvent, type SimState } from "@gen/spec";
 import { WebAudioEngine } from "../src/audio/engine";
 import { SOUND_NAMES, type SoundName, type SoundParams } from "../src/audio/sfx/sounds";
@@ -35,7 +27,6 @@ function encode(buf: AudioBuffer): { sampleRate: number; channels: string[] } {
   return { sampleRate: buf.sampleRate, channels };
 }
 
-/** Step the scripted clock, pumping the scheduler as the real timer would. */
 function run(engine: WebAudioEngine, clock: { t: number }, from: number, to: number, step = 0.05) {
   for (let t = from; t < to; t += step) {
     clock.t = t;
@@ -60,7 +51,6 @@ async function renderCues(kit: SfxKit, cues: Cue[], seconds: number) {
   return encode(await ctx.startRendering());
 }
 
-/** One file per kit: every sound in turn, 1.6 s apart (long ones get more room). */
 function tourCues(): { cues: Cue[]; seconds: number } {
   const long = new Set<SoundName>(["boss_intro", "boss_defeat", "win", "lose", "player_death", "ability", "checkpoint", "banner", "quest_done", "levelup"]);
   let t = 0.1;
@@ -77,7 +67,6 @@ async function renderTour(kit: SfxKit) {
   return { ...(await renderCues(kit, cues, seconds)), cues };
 }
 
-/** Per-sound stats computed in the page so 300 renders do not cross the bridge. */
 async function soundStats(kit: SfxKit) {
   const out: Record<string, { peak: number; rms: number; nan: boolean; audible: number }> = {};
   for (const s of SOUND_NAMES) {
@@ -94,14 +83,12 @@ async function soundStats(kit: SfxKit) {
       if (v > 0.003) last = i;
       sum += d[i]! * d[i]! + e[i]! * e[i]!;
     }
-    // RMS over the audible part only, so short and long sounds compare fairly.
     const n = Math.max(1, last - Math.floor(0.05 * SR));
     out[s] = { peak, rms: Math.sqrt(sum / (2 * n)), nan, audible: last / SR - 0.05 };
   }
   return out;
 }
 
-/** A burst of combat: many hits, kills, explosions and coins within a second. */
 async function renderCrowd(kit: SfxKit) {
   const seconds = 4;
   const { ctx, clock } = offline(seconds);
@@ -125,10 +112,6 @@ async function renderCrowd(kit: SfxKit) {
   return encode(await ctx.startRendering());
 }
 
-/**
- * Whole-engine scenario through handle(): title music, start, explore, a fight
- * (combat cross-fade), dialogue duck, low health heartbeat, boss, then a win.
- */
 async function renderScenario() {
   const seconds = 60;
   const { ctx, clock } = offline(seconds);
@@ -147,7 +130,6 @@ async function renderScenario() {
     if (at(14)) { setEnemies(state, 3); mark(t, "enemies engage: combat"); }
     if (t > 14 && t < 22 && tick % 20 === 0) events.push({ t: "hit", target: 50, source: 1, dmg: 12, x: 12, y: 5, crit: false, element: "none", killed: false });
     if (at(22)) { setEnemies(state, 0); events.push({ t: "hit", target: 50, source: 1, dmg: 30, x: 12, y: 5, crit: true, element: "none", killed: true }); mark(t, "fight over"); }
-    // Pause menu: the shell stops stepping the sim; only the timer pumps. Menu sounds still play.
     if (at(24)) { engine.ui("pause"); engine.setPaused(true); mark(t, "paused"); }
     if (at(25.5)) engine.ui("ui_move");
     if (at(26.5)) engine.ui("ui_select");
@@ -172,8 +154,6 @@ function setEnemies(state: SimState, n: number) {
   }))];
 }
 
-/* ------------------------------------------------------------ live preview */
-
 let live: WebAudioEngine | null = null;
 function liveEngine(kit: SfxKit): WebAudioEngine {
   if (!live) live = new WebAudioEngine(specWith(kit));
@@ -187,7 +167,6 @@ const api = {
   kits: Object.keys(SFX_KITS) as SfxKit[],
   sounds: SOUND_NAMES,
   renderMood, renderTour, renderCrowd, renderScenario, soundStats,
-  /** For ad-hoc debugging from page.evaluate. */
   internals: { WebAudioEngine, specWith, fakeState, offline, encode },
   playMood(mood: MusicMood) { liveEngine("soft").music.setMood(mood, live!.ctx.currentTime); },
   playSound(kit: SfxKit, sound: SoundName) {

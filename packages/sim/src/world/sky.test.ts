@@ -1,8 +1,3 @@
-/**
- * Open sky (world/sky.ts): an airy islands channel is Water for collision, but nothing
- * that needs water treats it as water: the rod does not cast into it, a boat does not
- * drive onto it, walking in makes no splash; a hover vehicle still crosses it.
- */
 import { describe, expect, it } from "vitest";
 import type { Area, SimEvent } from "@gen/spec";
 import { run } from "../testing";
@@ -14,7 +9,6 @@ import { boxBlocked } from "../open/vehicles/drive";
 import { LAKE, cityVehicleSpec, hold, rideAt, vehicleGame } from "../open/vehicles/testkit";
 import { forgetSky, skyAt, skyMask } from "./sky";
 
-/** Give tiles x0..x1, y0..y1 (inclusive) the floor material `terrain:sky_islands:sky`. */
 function paintSky(a: Area, x0: number, y0: number, x1: number, y1: number): void {
   a.floor ??= new Array(a.w * a.h).fill(0);
   let k = a.materials.findIndex((m) => m?.key === "terrain:sky_islands:sky");

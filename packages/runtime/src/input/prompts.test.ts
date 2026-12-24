@@ -1,4 +1,3 @@
-/** G2: one prompt stack, at most one owner per control, and the option keys follow it. */
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Button, Flag, type EntityView, type NearbyView, type SimState } from "@gen/spec";
@@ -69,10 +68,8 @@ describe("prompt stack", () => {
       { ...st({ nearby: moss, money: 663, properties: [loft] }, [ent(7, "npc")]), guide: { instruction: "Buy Drip Loft in Lantern Ring for 400 credits.", reason: "", target: null, how: "Stand at its door and press {option} to buy it." } } as unknown as SimState,
       city,
     );
-    // The guide's {option} is T: T must buy, and no companion order may sit on it.
     expect(optionCommand(s, 1)).toEqual({ type: "buy_property", property: "drip_loft" });
     expect(ctrl(s)).toEqual([["life:talk", "interact"], ["city:buy:drip_loft", "option"], ["life:wait", "option2"], ["life:dismiss", null]]);
-    // A running job's stop ("press {option} on foot to stop the job") keeps T the same way.
     const job = { job: "cab", name: "Cab Shift", kind: "taxi", instruction: "", target: null, done: 0, earned: 0, timeLeft: -1, state: "running" };
     expect(optionCommand(promptStack(st({ nearby: moss, job }, [ent(7, "npc")]), city), 1)).toEqual({ type: "job", job: "cab" });
   });

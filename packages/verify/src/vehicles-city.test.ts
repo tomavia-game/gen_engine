@@ -1,10 +1,3 @@
-/**
- * S2 acceptance on the real city world (W1's generator), not the sim's hand-built test
- * world: the road graph as the vehicle system sees it, parked vehicles and boats where
- * they can move, the start vehicle, driving each parked kind away, and traffic and
- * pedestrians that never appear on screen and stay on roads and sidewalks.
- * Lives in verify because the sim does not depend on worldgen.
- */
 import { describe, expect, it } from "vitest";
 import { NO_INPUT, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -39,7 +32,6 @@ describe("vehicles on the generated city", () => {
       const net = roadNet(g)!;
       const src = g.area.open!.roads;
       expect(net.edges.length).toBeGreaterThan(src.edges.length * 0.9);
-      // Every node with a drivable land edge reaches every other one.
       const land = ["street", "avenue", "path"] as const;
       const nodes = net.nodes.map((_, i) => i).filter((i) => net.adj[i]!.some((e) => land.includes(net.edges[e]!.kind as never)));
       expect(nodes.length).toBeGreaterThan(10);
@@ -55,13 +47,10 @@ describe("vehicles on the generated city", () => {
       expect(parked.length).toBeGreaterThan(3);
       const start = parked.find((s) => s.ref === g.spec.open!.startVehicle && s.props?.owned);
       expect(start).toBeDefined();
-      // The world parks the start vehicle, so the sim does not add a second one.
       expect(vdata(g).dyn.filter((r) => r.key === "start").length).toBe(0);
       for (const sp of parked) {
         const st = statsOf(g, { ref: sp.ref } as Entity);
-        // The generator moors boats far enough from the pier that the collider sits on open water.
         if (st.kind === "boat") expect(boxBlocked(g, st, sp.x, sp.y), `generated at ${sp.ref} ${sp.uid} ${sp.x},${sp.y}`).toBe(false);
-        // The spawn factory still moves a vehicle whose collider touches what it cannot sit on to the nearest free spot.
         g.inject({ pos: { x: sp.x, y: sp.y + 0.01 } });
         const v = (g.state.entities as Entity[]).find((e) => e.kind === "vehicle" && e.uid === sp.uid);
         expect(v, sp.uid).toBeDefined();
@@ -100,8 +89,6 @@ describe("vehicles on the generated city", () => {
         }
         expect(Math.hypot(v!.x - x0, v!.y - y0), `${kind} moved`).toBeGreaterThan(2.5);
         expect(top).toBeGreaterThan(3);
-        // Parked facing along its road with room ahead: full throttle does not hit anything at once
-        // (later the road may bend; the blind straight-line push then can).
         expect(firstCrash, `${kind} crashed straight away`).toBeGreaterThan(0.6);
         void hp;
         g.step({ ...NO_INPUT, buttons: 32 });
@@ -119,7 +106,6 @@ describe("vehicles on the generated city", () => {
     let off = 0;
     let samples = 0;
     for (let i = 0; i < 60 * 40; i++) {
-      // Walk the player around the start district slowly.
       g.step({ ...NO_INPUT, moveX: i % 1200 < 600 ? 0.4 : -0.4, moveY: 0 });
       g.drainEvents();
       for (const e of g.state.entities as Entity[]) {

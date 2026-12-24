@@ -1,6 +1,3 @@
-// Screenshots of the open-world 2D harness (dev/open2d.ts) in headless Chromium.
-// Usage: node scripts/open2d-shots.mjs [--out DIR] [--only substring] [--q name:query ...]
-// Run scripts/open2d-assets.ts first for library art (else everything draws its fallback).
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";

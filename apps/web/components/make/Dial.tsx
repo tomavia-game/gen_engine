@@ -1,10 +1,6 @@
 import { TARGET_MS, formatClock } from "../../lib/progress";
 import styles from "./progress.module.css";
 
-/**
- * A brass gauge. The outer ring is the clock (elapsed against the three-minute
- * target, one tick per five seconds); the inner ring is overall progress.
- */
 export function Dial({ pct, elapsedMs, done }: { pct: number; elapsedMs: number; done: boolean }) {
   const size = 220;
   const c = size / 2;

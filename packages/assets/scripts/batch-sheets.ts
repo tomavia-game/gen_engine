@@ -1,10 +1,3 @@
-/**
- * Review sheets of finished jobs as small WebP files (kept next to a round's notes) and as
- * full-size PNG for reading closely:
- *   tsx scripts/batch-sheets.ts <group prefix> <out dir> [--png <dir>]
- * One sheet per group and page. Animated and multi-frame assets are shown whole, on a grey
- * ground so that dark and pale art both read.
- */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

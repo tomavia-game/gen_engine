@@ -1,4 +1,3 @@
-/** Title card and the opening lines. */
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { useHud } from "../context";
 import { resolveAssetId, resolveSlot } from "../assets";
@@ -19,9 +18,7 @@ export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
   return <TitleArt spec={spec} className="gx-title-art" />;
 }
 
-/** Said on the title screen of a game with permadeath. */
 export const PERMADEATH_NOTE = "One life: if you fall, the run ends and starts over from the beginning.";
-/** #220: the same for a game with run worlds (meta.runs): the next run is played in another of its proven worlds. */
 export const RUNS_NOTE = "One life: if you fall, the run starts over from the beginning in rebuilt rooms with other foes.";
 
 export function TitleScreen({ active }: { active: boolean }): ReactElement {
@@ -48,9 +45,7 @@ export function TitleScreen({ active }: { active: boolean }): ReactElement {
         {goal ? (
           <p className="gx-title-goal"><span className="gx-title-goal-k">Your goal</span><span>{goal}</span></p>
         ) : null}
-        {/* The synopsis is the goal's fallback; show it only when it is not already standing in for it. */}
         {spec.meta.synopsis && goal !== spec.meta.synopsis.trim() ? <p className="gx-title-syn">{spec.meta.synopsis}</p> : null}
-        {/* Permadeath is the creator's choice; the player hears it before starting. */}
         {spec.lose.death === "permadeath" ? <p className="gx-title-syn" data-gx-permadeath="">{spec.meta.runs ? RUNS_NOTE : PERMADEATH_NOTE}</p> : null}
         <button type="button" className="gx-prompt" data-gx-autofocus onClick={(e) => { e.stopPropagation(); start(); }}>
           <span><ConfirmPrompt text="to begin" /></span>

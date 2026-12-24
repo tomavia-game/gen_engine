@@ -1,16 +1,3 @@
-/**
- * Pause, Controls: any player rebinds the actions of this game for keyboard and mouse or a
- * controller, picks a preset, sets the touch layout, or goes back to the game's controls;
- * the game's creator can also save what is in force as the game's own controls
- * (docs/feedback/streams/d-controls.md). Reads and writes only through `useHud().controls`
- * (`ControlsChoice`); the editing itself is pure (`../controlsEdit.ts`).
- *
- * Hooks for headless checks: `data-gx-ctl` on the panel (its value is the tab; `data-gx-ctl-capture`
- * names the action while a press is awaited), `data-gx-ctl-tab`, `data-gx-ctl-row` (action id) with
- * `data-gx-ctl-change`, `data-gx-ctl-add`, `data-gx-ctl-remove` ("action:input"), `data-gx-ctl-status`,
- * `data-gx-ctl-preset`, `data-gx-ctl-reset`, `data-gx-ctl-stick`, `data-gx-ctl-size`, `data-gx-ctl-save`,
- * `data-gx-ctl-back`, `data-gx-ctl-undo` (in the status line after a rebind, a removed key or a preset).
- */
 import { useEffect, useReducer, useRef, useState, type ReactElement } from "react";
 import { CONTROL_PRESETS, matchingPreset, mergeControls, type ControlDevice, type ControlIssue } from "@gen/spec";
 import { useHud } from "../context";
@@ -26,7 +13,6 @@ import {
 const nav = { [NAV_ATTR]: "" };
 const FACE = new Set(["A", "B", "X", "Y"]);
 
-/** One key cap or pad button, in the HUD's glyph look. */
 export function Cap({ device, label }: { device: ControlDevice; label: string }): ReactElement {
   if (device === "gamepad") return FACE.has(label) ? <span className="gx-padb" data-b={label}>{label}</span> : <span className="gx-padpill">{label}</span>;
   return <span className="gx-key">{label}</span>;
@@ -39,9 +25,7 @@ interface Status {
 
 export interface ControlsScreenProps {
   onBack(): void;
-  /** Start on this tab (default: the device in use). */
   tab?: ControlsTab;
-  /** Tests and the dev page: open showing a capture or a status line. */
   initial?: { capture?: { action: string; slot: number }; status?: Status };
 }
 
@@ -54,12 +38,8 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
   const [status, setStatus] = useState<Status | null>(initial?.status ?? null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<Status | null>(null);
-  // Undo of the last change (a rebind, a removed key, a preset), until the next change.
   const [undo, setUndo] = useState<ControlsUndo | null>(null);
   const cancelRef = useRef<(() => void) | null>(null);
-  // The button that had the focus is gone after a capture (the row shows "Press a key" while
-  // it waits) or after its key is removed: give the focus back to the row, or the next arrow
-  // key would start again at the top of a long list.
   const [refocus, setRefocus] = useState<string[] | null>(null);
   useEffect(() => {
     if (!refocus) return;
@@ -88,7 +68,6 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
   });
   if (!controls) return null;
 
-  /** Apply an edit; `undoable` edits (a rebind, a removed key, a preset) offer Undo until the next change. */
   const apply = (e: ControlsEdit, undoable = false) => {
     const before = controls.player();
     const issues: ControlIssue[] = e.issues.length ? e.issues : controls.set(e.player);

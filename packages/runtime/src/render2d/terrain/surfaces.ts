@@ -1,7 +1,3 @@
-/**
- * Terrain fill textures: the resolved library texture for a material slot, or
- * a procedural painted surface in the biome's colours.
- */
 import { Matrix, type Texture } from "pixi.js";
 import { surfaceCanvas } from "../../assets/procedural";
 import type { Surface } from "../../assets/biomes";
@@ -10,14 +6,9 @@ import { T, type SceneCtx } from "../context";
 export interface SurfaceFill {
   texture: Texture;
   matrix: Matrix;
-  /** True when this came from the library rather than procedural fallback. */
   real: boolean;
 }
 
-/**
- * @param keys slot keys to try in order (material key, then the biome default).
- * @param tilesPerRepeat how many tiles one texture repeat spans.
- */
 export function surfaceFill(ctx: SceneCtx, keys: (string | undefined)[], style: Surface, color: number, tilesPerRepeat = 3, salt = ""): SurfaceFill {
   for (const k of keys) {
     if (!k) continue;

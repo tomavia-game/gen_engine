@@ -1,19 +1,13 @@
-/**
- * Tier resolution: spec tiers through tuning.ts tables, region difficulty, the
- * game's difficulty setting and auto-balance multipliers. The only place spec
- * tiers become numbers.
- */
 import {
   BOSS_DAMAGE, BOSS_HP, BOSS_TELL_TIME, DIFFICULTY_SETTING, ENEMY_AGGRO_RANGE, ENEMY_ATTACK_COOLDOWN,
   ENEMY_DAMAGE, ENEMY_HP, ENEMY_SPEED, ENEMY_TELL_TIME, FAIR, HAZARD_EASE, KNOCKBACK, MELEE_REACH, PLAYER_HP,
   PROJECTILE_SPEED, RANGED_RANGE, SIDE, SIM_HAZARD_EASE, TOP, WEAPON_COOLDOWN, WEAPON_DAMAGE, difficultyDamageMul,
-  difficultyHpMul, t5, XP, type Boss, type Enemy, type GameSpec, type Weapon,
+  difficultyHpMul, t5, topWalkSpeed, XP, type Boss, type Enemy, type GameSpec, type Weapon,
 } from "@gen/spec";
 import { FEEL } from "./feel";
 
 export type Balance = Record<string, number>;
 
-/** Product of the global key ("enemy.hp") and the per-id key ("<id>.hp"). */
 export function bal(b: Balance | undefined, group: string, id: string, stat: string): number {
   if (!b) return 1;
   return (b[`${group}.${stat}`] ?? 1) * (b[`${id}.${stat}`] ?? 1);
@@ -23,7 +17,6 @@ export function setting(spec: GameSpec) {
   return DIFFICULTY_SETTING[spec.meta.difficulty] ?? DIFFICULTY_SETTING.standard;
 }
 
-/** Upgrade stat totals (percent for multiplicative stats, flat for counts). */
 export type Mods = Record<string, number>;
 
 export function computeMods(spec: GameSpec, upgrades: Record<string, number>): Mods {
@@ -42,7 +35,7 @@ export function playerMaxHp(spec: GameSpec, mods: Mods): number {
 }
 
 export function playerMoveSpeed(spec: GameSpec, mods: Mods): number {
-  const base = spec.meta.view === "side" ? t5(SIDE.runSpeed, spec.player.speed) : t5(TOP.moveSpeed, spec.player.speed);
+  const base = spec.meta.view === "side" ? t5(SIDE.runSpeed, spec.player.speed) : topWalkSpeed(spec);
   return base * (1 + pct(mods, "move_speed"));
 }
 
@@ -84,9 +77,8 @@ export function hazardDamage(spec: GameSpec, maxHp: number, b: Balance | undefin
 
 export const bossTell = (speed: number) => Math.max(FAIR.minTell, t5(BOSS_TELL_TIME, speed));
 
-/** Enemy projectiles never outrun the player by more than FAIR.maxProjectileSpeedRatio. */
 export function fairShotSpeed(spec: GameSpec, want: number): number {
-  const ps = spec.meta.view === "side" ? t5(SIDE.runSpeed, spec.player.speed) : t5(TOP.moveSpeed, spec.player.speed);
+  const ps = spec.meta.view === "side" ? t5(SIDE.runSpeed, spec.player.speed) : topWalkSpeed(spec);
   return Math.min(want, ps * FAIR.maxProjectileSpeedRatio);
 }
 

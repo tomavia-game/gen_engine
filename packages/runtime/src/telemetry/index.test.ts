@@ -7,7 +7,6 @@ describe("telemetry module", () => {
     expect(g.document).toBeUndefined();
     const m = await import("./index");
     const f = m.resolveCreateRecorder();
-    // Null until the recorder lands; a function after.
     expect(f === null || typeof f === "function").toBe(true);
   });
 });

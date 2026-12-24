@@ -1,8 +1,3 @@
-/**
- * Prints the presentation coverage table as markdown, with what each probe saw.
- *
- *   pnpm --filter @gen/runtime exec tsx scripts/presentation-report.ts > ../../docs/feedback/streams/b-visuals/coverage-report.md
- */
 import { markdownReport } from "../src/presentation/coverage";
 import { evaluate } from "../src/presentation/run";
 

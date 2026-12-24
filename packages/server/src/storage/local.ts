@@ -6,6 +6,7 @@ import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type Feedbac
 import { dayKey } from "../util";
 import {
   EMPTY_MANIFEST,
+  PRIVATE_DOC_NAME,
   type PlayData,
   TELEMETRY_DAY_RE,
   telemetryKey,
@@ -19,23 +20,6 @@ import {
 } from "./types";
 import type { Job } from "@gen/spec";
 
-/**
- * Development storage: JSON records and files under a data directory, served
- * back by the API handler under /api/files/... so URLs work without a CDN.
- *
- * Layout:
- *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json (and <jobId>.started.json), db/counters/<name>.json,
- *   db/refs/<gameId>.json (reference cards)
- *   db/telsalt/<day>.json       the telemetry sender-hash secret of one UTC day (private)
- *   db/teldata.json             the live copy of the play-data aggregates (private)
- *   db/builds/<jobId>.json     build records (operator-only, never served)
- *   db/feedback/<at>-<id>.json player feedback (private, never served)
- *   <dataDir>/files/<key>        public files (bundles, per-game assets)
- *   <dataDir>/telemetry/<day>/<minute ms>#<random>.json   raw play telemetry, { receivedAt, batch, newSender? },
- *                                arrival in whole minutes (telemetryKey);
- *                                outside files/, so /api/files/ can never serve it
- * The library is read in place from <libraryDir> and served as /api/files/lib/...
- */
 export class LocalStorage implements Storage {
   readonly kind = "local" as const;
   private locks = new Map<string, Promise<unknown>>();
@@ -46,7 +30,6 @@ export class LocalStorage implements Storage {
     readonly publicBaseUrl: string,
   ) {}
 
-  /** Serialises read-modify-write sequences on one record within this process. */
   private async withLock<T>(name: string, fn: () => Promise<T>): Promise<T> {
     const prev = this.locks.get(name) ?? Promise.resolve();
     const next = prev.then(fn, fn);
@@ -63,7 +46,6 @@ export class LocalStorage implements Storage {
     const marker = join(this.dataDir, ".gitignore");
     if (!existsSync(marker)) {
       await mkdir(this.dataDir, { recursive: true });
-      // Keeps the data directory out of git without touching the repo's .gitignore.
       await writeFile(marker, "*\n");
     }
   }
@@ -77,7 +59,6 @@ export class LocalStorage implements Storage {
     }
   }
 
-  /** Write to a temp file and rename, so concurrent readers never see a partial file. */
   private async writeAtomic(path: string, data: string | Uint8Array): Promise<void> {
     await this.ensureRoot();
     await mkdir(dirname(path), { recursive: true });
@@ -90,7 +71,6 @@ export class LocalStorage implements Storage {
     return join(this.dataDir, "db", ...parts);
   }
 
-  /** Resolves a public key to a path, refusing anything that escapes the root. */
   private safeJoin(root: string, key: string): string | null {
     const base = resolve(root);
     const full = resolve(base, key);
@@ -323,7 +303,6 @@ export class LocalStorage implements Storage {
       if (cur && typeof cur.salt === "string" && cur.salt.length >= 32) return cur.salt;
       const salt = randomBytes(32).toString("hex");
       await this.writeAtomic(path, JSON.stringify({ salt }));
-      // Days older than two are forgotten, as the AWS items expire.
       await this.dropOldSalts(day);
       return salt;
     });
@@ -340,8 +319,24 @@ export class LocalStorage implements Storage {
     for (const n of names) if (n.endsWith(".json") && n.slice(0, -5) < cutoff) await rm(this.db("telsalt", n), { force: true });
   }
 
+  private docPath(name: string): string {
+    if (!PRIVATE_DOC_NAME.test(name)) throw new Error(`Invalid private doc name: ${name}`);
+    return this.db("teldoc", `${name}.json`);
+  }
+
+  async putPrivateDoc(name: string, value: unknown): Promise<void> {
+    await this.writeAtomic(this.docPath(name), JSON.stringify(value));
+  }
+
+  async getPrivateDoc(name: string): Promise<unknown | null> {
+    return this.readJson<unknown>(this.docPath(name)).catch(() => null);
+  }
+
+  async deletePrivateDoc(name: string): Promise<void> {
+    await rm(this.docPath(name), { force: true });
+  }
+
   async putPlayData(data: PlayData): Promise<void> {
-    // One file written by rename: a reader sees the old file or the new one.
     await this.writeAtomic(this.db("teldata.json"), JSON.stringify(data));
   }
 
@@ -352,7 +347,6 @@ export class LocalStorage implements Storage {
   }
 
   async putTelemetry(batch: TelemetryBatch, receivedAt: number, meta?: TelemetryMeta): Promise<void> {
-    // Whole minutes only, in the name and the record alike (telemetryKey; code review 3, m9).
     const minute = telemetryMinute(receivedAt);
     const dir = join(this.dataDir, "telemetry", dayKey(minute));
     await this.ensureRoot();
@@ -360,7 +354,6 @@ export class LocalStorage implements Storage {
     const tmp = join(dir, `.${randomBytes(6).toString("hex")}.tmp`);
     await writeFile(tmp, JSON.stringify({ receivedAt: minute, batch, ...(meta?.newSender ? { newSender: true } : {}) }));
     try {
-      // link() fails on an existing name: a key already taken in this minute draws a new suffix.
       for (let attempt = 0; ; attempt++) {
         try {
           await link(tmp, join(dir, `${telemetryKey(minute)}.json`));
@@ -383,7 +376,6 @@ export class LocalStorage implements Storage {
     } catch {
       return [];
     }
-    // Keys are fixed length, so file-name order is arrival order (as the AWS sort key).
     const keys = names
       .filter((n) => n.endsWith(".json"))
       .map((n) => n.slice(0, -".json".length))
@@ -395,7 +387,6 @@ export class LocalStorage implements Storage {
       const rec = await this.readJson<{ receivedAt?: unknown; batch?: unknown; newSender?: unknown }>(join(dir, `${key}.json`)).catch(() => null);
       const batch = rec ? parseTelemetryBatch(rec.batch) : null;
       if (!rec || !batch || typeof rec.receivedAt !== "number" || rec.receivedAt < oldest) continue;
-      // Records from before m9 hold milliseconds; every listed arrival is reported in whole minutes.
       out.push({ day, key, receivedAt: telemetryMinute(rec.receivedAt), batch, ...(rec.newSender === true ? { newSender: true } : {}) });
       if (out.length >= limit) break;
     }
@@ -414,7 +405,6 @@ export class LocalStorage implements Storage {
     return (await this.readJson<AssetManifest>(join(this.libraryDir, "manifest.json"))) ?? EMPTY_MANIFEST;
   }
 
-  /** For the handler's /api/files route: bytes of a stored file or a library file. */
   async readPublic(path: string): Promise<Uint8Array | null> {
     const isLib = path.startsWith("lib/");
     const full = isLib

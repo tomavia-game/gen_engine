@@ -1,10 +1,3 @@
-/**
- * The map screen (menu "map"). Pan by dragging, zoom with the wheel, pinch or left and
- * right; click or tap a spot to put a waypoint there. Beside it, a list of where to
- * go: the current objective, every mission on offer with who gives it and where, and
- * the places found so far. Focusing an entry centres the map on it; choosing it sets
- * the waypoint, so keyboard and gamepad players get there without a pointer.
- */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactElement } from "react";
 import { districtAt, type MapMarker } from "@gen/spec";
 import { useHud } from "../context";
@@ -33,11 +26,9 @@ interface Entry {
   title: string;
   sub: string;
   at: Pt;
-  /** Choosing it clears the player's waypoint instead of setting one (the objective already has a route). */
   follow?: boolean;
 }
 
-/** Focus that came from the keyboard or a pad, not a mouse passing over the list. */
 const keyFocus = (el: Element) => {
   try {
     return el.matches(":focus-visible");
@@ -90,7 +81,6 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
     return out;
   }, [area, o.markers, state.guide, state.quests]);
 
-  // Start centred on the player, zoomed to show the neighbourhood.
   useEffect(() => {
     if (!cam.current && mv?.player) {
       cam.current = { cx: mv.player.x, cy: mv.player.y, scale: 0 };
@@ -108,7 +98,6 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
     const { min, max } = limits(el.clientWidth, el.clientHeight);
     const next = Math.max(min, Math.min(max, c.scale * k));
     if (at) {
-      // Keep the point under the cursor where it is.
       const v: Cam = { ...c, rot: 0, w: el.clientWidth, h: el.clientHeight };
       const before = toWorld(v, at.x, at.y);
       const after = toWorld({ ...v, scale: next }, at.x, at.y);
@@ -134,7 +123,6 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
   };
 
   useMenu(panelRef, { active, onBack: close, onMove: () => sound("ui_move") });
-  // Left and right zoom; up, down and confirm stay with the list.
   useNavHandler((n) => {
     if (n === "left" || n === "right") {
       zoom(n === "right" ? 1.35 : 1 / 1.35);
@@ -143,7 +131,6 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
     return false;
   }, active);
 
-  // Draw whenever the view, the state or the size changes.
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
@@ -154,7 +141,6 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
       const { min, max } = limits(w, h);
       c.scale = Math.max(min, Math.min(max, Math.min(w, h) / 160));
     }
-    // Keep the world filling the view where it can: no empty sea of nothing past its edge.
     const clampAxis = (v: number, size: number, view: number) => {
       const half = view / 2 / c.scale;
       return size <= half * 2 ? size / 2 : Math.max(half, Math.min(size - half, v));
@@ -184,8 +170,6 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
     const wp = o.waypoint && !o.markers.some((m) => m.icon === "waypoint")
       ? [{ m: { id: "wp", icon: "waypoint", area: area.id, x: o.waypoint.x, y: o.waypoint.y, label: "Your waypoint", pin: true } as MapMarker, st: markerStyle("waypoint"), p: o.waypoint }]
       : [];
-    // Discs first (least important underneath), then labels from the most important down,
-    // skipping any that would overlap one already placed.
     const shown = [...list, ...wp]
       .map((x) => ({ ...x, s: toScreen(view, x.p!.x, x.p!.y), important: MISSION_ICONS.has(x.m.icon) || x.m.icon === "target" || x.m.icon === "waypoint" }))
       .filter((x) => x.s.x > -20 && x.s.y > -20 && x.s.x < w + 20 && x.s.y < h + 20);
@@ -194,7 +178,6 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
     if (you && mv) drawPlayer(ctx, you.x, you.y, mv.dir, 9);
 
     const taken: { l: number; t: number; r: number; b: number }[] = [];
-    /** Draw a label at the first of `spots` (centre points) where it overlaps nothing placed yet. */
     const place = (text: string, spots: Pt[], font: string, color: string, force = false) => {
       ctx.font = font;
       const tw = ctx.measureText(text).width + 8, th = 16;
@@ -206,13 +189,11 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
         return;
       }
     };
-    /** Below a marker, else above it, else to either side. */
     const around = (x: number, y: number, d: number, text: string, font: string): Pt[] => {
       ctx.font = font;
       const half = ctx.measureText(text).width / 2 + 6;
       return [{ x, y: y + d }, { x, y: y - d }, { x: x + half + d * 0.6, y }, { x: x - half - d * 0.6, y }];
     };
-    // Discs count as taken so labels do not cover them.
     for (const x of shown) taken.push({ l: x.s.x - 9, t: x.s.y - 9, r: x.s.x + 9, b: x.s.y + 9 });
     if (you && mv) place(mv.inside ? `You (inside ${mv.inside})` : "You", [{ x: you.x, y: you.y - 18 }], "800 12px system-ui, sans-serif", "#fff", true);
     const byRank = [...shown].sort((a, b) => b.st.z - a.st.z);
@@ -224,7 +205,6 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
       }
     };
     markerLabels(true);
-    // District names where the player has been, then the names of places where they fit.
     const { size, cols } = chunkGrid(area);
     for (const d of area.open!.districts) {
       const ci = Math.floor(d.center.y / size) * cols + Math.floor(d.center.x / size);
@@ -235,7 +215,6 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
     markerLabels(false);
   }, [tick, state, area, world, spec, pal, mv?.player?.x, mv?.player?.y]);
 
-  // Redraw on resize.
   useEffect(() => {
     const el = canvasRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -244,7 +223,6 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
     return () => ro.disconnect();
   }, []);
 
-  // Pointer: drag pans, pinch zooms, a tap without movement sets the waypoint.
   const pointers = useRef(new Map<number, Pt>());
   const drag = useRef<{ moved: number; pinch: number } | null>(null);
   const local = (e: RPointerEvent<HTMLCanvasElement>) => {

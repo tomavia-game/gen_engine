@@ -36,7 +36,6 @@ describe("lessons from real play in the design context", () => {
     const city = lessonsBlock({ view: "top", open: "city", difficulty: "standard" }, all);
     expect(city.startsWith(LESSONS_INSTRUCTION)).toBe(true);
     expect(city).toContain("41% of players");
-    // The all-kinds copy of a finding already shown for this kind is dropped; other all-kinds findings stay.
     expect(city).not.toContain("escort stages are abandoned often");
     expect(city).toContain("collecting stages");
     expect(city).not.toContain("side-view");
@@ -93,7 +92,6 @@ describe("lessons from real play in the design context", () => {
     const good = lesson({ id: "objective.escort.all", kind: "all" });
     const file = { v: 1, generatedAt: null, sessions: 200, games: 12, lessons: [good] };
     expect(await loadRunLessons({ env: {}, playData: async () => ({ lessons: file }) })).toEqual([good]);
-    // One lesson outside the closed sets and the whole file is refused by the contract's parser.
     const tainted = { ...file, lessons: [good, lesson({ id: "objective.invented_kind.open_city", subject: "invented_kind" })] };
     expect(await loadRunLessons({ env: {}, playData: async () => ({ lessons: tainted }) })).toEqual([]);
     expect(await loadRunLessons({ env: { PIPELINE_TELEMETRY: "0" }, playData: async () => ({ lessons: file }) })).toEqual([]);

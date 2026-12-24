@@ -1,6 +1,5 @@
-/** Reading and writing result files and the index. The only module that knows where results live. */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { EvalIndex, EvalRun, SCHEMA_VERSION, SUITE_IDS, type IndexEntry, type SuiteId, type SuiteInfo } from "./record";
@@ -11,12 +10,9 @@ import type { Suite } from "./suite";
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
 export interface Roots {
-  /** Where run files and index.json go: `evals/` in the repository, or a scratch folder for dry runs. */
   results: string;
-  /** Where samples the site serves go, and the URL prefix they are served under. */
   samples: string;
   samplesUrl: string;
-  /** Raw outputs (full-size images, model replies) for judges and debugging. Never committed. */
   raw: string;
 }
 
@@ -33,10 +29,20 @@ export const runFile = (run: Pick<EvalRun, "id" | "suite">) => `runs/${run.suite
 
 const json = (v: unknown) => JSON.stringify(v, null, 1) + "\n";
 
+const writing = new Map<string, Promise<void>>();
+let parts = 0;
+
 export async function writeRun(root: string, run: EvalRun): Promise<string> {
   const file = path.join(root, runFile(run));
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, json(EvalRun.parse(run)));
+  const text = json(EvalRun.parse(run));
+  const write = (writing.get(file) ?? Promise.resolve()).catch(() => undefined).then(async () => {
+    await mkdir(path.dirname(file), { recursive: true });
+    const part = `${file}.part-${process.pid}-${++parts}`;
+    await writeFile(part, text);
+    await rename(part, file);
+  });
+  writing.set(file, write);
+  await write;
   return file;
 }
 
@@ -59,7 +65,6 @@ export const suiteInfo = (s: Suite): SuiteInfo => ({
   items: s.items.map((i) => ({ id: i.id, label: i.label })), metrics: metricsOf(s.id), limits: s.limits,
 });
 
-/** The index is a pure function of the run files and the suites: no clock, sorted, so rebuilding it changes nothing. */
 export function buildIndex(runs: EvalRun[], suites: Suite[]): EvalIndex {
   const sorted = [...runs].sort((a, b) => a.suite.localeCompare(b.suite) || a.subject.id.localeCompare(b.subject.id) || a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const newest = new Map<string, string>();
@@ -71,8 +76,6 @@ export function buildIndex(runs: EvalRun[], suites: Suite[]): EvalIndex {
     items: r.items.length, okItems: r.items.filter((i) => i.ok).length, spendUsd: r.spendUsd, ...(r.usdEstimated ? { usdEstimated: true } : {}),
     latest: newest.get(`${r.suite}|${r.subject.id}`) === r.id, summary: r.summary,
   }));
-  // Shipped-only columns over the games every compared line-up shipped: a cross-run quantity, so it lives in the
-  // index only and the run files stay as they were written.
   const items = new Map(runs.map((r) => [r.id, r.items]));
   const withCommon = withCommonStats(entries, (e) => items.get(e.id) ?? [], (suite) => shippedOnlyDefs(suite as SuiteId));
   return EvalIndex.parse({

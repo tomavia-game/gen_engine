@@ -1,17 +1,3 @@
-// Node checks of the wreck scenario (live/wreck.mjs), no browser:
-//   node_modules/.bin/tsx scripts/study/live/wreck-check.ts [--ref <git ref with destruction.ts>] [<bundle.json>]
-// 1. stageOf agrees with the shipped damageStage (packages/spec/src/destruction.ts, read from the working
-//    tree when it has it, else from --ref, default origin/claude/dazzling-turing-xmvez6) over a grid of
-//    health shares and flags.
-// 2. stepTicks (the blast capture) advances the sim exactly n ticks, draws the renderer once per tick with
-//    1/60 s, keeps the player's loop held when asked and releases it after, on a real sim of <bundle.json>.
-// 3. The blast hold of page.mjs's event tap, on a real city (the Saltmarrow fixture, or <bundle.json> when it
-//    is a city): the page's own init script is run against the sim with a stand-in of the player's frame
-//    loop (several steps per drawn frame, as under software rendering); a car's fuse is lit; the sim must stop
-//    at the tick of its destruct "wreck" event, however late the script looks, and step on only by the
-//    script. The old way (polling in the normal loop) is measured beside it.
-// 4. The target is a car (look(): kinds car and fast_car, not the player's own scooter), the clock plan
-//    (timePlan) against @gen/spec CLOCK, and the long-axis comparison of the pair.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -29,7 +15,6 @@ const check = (ok: boolean, what: string) => {
   console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
 };
 
-// 1. Against the shipped contract.
 const root = join(import.meta.dirname, "../../..");
 let dir = join(root, "packages/spec/src");
 if (!existsSync(join(dir, "destruction.ts"))) {
@@ -51,7 +36,6 @@ for (const share of [1, 0.9, 0.61, 0.6, 0.45, 0.31, 0.3, 0.1, 0.01, 0]) {
 check(agree === total, `stageOf equals damageStage on ${agree} of ${total} cases`);
 check(stageOf(null) === "gone", "a vehicle missing from the state is gone");
 
-// 2. The blast capture's stepping, on a real sim.
 if (bundle) {
   const { buildWorld } = await import("../../../packages/worldgen/src/index.ts");
   const { createSim } = await import("../../../packages/sim/src/index.ts");
@@ -68,7 +52,6 @@ if (bundle) {
   stepTicks([0, false]);
   check(c.switching === false && c.last > 0, "the loop is released after the last frame");
 }
-// 3. The blast hold, on a real city.
 {
   const { buildWorld } = await import("../../../packages/worldgen/src/index.ts");
   const { createSim } = await import("../../../packages/sim/src/index.ts");
@@ -78,7 +61,6 @@ if (bundle) {
   const spec = fromBundle?.spec?.open?.family === "city" ? fromBundle.spec : parseSpec(openSaltmarrow);
   const world = buildWorld(spec, spec.meta.seed);
   const none = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0 };
-  /** A city in play with a car's fuse lit (the state a few rams leave), and the page's tap installed on it. */
   const setup = () => {
     const sim = createSim({ spec, world, seed: spec.meta.seed, autostart: true, balance: fromBundle?.balance });
     for (let i = 0; i < 400 && sim.state.mode !== "playing"; i++) {
@@ -99,13 +81,10 @@ if (bundle) {
     g.localStorage = { getItem: () => null, setItem: () => {} };
     initScript({});
     tick!();
-    // The car's fuse lit as a ram leaves it (collide.ts wreck): no health, burning, about a second to go.
     car.hp = 0;
     car.flags |= 1 << 18;
     (car as unknown as { ai: Record<string, unknown> }).ai.wreckT = 0.9;
-    // Its stage as play tracks it once hit (collide.ts syncStage): without it the sim emits no stage events.
     (car as unknown as { ai: Record<string, unknown> }).ai.stg = 3;
-    // The player's frame loop: while not held, `per` sim steps a drawn frame, events drained after each step.
     const frame = (per: number) => {
       if (c.switching) return;
       for (let i = 0; i < per; i++) {
@@ -116,7 +95,6 @@ if (bundle) {
     };
     return { sim, c, car, frame, drawn, st: (g.window as { __study: Record<string, unknown> }).__study };
   };
-  // New: armed; frames of 5 steps (software WebGL), the script looking only every 12 frames (a slow poll).
   {
     const { sim, c, car, frame, st } = setup();
     const seen = look([-1]) as { cars: { vk: string; ref: string; owned: boolean }[] };
@@ -141,11 +119,9 @@ if (bundle) {
     const t1 = sim.state.tick;
     frame(5);
     check(c.switching === false && sim.state.tick === t1 + 5 && st.hold === null, "released: the loop steps again");
-    // The husk: the car stays in the world as a wreck at the blast spot, on the same heading.
     const husk = sim.state.entities.find((e) => e.id === car.id);
     check(!!husk && stageOf(husk) === "wreck", `the target is a husk after the blast (${husk ? stageOf(husk) : "gone"})`);
   }
-  // Old: the same blast noticed by polling the target's stage every 12 frames of 5 steps.
   {
     const { sim, car, frame, st } = setup();
     let blastTick = -1, noticed = -1;
@@ -160,7 +136,6 @@ if (bundle) {
   }
 }
 
-// 4. A car, the clock, the axis.
 {
   check(isCar("car") && isCar("fast_car") && !isCar("bike") && !isCar("heavy") && !isCar("boat"), "only kinds car and fast_car are cars");
   const tuning = await import(join(root, "packages/spec/src/tuning.ts"));

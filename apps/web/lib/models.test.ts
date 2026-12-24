@@ -47,7 +47,6 @@ describe("model choice helpers", () => {
   it("words the switch plainly, without dashes", () => {
     for (const text of Object.values(SAVANT_COPY)) expect(text).not.toMatch(/[–—]/);
     expect(SAVANT_COPY.label).toBe("Write it with SubQ Savant");
-    // The help says how long a game can take (the worker's wall) and that a slow day can make an open world regional.
     expect(SAVANT_COPY.help).toMatch(/up to fifteen minutes/);
     expect(SAVANT_COPY.help).toMatch(/open world may be made as a smaller game with regions/);
   });
@@ -72,7 +71,6 @@ describe("remembered choice in this browser", () => {
     saveModelChoice("savant");
     expect(effectiveModel(getModelChoice(), offeredModels({ models: ["savant"] }))).toBe("savant");
     expect(effectiveModel(getModelChoice(), offeredModels({}))).toBe("default");
-    // It stays remembered, so the switch comes back on if the server offers Savant again.
     expect(getModelChoice()).toBe("savant");
   });
 

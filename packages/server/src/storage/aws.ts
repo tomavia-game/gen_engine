@@ -14,6 +14,7 @@ import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type Feedbac
 import { dayKey } from "../util";
 import {
   EMPTY_MANIFEST,
+  PRIVATE_DOC_NAME,
   PLAY_DATA_PARTS,
   type PlayData,
   TELEMETRY_DAY_RE,
@@ -27,49 +28,12 @@ import {
   type TelemetryMeta,
 } from "./types";
 
-/**
- * Production storage.
- *
- * DynamoDB single table, key (pk, sk), TTL attribute `ttl`:
- *   job#<id>      / job        doc (JSON string), status, ttl 30 days
- *   game#<id>     / game       doc (JSON string); published games also carry
- *                              gsi1pk="published", gsi1sk=publishedAt for the library listing,
- *                              with ver (the version number, for reading) and rev (the write counter every write is conditional on)
- *   refs          / <gameId>   doc (JSON string): the game's reference card; one Query reads them all
- *   feedback      / <at>#<id>  doc (JSON string): one piece of player feedback; one Query reads them newest first
- *   ctr#<name>    / ctr        n (number), ttl          per-IP daily jobs, daily spend, telemetry caps
- *                              (ctr#telok#<session id>: that session's first batch was accepted)
- *   telacc#<game> / acc       doc (JSON string), ttl 1 year: the telemetry export's accumulator for a game
- *                              with too few plays to appear in the committed files
- *   telguard      / chunk#<3-digit index>   s (a chunk of at most PLAY_DATA_CHUNK characters of ASCII
- *                              JSON), gen, ttl 30 days: the export's per-session guard state
- *                 / state     gen, n (chunks), ttl, written last; a key no game id can equal
- *   shots#<jobId> / s<index>   label, dataUrl, ttl 1 day  one item per shot (each < 400 KB),
- *                 / ~done      n, written last so readers never see a partial upload
- *   telsalt#<UTC day> / salt  salt (64 hex chars), ttl 2 days: the telemetry sender-hash secret
- *                              of one day, created by the first conditional put
- *   teldata       / <part>#<3-digit index>   s (a chunk of at most PLAY_DATA_CHUNK characters of
- *                              the part's ASCII JSON), gen; part = lessons | calibration | index
- *                 / head      gen, at, counts per part, written last: the live play data
- *   tel#<UTC day> / <ms, 13 digits>#<8 random>
- *                              doc (JSON string of a validated TelemetryBatch, nothing about
- *                              the sender), ttl TELEMETRY_LIMITS.retentionDays; one item per
- *                              batch, sort key in arrival order (the export reads by cursor);
- *                              ns: true on a sender's first session of a game that day (absent otherwise)
- *                 / ~started   ttl: the client has begun rendering (cleared with the shots)
- *
- * S3 holds bundles, per-game assets and the library (lib/...); public URLs go
- * through CloudFront. The whole bucket is public that way, so raw telemetry never goes
- * to S3. The library manifest is cached in memory.
- */
 export interface AwsStorageOptions {
   region: string;
   tableName: string;
   bucketName: string;
   cdnBase: string;
-  /** How long the in-memory library manifest is reused. */
   manifestTtlMs?: number;
-  /** Test seam: clients that only need a `send` method. */
   clients?: { ddb: Pick<DynamoDBDocumentClient, "send">; s3: Pick<S3Client, "send"> };
 }
 
@@ -82,19 +46,16 @@ const SALT_TTL = 2 * DAY;
 const PLAY_DATA_PK = "teldata";
 const GUARD_PK = "telguard";
 const GUARD_HEAD = "state";
-/** The guard state is rewritten by every export; one left behind by an export that stopped running for a month is stale anyway. */
+const DOC_HEAD = "head";
 const GUARD_TTL = 30 * DAY;
 const PLAY_DATA_HEAD = "head";
-/** Characters per play-data chunk. The JSON is ASCII (escaped), so this is also bytes, well under the 400 KB item limit. */
 export const PLAY_DATA_CHUNK = 300_000;
 
-/** JSON with every non-ASCII character escaped, so its length in characters is its size in bytes. */
 export function asciiJson(value: unknown): string {
   return JSON.stringify(value ?? null).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 }
 
 const chunkSk = (part: string, i: number) => `${part}#${String(i).padStart(3, "0")}`;
-/** The started mark sits under the same key as the shots, so deleteShots clears it with them. */
 const SHOTS_STARTED = "~started";
 
 export class AwsStorage implements Storage {
@@ -144,7 +105,6 @@ export class AwsStorage implements Storage {
   }
 
   async getGame(id: string): Promise<StoredGame | null> {
-    // Consistent: a writer must never condition its write on, or copy fields from, an older copy.
     const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key: { pk: `game#${id}`, sk: "game" }, ConsistentRead: true }));
     return res.Item ? (JSON.parse(res.Item.doc as string) as StoredGame) : null;
   }
@@ -168,8 +128,6 @@ export class AwsStorage implements Storage {
 
   async putGameIf(game: StoredGame, expected: StoredGame | null): Promise<boolean> {
     const rev = (expected?.rev ?? 0) + 1;
-    // The condition is on the write counter alone. A record written before the counter existed has no
-    // `rev` attribute; its reader saw none either, and the first conditional write gives it one.
     const condition =
       expected === null
         ? { ConditionExpression: "attribute_not_exists(pk)" }
@@ -192,14 +150,10 @@ export class AwsStorage implements Storage {
 
   async putReferenceIf(card: ReferenceCard, expected: ReferenceCard): Promise<boolean> {
     try {
-      // The card is one JSON string; a card read and written back as JSON is the same string, so the
-      // stored document itself is the condition.
       await this.ddb.send(
         new PutCommand({
           TableName: this.table,
           Item: { pk: "refs", sk: card.gameId, doc: JSON.stringify(card) },
-          // The attribute name goes through an alias, as every other condition here does: a bare name that
-          // happened to be a reserved word would fail every write, and only the live table could show it.
           ConditionExpression: "#d = :was",
           ExpressionAttributeNames: { "#d": "doc" },
           ExpressionAttributeValues: { ":was": JSON.stringify(expected) },
@@ -233,7 +187,6 @@ export class AwsStorage implements Storage {
   async listPublishedGames(limit: number, before?: number): Promise<StoredGame[]> {
     const games: StoredGame[] = [];
     let start: Record<string, unknown> | undefined;
-    // One query page holds at most 1 MB, so a long listing (the reference library's check of which games are live) takes several.
     do {
       const res = await this.ddb.send(
         new QueryCommand({
@@ -252,7 +205,6 @@ export class AwsStorage implements Storage {
     return games.slice(0, limit);
   }
 
-  /** A table scan: only maintenance scripts call this (scripts/publish-drafts.ts), never a request. */
   async listDraftGames(limit: number): Promise<StoredGame[]> {
     const games: StoredGame[] = [];
     let start: Record<string, unknown> | undefined;
@@ -276,9 +228,7 @@ export class AwsStorage implements Storage {
 
   async putShots(jobId: string, shots: Shot[]): Promise<void> {
     const ttl = this.nowSec() + SHOTS_TTL;
-    // Clear first so a shorter second upload does not leave stale shots behind.
     await this.deleteShots(jobId);
-    // Items are near the 400 KB limit, so plain puts (no batch: 16 MB request cap, unprocessed items).
     for (const [i, s] of shots.entries()) {
       await this.ddb.send(
         new PutCommand({
@@ -287,11 +237,9 @@ export class AwsStorage implements Storage {
         }),
       );
     }
-    // Written last: readers ignore a set without it, so a half-written upload is never consumed.
     await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: `shots#${jobId}`, sk: SHOTS_DONE, n: shots.length, ttl } }));
   }
 
-  /** All items under shots#<jobId>, following pagination (a few shots exceed one 1 MB query page). */
   private async shotItems(jobId: string, keysOnly = false): Promise<Record<string, unknown>[]> {
     const items: Record<string, unknown>[] = [];
     let start: Record<string, unknown> | undefined;
@@ -328,7 +276,6 @@ export class AwsStorage implements Storage {
     }
   }
 
-  /** A DynamoDB item, not an S3 object: the CDN serves every key of the bucket, and a record holds the game as written. */
   async putFeedback(entry: FeedbackEntry): Promise<void> {
     const sk = `${String(entry.at).padStart(15, "0")}#${entry.id}`;
     await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: "feedback", sk, doc: JSON.stringify(entry) } }));
@@ -352,7 +299,6 @@ export class AwsStorage implements Storage {
         try {
           out.push(JSON.parse(it.doc as string) as FeedbackEntry);
         } catch {
-          // An unreadable item is skipped, never fatal to the list.
         }
       }
       start = res.LastEvaluatedKey as Record<string, unknown> | undefined;
@@ -396,7 +342,6 @@ export class AwsStorage implements Storage {
     const res = await this.ddb.send(
       new GetCommand({ TableName: this.table, Key: { pk: `ctr#${name}`, sk: "ctr" }, ConsistentRead: true }),
     );
-    // DynamoDB TTL deletion is lazy; treat expired counters as zero.
     if (!res.Item || (typeof res.Item.ttl === "number" && res.Item.ttl < this.nowSec())) return 0;
     return Number(res.Item.n ?? 0);
   }
@@ -411,7 +356,6 @@ export class AwsStorage implements Storage {
     }
   }
 
-  /** Kept for a year: a game nobody plays a third time leaves nothing behind. */
   async putTelemetryPending(gameId: string, value: unknown): Promise<void> {
     await this.ddb.send(
       new PutCommand({ TableName: this.table, Item: { pk: `telacc#${gameId}`, sk: "acc", doc: JSON.stringify(value), ttl: this.nowSec() + 365 * DAY } }),
@@ -422,11 +366,6 @@ export class AwsStorage implements Storage {
     await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk: `telacc#${gameId}`, sk: "acc" } }));
   }
 
-  /**
-   * Chunks first, the head last, then chunks the new state no longer needs are deleted, as for
-   * the play data: a reader sees the previous complete state or the new one. Only the export
-   * writes it (one run at a time: the workflow's concurrency group).
-   */
   async putTelemetryGuard(value: unknown): Promise<void> {
     const gen = randomBytes(6).toString("hex");
     const ttl = this.nowSec() + GUARD_TTL;
@@ -446,7 +385,6 @@ export class AwsStorage implements Storage {
     }
   }
 
-  /** Null when none was stored. A state torn by a write in progress is read again; still torn, it throws (the export then starts the guard empty and says so). */
   async getTelemetryGuard(): Promise<unknown | null> {
     for (let attempt = 0; attempt < 3; attempt++) {
       const items = await this.queryPk(GUARD_PK);
@@ -466,6 +404,62 @@ export class AwsStorage implements Storage {
       return JSON.parse(text) as unknown;
     }
     throw new Error("telemetry guard: the stored state is being rewritten");
+  }
+
+  private docPk(name: string): string {
+    if (!PRIVATE_DOC_NAME.test(name)) throw new Error(`Invalid private doc name: ${name}`);
+    return `teldoc#${name}`;
+  }
+
+  async putPrivateDoc(name: string, value: unknown): Promise<void> {
+    const pk = this.docPk(name);
+    const gen = randomBytes(6).toString("hex");
+    const ttl = this.nowSec() + 365 * DAY;
+    const before = await this.queryPk(pk, true);
+    const text = asciiJson(value);
+    const n = Math.max(1, Math.ceil(text.length / PLAY_DATA_CHUNK));
+    const written = new Set<string>();
+    for (let i = 0; i < n; i++) {
+      const sk = chunkSk("chunk", i);
+      written.add(sk);
+      await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk, sk, gen, ttl, s: text.slice(i * PLAY_DATA_CHUNK, (i + 1) * PLAY_DATA_CHUNK) } }));
+    }
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk, sk: DOC_HEAD, gen, n, ttl } }));
+    for (const it of before) {
+      const sk = String(it.sk);
+      if (sk !== DOC_HEAD && !written.has(sk)) await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk, sk } }));
+    }
+  }
+
+  async getPrivateDoc(name: string): Promise<unknown | null> {
+    const pk = this.docPk(name);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const items = await this.queryPk(pk);
+      const head = items.find((it) => it.sk === DOC_HEAD);
+      if (!head) return null;
+      const n = Number(head.n);
+      if (!Number.isInteger(n) || n < 1 || n > 999) return null;
+      const bySk = new Map(items.map((it) => [String(it.sk), it]));
+      let text = "";
+      let torn = false;
+      for (let i = 0; i < n && !torn; i++) {
+        const it = bySk.get(chunkSk("chunk", i));
+        if (!it || it.gen !== head.gen || typeof it.s !== "string") torn = true;
+        else text += it.s;
+      }
+      if (torn) continue;
+      try {
+        return JSON.parse(text) as unknown;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  async deletePrivateDoc(name: string): Promise<void> {
+    const pk = this.docPk(name);
+    for (const it of await this.queryPk(pk, true)) await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk, sk: String(it.sk) } }));
   }
 
   private async queryPk(pk: string, keysOnly = false): Promise<Record<string, unknown>[]> {
@@ -506,17 +500,12 @@ export class AwsStorage implements Storage {
       return salt;
     } catch (err) {
       if (!(err instanceof ConditionalCheckFailedException || (err as { name?: string }).name === "ConditionalCheckFailedException")) throw err;
-      // Another instance made the day's secret first: use theirs.
       const theirs = await read();
       if (!theirs) throw new Error("telemetry salt: conditional put failed but no salt was stored");
       return theirs;
     }
   }
 
-  /**
-   * Chunks first, the head last, then chunks the new set no longer needs are deleted. Every
-   * chunk carries the generation of its set; a reader checks them against the head.
-   */
   async putPlayData(data: PlayData): Promise<void> {
     const gen = `${Math.floor(data.at)}-${randomBytes(4).toString("hex")}`;
     const before = await this.playDataItems(true);
@@ -545,7 +534,6 @@ export class AwsStorage implements Storage {
     return this.queryPk(PLAY_DATA_PK, keysOnly);
   }
 
-  /** A set whose chunks do not all match the head's generation is being rewritten: read again, then give up with null. */
   async getPlayData(): Promise<PlayData | null> {
     for (let attempt = 0; attempt < 3; attempt++) {
       const got = this.assemblePlayData(await this.playDataItems());
@@ -579,9 +567,7 @@ export class AwsStorage implements Storage {
   }
 
   async putTelemetry(batch: TelemetryBatch, receivedAt: number, meta?: TelemetryMeta): Promise<void> {
-    // Whole minutes only, in the key and the ttl alike (telemetryKey; code review 3, m9).
     const minute = telemetryMinute(receivedAt);
-    // Many batches share a minute: a key already taken draws a new suffix instead of overwriting.
     for (let attempt = 0; ; attempt++) {
       try {
         await this.ddb.send(
@@ -623,12 +609,10 @@ export class AwsStorage implements Storage {
         }),
       );
       for (const it of res.Items ?? []) {
-        // DynamoDB TTL deletion is lazy: an expired item can still be returned for a while.
         if (typeof it.ttl === "number" && it.ttl < now) continue;
         const batch = parseDoc(it.doc);
         if (!batch) continue;
         const key = String(it.sk);
-        // Keys from before m9 hold milliseconds; every listed arrival is reported in whole minutes.
         out.push({ day, key, receivedAt: telemetryMinute(Number(key.slice(0, 13))), batch, ...(it.ns === true ? { newSender: true } : {}) });
         if (out.length >= limit) return out;
       }

@@ -1,12 +1,3 @@
-/**
- * Shared state for one static-check run: the working copy of the spec, the
- * issues found so far, and lookup indexes that passes rebuild after they edit
- * the spec.
- *
- * Path convention: a fixed issue's path points into the spec as it was when
- * the fix ran; every other issue's path points into the returned spec, because
- * analysis passes run after all fixes.
- */
 import type { GameSpec, Issue, Severity } from "@gen/spec";
 import { CODES, type IssueCode } from "./codes";
 
@@ -25,9 +16,7 @@ export interface Index {
   quests: Map<string, Elem<Spec["quests"]>>;
   dialogues: Map<string, Elem<Spec["dialogues"]>>;
   behaviors: Map<string, Elem<Spec["behaviors"]>>;
-  /** Landmark id to the regions that define it (normally one). */
   landmarks: Map<string, string[]>;
-  /** Dialogue id to the NPCs that open it. */
   dialogueOwners: Map<string, string[]>;
 }
 
@@ -71,17 +60,13 @@ export function buildIndex(spec: Spec): Index {
 }
 
 export interface TextHit {
-  /** The protected name found. */
   match: string;
   note?: string;
 }
-/** Finds protected names (existing games, characters, franchises) in a string. */
 export type TextFinder = (text: string) => TextHit[];
 
 export interface StaticOptions {
-  /** Protected-names finder from @gen/design, plugged in by the pipeline. */
   textFinder?: TextFinder;
-  /** Cap on abstract states explored by the progression search. */
   maxStates?: number;
   gifts?: boolean;
 }
@@ -89,7 +74,6 @@ export interface StaticOptions {
 export class Ctx {
   readonly issues: Issue[] = [];
   private index: Index | null = null;
-  /** Facts other passes publish for later passes (e.g. the search result). */
   readonly notes = new Map<string, unknown>();
 
   constructor(public spec: Spec, public readonly options: StaticOptions = {}) {}
@@ -98,7 +82,6 @@ export class Ctx {
     return (this.index ??= buildIndex(this.spec));
   }
 
-  /** Call after editing the spec so lookups see the change. */
   invalidate(): void {
     this.index = null;
   }
@@ -110,7 +93,6 @@ export class Ctx {
     return issue;
   }
 
-  /** Record a fix code already applied. Fixed issues default to a warning. */
   fixed(code: IssueCode, path: string, message: string, hint?: string, severity: Severity = "warn"): Issue {
     const issue = this.add(code, path, message, hint, severity);
     issue.fixed = true;
@@ -118,7 +100,6 @@ export class Ctx {
   }
 }
 
-/** Remove the elements at `indices` from `arr` (any order). */
 export function removeAt<T>(arr: T[], indices: Iterable<number>): void {
   const sorted = [...new Set(indices)].sort((a, b) => b - a);
   for (const i of sorted) arr.splice(i, 1);

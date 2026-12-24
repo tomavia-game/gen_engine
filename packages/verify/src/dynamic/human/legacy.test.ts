@@ -1,15 +1,3 @@
-/**
- * The bots without a person at the controls are untouched by the human model. The numbers below were
- * recorded on 2026-12-14 from commit d90af96 (main before stream G: no human model at all) and are
- * identical on 5efe50b (the model added). A deliberate change to the sim, worldgen or the bots moves
- * them: re-record them then (run this file, copy the received values) and say so in the commit. An
- * accidental change from the human layer must not.
- *
- * Re-recorded on 16 Dec (stream G, wave 4) for the bot's boss-fight detour (combat.ts CombatOut.detour): in a top-view
- * boss fight whose straight line to the boss is walled, the bot walks its planned path instead of into the wall. The
- * three top_lanternfox runs move (same outcomes: won, lost, won); the side-view runs do not. The human model is still
- * not involved.
- */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { buildWorld } from "@gen/worldgen";

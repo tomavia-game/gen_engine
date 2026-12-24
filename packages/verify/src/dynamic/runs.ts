@@ -1,17 +1,3 @@
-/**
- * #220: the run worlds of a run-based game. A game with meta.runs = n is played in n worlds (run r in
- * runSeed(meta.seed, r), @gen/spec runs.ts), and the browser starts the next one after each fall, so
- * every one of them must be proven before the game ships. Run 0 is the world every other stage
- * verified; this stage runs last, with the final balance, and plays each other run world whole with the
- * mid-skill bot, after the same static world check the world stage gives run 0. A run world that is not
- * won raises the issue a lost playthrough raises today (playtest.softlock, .unreachable, .timeout,
- * .lost as an error), named "run world k of n (seed s)", so the repair ladder answers it with the same
- * rungs; a world seed step (seedFix) moves meta.seed and with it every run world.
- *
- * Cost: n - 1 more whole playthroughs (each bounded by playCap, like the main run) per full verification.
- * They are skipped when run 0 itself was not won (the verdict fails on it anyway), so a failing rung of the
- * ladder pays nothing more.
- */
 import { runCount, runSeed } from "@gen/spec";
 import type { VerifyStage } from "../pipeline";
 import { checkWorldCounts } from "./world";

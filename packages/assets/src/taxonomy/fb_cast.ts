@@ -1,13 +1,3 @@
-/**
- * Feedback round, stream I (docs/feedback/streams/i-art.md): townsfolk, hostile kinds, bosses, vehicles and mounts for the new open-world areas.
- * Jobs are appended after every older job (see jobs_fb.ts), so no existing id changes.
- *
- * What is drawn is in fb_cast_data.ts. The jobs follow the modern cast's (jobs_ow.ts): one pose sheet
- * per character, enemy or boss, one directional sheet per vehicle or mount. What differs is the
- * metadata: every entry carries its area's biomes and the area word as a role, so a district of that
- * biome ranks its own folk, foes and bosses first (pipeline assets/offline.ts: +1 and the search's
- * biome factor), and pedestrians carry `npc` and `civilian` so they enter the open-world ped pools.
- */
 import { VEHICLE, type VehicleKind } from "@gen/spec";
 import { BOSS_POSES, ENEMY_POSES, FLYER_POSES, dirPrompt, posePrompt } from "../style";
 import type { CharacterDef } from "./characters";
@@ -20,17 +10,13 @@ const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 const cells = (l: string) => l.split("|").map((s) => s.trim());
 const AREAS = Object.keys(AREA_BIOMES) as Area[];
 
-/** The sex word a subject states, for the tags (the resolver refuses a cast asset of the other sex). */
 export function sexWord(subject: string): "woman" | "man" | undefined {
   const w = new Set(words(subject));
   const f = w.has("woman"), m = w.has("man");
   return f === m ? undefined : f ? "woman" : "man";
 }
 
-/** Present-day areas: their people also carry `modern`, which city games prefer. */
 const PRESENT = new Set<Area>(["modern", "rural"]);
-
-/* ---------------------------------------------------------------- townsfolk */
 
 function folkJob(uid: Uid, area: Area, line: string): Job {
   const [slug, name, subject, themes] = cells(line);
@@ -49,8 +35,6 @@ function folkJob(uid: Uid, area: Area, line: string): Job {
   return { ...base, id: `fb_${id.replace("_fb_", "_")}`, group: `fb_folk_${area}`, entries: [entry] };
 }
 
-/* ---------------------------------------------------------------- hostile kinds */
-
 const LIGHTS: [RegExp, string][] = [[/green/, "#90ff90"], [/red/, "#ff6a50"], [/cyan|blue/, "#7fd8ff"], [/orange|yellow|amber/, "#ffa040"]];
 const glowLight = (subject: string, r: number) => {
   const m = /glow|light|spark|fire/.exec(subject);
@@ -59,7 +43,6 @@ const glowLight = (subject: string, r: number) => {
   return { light: { r, color: LIGHTS.find(([re]) => re.test(tail))?.[1] ?? "#d0e0ff" } };
 };
 
-/** How a foe is described to the image model: people stern but not scary, beasts and things storybook-friendly. */
 function foeFlavour(roles: string[]): string {
   const person = roles.includes("humanoid") && !roles.some((r) => ["undead", "construct", "giant"].includes(r));
   if (person) return "a game enemy, stern but not scary, plain uniform or clothes with no logos, lettering or words";
@@ -90,8 +73,6 @@ function foeJob(uid: Uid, area: Area, line: string): Job {
   };
 }
 
-/* ---------------------------------------------------------------- bosses */
-
 function bossJob(uid: Uid, line: string): Job {
   const [slug, name, subject, a, pat, r] = cells(line);
   const area = a as Area;
@@ -120,9 +101,6 @@ function bossJob(uid: Uid, line: string): Job {
   };
 }
 
-/* ---------------------------------------------------------------- vehicles and mounts */
-
-/** Theme words that become roles (jobs_ow.ts VEHICLE_THEME_ROLES plus the area words and kinds of animal). */
 const RIDE_ROLES = new Set(["police", "law", "siren", "taxi", "medical", "pirate", "horse", "civilian", "modern", "scifi", "fantasy", ...AREAS, "pony", "camel", "mule", "dogs", "bird", "raider", "goat", "deer", "reindeer"]);
 
 function rideJob(uid: Uid, line: string): Job {
@@ -137,14 +115,12 @@ function rideJob(uid: Uid, line: string): Job {
       id, kind: "vehicle", name,
       desc: `${kind === "mount" ? "Mount" : "Vehicle"}: ${subject}. Directional sprite set: five angled views and a top view.`,
       tags: makeTags([[...words(name)], ["vehicle", kind.replace(/_/g, " ")], themes, colorsIn(subject), words(subject).slice(0, 6), ["directional"]]),
-      // Vehicle needs carry no biome (pipeline assets/open.ts), so biomes stay empty as for the older vehicles.
       biomes: [], roles: [...new Set([kind, "vehicle", ...themes.filter((x) => RIDE_ROLES.has(x))])],
       tiles: VEHICLE.kind[kind].w, facing: "none",
     }],
   };
 }
 
-/** Folk by area, then foes by area, then the bosses, then vehicles and mounts. */
 export function fbCastJobs(uid: Uid): Job[] {
   return [
     ...AREAS.flatMap((a) => FOLK[a].map((l) => folkJob(uid, a, l))),

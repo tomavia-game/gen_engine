@@ -1,7 +1,3 @@
-/**
- * Conversations nobody can open, and what a written game hangs on them (#170): two local builds of the
- * no-fighting hotel that the ladder refused, compiled from their authored sections.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

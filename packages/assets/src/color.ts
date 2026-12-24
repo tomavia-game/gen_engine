@@ -1,16 +1,8 @@
-/**
- * Colour measurement: dominant hue and its share (used by the renderer to
- * recolour a sprite by rotating that hue band) and a few representative
- * colours (used to match sprites to a game's palette).
- */
 import type { Raster } from "./raster";
 
 export interface ColorStats {
-  /** Dominant hue in degrees, 0..359. */
   hue: number;
-  /** Share of opaque pixels within about 20 degrees of the dominant hue and saturated enough to read as that hue. */
   hueShare: number;
-  /** Up to five representative colours, most common first, as #rrggbb. */
   colors: string[];
 }
 
@@ -35,7 +27,6 @@ export function measureColors(img: Raster): ColorStats {
   let opaque = 0;
   const hues: number[] = [];
   const { data } = img;
-  // Sample at most ~200k pixels.
   const step = Math.max(1, Math.floor((img.w * img.h) / 200_000));
   for (let p = 0; p < img.w * img.h; p += step) {
     const i = p * 4;
@@ -45,7 +36,6 @@ export function measureColors(img: Raster): ColorStats {
     const [h, s, v] = rgbToHsv(r, g, b);
     if (s > 0.2 && v > 0.18) {
       const bin = Math.floor(h / 10) % 36;
-      // Weight by saturation so washed-out pixels do not decide the hue.
       bins[bin] += s;
       hues.push(h);
     }
@@ -53,13 +43,11 @@ export function measureColors(img: Raster): ColorStats {
     const bk = buckets.get(key);
     if (bk) { bk.n++; bk.r += r; bk.g += g; bk.b += b; } else buckets.set(key, { n: 1, r, g, b });
   }
-  // Dominant hue: best window of three bins.
   let best = 0, bestW = -1;
   for (let i = 0; i < 36; i++) {
     const w = bins[(i + 35) % 36] + bins[i] + bins[(i + 1) % 36];
     if (w > bestW) { bestW = w; best = i; }
   }
-  // Circular mean of hues in the window.
   let sx = 0, sy = 0;
   for (const h of hues) {
     const bin = Math.floor(h / 10) % 36;
@@ -75,7 +63,6 @@ export function measureColors(img: Raster): ColorStats {
   }
   const hueShare = opaque ? near / opaque : 0;
 
-  // Representative colours: most common 4-bit buckets, skipping near-duplicates.
   const sorted = [...buckets.values()].sort((a, b) => b.n - a.n);
   const colors: [number, number, number][] = [];
   for (const b of sorted) {

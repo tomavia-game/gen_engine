@@ -1,4 +1,3 @@
-/** L1 life HUD and 3D helpers: the nearby acts in the prompt stack (G2), what the strip and card say, bubble wrapping and size. */
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

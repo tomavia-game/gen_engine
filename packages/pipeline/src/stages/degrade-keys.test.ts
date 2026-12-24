@@ -1,4 +1,3 @@
-/** degrade turns only the key gates a dead end's explanation names into items gates (phase 6, item 2). */
 import { describe, expect, it } from "vitest";
 import { REGIONAL_FIXTURES as FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec, Issue, VerifyReport } from "@gen/spec";

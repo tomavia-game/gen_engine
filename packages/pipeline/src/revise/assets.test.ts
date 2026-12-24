@@ -1,8 +1,3 @@
-/**
- * A revision keeps the art the game had (revise/assets.ts): every slot it resolved stays exactly
- * as it was unless the thing's look changed; only new and changed slots are picked, from the
- * library, with no generated images.
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { Asset, AssetManifest, GameBundle, GameSpec } from "@gen/spec";
@@ -16,7 +11,6 @@ import { keptSlots, reviseAssets } from "./assets";
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 const side = FIXTURES.side_emberwake!;
 
-/** A small library: a few of every kind the fixture asks for, tagged so search finds them. */
 function library(): AssetManifest {
   const asset = (id: string, kind: Asset["kind"], tags: string[], roles: string[] = [], biomes: string[] = []): Asset => ({
     id, kind, name: id, tags, desc: tags.join(" "), biomes, file: `${kind}/${id}.png`, w: 64, h: 64,
@@ -50,7 +44,6 @@ function makeRun(manifest: AssetManifest | "broken", images: string[]): Run {
   } as unknown as Run;
 }
 
-/** The published game: the library's offline picks, plus a sprite made for this game and a title card. */
 function published(manifest: AssetManifest): GameBundle {
   const assets = resolveAssetsOffline(side, manifest, "https://cdn.example/library");
   const own: Asset = { ...manifest.assets[0]!, id: "gen:player", file: "https://cdn.example/games/g/player.png" };
@@ -80,7 +73,6 @@ describe("reviseAssets: a revision keeps the game's art", () => {
     expect(art.resolved.slots).toEqual(before.assets.slots);
     for (const s of Object.values(before.assets.slots)) for (const id of [s.asset, ...(s.alts ?? [])]) expect(art.resolved.assets[id]).toEqual(before.assets.assets[id]);
     expect(images).toEqual([]);
-    // The spec's look refs say the kept art, and the title card is kept.
     expect(art.spec.player.look.asset).toBe("gen:player");
     expect(art.spec.enemies[0]!.look.hue).toBe(40);
     expect(art.spec.look.titleCard).toBe("gen:titlecard");
@@ -109,7 +101,6 @@ describe("reviseAssets: a revision keeps the game's art", () => {
     const { fresh } = keptSlots(before, spec);
     const biome = side.regions[0]!.biome;
     expect(fresh.some((n) => n.world && n.biome === biome)).toBe(true);
-    // World slots of other biomes that the game had keep their art.
     expect(fresh.filter((n) => n.world && n.biome !== biome && before.assets.slots[n.key])).toEqual([]);
   });
 

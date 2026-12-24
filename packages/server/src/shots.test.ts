@@ -1,8 +1,3 @@
-/**
- * The screenshot wait of the visual check (jobs/host.ts requestShots): SHOTS_WAIT_MS without
- * a sign of the client, up to SHOTS_SLOW_WAIT_MS from the request once the client has posted
- * /shots/started. Small configured numbers stand in for 25 s and 90 s.
- */
 import { shotsWaitLeft } from "./jobs/host";
 import { describe, expect, it } from "vitest";
 import { SHOTS_LIMITS, type Job } from "@gen/spec";
@@ -49,11 +44,10 @@ describe("screenshot wait", () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "50", SHOTS_SLOW_WAIT_MS: "4000" });
     const job = await startJob(handler);
     await pollJob(handler, job.id, (j) => j.status === "needs_shots");
-    // Any body is ignored: the route takes no text.
     const started = await handler(req("POST", `/api/jobs/${job.id}/shots/started`, { note: "ignored" }));
     expect(started.status).toBe(200);
     expect(((await started.json()) as { job: Job }).job.status).toBe("needs_shots");
-    await sleep(400); // eight times SHOTS_WAIT_MS
+    await sleep(400);
     const waiting = (await (await handler(req("GET", `/api/jobs/${job.id}`))).json()) as { job: Job };
     expect(waiting.job.status).toBe("needs_shots");
     const up = await handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: [{ label: "start", dataUrl: SHOT }] }));
@@ -61,7 +55,6 @@ describe("screenshot wait", () => {
     const done = await pollJob(handler, job.id, finished);
     expect(done.status).toBe("done");
     expect(verifyNote(done)).toBe("1 screenshots judged");
-    // The mark is cleared with the shots.
     expect(await deps.storage.getShotsStarted(job.id)).toBe(false);
     expect(await deps.storage.getShots(job.id)).toBeNull();
   });
@@ -73,14 +66,10 @@ describe("screenshot wait", () => {
     expect(shotsWaitLeft(cfg, false, 150)).toBeLessThan(0);
     expect(shotsWaitLeft(cfg, true, 150)).toBe(150);
     expect(shotsWaitLeft(cfg, true, 300)).toBe(0);
-    // A slow wait configured shorter than the short one never cuts the short one.
     expect(shotsWaitLeft({ shotsWaitMs: 500, shotsSlowWaitMs: 100 }, true, 200)).toBe(300);
   });
 
   it("with the mark gives up at SHOTS_SLOW_WAIT_MS and clears the mark", async () => {
-    // Wide windows so a loaded machine cannot blur them: the mark must arrive within the first second (or the
-    // POST below is a 409), and then the job ends three seconds after the request. Without the mark it would end
-    // at most one second after `t0`; with it, at least two. Nothing here depends on a few milliseconds.
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "1000", SHOTS_SLOW_WAIT_MS: "3000" });
     const job = await startJob(handler);
     await pollJob(handler, job.id, (j) => j.status === "needs_shots");
@@ -91,7 +80,6 @@ describe("screenshot wait", () => {
     expect(done.status).toBe("done");
     expect(verifyNote(done)).toBe("Visual check skipped");
     expect(await deps.storage.getShotsStarted(job.id)).toBe(false);
-    // The job no longer waits: both routes refuse.
     expect((await handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: [{ label: "x", dataUrl: SHOT }] }))).status).toBe(409);
     expect((await handler(req("POST", `/api/jobs/${job.id}/shots/started`))).status).toBe(409);
   });
@@ -127,7 +115,6 @@ describe("visualCheckOf: the job says whether the last look ran (issue #185)", (
     expect(visualCheckOf(note("visual check skipped: screenshots unreadable"))).toEqual({ ran: false, skipped: "none" });
     expect(visualCheckOf(note("visual check skipped: behind schedule"))).toEqual({ ran: false, skipped: "behind" });
     expect(visualCheckOf(note("visual check skipped: vision model failed: 500 upstream said <secret>"))).toEqual({ ran: false, skipped: "model" });
-    // Another note is not a skip.
     expect(visualCheckOf(note("references: mode art; 0 cards read"))).toEqual({ ran: true });
   });
 });

@@ -1,14 +1,3 @@
-/**
- * V1 in the guide (guide/registry.ts), inert for games without animals, crops or fishing:
- *
- *   tame     "Tame a Ridge Goat in Greenhollow: feed it Berries (0 of 1)."  (the nearest one, live)
- *            working back through the food it wants when none is held.
- *   sources  where food, seeds, crops, animal drops and fish come from:
- *            "Harvest the Wheat in Greenhollow to get Wheat."  "Plant Wheat Seeds on open ground, then harvest the Wheat."
- *            "Hunt a Red Deer in Greenhollow to get Raw Venison."  "Catch a Trout with your Fishing Rod at the water in Mirefen."
- *            "Collect Milk from your Ridge Goat."
- *   gather   of a crop's drop: harvest, plant or get seeds first (the mining describer would say "Mine").
- */
 import { districtAt, placeInSentence, type Creature } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { itemCount, itemName, itemOne } from "../../guide/names";
@@ -22,7 +11,6 @@ import { cellX, cellY } from "../survival/layer";
 import { feedsNeeded, tamable } from "./tame";
 import { NEEDS } from "@gen/spec";
 
-/** The nearest live animal of a creature id in the current area (wild only when `wild`). */
 function nearestAnimal(p: Planner, ref: string, wild: boolean): Entity | null {
   let best: Entity | null = null;
   let bd = Infinity;
@@ -35,7 +23,6 @@ function nearestAnimal(p: Planner, ref: string, wild: boolean): Entity | null {
   return best;
 }
 
-/** Where an animal lives: a live one here, else the nearest district it lives in. */
 function animalSpot(p: Planner, c: Creature, wild = true): Spot | null {
   const e = nearestAnimal(p, c.id, wild);
   if (e) return { area: p.c.area, x: e.x, y: e.y, entity: e.id, label: indefinite(c.name) };
@@ -57,10 +44,7 @@ function districtOf(p: Planner, ok: (region: string) => boolean, _label: string)
   return best;
 }
 
-/** "in Greenhollow" for a spot (the district under it). */
 const whereOf = (p: Planner, s: Spot | null) => (s ? p.c.where(s.area, s) : "");
-
-/* ----------------------------------------------------------------- tame */
 
 function describeTame(p: Planner, o: { ref: string; n: number }, have: number): Plan | null {
   const g = p.g;
@@ -87,14 +71,10 @@ function describeTame(p: Planner, o: { ref: string; n: number }, have: number): 
   return spot ? p.go(plan) : plan;
 }
 
-/* -------------------------------------------------------------- sources */
-
-/** Natural blocks other than crops that drop the item (the mining source answers those). */
 function naturalNonCrop(p: Planner, item: string): boolean {
   return (p.g.spec.blocks ?? []).some((b) => b.kind !== "crop" && b.kind !== "built" && b.kind !== "station" && b.kind !== "seal" && b.kind !== "light" && b.abundance > 0 && b.drops.some((d) => d.item === item));
 }
 
-/** Grow it: harvest a grown crop, wait for a planted one, plant a seed, or get the seed. */
 function cropSource(p: Planner, item: string, n: number): Plan | null {
   const g = p.g;
   const k = p.k;
@@ -102,7 +82,6 @@ function cropSource(p: Planner, item: string, n: number): Plan | null {
   if (!crops.length) return null;
   const need = Math.max(1, n - p.c.inv(item));
   const goal = need > 1 ? itemCount(k, item, need) : itemOne(k, item);
-  // Planted crops in this area: a grown one first, else the one nearest to grown.
   let best = -1;
   let bs = -Infinity;
   if (g.area.open) {
@@ -133,7 +112,6 @@ function cropSource(p: Planner, item: string, n: number): Plan | null {
   return null;
 }
 
-/** Hunt an animal that drops it. */
 function huntSource(p: Planner, item: string, n: number): Plan | null {
   const g = p.g;
   const land = wildSpec(g.spec).land.filter((c) => c.drops.some((d) => d.item === item));
@@ -150,7 +128,6 @@ function huntSource(p: Planner, item: string, n: number): Plan | null {
   return p.go({ text: sentence(`Hunt ${indefinite(best.c.name)} ${whereOf(p, best.s)}${night} to get ${goal}`), reason: "", spot: best.s });
 }
 
-/** Catch a fish that drops it, getting a rod first. */
 function fishSource(p: Planner, item: string, n: number): Plan | null {
   const g = p.g;
   const fish = wildSpec(g.spec).fish.filter((c) => c.drops.some((d) => d.item === item));
@@ -166,7 +143,6 @@ function fishSource(p: Planner, item: string, n: number): Plan | null {
   const c = fish[0]!;
   const need = Math.max(1, n - p.c.inv(item));
   const goal = need > 1 ? itemCount(k, item, need) : itemOne(k, item);
-  // A fishing spot if the world has one where this fish lives, else the district's water.
   let spot: Spot | null = null;
   let bd = Infinity;
   for (const id in g.world.areas) {
@@ -184,7 +160,6 @@ function fishSource(p: Planner, item: string, n: number): Plan | null {
   return spot ? p.go(plan) : plan;
 }
 
-/** Collect it from a tame herd animal. */
 function herdSource(p: Planner, item: string, _n: number): Plan | null {
   const g = p.g;
   const d = wd(g);
@@ -200,7 +175,6 @@ function herdSource(p: Planner, item: string, _n: number): Plan | null {
 function wildSource(p: Planner, item: string, n: number): Plan | null {
   const g = p.g;
   if (!g.spec.open || !wildSpec(g.spec).any) return null;
-  // A wild plant that drops it is quicker than growing it: the mining source answers.
   if (!naturalNonCrop(p, item)) {
     const crop = cropSource(p, item, n);
     if (crop) return crop;
@@ -208,10 +182,7 @@ function wildSource(p: Planner, item: string, n: number): Plan | null {
   return herdSource(p, item, n) ?? huntSource(p, item, n) ?? fishSource(p, item, n);
 }
 
-/* --------------------------------------------------------------- register */
-
 export function registerWildGuide(): void {
-  // Before the mining and crafting sources: a crop is grown and harvested, never mined.
   if (!ITEM_SOURCES.includes(wildSource)) ITEM_SOURCES.unshift(wildSource);
   OBJECTIVE_GUIDES.tame = {
     describe: (p, o, q) => describeTame(p, o, q?.progress ?? 0),

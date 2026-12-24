@@ -1,8 +1,3 @@
-/**
- * The weapon wheel (menu "weapons"): the arsenal around a circle, the focused one
- * named in the middle with its ammo. Arrows or the stick move round the wheel, the
- * mouse hovers, a tap picks; choosing sends `select_weapon` and closes the wheel.
- */
 import { useRef, useState, type ReactElement } from "react";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
@@ -27,7 +22,6 @@ export function WeaponWheel({ active }: { active: boolean }): ReactElement | nul
   const n = a.weapons.length;
   const fid = a.weapons[focus] ?? a.weapons[a.current] ?? "";
   const fw = spec.weapons.find((w) => w.id === fid);
-  // #157: rounds for a gun, how many are left for a counted throwable, nothing for the rest.
   const line = ammoLine(spec, a, state.player.inventory, fid);
   const pick = (id: string) => {
     sound("ui_select");

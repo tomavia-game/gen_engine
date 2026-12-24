@@ -1,4 +1,3 @@
-// The open-world renderer's pure parts on the real generated worlds (W1's buildWorld), not the stand-in.
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -46,8 +45,6 @@ describe("cutaway", () => {
   });
 
   it.each(worlds.filter(([n]) => n === "open_saltmarrow"))("on %s seed %i the start has a heading that shows the player", (_n, _s, w) => {
-    // The orbit camera's start heading is the clearest of eight; on a generated city there is always
-    // one that needs no more than one building cut away, and the cutaway clears the rest.
     const a = w.areas.open!;
     const st = a.anchors.start!;
     const cam = new OrbitCam();
@@ -74,7 +71,6 @@ describe("crowd batches", () => {
     const meshes = dc.group.children as THREE.InstancedMesh[];
     expect(meshes.length).toBe(2);
     expect(meshes.map((m) => m.count).sort((x, y) => x - y)).toEqual([50, 100]);
-    // Positions survive a capacity growth mid-frame.
     const big = meshes.find((m) => m.count === 100)!;
     const m4 = new THREE.Matrix4();
     big.getMatrixAt(0, m4);
@@ -88,9 +84,6 @@ describe("crowd batches", () => {
 
 describe("ground with no holes", () => {
   it.each(worlds.filter(([n]) => n === "open_saltmarrow"))("on %s seed %i every chunk's culling box holds all its geometry, and every tile has ground or a floor", (n, seed, w) => {
-    // A building belongs to the chunk of its centre and its neighbours leave its tiles to it; when the
-    // box was the chunk's own square, a building reaching over the edge was culled with its chunk and
-    // the neighbour showed the sky through the ground (city, seed 2, while driving).
     const a = w.areas.open!;
     const spec = OPEN_FIXTURES[n]!;
     const defs = (w.blocks ?? []).map((id) => spec.blocks?.find((b) => b.id === id));
@@ -120,7 +113,6 @@ describe("ground with no holes", () => {
         const x = p[v]!, z = p[v + 2]!;
         if (x < d.box.x0 - 1e-3 || x > d.box.x1 + 1e-3 || z < d.box.y0 - 1e-3 || z > d.box.y1 + 1e-3) outside++;
       }
-      // Upward-facing triangles mark the tiles whose centres they cover.
       for (let t = 0; t < p.length; t += 9) {
         const ax = p[t]!, az = p[t + 2]!, bx = p[t + 3]!, bz = p[t + 5]!, cx = p[t + 6]!, cz = p[t + 8]!;
         if (Math.abs((bx - ax) * (cz - az) - (bz - az) * (cx - ax)) < 1e-6) continue;
@@ -150,7 +142,6 @@ describe("gates", () => {
     expect(plans.filter((p) => p.kind !== "seal").length).toBe(gateDoors);
     if (n === "open_saltmarrow") expect(plans.some((p) => p.kind === "bridge")).toBe(true);
     else expect(plans.filter((p) => p.kind === "seal").length).toBeGreaterThanOrEqual(2);
-    // A closed bridge's gap is drawn as water between quays, not as the deck.
     const br = plans.find((p) => p.kind === "bridge");
     if (br) {
       const h = new OpenHeights(a, (i) => !!defs[a.open!.block[i]!]?.solid);

@@ -1,19 +1,3 @@
-/**
- * Acts (spec.open.story.acts, Mission.act). The current act is the lowest act that still
- * has an unfinished story mission (or finale); when every act is done it is the last.
- * When it rises the act begins: the `act` event carries the title and the intro, the
- * `act_began` trigger fires with its number, and the act banner shows for
- * STORY.actBanner seconds of play.
- *
- * Missions of a later act are not offered before the earlier acts' story missions are
- * done, whatever their requirements say. The compiler orders requirements the same way;
- * the sim holds the order too, so a hand-written spec cannot break it. The offer flow is
- * the mission system's (offers.ts): this file only takes back an offer card for a
- * mission the act does not allow yet (offering the giver's next allowed mission
- * instead) and the map markers of such missions, in the story system's sync.
- *
- * A game without acts has act 0: nothing shows, nothing is held back.
- */
 import { STORY, type MapMarker, type Quest } from "@gen/spec";
 import type { Game } from "../../game";
 import { knowledge } from "../../guide";
@@ -26,7 +10,6 @@ export const actsOf = (g: Game) => g.spec.open?.story?.acts ?? [];
 
 const storyKind = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "finale";
 
-/** The act the quest states say the story is in (0 without acts). */
 export function questAct(g: Game): number {
   const acts = actsOf(g);
   if (!acts.length) return 0;
@@ -39,21 +22,18 @@ export function questAct(g: Game): number {
   return acts.length;
 }
 
-/** The current act: from the quests, never below what an injection set. */
 export function currentAct(g: Game): number {
   const acts = actsOf(g);
   if (!acts.length) return 0;
   return Math.min(acts.length, Math.max(questAct(g), story(g).actFloor));
 }
 
-/** May this mission be offered in the current act? Missions without an act always may. */
 export function actAllows(g: Game, qd: Quest | undefined): boolean {
   const a = qd?.mission?.act;
   if (!a || !actsOf(g).length) return true;
   return a <= currentAct(g);
 }
 
-/** Per playing tick: announce every act the story has risen into; count the banner down. */
 export function tickActs(g: Game): void {
   const d = story(g);
   if (d.banner > 0) d.banner = Math.max(0, d.banner - g.dt);
@@ -69,7 +49,6 @@ export function tickActs(g: Game): void {
   }
 }
 
-/** Injection.act: put the story in act n quietly (a test or a bot's mission start). */
 export function injectAct(g: Game, n: number): void {
   const acts = actsOf(g);
   if (!acts.length) return;
@@ -87,12 +66,6 @@ export function actView(g: Game): { n: number; of: number; title: string; intro:
   return { n: d.act, of: acts.length, title: act.title, intro: act.intro, banner: Math.round(d.banner * 10) / 10 };
 }
 
-/**
- * After the mission system's sync: an offer card for a mission the act holds back is
- * swapped for the same giver's next allowed one, or closed. Runs in the same step the
- * card opened, so the `mission` "offered" event of the held-back mission is taken out of
- * this step's events before anyone sees it.
- */
 export function holdOffers(g: Game): void {
   if (!actsOf(g).length || g.d.state.mode !== "offer") return;
   const m = missions(g);
@@ -109,7 +82,6 @@ export function holdOffers(g: Game): void {
   if (v) v.offer = offerView(g);
 }
 
-/** Map markers: none for missions the act holds back; a giver who also has an allowed one shows that one. */
 export function holdMarkers(g: Game, markers: MapMarker[]): void {
   if (!actsOf(g).length) return;
   const k = knowledge(g);

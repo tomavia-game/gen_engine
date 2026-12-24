@@ -23,7 +23,6 @@ describe("wrong-kind check (the study's round A cases)", () => {
     ["enemy:riot_squad", "cop behind a big steel shield, dark helmet, blue coat", "enm_shield_bot", /person drawn as a machine/],
     ["boss:victor_krall", "Victor Krall: broad man in white suit, red tie, slicked grey hair", "bos_m_hollow_king", /person drawn as a machine/],
     ["npc:lou_gatto", "stocky man in a pinstriped suit, broken nose npc", "chr_m_businesswoman", /man drawn as a woman/],
-    // Right kinds stay quiet.
     ["enemy:riot_warden", "tall officer, large clear shield with white glow", "enm_m_riot_officer", undefined],
     ["enemy:dock_bruiser", "broad dock worker, yellow hard hat, green vest, heavy fists", "enm_m_dock_bruiser", undefined],
     ["player", "lean man, grey wool overcoat, flat cap, rolled sleeves", "chr_m_driver", undefined],
@@ -31,8 +30,6 @@ describe("wrong-kind check (the study's round A cases)", () => {
   for (const [key, text, id, want] of cases) {
     it(`${key} as ${id}`, () => {
       const why = wrongKind({ key, kind: "character", text }, asset(id), ctx);
-      // The picker is the judge of kind (assets/kind.ts) and words the reason ("a person drawn by Kobold Miner"); the plan's own
-      // lexicon words it "drawn as" where the picker has no opinion. Either way the slot is flagged.
       if (want) expect(why).toMatch(/ drawn (as|by) /);
       else expect(why).toBeUndefined();
     });
@@ -80,7 +77,6 @@ describe("baseCoverage", () => {
       expect(c.matched + c.poor + (c.wrong_kind ?? 0) + c.generated + c.reused + c.none, name).toBe(c.all.length);
       expect(c.none, name).toBe(0);
       for (const i of c.all.filter((x) => x.slot === "player" || x.slot.startsWith("boss:"))) expect(i.how, `${name} ${i.slot} ${i.why}`).not.toBe("wrong_kind");
-      // Items list only what is not a fit, with a reason.
       for (const i of c.items) expect(i.why, `${name} ${i.slot}`).toBeTruthy();
     }
   });
@@ -99,7 +95,6 @@ describe("baseCoverage", () => {
     const poor = c.items.find((i) => i.slot === `enemy:${side.enemies[1]!.id}`)!;
     expect(poor.how).toBe("poor");
     expect(poor.why).toMatch(/allowance was used up|never generated/);
-    // The hero first: prominence orders the report.
     expect(c.all[0]!.slot).toBe("player");
   });
 });

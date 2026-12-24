@@ -1,11 +1,3 @@
-/**
- * @gen/verify: proves a game spec sound before it ships.
- *
- * Static layer (this module): reference integrity, view compatibility,
- * structure, lock-and-key and win reachability via an abstract state search,
- * quests, dialogue, rules, fairness, text and the brief checklist, plus
- * code-first fixes. Dynamic layer (playtests, balance): see ./dynamic.ts.
- */
 export { staticCheck, createStaticCheck, runStatic, FIX_PASSES, CHECK_PASSES, type Pass } from "./static";
 export {
   verify, createVerify, defaultStages, staticStage, checklistStage, hasErrors,
@@ -24,9 +16,12 @@ export { stageChoices, idleChoices, spoilingLabels, winningQuests, LABEL_SPOILER
 export { choiceKind, finalChoices, sharedChoiceFlag, type ChoiceKind, type FinalChoice, type OptionEnd } from "./choice-ends";
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
 export {
-  checkText, collectText, plainTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, stageLineFits, stageTargetNames, isFiller,
+  checkText, collectText, plainTextIssues, keptTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, stageLineFits, stageTargetNames, isFiller,
   TIC, collectRegions, OBJECTIVE_VERBS, canJump, saysJump, xpPromiseSentences, XP_PROMISE, accusingSentences, holdsAccusation, maskNames, DODGE_CONTEXT, CROSSING, bannerSentences, signRepeatsBanner, doubleToasts, selfNamedSentences, foeDirections, isFoe, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
+export {
+  textKinds, gameNames, questTitles, nameCounter, recitedTitle, tellsFor, writtenLimits, longestTurn, styleIssues, callsByName, dropName, namedAgain, sameOpenings, type KindedText, type NameCounter,
+} from "./text-style";
 export { FACT_CHECK, FACT_RULE, factLines, factRegion, isFactRule, promisesFacts, regionsWithoutFact } from "./facts";
 export { evaluateChecklist, evaluateItem, itemKindCount, objectiveCount, obtainableAbilities, wavesOf, type ChecklistResult } from "./checklist";
 export { itemOpensOrCounts } from "./gatewords";
@@ -69,7 +64,6 @@ export {
 } from "./open";
 export { reachableStates, type VisualNeed } from "./visuals/reach";
 export { visualStateIssues, visualIssuePath } from "./visuals/check";
-// The human model (feedback round, stream G): the stage runs inside verify(); these are for callers that judge one fight.
 export { checkBossFight, type BossCheck } from "./dynamic/human/check";
 export { humanFight, humanAttempt, type HumanFight, type HumanAttempt } from "./dynamic/human/fight";
 export { judgeBoss, triesToMeasure, humanLine } from "./dynamic/human/stage";

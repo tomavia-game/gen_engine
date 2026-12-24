@@ -1,25 +1,3 @@
-// Acceptance flow for revising a game (docs/feedback/streams/e-revise.md, "Acceptance"), in
-// headless Chromium: make a game through the UI, open its play page, see what the panel says
-// before sending, ask for an edit the engine cannot make and one that cannot be proved (neither
-// uses an edit: only a published edit does, the rule of 2026-12-14), then three published edits
-// (each time: the banner, the tab title, the new version loading), see the fourth refused, see the
-// history of published edits only, and check that a fresh browser (no localStorage) gets no creator
-// area. Last, on a second game, a request refused after the rewrite and the playtest uses no edit.
-//
-// Usage (from the repo root; Playwright resolves from the machine's global NODE_PATH):
-//   scripts/heavy.sh --browser node apps/web/scripts/revise-flow.mjs --serve fake
-//   scripts/heavy.sh --browser node apps/web/scripts/revise-flow.mjs --serve mock
-//   node apps/web/scripts/revise-flow.mjs --base http://localhost:3000     # a server already running
-// Flags:
-//   --serve fake|mock|none   start `next dev` itself: fake = the real API in process with the
-//                            fixture pipeline (PIPELINE=fake), mock = lib/mockApi.ts; none (default)
-//                            uses the server at --base
-//   --port N                 port for --serve (default 3100)
-//   --base URL               the site (default http://localhost:<port>)
-//   --out DIR                screenshots (default apps/web/scripts/out/revise-flow, git-ignored)
-//   --make-timeout MS        making the game (default 900000)
-//   --edit-timeout MS        each revision (default 300000)
-//   --step-ms MS             FAKE_PIPELINE_STEP_MS for --serve fake (default 400)
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
@@ -46,7 +24,6 @@ const editTimeout = Number(arg("edit-timeout", "300000"));
 const stepMs = arg("step-ms", "400");
 
 const results = [];
-/** The page a failed step screenshots. */
 let current;
 let failed = false;
 function pass(step, detail = "") {
@@ -78,8 +55,6 @@ const assert = (cond, msg) => {
   if (!cond) throw new Error(msg);
 };
 
-/* ------------------------------------------------------------ the server */
-
 let server;
 async function startServer() {
   if (serve === "none") return;
@@ -87,8 +62,6 @@ async function startServer() {
   if (serve === "mock") env.NEXT_PUBLIC_MOCK_API = "1";
   else {
     env.PIPELINE = "fake";
-    // Its own empty data folder: the local server keeps games and the per-address daily counts between runs, and a
-    // few runs in one day would otherwise reach "You have made 8 games today".
     env.DATA_DIR = mkdtempSync(join(tmpdir(), "revise-flow-"));
     env.FAKE_PIPELINE_STEP_MS = stepMs;
     delete env.NEXT_PUBLIC_MOCK_API;
@@ -103,13 +76,10 @@ async function startServer() {
       const res = await fetch(`${base}/api/health`);
       if (res.ok) {
         console.log(`server up (${serve}) in ${Math.round((Date.now() - t0) / 1000)} s: ${JSON.stringify(await res.json())}`);
-        // A cold dev server compiles each page on its first request and tells an open page to reload while it
-        // does: ask for the pages the flow uses once, before the browser opens, so the page it types into stays put.
         for (const path of ["/", "/make/warm", "/g/warm", "/gallery"]) await fetch(`${base}${path}`).then((r) => r.text()).catch(() => {});
         return;
       }
     } catch {
-      /* not yet */
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
@@ -121,11 +91,8 @@ function stopServer() {
   try {
     process.kill(-server.pid, "SIGTERM");
   } catch {
-    /* gone */
   }
 }
-
-/* ------------------------------------------------------------------ flow */
 
 await mkdir(out, { recursive: true });
 await startServer();
@@ -139,7 +106,6 @@ const shot = async (page, name) => {
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await ctx.grantPermissions(["notifications"], { origin: base });
-  // Count notifications the page sends (headless Chromium shows none).
   await ctx.addInitScript(() => {
     const Real = window.Notification;
     if (!Real) return;
@@ -158,13 +124,9 @@ try {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
 
-  // 1. Make a game through the UI.
-  /** Makes a game through the UI on `p` and returns its id once its play page is open. */
   async function makeGameThroughUI(p, idea) {
     await p.goto(`${base}/`, { waitUntil: "domcontentloaded" });
-    // A cold dev server compiles the page on first load: wait until it is interactive before typing.
     await p.waitForLoadState("networkidle", { timeout: 120_000 }).catch(() => {});
-    // A cold dev server can hydrate after the first fill and clear it: type until the text sticks and the button is ready.
     const submit = p.locator("form button[type=submit]").first();
     for (let tries = 0; ; tries++) {
       await p.fill("#prompt", idea);
@@ -175,7 +137,6 @@ try {
     await submit.click();
     await p.waitForURL(/\/make\//, { timeout: 60_000 });
     await p.getByRole("button", { name: /Surprise me/ }).click({ timeout: 120_000 });
-    // With "Show me the plan first" (the default) the plan comes first; then the build.
     const deadline = Date.now() + makeTimeout;
     while (!/\/g\//.test(p.url())) {
       assert(Date.now() < deadline, "the game was not ready in time");
@@ -197,7 +158,6 @@ try {
   });
   if (!made) throw new Error("no game to revise");
 
-  // 2. The play page: publish (until stream F publishes automatically), the creator button.
   await page.waitForSelector("[data-testid=creator-button]", { timeout: 60_000 });
   const publish = page.getByRole("button", { name: /^Publish$/ });
   if (await publish.isVisible().catch(() => false)) {
@@ -213,7 +173,6 @@ try {
     return (t ?? "").trim();
   });
 
-  // 3. Two requests that publish nothing: one turned away by the engine, one that cannot be proved; neither uses an edit.
   const notMade = [
     { text: "Make it an impossible online racing game", outcome: "unsupported", line: "That edit was not counted: we could not do that kind of change.", countBefore: "3 of 3 edits left", countAfter: "3 of 3 edits left" },
     { text: "An unproven change to the caves", outcome: "unproven", line: "That edit was not counted: the new version was not published.", countBefore: "3 of 3 edits left", countAfter: "3 of 3 edits left" },
@@ -242,7 +201,6 @@ try {
       assert((bannerText.match(/Your game is unchanged/g) ?? []).length === 1, `banner says "${bannerText}"`);
       await page.waitForFunction((c) => document.querySelector("[data-testid=revise-count]")?.textContent === c, r.countAfter, { timeout: 30_000 });
       await shot(page, `${r.outcome}-ended`);
-      // The drawer is a modal dialog: close it before the banner behind it can be used.
       await page.keyboard.press("Escape");
       await page.waitForSelector("[data-testid=creator-drawer]:not([open])", { state: "attached" });
       await banner.getByRole("button", { name: /^Close$/ }).click();
@@ -251,8 +209,6 @@ try {
     });
   }
 
-  // 4. Controls saved by the creator survive a revision (code-review-1 finding 1). Saved
-  // through the API as stream D's route takes them; this publishes a version of its own.
   const CONTROLS = { keyboard: { jump: ["KeyZ"] } };
   await check("save the game's controls through the API", async () => {
     const res = await page.evaluate(async ({ id, controls }) => {
@@ -274,7 +230,6 @@ try {
       return { version: g.version, controls: b.spec?.controls ?? null };
     }, gameId);
 
-  // 5. Three published edits.
   const requests = ["Make the last boss easier", "Rename the shopkeeper to Maro", "Give the hero a red cloak"];
   let version = version0;
   for (let i = 0; i < requests.length; i++) {
@@ -291,14 +246,11 @@ try {
       if (i === 0 && !(await box.isChecked())) await box.check();
       await shot(page, `edit${n}-request`);
       await page.click("[data-testid=revise-submit]");
-      // A fast fixture pipeline can finish before the first poll shows the stages.
       await page.waitForSelector("[data-testid=revise-running], [data-testid=revise-banner]", { timeout: 30_000 });
       const sawRunning = await page.locator("[data-testid=revise-running]").isVisible().catch(() => false);
       if (sawRunning) await shot(page, `edit${n}-running`);
-      // Close the drawer and keep playing meanwhile.
       await page.keyboard.press("Escape");
       await page.waitForSelector("[data-testid=creator-drawer]:not([open])", { state: "attached" });
-      // Focus goes back to the page or to the game itself (a remounted player takes it), never stays in the drawer.
       const after = await page.evaluate(() => !document.querySelector("[data-testid=creator-drawer]")?.contains(document.activeElement));
       assert(after, "focus stayed in the drawer after closing");
       return `count was "${count}"${sawRunning ? ", stages shown while running" : ", ended before the first poll"}`;
@@ -336,7 +288,6 @@ try {
     return `${notes.length}: ${notes[0].title}`;
   });
 
-  // 6. The fourth: the panel says none are left, the server refuses plainly.
   await check("fourth edit refused plainly", async () => {
     await page.click("[data-testid=creator-button]");
     await page.waitForSelector("[data-testid=creator-drawer][open]");
@@ -360,7 +311,6 @@ try {
     return `${count} / server ${res.status}: ${res.body.error}`;
   });
 
-  // 7. The history: the published edits only; the requests that published nothing are not there.
   await check("history lists the three published edits, newest first", async () => {
     const items = page.locator("[data-testid=revise-history] > li");
     const n = await items.count();
@@ -379,7 +329,6 @@ try {
   });
   await page.keyboard.press("Escape");
 
-  // 8. A reload keeps the count (from the server, with the token).
   await check("reload: the creator still sees the count", async () => {
     await page.reload();
     await page.waitForSelector("[data-testid=creator-button]");
@@ -387,7 +336,6 @@ try {
     return `title "${await page.title()}"`;
   });
 
-  // 9. Someone else: no creator button, no drawer, no request for revisions.
   await check("a fresh browser sees no creator area", async () => {
     const other = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const p2 = await other.newPage();
@@ -408,8 +356,6 @@ try {
     return `version ${v} for players; base title "${baseTitle}"`;
   });
 
-  // 10. A request refused by the whole-game content check after the rewrite and the playtest ran ("latelimit", the
-  // fixture pipeline's and the mock's hook) uses no edit (only a published edit does), says so, and is not listed.
   await check("a refusal after the rewrite and the playtest uses no edit", async () => {
     const p3 = await ctx.newPage();
     current = p3;

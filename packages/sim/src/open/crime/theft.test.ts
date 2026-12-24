@@ -1,9 +1,3 @@
-/**
- * Car thefts a player expects to be crimes: a mission's steal target whose text names
- * the law brings a star with nobody around (the law watches it), and a pedestrian who
- * saw a car taken reports it although the thief drove off before the report delay.
- * Delivering the stolen car to a garage pays the reward and charges no garage fee.
- */
 import { describe, expect, it } from "vitest";
 import { ECONOMY, Flag, NO_INPUT, WANTED, type GameSpec } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -33,7 +27,6 @@ function missionGame(desc: string) {
   return g;
 }
 
-/** Nobody who could see: no law members, no pedestrians, anywhere. */
 function clearWitnesses(g: ReturnType<typeof missionGame>): void {
   for (const e of live(g)) if ((e.kind === "enemy" || e.kind === "ped") && e.alive) g.remove(e);
 }
@@ -88,7 +81,6 @@ describe("stealing a vehicle", () => {
     expect(enterVehicle(g, v, true)).toBe(true);
     run(g, 1);
     expect(crime(g).witnesses.length).toBe(1);
-    // Gone well out of the witness's sight before the delay ends.
     v.x = g.player.x = 60 + WANTED.witnessRadius + 40;
     const ev = run(g, Math.round(WANTED.reportDelay * 60) + 5);
     expect(ev.find((e) => e.t === "crime")).toMatchObject({ crime: "theft" });
@@ -152,7 +144,6 @@ describe("stealing a vehicle", () => {
     expect(crime(g).stars).toBe(1);
     van.hp = Math.round(van.maxHp / 2);
     const before = g.state.player.inventory.chits ?? 0;
-    // Drive in from 12 tiles out, a little each tick, as a player would.
     const gar = live(g).find((e) => e.kind === "object" && e.variant === "garage" && e.ref === "rooks_bay");
     const goal = gar ?? { x: 0, y: 0 };
     const from = { x: goal.x + 12, y: goal.y };
@@ -171,10 +162,8 @@ describe("stealing a vehicle", () => {
     expect(money.map((e) => (e as { n: number }).n)).toEqual([ECONOMY.reward[1]]);
     expect(g.state.player.inventory.chits).toBe(before + ECONOMY.reward[1]!);
     expect(events.find((e) => e.t === "mission" && e.state === "passed")).toMatchObject({ reward: ECONOMY.reward[1] });
-    // The garage did not service the car as a side effect: still damaged, still wanted.
     expect(van.hp).toBeLessThan(van.maxHp);
     expect(crime(g).stars).toBe(1);
-    // Leaving and coming back later is an ordinary paid visit.
     for (let i = 0; i < 20; i++) {
       van.x = g.player.x = goal.x + 12 + i;
       run(g, 1);

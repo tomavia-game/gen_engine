@@ -1,47 +1,11 @@
-// play-live.mjs --scenario wreck: destroy a vehicle BY PLAY in an open city and record each damage state
-// in each camera, framed the way stream B's sheets are (docs/feedback/streams/b-visuals/heat-run/), for the
-// before/after record of acceptance row 2.2.
-//
-// First, --wreck-time day|night: the game clock brought to that time the way a player can (waiting; for day,
-// also sleeping at a safehouse or bed nearby, which runs the clock to morning), or the reason it could not.
-// Per camera (--wreck-cameras chase,overhead,first):
-//   1. Get into a car (cars before bikes and scooters); the target is a CAR (kind car or fast car, parked and
-//      not the player's own first), searched for by driving about when none is near.
-//   2. "intact": drive to 4 to 8 tiles of it, facing it, before any hit.
-//   3. Ram it again and again; after each ram reverse straight back to 4 to 8 tiles (still facing it) and
-//      take a shot whenever its state changes: "dented", "smoking", "burning" (the fuse).
-//   4. The blast. The page's event tap is armed with the target (page.mjs): the step whose destruct event
-//      says "wreck" freezes the sim at that tick and holds the player's frame loop, however late the
-//      script looks (the normal loop noticed the blast 1.0 and 1.6 s late in the last two runs). When the
-//      fuse is readable the script holds the loop itself a moment earlier and steps tick by tick for a
-//      "pre-blast" frame (the car the tick before). From the blast tick the script steps the sim and draws
-//      the renderer one tick (1/60 s) at a time: "blast+0ms" (the blast frame), +17, +33, +50 ms, then
-//      "husk+1.5s"; the loop is released and "husk+30s" is taken at rest. wreck.md puts the pre-blast frame
-//      and the husk+1.5s frame side by side (wreck-<camera>-pair.png), with the headings of both.
-//   5. Then the player walks round the husk to two other sides (about 120 degrees apart), faces it and takes
-//      "husk-side-1" and "husk-side-2", recording the wreck's heading from the sim each time.
-//   6. Whether other vehicles near the target were caught in the blast (their fuse started).
-// After the last camera, if --wreck-2d: the graphics setting switched to 2D for a frame of the husk.
-//
-// States follow destruction.ts (damageStage): intact, dented (<= 60% hp), smoking (<= 30%), burning
-// (0 hp or Flag.Wrecking), wreck (Flag.Wrecked); "gone" when the entity leaves the state (builds without
-// the destruction states). Every shot also has a 2x close-up of 320x240 screen pixels around the target.
-// --wreck-start-hp F starts each target at F of its health AFTER its intact shot (stated in wreck.md); the
-// hits that take it from there are rams by play.
 import { writeFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { project } from "./nav.mjs";
 
 const FLAG = { Driving: 1 << 13, Owned: 1 << 17, Wrecking: 1 << 18, Wrecked: 1 << 23 };
-/** Vehicle kinds that are cars (@gen/spec vehicle kinds): not bikes, scooters, heavies, boats or mounts. */
 export const isCar = (vk) => vk === "car" || vk === "fast_car";
-/** @gen/spec CLOCK (tuning.ts): phase start hours and seconds per day by spec.open.clock.dayLength tier. */
 export const CLOCK = { dawn: 5, day: 7, dusk: 18, night: 20, dayLength: [360, 600, 900, 1200, 1800] };
 
-/**
- * How to get the clock to `want` ("day" or "night") from `hour`: ready now, or the sim seconds to wait (to
- * CLOCK.night for night, CLOCK.day for day, a little past the hour so the phase has changed).
- */
 export function timePlan(hour, tier, want) {
   const daySec = CLOCK.dayLength[Math.max(0, Math.min(4, Math.round(tier ?? 3) - 1))];
   const night = hour >= CLOCK.night || hour < CLOCK.dawn;
@@ -54,7 +18,6 @@ export function timePlan(hour, tier, want) {
 const STAGE = { dented: 0.6, smoking: 0.3 };
 const NEAR = [4, 8];
 
-/** The damage stage of a vehicle view (destruction.ts damageStage, with "gone" for a missing entity). */
 export function stageOf(e) {
   if (!e) return "gone";
   if (e.flags & FLAG.Wrecked) return "wreck";
@@ -66,10 +29,8 @@ export function stageOf(e) {
   return "intact";
 }
 
-/** The shots stream B asks for, per camera, in order. */
 export const WANTED = ["intact", "dented", "smoking", "burning", "pre-blast", "blast+0ms", "blast+17ms", "blast+33ms", "blast+50ms", "husk+1.5s", "husk+30s", "husk-side-1", "husk-side-2"];
 
-/** Page side: the player, the car being driven, vehicles near it, and one vehicle by id with its fuse. */
 export function look([id]) {
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
   const s = c?.state;
@@ -80,14 +41,12 @@ export function look([id]) {
   const kindOf = (ref) => c.spec.vehicles?.find((x) => x.id === ref)?.kind ?? "";
   const v = (e) => e && {
     id: e.id, ref: e.ref, vk: kindOf(e.ref), x: +e.x.toFixed(2), y: +e.y.toFixed(2), dir: +e.dir.toFixed(3), hp: e.hp, maxHp: e.maxHp, flags: e.flags,
-    // Seconds of fuse left while burning (the sim's own counter when reachable, else the blast telegraph's progress).
     fuse: e.ai && typeof e.ai.wreckT === "number" ? +e.ai.wreckT.toFixed(3) : null, tel: e.telegraphs?.[0]?.t ?? null,
   };
   const near = s.entities.filter((e) => e.kind === "vehicle" && e.id !== mine && e.hp > 0 && !(e.flags & (1 << 23)) && pe && Math.hypot(e.x - pe.x, e.y - pe.y) < 40)
     .map((e) => ({ ...v(e), d: +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(1) }))
     .filter((e) => e.vk !== "boat")
     .sort((a, b) => (/car/.test(b.vk) ? 1 : 0) - (/car/.test(a.vk) ? 1 : 0) || a.d - b.d);
-  // Cars anywhere in the state (streamed near the player), parked and not the player's own first.
   const cars = s.entities.filter((e) => e.kind === "vehicle" && e.id !== mine && e.hp > 0 && !(e.flags & ((1 << 23) | (1 << 18))) && pe && (kindOf(e.ref) === "car" || kindOf(e.ref) === "fast_car"))
     .map((e) => ({ ...v(e), d: +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(1), owned: !!(e.flags & (1 << 17)), moving: !!(e.flags & (1 << 13)) }))
     .sort((a, b) => Number(a.owned) - Number(b.owned) || Number(a.moving) - Number(b.moving) || a.d - b.d);
@@ -100,13 +59,11 @@ export function look([id]) {
   };
 }
 
-/** Page side: hold the player's frame loop and step sim and renderer one tick at a time, from the script. */
 export function stepTicks([n, hold]) {
   const c = document.querySelector("[data-gen-player]").__genPlayer;
   c.switching = true;
   const none = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0 };
   const seen = [];
-  // The page's tap may have frozen the loop's steps at the blast (page.mjs): the script's own steps go on.
   const step = c.sim.__realStep ?? c.sim.step.bind(c.sim);
   for (let i = 0; i < n; i++) {
     step(none);
@@ -123,13 +80,11 @@ export function stepTicks([n, hold]) {
   return { tick: c.sim.state.tick, seen, hold: window.__study?.hold ?? null };
 }
 
-/** Page side: draw the held state once more without advancing anything (after a resize for the shot size). */
 export function renderNow() {
   const c = document.querySelector("[data-gen-player]").__genPlayer;
   c.renderer.frame(c.sim.state, [], 1, 0);
 }
 
-/** Page side: arm (id) or disarm (null) the blast hold of page.mjs's event tap. */
 export function armBlast([id]) {
   const st = window.__study;
   if (!st) return false;
@@ -158,7 +113,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
       const vw = page.viewportSize();
       const x = Math.max(0, Math.min(vw.width - 320, Math.round(p.x - 160))), y = Math.max(0, Math.min(vw.height - 240, Math.round(p.y - 120)));
       const buf = await page.screenshot({ clip: { x, y, width: 320, height: 240 }, timeout: 120000 });
-      // Scaled 2x in a plain page of the same browser (no image library needed).
       const zoom = await page.context().newPage();
       await zoom.setViewportSize({ width: 640, height: 480 });
       await zoom.setContent(`<body style="margin:0"><img style="width:640px;height:480px;display:block" src="data:image/png;base64,${buf.toString("base64")}"></body>`);
@@ -172,7 +126,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
     }
   }
 
-  /** The two frames side by side in one picture (scaled to 640 wide each, labelled), via a plain page of the same browser. */
   async function pairImage(cam, a, b) {
     const file = `wreck-${cam}-pair.png`;
     try {
@@ -194,8 +147,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
 
   const snap = async (cam, state, t, note = "", { held = false, ...extra } = {}) => {
     const name = `wreck-${cam}-${String(++n).padStart(2, "0")}-${state.replace(/[^a-z0-9+~<-]+/gi, "_")}.png`;
-    // At the shot size when the page plays smaller (--play-size); the close-up is projected at that size too.
-    // While the loop is held nothing redraws by itself: draw the held state again at the shot size.
     const atShot = h.atShotSize ?? ((f) => f());
     if (!held) await keys.release();
     const close = await atShot(async () => {
@@ -211,9 +162,7 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
     return row;
   };
 
-  /** Walk to the nearest parked vehicle (cars first) and get in with the game's interact key. */
   async function getCar(skipIds = []) {
-    // Bounded by sim time, not tries: under software rendering a walk slice is a few ticks of game time.
     const t0 = (await L()).tick;
     let pick = null;
     while (((await L()).tick - t0) / 60 < 90 && h.left() > 60000) {
@@ -223,7 +172,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
         return true;
       }
       const free = s.near.filter((v) => !(v.flags & FLAG.Driving) && !skipIds.includes(v.id));
-      // A car within 25 tiles if there is one (the near list puts cars first), else the nearest of any kind.
       const car = (pick && free.find((v) => v.id === pick)) ?? free.find((v) => /car/.test(v.vk) && v.d < 25) ?? [...free].sort((a, b) => a.d - b.d)[0];
       if (!car) {
         await player.wander(await h.S());
@@ -242,7 +190,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
     return ok;
   }
 
-  /** One slice of driving: toward p (W, steering A/D), or straight back (S). */
   async function steer(p, reverse = false, ticks = 8) {
     const s = await L();
     if (!s.car) return s;
@@ -258,12 +205,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
     return s;
   }
 
-  /** Bring the player's view to 4 to 8 tiles of the target, facing it (in the car: reverse or creep). */
-  /**
-   * Bring the player's view to 4 to 8 tiles of the target with the target on screen. In a vehicle the chase
-   * and first-person views look along the vehicle, so for a state shot the player stops and gets out (the
-   * next ram gets back in); on foot it walks to a spot 6 tiles off and turns the view to face the target.
-   */
   async function frameAt(id, { getOut = true } = {}) {
     let t = await L(id);
     if (!t.target) return t;
@@ -300,11 +241,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
 
   const time = timeWant ? await setTime(timeWant) : null;
 
-  /**
-   * The clock to `want` as a player can get it there: already there; wait (standing still, keys up) when the
-   * wait is within --wreck-wait-max sim seconds; for day, sleep at a safehouse or bed within 60 tiles (sleep
-   * runs the clock to morning); otherwise say why not and go on at the time it is.
-   */
   async function setTime(want) {
     const s0 = await L();
     if (!s0.clock) return { want, ok: false, why: "this game has no clock (not an open world)" };
@@ -340,7 +276,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
       h.log({ kind: "wreck-time", ok: false, why });
       return { ...rec, ok: false, why };
     }
-    // Wait it out where the player stands, keys up; cards and calls are closed as a player would.
     h.say(`waiting ${plan.waitSec} sim s for ${want}`);
     const t0 = s0.tick;
     while (h.left() > 120000 && (((await L()).tick - t0) / 60) < plan.waitSec + 30) {
@@ -359,14 +294,12 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
     return { ...rec, ok, how: `waited ${((s2.tick - t0) / 60).toFixed(0)} sim s`, at: `${s2.clock?.phase} ${s2.clock?.hour}h`, ...(ok ? {} : { why: "the wait ran out of budget" }) };
   }
 
-  /** A car to wreck: the nearest parked car that is not the player's own; drives or walks about until one is near. */
   async function findCar(skip, t0) {
     for (;;) {
       const s = await L();
       const c = s.cars.find((v) => !skip.has(v.id) && !v.owned && !v.moving) ?? s.cars.find((v) => !skip.has(v.id) && !v.owned);
       if (c) return c;
       if ((s.tick - t0) / 60 > 120 || h.left() < 120000) return null;
-      // None in the streamed world near here: move on along the road as a person looking for one would.
       if (s.driving) await steer({ x: s.car.x + Math.cos(s.car.dir) * 20, y: s.car.y + Math.sin(s.car.dir) * 20 }, false, 30);
       else await player.wander(await h.S());
     }
@@ -375,16 +308,12 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
   for (const cam of cameras) {
     const result = { cam, seen: {}, by: "", blast: "", chain: [] };
     results.push(result);
-    // The camera the player picks in the pause menu or with its key (the controller's own camera choice).
     await page.evaluate((m) => document.querySelector("[data-gen-player]").__genPlayer.camera?.set?.(m), cam).catch(() => {});
     await h.waitTicks(10);
     if (!(await getCar())) {
       result.by = "could not get into a vehicle";
       continue;
     }
-    // The target: a CAR still there when the view has been brought to it (never a bike or a scooter: two
-    // runs picked rust_scooter). A target that leaves the world before the first hit (taken away by the
-    // world's own traffic or streaming) is logged and replaced, up to three times.
     let s = await L();
     let tgt = null;
     const skip = new Set();
@@ -407,13 +336,11 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
     }
     const id = tgt.id;
     result.target = `${tgt.ref} (${tgt.vk}) #${id}`;
-    // From here the blast of this car freezes the sim at its tick (page.mjs), whenever the script looks.
     await page.evaluate(armBlast, [id]);
     result.rammer = s.car ? `${s.car.ref} (${s.car.vk})` : "";
     const mark = (st, t) => {
       if (result.seen[st] === undefined) result.seen[st] = { sim: +((t?.tick ?? 0) / 60).toFixed(2) };
     };
-    // 1. Intact, before any hit.
     let t = await frameAt(id);
     let last = "";
     const shotState = async (note = "") => {
@@ -431,14 +358,12 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
     };
     await shotState(`target ${result.target}, rammed with ${result.rammer}`);
     if (startHp) {
-      // The stated shortcut: weaker from here on; the hits that take it on are rams by play.
       await page.evaluate(([i, f]) => {
         const e = document.querySelector("[data-gen-player]").__genPlayer.state.entities.find((x) => x.id === i);
         if (e) e.hp = Math.max(1, Math.round(e.maxHp * f));
       }, [id, startHp]);
       h.run.injected.push({ tick: t.tick, sim: t.tick / 60, what: `wreck: target ${tgt.ref} #${id} set to ${startHp} of its health after its intact shot` });
     }
-    // 2. Ram until it burns; after each ram back off to 4..8 tiles and shoot a new state.
     const t0 = t.tick;
     let rams = 0;
     while ((t.tick - t0) / 60 < 240 && h.left() > 90000) {
@@ -447,12 +372,9 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
       if (st === "burning" || st === "wreck" || st === "gone") break;
       if (!t.driving && !(await getCar([id]))) break;
       t = await L(id);
-      // The target left the world between two reads (despawned, or destroyed with no husk): record it as gone.
       if (!t.target) break;
       if (!t.car) continue;
       const d = Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y);
-      // The rider can be thrown or the rammer wrecked between two reads: then there is no car to steer, and the
-      // outer loop fetches another one.
       if (d < 7) for (let i = 0; i < 10 && t.target && t.car && Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 9; i++) (await steer(t.target, true, 10)), (t = await L(id));
       if (!t.target || !t.car) continue;
       rams++;
@@ -462,17 +384,12 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
         await steer(t.target, false, 8);
       }
       await h.waitTicks(8);
-      // Rolled into it: back off to frame it, and shoot if the state moved.
       if (stageOf((await L(id)).target) !== last) await shotState(`after ram ${rams}`);
     }
     result.by = `${rams} ram(s)${startHp ? ` from ${startHp} of its health` : ""}`;
-    // Neighbours a blast may catch.
     t = await L(id);
     const neighbours = (t.around ?? []).map((v) => ({ id: v.id, ref: v.ref, stage: stageOf(v) }));
-    // 3. Burning: framed at a safe distance (the blast radius is 2.5 tiles).
     if (stageOf(t.target) === "burning") await shotState("burning, the fuse running");
-    // 4. The blast (see the header): the tap freezes the sim at the blast tick; a readable fuse lets the script
-    // hold a moment earlier and take the frame just before.
     let blast = null;
     let pre = null;
     const held = async () => page.evaluate(() => window.__study?.hold ?? null);
@@ -482,14 +399,12 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
       t = await L(id);
       const st = stageOf(t.target);
       if (st === "gone" || st === "wreck") {
-        // A wreck the tap did not catch (armed late, or a build without the destruct event): say so.
         const ev = await page.evaluate(() => (window.__study?.events ?? []).filter((e) => e.t === "explosion").slice(-1)[0] ?? null);
         result.blast = `the tap did not hold the blast; noticed ${ev ? Math.round(((t.tick - ev.tick) / 60) * 1000) : "?"} sim ms after the explosion in the normal loop`;
         break;
       }
       const fuseLeft = t.target?.fuse ?? (t.target?.tel !== null && t.target?.tel !== undefined ? (1 - t.target.tel) * 3 : null);
       if (st === "burning" && fuseLeft !== null && fuseLeft < 0.35) {
-        // Hold the loop and step tick by tick: the frame of the tick before the blast is the "pre-blast" one.
         await keys.release();
         for (let k = 0; k < 60 && !blast; k++) {
           const r = await page.evaluate(stepTicks, [1, true]);
@@ -506,7 +421,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
         }
         break;
       }
-      // Burning but not yet near the end: keep clear and let the normal loop run (the tap catches the blast).
       if (t.driving && t.target && Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < NEAR[0]) await steer(t.target, true, 6);
       else {
         await keys.release();
@@ -532,7 +446,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
           now = r.tick;
           await shoot(`blast+${ms}ms`);
         }
-        // The husk a second and a half on, still drawn one tick at a time.
         const want = B + 90;
         if (want > now) now = (await page.evaluate(stepTicks, [want - now, true])).tick;
         await shoot("husk+1.5s");
@@ -540,7 +453,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
         await page.evaluate(stepTicks, [0, false]).catch(() => {});
         await page.evaluate(armBlast, [null]).catch(() => {});
       }
-      // At rest half a minute on, in the normal loop (keys up), framed again.
       const B = blast.tick;
       for (let k = 0; k < 400 && h.left() > 60000 && (await L(id)).tick < B + 1800; k++) {
         await keys.release();
@@ -550,7 +462,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
       const ms = Math.round(((t.tick - B) / 60) * 1000);
       const r30 = await snap(cam, "husk+30s", t, `${(ms / 1000).toFixed(1)} sim s after the blast; heading ${t.target?.dir ?? "-"} rad`, { msAfter: ms });
       result.seen["husk+30s"] = { sim: r30.sim, shot: r30.shot, close: r30.close, note: `heading ${t.target?.dir}`, dir: t.target?.dir, ms };
-      // The pair that settles it: the car just before (or, without a readable fuse, burning) beside the husk.
       const before = result.seen["pre-blast"] ?? result.seen.burning;
       const after = result.seen["husk+1.5s"];
       if (before?.shot && after?.shot) result.pair = { file: await pairImage(cam, before, after), before, after, beforeIs: result.seen["pre-blast"] ? "pre-blast" : "burning" };
@@ -558,7 +469,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
       await page.evaluate(stepTicks, [0, false]).catch(() => {});
       await page.evaluate(armBlast, [null]).catch(() => {});
     }
-    // 5. Two other sides of the husk, on foot.
     t = await frameAt(id);
     result.husk = t.target ? { x: t.target.x, y: t.target.y, dir: t.target.dir } : null;
     result.chain = neighbours.map((v) => {
@@ -591,7 +501,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
     await keys.release();
   }
 
-  // The 2D renderer's look of the husk (the graphics setting, as a player switches it).
   if (also2d) {
     const last = results[results.length - 1];
     try {
@@ -611,7 +520,6 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
   return results;
 }
 
-/** Signed difference of two headings in degrees, folded so a car's long axis reads the same either way round. */
 export function axisDelta(a, b) {
   if (typeof a !== "number" || typeof b !== "number") return null;
   let d = ((b - a) * 180) / Math.PI;
@@ -622,7 +530,6 @@ export function axisDelta(a, b) {
 function writeMd(out, rows, results, startHp, h, time) {
   const L = ["# Wreck scenario", "", `Page ${h.run.url}; ${new Date().toISOString()}.`, ""];
   if (time) L.push(`Time of day: wanted ${time.want}; started at ${time.from}; ${time.ok ? `${time.how}${time.at ? `, now ${time.at}` : ""}` : `not reached: ${time.why}`}.`, "");
-  // The frame that settles it: the chase camera's (else the first camera's) car before the blast beside its husk.
   const settle = results.find((r) => r.cam === "chase" && r.pair?.file) ?? results.find((r) => r.pair?.file);
   if (settle) {
     const p = settle.pair, d = axisDelta(p.before.dir, p.after.dir);

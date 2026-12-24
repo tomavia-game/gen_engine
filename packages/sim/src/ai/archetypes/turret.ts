@@ -1,14 +1,3 @@
-/**
- * turret: never moves and cannot be knocked back. Fires on a fixed rhythm
- * (its aggression cooldown) while it has line of sight through tiles. The
- * firing mode comes from its tiers so a model can choose it:
- *
- * - power 4+: "rotating", four shots in a cross that turns 45 degrees per volley;
- * - aggression 4+: "burst", three shots down one locked line;
- * - otherwise "straight", one aimed shot per beat.
- *
- * Every volley is shown first as line telegraphs along each shot's path.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
@@ -40,7 +29,6 @@ export const turret: Archetype = {
     e.ai.cd -= dt;
     halt(e, g);
     if (e.ai.st === "fire") {
-      // Burst: the remaining shots go down the same locked line.
       e.ai.stT -= dt;
       if (e.ai.stT <= 0 && e.ai.shots > 0) {
         enemyShot(e, g, e.ai.aim, { range: e.ai.aggro * 1.5 });

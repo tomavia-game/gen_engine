@@ -1,4 +1,3 @@
-/** The ambient mix favours the kind a running stage asks the player to defeat. */
 import { describe, expect, it } from "vitest";
 import type { GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -6,7 +5,6 @@ import { input } from "../../testing";
 import { ambientKind } from "./ambient";
 import { live, openGame, openSpec, place } from "./test-helpers";
 
-/** Ambient kinds that appeared around the Ashfields' centre in 40 seconds of standing there. */
 function kindsSeen(spec: GameSpec): Set<string> {
   const g = openGame(spec, { camps: 0 });
   g.inject({ hour: 12, godMode: true });
@@ -16,7 +14,6 @@ function kindsSeen(spec: GameSpec): Set<string> {
   for (let t = 0; t < 2400; t++) {
     g.step(input({ moveX: 0, moveY: 0 }));
     if (t % 30 === 0) g.inject({ hour: 12 });
-    // Each one seen is taken away again, so the district keeps drawing from its mix.
     for (const e of live(g)) {
       if (!ambientKind(e)) continue;
       seen.add(e.ref);

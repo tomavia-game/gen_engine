@@ -1,30 +1,3 @@
-// Issue #143: weather "fog" reads as fog (distance haze, faint ground banks), never as smudges over
-// the lens, and never hides the ground round the player. Serves dev/fog.html (the real sim and
-// renderer on Fog and Rye's study bundle and the repo's library, the sim held so one view is drawn
-// with and without fog; the renderer is told the weather, as the sim's `ambience` event tells it) and
-// compares the same view drawn clear and drawn in the fog horn's full fog (weather "fog", lighting
-// "eerie"; the clear view keeps "eerie" so only the fog differs).
-//
-//   scripts/heavy.sh --browser node packages/runtime/scripts/fog-check.mjs [--out DIR] [--handin --tag after]
-//     --views overhead@21,chase@21,first@21,chase@13,2d@21   camera@hour; 2d is the 2D renderer (overhead)
-//     --quality high|low   (default high, as the study played)
-//
-// Checks, one PASS or FAIL line each:
-//   near <view>   within FOG_CLEAR (4) tiles of the player, the mean colour difference between the fog and
-//                 the clear view (0 to 255 a channel, over 3 by 3 pixel patches at every projected point of
-//                 a one-tile grid round the player, at 0.5 tiles up) is under NEAR_MAX, set from the noise
-//                 of two clear views (traffic lights, idle motion) and a little drift: the player, enemies,
-//                 telegraphs and the ground there must read the same in fog.
-//   far <view>    (3D) far things fade into the haze; the camera is turned down the longest clear street. Chase
-//                 and first person: points down it, 16 to 45 tiles out (the road and the house fronts either
-//                 side), move toward the haze as drawn (read off the fog view at the street's far end): the
-//                 median ratio of their colour's distance to it, fog over clear, is under FAR_MAX. Overhead
-//                 (it sees about 11 tiles up the screen): the road 7 to 14 tiles up the street loses
-//                 contrast: its luminance spread, fog over clear, is under FAR_MAX.
-//   lens <view>   (3D) over a few seconds of fog, no visible weather particle (alpha 0.02 or more) covers more
-//                 than LENS_MAX of the view (a camera-facing one as a disc of its size, one in front of the near
-//                 plane as the whole view; a flat bank as its square on the ground, clipped to the view), and
-//                 none is seen over more than LENS_SEEN_MAX (its share times its alpha): faint, small, off the lens.
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
@@ -46,8 +19,6 @@ const out = arg("out", join(process.env.TMPDIR || tmpdir(), "gen-flows/fog"));
 const views = arg("views", "overhead@21,chase@21,first@21,chase@13,2d@21").split(",");
 const bundlePath = arg("bundle", "docs/study/2026-12-14/data/cannery-row/bundle.json");
 const tag = arg("tag", "after");
-// High quality by default: the study's smudges were the high-quality look (more particles, and the
-// overhead camera's tilt-shift blur turns them into out-of-focus discs).
 const quality = arg("quality", "high");
 const handin = process.argv.includes("--handin");
 const handDir = join(repo, "docs/feedback/streams/b-visuals/fog");
@@ -124,7 +95,6 @@ try {
       const g = await E((w) => window.__fog.grab(w), GW);
       return { w: g.w, h: g.h, d: Buffer.from(g.data, "base64") };
     };
-    // Clear, twice (the noise floor), then the full fog, rolled in over 15 s of renderer time.
     await E(() => window.__fog.set("none", "eerie"));
     await E(() => window.__fog.settle(150, 0.1));
     const clear = await grab();
@@ -149,7 +119,6 @@ try {
       if (handin) await writeFile(join(handDir, file), buf);
     }
 
-    // (1) Near the player.
     const pl = await E(() => window.__fog.player());
     const pts = [];
     for (let dy = -FOG_CLEAR; dy <= FOG_CLEAR; dy++)
@@ -168,12 +137,6 @@ try {
     result(near.length > 5 && nearD < NEAR_MAX, `near ${name}`, `mean difference ${nearD.toFixed(1)} (limit ${NEAR_MAX}; clear-to-clear noise ${noiseD.toFixed(1)}) over ${near.length} points within ${FOG_CLEAR} tiles`);
 
     if (!is2d) {
-      // (2) Far things fade into the haze. The camera was turned down the longest clear street.
-      // Chase and first person: points down it 16 to 45 tiles out (the road and the house fronts either
-      // side) move toward the haze as drawn (graded by the post pass), read off the fog view at the far
-      // end of the street (36 tiles and on, past the haze's far distance: the per-channel median there).
-      // Overhead (no horizon; it sees about 11 tiles up the screen): the road 7 to 14 tiles up the street
-      // loses contrast (the spread of its luminance, fog over clear).
       const face = await E(() => window.__fog.facing());
       const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
       const sd = (a) => {
@@ -213,7 +176,6 @@ try {
         const ratio = a.length ? sd(b) / Math.max(1e-6, sd(a)) : NaN;
         result(a.length >= 3 && ratio < FAR_MAX, `far ${name}`, `luminance spread of the road 7 to 14 tiles up the street, fog over clear, ${ratio.toFixed(2)} (limit ${FAR_MAX}) over ${a.length} points`);
       }
-      // (3) Nothing over the lens.
       result(cover.share < LENS_MAX && cover.share * cover.alpha < LENS_SEEN_MAX, `lens ${name}`, `the weather particle seen most: ${(cover.share * 100).toFixed(1)}% of the view at alpha ${cover.alpha.toFixed(2)}, share times alpha ${(cover.share * cover.alpha).toFixed(3)} (limits ${LENS_MAX * 100}% and ${LENS_SEEN_MAX})`);
     }
   }

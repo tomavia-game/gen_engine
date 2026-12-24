@@ -1,4 +1,3 @@
-/** What breaks a boss's shield (#136), on the shipped Tick Tock Climb. */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";

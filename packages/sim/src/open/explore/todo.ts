@@ -1,9 +1,3 @@
-/**
- * G2: exploration in the free-roam list (OpenView.todo, tutorial/todo.ts): the hidden
- * things (stashes, notes, the collectible) still to find in the district the player is
- * in, pointing at the nearest. Secrets inside a building count for the district its door
- * stands in. Engine-written from the region's name; nothing in a game without explore.
- */
 import { districtAt, placeInSentence, type TodoView } from "@gen/spec";
 import type { Game } from "../../game";
 import { knowledge } from "../../guide";
@@ -21,7 +15,6 @@ export const exploreTodo: TodoSource = (g: Game, here) => {
   let left = 0;
   let best: { x: number; y: number; d: number } | null = null;
   for (const [area, list] of c.secrets) {
-    // Where the secret is in the open area: itself, or the door of the building it is in.
     let at: { x: number; y: number } | null = null;
     if (area === a.id) at = null;
     else {

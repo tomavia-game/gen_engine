@@ -1,9 +1,3 @@
-/**
- * The guide's view of the live world: which spawns are still there, where
- * things stand, how areas connect, which exits and doors are shut, and the
- * words for where something is ("in the Mill Cellars", "Take the north exit
- * from the Marsh Road").
- */
 import { SIM_ALTAR_AGAIN, SIM_GUIDE_REACH, SIM_PLATE_BLOCK, Tile, districtAt, placeInSentence, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
@@ -16,9 +10,7 @@ import { canGet } from "./reach";
 import { besides, walked } from "./walk";
 import { definite, fromPlace, inPlace, snappedCompass } from "./words";
 
-/** Everything one recompute needs, gathered once. */
 export class Ctx {
-  /** Live entities of the current area by spawn uid. */
   readonly live = new Map<string, Entity>();
   readonly area: string;
   readonly px: number;
@@ -31,7 +23,6 @@ export class Ctx {
     for (const e of g.d.state.entities as Entity[]) if (e.uid && !e.gone) this.live.set(e.uid, e);
   }
 
-  /** The region the player is in: the district under them in an open area. */
   get region(): string {
     return this.regionAt(this.area, { x: this.px, y: this.py });
   }
@@ -44,22 +35,16 @@ export class Ctx {
     return this.k.regionName(region);
   }
 
-  /** The region of a point: the district under it in an open area, else its area's region. */
   regionAt(area: string, at?: Vec2): string {
     const a = this.g.world.areas[area];
     if (a?.open && at) return districtAt(a, at.x, at.y);
     return this.k.regionOf(area);
   }
 
-  /** The region a placement's spawn point lies in. */
   regionOfPlacement(p: Placement): string {
     return this.regionAt(p.area, p.spawn);
   }
 
-  /**
-   * "in the Mill Cellars" for the region an area belongs to. In an open area, the district
-   * at the point; inside a building of an open world, the building and its district.
-   */
   where(area: string, at?: Vec2): string {
     const a = this.g.world.areas[area];
     if (a?.parent && this.g.spec.open) {
@@ -70,7 +55,6 @@ export class Ctx {
     return inPlace(this.k.regionName(this.regionAt(area, at)));
   }
 
-  /** Saved per-spawn object state of a non-current area. */
   private memObj(area: string, uid: string): Record<string, unknown> | undefined {
     return this.g.d.areas[area]?.objs[uid];
   }
@@ -78,21 +62,18 @@ export class Ctx {
     return !!this.g.d.areas[area]?.gone.includes(uid);
   }
 
-  /** The live entity for a placement in the current area. */
   entity(p: Placement): Entity | undefined {
     if (p.area !== this.area) return undefined;
     const e = this.live.get(p.spawn.uid);
     return e && !e.gone ? e : undefined;
   }
 
-  /** Is this spawn still there to be used, collected, talked to or fought? */
   alive(p: Placement): boolean {
     const s = p.spawn;
     const streamed = !!this.g.world.areas[p.area]?.open;
     if (p.area === this.area && (!streamed || this.live.has(s.uid))) {
       const e = this.live.get(s.uid);
       if (!e) {
-        // Dormant spawns (ambushes, waves) appear later unless already used up.
         return !!s.dormant && !this.memGone(p.area, s.uid) && (s.kind === "enemy" || s.kind === "boss");
       }
       if (!e.alive || e.gone) return false;
@@ -119,15 +100,12 @@ export class Ctx {
     return p.type === "altar" && (this.g.spec.meta.sim ?? 1) >= SIM_ALTAR_AGAIN && deliveryWanted(this.g, p.spawn.ref, false);
   }
 
-  /** Where a placement is now: its live entity, else its spawn point. Side view points are body centres. */
   pos(p: Placement): Vec2 {
     const e = this.entity(p);
     if (e) return { x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y };
     return { x: p.spawn.x, y: this.g.side ? p.spawn.y - 0.5 : p.spawn.y };
   }
 
-  /** The placement closest to the player: same area by distance, then by number of exits away. */
-  /** How far a placement is, as `nearest` ranks them: straight distance in this area, else 1000 per exit on the way. */
   distance(p: Placement): number {
     if (p.area === this.area) {
       const q = this.pos(p);
@@ -166,8 +144,6 @@ export class Ctx {
     return canGet(this.g, area, this.k.doorGrid(area, this.g.side).cells, from, at, type === "chest" || type === "breakable" ? type : "pickup", later);
   }
 
-  /* ----------------------------------------------------------- plates */
-
   get plateRule(): boolean {
     return (this.g.spec.meta.sim ?? 1) >= SIM_PLATE_BLOCK;
   }
@@ -200,8 +176,6 @@ export class Ctx {
     return gateOpen(this.g, gate, e) && !(gate.kind === "flag" && this.loose(gate.ref));
   }
 
-  /* ----------------------------------------------------------- exits */
-
   exitOpen(area: string, ex: Exit): boolean {
     if (!ex.gate) return true;
     if (this.g.d.areas[area]?.objs[`exit:${ex.id}`]?.unlocked) return true;
@@ -209,7 +183,6 @@ export class Ctx {
     return this.gateOpen(ex.gate as GateSpec);
   }
 
-  /** Shortest chain of exits between areas, optionally only through open ones. */
   route(from: string, to: string, openOnly = false): Exit[] | null {
     if (from === to) return [];
     const key = `${from}>${to}>${openOnly ? 1 : 0}`;
@@ -241,7 +214,6 @@ export class Ctx {
   }
   private routes = new Map<string, Exit[] | null>();
 
-  /** Which way an exit lies in its area, as a phrase: "Take the east exit from the Pinewood." */
   exitDirections(area: string, ex: Exit): string {
     const a = this.g.world.areas[area]!;
     const cx = ex.rect.x + ex.rect.w / 2;
@@ -251,7 +223,6 @@ export class Ctx {
     const from = this.k.regionName(a.regionId);
     if (this.g.side) {
       const v = ny < -0.4 ? "top" : ny > 0.4 ? "bottom" : "";
-      // A side view has no compass on screen: say left and right, which the player can see.
       const h = nx < -0.4 ? "left" : nx > 0.4 ? "right" : "";
       if (v && h) return `Take the exit at the ${v} ${h} of ${placeInSentence(from)}.`;
       if (v) return `Take the exit at the ${v} of ${placeInSentence(from)}.`;
@@ -260,21 +231,16 @@ export class Ctx {
     return `Take the ${snappedCompass(nx, ny)} exit ${fromPlace(from)}.`;
   }
 
-  /** The target an exit makes in the current area. */
   exitTarget(ex: Exit, towardRegion: string): ObjectiveTarget {
     return { area: this.area, x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2, label: `the way to ${placeInSentence(this.k.regionName(towardRegion))}` };
   }
 
-  /** The point where the player arrives in an area through an exit, or a fallback. */
   arrival(area: string, ex?: Exit): Vec2 {
     const a = this.g.world.areas[area]!;
     const p = (ex && a.anchors[ex.toAnchor]) ?? a.anchors.start ?? Object.values(a.anchors)[0] ?? { x: a.w / 2, y: a.h / 2 };
     return { x: p.x, y: this.g.side ? p.y - 0.5 : p.y };
   }
 
-  /* ----------------------------------------------------------- doors */
-
-  /** A door's state: null when the player can pass (open, or it opens on its own), the gate when locked, "shut" when forced closed. */
   doorState(p: Placement): GateSpec | "shut" | null {
     let o: Record<string, unknown>;
     let ent: Entity | undefined;
@@ -292,15 +258,7 @@ export class Ctx {
     return this.gateOpen(gate, ent) ? null : gate;
   }
 
-  /**
-   * The first locked door on the way between two points of one area, over the
-   * open cells of its static map (side view counts air as open: this finds doors,
-   * it does not prove jumps). `reach` is false when no way exists even through doors.
-   */
   doorBetween(area: string, from: Vec2, to: Vec2): { reach: boolean; door: Placement | null; gate: GateSpec | null } {
-    // An open area's shut ways are its gated district crossings, which the planner's route
-    // guides read from the district graph; flooding a world of 65,000 tiles every refresh
-    // would be the guide's largest cost for nothing.
     if (this.g.world.areas[area]?.open) return { reach: true, door: null, gate: null };
     const grid = this.k.doorGrid(area, this.g.side);
     const a = this.g.world.areas[area]!;
@@ -384,7 +342,6 @@ function objectUsable(type: string, o: Record<string, unknown>): boolean {
   }
 }
 
-/** The nearest open cell to a point, or -1. */
 function nearFree(w: number, h: number, p: Vec2, free: (c: number) => boolean): number {
   const x0 = Math.floor(p.x);
   const y0 = Math.floor(p.y);
@@ -402,17 +359,14 @@ function nearFree(w: number, h: number, p: Vec2, free: (c: number) => boolean): 
   return -1;
 }
 
-/** Reused flood buffers (module scope: a flood never re-enters itself). */
 let buffers: { n: number; dist: Int16Array; first: Int16Array; qa: Int32Array; qb: Int32Array } | null = null;
 function scratch(n: number) {
   if (!buffers || buffers.n < n) {
-    // Each cell enters a level's queue at most a few times; 4n bounds it.
     buffers = { n, dist: new Int16Array(n), first: new Int16Array(n), qa: new Int32Array(n * 4), qb: new Int32Array(n * 4) };
   }
   return buffers;
 }
 
-/** The cells a door spawn covers, as its entity would write them. */
 export function doorCells(s: Spawn, side: boolean, w: number, h: number): number[] {
   const dw = s.props?.w ?? 1;
   const dh = s.props?.h ?? (side ? 3 : 1);
@@ -425,17 +379,11 @@ export function doorCells(s: Spawn, side: boolean, w: number, h: number): number
   return out;
 }
 
-/** A door's name for sentences: "the Summit Gate", or "a locked door" when it has none. */
 export function doorPhrase(k: Knowledge, p: Placement): string {
   const def = k.objects.get(p.spawn.ref);
   return def?.name ? definite(def.name) : "a locked door";
 }
 
-/**
- * The open area that holds a district, and the walkable cell of that district closest to
- * a point (the player when they are in that area, else the district's centre). Null when
- * the region is not a district of an open area.
- */
 export function districtSpot(g: Game, region: string, px: number, py: number): { area: string; x: number; y: number } | null {
   for (const id in g.world.areas) {
     const a = g.world.areas[id]!;

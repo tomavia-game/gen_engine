@@ -1,8 +1,3 @@
-/**
- * Shared state every render2d module reads while building and drawing an
- * area: the Pixi renderer, asset library, palette, biome look and the shared
- * procedural textures.
- */
 import { Texture, type Renderer } from "pixi.js";
 import type { Area, GameSpec } from "@gen/spec";
 import { paletteById, type Palette } from "@gen/design";
@@ -10,7 +5,6 @@ import { AssetLibrary } from "../assets/library";
 import { biomeLook, type BiomeLook } from "../assets/biomes";
 import { glowCanvas, particleCanvas, shadowCanvas, type ParticleShape } from "../assets/procedural";
 
-/** World units per tile. Everything in the world container is in these units. */
 export const T = 64;
 
 export interface SharedTextures {
@@ -34,7 +28,6 @@ export function makeSharedTextures(lib: AssetLibrary): SharedTextures {
   };
 }
 
-/** Visible world rectangle in tiles (with margin), for culling. */
 export interface ViewRect {
   x0: number;
   y0: number;

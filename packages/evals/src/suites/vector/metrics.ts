@@ -1,6 +1,5 @@
 import type { MetricDef } from "../../record";
 
-/** The columns of the "vector" suite. Pure data: the site's index is built from it without loading the suite's code. */
 export const METRICS: MetricDef[] = [
   { id: "validRenders", label: "Valid and renders", about: "1 when the SVG parses, keeps every rule of the brief (allowed elements and attributes only, no text, links or scripts, the stated viewBox) and renders at 128 and 32 pixels.", unit: "share", better: "higher", kind: "measured", category: "validity" },
   { id: "parses", label: "Parses", about: "1 when the reply is well-formed XML with one root element.", unit: "share", better: "higher", kind: "measured" },

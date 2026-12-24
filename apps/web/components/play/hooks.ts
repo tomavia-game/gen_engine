@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState, type RefObject } from "react";
 type FsDoc = Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => Promise<void> };
 type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
 
-/** Element fullscreen where the browser supports it (iPhone Safari does not), plus a landscape lock on phones. */
 export function useFullscreen(ref: RefObject<HTMLElement | null>) {
   const [supported, setSupported] = useState(false);
   const [active, setActive] = useState(false);
@@ -35,14 +34,12 @@ export function useFullscreen(ref: RefObject<HTMLElement | null>) {
       const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
       if (matchMedia("(pointer: coarse)").matches) await orientation.lock?.("landscape").catch(() => {});
     } catch {
-      // Refused (no user gesture, iframe policy): stay windowed.
     }
   }, [ref]);
 
   return { supported, active, toggle };
 }
 
-/** True after `ms` without pointer, touch or key activity, so the overlay can step back. */
 export function useIdle(ms: number): boolean {
   const [idle, setIdle] = useState(false);
   useEffect(() => {
@@ -65,7 +62,6 @@ export function useIdle(ms: number): boolean {
 
 const HINT_KEY = "gen.rotateHint.dismissed";
 
-/** Suggest landscape on touch phones held upright; remembers a dismissal. */
 export function usePortraitHint() {
   const [portrait, setPortrait] = useState(false);
   const [dismissed, setDismissed] = useState(true);
@@ -86,19 +82,16 @@ export function usePortraitHint() {
     try {
       sessionStorage.setItem(HINT_KEY, "1");
     } catch {
-      /* ignore */
     }
   }, []);
   return { show: portrait && !dismissed, dismiss };
 }
 
-/** While playing: no page scroll, bounce, pull-to-refresh or double-tap zoom. */
 export function usePlayLock() {
   useEffect(() => {
     const html = document.documentElement;
     html.classList.add("play-lock");
     const stopGesture = (e: Event) => e.preventDefault();
-    // iOS Safari ignores user-scalable=no for pinch; gesture events are its zoom path.
     document.addEventListener("gesturestart", stopGesture);
     return () => {
       html.classList.remove("play-lock");

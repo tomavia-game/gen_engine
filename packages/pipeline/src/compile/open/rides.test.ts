@@ -1,11 +1,3 @@
-/**
- * A ride stage in a world where no ride stands anywhere gives its ride at its start (issue #169: the peaceful
- * sky-shepherd job of round B, whose only mount was the sky-goat tamed early on, which goes home when left; its
- * timed "Ride to ..." stages far from home were proved only on the rare seed where home lay on the way).
- *
- * The fixture shape is the job's, on the survival reference game (no starting ride, no traffic, a steed to tame):
- * its first story mission begins with "Ride to the Old Well".
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -22,7 +14,6 @@ import { settleRides, worldParksARide } from "./rides";
 
 const RIDE = { objective: { type: "drive", ref: "mount", to: "old_well", n: 1 }, text: "Ride to the Old Well", then: [] };
 
-/** The survival game with a ride at the start of its first story mission: nothing in the world to ride. */
 function rideVale(): GameSpec {
   const raw = structuredClone(OPEN_FIXTURES.open_sundered_vale!) as GameSpec;
   raw.quests.find((q) => q.id === "q1_first_light")!.stages.unshift(structuredClone(RIDE) as never);
@@ -58,7 +49,6 @@ describe("a ride stage where no ride stands gives its ride (issue #169)", () => 
     const before = JSON.stringify(city);
     expect(settled(city)).toEqual([]);
     expect(JSON.stringify(city)).toBe(before);
-    // No starting ride, but its streets park cars: still left alone.
     city.open!.startVehicle = "";
     expect(worldParksARide(city)).toBe(true);
     expect(settled(city)).toEqual([]);
@@ -79,7 +69,6 @@ describe("a ride stage where no ride stands gives its ride (issue #169)", () => 
     const s = rideVale();
     settled(s);
     const fixed = parseSpec(s);
-    // Where the mission is taken: the same in both games (the static plan of the old one has no way to finish it).
     const start = runOrder(missionPlan(fixed)).find((m) => m.quest === "q1_first_light")!;
     expect(start).toBeTruthy();
     const play = (g: GameSpec) => playMission(g, buildWorld(g, 3), 3, start).run;

@@ -5,8 +5,8 @@ import { lockedText } from "./hints";
 describe("why an open-world gate is shut", () => {
   it("a tool gate names the tool that breaks it", () => {
     const g = openGame(openSpec("open_sundered_vale"));
-    expect(lockedText(g, { kind: "tool", ref: "pick", n: 2 }, "This way")).toBe("This way needs a Stone Pick to break through.");
-    expect(lockedText(g, { kind: "tool", ref: "shovel", n: 1 }, "This way")).toBe("This way needs a stronger shovel to break through.");
+    expect(lockedText(g, { kind: "tool", ref: "pick", n: 2 }, "This way")).toBe("This way needs a Stone Pick.");
+    expect(lockedText(g, { kind: "tool", ref: "shovel", n: 1 }, "This way")).toBe("This way needs a stronger shovel.");
   });
 
   it("rep and vehicle gates say who must trust you and what crosses", () => {

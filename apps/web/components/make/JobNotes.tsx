@@ -1,11 +1,6 @@
 import type { JobNoteGroup } from "../../lib/notes";
 import styles from "./progress.module.css";
 
-/**
- * Everything the creator is told about a finished job (`jobNotes` in lib/notes.ts), one parchment
- * section per group, on the progress screen and in the creator's note on the play page. Renders
- * nothing when there are no groups. Each section keeps the test id `build-<group id>`.
- */
 export function JobNotes({ groups, className }: { groups: readonly JobNoteGroup[]; className?: string }) {
   if (!groups.length) return null;
   return (

@@ -1,18 +1,5 @@
-/**
- * Open-world items, blocks, props and textures (docs/OPENWORLD-ASSETS.md, lists
- * 3 and 5 to 9). Entries are "name: prompt description" as elsewhere; the
- * second element of each pair is the asset's extra roles (comma separated).
- *
- * Guns, police and criminals are ordinary game art in the painted storybook
- * style: plain shapes, no brand marks, nothing graphic.
- */
-
-/** An entry and its extra roles. */
 export type Row = [entry: string, roles: string];
 
-/* ----------------------------------------------------------- held weapons */
-
-/** Held guns, side view pointing right, pivot at the grip. */
 export const GUNS_A: Row[] = [
   ["pistol: a small dark grey handgun", "gun,ranged_shot,pistol"],
   ["revolver: an old-fashioned six-shooter with a wooden handle", "gun,ranged_shot,revolver"],
@@ -26,16 +13,12 @@ export const GUNS_B: Row[] = [
   ["flamethrower: a stubby nozzle wand with a hose and a red tank", "gun,ranged_spray,fire"],
   ["taser: a chunky yellow and black stun device", "gun,ranged_shot,electric,police"],
 ];
-/** Held melee weapons of the street, upright with the grip at the bottom. */
 export const STREET_MELEE: Row[] = [
   ["baseball bat: a wooden baseball bat with tape on the grip", "melee_swing,bat,blunt"],
   ["crowbar: a red steel crowbar with a hooked end", "melee_swing,crowbar,blunt,tool"],
   ["police baton: a black police baton with a side handle", "melee_swing,baton,blunt,police"],
 ];
 
-/* ------------------------------------------------------------------ icons */
-
-/** Inventory icons of the twelve weapons above. */
 export const GUN_ICONS: Row[] = [
   ["pistol icon: a small dark grey handgun", "weapon,gun,ranged_shot,pistol"],
   ["revolver icon: a revolver with a wooden grip", "weapon,gun,ranged_shot,revolver"],
@@ -85,7 +68,6 @@ export const STREET_ICONS: Row[] = [
   ["badge: a gold police badge in a leather wallet", "quest,collectible,police,badge"],
 ];
 
-/** Effects; the first and third entries are projectiles (they fly right). */
 export const OW_EFFECTS: Row[] = [
   ["bullet tracer: a short bright yellow bullet tracer streak flying right", "projectile,bullet,tracer,gun"],
   ["pellet spread: a small fan of yellow shotgun pellets flying right", "projectile,pellet,shotgun,gun"],
@@ -97,8 +79,6 @@ export const OW_EFFECTS: Row[] = [
   ["spark shower: a shower of small orange metal sparks", "effect,sparks,metal,impact"],
   ["paint splash: a stylised splash of flat red paint like a paint ball hit, cartoonish and clean", "effect,splash,mature,hit"],
 ];
-
-/* ------------------------------------------------------- tools, materials */
 
 export const TOOL_TIERS = [
   { tier: 1, word: "wooden", desc: "with a carved wooden head" },
@@ -137,9 +117,6 @@ export const MATERIALS: Row[] = [
   ["oil flask: a small glass flask of amber oil", "material,oil,fuel"],
 ];
 
-/* ------------------------------------------------------------------ blocks */
-
-/** Block textures seen from above: id word, subject, block kind roles. */
 export const BLOCK_TEXTURES: [string, string, string][] = [
   ["stone", "solid grey stone with fine cracks", "rock,stone"],
   ["cobblestone", "rounded grey cobblestones set in mortar", "built,cobblestone,stone"],
@@ -163,7 +140,6 @@ export const BLOCK_TEXTURES: [string, string, string][] = [
   ["mossy stone", "grey stone covered in soft green moss", "rock,stone,moss"],
 ];
 
-/** Plants a player harvests (upright props). */
 export const PLANTS: Row[] = [
   ["tall pale grass: a clump of tall pale yellow-green grass", "plant,bush,grass,fibre"],
   ["berry bush: a round green bush with clusters of red berries", "plant,bush,berries,food"],
@@ -173,7 +149,6 @@ export const PLANTS: Row[] = [
   ["reeds: a clump of green reeds with brown cattail heads", "plant,water,reeds"],
 ];
 
-/** Crafting stations and placeables (upright props). Roles name the block kind and, for objects, the object type. */
 export const STATIONS_A: Row[] = [
   ["workbench: a sturdy wooden workbench with a saw and a hammer on it", "station,workbench,crafting"],
   ["anvil: a dark iron anvil on a tree stump", "station,anvil,smithing"],
@@ -187,16 +162,12 @@ export const STATIONS_B: Row[] = [
   ["lantern post: a standing wooden post with a glowing iron lantern on top", "light,lantern,torch"],
   ["plank door: a sturdy wooden plank door in a simple frame", "built,object,door"],
 ];
-/** Lit stations: off and on. */
 export const STATIONS_LIT: { name: string; off: string; on: string; roles: string }[] = [
   { name: "furnace", off: "a squat round stone furnace with a dark empty mouth", on: "the same stone furnace with bright orange fire glowing in its mouth", roles: "station,furnace,smelting" },
   { name: "forge", off: "a stone blacksmith forge with cold coals and a bellows", on: "the same forge with glowing orange coals and a few sparks", roles: "station,forge,smithing" },
   { name: "cooking pot", off: "an iron cooking pot on a tripod over unlit logs", on: "the same cooking pot steaming over a small crackling campfire", roles: "station,cooking,food" },
 ];
 
-/* ------------------------------------------------------ points of interest */
-
-/** Set pieces drawn two per image: [entry, poi kinds and roles]. */
 export const POIS: Row[] = [
   ["garage: a small auto repair garage with a roll-up door and a wrench-shaped sign", "garage,shop"],
   ["clinic: a small white clinic building with a green cross sign and glass doors", "clinic"],
@@ -216,14 +187,12 @@ export const POIS: Row[] = [
   ["log cabin: a cosy log cabin home with a stone chimney and a porch", "home,safehouse"],
 ];
 
-/** Generic looks of the open-world object types that have no other art (roles `object` plus the type). */
 export const OW_OBJECTS: Row[] = [
   ["safehouse door: a sturdy green front door with a brass knocker, a little glowing lamp above it and a doormat", "object,safehouse,door"],
   ["garage bay: a wide roll-up garage door in a brick frame with a glowing wrench-shaped lamp above it", "object,garage"],
   ["race gate: an upright ring-shaped race checkpoint gate of orange and white chequered padding on two feet", "object,race_gate,race"],
 ];
 
-/** Modern interior furniture (3 x 3): entry, decor category plus roles. */
 export const MODERN_FURNITURE: Row[] = [
   ["sofa: a comfy green three-seat sofa with cushions", "furniture,sofa"],
   ["television: a television on a low wooden stand", "furniture,television"],
@@ -236,9 +205,6 @@ export const MODERN_FURNITURE: Row[] = [
   ["fridge: a tall white fridge", "furniture,fridge,kitchen"],
 ];
 
-/* ---------------------------------------------------------------- textures */
-
-/** Street textures per biome: road (top), marking (strip), sidewalk (top), facade (front, one storey), roof (top). */
 export const STREET_TEX: Record<"downtown" | "suburbs" | "harbor" | "city", { road: string; marking: string; sidewalk: string; facade: string; roof: string }> = {
   downtown: {
     road: "smooth dark grey asphalt with a fine grain and faint tyre wear",
@@ -270,7 +236,6 @@ export const STREET_TEX: Record<"downtown" | "suburbs" | "harbor" | "city", { ro
   },
 };
 
-/** Alternate facades: subject, style roles, biomes. */
 export const FACADES: [string, string, string, string[]][] = [
   ["glass office", "a glass office tower wall: one storey of wide teal glass panels in thin steel frames with a steel ledge along the bottom", "office,glass,modern", ["downtown"]],
   ["brick apartments", "a brown brick apartment wall: one storey with two windows with small balconies and a stone ledge along the bottom", "apartments,brick,residential", ["downtown", "city"]],
@@ -280,7 +245,6 @@ export const FACADES: [string, string, string, string[]][] = [
   ["timber frame", "a timber-framed cottage wall: dark wooden beams over cream plaster, one storey with two small leaded windows", "timber,fantasy,medieval", ["village", "castle", "farm"]],
 ];
 
-/** Natural road surfaces for the wilds and fantasy towns: subject, roles, biomes. */
 export const NATURAL_ROADS: [string, string, string, string[]][] = [
   ["dirt road", "a packed brown dirt road with two faint wheel ruts and small pebbles", "dirt,natural,rural", ["forest", "meadow", "farm", "autumn_woods", "jungle", "swamp", "village", "desert", "beach"]],
   ["cobbled lane", "a lane of uneven grey and brown cobbles", "cobbles,natural,fantasy", ["village", "castle", "ruins", "temple", "haunted"]],

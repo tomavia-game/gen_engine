@@ -1,10 +1,3 @@
-/**
- * sniper: engages from long range with line of sight through tiles and backs
- * away when the player closes in. Its tell is a thin laser sight that tracks
- * the player for 75% of a long warning (at least 1.8x its aggression tell),
- * then locks; one fast (the FAIR cap), double-damage shot follows down the
- * locked line. Long recovery afterwards.
- */
 import { setAnim } from "../../entity";
 import type { Archetype } from "../registry";
 import { aimAtPlayer, canSee, centerY, endTell, enemyShot, halt, startTell, tellReady } from "../helpers";

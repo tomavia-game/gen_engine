@@ -1,24 +1,3 @@
-// Browser flow for the model choice (stream A): the site lets a creator choose which model writes
-// a game, and the game's pages and gallery card say which one wrote it. As a person sees it:
-//
-//   1. GET /api/health offers `savant` (the site runs with SUBQ_API_KEY set).
-//   2. The home page shows the switch "Write it with SubQ Savant" with its help text, off by default.
-//   3. A default game made through the form: no model tag on the sheet, the progress screen or the play page.
-//   4. With the switch on, a second game: the tag "Written with SubQ Savant" on the sheet and the progress
-//      screen; the job and the finished game's record say model "savant".
-//   5. A fresh browser (a visitor, no localStorage) sees "SubQ Savant" in the play bar.
-//   6. The gallery: the Savant game's card has the tag, the default game's card does not, and the tag
-//      overlaps neither the view badge nor the Mature tag.
-// The visible checks (switch, tags) are repeated at 390x844 and screenshotted at both widths.
-//
-// The site must already run with the fixture pipeline and SUBQ_API_KEY set to any non-empty value
-// (with PIPELINE=fake nothing is ever sent to SubQ):
-//   cd apps/web && PIPELINE=fake DATA_DIR=/tmp/gen-data SUBQ_API_KEY=proxy-injected MAX_JOBS_PER_IP_PER_DAY=100 pnpm exec next dev -p 3200
-// (the site allows 8 games per address a day by default; this flow makes 2 a run, so raise it for repeated runs)
-//   scripts/heavy.sh --browser node apps/web/scripts/model-choice-flow.mjs --base http://localhost:3200 --out /tmp/gen-flows/model
-// Flags: --base URL (required site), --out DIR (screenshots), --access-code CODE (only when the
-// site asks for one; also read from FLOWS_ACCESS_CODE), --make-timeout MS (each game, default 240000).
-// Playwright is not a repo dependency: it resolves from the machine's global NODE_PATH.
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -66,14 +45,12 @@ async function check(name, fn) {
 }
 const shot = (page, name, fullPage = false) => page.screenshot({ path: join(out, `${name}.png`), fullPage });
 
-/** The element is shown, has size, lies inside the viewport horizontally and is not covered at its centre. */
 async function onScreen(loc, what, hitArea = "") {
   await loc.waitFor({ state: "visible", timeout: 15_000 });
   await loc.scrollIntoViewIfNeeded();
   const r = await loc.evaluate((el, hitArea) => {
     const b = el.getBoundingClientRect();
     const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-    // Clipped by an ancestor that hides overflow?
     let clipped = false;
     for (let p = el.parentElement; p; p = p.parentElement) {
       const s = getComputedStyle(p);
@@ -87,7 +64,6 @@ async function onScreen(loc, what, hitArea = "") {
       width: b.width,
       height: b.height,
       vw: document.documentElement.clientWidth,
-      // A card's link stretches a transparent ::after over the whole card as its hit area; that is not a cover.
       covered: !!top && top !== el && !el.contains(top) && !(hitArea && top.matches(hitArea) && top.closest("article") === el.closest("article")),
       cut: el.scrollWidth > el.clientWidth + 1,
       clipped,
@@ -103,9 +79,7 @@ async function noSideScroll(page) {
   const w = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   assert(w[0] <= w[1] + 1, `the page scrolls sideways (${w[0]} > ${w[1]})`);
 }
-/** What the tag says to a reader, screen readers included (CSS may upper-case what is drawn). */
 const said = async (loc) => ((await loc.textContent()) ?? "").replace(/\s+/g, " ").trim();
-/** The text drawn on screen: without visually hidden parts, lower case (CSS may upper-case it). */
 const drawnText = (loc) =>
   loc.evaluate((el) => {
     const c = el.cloneNode(true);
@@ -122,11 +96,6 @@ const browser = await chromium.launch();
 const errors = [];
 const track = (page) => page.on("pageerror", (e) => errors.push(e.message));
 
-/**
- * Makes one game through the form as a person would: type the prompt, (switch Savant on or check it
- * is off), Begin, answer the sheet with its defaults and build straight away, wait for the play page.
- * `seen` collects what the sheet and the progress screen showed of the model tag.
- */
 async function makeGame(page, prompt, savant, label) {
   const seen = { sheet: null, progress: null, jobId: "", gameId: "" };
   await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
@@ -137,7 +106,6 @@ async function makeGame(page, prompt, savant, label) {
   if (on !== savant) await sw.click();
   assert((await sw.getAttribute("aria-checked")) === String(savant), `the switch did not turn ${savant ? "on" : "off"}`);
   if (savant) {
-    // Let the switch finish its slide before the picture; centre it so label and help show.
     await sw.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await page.waitForTimeout(600);
     await shot(page, "desk-switch-on");
@@ -155,7 +123,6 @@ async function makeGame(page, prompt, savant, label) {
     await code.fill(accessCode);
   }
   await page.locator("form button[type=submit]").first().click();
-  // The form either moves to the sheet or says why not (an access code, the daily limit per address).
   const refused = page.locator("form [role=alert]");
   await Promise.race([page.waitForURL(/\/make\//, { timeout: 60_000 }), refused.waitFor({ timeout: 60_000 })]);
   if (!/\/make\//.test(page.url())) {
@@ -164,7 +131,6 @@ async function makeGame(page, prompt, savant, label) {
   }
   seen.jobId = decodeURIComponent(new URL(page.url()).pathname.split("/")[2]);
 
-  // The sheet.
   const review = page.locator('input[name="review"]');
   await review.waitFor({ timeout: 60_000 });
   const sheetTag = page.getByTestId("model-tag");
@@ -180,7 +146,6 @@ async function makeGame(page, prompt, savant, label) {
   if (await review.isChecked()) await review.uncheck();
   await page.getByRole("button", { name: /^Generate/ }).click();
 
-  // The progress screen until the play page; a build that changed something waits on Play now.
   const deadline = Date.now() + makeTimeout;
   let shotProgress = false;
   while (!/\/g\//.test(page.url())) {
@@ -211,7 +176,6 @@ async function makeGame(page, prompt, savant, label) {
 }
 
 try {
-  // 1. Health.
   const healthOk = await check("GET /api/health lists savant", async () => {
     const h = await api("/api/health");
     assert(
@@ -227,7 +191,6 @@ try {
   current = page;
   track(page);
 
-  // 2. The switch on the home page, off by default, at both widths.
   await check("home page shows the switch with label and help, off by default", async () => {
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     await page.waitForLoadState("networkidle", { timeout: 120_000 }).catch(() => {});
@@ -250,7 +213,6 @@ try {
     return `help: "${help.slice(0, 50)}…"`;
   });
 
-  // 3. A default game.
   let plain;
   await check("default game made through the form", async () => {
     const t0 = Date.now();
@@ -280,7 +242,6 @@ try {
     });
   }
 
-  // 4. A Savant game.
   let sav;
   await check("Savant game made through the form with the switch on", async () => {
     const t0 = Date.now();
@@ -309,7 +270,6 @@ try {
       return `version ${game.version}`;
     });
 
-    // 5. A visitor's play bar, at both widths.
     for (const [name, vp] of [
       ["desk", DESK],
       ["phone", PHONE],
@@ -326,18 +286,15 @@ try {
           assert((await p2.locator("[data-testid=creator-button]").count()) === 0, "the visitor gets the creator area");
           const tag = p2.getByTestId("model-tag");
           await tag.waitFor({ state: "attached", timeout: 15_000 });
-          // On short screens the bar can be tucked behind its tab: open it as a person would.
           if (!(await tag.isVisible())) {
             const tab = p2.getByRole("button", { name: "Show game menu" });
             if (await tab.isVisible().catch(() => false)) await tab.click();
           }
-          // Drawn: "SubQ Savant"; read aloud: "Written with SubQ Savant".
           const text = await said(tag);
           const drawn = await drawnText(tag);
           assert(text === TAG && drawn === SHORT.toLowerCase(), `the tag says "${text}" and shows "${drawn}"`);
           assert((await tag.getAttribute("title")) === TAG, "the tag has no full title");
           await onScreen(tag, "the play bar tag");
-          // Let the game itself load for the picture (not a check: software WebGL is slow).
           await p2.locator("canvas").first().waitFor({ state: "visible", timeout: 30_000 }).catch(() => {});
           await p2.waitForTimeout(1500);
           await shot(p2, `${name}-play-tag`);
@@ -350,7 +307,6 @@ try {
     }
   }
 
-  // 6. The gallery, at both widths.
   if (sav?.gameId && plain?.gameId) {
     for (const [name, vp] of [
       ["desk", DESK],
@@ -371,7 +327,6 @@ try {
         const drawn = await drawnText(tag);
         assert(text === TAG && drawn === SHORT.toLowerCase(), `the card tag says "${text}" and shows "${drawn}"`);
         await onScreen(tag, "the card tag", 'a[href^="/g/"]');
-        // Neither the view badge nor a Mature tag may overlap it, and it stays inside the picture.
         const boxes = await savCard.evaluate((article) => {
           const tagEl = article.querySelector("[data-testid=card-model-tag]");
           const frame = tagEl.parentElement.getBoundingClientRect();
@@ -384,7 +339,6 @@ try {
         const { t, frame } = boxes;
         assert(t.left >= frame.left && t.right <= frame.right && t.top >= frame.top && t.bottom <= frame.bottom, "the tag spills out of the picture");
         await noSideScroll(page);
-        // One screenshot showing both cards: scroll so the first of them is at the top.
         await page.evaluate(() => window.scrollTo(0, 0));
         await shot(page, `${name}-gallery`);
         await savCard.scrollIntoViewIfNeeded();

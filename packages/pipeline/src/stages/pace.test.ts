@@ -1,8 +1,3 @@
-/**
- * Play length against the length asked (#94), on the two shipped study games with the bot times
- * the study measured (docs/study/2026-12-14/data/<slug>/botplay.md): Tick Tock Climb asks for 8
- * minutes and the mid bot won in 2:03 and 1:27; Pearls in the Snow asks for 14 and won in 1:22.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";

@@ -1,13 +1,6 @@
-/**
- * Top up an open-field top-view stage to the enemy floor (density.ts): each
- * missing enemy goes on reachable floor near the point of the route farthest
- * from every enemy already there, outside calm places (town squares, camps,
- * people) and safe zones. Deterministic (the kit's own seeded streams).
- */
 import { enemyFloor, routePoints, spreadEnemies } from "../density";
 import type { TopKit } from "./kit";
 
-/** Floor cells reachable from (x, y) within `r` tiles (4-neighbour flood over walkable floor). */
 function nearFloor(kit: TopKit, x: number, y: number, r: number): { x: number; y: number }[] {
   const sx = Math.floor(x), sy = Math.floor(y);
   if (!kit.isFloor(sx, sy)) return [];

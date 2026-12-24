@@ -1,4 +1,3 @@
-/** Test-only boss fight builder and runners for the dodge tests. */
 import type { BossAttack, BossPhase, GameSpec, SimEvent } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
@@ -44,13 +43,10 @@ export interface FightOpts {
   movement?: string;
   flying?: boolean;
   mut?: (s: GameSpec) => void;
-  /** Auto-balance multipliers for the game (SimOptions.balance). */
   balance?: Record<string, number>;
-  /** The game's simulation version (spec.meta.sim; 2 plays the boss body rule). Absent: version 1. */
   sim?: number;
 }
 
-/** A boss arena with the given phases; the player has dash (and double jump in side view), no weapons. */
 export function bossFight(view: "side" | "top", phases: BossPhase[], o: FightOpts = {}) {
   const spec = bareSpec(view, (s) => {
     const b = s.bosses[0]!;
@@ -76,7 +72,6 @@ export function bossFight(view: "side" | "top", phases: BossPhase[], o: FightOpt
     rooms: [{ id: "arena", rect: { x: 1, y: 1, w: 28, h: h - 2 }, beat: "boss", lock: true, seal: false }],
   }, view), 1, o.balance);
   const boss = (g.state.entities as Entity[]).find((e) => e.kind === "boss")!;
-  // Mortal, but with health to spare, so every hit is counted.
   g.d.pl.godMode = false;
   g.player.hp = g.player.maxHp = g.d.state.player.hp = g.d.state.player.maxHp = 1e6;
   return { g, boss, ref };
@@ -84,14 +79,12 @@ export function bossFight(view: "side" | "top", phases: BossPhase[], o: FightOpt
 
 export interface DodgeResult {
   hurts: number;
-  /** A digest of the player's path (oracle runs), to tell whether two runs moved the same. */
   trace?: number;
   attacks: number;
   firstHurt: number;
   events: SimEvent[];
 }
 
-/** Count attacks the boss starts (idle -> attack transitions). */
 function counter(boss: Entity) {
   let last = boss.boss!.st;
   let n = 0;
@@ -103,10 +96,6 @@ function counter(boss: Entity) {
   };
 }
 
-/**
- * Stand-in for the player's weapon: every few seconds, destroy the boss's
- * minions and pylons, so summon and shield_phase keep cycling.
- */
 export function clearAdds(g: Game, boss: Entity): void {
   for (const e of g.state.entities as Entity[]) {
     if (!e.alive || e.gone) continue;
@@ -114,7 +103,6 @@ export function clearAdds(g: Game, boss: Entity): void {
   }
 }
 
-/** Run with the oracle bot in control for `ticks`. */
 export function runOracle(g: Game, boss: Entity, ticks: number, keep?: number, tieBreak?: boolean): DodgeResult {
   const bot = new Oracle(g, { keep, tieBreak });
   const count = counter(boss);
@@ -140,7 +128,6 @@ export function runOracle(g: Game, boss: Entity, ticks: number, keep?: number, t
   return { hurts, attacks, firstHurt, events, trace };
 }
 
-/** Run with the player standing still, three tiles in front of the boss. */
 export function runStill(g: Game, boss: Entity, ticks: number): DodgeResult {
   g.player.x = boss.x - 3;
   const count = counter(boss);

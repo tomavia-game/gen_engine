@@ -23,10 +23,8 @@ describe("rankMetric", () => {
   });
 
   it("ties neighbours whose spreads overlap, and chains ties down the list", () => {
-    // a [0.8, 1.2], b [1.1, 1.5] overlap a; c [1.4, 1.9] overlaps b but not a; d [3, 3] overlaps nobody.
     const r = rankMetric([run("a", st(1, 0.8, 1.2)), run("b", st(1.3, 1.1, 1.5)), run("c", st(1.6, 1.4, 1.9)), run("d", st(3)), run("e", st(3.5, 3, 4))], lower);
     expect(r.ranked.map((x) => [x.entry.id, x.rank, x.tied])).toEqual([["a", 1, true], ["b", 1, true], ["c", 1, true], ["d", 4, true], ["e", 4, true]]);
-    // Touching ends count as overlapping.
     expect(rankMetric([run("x", st(1, 1, 2)), run("y", st(3, 2, 4))], lower).ranked.map((x) => x.rank)).toEqual([1, 1]);
   });
 
@@ -100,7 +98,6 @@ describe("item sets, estimated prices and subjects never ranked", () => {
   it("never ranks two runs measured on different sets of items together", () => {
     const entries = [run("nine", keyed(1, "aaa")), run("fifteen", keyed(0.5, "bbb")), run("nine-too", keyed(2, "aaa"))];
     const r = rankMetric(entries, lower);
-    // The newest run ("nine-too") sets the item set.
     expect(ids(r.ranked)).toEqual(["nine", "nine-too"]);
     expect(r.unranked.map((x) => [x.entry.id, x.reason])).toEqual([["fifteen", UNRANKED.items]]);
     expect(UNRANKED.items).toBe("measured on a different set of items");
@@ -146,7 +143,6 @@ describe("the item set a metric is ranked on", () => {
   });
 
   it("gives no rank to a run with nothing to be ranked against: one run left on the item set is listed, not first", () => {
-    // A line-up that shipped both games against one that shipped only one of them (the other failed on the engine).
     const entries = [run("both-games", on(6, "both", 2)), run("one-game", on(8, "one", 1))];
     const r = rankMetric(entries, lower);
     expect(r.ranked).toEqual([]);
@@ -166,20 +162,18 @@ describe("a single sample", () => {
     expect(ids(rankMetric([run("a", two(382)), run("b", two(290))], higher).ranked)).toEqual(["a", "b"]);
   });
 
-  it("holds on the committed results: whole games over the one game every line-up shipped are shown, not ranked", () => {
+  it("holds on the committed results: whole games are ranked over the games every line-up shipped, and never over one game", () => {
     const index = JSON.parse(readFileSync(path.resolve(__dirname, "../../../evals/index.json"), "utf8")) as { suites: { id: string; metrics: (RankMetric & { scope?: string })[] }[]; runs: (RankEntry & { suite: string })[] };
     const games = index.runs.filter((x) => x.suite === "games");
     const common = index.suites.find((x) => x.id === "games")!.metrics.filter((m) => m.scope === "common" && m.better !== "none");
     expect(common.length).toBeGreaterThan(5);
-    const onOne = common.filter((m) => games.some((g) => g.latest && g.summary[m.id]?.items === 1));
-    expect(onOne.map((m) => m.id)).toContain("common.worldComplexity");
-    for (const m of onOne) {
+    for (const m of common) {
       const r = rankMetric(games, m);
-      expect(r.ranked, m.id).toEqual([]);
-      expect(r.unranked.length, m.id).toBeGreaterThan(0);
+      for (const row of r.ranked) expect(row.stat.items, `${m.id} ${row.entry.id}`).toBeGreaterThan(1);
+      expect(new Set(r.ranked.map((row) => row.stat.itemsKey)).size, m.id).toBeLessThanOrEqual(1);
     }
     const cx = rankMetric(games, common.find((m) => m.id === "common.worldComplexity")!);
-    expect(cx.unranked.map((u) => u.reason)).toEqual([UNRANKED.single, UNRANKED.single]);
+    expect(cx.ranked.length).toBeGreaterThan(1);
   });
 });
 

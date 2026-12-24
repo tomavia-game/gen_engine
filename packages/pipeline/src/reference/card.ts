@@ -1,13 +1,3 @@
-/**
- * The reference card of a finished game (ReferenceCard in @gen/spec reference.ts).
- *
- * The rule this file exists to keep: no story text. A card holds vocabulary ids, tiers,
- * numbers, library asset ids, axis option ids, keywords of the creator's request, look tags
- * and sprite URLs. Entities appear by role and vocabulary id and by position in the card,
- * never by id (ids are derived from names) and never by name. Look tags are cleaned of
- * anything written like a name. Pure and deterministic: no clock, no randomness; the server
- * sets gameId, version and time when it publishes.
- */
 import { BEHAVIOR_ELEMENTS, PALETTE_IDS, findProtectedNames } from "@gen/design";
 import {
   ABILITIES, BIOMES, REFERENCE_CARD_VERSION, fleshTables, openTables,
@@ -21,26 +11,13 @@ import { conceptLine, keywordsOf, MAX_KEYWORDS, stem, withoutNames } from "./key
 export interface CardInput {
   bundle: GameBundle;
   report?: VerifyReport;
-  /** Onboarding axis id to option id (axesRecord(run.axes)); absent: what the spec shows (inferAxes). */
   axes?: Record<string, string>;
-  /** The creator's request, for keywords; absent: keywords from the game's own text (textKeywords), else from look tags. */
   prompt?: string;
-  /**
-   * The card this one replaces (a republish). Its `what` is kept when its keywords came from the
-   * creator's request, which a bundle no longer holds; otherwise the new card's own subject is used.
-   */
   previous?: ReferenceCard;
-  /** Default: spec.meta.mature. */
   mature?: boolean;
   repair?: { rounds: number; ladder?: { path: string; cut: number; simplified: number } };
 }
 
-/* ------------------------------------------------------------------ names */
-
-/**
- * The proper names of a spec: everything a model named (title, characters, places, factions,
- * acts, quests, items...). Keywords never contain a word of one; look tags never contain one.
- */
 export function specNames(spec: GameSpec): string[] {
   const { vehicles, factions, peds, blocks } = openTables(spec);
   const { jobs, properties, creatures, acts, endings } = fleshTables(spec);
@@ -56,11 +33,6 @@ export function specNames(spec: GameSpec): string[] {
   ].filter((s): s is string => !!s && !!s.trim());
 }
 
-/**
- * The names that are proper names in the narrow sense: who and where (title, hero, people,
- * bosses, places, factions). These may never appear in look tags, even where an ordinary word
- * of an enemy's or item's name ("slime") rightly does.
- */
 export function properNames(spec: GameSpec): string[] {
   const { factions } = openTables(spec);
   return [
@@ -69,14 +41,8 @@ export function properNames(spec: GameSpec): string[] {
   ].filter((s): s is string => !!s && s.trim().length >= 4);
 }
 
-/** Most names kept per list of `taken`: enough for any game the pipeline writes, bounded for a hostile one. */
 const TAKEN_PER_LIST = 16;
 
-/**
- * A name as `taken` stores it, or "" when it is not stored at all (code review 2, item 10): the
- * rules of `admissibleTakenName` (letters, digits, spaces, apostrophes and hyphens; at most four
- * words and thirty characters), so a quest title written as an instruction never reaches a card.
- */
 export function takenName(s: unknown): string {
   return admissibleTakenName(s);
 }
@@ -94,10 +60,6 @@ function takenList(xs: unknown[]): string[] {
   return out;
 }
 
-/**
- * The names a later game must not reuse (ReferenceCard.taken, ruling 21): the hero, the title,
- * regions then named landmarks, named NPCs and bosses, quest titles. The one place a card holds names.
- */
 export function takenOf(spec: GameSpec): ReferenceTaken {
   return {
     hero: takenName(spec.player.name),
@@ -110,20 +72,13 @@ export function takenOf(spec: GameSpec): ReferenceTaken {
 
 const norm = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
 
-/**
- * Look tags as a card stores them: lowercase, a proper name of the game or a protected name
- * removed wherever it appears whole, every capitalised word removed (look tags are written in
- * lowercase; a capital marks a name), punctuation other than commas and hyphens dropped.
- */
 export function cleanLook(tags: string, names: string[]): string {
   let s = norm(tags ?? "");
   for (const n of [...names, ...findProtectedNames(s)].sort((a, b) => b.length - a.length)) {
     const needle = norm(n).trim();
-    // Short names ("Nib", "Fen", "Bo") are stripped like long ones; \b keeps "fen" in "fence".
     if (needle.length < 2) continue;
     s = s.replace(new RegExp(`\\b${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}('s)?\\b`, "gi"), " ");
   }
-  // A capitalised word that does not start the text or a sentence is written like a name.
   let start = true;
   s = s.split(/(\s+)/).map((tok) => {
     if (!tok.trim()) return tok;
@@ -135,8 +90,6 @@ export function cleanLook(tags: string, names: string[]): string {
   return s.toLowerCase().replace(/[^a-z0-9,\- ]+/g, " ").replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ").replace(/^[,\s-]+|[,\s-]+$/g, "").slice(0, 160);
 }
 
-/* ------------------------------------------------------------------- art */
-
 interface EntityArt {
   key: string;
   role: ReferenceRole;
@@ -144,7 +97,6 @@ interface EntityArt {
   look: string;
 }
 
-/** Entity slots in spec order, with the role and vocabulary id the card records instead of the key. */
 function entityArt(spec: GameSpec): EntityArt[] {
   const { vehicles, peds } = openTables(spec);
   const { creatures } = fleshTables(spec);
@@ -161,17 +113,11 @@ function entityArt(spec: GameSpec): EntityArt[] {
   return out;
 }
 
-/**
- * World slot families whose keys are made of biome, role and vocabulary ids only
- * (@gen/spec slots.ts). `landmark:`, `block:`, `proj:`, `portrait:` and every entity family
- * embed an id and are never recorded.
- */
 const WORLD_FAMILIES = new Set(["terrain", "prop", "objtype", "backdrop", "cap", "poi"]);
 const SAFE_PART = /^[a-z0-9_]{1,40}$/;
 
 const isGenerated = (id: string) => id.startsWith("gen:");
 
-/** A generated sprite's manifest entry with nothing name-derived left: id, name, desc, tags and roles are rewritten. */
 function spriteAsset(a: Asset, n: number, look: string, url: string, vocab: string | undefined): Asset {
   const biomes = new Set(Object.keys(BIOMES));
   return {
@@ -219,11 +165,8 @@ function usedArt(spec: GameSpec, assets: GameBundle["assets"], names: string[]):
   return { art, world, sprites };
 }
 
-/* ----------------------------------------------------------------- made */
-
 const ELEMENT_IDS = new Set(BEHAVIOR_ELEMENTS.map((e) => e.id));
 
-/** The library gameplay element behind a behaviour id (compiled copies get `_2`, `_3`...), or undefined for a custom one. */
 function elementOf(behavior: string): string | undefined {
   if (!behavior) return undefined;
   if (ELEMENT_IDS.has(behavior)) return behavior;
@@ -231,7 +174,6 @@ function elementOf(behavior: string): string | undefined {
   return ELEMENT_IDS.has(base) ? base : undefined;
 }
 
-/** A bot's boss fights, from the mid-skill playtests: the first won fight, else the first. */
 function fightOf(report: VerifyReport | undefined, bossId: string): ReferenceBoss["fight"] {
   const fights = (report?.playtests ?? []).filter((p) => p.skill === "mid").map((p) => p.bossFights?.[bossId]).filter((f): f is NonNullable<typeof f> => !!f);
   const f = fights.find((x) => x.won) ?? fights[0];
@@ -240,11 +182,6 @@ function fightOf(report: VerifyReport | undefined, bossId: string): ReferenceBos
 
 const BALANCE_GROUPS = new Set(["enemy", "boss", "weapon", "player"]);
 
-/**
- * Balance multipliers with entity ids replaced by role and position: `<bossId>.hp` becomes
- * `boss:<i>.hp` (i indexes made.bosses), likewise enemies and weapons. Group keys
- * (`enemy.hp`) stay; a key naming anything else is dropped.
- */
 function cardBalance(spec: GameSpec, balance: Record<string, number>): Record<string, number> {
   const index = new Map<string, string>();
   spec.bosses.forEach((b, i) => index.set(b.id, `boss:${i}`));
@@ -358,21 +295,16 @@ function openOf(spec: GameSpec, verified: boolean): ReferenceOpen {
     ...(spec.meta.camera ? { camera: spec.meta.camera } : {}),
     systems,
     vehicles: vehicles.map((v) => ({ kind: v.kind, speed: v.speed, handling: v.handling, toughness: v.toughness })),
-    // Station: the block kind when the recipe needs one, "" otherwise (station block ids are names).
     recipes: recipes.map((r) => ({ tier: toolTier.get(r.item) ?? 0, inputs: r.inputs.length, station: r.station && stations.has(r.station) ? "station" : "" })),
     missions: spec.quests.filter((q) => q.mission).map((q) => ({
       story: q.mission!.kind === "story" || q.mission!.kind === "finale",
       objectives: q.stages.map((s) => s.objective.type),
       fails: [...new Set(q.stages.flatMap((s) => (s.fail ?? []).map((f) => f.kind)))],
-      // The spec holds only missions that survived the ladder; which of them it simplified is not passed in (CardInput.repair counts only).
       outcome: verified ? "proven" : "simplified",
     })),
   };
 }
 
-/* --------------------------------------------------------------- outcome */
-
-/** The human profile's finding, name-free: verdict, difficulty and minutes only (no region or boss ids, no line). */
 function humanOf(human: GameBundle["human"]): ReferenceCard["outcome"]["human"] {
   if (!human || typeof human.verdict !== "string" || !/^[a-z]{1,16}$/.test(human.verdict)) return undefined;
   const difficulty = typeof human.difficulty === "string" && /^[a-z]{1,16}$/.test(human.difficulty) ? human.difficulty : "";
@@ -399,9 +331,6 @@ function outcomeOf(report: VerifyReport | undefined, repair: CardInput["repair"]
   };
 }
 
-/* ------------------------------------------------------------------ card */
-
-/** Keywords for a game with no stored request: the tone axis, biomes and the look tags of hero, bosses and enemies. */
 function fallbackKeywords(spec: GameSpec, axes: Record<string, string>, names: string[]): string[] {
   const words: string[] = [];
   if (axes.tone) words.push(...axes.tone.split("_"));
@@ -410,11 +339,6 @@ function fallbackKeywords(spec: GameSpec, axes: Record<string, string>, names: s
   return keywordsOf(words.join(" , ").toLowerCase());
 }
 
-/**
- * Words a game's own text uses for what the player does and how it ends, whatever the game is about. They are
- * left out of a subject taken from that text (stemmed as keywords.ts stems). A creator's request keeps them:
- * there they were chosen by a person to say what the game is.
- */
 const PLAY_WORDS: ReadonlySet<string> = new Set([
   "take", "took", "steal", "stolen", "shoot", "shot", "fight", "beat", "defeat", "win", "won", "lose", "lost", "use", "get", "got", "find", "found",
   "reach", "collect", "gather", "bring", "carry", "go", "run", "walk", "jump", "dodge", "survive", "escape", "kill", "hit", "attack", "attacks",
@@ -424,28 +348,20 @@ const PLAY_WORDS: ReadonlySet<string> = new Set([
   "yourself", "itself", "nobody", "anywhere", "time", "way", "left", "right", "break", "cover", "face", "buy", "hold", "push", "pull", "move", "moving",
 ]);
 
-/** Fewer content words than this in a game's own text and the subject is taken from look tags instead. */
 export const MIN_TEXT_KEYWORDS = 4;
 
-/**
- * Keywords for a game with no stored request, from what the game says it is about: the brief's
- * fantasy line, the tagline, the synopsis and the brief's twist, in that order. The models wrote
- * these from the request, so they carry its subject in other words. Names are removed by the caller.
- */
 function textSource(spec: GameSpec): string {
   const brief = (spec as { brief?: { fantasy?: unknown; twist?: unknown } }).brief;
   const parts = [brief?.fantasy, spec.meta.tagline, spec.meta.synopsis, brief?.twist];
   return parts.filter((p): p is string => typeof p === "string" && !!p.trim()).join(". ");
 }
 
-/** Whether a card written before `what.subject` existed took its keywords from look tags (the old bundle-only form). */
 function lookDerived(what: ReferenceCard["what"], spec: GameSpec, names: string[], allNames: string[]): boolean {
   const legacy = new Set(withoutNames(fallbackKeywords(spec, what.axes, names), allNames).slice(0, MAX_KEYWORDS));
   if (!what.keywords.length) return true;
   return what.keywords.filter((k) => legacy.has(k)).length / what.keywords.length >= 0.8;
 }
 
-/** The game's reference card: gameId "", version 0, at 0 and no embedding (withEmbedding adds one). */
 export function buildReferenceCard(input: CardInput): ReferenceCard {
   const { bundle, report } = input;
   const spec = bundle.spec;
@@ -454,15 +370,9 @@ export function buildReferenceCard(input: CardInput): ReferenceCard {
   const axes = input.axes ? cleanAxes(input.axes) : inferAxes(spec);
   const kind = spec.open ? "open" : "regional";
   const family = spec.open?.family ?? "";
-  // The subject: the request when the builder has it; else the game's own text; else (too few words) its look.
-  // More words are read from the text than are kept: names are removed after, and a place name takes its words with it.
-  // And what every game's text says (you steal, shoot, win, lose, reach, collect...) is no subject: two different
-  // games' synopses share those words, and on the fifteen published games a western and a harbour crime game
-  // passed the subject gate on "steal", "shoot", "take" and "lose" alone (measured 2026-12-16).
   const fromText = input.prompt ? [] : withoutNames(keywordsOf(textSource(spec), MAX_KEYWORDS * 6), allNames).filter((k) => !PLAY_WORDS.has(stem(k))).slice(0, MAX_KEYWORDS);
   const subject: NonNullable<ReferenceCard["what"]["subject"]> = input.prompt ? "request" : fromText.length >= MIN_TEXT_KEYWORDS ? "text" : "look";
   const keywords = subject === "request" ? withoutNames(keywordsOf(input.prompt!), allNames).slice(0, MAX_KEYWORDS) : subject === "text" ? fromText : withoutNames(fallbackKeywords(spec, axes, names), allNames).slice(0, MAX_KEYWORDS);
-  // A republish: the card it replaces knew the request, this builder does not. Keep what that card says the game is.
   const prev = input.previous?.what;
   const keepPrevious = !!prev && !input.prompt && (prev.subject === "request" || (prev.subject === undefined && !lookDerived(prev, spec, names, allNames)));
   const outcome = outcomeOf(report, input.repair, bundle.human);
@@ -494,17 +404,12 @@ export function buildReferenceCard(input: CardInput): ReferenceCard {
   };
 }
 
-/**
- * Every string in a card with its path (`used.art[2].look`), for the no-story-text tests.
- * `taken` (the game's own names, kept only to be avoided) is left out unless `withTaken`.
- */
 export function cardStrings(card: ReferenceCard, opts: { withTaken?: boolean } = {}): { path: string; value: string }[] {
   const out: { path: string; value: string }[] = [];
   const walk = (v: unknown, path: string) => {
     if (typeof v === "string") out.push({ path, value: v });
     else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
     else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) {
-      // Object keys can carry text too (balance, axes, frames): report them as strings of their own.
       out.push({ path: `${path}.{key}`, value: k });
       walk(x, path ? `${path}.${k}` : k);
     }

@@ -8,19 +8,13 @@ import { agreement } from "./score";
 describe("agreement between two labellers", () => {
   it("computes overlap, Jaccard and Cohen's kappa on a hand-made example", () => {
     const pairs = [
-      // Slot 1: candidates a b c d; first accepts a b, second accepts b c. Overlap yes, Jaccard 1/3.
       { first: ["a", "b"], second: ["b", "c"], candidates: ["a", "b", "c", "d"] },
-      // Slot 2: both accept none of x y. Overlap yes (both empty), Jaccard 1.
       { first: [], second: [], candidates: ["x", "y"] },
-      // Slot 3: first accepts p, second accepts q. No overlap, Jaccard 0.
       { first: ["p"], second: ["q"], candidates: ["p", "q", "r", "s"] },
     ];
-    // Decisions over 10 candidates: both accept b (1); only first a, p (2); only second c, q (2); both reject d, x, y, r, s (5).
-    // po = 6/10; pa = 3/10, pb = 3/10; pe = 0.09 + 0.49 = 0.58; kappa = (0.6 - 0.58) / 0.42 = 0.047619.
     const a = agreementOf(pairs);
     expect(a).toEqual({ slots: 3, overlap: 0.667, jaccard: 0.444, kappa: 0.048, decisions: 10 });
     expect(agreementOf([{ first: ["a"], second: ["a"], candidates: ["a", "b"] }])).toMatchObject({ overlap: 1, jaccard: 1, kappa: 1 });
-    // Everything rejected by both: perfect agreement, chance agreement 1; kappa is defined as 1.
     expect(agreementOf([{ first: [], second: [], candidates: ["a"] }]).kappa).toBe(1);
   });
 
@@ -39,7 +33,6 @@ describe("agreement between two labellers", () => {
     expect(both.slots.s1!.ok).toEqual(["b"]);
     expect(both.slots.s2!.ok).toEqual([]);
     const asked = [{ key: "s1", kind: "enemy", text: "", candidates: [] }, { key: "s2", kind: "enemy", text: "", candidates: [] }];
-    // s2 has no shared id, so only s1 counts: picking a (first labeller only) is a miss, b a hit.
     expect(agreement({ s1: { asset: "a" }, s2: { asset: "c" } } as never, both, asked)).toBe(0);
     expect(agreement({ s1: { asset: "b" }, s2: { asset: "zz" } } as never, both, asked)).toBe(1);
   });
@@ -71,7 +64,6 @@ describe("diffing the gold set after a library change", () => {
 describe("the second labeller's files", () => {
   const m = libraryManifest();
 
-  // These hold under any library: they compare the two labellers' files with each other, never with today's shortlists.
   it("answer exactly the first labeller's slots, with 0 to 5 ids from the shortlist it labelled, by a model that is not Claude", () => {
     for (const g of matchGames()) {
       const s = loadSecond(g.id);

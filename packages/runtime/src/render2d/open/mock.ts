@@ -1,17 +1,3 @@
-/**
- * A small hand-built open world and sim state for developing and testing the 2D
- * open-world renderer before the world generator (W1) and the sim's open core (S1)
- * land. Deterministic (integer hashing only). Not used by the player: the shell
- * always renders the world `buildWorld` makes. Re-check everything drawn here
- * against real worlds once W1 merges.
- *
- * - City (family "city"): four districts in quadrants, a street grid with an avenue
- *   cross, sidewalks, buildings with floors, a plaza with trees, a harbour coast and
- *   a lake, street lights, parked cars.
- * - Survival: meadow, swamp, highlands and a cave district; trees, grass, bushes,
- *   rock and ore clusters, a river with a bridge, cliffs, paths, a home clearing
- *   with a few placed blocks.
- */
 import {
   Flag, Tile, type Area, type Building, type BuiltWorld, type Decor, type DistrictInfo, type EntityView, type GameSpec,
   type OpenArea, type OpenView, type Poi, type RoadEdge, type RoadNode, type SimEvent, type SimState, type Spawn,
@@ -67,7 +53,6 @@ function rect(x0: number, y0: number, x1: number, y1: number, fn: (x: number, y:
   for (let y = Math.max(0, y0); y < Math.min(N, y1); y++) for (let x = Math.max(0, x0); x < Math.min(N, x1); x++) fn(x, y);
 }
 
-/** Regions of the spec that are districts, at most four, in quadrant order NW, NE, SW, SE. */
 function districtsOf(spec: GameSpec): GameSpec["regions"] {
   return spec.regions.filter((r) => r.layout === "top_open").slice(0, 4);
 }
@@ -85,7 +70,6 @@ function districtInfo(spec: GameSpec): { info: DistrictInfo[]; map: number[] } {
   const cols = N / CELL;
   const map: number[] = [];
   for (let cy = 0; cy < cols; cy++) for (let cx = 0; cx < cols; cx++) {
-    // A wobbly border between quadrants so districts do not meet on a ruler line.
     const wob = Math.round((hash01(cx, cy, 7) - 0.5) * 1.2);
     const qx = cx + (cy % 3 === 0 ? wob : 0) >= cols / 2 ? 1 : 0;
     const qy = cy + (cx % 3 === 1 ? wob : 0) >= cols / 2 ? 1 : 0;
@@ -114,20 +98,15 @@ function finish(spec: GameSpec, b: Builder, info: DistrictInfo[], dmap: number[]
   return { seed: spec.meta.seed, areas: { open: area }, startArea: "open", startAnchor: "start", blocks: [""].concat((spec.blocks ?? []).map((x) => x.id)) };
 }
 
-/** A city: street grid, avenue cross, sidewalks, buildings, plaza, coast and lake. */
 function cityWorld(spec: GameSpec): BuiltWorld {
   const b = builder();
   const { info, map } = districtInfo(spec);
   const biomeAt = (x: number, y: number) => info[map[Math.floor(y / CELL) * (N / CELL) + Math.floor(x / CELL)]!]!.biome;
   const lines = [14, 38, 64, 90, 114];
   const width = (c: number) => (c === 64 ? 6 : 4);
-  // Ground everywhere, by district.
   rect(0, 0, N, N, (x, y) => setFloor(b, x, y, `terrain:${biomeAt(x, y)}:ground`));
-  // Coast: the south-east corner is sea.
   const sea = (x: number, y: number) => x + y > 214 || (x > 104 && y > 100);
-  // Lake in the south-west block.
   const lake = (x: number, y: number) => (x - 26) ** 2 / 64 + (y - 102) ** 2 / 36 < 1;
-  // Roads and sidewalks.
   const road = new Uint8Array(N * N);
   for (const c of lines) {
     const hw = width(c) / 2;
@@ -144,7 +123,6 @@ function cityWorld(spec: GameSpec): BuiltWorld {
     if (r === 1) setFloor(b, x, y, `terrain:${biomeAt(x, y)}:road`);
     else if (r === 2) setFloor(b, x, y, `terrain:${biomeAt(x, y)}:sidewalk`);
   });
-  // Graph: nodes at crossings, edges between neighbours.
   const nid = new Map<string, number>();
   for (const y of lines) for (const x of lines) {
     if (sea(x, y)) continue;
@@ -161,7 +139,6 @@ function cityWorld(spec: GameSpec): BuiltWorld {
     if (right !== undefined) b.edges.push({ a, b: right, kind: y === 64 ? "avenue" : "street", w: width(y) });
     if (down !== undefined) b.edges.push({ a, b: down, kind: x === 64 ? "avenue" : "street", w: width(x) });
   }
-  // Blocks between roads: buildings, a plaza, yards.
   const cuts = [4, ...lines.flatMap((c) => [c - width(c) / 2 - 1, c + width(c) / 2 + 1]), N - 4];
   const spans: [number, number][] = [];
   for (let i = 0; i + 1 < cuts.length; i += 2) spans.push([cuts[i]!, cuts[i + 1]!]);
@@ -171,7 +148,6 @@ function cityWorld(spec: GameSpec): BuiltWorld {
     const biome = biomeAt(cx, cy);
     if (sea(cx, cy)) continue;
     if (lake(cx, cy)) continue;
-    // The plaza: paving and a ring of trees around a fountain.
     if (bx0 < 64 && bx0 > 30 && by0 > 10 && by0 < 30) {
       rect(bx0, by0, bx1, by1, (x, y) => setFloor(b, x, y, `terrain:${biome}:plaza`));
       for (let k = 0; k < 8; k++) {
@@ -197,18 +173,15 @@ function cityWorld(spec: GameSpec): BuiltWorld {
       }
     }
   }
-  // Water.
   rect(0, 0, N, N, (x, y) => {
     if (sea(x, y) || lake(x, y)) {
       b.tiles[y * N + x] = Tile.Water;
       b.floor[y * N + x] = 0;
     }
   });
-  // Border.
   rect(0, 0, N, N, (x, y) => {
     if ((x < 4 || y < 4 || x >= N - 4 || y >= N - 4) && b.tiles[y * N + x] !== Tile.Water) b.tiles[y * N + x] = Tile.Solid;
   });
-  // Street lights along sidewalks, every 8 tiles, on alternating sides.
   for (const c of lines) {
     const hw = width(c) / 2 + 0.5;
     for (let t = 8; t < N - 8; t += 8) {
@@ -219,7 +192,6 @@ function cityWorld(spec: GameSpec): BuiltWorld {
       }
     }
   }
-  // Points of interest at the buildings nearest each landmark's quadrant centre.
   info.forEach((d, di) => {
     const reg = districtsOf(spec)[di]!;
     reg.landmarks.forEach((lm, k) => {
@@ -237,7 +209,6 @@ function cityWorld(spec: GameSpec): BuiltWorld {
       b.pois.push({ id: lm.id, kind: lm.poi ?? "landmark", name: lm.name, x: door.x + 0.5, y: door.y + 0.5, district: d.regionId, door });
     });
   });
-  // Parked cars along the kerbs.
   const parked = (spec.vehicles ?? []).filter((v) => v.traffic > 0);
   let n = 0;
   for (const c of [38, 90]) for (let t = 20; t < N - 20; t += 13) {
@@ -250,7 +221,6 @@ function cityWorld(spec: GameSpec): BuiltWorld {
   return finish(spec, b, info, map, {});
 }
 
-/** Survival wilds: trees, plants, rock and ore, a river, cliffs, paths, a home clearing. */
 function wildsWorld(spec: GameSpec): BuiltWorld {
   const b = builder();
   const { info, map } = districtInfo(spec);
@@ -259,7 +229,6 @@ function wildsWorld(spec: GameSpec): BuiltWorld {
   const blockSpec = (id: string) => spec.blocks?.find((x) => x.id === id);
   const distAt = (x: number, y: number) => info[map[Math.floor(y / CELL) * (N / CELL) + Math.floor(x / CELL)]!]!;
   rect(0, 0, N, N, (x, y) => setFloor(b, x, y, `terrain:${distAt(x, y).biome}:ground`));
-  // Gentle hills: smooth integer-hash noise.
   const smooth = (x: number, y: number, s: number, salt: number) => {
     const gx = Math.floor(x / s), gy = Math.floor(y / s);
     const fx = x / s - gx, fy = y / s - gy;
@@ -268,10 +237,8 @@ function wildsWorld(spec: GameSpec): BuiltWorld {
     return (v(0, 0) * (1 - sx) + v(1, 0) * sx) * (1 - sy) + (v(0, 1) * (1 - sx) + v(1, 1) * sx) * sy;
   };
   rect(0, 0, N, N, (x, y) => (b.elev[y * N + x] = smooth(x, y, 16, 1) * 3 + (distAt(x, y).style === "highlands" ? smooth(x, y, 9, 2) * 4 : 0)));
-  // River down the middle with a bridge path.
   const riverX = (y: number) => 62 + Math.round((smooth(0, y, 14, 5) - 0.5) * 10);
   for (let y = 4; y < N - 4; y++) for (let x = riverX(y) - 2; x < riverX(y) + 2; x++) b.tiles[y * N + x] = Tile.Water;
-  // Paths: a ring and a cross.
   const pathAt = (x: number, y: number) => {
     const ring = Math.abs(Math.hypot(x - 64, y - 64) - 34) < 1;
     const cross = Math.abs(y - 40 - Math.round((smooth(x, 0, 12, 9) - 0.5) * 6)) < 1;
@@ -279,17 +246,14 @@ function wildsWorld(spec: GameSpec): BuiltWorld {
   };
   rect(4, 4, N - 4, N - 4, (x, y) => {
     if (!pathAt(x, y)) return;
-    if (b.tiles[y * N + x] === Tile.Water) b.tiles[y * N + x] = Tile.Empty; // the bridge
+    if (b.tiles[y * N + x] === Tile.Water) b.tiles[y * N + x] = Tile.Empty;
     setFloor(b, x, y, `terrain:${distAt(x, y).biome}:path`);
   });
-  // Cliffs in the highlands: steep noise.
   rect(4, 4, N - 4, N - 4, (x, y) => {
     if (distAt(x, y).style === "highlands" && smooth(x, y, 7, 11) > 0.72 && !pathAt(x, y) && b.tiles[y * N + x] === Tile.Empty) b.tiles[y * N + x] = Tile.Solid;
   });
-  // Home clearing.
   const home = { x: 30, y: 30 };
   const clear = (x: number, y: number) => Math.hypot(x - home.x, y - home.y) < 7;
-  // Blocks by district.
   rect(5, 5, N - 5, N - 5, (x, y) => {
     const i = y * N + x;
     if (b.tiles[i] !== Tile.Empty || pathAt(x, y) || clear(x, y)) return;
@@ -313,7 +277,6 @@ function wildsWorld(spec: GameSpec): BuiltWorld {
     b.block[i] = bidx(id);
     if (blockSpec(id)?.solid !== false) b.tiles[i] = Tile.Solid;
   });
-  // Placed blocks at home: a workbench, a furnace, a torch and a short wall.
   const place = (id: string, x: number, y: number) => {
     if (!blockSpec(id)) return;
     b.block[y * N + x] = bidx(id);
@@ -325,7 +288,6 @@ function wildsWorld(spec: GameSpec): BuiltWorld {
   for (let x = 26; x < 31; x++) place("plank_wall", x, 25);
   for (let x = 31; x < 34; x++) place("cobble_wall", x, 25);
   b.pois.push({ id: spec.open?.home || "home", kind: "home", name: "Home", x: home.x, y: home.y, district: info[0]!.regionId });
-  // Scattered decor.
   for (let k = 0; k < 80; k++) {
     const x = 6 + hash01(k, 1, 51) * (N - 12), y = 6 + hash01(k, 2, 51) * (N - 12);
     const t = b.tiles[Math.floor(y) * N + Math.floor(x)];
@@ -339,7 +301,6 @@ function wildsWorld(spec: GameSpec): BuiltWorld {
   return finish(spec, b, info, map, { anchors: { start: { x: 30, y: 31 } } });
 }
 
-/** A hand-built open world for a spec with `open` (development stand-in until W1). */
 export function mockOpenWorld(spec: GameSpec): BuiltWorld {
   return spec.open?.family === "survival" ? wildsWorld(spec) : cityWorld(spec);
 }
@@ -352,10 +313,8 @@ export function mockOpenView(over: Partial<OpenView> = {}): OpenView {
   };
 }
 
-/** The clock for an hour, as S1 is expected to report it (sun: 0 at midnight, 1 at noon). */
 export function mockClock(hour: number): OpenView["clock"] {
   const phase = hour >= 20 || hour < 5 ? "night" : hour < 7 ? "dawn" : hour < 18 ? "day" : "dusk";
-  // The sim core's curve (sunAt in packages/sim/src/open/core/clock.ts).
   const x = 1 - Math.abs((hour % 24) - 12) / 12;
   const sun = Math.round(x * x * (3 - 2 * x) * 1000) / 1000;
   return { hour, day: 1, phase, sun };
@@ -366,10 +325,6 @@ const ent = (over: Partial<EntityView>): EntityView => ({
   hp: 10, maxHp: 10, flags: 0, hurtT: 0, scale: 1, telegraphs: [], variant: "", light: 0, ...over,
 });
 
-/**
- * A sim state at an hour for the mock world: the player on foot near the start (or
- * driving with `drive`), parked and moving vehicles, a siren car, pedestrians.
- */
 export function mockOpenState(spec: GameSpec, world: BuiltWorld, hour: number, opts: { drive?: boolean } = {}): SimState {
   const area = world.areas[world.startArea]!;
   const start = area.anchors.start!;
@@ -384,7 +339,6 @@ export function mockOpenState(spec: GameSpec, world: BuiltWorld, hour: number, o
   if (city && vehicles.length) {
     const car = vehicles.find((v) => v.kind === "fast_car") ?? vehicles[0]!;
     const cop = vehicles.find((v) => v.siren);
-    // Traffic on the avenue, one car heading each way.
     entities.push(ent({ id: id++, kind: "vehicle", ref: vehicles[1]?.id ?? car.id, x: 52, y: 62.5, dir: Math.PI, vx: -6, flags: Flag.Driving }));
     entities.push(ent({ id: id++, kind: "vehicle", ref: vehicles[2]?.id ?? car.id, x: 30, y: 65.5, dir: 0, vx: 6, flags: Flag.Driving }));
     if (cop) entities.push(ent({ id: id++, kind: "vehicle", ref: cop.id, x: 64.8, y: 50, dir: -Math.PI / 2, vy: -8, flags: Flag.Driving | Flag.Siren | Flag.Pursuing }));
@@ -393,7 +347,6 @@ export function mockOpenState(spec: GameSpec, world: BuiltWorld, hour: number, o
       entities.push(ent({ id: vid, kind: "vehicle", ref: car.id, x: start.x, y: start.y, dir: -0.25, vx: 9, flags: Flag.Driving | Flag.Owned }));
       vehicle = { entity: vid, ref: car.id, name: car.name, kind: car.kind, hp: 300, maxHp: 300, speed: 9, maxSpeed: 20, owned: true, weapon: "" };
     }
-    // A wreck burning by the kerb.
     entities.push(ent({ id: id++, kind: "vehicle", ref: vehicles[0]!.id, x: 15.5, y: 30, dir: 2.2, flags: Flag.Wrecking, hp: 0 }));
     for (const p of (spec.peds ?? []).slice(0, 4)) entities.push(ent({ id: id++, kind: "ped", ref: p.id, x: 36.8 + (id % 3), y: 30 + (id % 5) * 3, anim: "move" }));
   }
@@ -412,11 +365,9 @@ export function mockOpenState(spec: GameSpec, world: BuiltWorld, hour: number, o
   };
 }
 
-/** The damage stages the 2D fallback draws (destruction.ts), for mockVehicleStages. */
 export const MOCK_STAGES = ["intact", "dented", "smoking", "burning", "wreck"] as const;
 export type MockStage = (typeof MOCK_STAGES)[number];
 
-/** Hit points, flags and anim of a vehicle in a damage stage (maxHp 100). */
 export function stageEntity(stage: MockStage): Pick<EntityView, "hp" | "maxHp" | "flags" | "anim"> {
   switch (stage) {
     case "intact": return { hp: 100, maxHp: 100, flags: 0, anim: "idle" };
@@ -427,11 +378,6 @@ export function stageEntity(stage: MockStage): Pick<EntityView, "hp" | "maxHp" |
   }
 }
 
-/**
- * Three vehicles of the game's own in one damage stage beside the start (`stage`), at three
- * headings, so a screenshot shows the stage's look and that a wreck keeps its heading. Returns
- * their ids. `"all"` lays one of each stage in a row instead.
- */
 export function mockVehicleStages(spec: GameSpec, state: SimState, stage: MockStage | "all"): number[] {
   const vehicles = spec.vehicles ?? [];
   if (!vehicles.length) return [];
@@ -450,11 +396,6 @@ export function mockVehicleStages(spec: GameSpec, state: SimState, stage: MockSt
   return ids;
 }
 
-/**
- * The blast of a burning vehicle as the sim sends it (destruction.ts): `destruct` to "wreck" and
- * the `explosion` with its `source` in the same tick, in that order. The entity becomes the husk
- * in place, same heading. Also a crash and a skid, for the impact and tyre marks.
- */
 export function mockBlastEvents(state: SimState, id: number): SimEvent[] {
   const e = state.entities.find((x) => x.id === id);
   if (!e) return [];
@@ -466,7 +407,6 @@ export function mockBlastEvents(state: SimState, id: number): SimEvent[] {
   return ev;
 }
 
-/** A hard crash and a skid of a moving car (crash.nx, ny: the surface hit). */
 export function mockCrashEvents(state: SimState): SimEvent[] {
   const own = state.open?.vehicle?.entity;
   const car = state.entities.find((e) => e.id === own) ?? state.entities.find((e) => e.kind === "vehicle" && (e.vx || e.vy));

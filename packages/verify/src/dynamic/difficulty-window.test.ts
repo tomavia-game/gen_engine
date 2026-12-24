@@ -1,9 +1,3 @@
-/**
- * #51: auto-balance had one target window for every difficulty, so a game asked to be tough was pulled back to the
- * standard fight. The human stage already steers each boss against the chosen difficulty's own player and window
- * (HUMAN_PASS); the mid bot's balance (its region targets, and its boss window when the human stage is off) now has
- * one window per difficulty too (BALANCE_WINDOW): standard as before, tough keeps more of its edge, relaxed eases sooner.
- */
 import { describe, expect, it } from "vitest";
 import { BALANCE_WINDOW, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -36,13 +30,10 @@ describe("balance windows by difficulty (#51)", () => {
   });
 
   it("with the human stage off, the same boss fight is steered harder for tough and easier for relaxed", () => {
-    // Stand-in fights: won in 60 s, losing health in proportion to the boss's damage multiplier.
     const fight = (lost: number) => (_hp: number, dmg: number): FightSample => ({ won: true, seconds: 60, hpLostPct: Math.min(100, lost * dmg), bossLeftPct: 0 });
     const dmg = (d: "relaxed" | "standard" | "tough", lost: number) => steerBoss("b", {}, fight(lost), targetsFor(spec(d))).damage;
-    // Costing 35% of the bot's health: right for standard and relaxed, too gentle for tough.
     expect(dmg("standard", 35)).toBe(1);
     expect(dmg("tough", 35)).toBeGreaterThan(1);
-    // Costing 62%: right for standard and tough, too much for relaxed.
     expect(dmg("standard", 62)).toBe(1);
     expect(dmg("relaxed", 62)).toBeLessThan(1);
     expect(BALANCE_WINDOW.tough.bossHpLost[0]).toBeGreaterThan(BALANCE_WINDOW.standard.bossHpLost[0]);

@@ -1,8 +1,3 @@
-/**
- * Mode handling outside "playing": title, intro, dialogue, level-up, shop,
- * area transitions, death and respawn, and the end screens. Runs before the
- * world tick each step and consumes UI commands.
- */
 import { Button, DT, SIDE, TICK_HZ, TOP, districtAt } from "@gen/spec";
 import type { Entity } from "./entity";
 import { setAnim, Team } from "./entity";
@@ -24,7 +19,6 @@ function anyPress(g: Game): boolean {
   return (g.input.buttons & ~g.d.prevButtons & ANY) !== 0;
 }
 
-/** The press that changed modes must not also act in the world this tick. */
 function consumePresses(g: Game): void {
   g.d.prevButtons |= g.input.buttons;
 }
@@ -114,8 +108,6 @@ function showIntro(g: Game): void {
   g.emit({ t: "dialogue", state: g.d.introLine === 0 ? "open" : "node", id: "intro" });
 }
 
-/* -------------------------------------------------------------- areas */
-
 export function requestTransition(g: Game, area: string, anchor: string, pos?: { x: number; y: number }): void {
   if (!g.world.areas[area]) {
     g.warnOnce(`area:${area}`, `transition to unknown area "${area}" ignored`);
@@ -136,15 +128,11 @@ function arrive(g: Game, areaId: string, anchor: string): void {
   const fromRegion = g.area.regionId;
   const t = g.d.transition!;
   const area = g.world.areas[areaId]!;
-  // World convention: arrival points are "from:<region>"; "exit:<region>" is the older name.
   const a = area.anchors[anchor] ?? area.anchors[`from:${fromRegion}`] ?? area.anchors[`exit:${fromRegion}`] ?? undefined;
   const pos = !Number.isNaN(t.x) ? { x: t.x, y: t.y } : a ?? null;
   loadArea(g, areaId, anchor, pos);
   g.d.exitGuard = true;
   const p = g.player;
-  // #28: a fall sends the player back to where they came into this area (or a campfire touched
-  // since), not to a campfire areas back. A boss arena keeps the checkpoint outside it. Open
-  // worlds respawn by their own rules (open/core/respawn.ts).
   if (!g.spec.open && g.area.rooms.find((r) => r.id === g.roomOf(p.x, g.side ? p.y - 0.01 : p.y))?.beat !== "boss") {
     g.d.checkpoint = { area: areaId, x: p.x, y: p.y };
   }
@@ -154,7 +142,6 @@ function arrive(g: Game, areaId: string, anchor: string): void {
   g.emit({ t: "area", from, to: areaId });
   const s = g.d.state;
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
-  // In an open area the region is the district the player arrives in, not the area's start district.
   enteredRegion(g, area.open ? districtAt(area, p.x, p.y) : area.regionId);
 }
 
@@ -163,13 +150,10 @@ export function enteredRegion(g: Game, region: string): void {
   if (first) {
     g.d.regionsSeen.push(region);
     const r = g.spec.regions.find((x) => x.id === region);
-    // The banner names the place; the model's intro line, when it says something else, goes underneath.
     if (r) g.emit({ t: "banner", text: r.name, sub: r.intro && r.intro !== r.name ? r.intro : "" });
   }
   g.signal("enter_region", region, 0);
 }
-
-/* --------------------------------------------------------- checkpoints */
 
 export function setCheckpoint(g: Game, x: number, y: number, heal: boolean): void {
   g.d.checkpoint = { area: g.area.id, x, y };
@@ -195,9 +179,6 @@ export function openSign(g: Game, name: string, text: string): void {
   g.emit({ t: "dialogue", state: "open", id: "sign" });
 }
 
-/* -------------------------------------------------------- death, end */
-
-/** The player falls; `cause` is the hit that did it, for the death line (guide/death.ts). */
 export function playerDie(g: Game, cause: HitOpts | null = null): void {
   const p = g.player;
   if (!p.alive) return;
@@ -227,7 +208,6 @@ export function respawn(g: Game): void {
   resetBoss(g);
   unsealAll(g);
   if (cp.area !== g.area.id) loadArea(g, cp.area, "", { x: cp.x, y: cp.y });
-  // The checkpoint may be an arrival point beside the way in: never walk straight back out.
   d.exitGuard = true;
   const p = g.player;
   p.x = cp.x;
@@ -244,7 +224,6 @@ export function respawn(g: Game): void {
   d.pl.pound = 0;
   d.pl.climbing = false;
   setAnim(p, "idle");
-  // Respawn safely: clear hostile shots and push nearby enemies back.
   for (const e of s.entities as Entity[]) {
     if (e.team === Team.Hostile && (e.kind === "projectile" || e.kind === "zone")) g.remove(e);
     else if (e.kind === "enemy" && e.alive && Math.abs(e.x - p.x) < 4 && Math.abs(e.y - p.y) < 4) {
@@ -260,20 +239,15 @@ export function respawn(g: Game): void {
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
 }
 
-/** Longest a held ending waits for the open conversation to close (two minutes), so a run never hangs. */
 export const END_HOLD_TICKS = 120 * TICK_HZ;
 
 export function endGame(g: Game, result: "won" | "lost", text: string): void {
   const s = g.d.state;
   if (s.mode === "won" || s.mode === "lost") return;
-  // In a regional game, an ending that fires while a conversation is open waits for it to close (#155):
-  // the verdict line and the banner of the same event are read before the end card covers them.
   if (!g.spec.open && g.d.dialogue) {
     if (!g.d.pendingEnd) g.d.pendingEnd = { result, text, tick: s.tick };
     return;
   }
-  // A held ending is final: an ending that fires before it is released (a dialogue_ended rule that wins,
-  // after a wrong accusation's held lose) does not replace it.
   const held = g.d.pendingEnd;
   if (held) {
     result = held.result;
@@ -287,10 +261,6 @@ export function endGame(g: Game, result: "won" | "lost", text: string): void {
   g.emit({ t: "end", result, text });
 }
 
-/**
- * End a held ending (#155): when its conversation has closed, or `force` after END_HOLD_TICKS
- * (the conversation is closed for the player). Nothing happens when nothing is held.
- */
 export function releaseEnd(g: Game, force = false): void {
   const p = g.d.pendingEnd;
   if (!p) return;

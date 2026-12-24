@@ -1,9 +1,3 @@
-/**
- * Room shapes and interiors for top-view rooms. Doors always sit at the
- * middle of an edge and a two-cell cross through the centre stays clear, so a
- * room is always crossable whatever its shape or furniture; floor pockets that
- * obstacles cut off are filled back in.
- */
 import { Tile } from "@gen/spec";
 import type { Rect, TopKit } from "./kit";
 
@@ -30,7 +24,6 @@ export function carveRoom(kit: TopKit, r: Rect, shape: Shape): void {
     }
 }
 
-/** Obstacles in the four quadrants, never on the centre cross. */
 export function furnishRoom(kit: TopKit, r: Rect, style: Interior): void {
   if (style === "none") return;
   const b = kit.b;
@@ -52,7 +45,6 @@ export function furnishRoom(kit: TopKit, r: Rect, style: Interior): void {
   const proto = { ax: rng.range(0.25, 0.75), ay: rng.range(0.25, 0.75) };
   quads.forEach((q, i) => {
     if (q.x1 - q.x0 < 1 || q.y1 - q.y0 < 1) return;
-    // Mirror placement across quadrants for symmetric rooms.
     const fx = sym ? (i % 2 ? 1 - proto.ax : proto.ax) : rng.range(0.2, 0.8);
     const fy = sym ? (i < 2 ? proto.ay : 1 - proto.ay) : rng.range(0.2, 0.8);
     const px = Math.round(q.x0 + (q.x1 - q.x0) * fx), py = Math.round(q.y0 + (q.y1 - q.y0) * fy);
@@ -84,11 +76,6 @@ export function furnishRoom(kit: TopKit, r: Rect, style: Interior): void {
 
 export type Purpose = "combat" | "boss" | "treasure" | "calm" | "hazard" | "plain";
 
-/**
- * Interiors with a purpose. All patterns keep the centre cross (and so every
- * mid-edge door) clear and are mirror-symmetric where a fight happens, so
- * there are lanes to kite through and cover on both sides.
- */
 export function furnishPurpose(kit: TopKit, r: Rect, purpose: Purpose): void {
   const b = kit.b;
   const rng = kit.rng;
@@ -99,33 +86,26 @@ export function furnishPurpose(kit: TopKit, r: Rect, purpose: Purpose): void {
     if (!inner(x, y) || onCross(x, y) || kit.keep.has(y * kit.w + x) || !kit.isFloor(x, y)) return;
     b.set(x, y, t);
   };
-  /** Place in all four mirrored quadrants. */
   const mirror = (dx: number, dy: number, t: number) => { for (const sx of [-1, 1]) for (const sy of [-1, 1]) put(cx + sx * dx - (sx < 0 ? 1 : 0), cy + sy * dy - (sy < 0 ? 1 : 0), t); };
   const hw = Math.floor(r.w / 2) - 1, hh = Math.floor(r.h / 2) - 1;
   if (purpose === "combat") {
-    // Big halls layer two patterns; small rooms take one.
     const first = rng.int(0, 3);
     const layers = r.w * r.h >= 150 ? [first, (first + rng.int(1, 3)) % 4] : [first];
     for (const pattern of layers) {
     if (pattern === 0) {
-      // Four 2x2 pillars at the thirds: cover with lanes all round.
       const px = Math.max(2, Math.floor(hw * 0.55)), py = Math.max(2, Math.floor(hh * 0.55));
       for (const [a, c] of [[0, 0], [1, 0], [0, 1], [1, 1]]) mirror(px + a!, py + c!, Tile.Solid);
     } else if (pattern === 1) {
-      // Low walls flanking the centre: shoot over, walk round.
       for (let k = 0; k < Math.min(4, hh - 1); k++) mirror(Math.max(2, Math.floor(hw * 0.6)), 2 + k, Tile.Low);
       for (let k = 0; k < Math.min(3, hw - 2); k++) mirror(3 + k, Math.max(2, hh - 1), Tile.Low);
     } else if (pattern === 2) {
-      // A colonnade down each long side.
       for (let k = 2; k <= hw - 1; k += 2) mirror(k, Math.max(2, hh - 1), Tile.Solid);
     } else {
-      // Pits in the corners and a pillar pair: watch your footing.
       for (let a = 0; a < 2; a++) for (let c = 0; c < 2; c++) mirror(hw - 1 - a, hh - 1 - c, Tile.Pit);
       mirror(Math.max(2, Math.floor(hw / 2)), 2, Tile.Solid);
     }
     }
   } else if (purpose === "boss") {
-    // A ring of 2x2 pillars around an open floor, braziers in the corners, a dais at the back.
     const n = 12;
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2 + Math.PI / n;
@@ -137,7 +117,6 @@ export function furnishPurpose(kit: TopKit, r: Rect, purpose: Purpose): void {
     for (const [x, y] of [[r.x + 1.5, r.y + 1.5], [r.x + r.w - 1.5, r.y + 1.5], [r.x + 1.5, r.y + r.h - 1.5], [r.x + r.w - 1.5, r.y + r.h - 1.5]])
       b.deco("light", x!, y!, "mid", { light: { r: 5, color: "#ff9a4a" }, scale: 1.1 });
   } else if (purpose === "treasure") {
-    // Two pillars frame the reward at the back of the room; lights either side.
     put(cx - 3, r.y + 2, Tile.Solid);
     put(cx + 2, r.y + 2, Tile.Solid);
     b.deco("light", cx - 2.5, r.y + 1.6, "mid", { light: { r: 3.5, color: "#ffe08a" } });
@@ -154,7 +133,6 @@ export function furnishPurpose(kit: TopKit, r: Rect, purpose: Purpose): void {
   }
 }
 
-/** Shallow alcoves cut into the long walls, away from the mid-edge doors. */
 export function alcoves(kit: TopKit, r: Rect): void {
   const rng = kit.rng;
   for (const side of [-1, 1]) {
@@ -171,7 +149,6 @@ export function alcoves(kit: TopKit, r: Rect): void {
   }
 }
 
-/** Fill floor cells that cannot be reached from (sx, sy) inside a rect, so nothing spawns in a sealed pocket. */
 export function fillPockets(kit: TopKit, r: Rect, sx: number, sy: number): void {
   const b = kit.b;
   const seen = new Set<number>();

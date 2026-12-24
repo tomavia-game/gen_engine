@@ -1,13 +1,3 @@
-/**
- * Combining gameplay elements: `scripts/elements.ts pick` as a suite. The pipeline's own encounters
- * request with elements on (system, the element shortlist as context, user, schema, as stages/fill.ts
- * sends it) is answered by the model under test, compiled with the game's stored sections, and the
- * game is verified with playtests. A control game (the same answer with the library picks removed)
- * tells a failure the picks caused from one the rest of the answer caused.
- *
- * Reimplemented from the script, which exports nothing: the game list (fixtures through decompile,
- * stored games from files), the request and the compile call, a few lines each.
- */
 import type { GameSpec, VerifyReport } from "@gen/spec";
 import { CostMeter } from "@gen/pipeline";
 import { encountersSchema, type BriefOut, type EncountersOut } from "@gen/pipeline/authoring/schemas";
@@ -25,12 +15,10 @@ import { elementsGames, type ElementsGame } from "./games";
 import { enemyFor, isPick, scorePicks, withoutPicks } from "./score";
 
 const LABEL = "encounters";
-/** The compile seed scripts/elements.ts uses. */
 const SEED = 7;
 
 export type VerifyFn = (spec: GameSpec) => Promise<{ spec: GameSpec; report: VerifyReport }>;
 
-/** The request exactly as the pipeline sends it with elements on. */
 export function request(g: ElementsGame) {
   const brief = g.sections.brief as BriefOut;
   const context = encountersElements(g.axes, brief);
@@ -42,7 +30,6 @@ export function request(g: ElementsGame) {
   };
 }
 
-/** The fake model of a dry run: the game's own encounters plus one valid pick, the first offered element that fits one of its enemies. */
 export function dryReply(g: ElementsGame): EncountersOut {
   const base = g.dryEncounters;
   const plain = compile({ seed: SEED, axes: g.axes, ...g.sections, encounters: base, elements: true }).spec;
@@ -113,7 +100,6 @@ export function makeSuite(deps: { verify: VerifyFn }): Suite {
       const s = scorePicks(reply, picked.spec, control.spec, g.axes.view);
       const v = await deps.verify(picked.spec);
       const verified = v.report.ok ? 1 : 0;
-      // The control differs only when a pick survived compile; otherwise it is the same game.
       const cv = s.kept ? ((await deps.verify(control.spec)).report.ok ? 1 : 0) : verified;
       const proven = verified ? v.spec.behaviors.filter(isLibraryBehavior).length : 0;
       const picks = (reply.behaviors ?? []).filter(isPick);
@@ -144,7 +130,6 @@ export function makeSuite(deps: { verify: VerifyFn }): Suite {
   };
 }
 
-/** The suite with the product's verifier (playtests included). Loaded lazily: the verifier pulls in the sim and the bots. */
 export const suite: Suite = makeSuite({
   verify: async (spec) => (await import("@gen/pipeline/adapters/verify")).runVerify(spec),
 });

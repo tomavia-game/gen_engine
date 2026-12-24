@@ -1,12 +1,4 @@
-/**
- * Blind judging of what code cannot measure (docs/feedback/streams/a-evals.md, "Judged scores").
- *
- *   pnpm --filter @gen/evals judge pack <suite>             writes evals/judged/packets/<suite>/ and the key in evals/judged/keys/
- *   pnpm --filter @gen/evals judge merge <suite> <answers.json> [<answers.json> ...]
- *
- * Between the two, each judge (a Fable sub-agent) is pointed at the packet folder and the rubric and
- * writes one answers file. Only the newest complete run of each subject is packed.
- */
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { SUITE_IDS, type SuiteId } from "../src/record";
@@ -19,12 +11,10 @@ const [cmd, suiteId, ...rest] = process.argv.slice(2).filter((a) => a !== "--");
 if (!cmd || !SUITE_IDS.includes(suiteId as SuiteId) || !RUBRIC[suiteId as SuiteId]) throw new Error(`usage: judge pack|merge <${Object.keys(RUBRIC).join("|")}> [answers...]`);
 const suite = suiteId as SuiteId;
 const r = roots(false);
-// Packets, the key and the judges' answers are kept with the results, so a judged number can be traced to what was shown and said.
 const out = path.join(r.results, "judged");
 const keyFile = path.join(out, "keys", `${suite}.json`);
 const newest = () => {
   const latest = new Map<string, ReturnType<typeof listRuns>[number]>();
-  // Newest by the run's own date, then id: file names sort by commit hash, which says nothing about time.
   const stamp = (x: { date: string; id: string }) => `${x.date}|${x.id}`;
   for (const run of listRuns(r.results)) {
     if (run.suite !== suite || !run.complete) continue;
@@ -36,15 +26,13 @@ const newest = () => {
 
 if (cmd === "pack") {
   const s = await loadSuite(suite);
-  // The brief a judge reads is exactly what the model was asked.
   const briefs = Object.fromEntries(s.items.map((i) => [i.id, i.input]));
-  // Style references for image briefs: three library pictures of the same kind, always the same three.
   const manifest = JSON.parse(await readFile(path.join(REPO, "library/manifest.json"), "utf8")) as { assets: { id: string; kind: string; file: string }[] };
   const kindOf = new Map<string, string>();
   for (const run of newest()) for (const it of run.items) if (it.flags?.kind) kindOf.set(it.item, it.flags.kind);
   const refs = suite !== "image-gen" ? undefined : (item: string) => {
     const pool = manifest.assets.filter((a) => a.kind === kindOf.get(item)).sort((a, b) => a.id.localeCompare(b.id));
-    return [0.2, 0.5, 0.8].map((f) => pool[Math.floor(pool.length * f)]).filter((a) => !!a).map((a) => path.join(REPO, "library", a!.file));
+    return [0.2, 0.5, 0.8].map((f) => pool[Math.floor(pool.length * f)]).filter((a) => !!a).map((a) => `library/${a!.file}`).filter((f) => existsSync(path.join(REPO, f)));
   };
   const key = await pack({ suite, runs: newest(), briefs, sampleFile: (p) => path.join(r.samples, p.slice(r.samplesUrl.length + 1)), ...(refs ? { references: refs } : {}), outDir: path.join(out, "packets") });
   await mkdir(path.dirname(keyFile), { recursive: true });

@@ -1,12 +1,3 @@
-/**
- * brute: big, slow, heavy (high knockback resistance from spawn). Plods
- * toward the player; close up it raises its arms for a long tell (at least
- * 1.6x its aggression tell) showing the impact circle in front of it and
- * where the shockwave will run, then slams: the impact hurts inside the
- * circle and a shockwave leaves it (side: along the floor both ways, jump
- * it; top: an expanding ring, dash through it or stay out of its range). A
- * long recovery follows.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";

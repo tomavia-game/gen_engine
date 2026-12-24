@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { Asset, ResolvedAssets } from "@gen/spec";
 import { RETIRED_FILES, replaceRetiredFiles } from "./retired";
 
-/** `assets.assets.chr_chef` as stored in docs/study/2026-12-14/bundles/sky-shepherd.json (the first chef sheet). */
 const SKY_SHEPHERD_CHEF: Asset = {
   id: "chr_chef", kind: "character", name: "Chef Hero",
   tags: ["chef", "hero", "player", "cooking", "village", "funny", "humanoid", "melee", "white", "round", "tall", "hat", "swinging", "chibi", "character"],
@@ -19,7 +18,6 @@ const SKY_SHEPHERD_CHEF: Asset = {
   roles: ["hero", "humanoid", "melee"], source: { model: "gpt-image-2.6-sunburst", sheet: "chr_chef#0", batch: "heroes" },
 };
 
-/** `assets.assets.chr_chef` as stored in docs/study/2026-12-14-b/bundles/drowned-archive.json (the redrawn sheet, old file name). */
 const DROWNED_ARCHIVE_CHEF: Asset = {
   id: "chr_chef", kind: "character", name: "Chef Hero",
   tags: ["chef", "hero", "player", "cooking", "village", "funny", "humanoid", "melee", "green", "white", "grey", "dark", "tall", "thin", "adult"],
@@ -65,7 +63,6 @@ describe("replaceRetiredFiles", () => {
     expect(a.frames).toEqual(NEW_FRAMES);
     expect(a.hue).toBe(28);
     expect(a.source.sheet).toBe("chr_chef#1");
-    // Slots and base are carried over; the input is not mutated.
     expect(out.slots).toEqual(game(chef).slots);
     expect(out.base).toBe("https://cdn.example/library/");
     expect(chef).toEqual(before);

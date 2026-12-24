@@ -1,9 +1,3 @@
-/**
- * Integrity of the fold against a hostile client (code review M1, M3, m1): one batch cannot
- * invent sessions, client grid shapes and coordinates cannot grow a game file without bound or
- * displace honest grids, and spec ids that are names of Object.prototype members fold like any
- * other id.
- */
 import { describe, expect, it } from "vitest";
 import { GameSummary, TelemetryBatch, type GameSpec, type TelemetryEvent } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -56,11 +50,10 @@ describe("M1: one batch cannot invent sessions", () => {
     expect(dropped).toBe(240);
     const acc = newGameAcc("integrity01");
     foldBatch(acc, batch, { newSender: true });
-    expect(acc.versions["1"]).toMatchObject({ ses: 0, began: 0, won: 0, lost: 0, people: 0 });
+    expect(acc.versions["1"]).toMatchObject({ ses: 0, began: 0, won: 0, lost: 0 });
   });
 
   it("a seq 0 batch with 240 begin, 240 end won and 240 first reaches of one stage adds exactly one of each", () => {
-    // 720 events is over the schema's 240, so this batch could not even arrive; the fold holds anyway.
     const ev: TelemetryEvent[] = [
       ...Array.from({ length: 240 }, () => ({ e: "begin" as const, t: 1 })),
       ...Array.from({ length: 240 }, () => ({ e: "stage" as const, t: 2, q, i: 0, k: "x", n: 1 })),
@@ -92,13 +85,11 @@ describe("M1: one batch cannot invent sessions", () => {
     const acc = newGameAcc("integrity03");
     foldBatch(acc, sanitizeBatch({ ...header("integrity03", 2), ev }, CLOSED).batch);
     const v = acc.versions["1"]!;
-    // One bare resume, three pairs, the last quit: net quits 1 - 1 = 0 against an earlier batch's quit.
     expect([v.resumes, v.quits]).toEqual([4, 4]);
   });
 
   it("won + lost is capped at began when summarised", () => {
     const acc = newGameAcc("integrity04");
-    // Ends arrive in later batches without a begin (as from a session whose first batch was lost).
     foldThrough(acc, synthSessions(synthFromSpec("integrity04", spec, AREA, { areaSize: SIZES[AREA] }), 3, 5), CLOSED);
     for (let n = 1; n <= 10; n++) foldBatch(acc, sanitizeBatch({ ...header("integrity04", n), ev: [{ e: "end", t: 9, r: "won", played: 60, falls: 0 }] }, CLOSED).batch);
     const s = GameSummary.parse(summarizeGame(acc, NOW));
@@ -107,14 +98,11 @@ describe("M1: one batch cannot invent sessions", () => {
   });
 });
 
-
 describe("M3: grid shapes and positions are the recorder's", () => {
   it("a hostile day leaves the game file small, and honest heat still shows", async () => {
     const id = "hostileday01";
     const honest = synthFromSpec(id, spec, AREA, { areaSize: SIZES[AREA] });
     const honestBatches = synthSessions(honest, 20, 7);
-    // Hostile: 3,000 invented sessions, each one batch with the worst allowed grid in every area
-    // (as many distinct cells as the schema allows) and 12 stuck reports on distinct cells.
     const areas = AREAS.slice(0, 6);
     const hostile: TelemetryBatch[] = [];
     let cell = 0;
@@ -151,7 +139,6 @@ describe("M3: grid shapes and positions are the recorder's", () => {
       expect(Object.keys(cells).length).toBeLessThanOrEqual(MAX_HOT_CELLS);
       for (const c of Object.values(cells)) expect(Object.keys(c.g).length).toBeLessThanOrEqual(MAX_GUIDE_CELLS);
     }
-    // Every grid is the area's allowed shape, and every cell an honest session touched is there.
     for (const [a, g] of Object.entries(v.grid)) expect({ cs: g.cs, w: g.w, h: g.h }).toEqual(allowedGridShape(SIZES[a]!.w, SIZES[a]!.h));
     const g = v.grid[AREA]!;
     for (const b of honestBatches) for (let j = 0; j < b.grid![0]!.c.length; j += 2) expect(g.c[b.grid![0]!.c[j]!]).toBeGreaterThan(0);
@@ -176,7 +163,6 @@ describe("M3: grid shapes and positions are the recorder's", () => {
 });
 
 describe("m1: ids named like Object.prototype members", () => {
-  /** The reference spec with a quest, a boss and an enemy named constructor, toString and valueOf, and a second quest named __proto__. */
   const weird: GameSpec = structuredClone(spec);
   weird.quests[0]!.id = "constructor";
   if (weird.quests[1]) weird.quests[1].id = "__proto__";
@@ -201,10 +187,8 @@ describe("m1: ids named like Object.prototype members", () => {
       synthSessions(synthFromSpec(g, weird, "constructor", { areaSize: sizes.constructor, boss: { winP: 0.5 } }), sessions, seed);
     const first = games.flatMap((g, i) => synth(g, 300 + i, 12));
     const second = games.flatMap((g, i) => synth(g, 400 + i, 8));
-    // A game under the floor in the first run (pending store), over it in the second.
     const late1 = synth("hasownproperty", 500, 2);
     const late2 = synth("hasownproperty", 501, 12);
-    // Events naming __proto__ are dropped.
     const proto: TelemetryBatch = {
       ...header("valueofgame1", 3),
       ev: [
@@ -222,13 +206,11 @@ describe("m1: ids named like Object.prototype members", () => {
       epochs: async () => [1],
     });
     const r1 = await run([...honestRows(first), ...honestRows(late1), { batch: proto, newSender: false }], NOW - 20 * 3_600_000);
-    expect(r1.games).toEqual([...games].sort());
-    expect(r1.pending).toEqual(["hasownproperty"]);
+    expect(r1.games).toEqual([...games, "hasownproperty"].sort());
     expect(r1.dropped).toBe(3);
     const r2 = await run([...honestRows(second), ...honestRows(late2)], NOW - 10 * 3_600_000);
     expect(r2.games).toEqual([...games, "hasownproperty"].sort());
 
-    // Counts: what an accumulator built directly from the same batches says.
     for (const g of games) {
       const direct = foldThrough(newGameAcc(g), [...first, ...second].filter((b) => b.g === g), closed);
       const sum = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${g}.json`)!));
@@ -241,7 +223,6 @@ describe("m1: ids named like Object.prototype members", () => {
       expect(Array.isArray(getOwn(v.bosses, "toString")!.at)).toBe(true);
       expect(getOwn(v.bosses, "toString")!.at).toEqual(getOwn(d.bosses, "toString")!.at);
       expect(getOwn(v.bosses, "toString")!.at[0]).toBeGreaterThan(0);
-      // The file is parsed JSON (plain objects): read own entries only.
       const own = (r: object, k: string) => (Object.hasOwn(r, k) ? (r as Record<string, unknown>)[k] : undefined);
       expect(own(v.fallBy, "valueOf")).toBe(d.fallBy.valueOf);
       expect(own(v.fallArea, "constructor")).toBe(d.fallArea.constructor);
@@ -257,7 +238,6 @@ describe("m1: ids named like Object.prototype members", () => {
     expect(cal.bosses.length).toBeGreaterThan(0);
     expect(fs.files.get(`${DIR}/lessons.json`)).toBeDefined();
     for (const text of fs.files.values()) expect(text).not.toContain("__proto__");
-    // A baseline lookup for a boss called toString finds the baseline's own entry only.
     expect(baselineKey("constructor", 1)).toBe("constructor@1");
   });
 });

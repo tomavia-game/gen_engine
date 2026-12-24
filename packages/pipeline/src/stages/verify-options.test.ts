@@ -1,8 +1,3 @@
-/**
- * The options of every full verification a job runs (verify-options.ts; code review 5, e13, h9 and h11): the human
- * stage's clock cannot carry a late run past what run.ts reserved before the wall, and a revision's proof is verified
- * with the same clock, switch and calibration as a build.
- */
 import { describe, expect, it, vi } from "vitest";
 import { EMPTY_CALIBRATION, type GameSpec, type VerifyOptions, type VerifyReport } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -59,7 +54,6 @@ describe("the human stage's clock on a full verification", () => {
   it("never carries a full run the ladder may still start past the end of the grace plus the floor, which fits the slack run.ts keeps", () => {
     for (const [budget, open] of [[REGIONAL_BUDGET, false], [OPEN_BUDGET, true]] as const) {
       const end = budget.deadlineMs + budget.ladderGraceMs;
-      // The ladder starts no full run once its grace is over: every start from 0 to the end of the grace.
       for (let at = 0; at <= end; at += 1_000) {
         expect(at + humanClockMs(runAt(at, {}, open))).toBeLessThanOrEqual(Math.max(budget.deadlineMs + budget.ladderGraceMs / 2, at + HUMAN_CLOCK_FLOOR_MS));
         expect(at + humanClockMs(runAt(at, {}, open))).toBeLessThanOrEqual(end + HUMAN_CLOCK_FLOOR_MS);

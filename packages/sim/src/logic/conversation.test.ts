@@ -1,7 +1,3 @@
-/**
- * A conversation's advance_quest belongs to the stage current when it opened (#35), and a
- * collect stage counts what was already handed in for a later stage of the quest (#37).
- */
 import { describe, expect, it } from "vitest";
 import type { Action, Dialogue, GameSpec, Quest } from "@gen/spec";
 import type { Game } from "../game";
@@ -20,7 +16,6 @@ const stage = (o: Omit<Obj, "to"> & { to?: string }): Quest["stages"][number] =>
 const act = (d: string, ref: string): Action => ({ do: d, ref, text: "", n: 0 } as Action);
 const qd = (g: Game) => g.d.quests.find((q) => q.id === "q")!;
 
-/** Ode's conversation: two nodes, each with its own actions. */
 function odeTalk(first: Action[], second: Action[] = []): Dialogue {
   return {
     id: "ode_talk",
@@ -43,7 +38,6 @@ function setup(quests: Quest[], dlg: Dialogue): Game {
   return g;
 }
 
-/** Talk to Ode and read the conversation to its end. */
 function talkToOde(g: Game): void {
   const e = spawnNpc(g, "postmaster_ode", g.player.x + 1, g.player.y)!;
   interactNpc(g, e);
@@ -136,7 +130,6 @@ describe("an early hand-in counts toward the find stage before it (#37)", () => 
   });
 
   it("meeting the person hands the item in before their conversation opens, so a node that would take it never runs", () => {
-    // Round B's detective hotel: Lucy's "broken" node takes the Pawn Ticket when the player holds it.
     const dlg = {
       id: "ode_talk",
       starts: [{ node: "broken", if: [{ test: "has_item", ref: "letter_fen", op: "ge", n: 1 }] }, { node: "a", if: [] }],

@@ -1,20 +1,5 @@
-// Start the live player from a saved state (play-live.mjs --from-state FILE).
-//
-// What a file may hold today, recognised by shape:
-//   (a) an Injection (`@gen/spec` Sim.inject input: { quests, items, flags, abilities, hour, pos, area, ... }),
-//       for example a `MissionStart.injection` from `@gen/verify`'s missionPlan;
-//   (b) a MissionStart itself ({ quest, giver, injection, ... }): its injection, then the player is put at
-//       the mission's giver so the mission can be taken as a person would;
-//   (c) { injection: Injection, pos?, area? } (the same with an explicit place);
-//   (d) { save: string } or { sim: string }: a `Sim.save()` string, loaded with `sim.load`;
-//   (e) botplay.ts's state files ({ format: "gen-study-state/1", game: { id, seed, ... }, quest, stage, label,
-//       sim, injection?, placement? }, in <run-dir>/states/): the `sim` string is loaded, which restores
-//       everything (positions, quests, inventory, world edits, wanted level, clock), then the controller's
-//       own Continue hook (`loaded`) shows the area and refreshes the HUD.
-// A new shape is recognised here and nowhere else.
 import { readFileSync } from "node:fs";
 
-/** Put the page's sim into the state in `file`. Returns a one-line description for the log. */
 export async function loadState(page, file, h) {
   const data = JSON.parse(readFileSync(file, "utf8"));
   const kind = classify(data);
@@ -33,12 +18,10 @@ export async function loadState(page, file, h) {
   const inj = { ...(kind === "injection" ? data : data.injection) };
   if (data.area && !inj.area) inj.area = data.area;
   if (data.pos && !inj.pos) inj.pos = data.pos;
-  // The opening tutorial is for the first minutes of a new game, not for a mission halfway in.
   if (kind !== "injection" && inj.noTutorial === undefined) inj.noTutorial = true;
   await page.evaluate((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj);
   let where = "";
   if (kind === "missionStart" && !inj.pos) {
-    // At the giver: the npc's spawn (any area), placed beside them.
     const at = await page.evaluate((giver) => {
       const c = document.querySelector("[data-gen-player]").__genPlayer;
       for (const [id, a] of Object.entries(c.builtWorld.areas)) {

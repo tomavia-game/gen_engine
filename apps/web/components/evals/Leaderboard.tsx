@@ -7,7 +7,6 @@ import { coverageText, resultsBehind, judgeLines, scopeName, singleSampleNote } 
 import { Bar, KindTag, modelHref, providerLabel, suiteHref, Value } from "./parts";
 import styles from "./evals.module.css";
 
-/** One category: a block per suite metric that counts toward it, or a plain "No runs yet". */
 export function Leaderboard({ board }: { board: Board }) {
   const id = `cat-${board.category}`;
   const hasRows = board.blocks.some((b) => b.ranked.length + b.unranked.length > 0);
@@ -33,7 +32,6 @@ export function Leaderboard({ board }: { board: Board }) {
 function Block({ block }: { block: LeaderboardBlock }) {
   const { suite, metric, ranked, unranked, max } = block;
   const empty = ranked.length + unranked.length === 0;
-  // A board whose ranked numbers stand on one item says so beside them.
   const isSingle = unranked.some((r) => r.reason === UNRANKED.single);
   const single = isSingle ? singleSampleNote(1, suite.id === "games" ? "game" : "item") : null;
   return (

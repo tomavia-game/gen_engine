@@ -1,39 +1,13 @@
-/**
- * A city world whose rides are boats, on a land map (issue #268, lagoon-cup of round D: a canal town where every
- * vehicle was a boat; ten full runs of the ladder and no game). Only an islands map lays water roads between the
- * districts (`islands.ts` in @gen/worldgen); on a land map water is terrain inside a district, so a boat has no way
- * from one district to the next. The simulation also measures a stage's clock and lays a race's rings along the
- * road graph, streets included (`roadPath` in @gen/sim open/missions): a boat cannot reach rings on a street, and
- * a clock measured on streets is not the way a boat goes. The bot could not prove the boat missions, so the game
- * failed after its whole ladder.
- *
- * So, when a city-family open world on a land map puts the player in a boat (the starting ride, or a ride a
- * mission hands over), compile moves those rides to land: the player starts on, and every mission hands over, a
- * land vehicle of the game's own (the fastest one that is neither the law's nor a mission's target), or a plain runabout when the game has
- * none. A drive stage that asked for a boat asks for any ride. A world with a crossing that asks for a boat (a
- * vehicle gate) has a waterway by design and is left as it is. The boats stay in the game as they were written
- * (harbour traffic, the law's launches, boats parked at piers), so the town keeps its water; they are only no
- * longer what a mission needs. The creator reads one plain line about it (`BOAT_LINE`); the other lines are the build's log.
- *
- * Compile only: stored games keep the rides they were proved with.
- */
 import type { Action, GameSpec, Vehicle } from "@gen/spec";
 
 type Fix = (m: string) => void;
 
-/**
- * How the creator's line about this repair opens (stages/repair.ts shows the lines that open with it). A creator
- * who asked for a boat game gets missions on a land ride: that is told in plain words, never left to be found in play.
- */
 export const BOAT_LINE = "The story missions are driven on land";
 
-/** Kinds that travel the roads of a land map (not a boat; a hover vehicle crosses water as well and is left as it is). */
 const LAND = new Set(["car", "fast_car", "heavy", "bike", "cart", "mount"]);
 
-/** The ride a boat stage gets instead: the game's fastest land vehicle that is not the law's, else a runabout added for it. */
 function landRide(spec: GameSpec, fix: Fix): Vehicle {
   const vehicles = spec.vehicles ?? [];
-  // Not the law's, and not one a mission spawns to be chased or stolen (the rival's car is not the player's ride).
   const targets = new Set(spec.quests.flatMap((q) => q.stages.filter((st) => st.objective.type === "chase" || st.objective.type === "steal").map((st) => st.objective.ref)));
   const own = vehicles.filter((v) => LAND.has(v.kind) && !v.siren && !targets.has(v.id)).sort((a, b) => b.speed - a.speed || a.price - b.price || a.id.localeCompare(b.id))[0];
   if (own) return own;
@@ -48,13 +22,11 @@ function landRide(spec: GameSpec, fix: Fix): Vehicle {
   return v;
 }
 
-/** Whether a city world on a land map puts the player in a boat: the starting ride, or a ride a mission hands over or asks for. */
 export function boatsCarryPlayer(spec: GameSpec): boolean {
   const o = spec.open;
   if (!o || o.layout === "islands" || (o.family !== "city" && o.family !== "both")) return false;
   const boats = new Set((spec.vehicles ?? []).filter((v) => v.kind === "boat").map((v) => v.id));
   if (!boats.size) return false;
-  // A crossing that asks for a boat (a vehicle gate) is a waterway by design: the boats stay what it needs.
   const gates = [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((x) => x.gate)];
   if (gates.some((g) => g?.kind === "vehicle" && (g.ref === "boat" || boats.has(g.ref)))) return false;
   if (boats.has(o.startVehicle)) return true;
@@ -75,8 +47,6 @@ export function settleBoatRides(spec: GameSpec, fix: Fix): void {
     fix(`open world: the player starts with ${ride.name} instead of the boat ${name(o.startVehicle)}`);
     o.startVehicle = ride.id;
   }
-  // The rides a stage hands over to be played (its begin and completion actions). A mission's reward stays a
-  // boat: the player keeps it as an extra, and no stage needs it.
   const swapped: string[] = [];
   const swap = (acts: Action[], where: string) => {
     for (const a of acts) {

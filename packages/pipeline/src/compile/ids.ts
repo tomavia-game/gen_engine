@@ -1,11 +1,5 @@
 import { similarity, slug, words } from "../util/text";
 
-/**
- * One id namespace (regions, items, ...). Assigns final, unique,
- * lower_snake_case ids, remembers every alias a model might use for an entry
- * (its raw id, the slug of its id, the slug of its name), and resolves
- * references: exact, then alias, then the nearest id by word overlap.
- */
 export class IdTable {
   readonly ids: string[] = [];
   private readonly alias = new Map<string, string>();
@@ -13,7 +7,6 @@ export class IdTable {
 
   constructor(readonly kind: string) {}
 
-  /** Register an entry; returns its final id. */
   add(rawId: unknown, name?: unknown, fallback?: string): string {
     const base = slug(rawId || name || fallback || this.kind, this.kind);
     let id = base;
@@ -50,10 +43,6 @@ export class IdTable {
     return "";
   }
 
-  /**
-   * Resolve a reference. Returns "" when nothing is close enough. `within`
-   * restricts candidates (for example landmarks of one region).
-   */
   resolve(ref: unknown, within?: readonly string[], minScore = 0.5, prefer: readonly string[] = []): string {
     const r = String(ref ?? "").trim();
     if (!r) return "";
@@ -75,11 +64,6 @@ export class IdTable {
   }
 }
 
-/**
- * Words that say what a thing is made of, by stem ("wooden" is wood). Two names made of
- * different stuff are different things: "Wooden Pick" is never the Stone Pick, however
- * many words they share.
- */
 const MATERIAL: Record<string, string> = {
   wood: "wood", wooden: "wood", stone: "stone", iron: "iron", steel: "steel", crystal: "crystal", gold: "gold", golden: "gold",
   silver: "silver", copper: "copper", bronze: "bronze", bone: "bone", flint: "flint", diamond: "diamond", obsidian: "obsidian",
@@ -88,20 +72,6 @@ const MATERIAL: Record<string, string> = {
 
 const stems = (x: string) => words(x.replace(/_/g, " ")).map((w) => MATERIAL[w] ?? w);
 
-/**
- * How near a reference is to an entry's id or name for a loose match (an exact id or alias
- * never gets here), 0..1:
- *
- * - word overlap (`similarity`) on stems, so "Wooden Pick" meets "Wood Pick" in full;
- * - 0 when both name a material and the materials differ ("Wooden Pick" and "Stone Pick");
- * - 0.3 less when the reference's last word is a describing word of the entry and not what
- *   the entry is: "stone" is the Grey Stone, not the Stone Pick (a pick made of stone), and
- *   a "boar" is the Tusk Boar before the Boar Rider. It still matches when nothing else does.
- *
- * Without the last two, "stone" and "Wooden Pick" both tied with the Stone Pick, and a tie
- * goes to the first entry: a mission said "Gather 4 Stone Picks" and its "Wooden Pick"
- * became the Stone Pick (issue #25).
- */
 export function nearScore(ref: string, entry: string): number {
   const a = stems(ref);
   const b = stems(entry);

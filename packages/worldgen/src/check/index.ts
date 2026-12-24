@@ -1,19 +1,3 @@
-/**
- * Static checks on a built world, used by the tests and available to
- * @gen/verify: nothing spawns inside solids, areas stay within size limits,
- * anchors exist, and the whole world is completable by a progression search.
- *
- * The progression search plays the game abstractly. From the start anchor it
- * computes what is reachable in each area with the doors that are currently
- * closed, collects what that reach yields (chest, pickup and breakable items
- * with counts, ability items, switch and plate flags, bosses met with their
- * drops, NPC dialogue grants and shop stock), opens every door and exit whose
- * gate is now satisfied (key and item gates by count), enters areas through
- * exits it can use, and repeats until nothing changes. Everything is then
- * judged against that final state, so a door whose only lever is behind it, a
- * key behind its own door, or an item gate whose items come from beyond it
- * all fail.
- */
 import type { Action, Area, BuiltWorld, GameSpec, Spawn } from "@gen/spec";
 import { isFlying } from "../content";
 import { jumper } from "../physics";
@@ -27,7 +11,6 @@ import { hiddenPeople, peopleAt, peopleAway, peopleSeen } from "../top/people";
 
 export interface CheckIssue {
   area: string;
-  /** "seal", "road", "door" and "supply" come from the open-world check (check/open.ts). */
   kind: "size" | "in_solid" | "unreachable" | "missing_anchor" | "exit" | "start" | "seal" | "road" | "door" | "supply" | "hidden" | "away";
   what: string;
 }
@@ -47,15 +30,12 @@ const ON_GROUND = -0.4;
 
 type Touch = (x: number, y: number, far: boolean) => boolean;
 
-/** World progression state. */
 export interface Progress {
   items: Map<string, number>;
   abilities: Set<string>;
   flags: Set<string>;
   bosses: Set<string>;
-  /** Arrival points per area that the player has used. */
   arrivals: Map<string, { x: number; y: number }[]>;
-  /** Final reach per area. */
   touch: Map<string, Touch>;
   collected: Set<string>;
 }
@@ -101,7 +81,6 @@ function peopleIssues(spec: GameSpec, area: Area): CheckIssue[] {
   ];
 }
 
-/** Issues for one area, under the progression of the whole world. */
 export function checkArea(spec: GameSpec, world: BuiltWorld, area: Area, rp: RegionPlan): CheckIssue[] {
   return [...staticIssues(spec, world, area, rp), ...reachIssues(spec, area, progress(spec, world))];
 }
@@ -151,14 +130,12 @@ function exitTouched(area: Area, r: { x: number; y: number; w: number; h: number
   return false;
 }
 
-/** Doors block their cells; other gated objects (altars, portals) only refuse to work. */
 export function isDoorSpawn(spec: GameSpec, s: Spawn): boolean {
   if (s.kind !== "object") return false;
   if (s.objectType) return s.objectType === "door";
   return spec.objects.find((o) => o.id === s.ref)?.type === "door";
 }
 
-/** Run the abstract playthrough to a fixed point. */
 export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOptions = {}): Progress {
   const { without, before } = opts;
   const unpaid = new Set(before ? [before.quest] : []);
@@ -191,7 +168,6 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
     }
   };
   for (const it of spec.player.items) gain(it.item, it.n);
-  // Rules and quest rewards fire on events this search does not model; treat their grants as available.
   for (const r of spec.rules) if ((!without || r.ref !== without) && !waitsFor(r)) apply(r.do);
   for (const q of spec.quests) {
     const waits = waitsAt(q);
@@ -199,7 +175,6 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
     for (const s of waits < 0 ? q.stages : q.stages.slice(0, waits)) apply(s.then);
   }
 
-  // Flags that something in the world can set; a gate on a flag nothing sets is a spec fault, not geometry.
   const flagSources = new Set<string>();
   for (const a of Object.values(world.areas)) for (const s of a.spawns) if (s.props?.flag && (!s.props.gate || opts.gatedFlags)) flagSources.add(s.props.flag);
   for (const d of spec.dialogues) for (const n of d.nodes) for (const a of [...n.do, ...n.choices.flatMap((c) => c.do)]) if (a.do === "set_flag") flagSources.add(a.ref);

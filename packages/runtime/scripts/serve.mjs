@@ -1,5 +1,3 @@
-// Static server for the dev harness: / -> packages/runtime/dev, /library -> repo library.
-// Usage: node scripts/serve.mjs [port]
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";

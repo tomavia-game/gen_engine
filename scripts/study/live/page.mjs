@@ -1,13 +1,3 @@
-// Page-side functions for play-live.mjs. Each runs inside the live play page through
-// page.evaluate or addInitScript, so each must be self-contained (no closures over Node values).
-// They read the player the web app mounts: `[data-gen-player].__genPlayer` is the runtime's
-// PlayerController (state, sim, builtWorld, spec, renderer, view(), project(), kind).
-
-/**
- * Init script: put the creator's edit token where the play page looks for it (apps/web/lib/creator.ts,
- * `gen.games.v1` maps game id to token), set the player's remembered renderer and camera choices, and tap
- * the sim's events: the controller drains them every frame, so a wrapper keeps a copy for the script.
- */
 export function initScript(o) {
   try {
     if (o.gameId && o.token) {
@@ -17,23 +7,19 @@ export function initScript(o) {
     }
     if (o.renderer) localStorage.setItem("gx.renderer", o.renderer);
   } catch {
-    /* storage blocked: the page says the game is private, and the run records it */
   }
-  // The camera choice is remembered per game (runtime/src/player/camera.ts); answer every game's key.
   if (o.camera) {
     const g = Storage.prototype.getItem;
     Storage.prototype.getItem = function (k) {
       return String(k).startsWith("gx.camera:") ? o.camera : g.call(this, k);
     };
   }
-  // Events too frequent to log one by one are counted instead.
   const NOISY = new Set(["move_fx", "shake", "hitstop", "flash", "attack", "shoot", "tell", "spawn", "hit", "blocked", "ambience", "crash", "block", "weapon", "say", "save", "clock_tick"]);
   const st = (window.__study = { events: [], counts: {}, taps: 0, fps: 0, frames: 0, fight: !!o.fight });
-  // Frames per second of the page (the renderer draws once per animation frame).
   let frames = 0, since = performance.now();
   const count = (t) => {
     frames++;
-    st.frames++; // every frame drawn since the page opened: the --play-size clock (live/size.mjs)
+    st.frames++;
     if (t - since >= 2000) {
       st.fps = +((frames * 1000) / (t - since)).toFixed(1);
       frames = 0;
@@ -47,10 +33,6 @@ export function initScript(o) {
     const sim = c?.sim;
     if (!sim || sim.__studyTap) return;
     const orig = sim.drainEvents.bind(sim);
-    // The wreck scenario's blast hold (live/wreck.mjs): armed with a vehicle id (st.wreckArm), the tick its
-    // destruct event says "wreck" freezes the sim right there (st.hold): the player's frame loop is held
-    // (switching) and further steps of the loop's batch do nothing, so the script finds the sim at the blast
-    // tick however late it looks, and steps on from there itself with __realStep.
     const realStep = sim.step.bind(sim);
     sim.__realStep = realStep;
     sim.step = (f) => (st.hold ? undefined : realStep(f));
@@ -62,8 +44,6 @@ export function initScript(o) {
           st.hold = { tick: sim.state.tick, id: e.id, ref: e.ref, x: e.x, y: e.y, dir: e.dir, cause: e.cause };
           c.switching = true;
         }
-        // The game ended: from this moment no key or click of the script reaches the page, so nothing can
-        // land on the end card's focused "Play again" (the run records the card and stops).
         if (e.t === "end" && !st.ended) {
           st.ended = { tick: sim.state.tick, result: e.result, text: e.text, title: e.title ?? "" };
           const stop = (x) => {
@@ -73,7 +53,6 @@ export function initScript(o) {
           };
           for (const type of ["keydown", "keyup", "keypress", "mousedown", "mouseup", "click", "pointerdown", "pointerup"]) window.addEventListener(type, stop, true);
         }
-        // Fight log: who was attacking when the player was hurt (the sim's hurt event carries no source).
         let extra = null;
         if (e.t === "player_hurt" && st.fight) {
           try {
@@ -95,7 +74,6 @@ export function initScript(o) {
   }, 100);
 }
 
-/** Everything the script reads from the live state at one moment, in plain JSON. */
 export function snapshot() {
   const el = document.querySelector("[data-gen-player]");
   const c = el?.__genPlayer;
@@ -112,7 +90,6 @@ export function snapshot() {
       if (e.id === pe.id || e.hp <= 0) continue;
       if (e.kind !== "enemy" && e.kind !== "boss" && e.kind !== "npc" && e.kind !== "vehicle" && e.kind !== "creature" && e.kind !== "pickup" && e.kind !== "object") continue;
       const d = Math.hypot(e.x - pe.x, e.y - pe.y);
-      // In sight: nothing solid on the straight line between (a foe behind a wall is not one to fight).
       let los = true;
       if (d < 14 && c.sim?.solidAt) {
         const n = Math.ceil(d / 0.3);
@@ -137,14 +114,11 @@ export function snapshot() {
     dialogue: s.dialogue ? { id: s.dialogue.id, name: s.dialogue.name, text: s.dialogue.text, choices: s.dialogue.choices } : null,
     draft: s.draft, shop: s.shop, boss: s.boss, wave: s.wave, timeLeft: s.timeLeft, deathText: s.deathText ?? "", stats: s.stats,
     near: near.slice(0, 12),
-    // Vehicles and mounts within reach of a walk (live/travel.mjs pickRide), with their kind.
     rides: o && pe ? s.entities.filter((e) => e.kind === "vehicle" && e.id !== o.vehicle?.entity && Math.hypot(e.x - pe.x, e.y - pe.y) < 32)
       .map((e) => ({ id: e.id, kind: "vehicle", ref: e.ref, vk: c.spec.vehicles?.find((v) => v.id === e.ref)?.kind ?? "", x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(2), hp: e.hp, flags: e.flags })) : [],
-    // Foes keeping a shut room shut (SimState.sealFoes) and the wave's foes, wherever they are.
     seal: (s.sealFoes || s.wave?.ids || []).map((id) => s.entities.find((e) => e.id === id)).filter((e) => e && e.hp > 0)
       .map((e) => ({ id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), z: e.z ?? 0, hp: e.hp, d: pe ? +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(2) : 99 })),
     sealed: !!s.sealFoes?.length,
-    // The player's main weapon: whether it fires by itself, and its reach in tiles (tuning.ts MELEE_REACH, RANGED_RANGE).
     wpn: (() => {
       const w = (c.spec.weapons || []).find((x) => x.id === s.player.weapons.primary);
       const t5 = (t, v) => t[Math.max(1, Math.min(5, Math.round(v || 3))) - 1];
@@ -170,7 +144,6 @@ export function snapshot() {
   };
 }
 
-/** Drain what the event tap collected since the last call. */
 export function drainTap() {
   const st = window.__study;
   if (!st) return { events: [], counts: {} };
@@ -178,11 +151,6 @@ export function drainTap() {
   return { events, counts: { ...st.counts }, taps: st.taps };
 }
 
-/**
- * The HUD problems a person would see, read from the DOM: boxes that overlap, text that runs out of its
- * box, elements partly off screen, empty cards and buttons, images that did not load and text that looks
- * like a placeholder or a raw id. Returns findings with a key for deduplication.
- */
 export function domCheck(ids) {
   const out = [];
   const W = innerWidth, H = innerHeight;
@@ -215,12 +183,6 @@ export function domCheck(ids) {
     if (!vis.has(e)) vis.set(e, !faded(e));
     return vis.get(e);
   };
-  // Widgets: positioned HUD elements (absolute or fixed), each with the boxes it paints itself (its own
-  // background, border, text or image, and those of its descendants). Two widgets overlap when boxes they
-  // paint overlap, so a transparent column holding cards does not count as a box. While a screen or
-  // modal covers most of the view (the map, a card, the pause menu), only what is inside it counts:
-  // the HUD under a modal is covered on purpose. The waypoint pins move with the world; one over a
-  // HUD panel is reported separately ("marker").
   const alphaOf = (c) => {
     const m = /rgba?\(([^)]+)\)/.exec(c);
     if (!m) return 0;
@@ -234,7 +196,6 @@ export function domCheck(ids) {
     const cs = getComputedStyle(e);
     if ((cs.position === "absolute" || cs.position === "fixed") && (alphaOf(cs.backgroundColor) >= 0.45 || /gx-(screen|modal|map|ow-full)/.test(String(e.className)))) scope = e;
   }
-  // An open screen of the HUD (title, cards, the pause menu, the map): its overlay holds a card.
   for (const e of document.querySelectorAll(".gx-ui .gx-screen, .gx-ui .gx-modal")) {
     const r = e.getBoundingClientRect();
     if (r.width > 40 && r.height > 40 && isVis(e)) scope = e.closest(".gx-screen") ?? e;
@@ -265,8 +226,6 @@ export function domCheck(ids) {
       if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
       if (a.marker && b.marker) continue;
       if (a.e.parentElement === b.e.parentElement) continue;
-      // Layers of one widget (a bar's fill over its trail, a label on the minimap's rim): their nearest
-      // common ancestor is hardly bigger than the two together.
       let lca = a.e.parentElement;
       while (lca && !lca.contains(b.e)) lca = lca.parentElement;
       if (lca && lca !== document.body) {
@@ -297,7 +256,6 @@ export function domCheck(ids) {
   }
   for (const { e, r } of visible) {
     const tag = e.tagName.toLowerCase();
-    // Text that runs out of its box: an element holding text directly whose content is wider or taller than it.
     const ownText = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (ownText && isVis(e)) {
       const cs = getComputedStyle(e);
@@ -315,9 +273,6 @@ export function domCheck(ids) {
       }
     }
   }
-  // HUD drawn over an open screen (z-order): sample points of each HUD widget outside the screen that
-  // lie on the screen's cards; where the topmost element there belongs to the widget, it covers the card.
-  // elementsFromPoint skips elements that take no pointer events, so for this moment every element does.
   if (scope) {
     const cards = [...scope.querySelectorAll(".gx-modal, .gx-panel, .gx-dlg-box, button")].filter((e) => isVis(e)).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 20 && r.height > 20);
     if (!cards.length) cards.push(scope.getBoundingClientRect());
@@ -328,7 +283,6 @@ export function domCheck(ids) {
       if (r.width * r.height > W * H * 0.45) continue;
       outside.push({ e, r });
     }
-    // The outermost widget only: a chip inside a column that covers the card is one finding.
     for (let i = outside.length - 1; i >= 0; i--) if (outside.some((o, j) => j !== i && o.e.contains(outside[i].e))) outside.splice(i, 1);
     if (outside.length) {
       const style = document.createElement("style");
@@ -358,9 +312,6 @@ export function domCheck(ids) {
       }
     }
   }
-  // The title's start, Continue and New game buttons: anything on the page drawn over them (a play-data
-  // notice, a card, a banner) at any of five sample points, with every element taking pointer events for
-  // the moment so elementsFromPoint sees it.
   const starts = [...document.querySelectorAll(".gx-prompt, .gx-ow-tbtn, .gx-title-start, [data-gx-start]")].filter((b) => {
     const r = b.getBoundingClientRect();
     return r.width > 4 && r.height > 4 && isVis(b);
@@ -376,7 +327,6 @@ export function domCheck(ids) {
         for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.25], [0.85, 0.25], [0.15, 0.75], [0.85, 0.75]]) {
           const top = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
           if (!top || b.contains(top) || top.contains(b)) continue;
-          // Name the covering widget: its outermost positioned ancestor below the page root.
           let w = top;
           for (let n = top; n && n !== document.body; n = n.parentElement) {
             const cs = getComputedStyle(n);
@@ -395,7 +345,6 @@ export function domCheck(ids) {
     if (r.width < 2 || r.height < 2 || !img.complete || img.naturalWidth > 0 || faded(img)) continue;
     out.push({ kind: "image", key: `img|${img.currentSrc || img.src}`, what: `image did not load: ${(img.currentSrc || img.src).slice(0, 160)}`, rect: rect(r) });
   }
-  // Placeholder-looking text anywhere the player can read it (the HUD and the page around the game).
   const text = (document.querySelector(".gx-ui")?.innerText || "") + "\n" + (document.body.innerText || "");
   const seen = new Set();
   const flag = (kind, m, why) => {
@@ -411,7 +360,6 @@ export function domCheck(ids) {
   return out;
 }
 
-/** Spec ids a player should never read (quests, items, people, places...), for the raw-id check. */
 export function specIds() {
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
   const s = c?.spec;
@@ -424,7 +372,6 @@ export function specIds() {
   return ids;
 }
 
-/** The HUD's visible text in the order it is laid out, short, for the log at each beat. */
 export function hudText() {
   const ui = document.querySelector(".gx-ui");
   return (ui?.innerText || "").replace(/\s*\n\s*/g, " | ").slice(0, 600);

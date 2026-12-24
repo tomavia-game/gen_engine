@@ -1,15 +1,3 @@
-/**
- * wall: a wall of pellets enters from the arena edge farthest from the
- * player and crosses the whole arena, with one gap. Line telegraphs along the
- * starting edge show the solid parts, so the gap is visible before it moves.
- *
- * Top view: the gap is at least FAIR.minGapBodies player-widths (plus the
- * pellet radii) wide; each further wall moves it at least three tiles.
- * Side view: the gap is a band at least FAIR.minGapBodies player-widths and
- * a standing player's height plus margin tall, either on the floor (stay on
- * the ground) or above a low row of pellets (jump the row); further walls
- * alternate. One wall, two at power 3+, three at power 5.
- */
 import { FAIR, type BossAttack } from "@gen/spec";
 import type { BossPatternModule } from "../registry";
 import { halt, tellReady } from "../../ai/helpers";
@@ -21,22 +9,16 @@ import type { Game } from "../../game";
 export const WALL_R = 0.25;
 const SPACING = 0.55;
 
-/** Width of the gap in tiles (clear space between pellet edges). */
 export const wallGap = (g: Game) => Math.max(FAIR.minGapBodies * playerW(g), g.side ? playerH(g) + 0.7 : 0);
 
 interface WallPlan {
-  /** Axis of travel: "x" or "y". */
   axis: string;
-  /** Start coordinate on the travel axis and travel direction. */
   at: number;
   dir: number;
-  /** Extent across the wall. */
   from: number;
   to: number;
-  /** Gap (clear) interval across the wall. */
   g0: number;
   g1: number;
-  /** Side view: the low row under a raised gap. */
   low: boolean;
 }
 
@@ -49,8 +31,6 @@ function plan(b: Entity, g: Game, prev: WallPlan | null): WallPlan {
     const at = dir < 0 ? a.x + a.w - 0.4 : a.x + 0.4;
     const floor = arenaFloor(b, g, p.x);
     const low = prev ? !prev.low : g.rand() < 0.5;
-    // A raised gap sits on a low row of pellets that tops out below knee height,
-    // and is tall enough for a whole jump arc, so any jump over the row clears it.
     if (low) return { axis: "x", at, dir, from: a.y + 0.3, to: floor - WALL_R, g0: floor - Math.max(gw, g.env.jumpHeight + playerH(g) + 0.8), g1: floor - 0.6, low };
     return { axis: "x", at, dir, from: a.y + 0.3, to: floor - WALL_R, g0: floor - gw, g1: floor + 1, low };
   }
@@ -78,7 +58,6 @@ function pickGap(g: Game, lo: number, hi: number, gw: number, prevC: number): nu
   return Math.abs(min - prevC) > Math.abs(max - prevC) ? min : max;
 }
 
-/** Positions across the wall that get a pellet. */
 function pellets(w: WallPlan): number[] {
   const out: number[] = [];
   for (let s = w.to; s >= w.from - 1e-6; s -= SPACING) if (s + WALL_R <= w.g0 || s - WALL_R >= w.g1) out.push(s);

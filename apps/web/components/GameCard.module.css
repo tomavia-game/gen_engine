@@ -19,7 +19,6 @@
   box-shadow: var(--shadow-lift);
 }
 
-/* A gilt mat around the picture. */
 .frame {
   position: relative;
   margin: 10px 10px 0;
@@ -86,6 +85,20 @@
   backdrop-filter: blur(4px);
 }
 
+.variant {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(216, 177, 105, 0.92);
+  color: #1a1408;
+}
+
 .body {
   display: grid;
   gap: 6px;
@@ -100,7 +113,6 @@
   color: var(--text);
   text-decoration: none;
 }
-/* The whole card is the hit area; the heading link keeps a single tab stop. */
 .link::after {
   content: "";
   position: absolute;
@@ -132,7 +144,6 @@
   align-items: center;
   gap: 8px;
 }
-/* The difficulty it was made for: a quiet outlined pill, like the play page's tags. */
 .level {
   padding: 1px 7px;
   border-radius: 999px;

@@ -1,0 +1,53 @@
+{
+  "v": 1,
+  "game": "vzcnmojqp1l0knjb",
+  "generatedAt": "2026-12-24",
+  "epoch": 1,
+  "version": 1,
+  "kind": "open_city",
+  "difficulty": "standard",
+  "sessions": [
+    {
+      "id": "b753ad7b9361",
+      "day": "2026-12-24",
+      "gv": 1,
+      "auto": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["3d"],
+      "cam": ["first"],
+      "scr": "l",
+      "load": "ok",
+      "fps": [16, 0, 0, 0, 0],
+      "played": 1.3,
+      "wall": 30,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-1",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "open",
+      "acts": {},
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 14 }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "open",
+          "p": [14, 192, 64]
+        }
+      ],
+      "cut": 0
+    }
+  ],
+  "rotated": 0,
+  "notes": ["Each entry is one play: its checked events in order, with the seconds since the play began, and its totals. An id is a hash made by the export; it leads to no person and no address.", "Nothing here says which plays are the same person's. The people counts in the game's summary count addresses per day, not persons.", "A play marked auto was made by a script (the study's players, flow checks), not by a person.", "cut counts the events left out of a long play: the first 100 and the newest are kept, 600 in all.", "missing counts the batches of a play that never arrived, so events can be absent there; lost counts the batches the page itself gave up on.", "rotated counts the plays removed to keep the newest 60 of people and 12 automated ones; plays of versions before the current content go first."]
+}

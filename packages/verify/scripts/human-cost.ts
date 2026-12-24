@@ -1,8 +1,3 @@
-/**
- * What the human stage costs in wall-clock time over stored games (regional ones; open worlds are skipped).
- *   pnpm --filter @gen/verify exec tsx scripts/human-cost.ts <result.json | bundle.json>...
- * Prints one line per game and the median and worst of the stage's time and of the whole verify.
- */
 import { readFileSync } from "node:fs";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { verify } from "../src/pipeline";

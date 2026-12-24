@@ -1,16 +1,9 @@
-/**
- * The survival planner on a loop (issue #217, Last Ferry Out): the first recipe that makes Rivets needs a Rivet
- * Press, which costs Rivets; the Rusted Hulk that drops them needs a pick made at that press. The Stone Beetles of
- * the start district drop Rivets. A person hunts them; the bot used to report "no way to make rivet without
- * needing it first" and stop. The reduced fixture is open/loop.fixture.ts.
- */
 import { describe, expect, it } from "vitest";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
 import { rivetLoop } from "../../open/loop.fixture";
 import { playMission } from "./playtest";
 
-/** The first mission from a fresh start: what the player holds at the start of the game and nothing else. */
 const fresh = (spec: ReturnType<typeof rivetLoop>) => {
   const first = missionPlan(spec).missions.find((m) => m.quest === "q1_first_light")!;
   return { ...first, injection: { ...first.injection, items: Object.fromEntries(spec.player.items.map((i) => [i.item, i.n])) } };

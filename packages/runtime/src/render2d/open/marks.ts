@@ -1,17 +1,7 @@
-/**
- * G2: what the 2D fallback marks in the world for the systems of docs/FLESHOUT.md, so a
- * player without WebGL still sees where to go: a door mat in front of every building that
- * can be entered (X1), a glint on every secret not yet found (X1, hidden once found, as
- * the 3D layer does), and a sign at each side job's place (C1, from the sim's map markers).
- * Creatures (V1) are drawn by the entity layer like any other entity (render2d/entities.ts).
- *
- * Plain vector shapes, no textures: cheap enough to keep every door of a city resident.
- */
 import { Container, Graphics } from "pixi.js";
 import type { Area, SimState } from "@gen/spec";
 import { T } from "../context";
 
-/** Ground decals sit under every upright prop and entity of the y-sorted layer. */
 const GROUND_Z = -1e7;
 
 export class MarkLayer {
@@ -34,7 +24,6 @@ export class MarkLayer {
     for (const s of open.secrets ?? []) {
       if (s.area !== area.id) continue;
       const g = new Graphics();
-      // A four-point glint.
       const r = T * 0.32, w = T * 0.08;
       g.poly([0, -r, w, -w, r, 0, w, w, 0, r, -w, w, -r, 0, -w, -w]).fill({ color: 0xfff3b0 });
       g.circle(0, 0, T * 0.12).fill({ color: 0xffffff, alpha: 0.9 });

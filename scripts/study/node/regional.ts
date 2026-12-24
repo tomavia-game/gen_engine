@@ -1,9 +1,3 @@
-/**
- * Bot play of a regional game (no spec.open): the verify playtest bot plays the whole game
- * from the start, once per skill and seed. This is `playthrough()` from
- * packages/verify/src/dynamic/playtest.ts with the sim built here, so the study's tap
- * (deaths, saves, the wall cap) sits on it.
- */
 import { createSim } from "../../../packages/sim/src/index.ts";
 import { buildWorld } from "../../../packages/worldgen/src/index.ts";
 import type { BuiltWorld, GameSpec, PlaytestResult } from "../../../packages/spec/src/index.ts";
@@ -19,7 +13,6 @@ export type Skill = "low" | "mid" | "high";
 export interface RegionalRun {
   seed: number;
   skill: Skill;
-  /** The play page's own seed (the world people play). */
   liveSeed: boolean;
   outcome: PlaytestResult["outcome"] | "cap";
   seconds: number;
@@ -35,13 +28,9 @@ export interface RegionalRun {
   stuck?: PlaytestResult["stuck"] & { where: string };
   error?: string;
   deathsAt: (Death & { where: string })[];
-  /** Last decision-log lines when the run did not win. */
   log?: string[];
-  /** Trace file (relative to the run dir) and its point count. */
   trace?: { file: string; points: number };
-  /** Saved states (live seed, mid skill only). */
   saves?: SavedState[];
-  /** Simulated-second cap of the run. */
   cap: number;
 }
 
@@ -67,7 +56,6 @@ export function playRegional(spec: GameSpec, o: RegionalOptions, each: (run: Reg
       const tap = tapSim(sim, spec, world);
       const keepSaves = live && skill === "mid";
       if (keepSaves) {
-        // A save as each area is first entered and as each boss appears: places the browser step can start from.
         tap.onDrain = (ev) => {
           if (sim.state.mode === "playing") tap.snap("start", "the start of play, past the title and intro");
           for (const e of ev) {

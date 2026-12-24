@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { PlayClient } from "../../../components/play/PlayClient";
-import { getGameRecord } from "../../../lib/server/data";
+import { getGameRecord, listVariantSets } from "../../../lib/server/data";
 
 type Props = { params: Promise<{ id: string }> };
 
 export const dynamic = "force-dynamic";
 
-/** The game owns the screen: no pinch zoom, draw under the notch, dark browser chrome. */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -22,7 +21,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = await getGameRecord(id);
   if (!game) return { title: "Game not found", robots: { index: false } };
   if (!game.published) {
-    // An old draft (made before automatic publishing) stays private: say nothing about it to crawlers or link unfurlers.
     return { title: "A game in the workshop", robots: { index: false, follow: false } };
   }
   const image = { url: `/g/${encodeURIComponent(id)}/opengraph-image`, width: 1200, height: 630, alt: `${game.title}: ${game.tagline}` };
@@ -50,5 +48,7 @@ export default async function PlayPage({ params }: Props) {
   const { id } = await params;
   const game = await getGameRecord(id);
   if (!game) notFound();
-  return <PlayClient initial={game} />;
+  const set = game.variant ? (await listVariantSets()).sets.find((s) => s.set === game.variant!.set) : undefined;
+  const siblings = set?.games.map((g) => ({ id: g.id, key: g.variant!.key, label: g.variant!.label }));
+  return <PlayClient initial={game} {...(siblings ? { siblings } : {})} />;
 }

@@ -45,7 +45,6 @@ describe("open world heights", () => {
       checked++;
     }
     expect(checked).toBeGreaterThan(0);
-    // Bilinear between corners.
     expect(h.at(10.5, 10.5)).toBeCloseTo((h.c(10, 10) + h.c(11, 10) + h.c(10, 11) + h.c(11, 11)) / 4, 5);
   });
 });
@@ -62,10 +61,8 @@ describe("open world chunks", () => {
     expect(bs.length).toBeGreaterThan(0);
     expect(d.opaque.count % 3).toBe(0);
     expect(d.opaque.count / 3).toBeGreaterThan(800);
-    // Budget: a dense chunk stays well under 20k triangles.
     expect(d.opaque.count / 3).toBeLessThan(20000);
     expect(finite(d.opaque.pos) && finite(d.opaque.nrm) && finite(d.opaque.uv)).toBe(true);
-    // Buildings rise above the ground.
     expect(d.box.z1).toBeGreaterThan(d.box.z0 + 4);
   });
 
@@ -80,7 +77,6 @@ describe("open world chunks", () => {
       expect(finite(d.opaque.pos)).toBe(true);
     }
     expect(cards).toBeGreaterThan(20);
-    // Mining every block in a chunk removes its cubes and cards.
     const cx = 3, cy = 3;
     const before = buildChunk(e, cx, cy, [], []);
     const mined: ChunkEnv = { ...e, blockAt: () => 0, tileAt: (i) => (a.tiles[i] === Tile.Solid && a.open!.block[i] ? Tile.Empty : a.tiles[i]!) };
@@ -98,7 +94,6 @@ describe("chunk streaming", () => {
     expect(p.build).toEqual([s.within(140, 140, 0)[0]]);
     for (const i of s.within(140, 140, 64)) s.built(i);
     expect(s.plan(140, 140, 1).build).toEqual([]);
-    // Far away: everything held is out of range and released.
     const far = s.plan(10, 10, 0);
     expect(far.drop.length).toBeGreaterThan(0);
     for (const i of far.drop) expect(s.dist(i, 10, 10)).toBeGreaterThan(64 + 32);
@@ -114,13 +109,11 @@ describe("chunk streaming", () => {
 
 describe("vehicles", () => {
   it("picks directional frames by heading relative to the camera", () => {
-    // Camera yaw 0 looks north: heading south comes toward the viewer.
     expect(dirFrame(Math.PI / 2, 0)).toEqual({ i: 0, flip: false });
     expect(dirFrame(0, 0)).toEqual({ i: 2, flip: false });
     expect(dirFrame(Math.PI, 0)).toEqual({ i: 2, flip: true });
     expect(dirFrame(-Math.PI / 2, 0).i).toBe(4);
     expect(dirFrame(Math.PI / 4, 0)).toEqual({ i: 1, flip: false });
-    // Turning the camera to look east makes an east-bound car drive away.
     expect(dirFrame(0, Math.PI / 2).i).toBe(4);
   });
 
@@ -157,7 +150,6 @@ describe("orbit camera", () => {
     const fwd = new THREE.Vector3();
     c.cam.getWorldDirection(fwd);
     expect(fwd.z).toBeLessThan(0);
-    // Driving east: the camera swings round behind the car.
     c.drive = { heading: 0, speed: 14 };
     for (let i = 0; i < 300; i++) c.update(1 / 60, 50 + i * 0.2, 50, 14, 0, { x: 0, y: 0, w: 100, h: 100 }, false);
     expect(Math.abs(angleTo(c.yaw, Math.PI / 2))).toBeLessThan(0.1);

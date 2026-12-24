@@ -1,21 +1,15 @@
-/**
- * Helpers for tests in this package and for later stages' tests: fixture
- * copies, schema-complete builders for mutated entries, and issue matchers.
- */
 import {
   Action, Boss, Dialogue, Enemy, Npc, Quest, Region, Rule, WorldObject,
   type GameSpec, type Issue, type Severity,
 } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 
-/** Input type of a spec schema (what a model writes, before defaults). */
 type In<T extends { _zod: { input: unknown } }> = T["_zod"]["input"];
 
 export type FixtureName = "side_emberwake" | "top_lanternfox";
 
 export const fixture = (name: FixtureName): GameSpec => structuredClone(FIXTURES[name]!);
 
-/** Schema-complete entries from partial input (defaults applied by zod). */
 export const make = {
   object: (o: In<typeof WorldObject>) => WorldObject.parse(o),
   rule: (r: In<typeof Rule>) => Rule.parse(r),
@@ -36,7 +30,6 @@ export interface Want {
   code: string;
   fixed?: boolean;
   severity?: Severity;
-  /** Exact path, or a regex the path must match. */
   path?: string | RegExp;
 }
 
@@ -53,14 +46,6 @@ export const errors = (issues: readonly Issue[]) => issues.filter((i) => i.sever
 export const describeIssues = (issues: readonly Issue[]) =>
   issues.map((i) => `${i.severity}${i.fixed ? "(fixed)" : ""} ${i.code} @${i.path}: ${i.message}`).join("\n");
 
-/**
- * Issue #25's excerpt (Fogbound Isle) on the survival reference game: its first story mission
- * becomes "A Pick of Driftwood" (its description asks for a Wooden Pick, its last stage makes the
- * Stone Pick) and its stone mission becomes "Stone from Fernwood" (gather stone, defeat 2 foes,
- * make the Furnace and the Stone Pick again). The first pick is named "Wood Pick", as in the
- * shipped game. Ids, stages and descriptions follow the excerpt; places and things are the
- * reference game's.
- */
 export function fogboundExcerpt(): GameSpec {
   const json = JSON.stringify(FIXTURES.open_sundered_vale!).replace(/"q1_first_light"/g, '"a_pick_of_driftwood"').replace(/"q3_stone"/g, '"stone_from_fernwood"');
   const s = JSON.parse(json) as GameSpec;

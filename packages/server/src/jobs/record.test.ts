@@ -13,7 +13,6 @@ async function run(prompt: string, env: Record<string, string> = {}, overrides: 
   const { job } = (await (await t.handler(req("POST", "/api/jobs", { prompt }))).json()) as { job: Job };
   await t.handler(req("POST", `/api/jobs/${job.id}/start`, {}));
   const end = await pollJob(t.handler, job.id, (j) => j.status === "done" || j.status === "failed");
-  // The record is written right after the job's last update.
   let raw: string | null = null;
   for (let i = 0; i < 50 && !raw; i++) (raw = await t.deps.storage.getBuildRecord(job.id)) || (await new Promise((r) => setTimeout(r, 10)));
   return { ...t, end, raw };
@@ -27,11 +26,9 @@ describe("the build record (issue #47)", () => {
     expect(rec).toMatchObject({ v: 1, jobId: end.id, gameId: end.gameId, outcome: "done" });
     expect(rec.pipeline?.report?.ok).toBe(true);
     expect(rec.pipeline?.repair).toEqual({ rounds: 0 });
-    // No page sent pictures in this test, so the last look did not happen, and the job says so (issue #185).
     expect(end.visualCheck).toEqual({ ran: false, skipped: "none" });
     expect(rec.pipeline?.notes).toEqual(["fake pipeline: fixture game", "references: mode art; 0 cards read, 0 compared; the library is empty"]);
     expect(rec.pipeline?.sections).toEqual({ brief: { title: "Emberwake" } });
-    // Not on the job the creator reads.
     expect(JSON.stringify(end)).not.toMatch(/fake pipeline: fixture game/);
   });
 
@@ -42,8 +39,6 @@ describe("the build record (issue #47)", () => {
       const { end, raw } = await run("an unplayable tower");
       expect(end.status).toBe("failed");
       expect(end.failure).toMatchObject({ kind: "unproven", codes: ["playtest.softlock"] });
-      // No sentence of the engine's own for this failure: the creator still reads that the game could not be
-      // made playable and what to try, never that "something went wrong" (issue #171). `told` marks only the specific sentence.
       expect(end.error).toBe(UNPROVEN_MESSAGE);
       expect(end.failure!.told).toBeUndefined();
       const rec = JSON.parse(raw!) as StoredBuildRecord;
@@ -94,9 +89,7 @@ describe("the build record (issue #47)", () => {
     expect(out).toMatchObject({ jobId: "j1", outcome: "failed", pipeline: { notes: ["kept"], issues: ["a.b x: y"] } });
     expect(out.dropped).toHaveLength(1);
     expect(out.dropped![0]).toMatch(/^pipeline\.(sections|spec) \(\d+ bytes\)$/);
-    // A record under the cap is stored whole.
     expect(capRecord({ ...rec, pipeline: { notes: ["small"] } })).toBe(JSON.stringify({ ...rec, pipeline: { notes: ["small"] } }));
-    // Even a record whose every part is huge ends under the cap.
     expect(Buffer.byteLength(capRecord({ ...rec, changes: [big, big] }))).toBeLessThanOrEqual(RECORD_MAX_BYTES);
   });
 

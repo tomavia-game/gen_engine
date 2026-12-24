@@ -1,25 +1,3 @@
-// Prove in the real player (<GamePlayer>: the real sim, world, HUD and keyboard input) that a
-// player can rebind a control end to end (docs/feedback/streams/d-controls.md, Acceptance):
-// the default key works; Pause, Controls, Change, press a new key; the new key works and the
-// old one does not; the hints show the new key; the choice survives a reload; a conflict swaps
-// and a needed action keeps its last key; Reset goes back; a game that ships its own controls
-// (`spec.controls`, given to the dev page as `&controls=<JSON>`) starts with them and Reset goes
-// back to them, not to the engine's; the touch layout options move the stick and keep the
-// buttons on screen; a controller button can be rebound by capture (a stubbed
-// `navigator.getGamepads`, which the input layer polls); in an open world the Driving rows of
-// their own (Get out, Handbrake, Horn) are editable, and Get out rebound to O gets the player out
-// of a vehicle while E does not (design review 15). Step 0 checks the handle the study's
-// harness reads (`[data-gen-player].__genPlayer`: state, controls, controlsSummary(), saves), and
-// step 11d that Undo in the Controls screen puts the last change back.
-//
-// Usage (one browser at a time on the build machine):
-//   scripts/heavy.sh --browser node packages/runtime/scripts/controls-check.mjs [--game side_emberwake|open_saltmarrow|all] [--out DIR]
-// Options: --renderer 2d|3d|auto for the open world (default 2d: the controls do not depend on the
-// renderer and software WebGL is very slow), --port N.
-//
-// Prints one PASS or FAIL line per step with what was observed and exits non-zero on any FAIL.
-// Headless software rendering runs far below real time: every wait is on sim ticks or on what is
-// on screen, never on the clock.
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -35,13 +13,8 @@ const which = arg("game", "all");
 const out = arg("out", "/tmp/gen-controls");
 const port = Number(arg("port", "5189"));
 const openRenderer = arg("renderer", "2d");
-// --only main,shipped,touch,pad,vehicle: run some parts (main is steps 0 to 7, shipped 8, touch 9, pad 10, vehicle 11).
 const only = arg("only", "main,shipped,touch,pad,vehicle").split(",");
 
-/**
- * One game's check: the action rebound, its default key and the new one, a key another action
- * holds (for the conflict), how to see the action happen, and the words a hint uses for it.
- */
 const GAMES = {
   side_emberwake: {
     game: "side_emberwake", query: "game=side_emberwake", action: "jump", name: "Jump",
@@ -55,11 +28,8 @@ const GAMES = {
     game: "open_saltmarrow", query: `game=open_saltmarrow&renderer=${openRenderer}`, action: "map", name: "Map",
     oldKey: "KeyM", oldCap: "M", newKey: "KeyN", newCap: "N", conflictKey: "KeyC", conflictCap: "C", conflictWith: "craft",
     detect: "map", hintWords: /\bmap\b/i,
-    // Every foot extra the touch layout can show (Reload, Swap, Sneak): the widest cluster.
-    // The "how" line names the key to talk to the first giver ({interact}): rebind it and read the line.
     hint2: { action: "interact", key: "KeyO", cap: "O", oldCap: "E" },
     touchInject: { items: { smg_item: 1, shotgun_item: 1 }, abilities: ["sneak"] },
-    // 11: the vehicle rows of their own; Get out moved to O.
     vehicle: { action: "exit", key: "KeyO", cap: "O", oldKey: "KeyE", oldCap: "E", rows: { exit: ["E"], handbrake: ["Shift", "Space"], horn: ["G"] } },
   },
 };
@@ -81,13 +51,7 @@ function step(game, name, ok, observed) {
   console.log(`${ok === null ? "N/A " : ok ? "PASS" : "FAIL"} ${game} ${name}: ${observed}`);
 }
 
-/** Sharing a key is allowed only for these pairs (CONTROL_SHARED in @gen/spec). */
 const SHARED = { open: { keyboard: [["jump", "dash"]], gamepad: [["jump", "dash"], ["option", "attack"], ["option2", "special"], ["option", "place"], ["horn", "view"]] } };
-/**
- * Open worlds: where an action is live (`ControlAction.contexts` in @gen/spec, copied here because
- * this script runs without the TypeScript sources); two actions with no context in common may
- * share a key (Talk and Get out on E). Everything not listed is live everywhere.
- */
 const CONTEXTS = {
   interact: ["foot", "build"], dash: ["foot", "build"], jump: ["foot", "build"], sneak: ["foot", "build"],
   attack: ["foot", "vehicle"], secondary: ["foot", "vehicle"],
@@ -99,7 +63,6 @@ const together = (kind, a, b) => {
   return (CONTEXTS[a] ?? all).some((c) => (CONTEXTS[b] ?? all).includes(c));
 };
 
-/** Everything that drives one page. */
 function driver(page, g) {
   const P = (fn, a) => page.evaluate(fn, a);
   const S = () => P(() => {
@@ -113,12 +76,10 @@ function driver(page, g) {
     };
   });
   const tick = async () => (await S()).tick;
-  /** Wait until the sim has run `n` more ticks. */
   const waitTicks = async (n, limit = 180000) => {
     const t0 = await tick();
     await page.waitForFunction((t) => (document.querySelector("[data-gen-player]")?.__genPlayer?.state?.tick ?? 0) >= t, t0 + n, { timeout: limit, polling: 100 });
   };
-  /** Title, intro, briefing and any opening dialogue: confirm until the game is playing. */
   const start = async () => {
     await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 300000 });
     await page.waitForSelector(".gx-prompt", { timeout: 300000 }).catch(() => {});
@@ -134,7 +95,6 @@ function driver(page, g) {
     if (s.mode !== "playing" || s.dlg || s.overlay) throw new Error(`could not start the game: ${JSON.stringify(s)}`);
     await waitTicks(30);
   };
-  /** Wait until the player stands still (side view: on the ground). */
   const settle = async () => {
     for (let i = 0; i < 40; i++) {
       const a = await S();
@@ -143,10 +103,6 @@ function driver(page, g) {
       if (Math.abs(b.y - a.y) < 0.01 && Math.abs(b.vy ?? 0) < 0.01) return;
     }
   };
-  /**
-   * Hold a key for a few ticks and report whether the action happened: side view, the player
-   * rose (the lowest y over the next ticks); open world, the map opened (and is closed again).
-   */
   const tryKey = async (key, { pad } = {}) => {
     if (g.detect === "jump") {
       await settle();
@@ -172,12 +128,10 @@ function driver(page, g) {
       const r = await watch;
       return { did: r.rose > 0.5, seen: `rose ${r.rose.toFixed(2)} tiles` };
     }
-    // Open world: the map key opens the map screen (state.open.menu === "map").
     await page.keyboard.down(key);
     const opened = await page.waitForFunction(() => document.querySelector("[data-gen-player]").__genPlayer.state.open?.menu === "map", null, { timeout: 20000, polling: 100 }).then(() => true, () => false);
     await page.keyboard.up(key);
     if (!opened) {
-      // Give it a fair number of ticks before calling it a no.
       await waitTicks(20);
       const s = await S();
       return { did: s.menu === "map", seen: `menu ${JSON.stringify(s.menu)} after 20 ticks` };
@@ -190,7 +144,6 @@ function driver(page, g) {
     await waitTicks(5);
     return { did: true, seen: "map opened (state.open.menu = map), closed with Escape" };
   };
-  /** Pad button press on the stubbed controller, held for `ticks` sim ticks (or frames when paused). */
   const padPress = async (button, ticks = 6, paused = false) => {
     await P((b) => { window.__pad.buttons[b] = { pressed: true, touched: true, value: 1 }; }, button);
     if (paused) await page.waitForTimeout(400);
@@ -213,7 +166,6 @@ function driver(page, g) {
     return e ? { kind: e.getAttribute("data-gx-ctl-status"), text: e.textContent } : null;
   });
   const rowCaps = (action) => P((a) => [...document.querySelectorAll(`[data-gx-ctl-row="${a}"] .gx-ctl-cap .gx-key, [data-gx-ctl-row="${a}"] .gx-ctl-cap .gx-padb, [data-gx-ctl-row="${a}"] .gx-ctl-cap .gx-padpill`)].map((e) => e.textContent), action);
-  /** Change on a row, then the key: returns the status line. */
   const capture = async (action, key) => {
     await page.click(`[data-gx-ctl-change="${action}"]`);
     await page.waitForSelector("[data-gx-ctl-waiting]", { timeout: 10000 });
@@ -221,7 +173,6 @@ function driver(page, g) {
     await page.waitForSelector("[data-gx-ctl-waiting]", { state: "detached", timeout: 10000 });
     return status();
   };
-  /** Back from Controls, then resume; waits until the game runs. */
   const resume = async () => {
     await page.click("[data-gx-ctl-back]");
     await page.waitForSelector(".gx-pause", { timeout: 10000 });
@@ -229,21 +180,16 @@ function driver(page, g) {
     await page.waitForSelector(".gx-pause", { state: "detached", timeout: 10000 });
     await waitTicks(5);
   };
-  /** Bindings in force from the player (`__genPlayer.controls.resolved()`). */
   const resolved = () => P(() => document.querySelector("[data-gen-player]").__genPlayer.controls.resolved());
-  /** Read-only controls list (the pause menu's or "What now?"'s): the caps on the row named `name`. */
   const listCaps = (name) => P((n) => {
     const rows = [...document.querySelectorAll(".gx-controls .gx-ctrl-row")].filter((r) => r.firstElementChild?.textContent?.trim() === n);
     return rows.map((r) => [...r.querySelectorAll(".gx-key")].map((e) => e.textContent));
   }, name);
-  /** Every token hint on screen in plain words (`.gx-toktext` carries the plain text). */
   const tokenHints = () => P(() => [...document.querySelectorAll(".gx-toktext")].map((e) => e.getAttribute("aria-label") ?? ""));
-  /** The same hints with the key caps they draw. */
   const tokenCaps = () => P(() => [...document.querySelectorAll(".gx-toktext")].map((e) => ({ text: e.getAttribute("aria-label") ?? "", caps: [...e.querySelectorAll(".gx-key")].map((k) => k.textContent) })));
   return { P, S, waitTicks, start, tryKey, padPress, openPause, openControls, status, rowCaps, capture, resume, resolved, listCaps, tokenHints, tokenCaps };
 }
 
-/** Move the keyboard focus with the arrow keys until it is on `selector` (the menus' own navigation). */
 async function focusTo(page, selector, path) {
   const here = () => page.evaluate((sel) => {
     const a = document.activeElement;
@@ -252,7 +198,6 @@ async function focusTo(page, selector, path) {
       desc: a ? [...a.attributes].filter((x) => x.name.startsWith("data-gx-ctl")).map((x) => x.value).join(" ") || a.tagName.toLowerCase() : "none",
     };
   }, selector);
-  // The menus move through their items in order (wrapping); a long list takes many presses.
   for (const key of ["ArrowDown", "ArrowRight"]) {
     for (let i = 0; i < 200; i++) {
       const h = await here();
@@ -260,14 +205,12 @@ async function focusTo(page, selector, path) {
       await page.keyboard.press(key);
       const now = await here();
       path.push(`${key}>${now.desc}`);
-      // Down never stays put in a list that wraps; Right moves only where a row is horizontal.
       if (now.id === h.id) break;
     }
   }
   return (await here()).on;
 }
 
-/** Inputs held by two actions that may not share them. */
 function clashes(kind, r) {
   const out = [];
   for (const device of ["keyboard", "gamepad"]) {
@@ -301,7 +244,6 @@ const shot = async (page, name) => {
   return f;
 };
 
-/** Steps 1 to 7 for one game. */
 async function mainSteps(g) {
   const G = g.game;
   const kind = G.startsWith("open") ? "open" : "side";
@@ -311,8 +253,6 @@ async function mainSteps(g) {
     await page.goto(url(g));
     await d.start();
 
-    // 0. The handle the study's harness reads (design review 31): `[data-gen-player].__genPlayer`
-    // is the PlayerController with state, controls, controlsSummary() and saves.
     const handle = await d.P(() => {
       const els = document.querySelectorAll("[data-gen-player]");
       const c = els[0]?.__genPlayer;
@@ -322,20 +262,17 @@ async function mainSteps(g) {
       };
     });
     step(G, "0 [data-gen-player].__genPlayer has state, controls, controlsSummary() and (open worlds) saves",
-      handle.elements === 1 && handle.has && handle.state && handle.controls && handle.summary === kind && (kind !== "open" || handle.saves), JSON.stringify(handle)); // only open worlds have a browser save
+      handle.elements === 1 && handle.has && handle.state && handle.controls && handle.summary === kind && (kind !== "open" || handle.saves), JSON.stringify(handle));
 
-    // 1. The default key works.
     let r = await d.tryKey(g.oldKey);
     step(G, `1 default ${g.oldCap} does ${g.action}`, r.did, r.seen);
 
-    // 2. Pause, Controls, Change, the new key.
     await d.openControls();
     const before = await d.rowCaps(g.action);
     await page.click(`[data-gx-ctl-change="${g.action}"]`);
     const waiting = !!(await page.waitForSelector("[data-gx-ctl-waiting]", { timeout: 10000 }).catch(() => null));
     const promptLine = (await d.status())?.text;
     await shot(page, `${G}_2_capture`);
-    // Escape during a capture stops only the capture: the Controls screen stays, the game stays paused.
     await page.keyboard.press("Escape");
     await page.waitForSelector("[data-gx-ctl-waiting]", { state: "detached", timeout: 10000 });
     const escStatus = await d.status();
@@ -353,14 +290,11 @@ async function mainSteps(g) {
     step(G, `2 rebind ${g.action} to ${g.newCap} in Pause, Controls`,
       waiting && st?.kind === "ok" && caps.includes(g.newCap) && !caps.includes(g.oldCap),
       `before ${JSON.stringify(before)}, capture shown ${waiting} ("${promptLine}"), status ${st?.kind} "${st?.text}", row now ${JSON.stringify(caps)}, focus on ${focus}`);
-    // Keyboard alone: arrows move the focus through the screen and it stays inside it.
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowDown");
     const navFocus = await d.P(() => !!document.activeElement?.closest("[data-gx-ctl]"));
     step(G, "2b Controls screen keeps keyboard focus after a capture", focus !== "body" && navFocus, `focus after capture ${focus}, after two ArrowDown inside the screen: ${navFocus}`);
 
-    // 2c. The press that ends a capture does nothing else: not the help key, not the pause key, not
-    // menu navigation, not Space or Enter on the focused button.
     const leaks = [];
     for (const key of ["KeyH", "KeyP", "ArrowDown", "Space", "Enter"]) {
       await page.click(`[data-gx-ctl-change="${g.action}"]`);
@@ -381,8 +315,6 @@ async function mainSteps(g) {
     }
     step(G, "2c the key that ends a capture does nothing else", !leaks.includes("LEAK"), leaks.filter((l) => l !== "LEAK").join("; "));
 
-    // 2d. Keyboard alone: Escape back to the pause menu, arrows to Controls, Enter, arrows to the
-    // row's Change, Enter, the new key.
     await page.keyboard.press("Escape");
     await page.waitForSelector("[data-gx-ctl]", { state: "detached", timeout: 10000 });
     const pauseShown = !!(await page.$(".gx-pause"));
@@ -406,7 +338,6 @@ async function mainSteps(g) {
     step(G, "2d keyboard alone: pause, Controls, Change, new key", pauseShown && reached1 && opened && reached2 && st2d?.kind === "ok" && caps2d.includes(g.newCap),
       `Escape went back to the pause menu: ${pauseShown}; arrow presses ${path.length}${path.length > 100 ? ` (${path.slice(0, 30).join(", ")}...)` : ""}; reached Controls ${reached1}, opened ${opened}, reached Change ${reached2}; status "${st2d?.text}", row ${JSON.stringify(caps2d)}`);
 
-    // 3. Back and resume: the new key works, the old one does not. The pause menu's list shows the new key at once.
     await page.click("[data-gx-ctl-back]");
     await page.waitForSelector(".gx-pause", { timeout: 10000 });
     const atOnce = (await d.listCaps(g.name)).flat();
@@ -417,7 +348,6 @@ async function mainSteps(g) {
     const rOld = await d.tryKey(g.oldKey);
     step(G, `3 new ${g.newCap} does ${g.action}, old ${g.oldCap} does not`, rNew.did && !rOld.did, `${g.newCap}: ${rNew.seen}; ${g.oldCap}: ${rOld.seen}`);
 
-    // 4. Hints show the new key: the controls list in the pause menu and in "What now?", and any token hint on screen.
     const hints = (await d.tokenHints()).filter((h) => g.hintWords.test(h));
     await d.openPause();
     const pauseCaps = await d.listCaps(g.name);
@@ -454,7 +384,6 @@ async function mainSteps(g) {
       await d.resume();
     }
 
-    // 5. Reload: the choice survived.
     await page.reload();
     await d.start();
     const stored = await d.P(() => Object.keys(localStorage).filter((k) => k.startsWith("gx.controls:")).map((k) => [k, localStorage.getItem(k)]));
@@ -465,7 +394,6 @@ async function mainSteps(g) {
     step(G, "5 survives a reload", rAfter.did && capsAfter.includes(g.newCap) && stored.length === 1 && summary?.player.keyboard.includes(g.action),
       `${g.newCap}: ${rAfter.seen}; row ${JSON.stringify(capsAfter)}; storage ${JSON.stringify(stored)}; summary.player ${JSON.stringify(summary?.player)}`);
 
-    // 6. A conflict swaps; the last key of a needed action stays.
     const st6 = await d.capture(g.action, g.conflictKey);
     const r6 = await d.resolved();
     const cl = clashes(kind, r6);
@@ -484,7 +412,6 @@ async function mainSteps(g) {
     } else step(G, `6b removing the last key of ${g.action} is refused`, false, `${g.action} has ${JSON.stringify(last)}, no remove button ${rm}`);
     await shot(page, `${G}_6_conflict`);
 
-    // 7. Reset to this game's controls.
     await page.click("[data-gx-ctl-reset]");
     const st7 = await d.status();
     const caps7 = await d.rowCaps(g.action);
@@ -501,7 +428,6 @@ async function mainSteps(g) {
   }
 }
 
-/** 8. A game that ships its own controls (side view). */
 async function shippedSteps(g) {
   const G = g.game;
   const { ctx, page } = await newPage();
@@ -541,19 +467,14 @@ async function shippedSteps(g) {
   }
 }
 
-/** 9. Touch layout options on a phone in portrait. */
 async function touchSteps(g) {
   const G = g.game;
-  // A phone held upright: the worst case for room. The open world plays upright on the smallest
-  // phone (320 px); the side-view game is a landscape game played upright with "Play anyway", whose
-  // top-right buttons need more than 320 px, so it uses a common 390 px phone.
   const [W, H] = arg("phone", g.phone ?? "320x568").split("x").map(Number);
   const { ctx, page } = await newPage({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true });
   const d = driver(page, g);
   try {
     await page.goto(url(g));
     await page.waitForSelector(".gx-prompt", { timeout: 300000 });
-    // A landscape game on a phone held upright asks to turn it; "Play anyway" is the worst case for room.
     const anyway = page.getByRole("button", { name: "Play anyway" });
     if (await anyway.count()) await anyway.tap();
     await page.touchscreen.tap(W / 2, H / 2);
@@ -568,7 +489,6 @@ async function touchSteps(g) {
       await d.P((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), g.touchInject);
       await d.waitTicks(10);
     }
-    // The touch layer's geometry: the move stick's zone and resting spot, and every button.
     const measure = () => d.P(() => {
       const box = (e) => {
         const r = e.getBoundingClientRect();
@@ -585,7 +505,6 @@ async function touchSteps(g) {
       const c = (a) => [(a.l + a.r) / 2, (a.t + a.b) / 2];
       const off = geo.btns.filter((b) => b.l < -0.5 || b.t < -0.5 || b.r > geo.W + 0.5 || b.b > geo.H + 0.5).map((b) => b.label);
       const inZone = geo.btns.filter((b) => geo.zr && hit(b, geo.zr)).map((b) => b.label);
-      // A button over the stick's resting spot (where the ghost stick invites the thumb).
       const onStick = geo.btns.filter((b) => geo.stick && Math.hypot(c(b)[0] - c(geo.stick)[0], c(b)[1] - c(geo.stick)[1]) < (b.w + geo.stick.w) / 2 - 0.5).map((b) => b.label);
       const overlap = [];
       for (let i = 0; i < geo.btns.length; i++) for (let j = i + 1; j < geo.btns.length; j++) {
@@ -629,7 +548,6 @@ async function touchSteps(g) {
   }
 }
 
-/** 10. A controller button rebound by capture, with `navigator.getGamepads` stubbed. */
 async function padSteps(g) {
   const G = g.game;
   const p = g.pad;
@@ -667,13 +585,6 @@ async function padSteps(g) {
   }
 }
 
-/**
- * 11. Open world: the Driving rows of their own (design review 15). In Pause, Controls, Get out,
- * Handbrake and Horn are editable and show today's keys, Accelerate and Brake follow Move; Get
- * out is rebound to O (stored, shown, Talk and use keeps E); then in a vehicle (the player is put
- * beside a stopped vehicle with the sim's `inject`, as open-beats.mjs does) E does not get out
- * and O does.
- */
 async function vehicleSteps(g) {
   const G = g.game;
   const v = g.vehicle;
@@ -721,7 +632,6 @@ async function vehicleSteps(g) {
       st?.kind === "ok" && exitCaps.join() === v.cap && talkCaps.includes(v.oldCap) && r.keyboard.exit?.join() === v.key && stored.some((x) => x.includes(`"exit":["${v.key}"]`)) && clashes("open", r).length === 0,
       `status "${st?.text}"; Get out ${JSON.stringify(exitCaps)}, Talk and use ${JSON.stringify(talkCaps)}; stored ${JSON.stringify(stored)}; shared keys ${JSON.stringify(clashes("open", r))}`);
 
-    // 11d. Undo in the status line puts the change back, and goes away on the next change.
     const undoShown = !!(await page.$("[data-gx-ctl-undo]"));
     if (undoShown) await page.click("[data-gx-ctl-undo]");
     const stU = await d.status();
@@ -741,7 +651,6 @@ async function vehicleSteps(g) {
       + `rebound again ("${stAgain?.text}"), Undo offered ${undoAgain}, gone after a touch-size change ${goneAfterNext}`);
     await d.resume();
 
-    // In a vehicle: put the player beside a stopped one and get in with Talk and use (E).
     const driving = () => d.P(() => !!document.querySelector("[data-gen-player]").__genPlayer.state.open?.vehicle);
     let got = false;
     const tried = [];

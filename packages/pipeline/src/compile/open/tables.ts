@@ -1,8 +1,3 @@
-/**
- * The open-world tables (vehicles, factions, pedestrians, blocks, recipes)
- * from their raw records, with every reference resolved, and the item fields
- * of the open-world item kinds (docs/OPENWORLD.md).
- */
 import {
   BLOCK_KINDS, FACTION_KINDS, OBJECT_TYPES, TOOL_KINDS, VEHICLE_KINDS, ids,
   type Block, type Faction, type Item, type Ped, type Recipe, type Vehicle,
@@ -20,14 +15,8 @@ const keyOf = (keys: string[], v: unknown, fallback: string): string => {
   return keys.find((k) => s && (s.includes(k) || k.includes(s))) ?? fallback;
 };
 
-/** Tool kind from a loose name ("Stone Pickaxe" -> pick). */
 export const toolKindOf = (v: unknown, fallback = "pick") => keyOf(ids(TOOL_KINDS), v, fallback);
 
-/**
- * Kind, ref and n of an item whose kind is open-world vocabulary; null for any
- * other kind (compile's own rules apply). A kind whose reference cannot be
- * resolved falls back to a plain material or collectible.
- */
 export function openItemFields(kind: string, x: Rec, ctx: Ctx): { kind: Item["kind"]; ref: string; n: number } | null {
   const { t } = ctx;
   switch (kind) {
@@ -49,7 +38,6 @@ export function openItemFields(kind: string, x: Rec, ctx: Ctx): { kind: Item["ki
     }
     case "material":
       return { kind, ref: "", n: 0 };
-    // Fleshed-out open worlds (docs/FLESHOUT.md): n is a tier; a seed names its crop block, a note the flag it sets.
     case "food":
       return { kind, ref: "", n: int(x.n, 1, 1, 5) };
     case "armor":
@@ -109,7 +97,6 @@ export function buildFactions(oc: OpenCtx, ctx: Ctx): Faction[] {
   return out;
 }
 
-/** Map and name-tag colours, distinct and readable on dark and light maps. */
 const FACTION_COLORS = ["#3a6fd8", "#d8a93a", "#8a3ad8", "#3ad88a", "#d83a5a", "#3ac8d8"];
 
 export function buildPeds(oc: OpenCtx, ctx: Ctx): Ped[] {
@@ -122,7 +109,6 @@ export function buildPeds(oc: OpenCtx, ctx: Ctx): Ped[] {
   }));
 }
 
-/** A raw block's kind, the tool class it asks for and its tier, as buildBlocks reads them. */
 export function blockNeed(b: Rec): { kind: Block["kind"]; tool: Block["tool"]; tier: number } {
   const kind = keyOf(ids(BLOCK_KINDS), b.kind, "rock") as Block["kind"];
   const defTool = kind === "tree" || kind === "built" ? "axe" : kind === "plant" || kind === "light" ? "hand" : kind === "soil" ? "shovel" : "pick";
@@ -135,7 +121,6 @@ export function buildBlocks(oc: OpenCtx, ctx: Ctx, items: Item[]): Block[] {
     const id = t.block.ids[i]!;
     const { kind, tool, tier: need } = blockNeed(b);
     const drop = t.item.resolve(b.drop);
-    // The item that places it: a block item naming it.
     const placer = items.find((x) => x.kind === "block" && x.ref === id)?.id ?? "";
     const obj = slug(b.object, "");
     const objectOk = (BLOCK_OBJECTS as readonly string[]).includes(obj) && Object.hasOwn(OBJECT_TYPES, obj);
@@ -156,12 +141,6 @@ export function buildBlocks(oc: OpenCtx, ctx: Ctx, items: Item[]): Block[] {
   });
 }
 
-/**
- * A recipe's output: the tool its words name (outputs.ts planToolOutputs, `planned`), else an item named exactly,
- * else the item that places a block named exactly ("wood_wall" is the Wood Wall block, made as its placing item),
- * else an item that is the same thing in other words ("Wooden Planks" is the Plank). Never the nearest item by
- * name (issue #279): "wood_pick" became Scrap and "roast_gull" the Roast Rat. "" when nothing is named.
- */
 export function recipeOutput(ctx: Ctx, blocks: readonly Block[], ref: unknown, planned = ""): string {
   const { t } = ctx;
   const mine = planned ? t.item.resolve(planned, undefined, 1.01) : "";
@@ -187,8 +166,6 @@ export function buildRecipes(oc: OpenCtx, ctx: Ctx, fix: (m: string) => void, bl
     if (!item || !inputs.length) return fix(`recipe ${id}: output or inputs did not resolve; dropped`);
     out.push({ id, item, n: int(r.n, 1, 1, 8), inputs: mergeInputs(inputs), station: t.block.resolve(r.station), known: r.known === undefined ? true : bool(r.known, true) });
   });
-  // A placeable block nothing makes, and a recipe named for it that makes something else
-  // ("make_wood_wall" writing the material "wood" as its output): the recipe makes the block's item.
   for (const b of blocks) {
     if (!b.item || out.some((r) => r.item === b.item)) continue;
     const r = out.find((x) => new RegExp(`(^|_)${b.id}($|_)`).test(x.id) && !blocks.some((o) => o.item === x.item));
@@ -196,8 +173,6 @@ export function buildRecipes(oc: OpenCtx, ctx: Ctx, fix: (m: string) => void, bl
     fix(`recipe ${r.id}: made ${r.item}, but it is named for the ${b.id} block, which nothing made; it makes ${b.item} now`);
     r.item = b.item;
   }
-  // Two known recipes making the same item from the same inputs at the same station are one recipe (issue #279:
-  // "cook_roast_gull" made the Roast Rat from what "cook_roast_rat" did). The first stays.
   const key = (r: Recipe) => `${r.item}|${r.station}|${[...r.inputs].sort((a, b) => a.item.localeCompare(b.item)).map((x) => `${x.item}*${x.n}`).join(",")}`;
   const seen = new Map<string, Recipe>();
   for (const r of [...out]) {
@@ -217,7 +192,6 @@ function mergeInputs(xs: { item: string; n: number }[]): { item: string; n: numb
   return [...m].map(([item, n]) => ({ item, n }));
 }
 
-/** A name for a generated item ("Stone Pick" for a tier 2 pick). */
 export function toolName(kind: string, n: number): string {
   const mat = ["Wooden", "Stone", "Iron", "Steel", "Crystal"][clamp(n, 1, 5) - 1]!;
   return `${mat} ${titleish(kind)}`;

@@ -1,9 +1,3 @@
-/**
- * teleporter: blinks out (hidden: harmless, unhittable), reappears a short
- * step from the player, shows a circle telegraph around itself and strikes;
- * it then stands open for a moment before blinking away to a spot several
- * tiles off. Side view: it always reappears on a floor.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
@@ -13,7 +7,6 @@ import { attackEvent, facePlayer, floorBelow, idleMove, mainTell, recover, recov
 const BLINK = 0.35;
 const STRIKE_R = 1.5;
 
-/** A spot `dist` from the player (or from `fromX/fromY`), free for this body. */
 function blinkSpot(e: Entity, g: Game, dist: number): { x: number; y: number } | null {
   const p = g.player;
   const n = 12;
@@ -53,7 +46,6 @@ export const teleporter: Archetype = {
     if (e.ai.st === "recover") {
       recovering(e, g);
       if (e.ai.st !== "recover") {
-        // Blink away.
         e.ai.st = "away";
         e.ai.stT = BLINK;
         setHidden(e, true, e.ai.contact);
@@ -73,7 +65,6 @@ export const teleporter: Archetype = {
           e.y = s.y;
           e.vx = e.vy = 0;
         }
-        // Harmless to touch until its strike resolves (it pops in beside the player).
         setHidden(e, false, e.ai.st === "out" && s ? 0 : e.ai.contact);
         g.emit({ t: "move_fx", fx: "dash", id: e.id, x: e.x, y: e.y });
         if (e.ai.st === "away" || !s) {

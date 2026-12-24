@@ -1,14 +1,3 @@
-/**
- * Instructions and targets for the city objectives, registered into the guide's
- * objective registry (guide/registry.ts):
- *
- *   job  not running  "Go to Gull Cabs in Harbor Row to start Cab Fares (0 of 3)."  (the job's place)
- *                     "Get in a Cab to start Cab Fares."  (the nearest one, when the job starts from its vehicle)
- *        running      the run's own step: "Drive the fare to Glass Plaza in the Glass Mile before 48 seconds run out (1 of 3)."
- *   buy  affordable   "Buy Harbor Loft at Harbor Loft in Harbor Row for 900 cash."  (its door)
- *        short        "Earn 340 more cash with Cab Fares at Gull Cabs in Harbor Row." with the reason
- *                     "Harbor Loft costs 900 cash; you have 560."
- */
 import type { Objective } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
@@ -30,7 +19,6 @@ function curName(p: Planner): string {
   return p.g.spec.items.find((i) => i.id === id)?.name.toLowerCase() ?? "money";
 }
 
-/** The spot of a job's place, or of the nearest vehicle it starts from. */
 function jobStartSpot(p: Planner, job: SideJob): { spot: Spot | null; text: string } {
   const g = p.g;
   const a = openArea(g);
@@ -91,7 +79,6 @@ function describeBuy(p: Planner, o: Objective): Plan | null {
   if (have >= price) return p.go({ text: sentence(`Buy ${prop.name} ${at} for ${price} ${cur}`), reason: "", spot });
   const short = price - have;
   const reason = sentence(`${prop.name} costs ${price} ${cur}; you have ${have}`);
-  // A job already running earns it: its own step is the way.
   if (city(g).run) {
     const t = jobTarget(g);
     const jspot = t ? { area: t.area, x: t.x, y: t.y, entity: t.entity, label: t.label } : null;
@@ -102,7 +89,6 @@ function describeBuy(p: Planner, o: Objective): Plan | null {
     const jp = jobPlace(g, job);
     if (jp) {
       const jspot = { area: a.id, x: jp.x, y: jp.y, label: jp.name };
-      // A job named for its place says the name once ("with Night Fares in Fishtown", issue #76).
       const jat = jp.name.toLowerCase() === job.name.toLowerCase() ? "" : ` at ${jp.name}`;
       return p.go({ text: sentence(`Earn ${short} more ${cur} with ${job.name}${jat} ${p.c.where(a.id, jp)}`), reason, spot: jspot });
     }

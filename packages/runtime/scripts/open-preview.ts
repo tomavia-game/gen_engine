@@ -1,5 +1,3 @@
-// Top-down PPM preview of the open worlds the 3D harness uses (mock or real), for checking a world
-// before rendering it. Usage: npx tsx scripts/open-preview.ts <outdir>
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";

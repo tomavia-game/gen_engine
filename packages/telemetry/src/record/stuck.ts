@@ -1,14 +1,3 @@
-/**
- * "Where they get stuck": time without objective progress, and what the player was doing
- * meanwhile, read from the once-a-second position samples.
- *
- * The clock only runs while the recorder counts play time (mode "playing", page visible),
- * so dialogue, menus, shops, the offer card, sleep, pause and a hidden tab never add to it.
- * A spell gives its first event after RECORD.stuckFirst seconds; each further event of the
- * same spell waits for a window twice as long as the one before, up to RECORD.stuckCap,
- * so an hour lost in one place is a handful of events. Each event's `dt` is the length of
- * the window it classifies: a spell's whole length is the sum of its events' `dt`.
- */
 import type { StuckKind } from "@gen/spec";
 import { RECORD } from "./constants";
 
@@ -16,13 +5,11 @@ const CAP = Math.ceil(RECORD.stuckCap / RECORD.sampleSeconds) + 8;
 
 export interface StuckFinding {
   how: StuckKind;
-  /** Median position over the window. */
   x: number;
   y: number;
-  /** Window length in ticks. */
   ticks: number;
-  /** 0 for the first event of a spell, then 1, 2, ... */
   repeat: number;
+  moving: number;
 }
 
 export interface Point {
@@ -30,9 +17,9 @@ export interface Point {
   y: number;
 }
 
-/** Classify a window of samples. `target` is where the guide pointed in the same area, or null. */
-export function classify(xs: ArrayLike<number>, ys: ArrayLike<number>, n: number, spanSeconds: number, target: Point | null): StuckKind {
-  if (n < 2) return "idle";
+export function classify(xs: ArrayLike<number>, ys: ArrayLike<number>, n: number, spanSeconds: number, target: Point | null, movingShare = 0): StuckKind {
+  const still = movingShare >= RECORD.pushShare ? "pushing" : "idle";
+  if (n < 2) return still;
   let len = 0;
   let cx = 0;
   let cy = 0;
@@ -45,8 +32,9 @@ export function classify(xs: ArrayLike<number>, ys: ArrayLike<number>, n: number
   cy /= n;
   let r = 0;
   for (let i = 0; i < n; i++) r = Math.max(r, Math.hypot(xs[i]! - cx, ys[i]! - cy));
-  if (len / Math.max(1, spanSeconds) < RECORD.idleSpeed || r < RECORD.idleRadius) return "idle";
-  if (r <= RECORD.circleRadius) return "circling";
+  const speed = len / Math.max(1, spanSeconds);
+  if (speed < RECORD.idleSpeed || r < RECORD.idleRadius) return still;
+  if (r <= RECORD.circleRadius) return movingShare >= RECORD.pushShare && speed < RECORD.pushSpeed ? "pushing" : "circling";
   if (target) {
     const d0 = Math.hypot(xs[0]! - target.x, ys[0]! - target.y);
     const d1 = Math.hypot(xs[n - 1]! - target.x, ys[n - 1]! - target.y);
@@ -71,45 +59,57 @@ export class StuckWatch {
   private readonly xs = new Float64Array(CAP);
   private readonly ys = new Float64Array(CAP);
   private readonly ts = new Float64Array(CAP);
+  private readonly held = new Uint8Array(CAP);
   private head = 0;
   private len = 0;
   private windowStart = 0;
   private windowTicks: number = RECORD.stuckFirst * 60;
   private spell = 0;
 
-  /** Objective progress (or no objective to be stuck on): a new spell starts now. */
   progress(now: number): void {
     this.windowStart = now;
     this.windowTicks = RECORD.stuckFirst * 60;
     this.spell = 0;
   }
 
-  sample(now: number, x: number, y: number): void {
+  sample(now: number, x: number, y: number, moving = false): void {
     this.xs[this.head] = x;
     this.ys[this.head] = y;
     this.ts[this.head] = now;
+    this.held[this.head] = moving ? 1 : 0;
     this.head = (this.head + 1) % CAP;
     if (this.len < CAP) this.len++;
   }
 
-  /** Run once per sample: a finding when the current window is over, else null. */
   check(now: number, target: Point | null): StuckFinding | null {
     if (now - this.windowStart < this.windowTicks) return null;
-    // The samples of this window, oldest first.
+    const found = this.close(now, target);
+    this.windowTicks = Math.min(this.windowTicks * 2, RECORD.stuckCap * 60);
+    return found;
+  }
+
+  tail(now: number, target: Point | null): StuckFinding | null {
+    if (this.spell === 0 || now - this.windowStart < RECORD.stuckTail * 60) return null;
+    return this.close(now, target);
+  }
+
+  private close(now: number, target: Point | null): StuckFinding | null {
     const xs: number[] = [];
     const ys: number[] = [];
+    let held = 0;
     for (let k = this.len; k >= 1; k--) {
       const i = (this.head - k + CAP) % CAP;
       if (this.ts[i]! < this.windowStart) continue;
       xs.push(this.xs[i]!);
       ys.push(this.ys[i]!);
+      held += this.held[i]!;
     }
     const ticks = now - this.windowStart;
     const repeat = this.spell++;
     this.windowStart = now;
-    this.windowTicks = Math.min(this.windowTicks * 2, RECORD.stuckCap * 60);
     if (!xs.length) return null;
-    const how = classify(xs, ys, xs.length, ticks / 60, target);
-    return { how, x: median(xs), y: median(ys), ticks, repeat };
+    const share = held / xs.length;
+    const how = classify(xs, ys, xs.length, ticks / 60, target, share);
+    return { how, x: median(xs), y: median(ys), ticks, repeat, moving: Math.round(share * 100) };
   }
 }

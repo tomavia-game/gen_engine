@@ -1,8 +1,3 @@
-/**
- * `/api/*` in process. With API_ORIGIN set, next.config rewrites these paths
- * to the API Lambda before they reach this file; the proxy branch below only
- * covers environments where rewrites are not applied.
- */
 import { handleApi } from "../../../lib/server/apiHandler";
 
 export const dynamic = "force-dynamic";

@@ -1,8 +1,3 @@
-/**
- * @gen/pipeline: prompt -> validated GameSpec, resolved assets and title card.
- * The host (server or CLI) supplies storage, progress and configuration
- * through PipelineHost; see @gen/spec/pipeline.
- */
 import type { RunIntake, RunPipeline, RunRevision } from "@gen/spec";
 import { intake } from "./stages/intake";
 import { runPipeline as run } from "./run";
@@ -28,10 +23,8 @@ import type { GameBundle, ReferenceCard } from "@gen/spec";
 import { buildReferenceCard } from "./reference/card";
 import { withEmbedding } from "./reference/embed";
 
-/** The reference card of a stored bundle (a game published before cards existed): axes and keywords inferred from the spec. */
 export async function buildReference(bundle: GameBundle, env: Record<string, string | undefined>, previous?: ReferenceCard): Promise<ReferenceCard> {
   const card = buildReferenceCard({ bundle, ...(previous ? { previous } : {}) });
-  // A kept `what` keeps its embedding: no call is made for it.
   return card.what.embedding ? card : withEmbedding(card, env);
 }
 export { buildReferenceCard, referenceCheck, buildPack, queryOf, similarity, closest, REFERENCE_TUNING } from "./reference/index";
@@ -39,3 +32,4 @@ export { rebalanceBundle, reverify, atCurrentSim, SIM_CHANGES, type ReverifyOpti
 export { verifyKeeping } from "./keep";
 export { mendDecidingChoices } from "./compile/deciding";
 export { mendFinalFate } from "./compile/fates";
+export * as variantSets from "./variants/set";

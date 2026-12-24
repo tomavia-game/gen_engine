@@ -1,4 +1,3 @@
-/** Test helpers for the life system (not part of the public API). */
 import { NO_INPUT, type GameSpec, type InputFrame, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -13,7 +12,6 @@ export { ROAD_Y };
 
 type Life = NonNullable<NonNullable<GameSpec["open"]>["life"]>;
 
-/** The city fixture (no rules, quests or intro) with a life block and bystander lines. */
 export function lifeSpec(life: Partial<Life> = {}, mut?: (s: GameSpec) => void): GameSpec {
   return openSpec("open_saltmarrow", true, (s) => {
     plain(s);
@@ -25,7 +23,6 @@ export function lifeSpec(life: Partial<Life> = {}, mut?: (s: GameSpec) => void):
   });
 }
 
-/** A game on the empty-street vehicle test world: no ambient traffic or pedestrians, no pursuers, god mode off by default. */
 export function lifeGame(spec: GameSpec, seed = 1, god = false): Game {
   const g = vehicleGame(spec, { ambient: 0, god }, seed);
   crime(g).spawnT = 1e9;
@@ -34,7 +31,6 @@ export function lifeGame(spec: GameSpec, seed = 1, god = false): Game {
   return g;
 }
 
-/** Put the player at (x, y) facing `dir`, still. */
 export function stand(g: Game, x: number, y: number, dir = 0): void {
   const p = g.player;
   p.x = x;
@@ -44,7 +40,6 @@ export function stand(g: Game, x: number, y: number, dir = 0): void {
   p.facing = Math.cos(dir) < 0 ? -1 : 1;
 }
 
-/** A pedestrian of `ref` standing at (x, y). */
 export function ped(g: Game, ref: string, x: number, y: number): Entity {
   const e = spawnPed(g, ref, x, y)!;
   e.x = x;
@@ -56,7 +51,6 @@ export function ped(g: Game, ref: string, x: number, y: number): Entity {
   return e;
 }
 
-/** A hostile with no faction at (x, y), out of its spawn animation. */
 export function hostile(g: Game, ref: string, x: number, y: number): Entity {
   const e = spawnEnemy(g, ref, x, y, false)!;
   e.ai.owFac = "";
@@ -64,7 +58,6 @@ export function hostile(g: Game, ref: string, x: number, y: number): Entity {
   return e;
 }
 
-/** A law member at (x, y), classified. */
 export function officer(g: Game, x: number, y: number): Entity {
   const e = spawnEnemy(g, "watch_officer", x, y, false)!;
   classify(g, e);

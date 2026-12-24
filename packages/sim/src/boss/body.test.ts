@@ -1,10 +1,3 @@
-/**
- * A boss's body is not an attack (the boss body rule, simulation version 2: spec.meta.sim >= SIM_BOSS_BODY). Every
- * boss attack shows a tell of at least FAIR.minTell; walking into a boss that stands, stalks or recovers shows none.
- * In a game with the rule, the body hurts only while a pattern marked `body` in registry.ts strikes, after its tell;
- * a game without meta.sim (every stored game) plays the old rule (the body hurts in every state but dormant and
- * intro), and these tests show both.
- */
 import { afterEach, describe, expect, it } from "vitest";
 import { BOSS_PATTERNS, Button, FAIR, SIM_BOSS_BODY, SIM_VERSION, type BossAttack, type BossPhase } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
@@ -20,7 +13,6 @@ import { atk, bossFight as fightAt, clearAdds, type FightOpts } from "./dodge-ki
 import { enterPhase } from "./machine";
 import { BODY_PATTERNS, patternFor } from "./registry";
 
-/** Whether the next game a test makes has the rule: its spec carries meta.sim = SIM_BOSS_BODY, or no meta.sim. */
 let ruleOn = false;
 const setRule = (on: boolean) => (ruleOn = on);
 afterEach(() => setRule(false));
@@ -36,7 +28,6 @@ function hurtsOf(g: Game, n: number, frame: Parameters<typeof run>[2] = {}): num
   return k;
 }
 
-/** Keep the player standing inside the boss's body for `ticks` (or while `more` holds), counting hurts. */
 function standInside(g: Game, boss: Entity, ticks: number, each?: () => void, more: () => boolean = () => true): number {
   let hurts = 0;
   for (let i = 0; i < ticks && more(); i++) {
@@ -49,7 +40,6 @@ function standInside(g: Game, boss: Entity, ticks: number, each?: () => void, mo
   return hurts;
 }
 
-/** Run (the player unhurtable) until the boss is in `st`. */
 function runTo(g: Game, boss: Entity, st: string, max = 1200): void {
   const god = g.d.pl.godMode;
   g.d.pl.godMode = true;
@@ -58,17 +48,11 @@ function runTo(g: Game, boss: Entity, st: string, max = 1200): void {
   expect(boss.boss!.st).toBe(st);
 }
 
-/** Never let the boss start an attack, so only its body can touch the player. */
 const noAttacks = (boss: Entity) => () => {
   boss.boss!.rec = Math.max(boss.boss!.rec, 10);
 };
 
 describe("a boss's body is not an attack (simulation version 2)", () => {
-  /**
-   * Pinned on purpose. The rule is per game: a stored game has no meta.sim and keeps the old rule, so it plays
-   * exactly as the bots verified it; the current simulation version, which the pipeline writes into new games,
-   * has it. Nothing global switches it.
-   */
   it("is off for a game without meta.sim and on from SIM_BOSS_BODY, which the current version includes", () => {
     expect(SIM_BOSS_BODY).toBe(2);
     expect(SIM_VERSION).toBeGreaterThanOrEqual(SIM_BOSS_BODY);
@@ -138,8 +122,6 @@ describe("a boss's body is not an attack (simulation version 2)", () => {
           const { g, boss } = bossFight(view, one([atk("fan")]));
           run(g, 1);
           expect(boss.boss!.st).toBe("intro");
-          // Counted over the ticks that end still in the intro: under the old rule the tick the intro ends
-          // restores the body's contact damage (and may hurt at once); with the rule on that tick is harmless too.
           let hurts = 0;
           let last = 0;
           for (let i = 0; i < 600 && boss.boss!.st === "intro"; i++) {
@@ -186,7 +168,6 @@ describe("a boss's body is not an attack (simulation version 2)", () => {
             was = dmg;
           }
           expect(strikes).toBeGreaterThan(1);
-          // A player standing still in its path is hit by the body: the attack still hurts.
           expect(hurts).toBeGreaterThan(0);
         });
 
@@ -204,7 +185,6 @@ describe("a boss's body is not an attack (simulation version 2)", () => {
               g.player.vx = g.player.vy = 0;
             } else g.player.x = boss.x - 4;
             const h = hurtsOf(g, 1);
-            // The tick the tell completes the strike begins: that tick may hurt, as the strike.
             if (winding && boss.boss!.pat.st === "tell") {
               tellTicks++;
               hurts += h;
@@ -240,7 +220,6 @@ describe("a boss's body is not an attack (simulation version 2)", () => {
               side = Math.max(side, across);
               if (was <= 0) {
                 strikes++;
-                // Odd strikes: the player stands behind the line's start, outside what it drew.
                 if (strikes % 2) {
                   g.player.x = d.x - c * (boss.w / 2 + 1.5);
                   if (view === "top") g.player.y = d.y - s * (boss.w / 2 + 1.5);
@@ -251,12 +230,8 @@ describe("a boss's body is not an attack (simulation version 2)", () => {
             was = boss.dmg;
           }
           expect(strikes).toBeGreaterThan(1);
-          // The body stays on the drawn line, and a player behind the line's start is never hit by it.
           expect(side).toBeLessThan(0.05);
           expect(hurtsBehind).toBe(0);
-          // How far the body's front runs past the end of the drawn line (tiles): never more than one tick of
-          // travel. (charge used to draw the line to where the body's centre stops, so its front half and the
-          // dash's extra tile ran past the drawn end.)
           const tick = (13 + 2.2 * 5) / 60 + 0.05;
           expect(over).toBeLessThanOrEqual(tick);
         });
@@ -298,7 +273,6 @@ describe("a boss's body is not an attack (simulation version 2)", () => {
           g.player.x = boss.x - 3;
           let hurts = 0;
           for (let i = 0; i < 1200; i++) {
-            // Summon hurts through its minions: they are left to reach the player.
             if (i % 150 === 149 && id !== "summon") clearAdds(g, boss);
             hurts += hurtsOf(g, 1);
             if (!patternFor(id).body) expect(boss.dmg, `${id} body at tick ${i}`).toBe(0);
@@ -343,10 +317,8 @@ describe("a boss's body is not an attack (simulation version 2)", () => {
   }
 });
 
-/** A drawn line telegraph, as the renderer shows it for one tick. */
 type Line = { x: number; y: number; r: number; w: number; dir: number };
 
-/** Whether the line covers the point: along it from its start to its end, and across within its width (+ `half`). */
 function covers(l: Line, x: number, y: number, half: number): boolean {
   const c = Math.cos(l.dir);
   const s = Math.sin(l.dir);
@@ -355,12 +327,6 @@ function covers(l: Line, x: number, y: number, half: number): boolean {
   return along >= -1e-6 && along <= l.r + 1e-6 && across <= l.w / 2 + half;
 }
 
-/**
- * The first strike of a body attack against a player who, once the tell has stopped tracking, stands at `where`
- * (rear: a quarter of the body behind its centre, inside the body at rest; far: a quarter of the body past where
- * the old charge line ended, inside where the front reaches). Returns whether that player was hit and for how many
- * seconds the drawn warning covered that place before the hit (or before the strike ended).
- */
 function strikeAt(view: "side" | "top", id: string, where: "rear" | "far"): { hit: boolean; under: number } {
   setRule(true);
   const { g, boss } = bossFight(view, one([atk(id)]));
@@ -438,12 +404,9 @@ describe("a body strike's warning covers every place it can hurt (rule on)", () 
     const b = make();
     b.g.load(a.g.save());
     const bb = (b.g.state.entities as Entity[]).find((e) => e.kind === "boss")!;
-    // The boss comes back exactly as it was saved (the player's health is not compared: load recomputes the
-    // maximum the test raised).
     expect(JSON.stringify(bb)).toBe(JSON.stringify(a.boss));
     expect(bb.boss!.pat.st).toBe("dash");
     expect(bb.dmg).toBe(a.boss.dmg);
-    // The loaded strike still hurts a player in its path ...
     b.g.d.pl.godMode = false;
     const c = Math.cos(bb.boss!.pat.dir);
     b.g.player.x = bb.x + c * (bb.w / 2 + 0.5);
@@ -452,7 +415,6 @@ describe("a body strike's warning covers every place it can hurt (rule on)", () 
     let hurts = 0;
     for (let i = 0; i < 30 && bb.dmg > 0; i++) hurts += hurtsOf(b.g, 1);
     expect(hurts).toBeGreaterThan(0);
-    // ... and the body is back at rest once it is over, exactly as in the game that was not saved.
     a.g.d.pl.godMode = false;
     for (let i = 0; i < 600 && bb.boss!.st === "attack"; i++) run(b.g, 1);
     expect(bb.boss!.st).not.toBe("attack");
@@ -487,12 +449,10 @@ describe("a body strike's warning covers every place it can hurt (rule on)", () 
       const def = g.spec.bosses.find((b) => b.id === "glass_queen")!;
       const body = def.phases.flatMap((p) => p.attacks).filter((a) => patternFor(a.pattern).body);
       expect(body.map((a) => a.pattern)).toEqual(["dash_combo"]);
-      // Wake the fight with the player beside the boss, then stand inside it at rest.
       g.player.x = boss.x - 2;
       g.player.y = boss.y;
       runTo(g, boss, "idle");
       expect(standInside(g, boss, 180, noAttacks(boss))).toBe(0);
-      // Phase one has no body attack: its strikes hurt, the body never does.
       boss.boss!.rec = 0;
       let hurts = 0;
       for (let i = 0; i < 1200; i++) {
@@ -503,7 +463,6 @@ describe("a body strike's warning covers every place it can hurt (rule on)", () 
         expect(boss.dmg).toBe(0);
       }
       expect(hurts).toBeGreaterThan(0);
-      // Phase two holds dash_combo: the body hurts while it strikes, and only then.
       enterPhase(g, boss, 1);
       let strikes = 0;
       let struckHurts = 0;

@@ -6,7 +6,6 @@ import { difficultyLabel, timeAgo, viewLabel } from "../lib/site";
 import styles from "./GameCard.module.css";
 
 export function GameCard({ game, now, priority = false }: { game: GameRecord; now?: number; priority?: boolean }) {
-  // Only a non-default writer is named, as on the progress screens.
   const writer = modelTag(game.model);
   const level = difficultyLabel(game.difficulty);
   return (
@@ -18,6 +17,11 @@ export function GameCard({ game, now, priority = false }: { game: GameRecord; no
         {game.mature ? (
           <span className={styles.mature} title={contentNotice(game)}>
             Mature
+          </span>
+        ) : null}
+        {game.variant ? (
+          <span className={styles.variant} title={`One version of "${game.variant.name}"`} data-testid="card-variant-tag">
+            Variant · {game.variant.tag} {game.variant.key}
           </span>
         ) : null}
         {writer ? (

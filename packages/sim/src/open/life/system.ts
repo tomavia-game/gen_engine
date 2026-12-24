@@ -1,18 +1,3 @@
-/**
- * The life system as an OpenSystem (id "life", order 50): bystanders who answer and
- * react, barks, companions and street events (docs/FLESHOUT.md, L1).
- *
- * Per playing tick (`world`): lines over heads fade; with the life block, the player's
- * swing lands on bystanders, bystanders react to this step's hits, shots and wrecks,
- * callers come off the witness list, a wanted player is pointed out, a plain Interact on
- * a bystander does the first act, and the street event runs or the scheduler starts one;
- * companions move, fight and heal; characters with barks call out. `sync` fills
- * state.open.companions, .nearby and .event and the event's map marker; `ui` takes the
- * `act` command; `inject` takes `companions` and `worldEvent`.
- *
- * Games without spec.open.life and without barks never reach any of it: nothing here
- * draws a random number, creates saved data or touches a view for them.
- */
 import type { CompanionView, Injection, SimEvent, UiCommand } from "@gen/spec";
 import type { Game } from "../../game";
 import { core } from "../core";
@@ -26,7 +11,6 @@ import { doAct, interactPress, nearbyView } from "./nearby";
 import { tickSay } from "./say";
 import { npcName } from "./texts";
 
-/** Where reading this step's events stopped (per Game, not saved: a save is taken between steps). */
 const cursors = new WeakMap<Game, { list: SimEvent[]; i: number }>();
 
 function scanEvents(g: Game): void {
@@ -50,7 +34,6 @@ export const lifeSystem: OpenSystem = {
     if (!g.d.ow?.life) return;
     const d = life(g);
     if (!fromSave) {
-      // An area change: the event's people stayed behind.
       if (d.evt) finishEvent(g, "missed");
       d.leftovers.length = 0;
     }
@@ -107,7 +90,6 @@ export const lifeSystem: OpenSystem = {
   },
 };
 
-/** A respawn ends the event in progress; companions get up and regroup. */
 function checkRespawn(g: Game): void {
   const d = life(g);
   const n = core(g).respawns;

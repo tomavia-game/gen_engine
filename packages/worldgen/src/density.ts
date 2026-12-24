@@ -1,16 +1,7 @@
-/**
- * The fewest enemies a regional stage should hold (#19): a big forest with
- * three foes in it, or a first level with two, plays as an empty walk. The
- * floor is RAMP (tuning.ts) per walkable area (top view) or stage length
- * (side view), for regions with an enemy mix; towns, arenas, wave regions and
- * open worlds are exempt. The open-field generators top up to it
- * (top/overworld.ts, side/linear.ts) and verify reports stages still short.
- */
 import { RAMP, Tile, type GameSpec } from "@gen/spec";
 
 export interface EnemyFloor {
   need: number;
-  /** Walkable tiles (top view) or stage length in tiles (side view). */
   size: number;
 }
 
@@ -26,7 +17,6 @@ export function enemyFloor(spec: GameSpec, regionId: string, view: "top" | "side
   return { need: Math.floor((size * RAMP.topPer1000) / 1000), size };
 }
 
-/** Points along a route, every `step` tiles, for spreading enemies out. */
 export function routePoints(route: readonly { x: number; y: number }[], step: number): { x: number; y: number }[] {
   const out: { x: number; y: number }[] = [];
   for (let i = 0; i < route.length; i++) {
@@ -41,12 +31,6 @@ export function routePoints(route: readonly { x: number; y: number }[], step: nu
   return out;
 }
 
-/**
- * Up to `missing` points, each the candidate farthest from every enemy so far
- * (placed ones count as they are added), at least `minGap` tiles from all of
- * them. `place` puts one enemy near a point and returns where, or null when it
- * cannot (that point is then dropped). Returns the number placed.
- */
 export function spreadEnemies(
   candidates: { x: number; y: number }[],
   enemies: { x: number; y: number }[],

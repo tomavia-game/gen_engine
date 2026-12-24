@@ -1,4 +1,3 @@
-/** #137: overlapping waves each clear on their own; a rule keyed to wave N fires once when wave N is down. */
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
@@ -37,7 +36,6 @@ describe("overlapping waves (#137)", () => {
     run(g, 30);
     expect(g.state.flags.cleared_1).toBe(true);
     expect(g.d.wavesCleared).toBe(2);
-    // The last wave still comes and clears once.
     for (let i = 0; i < 2000 && (g.d.wave?.n ?? 0) < 3; i++) run(g, 1);
     killIds(g, g.d.wave!.by![3]!);
     run(g, 30);

@@ -1,20 +1,3 @@
-/**
- * Wreck strip harness (scripts/wreck-strip.mjs): one car destroyed by the real sim, drawn by the real 3D
- * renderer. Unlike dev/wreck.ts, nothing is forced on the way to the renderer: the car is spawned into the
- * sim (`spawnVehicle`) and damaged there (`damageVehicle`, cause "shot"), so every stage, the fuse, the
- * blast, the husk and its removal are the sim's own, with the sim's own `destruct` events.
- *
- *   bundle=<path under dev/>   veh=<vehicle id>   camera=overhead|chase|first   quality=low|high
- *   hour=<0..24>   dist=<tiles from the player>   spot=any|dark|lamp|lampold (dark: away from every street
- *   lamp's light; lamp: in the pool of light under one, the car's whole body clear of solids and of the post;
- *   lampold: the pool's middle as picked before, for the record of why that husk moved; the player is moved next to the spot)
- *   at=<x>,<y>   the car's spot, as another camera's run picked it (else picked by `spot`)
- *   r2d=1   the 2D fallback renderer (Renderer2D) instead: no camera to turn, no lamps to look for (spot=any),
- *           no pair (the script takes the car's mask against `ground()`, the canvas before the car was spawned)
- *
- * window.__strip = { hit(stage), blast(maxFrames, after), advance(steps, every), run(n), freeze(on),
- *   shot(), pair(), body(), where(), screen(), info(), near() }. Images are the whole canvas as RGBA base64 copied right after a render.
- */
 import { NO_INPUT, VEHICLE, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent } from "@gen/spec";
 import type { Game } from "@gen/sim";
 import { damageVehicle, spawnVehicle } from "@gen/sim/open/vehicles/index";
@@ -83,8 +66,6 @@ async function main(): Promise<void> {
     for (const c of (open as unknown as { chunks: Map<number, { lamps: Lamp[] }> }).chunks.values()) out.push(...c.lamps);
     return out;
   };
-  // Where the car stands. `dark`: further than 1.5 light radii from every lamp; `lamp`: in a lamp's pool
-  // (OpenWorld3D draws it 0.45 r beside the post). The player is moved beside a lamp spot.
   const spot = q.get("spot") ?? "any";
   const over = camera === "overhead";
   const d0 = num("dist", over ? 5 : camera === "first" ? 6.5 : 6);
@@ -92,11 +73,6 @@ async function main(): Promise<void> {
   let at: { x: number; y: number } | null = null;
   let lampPost: { x: number; y: number } | null = null;
   const lightAt = (x: number, y: number) => lamps().reduce((m, l) => Math.max(m, 1 - Math.hypot(l.x - l.r * 0.45 - x, l.y - y) / (l.r * 1.5)), 0);
-  // The car's whole body must be clear of solids (a lamp post, a wall, a parked prop) and of the post itself,
-  // or the sim shoves it out after the spawn and the husk is measured where it is not (docs/feedback/streams/
-  // b-visuals/strip/README.md, "the husk is not where it blew up"). `carClear` samples a disc of the car's
-  // half length plus a margin on a 0.3-tile grid with the sim's own solid test.
-  // The vehicle of the game asked for (`veh`, any kind), else its first car.
   const ref = (spec.vehicles ?? []).find((v) => v.id === q.get("veh"))?.id ?? (spec.vehicles ?? []).find((v) => v.kind === "car")!.id;
   const kind = (spec.vehicles ?? []).find((d) => d.id === ref)?.kind ?? "car";
   const kindSize = VEHICLE.kind[kind as keyof typeof VEHICLE.kind] ?? VEHICLE.kind.car;
@@ -106,9 +82,6 @@ async function main(): Promise<void> {
       for (let j = -reach; j <= reach + 1e-6; j += 0.3) if (i * i + j * j <= reach * reach && sim.solidAt(x + i, y + j)) return false;
     return true;
   };
-  // Off the carriageway: traffic shoves a husk that lies in its lane (the earlier lamp spot's husk was rammed by a passing
-  // sedan 11 s after the blast and pushed 3.3 tiles; a day spot's at 34 s, 1.5 tiles), so the car's centre stays
-  // `kerb` tiles beyond the edge of every street and avenue the sim's traffic drives.
   const roads = (sim as unknown as { area: { open?: { roads: { nodes: { x: number; y: number }[]; edges: { a: number; b: number; kind: string; w: number }[] } } } }).area.open?.roads;
   const kerb = 1.2;
   const offRoad = (x: number, y: number) => {
@@ -121,20 +94,15 @@ async function main(): Promise<void> {
     }
     return true;
   };
-  // Tall cards (trees, lamp posts, cafe tables: no solid in the sim) of the loaded chunks: kept away from the car's
-  // spot and from the line the camera looks along.
   const tall: { x: number; y: number }[] = [];
   for (const c of (open as unknown as { chunks: Map<number, { cards: Map<unknown, { x: number; y: number; h: number }[]> }> }).chunks.values())
     for (const list of c.cards.values()) for (const k of list) if (k.h > 1.2) tall.push({ x: k.x, y: k.y });
   const tallNear = (x: number, y: number) => tall.filter((t) => Math.hypot(t.x - x, t.y - y) < 2.5).length;
-  // `at=x,y`: the spot another camera's run of the same game and light used (scripts/wreck-strip.mjs), so every
-  // camera shows the same car in the same place; it must still keep the car's body clear of solids.
   if (q.has("at")) {
     const [x, y] = q.get("at")!.split(",").map(Number);
     if (Number.isFinite(x) && Number.isFinite(y) && carClear(x!, y!)) at = { x: x!, y: y! };
   }
   if (!at && spot === "lampold") {
-    // The spot this harness picked before (kept to show why its husk moved): the pool's middle, its square clear only.
     const ls = lamps().filter((l) => clear(l.x - l.r * 0.45, l.y)).sort((a, b) => Math.hypot(a.x - pe.x, a.y - pe.y) - Math.hypot(b.x - pe.x, b.y - pe.y));
     const l = ls[0];
     if (l) (at = { x: l.x - l.r * 0.45, y: l.y }), (lampPost = { x: l.x, y: l.y });
@@ -142,7 +110,6 @@ async function main(): Promise<void> {
   if (!at && spot === "lamp") {
     const ls = lamps().sort((a, b) => Math.hypot(a.x - pe.x, a.y - pe.y) - Math.hypot(b.x - pe.x, b.y - pe.y));
     search: for (const l of ls) {
-      // In the pool OpenWorld3D draws (0.45 r beside the post), nearest its middle first, never within the car's reach of the post.
       const cx = l.x - l.r * 0.45;
       for (const rad of [0, 0.5, 1, 1.5, 2, 2.5, 3])
         for (let k = 0; k < (rad ? 16 : 1); k++) {
@@ -156,31 +123,23 @@ async function main(): Promise<void> {
     }
   }
   if (!at) {
-    // The nearest clear spot; `dark`: the least lit clear spot within about 25 tiles (a lit city has few unlit ones).
     let best = Infinity;
     for (const rad of [d0, d0 + 1, d0 + 2, d0 + 4, d0 + 7, d0 + 11, d0 + 16, d0 + 20]) {
       for (let k = 0; k < 16; k++) {
         const a = (k * Math.PI) / 8;
         const c = { x: pe.x + Math.cos(a) * rad, y: pe.y + Math.sin(a) * rad };
         if (!clear(c.x, c.y) || !carClear(c.x, c.y) || !offRoad(c.x, c.y)) continue;
-        // A tall card beside the car hides it from some side (a lamp post and a cafe set in Canyon Heat by day).
         const score = (spot === "dark" ? lightAt(c.x, c.y) * 100 + rad * 0.01 : rad) + tallNear(c.x, c.y) * 8;
         if (score < best) (best = score), (at = c);
       }
-      // The nearest ring with a spot free of tall cards; one beside a card only when no ring has better.
       if (at && spot !== "dark" && best <= rad) break;
     }
   }
   if (!at) throw new Error(`no ${spot} spot near the player`);
-  // The player stands d0 from the car on clear ground, on the side from which the fewest tall cards (trees,
-  // lamps, props) stand between the camera (about 4 tiles behind the player) and the car or over the car,
-  // so nothing hides the smoke column; ties go to the player's own side.
   const segD = (px: number, py: number, ax: number, ay: number, bx: number, by: number) => {
     const vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / Math.max(1e-6, vx * vx + vy * vy)));
     return Math.hypot(px - ax - vx * t, py - ay - vy * t);
   };
-  // A wall (any solid of the sim) on the line from an eye to the car hides it: in first person a building's
-  // corner hid half the car (wave 4's first strips). Sampled every quarter tile, outside the car's own reach.
   const wallBetween = (ax: number, ay: number) => {
     const n = Math.ceil(Math.hypot(at!.x - ax, at!.y - ay) / 0.25);
     for (let i = 1; i < n; i++) {
@@ -201,8 +160,6 @@ async function main(): Promise<void> {
   }
   cands.sort((a, b) => a.sc - b.sc);
   const spot0 = at;
-  // The player moved to `p`, the camera turned so the car is ahead (chase, first) or to the right of the player
-  // (overhead), the car side-on to the camera, turned half a radian, so the body's length and heading read.
   let heading = 0;
   const stand = (p: { x: number; y: number } | undefined) => {
     if (p && Math.hypot(p.x - pe.x, p.y - pe.y) > 0.3) {
@@ -221,7 +178,6 @@ async function main(): Promise<void> {
   const v = spawnVehicle(sim, ref, at.x, at.y, { dir: 0 })!;
   if (!v) throw new Error(`could not spawn ${ref}`);
   const cards = (open as unknown as { vehicles: { cards: { group: { visible: boolean } } } }).vehicles.cards.group;
-  /** Pixels of the whole frame the vehicle layer changes (sum of RGB over 40): how much of the car the camera sees. */
   const seen3 = () => {
     const grab = () => {
       const cv = document.createElement("canvas");
@@ -247,9 +203,6 @@ async function main(): Promise<void> {
     for (let i = 0; i < 4; i++) frame();
   };
   {
-    // A camera can lose the car behind a building whose walls the sim's solid test does not reach (first person,
-    // wave 4) or behind a prop's card (a crate, a lamp post: overhead in Canyon Heat): every clear spot round the car
-    // is tried with the car in place and the one that sees most of it kept.
     let best: { x: number; y: number } | undefined, bestN = -1;
     for (const c of cands) {
       stand(c.p);
@@ -276,7 +229,6 @@ async function main(): Promise<void> {
     return { w: cv.width, h: cv.height, data: btoa(bin) };
   };
   const mine = (e: SimEvent) => e.t === "destruct" && e.id === v.id;
-  /** Where the sim had the car when it fired its "wreck" (the blast point), and every move of the car after it. */
   let blastAt: { x: number; y: number } | null = null;
   const moves: { s: number; x: number; y: number; vx: number; vy: number; near: { id: number; ref: string; kind: string; d: number; speed: number }[] }[] = [];
   let lastPos = { x: v.x, y: v.y };
@@ -291,7 +243,6 @@ async function main(): Promise<void> {
   };
   const veh3 = (open as unknown as { vehicles: { showDebris: boolean } }).vehicles;
   window.__strip = {
-    /** The sim's damage, down to a stage's share of hp (dented 0.5, smoking 0.2, burning 0); the destruct events it fired. */
     hit: ((stage: "dented" | "smoking" | "burning") => {
       const share = stage === "dented" ? 0.5 : stage === "smoking" ? 0.2 : 0;
       const before = seen.length;
@@ -300,10 +251,6 @@ async function main(): Promise<void> {
       frame();
       return seen.slice(before).filter(mine);
     }) as never,
-    /**
-     * Unfrozen, the sim stepped one frame at a time until it fires this car's `destruct` "wreck" (the fuse runs out
-     * in the sim, never on a clock here); the canvas is copied on that very frame and on `after` frames after it.
-     */
     blast: ((maxFrames: number, after: number) => {
       frozen = false;
       for (let i = 0; i < maxFrames; i++) {
@@ -326,9 +273,7 @@ async function main(): Promise<void> {
       frozen = true;
       return null;
     }) as never,
-    /** Where the husk is now against the blast point (tiles), and every move the sim made of it since, with what was near. */
     where: (() => ({ x: v.x, y: v.y, spawn: spawnAt, blast: blastAt, d: blastAt ? +Math.hypot(v.x - blastAt.x, v.y - blastAt.y).toFixed(3) : null, moves, lampPost, solidAtSpawn: carClear(v.x, v.y) ? "clear" : "touches a solid" })) as never,
-    /** The sim advanced `steps` ticks (1/60 s each), the renderer drawn every `every` of them with their time and events; this car's destruct events on the way, with the seconds into the advance. */
     advance: ((steps: number, every: number) => {
       frozen = false;
       let ev: SimEvent[] = [];
@@ -354,10 +299,6 @@ async function main(): Promise<void> {
     freeze: ((on: boolean) => {
       frozen = on;
     }) as never,
-    /**
-     * The husk's body alone against the same instant without the vehicle layer (dt 0), debris hidden when the
-     * layer draws any (`Vehicles3.showDebris`), for the outline measure: the debris lies outside the body.
-     */
     body: (() => {
       const had = veh3.showDebris;
       veh3.showDebris = false;
@@ -371,12 +312,10 @@ async function main(): Promise<void> {
       r.frame(state(), [], 1, 0);
       return { with: a, without: b };
     }) as never,
-    /** One frame (frozen: the world holds still, the renderer's effects run on), then the canvas. */
     shot: (() => {
       frame();
       return copy();
     }) as never,
-    /** The same instant drawn with and without the vehicle layer (dt 0): the car's silhouette, and the ground under it. */
     pair: (() => {
       r.frame(state(), [], 1, 0);
       const a = copy();
@@ -399,10 +338,8 @@ async function main(): Promise<void> {
       veh: ref, kind, id: v.id, at: { x: v.x, y: v.y }, heading, hp: v.hp, maxHp: v.maxHp, alive: v.alive && !v.gone,
       inSim: !!sim.byId.get(v.id), hour: sim.state.open?.clock?.hour, spot, light: +lightAt(v.x, v.y).toFixed(2), lampsLoaded: lamps().length,
       calls: r.info.calls, tick: sim.state.tick,
-      // The charred bake as the renderer did it (assets/derive.ts CharStats): its work time, the longest slice one frame paid.
       bake: { ...(r as unknown as { tex: { charStats: object } }).tex.charStats },
     })) as never,
-    /** What else is at the car (scripts/wreck-strip.mjs --husk30): vehicles and other entities within 6 tiles, the car's own view, the lamps within 8. */
     near: (() => {
       const me = sim.state.entities.find((e) => e.id === v.id);
       const others = sim.state.entities.filter((e) => e.id !== v.id && Math.hypot(e.x - v.x, e.y - v.y) < 6).map((e) => ({ kind: e.kind, ref: e.ref, d: +Math.hypot(e.x - v.x, e.y - v.y).toFixed(2), flags: e.flags, anim: e.anim }));
@@ -413,10 +350,6 @@ async function main(): Promise<void> {
   window.__ready = true;
 }
 
-/**
- * The same flow on the 2D fallback renderer: the car spawned beside the player (whom the 2D camera follows)
- * and damaged in the sim; `ground()` is the canvas before the car was spawned (the world frozen since).
- */
 async function main2d(spec: GameSpec, world: BuiltWorld, canvas: HTMLCanvasElement): Promise<void> {
   const bundle = (await (await fetch(`./${q.get("bundle")}`)).json()) as { assets: ResolvedAssets };
   const r = new Renderer2D();
@@ -442,8 +375,6 @@ async function main2d(spec: GameSpec, world: BuiltWorld, canvas: HTMLCanvasEleme
     for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (sim.solidAt(x + i * 1.1, y + j * 1.1)) return false;
     return true;
   };
-  // Far enough from the player that the blast does not throw the player into the husk (it shoved a husk 1.4 tiles
-  // at 3), and the car's whole body clear of solids (a lamp post), as in 3D.
   const d0 = num("dist", 4.5);
   const kindSize = VEHICLE.kind[(spec.vehicles ?? []).find((d) => d.id === q.get("veh"))?.kind as keyof typeof VEHICLE.kind] ?? VEHICLE.kind.car;
   const reach = Math.max(kindSize.w, kindSize.h) / 2 + 0.6;
@@ -486,7 +417,6 @@ async function main2d(spec: GameSpec, world: BuiltWorld, canvas: HTMLCanvasEleme
   sim.syncViews();
   for (let i = 0; i < 30; i++) frame();
   const mine = (e: SimEvent) => e.t === "destruct" && e.id === v.id;
-  /** Where the sim had the car when it fired its "wreck" (the blast point), and every move of the car after it. */
   let blastAt: { x: number; y: number } | null = null;
   const moves: { s: number; x: number; y: number; vx: number; vy: number; near: { id: number; ref: string; kind: string; d: number; speed: number }[] }[] = [];
   let lastPos = { x: v.x, y: v.y };

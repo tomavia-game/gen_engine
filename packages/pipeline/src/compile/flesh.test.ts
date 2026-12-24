@@ -1,8 +1,3 @@
-/**
- * The fleshed-out systems in compile (docs/FLESHOUT.md, P2): settings decided from the sheet,
- * the streets and wild sections turned into tables, and every constraint settled so verify's
- * checks of the new systems pass.
- */
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { OPEN_FEATURES, WORLD_EVENTS, available, type GameSpec, type Issue } from "@gen/spec";
@@ -19,7 +14,6 @@ import { obtainable, settleActs, settleExplore, settleWild } from "./open/flesh/
 const fromFixture = (spec: GameSpec, over: Partial<Authoring["axes"]> = {}): Authoring => {
   const d = decompile(spec);
   const open = { ...d.open! };
-  // A fresh generation: no settings, so the sheet decides.
   delete open.settings;
   open.streets = null;
   open.wild = null;
@@ -88,8 +82,6 @@ function valeGame(over: Partial<Authoring["axes"]> = {}) {
   return a;
 }
 
-/* ------------------------------------------------------------------ the plan */
-
 describe("the sheet decides the systems (fleshPlan)", () => {
   it("every enabled system has a mapping and changes the plan of each family it suits", () => {
     for (const f of available(OPEN_FEATURES)) {
@@ -119,7 +111,6 @@ describe("the sheet decides the systems (fleshPlan)", () => {
     expect([vale.jobs, vale.property, vale.life?.talk ?? false]).toEqual([false, false, false]);
     expect(vale.objectives).toContain("tame");
     expect(vale.objectives).not.toContain("tail");
-    // A compact world lowers the tiers, never to zero.
     expect(vale.explore!.secrets).toBe(2);
   });
 
@@ -142,8 +133,6 @@ describe("the sheet decides the systems (fleshPlan)", () => {
   });
 });
 
-/* ------------------------------------------------------------------ compile */
-
 describe("compile builds the systems and settles their constraints", () => {
   it("a city: talk, jobs at their places (one per district), a place to buy, armour in a shop, one companion", () => {
     const { spec, repairs } = compile(cityGame());
@@ -163,15 +152,12 @@ describe("compile builds the systems and settles their constraints", () => {
     for (const j of jobs) expect(lm(j.at)?.poi, j.id).toBe("job");
     const [loft] = spec.properties!;
     expect(loft).toMatchObject({ name: "Quay Loft", vehicle: "scooter" });
-    // The first place to buy is cheap whatever was written.
     expect(loft!.price).toBeLessThanOrEqual(2);
     expect(lm(loft!.at)?.poi).toBe("property");
     expect(spec.items.find((i) => i.id === "padded_vest")).toMatchObject({ kind: "armor", n: 2 });
-    // Dix's shop (the one named) is full in the reference game, so another shop sells it.
     expect(spec.npcs.find((n) => n.id === "dix_halloran")!.shop).toHaveLength(8);
     expect(spec.npcs.filter((n) => n.shop.some((s) => s.item === "padded_vest"))).toHaveLength(1);
     expect(spec.items.find((i) => i.id === "torn_letter")).toMatchObject({ kind: "note", ref: "read_letter" });
-    // No animals or crops in the streets unless asked.
     expect(spec.creatures).toBeUndefined();
     expect(fleshIssues(spec)).toEqual([]);
   });
@@ -194,7 +180,6 @@ describe("compile builds the systems and settles their constraints", () => {
     expect(spec.recipes!.some((r) => r.item === "roast_venison" && r.station)).toBe(true);
     expect(spec.items.find((i) => i.id === "roast_venison")).toMatchObject({ kind: "food", n: 3 });
     expect(spec.open!.explore).toMatchObject({ secrets: 3, collectible: "moon_shell" });
-    // The two notes the wild section wrote, beside the reference game's own two.
     for (const id of ["miners_journal", "burnt_page"]) expect(spec.items.find((i) => i.id === id)?.kind, id).toBe("note");
     expect(spec.open!.life?.companions.map((c) => c.npc) ?? []).toEqual([]);
     expect(fleshIssues(spec)).toEqual([]);
@@ -202,7 +187,6 @@ describe("compile builds the systems and settles their constraints", () => {
 
   it("a crop the crafting section also wrote is one block, and a crop only it wrote is grown from a seed too", () => {
     const a = valeGame();
-    // The reference game's own crop is left out, so the crafting section writes exactly the two below.
     a.open!.crafting!.blocks = a.open!.crafting!.blocks.filter((b) => b.kind !== "crop");
     const blocks = a.open!.crafting!.blocks;
     const crop = (name: string) => ({ ...blocks.find((b) => b.kind === "plant")!, id: "", name, kind: "crop", drop: name, abundance: 0, regions: [] });
@@ -284,7 +268,6 @@ describe("mission stages that use the new objectives", () => {
     const q = (id: string) => spec.quests.find((x) => x.id === id)!;
     expect(q("m3_runner").stages.map((s) => s.objective.type)).not.toContain("tame");
     expect(q("m1_wheels").stages.map((s) => s.objective.type)).toEqual(["reach"]);
-    // No stealth: the tail becomes reaching where it led.
     expect(q("m4_witness").stages[1]!.objective).toMatchObject({ type: "reach", ref: "pier_four" });
     expect(q("m5_relays").stages.map((s) => s.objective.type)).not.toContain("buy");
     expect(repairs.filter((r) => /dropped:|became/.test(r)).length).toBeGreaterThanOrEqual(3);
@@ -300,7 +283,6 @@ describe("mission stages that use the new objectives", () => {
     mission(a, "m1_wheels").stages.push(stage("buy", "Glass Penthouse"));
     const { spec } = compile(a);
     const m1 = spec.quests.find((x) => x.id === "m1_wheels")!;
-    // The first mission has no story money before it: the place is handed over on arrival.
     const last = m1.stages.at(-1)!;
     expect(last.objective.type).toBe("reach");
     expect(last.then.some((x) => x.do === "give_property")).toBe(true);
@@ -333,7 +315,6 @@ describe("mission stages that use the new objectives", () => {
 
   it("a stage that fails when seen gives the player sneak; recruit, world_event and owns name things that exist", () => {
     const a = cityGame({ features: ["bystanders", "companions"] });
-    // Nothing on the way grants sneak, so the player must start able to.
     for (const x of a.open!.missions!.missions) x.rewards = x.rewards.filter((r) => !(r.do === "grant_ability" && r.ref === "sneak"));
     const m = mission(a, "m4_witness");
     Object.assign(m.stages[0]!, { fail: "spotted", failRef: "nightjar" });
@@ -347,7 +328,6 @@ describe("mission stages that use the new objectives", () => {
     expect(spec.player.abilities).toContain("sneak");
     expect(then.filter((x) => x.do === "recruit").map((x) => x.ref)).toEqual(["captain_marrow"]);
     expect(spec.open!.life!.companions.map((c) => c.npc)).toContain("captain_marrow");
-    // No street events in this game: the action goes.
     expect(then.some((x) => x.do === "world_event")).toBe(false);
     expect(fleshIssues(spec)).toEqual([]);
   });
@@ -358,7 +338,6 @@ describe("settling on the assembled spec", () => {
   const fix = (m: string) => void fixes.push(m);
   it("hunger goes off without a food to get; a rod without fish goes, and fish without a rod", () => {
     const s = structuredClone(OPEN_FIXTURES.open_sundered_vale!);
-    // The reference game without its food and its fish: its foods are plain materials and nothing swims.
     for (const i of s.items) if (i.kind === "food") i.kind = "material";
     s.creatures = s.creatures!.filter((c) => c.kind !== "fish");
     s.open!.needs = { hunger: 2, warmth: 1 };
@@ -398,8 +377,6 @@ describe("settling on the assembled spec", () => {
   });
 });
 
-/* ------------------------------------------------------------------ fit */
-
 describe("street event kinds: the pipeline's rule agrees with the engine's", () => {
   const variants = (): [string, GameSpec][] => {
     const city = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
@@ -419,7 +396,6 @@ describe("street event kinds: the pipeline's rule agrees with the engine's", () 
       for (const kind of Object.keys(WORLD_EVENTS)) {
         const s = structuredClone(base);
         s.open!.life = { talk: false, rob: false, events: 2, eventKinds: [kind as never], companions: [] };
-        // verify's life check, which asks the engine's own rule (eventUnfit in @gen/sim).
         const ctx = new CheckCtx(s);
         checkLife(ctx);
         const engine = ctx.issues.some((i) => i.code === "life.event_unfit" && i.severity === "error");

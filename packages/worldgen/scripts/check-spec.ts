@@ -1,7 +1,3 @@
-/**
- * Build and check one spec file (a bundle.json with `spec`, or a bare spec) or fixture.
- *   tsx scripts/check-spec.ts <fixture|path> [seed ...]
- */
 import { readFileSync } from "node:fs";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";

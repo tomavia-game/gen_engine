@@ -1,10 +1,5 @@
 "use client";
 
-/**
- * The Revise section of the creator area: how many edits are left, the request box, the
- * running request's stages, how the last one ended, and the history of counted edits.
- * State lives in useRevision; this component only shows it and keeps the draft text.
- */
 import { useEffect, useId, useRef, useState } from "react";
 import { REVISION_LIMITS } from "@gen/spec";
 import { displayPct } from "../../../lib/progress";
@@ -33,7 +28,6 @@ import styles from "./creator.module.css";
 export function RevisePanel({ revision }: { revision: RevisionState }) {
   const { info, running, ended } = revision;
   const left = editsLeft(info);
-  // The server refuses once the game's attempts are used, whatever edits are left (code review 6, item 6).
   const askable = canAsk(info);
   const attemptsLine = attemptsLeftText(info);
   const [text, setText] = useState("");
@@ -42,7 +36,6 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
   const [touched, setTouched] = useState(false);
   const ids = { box: useId(), count: useId(), help: useId(), notify: useId(), fresh: useId(), uses: useId() };
 
-  // Read on the client only (the server render knows nothing of the browser's permission).
   useEffect(() => setPermission(notifyPermission()), []);
 
   const problem = promptProblem(text);
@@ -52,7 +45,6 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
 
   async function toggleNotify(want: boolean) {
     if (!want) return setNotify(false);
-    // Asked only now, because the creator ticked the box; never on page load.
     if (permission === "default") {
       try {
         const answer = await Notification.requestPermission();
@@ -187,7 +179,6 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
             </p>
           ) : null}
 
-          {/* Said before anything is sent, next to the button that sends it (rulings 6 and 17). */}
           <div className={styles.actions}>
             <button type="submit" className="btn btn-seal" disabled={blocked || (!!problem && touched)} data-testid="revise-submit">
               {revision.submitting ? <span className="spinner" aria-hidden="true" /> : null}
@@ -227,7 +218,6 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
 function Running({ revision }: { revision: RevisionState }) {
   const job = revision.running?.job;
   const now = useNow(true, 250);
-  // Eased and never backwards, as on the progress screen.
   const [pct, setPct] = useState(job?.pct ?? 0);
   const last = useRef(now);
   useEffect(() => {
@@ -235,7 +225,6 @@ function Running({ revision }: { revision: RevisionState }) {
     last.current = now;
     setPct((p) => displayPct(p, job?.pct ?? 0, dt, false));
   }, [now, job?.pct]);
-  // The form it replaces had focus: keep focus in the drawer, on what is happening now.
   const own = useRef<HTMLElement>(null);
   useEffect(() => {
     const ae = document.activeElement;

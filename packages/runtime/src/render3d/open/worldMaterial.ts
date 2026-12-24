@@ -1,15 +1,3 @@
-/**
- * Materials of the open world's static geometry.
- *
- * `makeWorldMaterial`: three's Lambert material (so the sun, the hemisphere
- * fill, point lights, shadows and fog all apply) patched to sample the layer
- * texture array per vertex, cut decals by alpha, light facade windows at
- * night by a hash per window, make glowing blocks glow, and dither a hole in
- * buildings standing between the camera and the player.
- *
- * `makeWaterMaterial`: an animated translucent surface with ripples, a
- * fresnel toward the sky colour and fog.
- */
 import * as THREE from "three";
 import { SEE_THRU_GLSL, type SharedUniforms } from "../billboard";
 import { FACADE_W, WINDOWS_PER, WIN_U0, WIN_U1, WIN_V0, WIN_V1 } from "./fallbackArt";
@@ -18,19 +6,12 @@ import { FACADE_TEX_PER_U, WINDOW_CELL_GLSL } from "./windowCell";
 
 export interface WorldUniforms {
   uLayers: { value: THREE.Texture | null };
-  /** 0 by day to 1 at night: windows and glowing blocks. */
   uNight: { value: number };
-  /** Share of windows lit at night. */
   uLit: { value: number };
-  /**
-   * Cutaway: footprints (x0, z0, x1, z1) of buildings between the camera and the player,
-   * and the height above which each is cut (a high value leaves it whole). See `cutaway.ts`.
-   */
   uCut: { value: THREE.Vector4[] };
   uCutH: { value: number[] };
 }
 
-/** Buildings that can be cut at once (uniform array size). */
 export const MAX_CUT = 12;
 
 export function cutUniforms(): Pick<WorldUniforms, "uCut" | "uCutH"> {
@@ -40,7 +21,6 @@ export function cutUniforms(): Pick<WorldUniforms, "uCut" | "uCutH"> {
 const f = (n: number) => n.toFixed(4);
 
 export function makeWorldMaterial(shared: SharedUniforms, u: WorldUniforms): THREE.MeshLambertMaterial {
-  // Both faces: a building cut away for the camera shows the inside of its far walls as a low rim.
   const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u, { uSeeThru: shared.uSeeThru });
@@ -56,7 +36,6 @@ export function makeWorldMaterial(shared: SharedUniforms, u: WorldUniforms): THR
       sh.fragmentShader
         .replace(
           "#include <clipping_planes_fragment>",
-          // Buildings, roofs and trim between the camera and the player open up; the ground never does.
           `#include <clipping_planes_fragment>
 bool bld = (vMeta.x > 0.5 && vMeta.x < 2.5) || (vMeta.x > 4.5 && vMeta.x < 5.5);
 // Cutaway: buildings standing between the camera and the player drop to a low rim. The lowest cut
@@ -161,7 +140,6 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
 }
 if (vMeta.x > 3.5 && vMeta.x < 4.5) totalEmissiveRadiance += texel.rgb * (0.35 + 0.65 * uNight);`,
         )
-        // The deep end of an island's underside melts into the haze of the void below it.
         .replace(
           "#include <fog_fragment>",
           `#include <fog_fragment>
@@ -179,22 +157,14 @@ export interface WaterUniforms {
   uDeep: { value: THREE.Color };
   uShallow: { value: THREE.Color };
   uSky: { value: THREE.Color };
-  /** Scene light on the water (ambient plus sun), 0..1+. */
   uLight: { value: number };
-  /** Direction toward the sun or moon, for the glint. */
   uSun: { value: THREE.Vector3 };
 }
 
-/**
- * Water: deeper and darker away from the banks (the chunk writes the distance to the shore into
- * `aUvw.x`, 0 on the bank to 1 four tiles out), see-through and lighter in the shallows, a band of
- * foam that laps at the shore, slow ripples and drifting bright streaks so it moves when seen from
- * above, a fresnel toward the sky colour at grazing angles, and a sun or moon glint.
- */
 export function makeWaterMaterial(u: WaterUniforms): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...u } as unknown as Record<string, THREE.IUniform>,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       attribute vec2 aUvw;
       varying vec3 vW;
       varying float vShore;
@@ -207,7 +177,7 @@ export function makeWaterMaterial(u: WaterUniforms): THREE.ShaderMaterial {
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float uTime, uLight;
       uniform vec3 uDeep, uShallow, uSky, uSun;
       varying vec3 vW;

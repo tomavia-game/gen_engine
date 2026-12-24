@@ -1,16 +1,10 @@
-/**
- * Post-processing: the palette grade (saturation, contrast, shadow lift) for
- * every game, and one look per TREATMENTS id. One uber-shader handles the
- * per-pixel work; a thresholded bloom pass adds glow for the treatments that
- * want it.
- */
 import { BlurFilter, Filter, GlProgram, RendererType, Texture, TexturePool, defaultFilterVert, type FilterSystem, type RenderSurface } from "pixi.js";
 import type { Palette } from "@gen/design";
 import { hex, rgb, toHsl } from "../assets/color";
 
 export const TREATMENT_MODES: Record<string, number> = { painted: 0, pixel: 1, silhouette: 2, noir: 3, dream: 4, neon: 5 };
 
-const fragment = /* glsl */ `
+const fragment = `
 in vec2 vTextureCoord;
 out vec4 finalColor;
 uniform sampler2D uTexture;
@@ -123,11 +117,6 @@ const v3 = (c: number) => {
   return new Float32Array([r / 255, g / 255, b / 255]);
 };
 
-/**
- * The accent colour as it survives the treatment. Noir keeps one hue in
- * colour; a foliage-range accent would leave whole lawns green, so it falls
- * back to red. Telegraphs use this so warnings stay coloured.
- */
 export function treatmentAccent(p: Palette, treatment: string): number {
   const a = hex(p.accent);
   if (treatment !== "noir") return a;
@@ -185,7 +174,7 @@ export class PostFilter extends Filter {
   }
 }
 
-const brightFrag = /* glsl */ `
+const brightFrag = `
 in vec2 vTextureCoord;
 out vec4 finalColor;
 uniform sampler2D uTexture;
@@ -197,7 +186,7 @@ void main() {
   finalColor = vec4(c.rgb * k, c.a * k);
 }`;
 
-const combineFrag = /* glsl */ `
+const combineFrag = `
 in vec2 vTextureCoord;
 out vec4 finalColor;
 uniform sampler2D uTexture;
@@ -209,7 +198,6 @@ void main() {
   finalColor = vec4(c.rgb + b.rgb * uStrength, c.a);
 }`;
 
-/** Thresholded bloom: extract brights, blur, add back. */
 export class BloomFilter extends Filter {
   private bright = new Filter({
     glProgram: GlProgram.from({ vertex: defaultFilterVert, fragment: brightFrag, name: "gen-bright" }),
@@ -245,7 +233,6 @@ export class BloomFilter extends Filter {
   }
 }
 
-/** Bloom settings per treatment: [threshold, strength, blur]; null for none. */
 export function bloomFor(treatment: string): [number, number, number] | null {
   switch (treatment) {
     case "dream":

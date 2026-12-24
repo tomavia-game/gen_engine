@@ -1,9 +1,3 @@
-/**
- * Day and night for the 2D open world: the light map's ambient follows the sim's
- * clock continuously (docs/OPENWORLD.md: "night by the existing lighting pass
- * driven by clock.sun"), warm at dawn and dusk, blue and dark at night, with lamps,
- * windows and headlights punching light holes. Pure; tested.
- */
 import type { ClockView } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { hex, mix } from "../../assets/color";
@@ -14,12 +8,10 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** How dark it is, 0 (full day) to 1 (deep night), from the sun height. */
 export function nightness(clock: Pick<ClockView, "sun">): number {
   return 1 - smooth(0.12, 0.42, Number.isFinite(clock.sun) ? clock.sun : 1);
 }
 
-/** The light preset for the clock: ambient level, colour cast, player light and glow strength. */
 export function clockPreset(clock: ClockView, p: Palette): LightPreset {
   const n = nightness(clock);
   const twilight = clock.phase === "dawn" || clock.phase === "dusk" ? 1 - Math.abs(n - 0.5) * 2 : 0;

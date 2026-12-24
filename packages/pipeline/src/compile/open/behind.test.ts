@@ -1,8 +1,3 @@
-/**
- * A district reached only through a special region (issue #268, lagoon-cup of round D: Sunbar Lagoon hung from
- * the dungeon "The Great Lock", whose one door was in Copper Reach, so no way led into it). Reduced fixture: the
- * city reference game with Cinder Yards joined only to the Nightjar Tower (door in the Glass Mile).
- */
 import { describe, expect, it } from "vitest";
 import { districtAt, parseSpec, Tile, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -21,7 +16,6 @@ function behindTower(): GameSpec {
   return parseSpec(raw);
 }
 
-/** Districts a walk from the start enters with every door open (water, walls and seal blocks still stop it). */
 function walked(spec: GameSpec, seed: number): Set<string> {
   const world = buildWorld(spec, seed);
   const a = world.areas.open!;
@@ -64,7 +58,6 @@ describe("a district reached only through a special region (#268)", () => {
     expect(staticCheck(spec).issues.filter((i) => i.severity === "error")).toEqual([]);
     const w = buildWorld(spec, 1);
     expect(checkOpenWorld(spec, w).issues).toEqual([]);
-    // With every door open, a walk from the start never reached the yards before, and does now.
     for (const seed of [1, 2]) {
       expect(walked(behindTower(), seed).has("cinder_yards")).toBe(false);
       expect(walked(spec, seed).has("cinder_yards")).toBe(true);

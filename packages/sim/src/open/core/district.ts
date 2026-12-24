@@ -1,10 +1,3 @@
-/**
- * District tracking: in an open area the "region" of region-based logic is the district
- * under the player. Entering a district shows its banner the first time and fires
- * `enter_region`; `reach` and `clear` objectives and the `in_region` condition read the
- * district. Outside the open area (interiors, special regions) the area's own region
- * applies, as in every other game.
- */
 import { districtAt, type Area, type Objective } from "@gen/spec";
 import type { Game } from "../../game";
 import type { QuestData } from "../../data";
@@ -15,14 +8,12 @@ import { OBJECTIVE_IMPLS, clearSpares, type ObjectiveImpl } from "../../logic/qu
 import { cache, core } from "./data";
 import { syncGone } from "./stream";
 
-/** The district under the player in the open area, else the current area's region. */
 export function currentRegion(g: Game): string {
   const a = g.area;
   if (!a) return "";
   return a.open ? districtAt(a, g.player.x, g.player.y) : a.regionId;
 }
 
-/** Per playing tick: notice a change of district. */
 export function tickDistrict(g: Game): void {
   if (!g.area.open) return;
   const c = core(g);
@@ -32,14 +23,10 @@ export function tickDistrict(g: Game): void {
   enteredRegion(g, now);
 }
 
-/** After an area load: the district the player stands in now (no signal: the load itself announces the area). */
 export function settleDistrict(g: Game): void {
   core(g).district = g.area.open ? districtAt(g.area, g.player.x, g.player.y) : "";
 }
 
-/* ------------------------------------------------- region-based logic */
-
-/** Enemy and boss spawn uids of each district of an open area (static per world). */
 const districtSpawns = new WeakMap<Area, Map<string, string[]>>();
 
 function hostileUids(a: Area, region: string): string[] {
@@ -58,7 +45,6 @@ function hostileUids(a: Area, region: string): string[] {
   return m.get(region) ?? [];
 }
 
-/** The open area that holds a district, if `region` is one. */
 function openAreaOf(g: Game, region: string): Area | undefined {
   for (const id in g.world.areas) {
     const a = g.world.areas[id]!;
@@ -67,11 +53,6 @@ function openAreaOf(g: Game, region: string): Area | undefined {
   return undefined;
 }
 
-/**
- * A district is cleared once the player has been there and every enemy and boss the
- * world placed in it is defeated. Ambient spawns do not count: they never end. Bosses
- * in `spare` (a mission's later stage fights them: clearSpares) do not count either.
- */
 export function districtCleared(g: Game, region: string, spare: readonly string[] = []): boolean | undefined {
   const a = openAreaOf(g, region);
   if (!a) return undefined;
@@ -91,7 +72,6 @@ export function districtCleared(g: Game, region: string, spare: readonly string[
   return uids.every((u) => set.has(u));
 }
 
-/** Wrap the core reach and clear objectives and in_region so districts count as regions. */
 export function registerDistrictLogic(): void {
   const reach = OBJECTIVE_IMPLS.reach!;
   if (!(reach as { owDistrict?: boolean }).owDistrict) {

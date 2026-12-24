@@ -34,9 +34,22 @@ describe("judge packets", () => {
     expect(readdirSync(folder).sort()).toEqual(["A.webp", "B.webp", "C.webp", "brief.md"]);
     const text = readdirSync(folder).map((f) => f + readFileSync(path.join(folder, "brief.md"), "utf8")).join("") + rubricText("vector");
     expect(text).not.toMatch(/m1|m2|m3|gpt|claude|subq/i);
-    // Letters are not the same model in every folder.
     const orders = Object.values(a.key.folders).map((f) => Object.values(f).map((x) => x.run).join(","));
     expect(new Set(orders).size).toBeGreaterThan(1);
+  });
+
+  it("lists the style references by their path and copies none of them", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "judge-"));
+    const runs = [run("m1")];
+    mkdirSync(path.join(dir, "samples/vector/m1"), { recursive: true });
+    for (const it of runs[0]!.items) writeFileSync(path.join(dir, "samples", it.samples![0]!.slice("/eval-samples/".length)), it.item);
+    await pack({
+      suite: "vector", runs, briefs: {}, sampleFile: (p) => path.join(dir, "samples", p.slice("/eval-samples/".length)),
+      references: (item) => [`library/${item}-a.webp`, `library/${item}-b.webp`], outDir: path.join(dir, "packets"),
+    });
+    const folder = path.join(dir, "packets/vector/tree-r1");
+    expect(readdirSync(folder).sort()).toEqual(["A.webp", "brief.md", "refs.md"]);
+    expect(readFileSync(path.join(folder, "refs.md"), "utf8")).toContain("- `library/tree-a.webp`\n- `library/tree-b.webp`\n");
   });
 
   it("merges every valid score, keeps each judge's score and reports what it ignored", async () => {
@@ -53,6 +66,6 @@ describe("judge packets", () => {
     expect(out.runs[0]!.summary["judged.readability"]).toMatchObject({ mean: 3, min: 3, max: 3, n: 1 });
     expect(out.runs[0]!.notes.join(" ")).toMatch(/blind judges/);
     expect(out.runs[1]!.items.every((i) => !i.judged)).toBe(true);
-    expect(out.ignored).toHaveLength(3); // style is not in the vector rubric, Z is not a letter, 9 is not a score
+    expect(out.ignored).toHaveLength(3);
   });
 });

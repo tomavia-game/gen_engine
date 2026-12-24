@@ -1,8 +1,3 @@
-/**
- * Reaching givers (#16): in an open world, E talks to the person the player is sent to,
- * and people win over a nearer sign; a vehicle delivered to a giver's door is moved off
- * the door once the player gets out.
- */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Button, type GameSpec } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -27,7 +22,6 @@ function game(mut?: (s: GameSpec) => void): Game {
 }
 
 describe("E by a giver", () => {
-  /** A sign half a tile from the player and a giver a full tile away. */
   function signBeside(g: Game): { npc: Entity; sign: Entity } {
     const npc = live(g).find((e) => e.kind === "npc" && e.active && e.alive)!;
     const sign = live(g).find((e) => e.kind === "object" && e.variant === "sign")!;
@@ -73,7 +67,6 @@ describe("E by the person the guide sends the player to", () => {
     const target = people[0]!;
     const other = people.find((e) => e !== target)!;
     expect(target && other).toBeTruthy();
-    // The player a step from the target, the other person almost on top of the player.
     place(g, target.x, target.y + 1.1);
     other.x = g.player.x + 0.25;
     other.y = g.player.y;
@@ -107,7 +100,6 @@ describe("a delivered vehicle", () => {
     van.y = door.y;
     run(g, 3);
     expect(g.d.quests.find((q) => q.id === "m")!.state).toBe("done");
-    // Still in it: it stays where it is.
     expect(Math.abs(van.x - door.x) + Math.abs(van.y - door.y)).toBeLessThan(0.01);
     driving = null;
     place(g, door.x + 2, door.y + 2);

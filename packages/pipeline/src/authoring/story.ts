@@ -1,14 +1,3 @@
-/**
- * The story bible (docs/FLESHOUT.md, P1): one top-model call after the brief that
- * every later stage of an open world reads, so missions, dialogue and barks agree.
- *
- * It holds the premise, the player character, the rival, a cast of eight to twelve
- * named characters with what each wants and how they relate, three acts (each with a
- * turning point and the outline of its story missions, which gives the per-act mission
- * calls a shared id plan), the finale, the choices whose flags later content reads, and
- * two or three endings (the last unconditional). Plain words and names only: no
- * numbers, no mechanics.
- */
 import { S, type Infer } from "../schema/builder";
 
 export const storySchema = () =>
@@ -34,7 +23,7 @@ export const storySchema = () =>
     }), "8-12 named characters, the brief's cast first, including the rival and every mission giver."),
     acts: S.arr(S.obj({
       title: S.str("Under 40 chars."),
-      intro: S.str("One plain sentence shown when the act begins: what changed and what the player is after now."),
+      intro: S.str("One short sentence shown when the act begins: what changed."),
       turn: S.str("The turning point that ends the act, in one sentence."),
       missions: S.arr(S.obj({
         title: S.str("Story mission title, under 40 chars."),
@@ -57,12 +46,11 @@ export const storySchema = () =>
     endings: S.arr(S.obj({
       id: S.str("lower_snake_case id that set_ending actions name (free_and_clear)."),
       title: S.str("Under 50 chars."),
-      text: S.str("What happened, plainly, under 240 chars (the writing-endings skill)."),
+      text: S.str("What happened, in one or two short sentences (the writing-endings skill)."),
       flag: S.str("The choice flag this ending needs, or \"\" for the ending shown otherwise."),
       set: S.bool("true: needs the flag set; false: needs it unset."),
     }), "2-3 endings; the last one has flag \"\" and always applies."),
   });
 export type StoryOut = Infer<ReturnType<typeof storySchema>>;
 
-/** How many acts the bible writes; the spec allows five. */
 export const STORY_ACTS = 3;

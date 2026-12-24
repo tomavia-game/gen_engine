@@ -1,4 +1,3 @@
-/** Summarise smoke results: tsx scripts/smoke-report.ts [results dir] */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 

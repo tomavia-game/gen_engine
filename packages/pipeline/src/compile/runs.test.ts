@@ -1,7 +1,3 @@
-/**
- * #220: a new regional game built in runs whose floors are chambers gets run worlds (meta.runs); a rebuild
- * of a stored game keeps what it had; the text and the creator's lines stop saying the rooms never change.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec, RUNS_DEFAULT, type GameSpec } from "@gen/spec";

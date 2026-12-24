@@ -1,11 +1,3 @@
-/**
- * The core of the request (#38): the regional ladder's last rungs keep the genre's beats and the
- * structure, and a job whose only passing rung would lose them fails with a plain reason
- * instead of shipping one flat boss room.
- *
- * The platformer is a stored smoke result (a hard precision platformer, five regions with
- * platforming, hazards and vertical beats), not a hand-written spec.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
@@ -20,7 +12,6 @@ import { CostMeter } from "../providers/cost";
 import { Deadline, type Clock } from "../util/clock";
 import { PipelineError } from "../errors";
 
-// The verifier: static checks find nothing; a full run is won only by a game of one region (the flat arena).
 vi.mock("../adapters/verify", () => ({
   playtestsAvailable: () => true,
   textFinder: () => [],
@@ -73,7 +64,6 @@ describe("the last rungs keep the core", () => {
       if (!core.regions[r.id]) continue;
       expect(coreBeats(r).length, r.id).toBe(1);
     }
-    // The climb with hazards keeps its hazards, not the wall-jump shaft the bot fails on.
     expect(coreBeats(out.regions.find((r) => r.id === "burning_atrium")!)[0]!.beat).toBe("hazards");
     expect(coreLost(core, out)).toEqual([]);
   });
@@ -99,7 +89,6 @@ describe("the last rungs keep the core", () => {
     expect(spineFix(false, NO_CORE).apply(s)).toEqual(spineFix(false).apply(s));
     const single = spineFix(true).apply(s).spec;
     expect(single.regions.length).toBe(1);
-    // Today's bare leaves no genre beat at all: the fault #38 is about.
     expect(bareRegionsFix(ids).apply(s).spec.regions.some((r) => r.beats.some((b) => (CHALLENGE as readonly string[]).includes(b.beat)))).toBe(false);
   });
 
@@ -107,7 +96,6 @@ describe("the last rungs keep the core", () => {
     const authored = bird();
     const out = bareRegionsFix(authored.regions.map((r) => r.id), core).apply(authored).spec;
     const changes = creatorChanges(authored, out);
-    // Said once, by placeLines (#48): "<Place>" was made simpler …: it lost its hazard section …
     expect(changes.some((c) => /^".+" was made simpler to make the game playable: it lost .*(jumping section|hazard section|climb|moving platforms)/.test(c))).toBe(true);
   });
 });
@@ -126,8 +114,6 @@ describe("the ladder fails honestly rather than ship another game", () => {
     prompt: "", gameId: "core-test", seed: stored.spec.meta.seed, axes: a, preferences: [], log: () => {}, timings: {}, notes: [], progress: async () => {},
   });
   const sections = stored.sections as Sections;
-  // The stored brief promises "no attack" (its checklist entry `uses_weapon_kind none`), so the build takes the
-  // fights out before the ladder runs (stages/promises.ts). The same game without that promise keeps its boss.
   const armed = (): Sections => {
     const s = JSON.parse(JSON.stringify(stored.sections)) as Sections;
     s.brief.checklist = s.brief.checklist.filter((c) => !(c.check === "uses_weapon_kind" && c.ref === "none"));
@@ -138,11 +124,9 @@ describe("the ladder fails honestly rather than ship another game", () => {
     const err = await verifyAndRepair(run(axes), armed()).then(() => null, (e: unknown) => e);
     expect(err).toBeInstanceOf(PipelineError);
     const e = err as PipelineError;
-    // What still failed was the final fight (the fake bot loses in the boss's place): the reason names it first.
     expect(e.message).toMatch(/^The test player could not beat .+, and cutting the game down further would lose .+, so we stopped instead of giving you a single Bell Tower\. Try again/);
     expect(e.detail?.code).toBe("structure.core_lost");
     expect(e.detail?.issues?.[0]).toMatch(/^structure\.core_lost /);
-    // The bot lost in the boss's place, which has nothing to bare: spine was played and lost, single was not offered.
     expect(e.detail?.tried).toContain("spine");
     expect(e.detail?.issues?.[0]).toMatch(/single: not offered/);
     expect(e.detail?.tried).not.toContain("single");
@@ -152,7 +136,6 @@ describe("the ladder fails honestly rather than ship another game", () => {
     const err = await verifyAndRepair(run(axes), sections).then(() => null, (e: unknown) => e);
     expect(err).toBeInstanceOf(PipelineError);
     const e = err as PipelineError;
-    // The fights went first, to keep the promise, so no boss is left for the reason to name.
     expect((e.detail?.ladder as { fixes: string[] } | undefined)?.fixes.join("\n")).toMatch(/^peace: bosses removed: the_blaze$/m);
     expect((e.detail?.spec as GameSpec | undefined)?.bosses).toEqual([]);
     expect(e.message).toBe("We could not make Bell Tower playable: the test player kept losing there, so we stopped instead of giving you that one place alone. Try again, or ask for a shorter or easier game.");

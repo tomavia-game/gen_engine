@@ -1,18 +1,3 @@
-/**
- * Nature and blocks.
- *
- * `scatterTrees`: districts whose trees are not blocks get Solid trees (with
- * tall decor) in forest fields from a noise field, never touching each other so
- * the woods stay walkable; barren biomes get boulders instead.
- *
- * `placeBlocks` (games with blocks): each block with `abundance > 0` is
- * scattered on free natural ground of its districts at BLOCKS.density: trees by
- * a forest noise field with spacing, rock and ore in clusters of 3 to 8 (ore
- * near cliffs and high ground), plants and the rest scattered. Roads, clearings
- * and crossings stay clear. Pockets walled in by blocks are opened again. Then a
- * supply pass makes sure natural blocks yield at least three times what the
- * recipes and objectives need, adding clusters near the district centre.
- */
 import { BLOCKS, Tile, slot, type Block } from "@gen/spec";
 import { demandOfSpec } from "./demand";
 import { valueNoise } from "./noise";
@@ -23,7 +8,6 @@ const WOODED = new Set(["forest", "meadow", "autumn_woods", "jungle", "swamp", "
 const BARREN = new Set(["desert", "volcano", "cave", "crystal_cave", "ruins", "alien", "beach"]);
 const TREE_SHARE = [0, 0.012, 0.025, 0.04, 0.06, 0.085];
 
-/** Supply against demand per item, for the world check. */
 export interface Supply {
   item: string;
   supply: number;
@@ -43,7 +27,6 @@ function freeCells(g: OpenGen, d: District): number[] {
   return out;
 }
 
-/** No block or tree on any of the 8 neighbours. */
 function lonely(g: OpenGen, i: number): boolean {
   const { N } = g;
   const x = i % N;
@@ -57,10 +40,6 @@ function lonely(g: OpenGen, i: number): boolean {
   return true;
 }
 
-/**
- * Items ordered by descending score with a bucket sort (linear time; ties and
- * near-ties keep their input order), for ranking thousands of candidate cells.
- */
 export function rankDesc<T>(items: T[], score: Float64Array): T[] {
   const n = items.length;
   if (!n) return [];
@@ -77,7 +56,6 @@ export function rankDesc<T>(items: T[], score: Float64Array): T[] {
   return out;
 }
 
-/** Candidates ranked by a forest noise field (with jitter), for trees. */
 function forestOrder(g: OpenGen, cells: number[], seed: number, rng: ReturnType<OpenGen["rng"]["fork"]>): number[] {
   const N = g.N;
   const score = new Float64Array(cells.length);
@@ -126,7 +104,6 @@ export function placeBlocks(g: OpenGen, sx: number, sy: number): void {
       scatter(g, d, def, bi, count, rng);
     }
   }
-  // Blocks never wall off land: cut the cheapest way back in through natural blocks.
   linkPockets(g, sx, sy, (i) => g.block[i] > 0 && !g.gate[i] && g.tile[i] === Tile.Solid, (i) => { g.block[i] = 0; g.tile[i] = Tile.Empty; }, 1);
   supplyPass(g, sx, sy, defs);
 }
@@ -151,7 +128,6 @@ function scatter(g: OpenGen, d: District, def: Block, bi: number, count: number,
     return n;
   }
   if (def.kind === "rock" || def.kind === "ore") {
-    // Cluster centres favour high ground and cliffs (ore strongly so).
     const ore = def.kind === "ore";
     const cand = cells.filter((_, k) => k % 3 === 0);
     const sc = new Float64Array(cand.length);
@@ -171,7 +147,6 @@ function scatter(g: OpenGen, d: District, def: Block, bi: number, count: number,
     }
     return n;
   }
-  // Plants and the rest: scattered singles, a little clumped by noise.
   const seed = rng.int(1, 1 << 30);
   const sc = new Float64Array(cells.length);
   cells.forEach((i, k) => { const x = i % N, y = (i - x) / N; sc[k] = valueNoise(x, y, 12, seed) + rng.range(0, 0.5); });
@@ -185,7 +160,6 @@ function scatter(g: OpenGen, d: District, def: Block, bi: number, count: number,
   return n;
 }
 
-/** A blob of up to n blocks grown from a cell over free ground. */
 function cluster(g: OpenGen, start: number, n: number, rng: ReturnType<OpenGen["rng"]["fork"]>, put: (i: number) => void): number {
   const N = g.N;
   const cells = [start];

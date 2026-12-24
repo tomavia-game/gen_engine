@@ -1,17 +1,10 @@
-/**
- * The bot's view of the loaded area's collision: static tile classes from the
- * built world, live solidity from `Sim.solidAt` (doors, push blocks, broken
- * walls), plus a reusable binary-heap A*.
- */
 import { Tile, type Area, type Sim } from "@gen/spec";
 
 export const isSolidTile = (t: number) => t === Tile.Solid || t === Tile.Breakable;
 
-/** Live collision snapshot of one area, rebuilt when the bot sees the world change. */
 export class LiveGrid {
   readonly w: number;
   readonly h: number;
-  /** Static tile class, but Solid where the sim currently has a solid cell. */
   readonly t: Uint8Array;
   constructor(readonly area: Area, sim: Sim) {
     this.w = area.w;
@@ -31,7 +24,6 @@ export class LiveGrid {
     if (y >= this.h) return this.area.view === "side" ? Tile.Empty : Tile.Solid;
     return this.t[y * this.w + x]!;
   }
-  /** Hash of the live solidity, to notice doors opening and walls breaking. */
   static signature(area: Area, sim: Sim, cells: readonly number[]): string {
     let s = "";
     for (const c of cells) s += sim.solidAt((c % area.w) + 0.5, Math.floor(c / area.w) + 0.5) ? "1" : "0";
@@ -39,7 +31,6 @@ export class LiveGrid {
   }
 }
 
-/** Minimal binary heap A* over n nodes with caller-supplied neighbours. */
 export class AStar {
   private g: Float64Array;
   private from: Int32Array;
@@ -57,10 +48,6 @@ export class AStar {
     this.hf = new Float64Array(n * 4 + 8);
   }
 
-  /**
-   * Returns the node path from `start` to the first node where `goal` holds, or null.
-   * `edges(i, out)` pushes [neighbour, cost] pairs; `h(i)` is an admissible estimate.
-   */
   search(start: number, goal: (i: number) => boolean, edges: (i: number, push: (j: number, c: number) => void) => void, h: (i: number) => number, maxExpand = 200_000): number[] | null {
     const gen = ++this.gen;
     let size = 0;

@@ -1,8 +1,3 @@
-/**
- * The open core as an OpenSystem (order 0): it runs first in every hook, so other
- * systems see the clock, the district and the streamed world of this tick, and can add
- * to state.open after the core has reset it.
- */
 import { OPEN, OPEN_FAIR, type Injection, type UiCommand } from "@gen/spec";
 import type { Game } from "../../game";
 import type { OpenSystem } from "../systems";
@@ -16,7 +11,6 @@ import { respawnGrace } from "./safety";
 import { tickAutosave } from "./save";
 import { indexLive, stream, syncGone } from "./stream";
 
-/** Hostile world spawns stay out during the respawn grace only near the player. */
 function hostileOk(g: Game) {
   const grace = respawnGrace(g) > 0;
   const p = g.player;
@@ -24,7 +18,6 @@ function hostileOk(g: Game) {
   return (x: number, y: number) => !grace || (x - p.x) ** 2 + (y - p.y) ** 2 >= R2;
 }
 
-/** Stream now (after a load, a teleport or an injection) instead of waiting for the next pass. */
 export function streamNow(g: Game): void {
   if (!g.area.open) return;
   stream(g, hostileOk(g));
@@ -41,7 +34,6 @@ export const coreSystem: OpenSystem = {
     g.d.state.open ??= emptyOpenView();
     const k = resetCache(g);
     k.area = g.area.id;
-    // The home is known from the start: no discovery toast for it.
     const home = g.spec.open?.home;
     if (home && !c.found.includes(home)) c.found.push(home);
     loadExplored(g);

@@ -1,25 +1,5 @@
-/**
- * Open-world 3D harness: an open-world game bundle (spec, world, library
- * assets from scripts/build-open3d.ts) drawn by Renderer3D from the scripted
- * state in dev/openState.ts, or from the real sim with `sim=1` once the open
- * core can play the world.
- *
- *   game=open_saltmarrow|open_sundered_vale
- *   flesh=1       the dev variant with every fleshing-out system on (bundle <game>_flesh.json, built by
- *                 scripts/build-open3d.ts --flesh)
- *   camera=overhead|chase|first   the camera mode (F1)
- *   at=<x,y>      sim=1 only: put the player at a tile (also works with flesh=1)
- *   hour=<0..24>  sweep=<hours per second>  drive=1  chase=1  build=1
- *   yaw=<degrees> turn the camera   t=<seconds of play first>   quality=low|high
- *   perf=<frames> measure frame cost and the renderer's counters   freeze=1 stop after pre-roll
- *   at=<x,y> veh=<id>  sim=1 only: put the player at a tile, in a vehicle
- *   nearfade=0    draw scenery cards whole at the lens (as before #194, ../src/render3d/billboard.ts CARD_NEAR)
- *   labelfit=0    draw world labels unfitted (as before ../src/render3d/open/flesh/labelFit.ts), for before shots
- *   signover=0    signs depth tested unless the fit moved them (as before #193)   hudreserve=0  labels may cover the HUD's corners
- *   crowd=<n>     add n pedestrians and cars (the game's own looks) around the player to the state the
- *                 renderer draws, never to the sim, so draw calls can be measured at the sim's 200-odd cap
- */
-import type { BuiltWorld, EntityView, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
+import { Button, FeelSpec, type BuiltWorld, type EntityView, type FeelView, type GameSpec, type InputFrame, type ResolvedAssets, type Sim, type SimEvent, type SimState } from "@gen/spec";
+import { lookCursor, lookHeading, rotateByYaw } from "../src/input/camera";
 import { Renderer3D } from "../src/render3d";
 import { replaceRetiredFiles } from "../src/assets/retired";
 import { resolveCreateSim } from "../src/player/deps";
@@ -36,7 +16,40 @@ declare global {
     __error?: string;
     __r3?: Renderer3D;
     __perf3?: Record<string, number>;
+    __play?: (frames: number, input?: PlayInput) => PlayOut;
   }
+}
+
+interface PlayInput {
+  forward?: number;
+  strafe?: number;
+  buttons?: number;
+  turn?: number;
+  tilt?: number;
+  every?: number;
+}
+
+interface PlayOut {
+  x: number;
+  y: number;
+  speed: number;
+  fov: number;
+  eye: number;
+  pitch: number;
+  roll: number;
+  weapon: string;
+  feel: FeelView | null;
+  events: string[];
+}
+
+function feelFromQuery(text: string): unknown {
+  const [model, ...rest] = text.split(",");
+  const out: Record<string, unknown> = { model };
+  for (const part of rest) {
+    const [k, v] = part.split(":");
+    if (k && v !== undefined) out[k] = /^\d+$/.test(v) ? Number(v) : v;
+  }
+  return out;
 }
 
 const q = new URLSearchParams(location.search);
@@ -47,14 +60,16 @@ async function main(): Promise<void> {
   const file = q.get("flesh") === "1" ? `${name}_flesh` : name;
   const bundle = (await (await fetch(`./dist/open3d/${file}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets };
   const { spec, world, assets } = bundle;
-  // nosky=1: the negative control for open sky (scripts/sky-check.mjs): every `terrain:<biome>:sky`
-  // floor becomes a plain floor, which is exactly what the renderers drew before open sky existed.
+  if (q.has("feel")) {
+    const feel = FeelSpec.safeParse(feelFromQuery(q.get("feel")!));
+    if (!feel.success) throw new Error(`unknown handling model: ${q.get("feel")}`);
+    spec.feel = feel.data;
+  }
   if (q.get("nosky") === "1") for (const a of Object.values(world.areas)) for (const m of a.materials) if (m?.key.endsWith(":sky")) m.key = m.key.replace(/:sky$/, ":floor");
   if (q.get("labelfit") === "0") LABEL_FIT.on = false;
   if (q.get("signover") === "0") SIGN_OVER.on = false;
   if (q.get("hudreserve") === "0") HUD_RESERVE.on = false;
   if (q.get("signbody") === "0") SIGN_BODY.on = false;
-  // The reserved corners the renderer uses now (from the canvas's CSS size once it is known).
   (window as unknown as { __hudReserved: typeof hudReservedNow }).__hudReserved = hudReservedNow;
   if (q.get("nearfade") === "0") CARD_NEAR.on = false;
   if (q.get("seatview") === "0") SEAT_VIEW.on = false;
@@ -75,13 +90,57 @@ async function main(): Promise<void> {
     const createSim = resolveCreateSim();
     if (!createSim) throw new Error("createSim is not available");
     const sim: Sim = createSim({ spec, world, seed: num("seed", 1), autostart: true });
-    // at=x,y puts the player there (and veh=<id> in a vehicle of the game's own).
     if (q.has("at")) {
       const [ax, ay] = q.get("at")!.split(",").map(Number);
       sim.inject({ pos: { x: ax!, y: ay! } });
     }
     if (q.has("veh")) sim.inject({ vehicle: q.get("veh")! });
+    if (q.has("items")) {
+      const items: Record<string, number> = {};
+      for (const part of q.get("items")!.split(",")) {
+        const [id, n] = part.split(":");
+        if (id) items[id] = Number(n ?? 1);
+      }
+      sim.inject({ items, noTutorial: true });
+    }
     (window as unknown as { __sim: Sim }).__sim = sim;
+    (window as unknown as { __buttons: Record<string, number> }).__buttons = {
+      attack: Button.Attack, secondary: Button.Secondary, dash: Button.Dash, jump: Button.Jump, next: Button.Next, prev: Button.Prev, sneak: Button.Sneak, reload: Button.Reload,
+    };
+    window.__play = (frames, input = {}) => {
+      const seen: string[] = [];
+      const every = Math.max(1, input.every ?? 1);
+      let held: SimEvent[] = [];
+      for (let i = 0; i < frames; i++) {
+        if (input.turn || input.tilt) r.lookBy((input.turn ?? 0) / 60, (input.tilt ?? 0) / 60);
+        const yaw = r.view().yaw ?? 0;
+        const m = rotateByYaw(input.strafe ?? 0, -(input.forward ?? 0), yaw);
+        const look = lookHeading(yaw);
+        const pe = sim.state.entities.find((e) => e.id === sim.state.player.entity);
+        const frame: InputFrame = { moveX: m.x, moveY: m.y, aimX: 0, aimY: 0, buttons: input.buttons ?? 0, look };
+        if (pe) frame.cursor = lookCursor(pe.x, pe.y, look, null);
+        sim.step(frame);
+        const ev = sim.drainEvents();
+        for (const e of ev) if (e.t === "feel" || e.t === "weapon" || e.t === "attack") seen.push(e.t === "feel" ? `feel:${e.fx}` : e.t === "weapon" ? `weapon:${e.state}` : "attack");
+        held.push(...ev);
+        if ((i + 1) % every === 0 || i === frames - 1) {
+          r.frame(sim.state, held, 1, (((i % every) + 1) || every) / 60);
+          held = [];
+        }
+      }
+      const pe = sim.state.entities.find((e) => e.id === sim.state.player.entity);
+      const cam = r.open?.cam.cam;
+      const m = cam?.matrixWorld.elements;
+      const ars = sim.state.open?.arsenal;
+      return {
+        x: pe?.x ?? 0, y: pe?.y ?? 0, speed: pe ? Math.hypot(pe.vx, pe.vy) : 0, fov: cam?.fov ?? 0,
+        eye: cam && r.open && pe ? cam.position.y - r.open.ground(pe.x, pe.y) : 0,
+        pitch: m ? (Math.asin(Math.max(-1, Math.min(1, -m[9]!))) * 180) / Math.PI : 0,
+        roll: m ? (Math.asin(Math.max(-1, Math.min(1, m[1]!))) * 180) / Math.PI : 0,
+        weapon: ars ? ars.weapons[ars.current] ?? "" : "",
+        feel: sim.state.feel ?? null, events: seen,
+      };
+    };
     let tick = 0;
     step = () => sim.step(scriptedInput(tick++, sim.state, false));
     state = () => sim.state;
@@ -101,7 +160,6 @@ async function main(): Promise<void> {
   }
   const crowd = num("crowd", 0);
   if (crowd > 0) {
-    // Renderer stress only: the sim's state is copied with extra entities walking and driving in circles.
     const base = state;
     const peds = (spec.peds ?? []).map((p) => p.id);
     const cars = (spec.vehicles ?? []).filter((v) => v.kind === "car" || v.kind === "bike" || v.kind === "heavy").map((v) => v.id);
@@ -128,7 +186,6 @@ async function main(): Promise<void> {
   const camera = q.get("camera");
   if (camera === "overhead" || camera === "chase" || camera === "first") r.setCamera(camera);
   if (q.has("yaw")) r.turnCameraBy((num("yaw", 0) * Math.PI) / 180);
-  // The pre-roll below never yields, so let the open world's art load first (as it would during play).
   if (r.open) await Promise.race([r.open.artReady, new Promise((res) => setTimeout(res, 20000))]);
 
   const t = num("t", 2);
@@ -138,7 +195,6 @@ async function main(): Promise<void> {
     step();
     r.frame(state(), drain(), 1, 1 / 60);
   }
-  // Screenshots wait for streaming to finish around the camera.
   for (let i = 0; i < 400 && r.open && r.open.pending(r.open.cam.fx, r.open.cam.fy) > 0; i++) r.frame(state(), [], 1, 1 / 60);
   for (let i = 0; i < 4; i++) r.frame(state(), drain(), 1, 1 / 60);
 
@@ -177,8 +233,6 @@ async function main(): Promise<void> {
       layerArt: os?.layerArt ?? 0,
     };
   }
-  // Render n more frames without stepping the sim (water, clouds and the clock's effects move; the
-  // world does not): the noise floor of scripts/sky-check.mjs.
   (window as unknown as { __frames: (n: number) => void }).__frames = (n) => {
     for (let i = 0; i < n; i++) r.frame(state(), [], 1, 1 / 60);
   };
@@ -200,7 +254,6 @@ async function main(): Promise<void> {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  // Z and X turn the camera in the harness (the game's input layer routes its own bindings).
   window.addEventListener("keydown", (e) => {
     if (e.key === "z") r.turnCameraBy(-0.15);
     if (e.key === "x") r.turnCameraBy(0.15);

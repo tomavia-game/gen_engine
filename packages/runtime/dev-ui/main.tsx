@@ -1,20 +1,3 @@
-/**
- * HUD dev page. Query parameters:
- *   state=<scenario>  title|intro|playing|boss|busy|dialogue|choices|shop|levelup|dead|won|lost|pause|transition
- *   theme=<uiTheme>   parchment|minimal|neon|pixel|spooky|cozy (default: the fixture's own)
- *   game=side|top     which fixture
- *   kind=keyboard|gamepad|touch   initial input device
- *   card=1            use a title card image instead of the generated one
- *   bare=1            hide the dev toolbar (screenshots)
- *   noproject=1       no projection (a harness without a renderer: no waypoint)
- *   state=ow_*        open-world scenarios (openMocks.ts); game=city|survival overrides the reference game
- *   controls=1        offer Pause, Controls with an in-memory ControlsChoice (controlsMock.ts);
- *                     controls=creator also offers "Save as this game's controls"
- *   qtitle=<text>     the main quest's title (scripts/hud-layout.mjs: the longest allowed title, #141)
- *   synopsis=<text>   the game's synopsis (the title screen's long synopsis, #140)
- * The page runs a fake sim at 60 Hz, so every menu can be driven with the
- * real input layer. `window.__dev` exposes the sim for automated checks.
- */
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -37,7 +20,6 @@ const theme = q.get("theme");
 const kindParam = q.get("kind");
 const initialKind: InputKind | undefined = kindParam === "gamepad" || kindParam === "touch" || kindParam === "keyboard" ? kindParam : undefined;
 
-/** Text overrides for layout checks: the main quest's title and the synopsis. */
 function withText<T extends ScenarioSetup>(setup: T): T {
   const title = q.get("qtitle");
   const synopsis = q.get("synopsis");
@@ -90,7 +72,6 @@ function App(): ReactElement {
       },
     };
   }, [setup, sim]);
-  // The point the fake camera centres on: the player of the scenario.
   const at = useMemo(() => {
     const pe = setup.state.entities.find((e) => e.id === setup.state.player.entity);
     return openName && pe ? { x: pe.x, y: pe.y } : PLAYER_AT;
@@ -102,8 +83,6 @@ function App(): ReactElement {
   pausedRef.current = paused;
   const [volume, setVolume] = useState("");
 
-  // A fake camera over the painted Scene: the player stands where Scene draws the hero, and one
-  // tile is an eleventh of the view's height. `__dev.pan(dx, dy)` moves the camera in tiles.
   const cam = useRef({ dx: 0, dy: 0 });
   const project = useMemo(() => {
     if (q.get("noproject") === "1") return undefined;
@@ -129,14 +108,12 @@ function App(): ReactElement {
     gameRef.current!.focus();
     const id = setInterval(() => {
       if (i.consumePause()) setPaused((p) => !p);
-      // Open worlds read through the input layer's frame builder, as the shell does: menu keys become UI commands.
       if (!pausedRef.current) sim.step(openName ? readFrame(i, { renderer: null, state: sim.state, spec, aimFrom: { x: 400, y: 300 } }) : i.read({ x: 400, y: 300 }));
     }, 1000 / 60);
     (window as unknown as { __dev: unknown }).__dev = {
       sim, input: i, setPaused,
       pan: (dx: number, dy: number) => { cam.current = { dx, dy }; },
     };
-    // The help scenario opens "What now?" the way a player does.
     const helpAt = name === "help" ? setTimeout(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyH", key: "h" })), 250) : 0;
     return () => {
       clearTimeout(helpAt);

@@ -1,8 +1,3 @@
-/**
- * Parity: boss fights and telegraphs, against the reference behaviours of shipped games
- * (docs/feedback/research/mechanics-reference.md, section 7). Every pattern in the vocabulary is
- * fought at its slowest and fastest speed tier, enraged, and every telegraph it shows is measured.
- */
 import { describe, expect, it } from "vitest";
 import { BOSS_PATTERNS, BOSS_TELL_TIME, FAIR, SIM_BOSS_CALM, type BossAttack, type SimEvent } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
@@ -13,25 +8,15 @@ import { run } from "../testing";
 import { atk, bossFight as kitFight, clearAdds, runOracle } from "../boss/dodge-kit";
 import { minionCount } from "../boss/helpers";
 
-// A boss that is harmless during its phase changes is a rule of simulation version 3 (SIM_BOSS_CALM): this file
-// measures the built behaviour, so its fights are games of that version.
 const bossFight: typeof kitFight = (view, phases, o = {}) => kitFight(view, phases, { sim: SIM_BOSS_CALM, ...o });
 
-/** Reference thresholds (research note 7.2 and 7.3; [M] measured reaction floor, [C] convention). */
 export const BOSS_REF = {
-  /** 7.3 #1 [M S39-S40]: every boss telegraph lasts at least 0.4 s (24 frames). */
   minTell: 0.4,
-  /** 7.3 #2 [C]: an attack that marks an area shows it at least 0.8 s. */
   areaTell: 0.8,
-  /** 7.2 [C]: the slowest attacks give 0.8-1.5 s. */
   slowTell: [0.8, 1.5] as const,
-  /** 7.3 #3 [C]: at least 0.6 s after each attack with no new attack (the punish window). */
   recovery: 0.6,
-  /** 7.3 #4 [C]: the same attack at most twice in a row. */
   maxRepeat: 2,
-  /** 7.2 / 7.3 #5 [C]: the phase change is a 1-3 s transition in which the boss deals no damage. */
   transition: [1, 3] as const,
-  /** 7.2 / 7.3 #7 [C]: minions alive at once stay at or below 2-4. */
   maxMinions: 4,
 };
 
@@ -44,7 +29,6 @@ interface Measured {
   starts: number[];
 }
 
-/** Fight one boss for `ticks` with the player kept alive, measuring each new telegraph and each recovery. */
 function measure(g: Game, boss: Entity, ticks: number): Measured {
   const seen = new WeakSet<Tell>();
   const out: Measured = { tells: [], recoveries: [], starts: [] };
@@ -81,16 +65,6 @@ describe("telegraphs", () => {
     });
   }
 
-  /*
-   * 7.3 #2 [C]: area markers for at least 0.8 s. Measured today (top view, enraged): the shortest area
-   * marker is 0.70 s at speed tier 1 (rain's follow-up volley) and 0.425 s at speed tier 5 (slam's
-   * opening); an un-enraged speed-3 slam or rain opens at 0.75 s. A floor of 0.8 s for area markers
-   * (FAIR.minAreaTell, tried in this round) only lengthens tells, yet it fails the regional acceptance
-   * run: Emberwake's Rime Warden, started at phase 2 with the bot invulnerable, is no longer beaten within
-   * the 120 s budget on seed 2 (14% health left), and even a 0.76 s floor fails the same way (2% left),
-   * with auto-balance landing on other multipliers each time. That fight sits on the edge of the
-   * budget; it is stream G's (the bot's boss play and balance), so the floor waits for them.
-   */
   it.skip("area markers show for at least 0.8 s (measured 0.425 s at speed 5; blocked by the Rime Warden phase-2 budget, stream G)", () => {
     const AREA = new Set(["circle", "rect"]);
     for (const id of ids) {
@@ -142,7 +116,6 @@ describe("the rhythm of the fight", () => {
     expect(ev.some((e) => e.t === "boss" && e.state === "phase" && e.phase === 2)).toBe(true);
     expect(ev.some((e) => e.t === "flash")).toBe(true);
     expect(ev.some((e) => e.t === "hitstop")).toBe(true);
-    // Stand inside the boss for the whole transition (its hit-stop included): no contact damage, no damage taken.
     let ticks = 0;
     let hurts = 0;
     while (boss.boss!.st === "transition" && ticks < 600) {
@@ -150,7 +123,6 @@ describe("the rhythm of the fight", () => {
       g.player.y = boss.y;
       expect(damage(g, boss, 5, { source: g.player.id, element: "none", kb: 0, dirX: 1, dirY: 0 })).toBe(false);
       const ev1 = run(g, 1);
-      // The step that ends the transition is the fight again: only steps still inside it count.
       if (boss.boss!.st === "transition") hurts += ev1.filter((e) => e.t === "player_hurt").length;
       ticks++;
     }
@@ -179,8 +151,5 @@ describe("the rhythm of the fight", () => {
     expect(r.hurts, `first hit at tick ${r.firstHurt}`).toBe(0);
   });
 
-  // 7.3 #8 [C]: a fall to a boss restarts within ~20 s of travel from the arena. Where the checkpoint
-  // sits is the world generator's and the area's business (checkpoints are set on arriving in an
-  // area, never in a boss arena), not something the fight's simulation can measure.
   it.todo("dying to a boss restarts at a checkpoint within ~20 s of the arena (a worldgen measure)");
 });

@@ -1,7 +1,3 @@
-/**
- * Open-world contracts: the two reference games are internally consistent, old games
- * are untouched by the new optional fields, and the new helpers behave.
- */
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES, REGIONAL_FIXTURES } from "./fixtures";
 import { parseSpec, isOpenWorld, openTables, type GameSpec } from "./spec";
@@ -116,7 +112,6 @@ describe("open-world fixtures", () => {
     for (const g of gates) {
       const recipe = recipes.find((r) => toolTier(r.item) === g.n && s.items.find((i) => i.id === r.item)?.ref === g.ref);
       expect(recipe, `a recipe makes a tier ${g.n} ${g.ref}`).toBeDefined();
-      // Every input of that recipe comes from a block the previous tier can mine, or from another recipe.
       for (const input of recipe!.inputs) {
         const fromBlock = blocks.some((b) => b.tier < g.n && b.drops.some((d) => d.item === input.item) && b.abundance > 0);
         const fromRecipe = recipes.some((r) => r.item === input.item);
@@ -135,14 +130,11 @@ describe("open-world contract additions are invisible to existing games", () => 
       expect(spec.blocks).toBeUndefined();
       expect(spec.meta.mature).toBeUndefined();
       expect(spec.quests.flatMap((q) => q.stages).some((st) => "begin" in st)).toBe(false);
-      // Round trip: a stored game re-parses to the same value.
       expect(parseSpec(JSON.parse(JSON.stringify(spec)))).toEqual(spec);
     });
   }
 
   it("open-world vocabulary is enabled once implemented", () => {
-    // Every open-world id is implemented by the sim (coverage.test.ts) and enabled;
-    // the view filter still keeps it out of side-view games.
     expect(available(LAYOUTS, "top")).toContain("top_open");
     expect(available(ITEM_KINDS)).toContain("tool");
     expect(available(ITEM_KINDS, "side")).not.toContain("tool");

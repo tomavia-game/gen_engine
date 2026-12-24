@@ -1,15 +1,3 @@
-/**
- * hopper: moves only in jumps toward the player.
- *
- * Side view: a crouch, then a gravity arc (the kernel's gravity), with the
- * landing spot checked so it never hops off a ledge unless the player is
- * below. Hurts on contact.
- *
- * Top view: when it has noticed the player, each hop is an attack. The
- * landing spot is marked by a circle telegraph for the whole flight (the
- * flight lasts exactly the tell), and the landing releases a small shockwave
- * there. Unaware hops are short, harmless and untelegraphed.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
@@ -20,7 +8,6 @@ import { Tile } from "@gen/spec";
 
 const hopGap = (e: Entity) => Math.min(1.0, Math.max(0.35, e.ai.cooldown * 0.35));
 
-/** Side: would a hop of `dist` in `dir` land on solid ground (or is the player below)? */
 function sideLandingOk(e: Entity, g: Game, dir: number, dist: number): boolean {
   for (let d = 0.5; d <= dist + 0.01; d += 0.5) {
     const c = Math.floor(e.x + dir * (d + e.w / 2));
@@ -53,7 +40,7 @@ function launchTop(e: Entity, g: Game, tx: number, ty: number, time: number): vo
   e.ai.ft = time;
   e.ai.fT = 0;
   e.ai.st = "air";
-  e.dmg = 0; // in the air: harmless until it lands
+  e.dmg = 0;
   setAnim(e, "jump");
 }
 
@@ -75,7 +62,6 @@ export const hopper: Archetype = {
     const aware = canSee(e, e.ai.aggro);
     if (g.side) {
       if (!e.gravity) {
-        // A flying hopper bounds through the air in arcs toward the player.
         e.ai.hopT -= dt;
         if (e.ai.hopT <= 0) {
           const dir = aware ? Math.sign(e.ai.pdx) || 1 : e.ai.dir;
@@ -114,7 +100,6 @@ export const hopper: Archetype = {
       }
       const height = 1.2 + 0.15 * e.ai.speed;
       const vy = Math.sqrt(2 * g.env.gravity * height);
-      // Flight time of the arc (rise at gravity, fall at the heavier fall gravity).
       const air = vy / g.env.gravity + Math.sqrt((2 * height) / (g.env.gravity * 1.6));
       e.vy = -vy;
       e.vx = (dir * Math.max(0.5, dist)) / air;
@@ -126,7 +111,6 @@ export const hopper: Archetype = {
       return;
     }
 
-    // Top view
     if (e.ai.st === "air") {
       e.ai.fT += dt;
       const f = Math.min(1, e.ai.fT / e.ai.ft);
@@ -168,7 +152,6 @@ export const hopper: Archetype = {
         return;
       }
     }
-    // Harmless repositioning hop.
     const a = aware ? Math.atan2(e.ai.pdy, e.ai.pdx) + (g.rand() - 0.5) * 1.2 : g.rand() * Math.PI * 2;
     const t = topTarget(e, g, e.x + Math.cos(a) * 3, e.y + Math.sin(a) * 3, reach * 0.6);
     if (t) launchTop(e, g, t.x, t.y, 0.45);

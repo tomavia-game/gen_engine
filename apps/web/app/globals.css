@@ -1,9 +1,3 @@
-/*
- * The workshop at night: deep ink-blue room, parchment worksheets, brass
- * fittings and a vermilion wax seal for the one thing to press.
- * Fraunces (display, with its soft optical axes) over Instrument Sans (UI).
- */
-
 :root {
   --ink-950: #080d19;
   --ink-900: #0d1526;
@@ -56,7 +50,6 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Fine paper fibre, reused by every parchment surface and the night sky. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .17 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   color-scheme: dark;
@@ -89,7 +82,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Starfield and paper grain sit behind everything, fixed so they never scroll. */
 body::before,
 body::after {
   content: "";
@@ -169,7 +161,6 @@ select {
   color: var(--ink-950);
 }
 
-/* Focus: always visible for keyboards, never for mouse clicks. */
 :focus-visible {
   outline: 3px solid var(--brass-300);
   outline-offset: 3px;
@@ -208,8 +199,6 @@ select {
   top: 12px;
 }
 
-/* ----------------------------------------------------------------- layout */
-
 .page {
   width: 100%;
   max-width: 1240px;
@@ -242,8 +231,6 @@ select {
   display: none;
 }
 
-/* -------------------------------------------------------------- parchment */
-
 .parchment {
   position: relative;
   color: var(--sepia-900);
@@ -256,7 +243,6 @@ select {
   border-radius: var(--radius);
   box-shadow: var(--shadow-panel);
 }
-/* A printed double rule inside the sheet edge. */
 .parchment.ruled::before {
   content: "";
   position: absolute;
@@ -265,8 +251,6 @@ select {
   border-radius: calc(var(--radius) - 4px);
   pointer-events: none;
 }
-
-/* ---------------------------------------------------------------- buttons */
 
 .btn {
   --btn-bg: transparent;
@@ -310,7 +294,6 @@ select {
   transform: none;
 }
 
-/* The wax seal: the one primary action on any screen. */
 .btn-seal {
   --btn-fg: #fff3e4;
   background:
@@ -343,7 +326,6 @@ select {
   background: rgba(236, 208, 143, 0.12);
 }
 
-/* Secondary on parchment. */
 .btn-sepia {
   --btn-fg: var(--sepia-800);
   --btn-border: rgba(92, 72, 50, 0.45);
@@ -376,8 +358,6 @@ select {
 .btn:hover .arrow {
   transform: translateX(3px);
 }
-
-/* ------------------------------------------------------------------ chips */
 
 .chip {
   position: relative;
@@ -434,8 +414,6 @@ select {
   outline-offset: 3px;
 }
 
-/* ------------------------------------------------------------------ misc */
-
 .spinner {
   width: 18px;
   height: 18px;
@@ -481,13 +459,11 @@ select {
   from { opacity: 0; transform: translate(-50%, 10px); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
-/* On the play page the bottom belongs to touch controls. */
 html.play-lock .toast {
   bottom: auto;
   top: calc(max(10px, env(safe-area-inset-top)) + 60px);
 }
 
-/* Play page: the game owns the viewport. */
 html.play-lock,
 html.play-lock body {
   position: fixed;

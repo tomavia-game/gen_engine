@@ -1,9 +1,3 @@
-/**
- * A cut must never leave a chest that holds nothing (#98 review): pruneDangling blanks a chest's
- * item when the item is cut, and object.chest_empty is an error. After every prune (compile, the
- * ladder fixes' finish, tidyAfterCut) such a chest is refilled from the unsourced item its name
- * names, or removed with what named it.
- */
 import { describe, expect, it } from "vitest";
 import { REGIONAL_FIXTURES as FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -19,7 +13,6 @@ function withCutItem(): GameSpec {
   const s = structuredClone(FIXTURES.top_lanternfox!);
   s.items.push({ ...s.items[0]!, id: "silver_bell", name: "Silver Bell", kind: "collectible" });
   s.objects.push(chest(s, "bell_box", "Bell Box", "silver_bell"));
-  // An earlier ladder step cut the item the chest held.
   s.items = s.items.filter((i) => i.id !== "silver_bell");
   return s;
 }

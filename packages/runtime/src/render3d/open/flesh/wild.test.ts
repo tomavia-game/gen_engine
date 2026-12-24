@@ -1,4 +1,3 @@
-/** V1 presentation helpers that run without a browser: the HUD's food row order and the animal colours. */
 import { describe, expect, it } from "vitest";
 import { addWild } from "@gen/sim/open/wild/test-helpers";
 import { parseSpec } from "@gen/spec";

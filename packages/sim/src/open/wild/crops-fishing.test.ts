@@ -1,4 +1,3 @@
-/** Crops (planting, growth from the clock, harvest), fishing, saving mid-growth, replay, and games without V1. */
 import { describe, expect, it } from "vitest";
 import { Button, NEEDS, type SimEvent } from "@gen/spec";
 import { Game } from "../../game";
@@ -28,7 +27,6 @@ describe("crops", () => {
     expect(cropStage(g, cell)).toBe(1);
     expect(g.state.open!.needs!.crops).toEqual([cx + 1, cy, 1, NEEDS.growStages]);
     const secs = growSeconds(cropDef(g));
-    // Half way: the middle stage.
     run(g, Math.ceil((secs / 2) * 60) + 2);
     expect(cropStage(g, cell)).toBe(2);
     const ev = run(g, Math.ceil((secs / 2) * 60) + 40);
@@ -73,7 +71,6 @@ describe("crops", () => {
     place(g, cx + 2.5, cy + 0.5);
     face(g, cx + 3.5, cy + 0.5);
     run(g, 2);
-    // Facing the pond: the rod would cast, but there is no rod, and seeds do not grow in water.
     expect(g.state.open!.needs!.prompt?.act ?? "").not.toBe("plant");
   });
 
@@ -176,8 +173,6 @@ describe("determinism and isolation", () => {
   });
 
   it("the plain fixture plays to the same state whether or not the wild system is registered", async () => {
-    // Without V1 fields every wild hook returns at once: the run is identical to a run with
-    // the system's hooks removed.
     const { OPEN_SYSTEMS } = await import("../systems");
     const play = () => {
       const g = valeGame(valeSpec());

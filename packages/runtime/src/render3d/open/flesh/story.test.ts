@@ -38,7 +38,6 @@ describe("story 3D layer", () => {
     const cone = ctx.group.children[0]!.children[0] as THREE.Mesh;
     expect(cone.position.x).toBe(4);
     expect(cone.position.y).toBeGreaterThan(1);
-    // Nothing on screen once stealth is off.
     layer.prepare!({ entities: [], open: { stealth: null } } as unknown as SimState, [], 1, 1 / 60);
     expect(visible(ctx.group)).toBe(0);
     layer.dispose();

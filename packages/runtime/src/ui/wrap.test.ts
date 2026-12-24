@@ -1,10 +1,3 @@
-/**
- * #141 and #140: HUD lines that say what to do wrap instead of being cut with an ellipsis or a
- * line clamp: the tracker's quest title, the open world's "Then" line and the "Inside <place>"
- * label under the minimap. The repo has no DOM test environment, so the layout itself is
- * measured in headless Chromium by scripts/hud-layout.mjs (every UI theme, desktop and phone);
- * this pins the rules that make it so, and the pure label helper.
- */
 import { describe, expect, it } from "vitest";
 import { HUD_CSS } from "./styles";
 import { OPEN_CSS } from "./open/styles";
@@ -12,7 +5,6 @@ import { CLARITY_CSS } from "./open/flesh/ClarityHud";
 import { placeLabel } from "./open/status";
 import { FLESH_CSS } from "./open/flesh/fleshStyle";
 
-/** Every declaration block whose selector list names `selector` exactly. */
 function rules(css: string, selector: string): string[] {
   const out: string[] = [];
   const re = /([^{}]+)\{([^{}]*)\}/g;
@@ -64,7 +56,6 @@ describe("lines that wrap rather than cut (#141, #140)", () => {
     const r = rules(FLESH_CSS, '.gx-ui[data-kind="touch"]:has(.gx-bc .gx-boss) .gx-ow .gx-fl-top');
     expect(r).toHaveLength(1);
     expect(r[0]).toMatch(/top:calc\(var\(--gx-et\) \+ 9\.6em\)/);
-    // It must come after the plain touch rule to win at the same weight of selector or more.
     expect(FLESH_CSS.indexOf(":has(.gx-bc .gx-boss)")).toBeGreaterThan(FLESH_CSS.indexOf('.gx-ow[data-kind="touch"] .gx-fl-top{top:calc(var(--gx-et) + .4em)'));
   });
 
@@ -72,12 +63,9 @@ describe("lines that wrap rather than cut (#141, #140)", () => {
     const m = /@container \(max-aspect-ratio:3\/2\)\{([^@]*?\.gx-quests\{[^}]*\})\s*\}/.exec(HUD_CSS);
     expect(m).toBeTruthy();
     const block = m![1]!;
-    // Status ends at 22cqw from the left edge of the view (its own left offset taken off its width), the centre
-    // column runs from 40cqw - 17cqw = 23cqw to 57cqw, the tracker is at most 28cqw.
     expect(block).toContain(".gx-tl{max-width:calc(22cqw - var(--gx-el))}");
     expect(block).toContain(".gx-tc{left:40cqw;width:min(30em,34cqw)}");
     expect(block).toContain(".gx-quests{max-width:min(21em,28cqw);min-width:min(13em,28cqw)}");
-    // The rule comes after the one it replaces, or it would lose to it.
     expect(HUD_CSS.indexOf("@container (max-aspect-ratio:3/2)")).toBeGreaterThan(HUD_CSS.indexOf(".gx-tc{width:min(30em,44cqw,112cqw - 51em)}"));
   });
 });

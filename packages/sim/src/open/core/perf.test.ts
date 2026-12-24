@@ -12,10 +12,6 @@ interface Result {
 }
 
 describe("open-world performance", () => {
-  // Measured in plain Node (perf-open.ts), as the core perf test does: vitest's transform
-  // slows cross-module calls several fold. On an idle machine every case runs in 0.05 to
-  // 0.15 ms per tick (the budget is 0.3 ms). The floor here is far looser so a busy machine
-  // does not fail the suite; run the script for the real numbers.
   const FLOOR_MS = 1.5;
 
   it("ticks stay cheap with a full world and streaming keeps live entities under the cap", () => {

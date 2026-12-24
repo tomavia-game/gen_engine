@@ -22,4 +22,4 @@ trap 'rm -rf "$SRC"' EXIT
 git archive HEAD -- . ':!library' ':!docs' | tar -x -C "$SRC"
 
 cd "$SRC"
-VERCEL_TELEMETRY_DISABLED=1 npx --yes vercel@68 deploy $PROD --yes --token "$TOKEN"
+VERCEL_TELEMETRY_DISABLED=1 npx --yes vercel@68 deploy $PROD --yes --archive=tgz --token "$TOKEN"

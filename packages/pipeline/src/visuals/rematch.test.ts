@@ -6,16 +6,13 @@ import { applyVisualFixes } from "../stages/visual";
 
 const root = new URL("../../../../", import.meta.url);
 const library = JSON.parse(readFileSync(new URL("library/manifest.json", root), "utf8")) as AssetManifest;
-/** Round B's live game whose librarian hero shipped as a chef. */
 const stored = () => JSON.parse(readFileSync(new URL("docs/study/2026-12-14-b/data/drowned-archive/bundle.json", root), "utf8")) as GameBundle;
-/** The bundle as it was before the visual check's rematch: the librarian in the slot, the chef first among the alternates. */
 function beforeRematch(): GameBundle {
   const b = stored();
   expect(b.assets.slots.player).toEqual({ asset: "chr_chef", alts: ["chr_ranger_girl", "chr_young_mage", "chr_archive_librarian"] });
   b.assets.slots.player = { asset: "chr_archive_librarian", alts: ["chr_chef", "chr_ranger_girl", "chr_young_mage"] };
   return b;
 }
-/** What the code did before: the first alternate, whatever it is. */
 const oldRematch = (b: GameBundle, key: string) => {
   const s = b.assets.slots[key]!;
   const [next, ...rest] = s.alts!;
@@ -27,7 +24,7 @@ describe("a rematch asked for by the visual check is judged first", () => {
     const b = beforeRematch();
     oldRematch(b, "player");
     expect(b.assets.slots.player).toEqual(stored().assets.slots.player);
-    expect(b.spec.player.look.asset).toBe("chr_archive_librarian"); // and the spec was left behind
+    expect(b.spec.player.look.asset).toBe("chr_archive_librarian");
   });
 
   it("the librarian stays: no alternate fits the hero's look as well", () => {
@@ -40,7 +37,7 @@ describe("a rematch asked for by the visual check is judged first", () => {
   });
 
   it("a poor pick moves to the alternate that fits, and the spec follows the slot", () => {
-    const b = stored(); // the chef in the slot, the librarian last among the alternates
+    const b = stored();
     const r = judgedRematch(b, "player", library);
     expect(r.swapped).toBe(true);
     expect(b.assets.slots.player!.asset).toBe("chr_archive_librarian");
@@ -65,12 +62,10 @@ describe("a rematch asked for by the visual check is judged first", () => {
 
   it("a character's portrait follows its rematch", () => {
     const b = stored();
-    // As the resolve leaves it: the portrait follows the hero's pick (the chef).
     b.assets.slots["portrait:player"] = { asset: "chr_chef" };
     expect(judgedRematch(b, "player", library).swapped).toBe(true);
     expect(b.assets.slots.player!.asset).toBe("chr_archive_librarian");
     expect(b.assets.slots["portrait:player"]).toEqual({ asset: "chr_archive_librarian" });
-    // Another character's portrait is left alone.
     expect(b.assets.slots["portrait:mara"]).toEqual(stored().assets.slots["portrait:mara"]);
   });
 
@@ -81,11 +76,9 @@ describe("a rematch asked for by the visual check is judged first", () => {
       b.assets.slots["npc:ivo"] = { asset: "chr_chef", alts: ["npc_scribe", "npc_monk", "npc_scholar"] };
       return b;
     };
-    // Control: with the scribe free, Ivo's best alternate is the scribe.
     const free = withIvo("npc_librarian");
     expect(judgedRematch(free, "npc:ivo", library).swapped).toBe(true);
     expect(free.assets.slots["npc:ivo"]!.asset).toBe("npc_scribe");
-    // Pell shows the scribe: Ivo takes another alternate, never the scribe.
     const b = withIvo("npc_scribe");
     judgedRematch(b, "npc:ivo", library);
     expect(b.assets.slots["npc:ivo"]!.asset).not.toBe("npc_scribe");

@@ -48,7 +48,6 @@ describe("simplification ladder", () => {
   }
 
   it("cutting the middle regions re-tiers the survivors: no cliff from the start to the final region (#19)", () => {
-    // Emberwake runs 2, 5, 7; with the middle cut the summit would stand 5 above the pinewood.
     const s = clone(side);
     expect(s.regions.map((r) => r.difficulty)).toEqual([2, 5, 7]);
     const out = spineFix(false).apply(s);
@@ -80,7 +79,6 @@ describe("simplification ladder", () => {
 });
 
 describe("text after structural repair", () => {
-  // The live case: a four-region adventure cut down to one region kept its intro, win text and dialogue.
   const cut = () => {
     const authored = clone(top);
     const final = spineFix(true).apply(authored).spec;

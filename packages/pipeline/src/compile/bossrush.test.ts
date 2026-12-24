@@ -1,4 +1,3 @@
-/** A boss rush compiles to its bosses, and offers the choice of upgrades after each boss but the last (round C #227, #228). */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -14,7 +13,6 @@ const recompile = (spec: GameSpec, axes: Partial<Axes> = {}) => {
   return compile({ seed: spec.meta.seed, axes: { ...d.axes, ...axes }, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables });
 };
 
-/** Round C's Ladle and Lid: "Just boss fights, one after another ... I pick one new utensil power after each win". */
 const kitchen = (): GameSpec => {
   const file = path.join(__dirname, "../../../../docs/study/2026-12-16/data/kitchen-titans/bundle.json");
   return parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
@@ -43,7 +41,6 @@ describe("a boss rush", () => {
     const { spec } = recompile(kitchen(), { structure: "bosses" });
     const offers = spec.rules.filter((r) => r.do.some((a) => a.do === "offer_upgrade"));
     expect(offers.map((r) => [r.id, r.on, r.ref])).toEqual([[powerRuleId("dough_golem"), "boss_defeated", "dough_golem"]]);
-    // Compiling the result again writes the same single rule.
     expect(recompile(spec, { structure: "bosses" }).spec.rules.filter((r) => r.do.some((a) => a.do === "offer_upgrade"))).toHaveLength(1);
   });
 

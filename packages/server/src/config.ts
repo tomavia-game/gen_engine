@@ -2,112 +2,48 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { SHOTS_LIMITS, type ModelChoice } from "@gen/spec";
 
-/**
- * Server configuration, read once from the environment.
- *
- * Everything that limits abuse or cost is configurable so an operator can
- * tighten it without a code change.
- */
 export interface Config {
   storage: "local" | "aws";
-  /** "real" uses @gen/pipeline, "fake" the fixture pipeline, "auto" real when it is available. */
   pipeline: "real" | "fake" | "auto";
 
-  /** Jobs one client IP may create per UTC day. */
   maxJobsPerIpPerDay: number;
-  /** Global spend cap per UTC day in USD; new jobs are refused once reached. */
   dailySpendCapUsd: number;
-  /** When set, POST /api/jobs must present it (body accessCode or x-access-code header). */
   createAccessCode?: string;
   maxPromptChars: number;
-  /**
-   * The key GET /api/feedback (the operator's list of player feedback) asks for, in the
-   * x-feedback-key header or ?key=. FEEDBACK_KEY, else the access code. With neither set
-   * (local development) the list is open.
-   */
   feedbackKey?: string;
-  /** Comma-separated origins (or "*") allowed by CORS in the handler. Empty disables handler CORS. */
   allowedOrigins: string[];
-  /** Use the leftmost X-Forwarded-For entry as the client IP (set when behind a trusted proxy). */
   trustForwardedFor: boolean;
 
-  /** How long requestShots waits for the client, and how often it polls storage. */
   shotsWaitMs: number;
-  /** Once the client has said it started rendering (POST /shots/started): how long, from the request, it keeps waiting. */
   shotsSlowWaitMs: number;
   shotsPollMs: number;
 
-  /** Local adapter: where data files live and where the library folder is. */
   dataDir: string;
   libraryDir: string;
-  /** Local adapter: absolute origin used to build file URLs (e.g. http://localhost:3000). */
   publicBaseUrl: string;
 
-  /** AWS adapter. */
   region: string;
   tableName?: string;
   bucketName?: string;
-  /** Public CDN origin, e.g. https://d123.cloudfront.net (no trailing slash). */
   cdnBase?: string;
   workerFunctionName?: string;
 
-  /**
-   * Model choices offered beside "default" (ApiHealth.models). "savant" is offered when the
-   * server holds a SubQ credential: SUBQ_API_KEY set and not blank. Where the proxy injects
-   * the real key the variable holds a placeholder, so a non-empty value is the whole test.
-   * The same rule holds under PIPELINE=fake, so the web flow can be walked without model calls.
-   */
   models: ModelChoice[];
 
-  /**
-   * Revising games after they are made (docs/feedback/streams/e-revise.md). On by default;
-   * REVISIONS=0 or off switches it off: the revise route answers 503 revisions_off and the
-   * creator gets no `revisions`, so the page shows no edit button.
-   */
   revisions: boolean;
-  /** Revision requests one address may make per UTC day, across every game (MAX_REVISIONS_PER_IP_PER_DAY). */
   maxRevisionsPerIpPerDay: number;
-  /**
-   * Play telemetry (POST /api/telemetry). Off (TELEMETRY=0): the route answers 204 and stores
-   * nothing, and health stops advertising it, so collection stops without a client change.
-   */
   telemetry: boolean;
-  /** Telemetry batches one sender (a daily hash of the IP, never stored) may send per UTC day. */
   telemetryMaxPerSenderPerDay: number;
-  /**
-   * Telemetry batches stored per UTC day from everyone: caps the table's cost whatever the
-   * senders claim to be (docs/OPERATIONS.md "Play telemetry" has the worst case).
-   */
   telemetryMaxPerDay: number;
-  /**
-   * Batches per game per UTC day, whatever the sender: a caller who presents a new address per
-   * request is not held by the per-sender caps, so these bound one game. Beyond any of the three
-   * per-game caps a batch is answered 204 and not stored.
-   */
   telemetryMaxBatchesPerGamePerDay: number;
-  /** First batches of people's sessions (no `auto`) per game per UTC day, whatever the sender. */
   telemetryMaxSessionsPerGamePerDay: number;
-  /** First batches of scripted sessions (`auto: true`) per game per UTC day, whatever the sender. */
   telemetryMaxAutoSessionsPerGamePerDay: number;
-  /**
-   * Play sessions (batches with seq 0, without `auto`) one sender may have recorded per game
-   * per UTC day. Two count as people: one sender is then at most 2 of the 6 sessions a game
-   * needs before the pipeline uses it (TELEMETRY_LIMITS.minPeopleForConfidence). A session
-   * beyond it is answered 204 and not stored, and neither are its later batches.
-   */
   telemetryMaxSessionsPerSenderPerGamePerDay: number;
-  /**
-   * The same for scripted sessions (`auto: true`), which never count as people anywhere; a
-   * separate counter, so automated checks can play a game more often.
-   */
   telemetryMaxAutoSessionsPerSenderPerGamePerDay: number;
-  /**
-   * Optional deploy-time secret mixed into the sender hash's salt on top of the random daily
-   * secret held in storage. Never in the repository.
-   */
+  telemetryMaxProbeSessionsPerGamePerDay: number;
+  telemetryMaxProbeSessionsPerSenderPerGamePerDay: number;
   telemetrySalt?: string;
 
-  /** Passed through to the pipeline as PipelineHost.env (per job, through jobEnv in models.ts). */
   env: Record<string, string | undefined>;
 }
 
@@ -127,7 +63,6 @@ function bool(env: Env, key: string, fallback: boolean): boolean {
   return raw === "1" || raw === "true" || raw === "yes";
 }
 
-/** Walks up from `start` to the directory holding pnpm-workspace.yaml, or returns `start`. */
 export function findRepoRoot(start = process.cwd()): string {
   let dir = resolve(start);
   for (;;) {
@@ -180,8 +115,10 @@ export function loadConfig(env: Env = process.env): Config {
     telemetryMaxBatchesPerGamePerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY", 6_000),
     telemetryMaxSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY", 300),
     telemetryMaxAutoSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY", 200),
-    telemetryMaxSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 2),
+    telemetryMaxSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 20),
     telemetryMaxAutoSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 40),
+    telemetryMaxProbeSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_PROBE_SESSIONS_PER_GAME_PER_DAY", 100),
+    telemetryMaxProbeSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_PROBE_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 50),
     telemetrySalt: env.TELEMETRY_SALT?.trim() || undefined,
     env,
   };

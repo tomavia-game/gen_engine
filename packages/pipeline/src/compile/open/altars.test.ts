@@ -1,8 +1,3 @@
-/**
- * #169: an altar written as a giver. Reduced on the city reference game: a shrine bell that is an altar whose
- * item nothing hands out, used by a story stage. As written the bot stands at it until the playtest calls the
- * mission stuck; settled, the bell asks for nothing, the stage hands the item over, and the bot finishes the mission.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -44,7 +39,6 @@ describe("an altar whose item nothing gives (#169)", () => {
     expect(st.then).toContainEqual(expect.objectContaining({ do: "give_item", ref: "shrine_chime", n: 1 }));
     expect(fixes.join(" ")).toMatch(/garage_shrine: an altar whose item shrine_chime nothing gives/);
     expect(play(settled).outcome).toBe("done");
-    // A second pass has nothing to do: the chime is handed out now.
     const again: string[] = [];
     settleGivingAltars(settled, (m) => again.push(m));
     expect(again).toEqual([]);
@@ -61,7 +55,6 @@ describe("an altar whose item nothing gives (#169)", () => {
     settleGivingAltars(sold, () => {});
     expect(sold.objects.find((o) => o.id === "garage_shrine")!.item).toBe("shrine_chime");
 
-    // The sky game's own shape: the stage that uses the altar hands over the item the altar takes. Not a source.
     const loop = withShrine();
     loop.quests.find((x) => x.id === QUEST)!.stages.at(-1)!.then = [{ do: "give_item", ref: "shrine_chime", n: 1, at: "", text: "" }];
     expect(handedOut(loop).has("shrine_chime")).toBe(false);
@@ -93,9 +86,6 @@ describe("an altar whose item nothing gives (#169)", () => {
   });
 
   it("a real altar whose offering a collect stage asks for and nothing gave: compile's order puts the offering down first and the altar stays", () => {
-    // "Collect the chime, then ring the bell with it": the rule that settles mission items runs first (compile.ts)
-    // and puts the chime down for the collect stage. Run the other way round, the bell would ask for nothing, the
-    // stage would hand the chime over afterwards, and the collect stage before it would have nothing to collect.
     const s = withShrine();
     const q = s.quests.find((x) => x.id === QUEST)!;
     q.stages.splice(q.stages.length - 1, 0, { text: "Collect the Shrine Chime", objective: { type: "collect", ref: "shrine_chime", to: "", n: 1 }, then: [] } as GameSpec["quests"][number]["stages"][number]);

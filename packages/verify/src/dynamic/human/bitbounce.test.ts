@@ -1,9 +1,3 @@
-/**
- * The regression built from the Bit Bounce boss as it shipped (game z3kzksdssb3vbgi4, version 1): verification
- * had multiplied Metastable's health by 3.76 so the fight lasted long enough for a bot that hits every 0.22 s,
- * and passed it because that bot won once. The standard difficulty's profile must fail the fight as shipped and
- * pass it with what the human stage finds.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HUMAN, HUMAN_PASS, parseSpec, type GameSpec } from "@gen/spec";
@@ -50,8 +44,6 @@ describe("the Bit Bounce boss", () => {
   }, 60_000);
 
   it("the cause: a boss drawn at twice the size, charging a player who can only jump", () => {
-    // The sim now limits what such a body harms (FAIR.sideBodyClear; packages/sim/src/boss/charge-clear.test.ts is
-    // the check that fails on the old engine: no floor jump cleared the charge). The facts that made it so:
     const boss = s.spec.bosses.find((b) => b.id === REF)!;
     expect(boss.look.scale).toBe(2);
     expect(boss.phases.flatMap((p) => p.attacks.map((a) => a.pattern))).toEqual(expect.arrayContaining(["charge", "dash_combo"]));
@@ -59,12 +51,6 @@ describe("the Bit Bounce boss", () => {
     expect(s.spec.player.abilities).not.toContain("double_jump");
   });
 
-  // This test used to assert that the boss as shipped FAILS the standard profile (verdict hard, too few seeds won), the
-  // stream's own "must fail before the fix" item. It no longer does: the sim's fairness floors (FAIR.sideBodyClear and
-  // the rest, the previous test) now keep a body drawn at twice the size from harming a player who can only jump, so
-  // the shipped multipliers make a long fight rather than an unwinnable one. What still holds is below: longer, fewer
-  // first-try wins. docs/feedback/streams/g-difficulty.md, "The fairness floor's proof (tall bosses)" and "Review of the
-  // Milestone 2 candidate: the second reader".
   it("as shipped, is a far longer and costlier fight for the standard profile than as written", () => {
     const shipped = judgeBoss(REF, fights(raw.balance), pass, limit);
     const written = judgeBoss(REF, fights({}), pass, limit);
@@ -72,15 +58,10 @@ describe("the Bit Bounce boss", () => {
     expect(written.tries).toBe(1);
     expect(shipped.tries).toBeGreaterThanOrEqual(written.tries);
     expect(shipped.firstTryShare).toBeLessThan(written.firstTryShare);
-    // What the as-shipped fight IS on this tree (measured 2026-12-14 on 00d0b22c: ok, won on 3 of 3 seeds, usual try 2,
-    // first try on 1 of 3, 80 s a win against 29 s as written). The side-view fairness floors in packages/sim (height,
-    // width, fan gap, bomb marks, stalk distance) made the shipped numbers a long fight rather than an unwinnable one;
-    // a change of any of these facts is deliberate and is re-measured, not loosened.
     expect(shipped.verdict).toBe("ok");
     expect(shipped.wonShare).toBeGreaterThan(0);
     expect(shipped.wonShare).toBe(1);
     expect(shipped.tries).toBe(2);
-    // The winning attempt takes about twice as long or more.
     expect(shipped.seconds).toBeGreaterThan(written.seconds * 1.8);
   }, 120_000);
 
@@ -96,7 +77,6 @@ describe("the Bit Bounce boss", () => {
     expect(report.balance[`${REF}.hp`] ?? 1).toBeLessThan(2);
     expect(report.issues.some((i) => i.code === "human.boss_hard")).toBe(false);
     expect(h.line).toMatch(/^Playtested for a balanced game: our test player \(average skill\), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Metastable on the (first|second|third) try/);
-    // The same fights, measured apart from the stage, with the multipliers it reported.
     const again = judgeBoss(REF, fights(report.balance), pass, limit);
     expect(again.verdict).toBe("ok");
   }, 120_000);
@@ -109,7 +89,6 @@ describe("the Bit Bounce boss", () => {
     expect(written.pass).toBe(true);
     expect(written.profile).toBe("average");
     expect(written.result!.tries).toBeLessThanOrEqual(shippedCheck.result!.tries);
-    // An unknown boss measures nothing and does not pass.
     expect(checkBossFight(spec, "nobody", {})).toMatchObject({ measured: false, pass: false });
   }, 120_000);
 
@@ -118,7 +97,6 @@ describe("the Bit Bounce boss", () => {
     const b = (await verify(parseSpec(raw.spec), { human: { budgetMs: 10_000_000 } })).report;
     expect(b.balance).toEqual(a.balance);
     expect({ ...b.human, ms: 0 }).toEqual({ ...a.human, ms: 0 });
-    // A clock that has already run out measures nothing and says so: unproven, a warning no repair is spent on, never a pass or a "too hard".
     const c = (await verify(parseSpec(raw.spec), { human: { clockMs: 0 } })).report;
     expect(c.issues.some((i) => i.code === "human.boss_unmeasured" && i.severity === "warn")).toBe(true);
     expect(c.issues.some((i) => i.code === "human.boss_hard")).toBe(false);
@@ -134,7 +112,6 @@ describe("the Bit Bounce boss", () => {
     };
     const [relaxed, standard, tough] = [at("relaxed"), at("standard"), at("tough")];
     expect([relaxed.profile, standard.profile, tough.profile]).toEqual(["newcomer", "average", "practised"]);
-    // The engine's multipliers move with the difficulty as well as the player: first-try wins get rarer, tries later.
     expect(relaxed.result!.firstTryShare).toBeGreaterThanOrEqual(standard.result!.firstTryShare);
     expect(standard.result!.firstTryShare).toBeGreaterThanOrEqual(tough.result!.firstTryShare);
     expect(tough.result!.tries).toBeGreaterThanOrEqual(relaxed.result!.tries);

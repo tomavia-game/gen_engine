@@ -1,11 +1,3 @@
-/**
- * Feedback round, stream I: the art study round A's games showed missing on the world side
- * (docs/study/2026-12-14, issues #58, #59, #60, #88, #89): a hotel interior, the inside of a clock,
- * a 1930s street, a pushable bookcase, thrown darts and a sickle, a period hero. The roles and
- * biomes are the ones the resolver's rules look for (packages/pipeline/src/assets: THEME_RULES in
- * slots.ts, eraOf in setting.ts, the object-by-name rule in offline.ts).
- * Jobs are appended after every older job (see jobs_fb.ts), so no existing id changes.
- */
 import { blockSheet, type BiomeRow } from "./fb_survival";
 import type { CharacterDef } from "./characters";
 import { heldSheet } from "./fb_regional";
@@ -16,7 +8,6 @@ import type { Job } from "./jobs";
 import { modernCharacterJob, propSheet, type Uid } from "./jobs_ow";
 import type { Row } from "./openworld";
 
-/** A hotel or manor indoors: drawn from the `library` set by the theme rule, so these carry that biome (and `castle`, which such games name). */
 const HOTEL: Row[] = [
   ["hotel reception desk: a long polished dark wood reception desk with a brass desk bell, a green lamp and a rack of room keys behind it", "structure,furniture,hotel,desk,reception"],
   ["hotel wall safe: a heavy square iron safe with a round brass dial and a lever handle standing on four short feet", "structure,hotel,safe,vault"],
@@ -25,27 +16,24 @@ const HOTEL: Row[] = [
   ["luggage cart: a brass hotel luggage cart with a red carpet base loaded with two leather suitcases and a hat box", "small,hotel,luggage,cart"],
   ["lobby armchair: a plump red velvet wing armchair with brass studs and a small round side table", "furniture,hotel,armchair,seat"],
   ["potted palm: a tall potted palm in a blue and white ceramic pot", "bush,hotel,plant,palm"],
-  ["guest room door: a white panelled guest room door with a brass handle and a small brass plaque without writing", "structure,hotel,doorway"],  // not role `door`: a door object needs open and closed frames
+  ["guest room door: a white panelled guest room door with a brass handle and a small brass plaque without writing", "structure,hotel,doorway"],
   ["dining table: a round dining table with a white tablecloth, two plates, a candlestick and two chairs", "furniture,hotel,table,dining"],
   ["hat stand: a wooden hat and coat stand holding an overcoat, a scarf and a bowler hat", "small,hotel,stand,coat"],
 ];
 
-/** The inside of a clock or a great machine: drawn from the `factory` set by the theme rule. */
 const CLOCKWORK: Row[] = [
   ["giant clock face: a huge round clock face seen from behind, a ring of brass with pale glass panels and two great iron hands, without numerals", "structure,landmark,clock,brass,face"],
   ["great pendulum: a tall brass pendulum with a heavy round bob hanging from an iron bracket", "tall,clock,pendulum,brass"],
   ["chime bell frame: a sturdy wooden frame holding three bronze bells of different sizes with rope pulls", "structure,landmark,clock,bell,bells,chime"],
   ["escapement wheel: a huge brass toothed escapement wheel standing upright on an iron axle stand", "tall,clock,gear,wheel,brass"],
   ["coiled mainspring: a great coiled steel mainspring in an open brass drum", "small,clock,spring,brass"],
-  ["standing bell: a single bronze bell hanging in a small wooden stand, knee high", "small,clock,bell"],  // found by its name for a pylon called a bell; not role `pylon`, which would make it every pylon
+  ["standing bell: a single bronze bell hanging in a small wooden stand, knee high", "small,clock,bell"],
 ];
 
-/** A street of the 1920s and 1930s (role `period`): what a period city draws in place of vending machines and parking meters. */
 const PERIOD_STREET: Row[] = [
   ["gas street lamp: a tall cast-iron gas street lamp with a glowing glass lantern head", "light,period,lamp,street"],
   ["pillar post box: a round cast-iron pillar post box painted dark red, without writing", "small,period,post,box"],
   ["newspaper stand: a small wooden newspaper kiosk with a striped awning and stacks of folded papers without writing", "structure,period,newsstand,kiosk"],
-  // (A police call box was drawn and dropped at review: a real object of the period, but it reads as the emblem of an existing television series.)
   ["street clock: a cast-iron street clock on a fluted post with a round white face without numerals", "tall,period,clock,street"],
   ["handcart of crates: a two-wheeled wooden handcart stacked with wooden crates and a sack", "container,period,cart,crates"],
   ["iron bench: a cast-iron park bench with wooden slats", "furniture,period,bench,seat"],
@@ -53,7 +41,6 @@ const PERIOD_STREET: Row[] = [
   ["milk churns: three tall steel milk churns standing together by a wooden crate of bottles", "container,period,milk,churns"],
 ];
 
-/** Single things games named and nothing drew. */
 const NAMED: Row[] = [
   ["heavy bookcase: a sturdy square wooden bookcase as wide as it is tall, packed with old books, standing on small iron rollers", "object,push_block,bookcase,books,wood"],
   ["stone circle: a small ring of seven weathered standing stones, one carved with a crescent moon", "structure,landmark,stone,circle,standing"],
@@ -67,14 +54,12 @@ const THROWN: HeldRow[] = [
   ["throwing spear: a short light throwing spear with a leaf-shaped iron head and a leather grip", "ranged,thrown,spear,javelin"],
 ];
 
-/** id | name | subject | themes | roles: adult-proportioned like the modern cast. */
 const PERIOD_CAST: [CharacterDef, boolean][] = [
   [{ id: "chr_fb_period_wheelman", name: "Period Wheelman", subject: "an adult man getaway driver of the 1930s in a grey flat cap, a brown waistcoat over rolled shirt sleeves, leather driving gloves and a short wooden club", themes: ["period", "1930s", "noir", "driver", "city"], roles: ["humanoid", "hero", "period", "melee"] }, false],
   [{ id: "chr_fb_period_reporter", name: "Period Reporter", subject: "an adult woman newspaper reporter of the 1930s in a belted tan trench coat and a dark green beret, a satchel at her hip and a rolled umbrella held like a baton", themes: ["period", "1930s", "noir", "reporter", "city"], roles: ["humanoid", "hero", "period", "melee"] }, false],
   [{ id: "chr_fb_yard_watchman", name: "Yard Watchman", subject: "an old adult man night watchman of the 1930s in a long dark coat and a peaked cap, carrying a lit oil lantern and a ring of keys", themes: ["period", "1930s", "noir", "watchman", "guard", "harbor"], roles: ["humanoid", "npc", "civilian", "period"] }, true],
 ];
 
-/** Round B of the study: adult-proportioned people its city, hotel, frontier and racing games name. `true` = NPC poses. */
 const ROUND_B_CAST: [CharacterDef, boolean][] = [
   [{ id: "chr_fb_noblewoman", name: "Lady in an Evening Gown", subject: "an elegant adult woman in her fifties with grey hair pinned up, a long dark blue evening gown, a pearl necklace and a fur stole", themes: ["hotel", "manor", "lady", "noble", "guest", "mystery"], roles: ["humanoid", "npc", "civilian", "period"] }, true],
   [{ id: "chr_fb_retired_colonel", name: "Retired Colonel", subject: "a stout adult man in his sixties with a white walrus moustache, a tweed jacket, a monocle and a walking stick", themes: ["hotel", "manor", "colonel", "guest", "mystery"], roles: ["humanoid", "npc", "civilian", "period"] }, true],
@@ -88,16 +73,10 @@ const ROUND_B_CAST: [CharacterDef, boolean][] = [
   [{ id: "chr_fb_frontier_drifter", name: "Frontier Drifter", subject: "a lean adult man drifter of the old west in a dusty grey flat-brimmed hat, a long dark green duster coat and worn boots, a revolver held low", themes: ["frontier", "western", "drifter", "outlaw", "gunslinger"], roles: ["humanoid", "hero", "frontier", "ranged"] }, false],
 ];
 
-/** Round B's job records: a heroine for snow worlds (the snow heroes were men or children). */
 const RECUR_CAST: [CharacterDef, boolean][] = [
   [{ id: "chr_fb_parka_heroine", name: "Parka Heroine", subject: "an adult woman polar explorer in a red parka with a fur-trimmed hood, snow goggles pushed up on her forehead, orange gloves and an ice axe held ready", themes: ["snow", "arctic", "explorer", "survivor", "parka", "expedition"], roles: ["humanoid", "hero", "snow", "melee"] }, false],
 ];
 
-/**
- * Gathering blocks of cold places (issues #194, #195: Last Light Ice's Frost Moss was the Tall Pale Grass, so an
- * ice shelf grew warm grass tufts, and its Driftwood Pile a grove of dead trees). Plants carry `plant`, the piles
- * `tree` (the role tree blocks look for) and not `tall`, so decor never draws them.
- */
 const COLD_BLOCKS: BiomeRow[] = [
   ["frost moss: a low round cushion of pale grey-green moss dusted with white frost", "plant,moss,frost,tundra", ["snow", "mountain"]],
   ["lichen tuft: a small flat grey stone covered in pale green and orange lichen with a rim of snow", "plant,lichen,tundra,stone", ["snow", "mountain"]],
@@ -107,10 +86,6 @@ const COLD_BLOCKS: BiomeRow[] = [
   ["wreck timbers: broken dark ship timbers and a snapped mast stump sticking out of ice, with a rusty iron band", "tree,wreck,timber,wood,ship", ["snow", "beach"]],
 ];
 
-/**
- * Round C: a horse to buy was shown by car keys (Dust and Iron's Swift Mustang), because the only vehicle icons were
- * keys. One token per way of travelling that has no key. First role = the item kind; the second names the vehicle kind.
- */
 const TRAVEL_ICONS: Row[] = [
   ["horseshoe token: a worn steel horseshoe hung on a loop of red braided cord", "key,mount,vehicle,horse,horseshoe"],
   ["wagon wheel token: a small wooden spoked wagon wheel with an iron rim", "key,cart,vehicle,wagon,wheel"],
@@ -118,7 +93,6 @@ const TRAVEL_ICONS: Row[] = [
   ["hover key card: a teal key card with a glowing cyan chevron and a metal clip", "key,hover,vehicle,card,future"],
 ];
 
-/** Round B's job records: icons several games asked for. First role = the item kind. */
 const RECUR_ICONS: Row[] = [
   ["fishing rod: a bent wooden fishing rod with an orange line, a small reel and a steel hook", "tool,fishing,rod,hook"],
   ["snow block: a white cube of packed snow with pale blue shaded sides", "material,snow,block,cube"],
@@ -130,7 +104,6 @@ const RECUR_ICONS: Row[] = [
   ["coil module: a teal coil of wire around a small metal core with two brass terminals", "ability,coil,wire,module"],
 ];
 
-/** Item icons the study's games named and the library drew as something else. First role = the item kind. */
 const ROUND_B_ICONS: Row[] = [
   ["account ledger: a thick red leather account ledger with brass corners and a ribbon marker", "quest,ledger,book,accounts"],
   ["crate of bottles: an open wooden crate packed with brown glass bottles in straw", "quest,crate,bottles,liquor,cargo"],
@@ -159,7 +132,6 @@ const ROUND_B_ANIMALS: AnimalDef[] = [
   { name: "jackal", subject: "a lean sandy-grey jackal with big pointed ears", kinds: ["prey"], roles: ["mammal", "jackal", "canine"], biomes: ["desert", "ruins", "mountain"], tiles: 0.7 },
 ];
 
-/** Set pieces for a desert oasis and for a port city under siege. */
 const OASIS: Row[] = [
   ["date palm: a tall date palm with a rough trunk and hanging clusters of brown dates", "tall,tree,block,palm,date,oasis"],
   ["clay oven: a round mud-brick bread oven with a small fire glowing inside", "station,block,oven,clay,cooking"],
@@ -189,7 +161,6 @@ export function fbStudyJobs(uid: Uid): Job[] {
     const job = modernCharacterJob({ ...c, id: uid(c.id) }, npc);
     jobs.push({ ...job, id: `fb_study_${c.id.replace("chr_fb_", "")}`, group: "fb_study_cast" });
   }
-  // Round B of the study, appended after everything above.
   for (const [c, npc] of ROUND_B_CAST) {
     const job = modernCharacterJob({ ...c, id: uid(c.id) }, npc);
     jobs.push({ ...job, id: `fb_roundb_${c.id.replace("chr_fb_", "")}`, group: "fb_roundb_cast" });
@@ -197,7 +168,6 @@ export function fbStudyJobs(uid: Uid): Job[] {
   jobs.push({ ...iconSheet(uid, "fb_roundb_icons", ROUND_B_ICONS, 4), group: "fb_roundb_items" });
   jobs.push({ ...animalSheet(uid, { id: "fb_roundb_animals", what: "small animals", animals: ROUND_B_ANIMALS }), group: "fb_roundb_animals" });
   jobs.push({ ...propSheet(uid, "fb_roundb_oasis", "fb_roundb_props", OASIS, 2, 2, "1536x1024", "pieces of a desert oasis camp", { roles: [], biomes: ["desert", "beach"], tiles: tall, tagWords: ["desert", "oasis", "camp"] }, "Each stands on the ground, drawn complete. No lettering, no logos.") });
-  // Recurring kinds from round B's job records, appended after everything above.
   for (const [c, npc] of RECUR_CAST) {
     const job = modernCharacterJob({ ...c, id: uid(c.id) }, npc);
     jobs.push({ ...job, id: `fb_recur_${c.id.replace("chr_fb_", "")}`, group: "fb_recur_cast" });

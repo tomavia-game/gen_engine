@@ -1,6 +1,3 @@
-// Build game bundles for the harness: spec + generated world + assets resolved
-// from the real library (no model call). Writes dev/dist/games/<name>.json.
-// Usage: npx tsx scripts/build-games.ts [name ...]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,7 +24,6 @@ interface Synth {
   next?: { biome: string; palette: string; lighting: string; weather: string };
 }
 
-/** A spread of biomes, palettes and lighting across both views. */
 export const SYNTH: Record<string, Synth> = {
   jungle_side: { layout: "side_linear", biome: "jungle", palette: "jungle_canopy", lighting: "day", weather: "none", hero: "jungle explorer with a machete", foes: ["jungle frog", "jungle snake", "jungle bat", "jungle beetle"], boss: "giant jungle beast", npc: "jungle villager", seed: 3 },
   cave_side: { layout: "side_hub", biome: "cave", palette: "deep_cave", lighting: "dark", weather: "dust", hero: "miner with a lantern and pickaxe", foes: ["cave bat", "cave slime", "rock crab", "cave spider"], boss: "cave worm", npc: "old miner", seed: 5 },
@@ -61,8 +57,6 @@ function synth(name: string, s: Synth): GameSpec {
 const out = join(root, "dev/dist/games");
 mkdirSync(out, { recursive: true });
 
-// --import <bundle.json> <name>: copy a pipeline-generated bundle (spec + assets), regenerate its
-// world here and point its assets at the harness's /library/.
 const imp = process.argv.indexOf("--import");
 if (imp >= 0) {
   const path = process.argv[imp + 1]!, name = process.argv[imp + 2] ?? "imported";
@@ -72,8 +66,6 @@ if (imp >= 0) {
   console.log(`${name}: imported ${Object.keys(world.areas).join(",")} slots=${Object.keys(raw.assets.slots).length}`);
   process.exit(0);
 }
-// --spec <file.json> <name>: a spec alone, or any file with a `spec` field (a pipeline smoke
-// result, a text dump); its art is resolved from the library with no model call.
 const sp = process.argv.indexOf("--spec");
 if (sp >= 0) {
   const path = process.argv[sp + 1]!, name = process.argv[sp + 2] ?? "imported";

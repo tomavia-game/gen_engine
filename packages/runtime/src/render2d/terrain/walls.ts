@@ -1,24 +1,8 @@
-/**
- * Which solid cells a natural (outdoor, top view) area draws as its planted wall mass (#28).
- *
- * Buildings and set pieces stand on solid ground of their own (a house is a solid lot with the
- * house drawn over it), so trees are not planted over them. The renderer used to leave every
- * solid cell inside a set piece's drawing box unplanted and unshaded, including tree-line cells
- * that only happen to stand near a landmark or a bridge: those were drawn as plain grass, and the
- * hero stopped against nothing there while the sim and the path-finder (rightly) counted them as
- * wall. Now only a set piece's own footprint (the solid cells joined to the cell it stands on,
- * inside its box) is left to the set piece; every other solid cell is drawn as wall mass, and
- * near a set piece it is shaded rather than planted, so nothing is buried and nothing blocks
- * unseen. Pure, so it is tested without rendering.
- */
 import { Tile, type Area } from "@gen/spec";
 
 export interface NaturalWallMask {
-  /** 1 where a solid cell is drawn as the wall mass (shaded base, planted unless `bare`). */
   mass: Uint8Array;
-  /** 1 inside a set piece's drawing box: no trees, rocks or bushes are planted there. */
   bare: Uint8Array;
-  /** 1 on a set piece's own footprint: the set piece is the boundary there. */
   footprint: Uint8Array;
 }
 
@@ -36,7 +20,6 @@ export function naturalWallMask(area: Pick<Area, "w" | "h" | "tiles" | "decor">)
     const x0 = Math.max(0, Math.floor(d.x - rw)), x1 = Math.min(w - 1, Math.floor(d.x + rw));
     const y0 = Math.max(0, Math.floor(d.y - rh)), y1 = Math.min(h - 1, Math.floor(d.y + 0.5));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) bare[y * w + x] = 1;
-    // The set piece's own ground: the solid cells joined to the cell it stands on, inside its box.
     const bx = Math.floor(d.x), by = Math.floor(d.y - 0.01);
     if (!solid(bx, by)) continue;
     const stack = [by * w + bx];

@@ -3,18 +3,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-/**
- * The stack template against the storage adapter. A query on a table index needs the index in the
- * role's resources, not only the table: on 2026-12-14 the worker role had the table alone, so the
- * reference cards (which list the published games through the index) failed to load on every live
- * job with AccessDenied, and each game was built without references. Local storage has no roles,
- * so only this reading of the two files can catch it before a deploy.
- */
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 const stack = read("../../../../infra/stack.yaml");
 const adapter = read("./aws.ts");
 
-/** The text of one resource of the template: from its name at two spaces to the next name at two spaces. */
 function resource(name: string): string {
   const start = stack.indexOf(`\n  ${name}:\n`);
   expect(start, `${name} is in infra/stack.yaml`).toBeGreaterThan(-1);
@@ -44,18 +36,7 @@ describe("the functions' roles cover what the storage adapter asks of the table"
   });
 });
 
-/**
- * The same reading for actions: every AWS call the adapter can make must be an action both roles
- * are given, or be named here as one only an operator's script makes (with the deploy role). A new
- * command class in the adapter fails this test until it is mapped to its action, and then until the
- * template grants it or it is listed as operator-only with the one method that uses it.
- *
- * A limit of this test: it looks for each action's name in the text of the role, not in the
- * statement the action sits in, and it does not check that the statement's resources cover every
- * key the adapter writes. A role that names an action on the wrong resource passes here.
- */
 describe("the functions' roles cover every action the storage adapter uses", () => {
-  /** Command class -> the IAM actions it needs. */
   const ACTIONS: Record<string, string[]> = {
     GetCommand: ["dynamodb:GetItem"],
     PutCommand: ["dynamodb:PutItem"],
@@ -65,10 +46,8 @@ describe("the functions' roles cover every action the storage adapter uses", () 
     ScanCommand: ["dynamodb:Scan"],
     GetObjectCommand: ["s3:GetObject"],
     PutObjectCommand: ["s3:PutObject"],
-    // A copy reads the source and writes the target.
     CopyObjectCommand: ["s3:GetObject", "s3:PutObject"],
   };
-  /** Commands no function may need: the adapter method that uses each, and the only server files that may call it. */
   const OPERATOR_ONLY: Record<string, { method: string; callers: string[] }> = {
     ScanCommand: { method: "listDraftGames", callers: ["backfill.ts"] },
   };
@@ -93,13 +72,11 @@ describe("the functions' roles cover every action the storage adapter uses", () 
     const src = fileURLToPath(new URL("..", import.meta.url));
     const files = (readdirSync(src, { recursive: true }) as string[]).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.startsWith("storage"));
     for (const [command, { method, callers }] of Object.entries(OPERATOR_ONLY)) {
-      // The command appears in that method only.
       const uses = [...adapter.matchAll(new RegExp(`new ${command}\\(`, "g"))];
       expect(uses.length, `${command} is sent from one place`).toBe(1);
       const before = adapter.slice(0, uses[0]!.index);
       const owner = [...before.matchAll(/\n {2}(?:async )?([a-zA-Z]+)\([^\n]*\{\n/g)].at(-1)?.[1];
       expect(owner, `${command} is sent by ${method}`).toBe(method);
-      // And that method is called only from the operator's code.
       const calling = files.filter((f) => new RegExp(`\\.${method}\\(`).test(readFileSync(join(src, f), "utf8")));
       expect(calling.sort(), `${method} is called only from ${callers.join(", ")}`).toEqual(callers);
     }

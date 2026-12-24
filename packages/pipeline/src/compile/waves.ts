@@ -1,26 +1,7 @@
-/**
- * Survive stages in a game with waves (issue #12). The sim reads a survive objective's n as
- * the number of waves to clear in that stage when any region runs waves, and as seconds
- * otherwise (packages/sim/src/logic/quests.ts). Models often write wave numbers instead
- * ("survive until wave 5", then "until wave 9"), which summed to more waves than the game
- * has. This pass makes the stages agree with the sim and with the regions' wave counts.
- */
 import type { Quest, Region } from "@gen/spec";
 
-/** Seconds a survive stage asks for when a game turns out to have no waves after all. */
 const SECONDS_WITHOUT_WAVES = 60;
 
-/**
- * Fit every survive stage to the waves there are. Per quest, in stage order:
- * - targets that rise and sum past the waves on offer are read as wave numbers to reach
- *   (3, 5, 9 becomes 3, 2, 4);
- * - then each stage asks for at most the waves still left after the earlier stages, and at
- *   least one;
- * - in a main quest the last survive stage takes the waves its own region still has, so the
- *   stages add up to the waves that region runs (#108; never waves of another region). The stage lines are made to name their own n by verify's
- *   wave-text fix (text.wave_count).
- * A game whose waves were all removed gets survive stages in seconds again.
- */
 export function fitSurviveStages(regions: Region[], quests: Quest[], fix: (msg: string) => void): void {
   const pool = regions.reduce((n, r) => n + (r.waves && r.enemies.length ? r.waves.count : 0), 0);
   for (const q of quests) {
@@ -46,10 +27,6 @@ export function fitSurviveStages(regions: Region[], quests: Quest[], fix: (msg: 
       fix(`quest ${q.id}: survive stage asked for ${s.objective.n} waves; now ${n} (the game has ${pool} ${pool === 1 ? "wave" : "waves"} and each stage counts its own)`);
       s.objective.n = n;
     });
-    // The main quest's survive stages play every wave their region runs (issue #108): the last one takes the
-    // waves its region has left, so "Survive 5" then "Survive 1" in a region of 9 becomes 5 then 4. Each stage
-    // counts in its own region (review d8): the one its line names, else the first wave region no earlier
-    // survive stage used. Waves of another region are never asked of it.
     if (!q.main) continue;
     const waveRegions = regions.filter((r) => r.waves && r.enemies.length);
     const regionOf = new Map<Quest["stages"][number], Region>();
@@ -62,10 +39,6 @@ export function fitSurviveStages(regions: Region[], quests: Quest[], fix: (msg: 
       regionOf.set(st, r);
       usedRegions.add(r.id);
     }
-    // No stage asks for more waves than its own region has left after the earlier stages there: the
-    // sim meets a survive stage once every wave the player has reached has run (logic/quests.ts), so a
-    // castle stage raised past the castle's waves would pass short, or stall while another region's waves
-    // the player once entered stay unplayed.
     const usedIn = new Map<string, number>();
     for (const st of stages) {
       const r = regionOf.get(st);

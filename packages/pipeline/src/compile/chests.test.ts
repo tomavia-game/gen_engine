@@ -1,4 +1,3 @@
-/** A chest written with a flag and no item holds the unsourced item it names (#98). */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { REGIONAL_FIXTURES as FIXTURES } from "@gen/spec/fixtures";

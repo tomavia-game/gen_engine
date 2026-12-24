@@ -100,7 +100,6 @@
   gap: 10px;
 }
 
-/* Design sheet: sections, help lines, camera cards, the fold, the note and the review toggle. */
 .section {
   display: grid;
   gap: 4px;
@@ -259,7 +258,6 @@
   color: var(--sepia-500);
 }
 
-/* Mature themes: the notice and the creator's 18+ checkbox (unticked by default). */
 .mature {
   margin-top: 24px;
   padding: 14px 16px;
@@ -325,7 +323,6 @@
   }
 }
 
-/* #8: the idea asks for a kind of game that cannot be made yet; the closest games are offered right here. */
 .notice {
   margin-top: 18px;
   padding: 14px 16px 4px;

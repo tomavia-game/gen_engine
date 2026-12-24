@@ -1,8 +1,3 @@
-/**
- * C1 selling: the Sell tab of a shop in an open world (docs/FLESHOUT.md). The offers
- * come from the sim's own `sellOffers`, so the list shows exactly what the shop buys
- * and at the price the sim pays (never quest items, keys or the last tool of a kind).
- */
 import type { ReactElement } from "react";
 import { sellOffers } from "@gen/sim/open/city/sell";
 import { useHud } from "../../context";
@@ -12,7 +7,6 @@ import { ItemIcon } from "../../play/Status";
 const navAttr = { [NAV_ATTR]: "" };
 
 export type ShopTab = "buy" | "sell";
-
 
 export function ShopTabs({ tab, onTab }: { tab: ShopTab; onTab(t: ShopTab): void }): ReactElement {
   const { sound } = useHud();

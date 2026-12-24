@@ -1,8 +1,3 @@
-/**
- * Routes over an open area's road graph: the length a stage timer is measured on, and
- * the line race checkpoints are spaced along. Plain Dijkstra over a few hundred nodes;
- * deterministic (ties broken by node index).
- */
 import type { Area } from "@gen/spec";
 
 export interface Pt {
@@ -22,7 +17,6 @@ function nearestNode(a: Area, p: Pt): number {
   return best;
 }
 
-/** The road route from one point to another as a polyline (both end points included). */
 export function roadPath(a: Area, from: Pt, to: Pt): Pt[] {
   const roads = a.open?.roads;
   const s = roads ? nearestNode(a, from) : -1;
@@ -67,13 +61,11 @@ export function pathLength(path: readonly Pt[]): number {
   return len;
 }
 
-/** Road distance between two points of an open area (straight distance elsewhere). */
 export function roadDistance(a: Area | undefined, from: Pt, to: Pt): number {
   if (!a?.open) return Math.hypot(to.x - from.x, to.y - from.y);
   return pathLength(roadPath(a, from, to));
 }
 
-/** n points spaced evenly along a polyline, the last at its end. */
 export function alongPath(path: readonly Pt[], n: number): Pt[] {
   const total = pathLength(path);
   const out: Pt[] = [];

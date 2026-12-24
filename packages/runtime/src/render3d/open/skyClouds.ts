@@ -1,15 +1,7 @@
-/**
- * What shows below floating islands (skyVoid.ts): the sky dome's lower half
- * already gives the fog colour, so the void reads as haze; this adds one slow
- * cloud deck far below the islands, lit like the sky (day white, sunset warm,
- * night dim). One quad, one draw call, fogged like everything else so it melts
- * into the haze at distance. Only built for worlds with open sky.
- */
 import * as THREE from "three";
 import { mix } from "../../assets/color";
 import type { DayLight } from "./daynight";
 
-/** How far past the area's edge the deck runs (tiles); the fog closes well inside it. */
 const MARGIN = 700;
 
 export class SkyClouds {
@@ -24,7 +16,7 @@ export class SkyClouds {
         uLit: { value: new THREE.Color(0xffffff) },
         uShade: { value: new THREE.Color(0xa0b0c8) },
       } as unknown as Record<string, THREE.IUniform>,
-      vertexShader: /* glsl */ `
+      vertexShader: `
         varying vec2 vP;
         #include <fog_pars_vertex>
         void main() {
@@ -34,7 +26,7 @@ export class SkyClouds {
           gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
         }`,
-      fragmentShader: /* glsl */ `
+      fragmentShader: `
         uniform float uTime;
         uniform vec3 uLit, uShade;
         varying vec2 vP;
@@ -63,7 +55,6 @@ export class SkyClouds {
     this.mesh = new THREE.Mesh(g, this.mat);
     this.mesh.position.set(w / 2, y, h / 2);
     this.mesh.frustumCulled = false;
-    // After the dome, before everything on the islands (all of which is above it).
     this.mesh.renderOrder = -5;
   }
 

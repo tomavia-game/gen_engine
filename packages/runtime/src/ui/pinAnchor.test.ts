@@ -3,7 +3,6 @@ import { PIN_CLEAR, pinAnchorY } from "./waypoint";
 
 describe("objective pin anchor (#209)", () => {
   it("stands clear above the drawn top of the target, whatever the sprite's height", () => {
-    // A top-view person: feet at y 34.5, collider 0.6 tall; the old anchor (half the collider) is at 34.2, on the face.
     for (const spriteH of [1, 1.5, 2.4]) {
       const top = 34.5 - spriteH;
       const a = pinAnchorY(34.5, 0.6, "top", top);

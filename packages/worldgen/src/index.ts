@@ -1,7 +1,3 @@
-/**
- * @gen/worldgen: seeded level generators. `buildWorld(spec, seed)` turns a
- * spec's regions and pacing beats into playable geometry, one Area per region.
- */
 export * from "./fight";
 export { paidMoves, type Payment } from "./paid";
 export { paymentFaults, type PaymentFault } from "./check/paid";

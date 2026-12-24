@@ -9,7 +9,6 @@ import { bareSpec, game, OPEN_TOP, world } from "../test-utils";
 import { ACTION_IMPLS, COND_IMPLS, runActions } from "./index";
 import { grantXp } from "./progression";
 
-/** The 11 open-world actions (docs/OPENWORLD.md, "Contracts"): implemented by the open-world systems, not the core. */
 const OPEN_ACTION_IDS = new Set(["add_wanted", "clear_wanted", "add_rep", "give_money", "give_vehicle", "spawn_vehicle", "set_time", "unlock_recipe", "fail_quest", "mark", "unmark", "call", "set_ending", "recruit", "dismiss", "world_event", "give_property"]);
 import { giveItem } from "./items";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -49,7 +48,6 @@ describe("rules: triggers", () => {
       }];
     });
     const events: SimEvent[] = [];
-    // game_start already fired in the constructor (autostart)
     events.push(...g.drainEvents());
     expect(has(events, toast("start"))).toBe(true);
     const rat = spawnEnemy(g, "mill_rat", 10, 6.5, false)!;
@@ -104,7 +102,6 @@ describe("rules: triggers", () => {
     const live = () => (g.state.entities as Entity[]).filter((e) => e.kind === "enemy" && e.alive);
     expect(live().map((e) => e.ref).sort()).toEqual(["marsh_slime", "marsh_slime"]);
     expect(live().some((e) => Math.abs(e.x - 24.5) < 3 && Math.abs(e.y - 3.5) < 3)).toBe(true);
-    // The view names the wave's living enemies, so the HUD can mark the last few (#30).
     expect([...(g.state.wave?.ids ?? [])].sort()).toEqual(live().map((e) => e.id).sort());
     for (const e of live()) kill(g, e, g.player.id);
     run(g, 240);
@@ -131,7 +128,6 @@ describe("rules: triggers", () => {
     expect(has(ev, toast("reg"))).toBe(true);
     ev = run(g, 120, { moveX: 1 });
     expect(has(ev, toast("lm"))).toBe(true);
-    // A wave starts; clear it.
     expect(g.state.wave?.of).toBe(1);
     run(g, 60);
     for (const e of g.state.entities as Entity[]) if (e.kind === "enemy") kill(g, e, g.player.id);
@@ -139,7 +135,6 @@ describe("rules: triggers", () => {
     expect(has(ev, toast("wave"))).toBe(true);
     expect(has(ev, (e) => e.t === "wave" && e.state === "cleared")).toBe(true);
     expect(g.state.wave).toBeNull();
-    // Boss phases.
     const b = (spawnBossHelper(g));
     run(g, 120);
     damage(g, b, b.maxHp * 0.4, { source: g.player.id, element: "none", kb: 0, dirX: 0, dirY: 0 });
@@ -187,7 +182,6 @@ describe("rules: actions", () => {
       s.objects.push({ id: "secret_chest", type: "chest", name: "", region: "marsh_road", at: "", item: "glim", flag: "", text: "", hidden: true });
       s.objects.push({ id: "gate1", type: "door", name: "", region: "marsh_road", at: "", flag: "", item: "", text: "", hidden: false, gate: { kind: "flag", ref: "never", n: 1 } });
     }, OPEN_TOP);
-    // Add the spec objects as world spawns.
     g.d.pl.godMode = true;
     const A = (a: Partial<Action>) => runActions(g, [{ do: "toast", ref: "", n: 0, at: "", text: "", ...a } as Action]);
     A({ do: "set_flag", ref: "x" });
@@ -288,7 +282,6 @@ describe("rules: actions", () => {
     const g = topGame();
     runActions(g, [{ do: "lose", ref: "", n: 0, at: "", text: "" }]);
     expect(g.state.mode).toBe("lost");
-    // The 31 core actions; open-world systems add theirs (docs/OPENWORLD.md), all from the vocabulary.
     expect(Object.keys(ACTION_IMPLS).filter((id) => !OPEN_ACTION_IDS.has(id)).length).toBe(32);
     for (const id of Object.keys(ACTION_IMPLS)) expect(ACTIONS[id as keyof typeof ACTIONS], id).toBeDefined();
   });
@@ -357,7 +350,6 @@ describe("progression", () => {
     expect(g.wstats[1]!.pierce).toBe(before.pierce + 1);
     expect(g.wstats[0]!.reach).toBeGreaterThan(before.reach);
     for (const st of ["crit", "pickup_range", "regen", "armor", "lifesteal", "xp_gain", "luck"]) expect(g.mods[st]).toBe(50);
-    // regen heals over time; lifesteal heals on kill
     g.player.hp = 50;
     run(g, 60);
     expect(g.player.hp).toBeGreaterThan(50);
@@ -373,9 +365,9 @@ describe("modes and hints", () => {
     expect(g.state.mode).toBe("title");
     const ev = run(g, 1, { buttons: Button.Jump });
     expect(g.state.mode).toBe("playing");
-    expect(has(ev, (e) => e.t === "hint" && e.about === "move" && e.text === "Use {move} to walk.")).toBe(true);
+    expect(has(ev, (e) => e.t === "hint" && e.about === "move" && e.text === "{move} to walk.")).toBe(true);
     spawnEnemy(g, "mill_rat", g.player.x + 4, g.player.y, false);
-    expect(has(run(g, 2), (e) => e.t === "hint" && e.about === "attack" && e.text === "Press {attack} to swing the Lantern. Press it twice in a row for a combo.")).toBe(true);
+    expect(has(run(g, 2), (e) => e.t === "hint" && e.about === "attack" && e.text === "Press {attack} to swing the Lantern. Twice in a row is a combo.")).toBe(true);
   });
 
   it("a time limit counts down and loses", () => {
@@ -429,7 +421,7 @@ describe("custom behaviours", () => {
     const y0 = e.y;
     run(g, 60);
     expect(e.beh!.off).toBe(true);
-    expect(Math.hypot(e.x - x0, e.y - y0)).toBeGreaterThan(1); // the walker patrols
+    expect(Math.hypot(e.x - x0, e.y - y0)).toBeGreaterThan(1);
     warn.mockRestore();
   });
 

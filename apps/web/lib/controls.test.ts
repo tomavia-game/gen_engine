@@ -43,19 +43,16 @@ describe("rows per device", () => {
     expect(groups[0]).toMatchObject({ id: "move", rows: [], note: "Move with the left stick." });
     const driving = groups.find((g) => g.id === "driving")!;
     expect(driving.rows.find((r) => r.action.id === "accelerate")).toMatchObject({ labels: ["RT"], editable: false, note: "Fixed on a controller" });
-    // Design review 15: the handbrake, the horn and Get out are rows of their own, editable on both devices.
     expect(driving.rows.find((r) => r.action.id === "handbrake")).toMatchObject({ labels: ["B"], editable: true });
     expect(driving.rows.find((r) => r.action.id === "handbrake")!.note).toBeUndefined();
     expect(driving.rows.find((r) => r.action.id === "horn")).toMatchObject({ labels: ["RS"], editable: true });
     const building = groups.find((g) => g.id === "building")!;
     expect(building.rows.map((r) => [r.action.id, r.editable])).toEqual([["place", true], ["mine", true]]);
-    // The pad has no Map button by default and cannot get one: no dead row.
     expect(groups.flatMap((g) => g.rows).some((r) => r.action.id === "map")).toBe(false);
     const keys = controlRows("open", "keyboard", { keyboard: { move_up: ["KeyI"] } });
     expect(keys.find((g) => g.id === "driving")!.rows.find((r) => r.action.id === "accelerate")).toMatchObject({ labels: ["I"], changed: true, note: "Same as Move up" });
     const exit = controlRows("open", "keyboard", { keyboard: { exit: ["KeyO"] } }).find((g) => g.id === "driving")!.rows.find((r) => r.action.id === "exit");
     expect(exit).toMatchObject({ labels: ["O"], editable: true, changed: true });
-    // E on Talk and on Get out is no clash: they are never live together.
     expect(tryAssign("open", {}, "keyboard", "exit", 0, "KeyO")).toMatchObject({ ok: true, message: "Get out is now O.", controls: { keyboard: { exit: ["KeyO"] } } });
   });
 });
@@ -188,7 +185,6 @@ describe("found by the controls browser flow", () => {
     const job = { questions: [q("view", ["side", "top", "open"], "side")] };
     expect(carryControls(job, {}, undefined)).toBeUndefined();
     expect(carryControls(job, { view: "side" }, { keyboard: { jump: ["KeyZ"], attack: ["KeyX", "Mouse0"] } })).toEqual({ keyboard: { jump: ["KeyZ"], attack: ["KeyX", "Mouse0"] } });
-    // An open world's Map has no place in a side view; nothing is left, so nothing is sent.
     expect(carryControls(job, { view: "side" }, { keyboard: { map: ["KeyN"] } })).toBeUndefined();
     expect(carryControls(job, { view: "side" }, { keyboard: { jump: ["KeyZ"], attack: ["KeyZ"] } })).toBeUndefined();
   });

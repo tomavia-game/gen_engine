@@ -1,4 +1,3 @@
-/** Decor volume per area: total, per 10 floor tiles, and by category. tsx scripts/decor-count.ts [fixture] */
 import { FIXTURES } from "@gen/spec/fixtures";
 import { Tile } from "@gen/spec";
 import { buildWorld } from "../src/index";

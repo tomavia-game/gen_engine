@@ -14,7 +14,6 @@ import { TitleCardFrame } from "./TitleCardFrame";
 import { useNow } from "./useJob";
 import styles from "./progress.module.css";
 
-/** Shown in the notebook before the design has anything to say. */
 const WHISPERS = [
   "Every game is played start to finish by bots before you ever see it.",
   "Keyboard, gamepad or touch: the controls are tuned once and every game inherits them.",
@@ -33,7 +32,6 @@ export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reve
   const now = useNow(!done, 200);
   const time = timing(startedAt, now);
 
-  // Eased percentage that never goes backwards.
   const [pct, setPct] = useState(job.pct);
   const last = useRef(now);
   useEffect(() => {
@@ -42,7 +40,6 @@ export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reve
     setPct((p) => displayPct(p, job.pct, dt, done));
   }, [now, job.pct, done]);
 
-  // Screen reader narration of stage changes and reveals.
   const [announce, setAnnounce] = useState("");
   const prevReveal = useRef<Reveal | undefined>(undefined);
   const prevHeadline = useRef("");

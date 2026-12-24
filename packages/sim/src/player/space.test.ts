@@ -1,8 +1,3 @@
-/**
- * #139: the top-view player walked into the person they talked to and the two figures merged for the whole
- * conversation. With TOP.npcSpace (regional, off by default) or TOP.npcSpaceOpen (open worlds) the player
- * steps back to that distance while the conversation is open, never into a wall, and walking is untouched.
- */
 import { afterEach, describe, expect, it } from "vitest";
 import { Tile, TOP } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -45,7 +40,6 @@ function regional(): { g: Game; npc: Entity } {
 
 const dist = (g: Game, e: Entity) => Math.hypot(g.player.x - e.x, g.player.y - e.y);
 
-/** Stand `gap` tiles west of the NPC, open their conversation and wait a second without pressing anything. */
 function talkAt(g: Game, npc: Entity, gap: number): void {
   g.player.x = npc.x - gap;
   g.player.y = npc.y;
@@ -87,8 +81,6 @@ describe("regional top view", () => {
       const col = 9;
       for (let y = 1; y < 10; y++) g.grid.set(col, y, tile);
       const p = g.player;
-      // Safe ground right beside it (a hazard counts by the body's overlap, a pit and water by the middle), with
-      // the person just east, so the step back points into the unsafe column.
       p.x = tile === Tile.Hazard ? col + 1 + p.w / 2 - 0.1 : col + 1.05;
       p.y = 5.5;
       npc.x = p.x + 0.4;
@@ -101,14 +93,11 @@ describe("regional top view", () => {
   }
 
   it("switched on: the body never ends over a hazard's edge, so the hazard check after the talk does nothing", () => {
-    // The reader's case: the middle stays on safe floor while the body would be eased over the hazard beside it,
-    // and hazardCheck (which judges the body's overlap) would then hurt the player and put them back.
     T.npcSpace = 0.95;
     const { g, npc } = regional();
     const col = 9;
     for (let y = 1; y < 10; y++) g.grid.set(col, y, Tile.Hazard);
     const p = g.player;
-    // A safe spot right beside the hazard: the body reaches 0.1 into its column, inside the margin.
     p.x = col + 1 + p.w / 2 - 0.1;
     p.y = 5.5;
     npc.x = p.x + 0.6;

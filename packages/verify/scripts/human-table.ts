@@ -1,8 +1,3 @@
-/**
- * Verify games at each difficulty and print what the human stage found and what it cost (stream G).
- *   pnpm --filter @gen/verify exec tsx scripts/human-table.ts [fixture|bundle.json ...] [--off]
- * Default: the four fixture games and the Bit Bounce spec as it was written.
- */
 import { readFileSync } from "node:fs";
 import { parseSpec, type Difficulty, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";

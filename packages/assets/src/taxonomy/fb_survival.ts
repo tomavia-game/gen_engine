@@ -1,20 +1,3 @@
-/**
- * Feedback round, stream I (docs/feedback/streams/i-art.md): survival blocks, animals with walk frames, a haunted forest set and the weak spots docs/STATUS.md lists.
- * Jobs are appended after every older job (see jobs_fb.ts), so no existing id changes.
- *
- * Groups:
- * - `fb_blocks`: what survival games asked for and got wrong (the audit's poor block list): straw, fur and
- *   camp beds and a hammock (`block` + `bed`, like `prop_quilt_bed`, so a built block with object `bed`
- *   finds them), a campfire, brazier and torch post with off and on states, a supply chest and the camp
- *   stations games name, soil and rock textures the block set lacks (mud, peat, ice...), upright "tree"
- *   blocks that are not trees (driftwood, bamboo, cactus...) and six more crops.
- * - `fb_animals`, `fb_animals_walk`: fb_survival_animals.ts.
- * - `fb_spooky`: fb_survival_spooky.ts.
- *
- * No block-item icons: the HUD draws a block item as its block's art (`OwItemIcon` -> `BlockIcon` in
- * packages/runtime/src/ui/open/icons.tsx), so an `item:<block item>` slot that resolves to a material icon
- * is only seen in the pickup pop and objective counters (see the stream's notes).
- */
 import { sheetPrompt, statePrompt } from "../style";
 import type { Entry, Job } from "./jobs";
 import { SUN, type Uid, rowEntry, textureJob } from "./jobs_ow";
@@ -26,13 +9,8 @@ import { colorsIn, makeTags, slug, splitEntry, title, words } from "./tags";
 const roles = (r: string) => r.split(",").map((x) => x.trim()).filter(Boolean);
 const cap = (d: string) => `${d.charAt(0).toUpperCase()}${d.slice(1)}`;
 
-/** A row with its own biomes: [entry, roles, biomes]. */
 export type BiomeRow = [entry: string, roles: string, biomes: string[]];
 
-/**
- * A sheet of upright block props with per-row biomes and tiles (propSheet in jobs_ow.ts takes one
- * biome list for the whole sheet).
- */
 export function blockSheet(
   uid: Uid, id: string, group: string, rows: BiomeRow[], cols: number, nrows: number, what: string,
   o: { base: string[]; tagWords: string[]; tiles: (r: BiomeRow) => number; extra?: string; size?: Job["size"] },
@@ -49,16 +27,6 @@ export function blockSheet(
   };
 }
 
-/* -------------------------------------------------------------------- beds */
-
-/*
- * Block art has no biomes (as `prop_quilt_bed` and the stations): the block resolver does not filter by
- * biome, and world slots (landmarks, decor such as `prop:<biome>:water`) take only a biome's own art while
- * it has some, so a bed or a water barrel never stands in for a cabin landmark or a pond. The "tree" blocks
- * are the exception: their resolver looks for `tree` in the block's biome first.
- */
-
-/** Placed with a built block whose object is `bed`: roles `block`, `built`, `object`, `bed` as `prop_quilt_bed` has. */
 const BEDS: BiomeRow[] = [
   ["straw bed: a low wooden bed frame with a lumpy straw mattress and a patched green wool blanket", "built,object,bed,furniture,straw", []],
   ["fur bed: a sturdy log bed frame piled with thick grey fur blankets and a small pillow", "built,object,bed,furniture,fur,cabin", []],
@@ -67,8 +35,6 @@ const BEDS: BiomeRow[] = [
   ["cosy cabin bed: a small wooden bed with a red wool blanket and a plump white pillow", "built,object,bed,furniture,cabin,cosy", []],
   ["leaf bed: a low nest bed of dry ferns, leaves and soft moss inside a ring of sticks", "built,object,bed,leaves,primitive", []],
 ];
-
-/* ------------------------------------------------------- campfire, lights */
 
 const LIT: { name: string; off: string; on: string; roles: string; biomes: string[] }[] = [
   { name: "campfire", off: "a campfire of stacked unlit logs inside a ring of grey stones", on: "the same campfire inside its ring of grey stones, burning with warm orange flames", roles: "station,cooking,campfire,light,camp", biomes: [] },
@@ -89,9 +55,6 @@ function litJob(uid: Uid): Job {
   };
 }
 
-/* ----------------------------------------------------- chest and stations */
-
-/** The supply chest is a built block with object `storage`; the rest are stations (`block` + `station`). */
 const PLACEABLES: BiomeRow[] = [
   ["supply chest: an iron-banded wooden supply chest with a heavy latch", "built,object,storage,container", []],
   ["water barrel: a wooden barrel of water with an open top and a tin dipper hanging on its rim", "station,barrel,drink", []],
@@ -104,9 +67,6 @@ const PLACEABLES: BiomeRow[] = [
   ["smokehouse: a small wooden smoker box on stilts with a thin wisp of smoke", "station,smoker,cooking,food", []],
 ];
 
-/* ---------------------------------------------------------- block textures */
-
-/** [name, subject, roles]: top-view block textures the 20 `tex_blk_*` do not cover (the ashstone one already reads as obsidian). */
 const TEXTURES: [string, string, string][] = [
   ["mud", "dark brown wet swamp mud with small puddles and a few bubbles", "soil,mud,swamp,wet"],
   ["peat", "black-brown fibrous peat with pale thin roots running through it", "soil,peat,bog,fuel"],
@@ -129,12 +89,6 @@ function textureJobs(uid: Uid): Job[] {
   });
 }
 
-/* --------------------------------------------- "tree" blocks that are not trees */
-
-/**
- * Tree blocks resolve `tree` in the block's biome first, then `tall` in it, then any `tree`. These carry
- * `tree` but not `tall`, so world decor (`prop:<biome>:tall`) never draws a log lying down as scenery.
- */
 const NOT_TREES: BiomeRow[] = [
   ["driftwood log: a pale grey bleached driftwood trunk with a few stubby broken branches, lying on its side", "tree,driftwood,log,wood", ["beach", "swamp"]],
   ["bamboo clump: a tall clump of green bamboo stalks with narrow leaves", "tree,bamboo,jungle", ["jungle", "temple", "swamp"]],
@@ -146,8 +100,6 @@ const NOT_TREES: BiomeRow[] = [
   ["acacia tree: a flat-topped acacia tree with a thin crooked trunk and a wide green crown", "tree,acacia,savanna", ["desert"]],
   ["frosted tree: a small leafless tree coated in white frost and icicles", "tree,frost,ice,frozen", ["snow"]],
 ];
-
-/* ------------------------------------------------------------------- crops */
 
 const CROPS: Row[] = [
   ["turnip crop: a row of turnips with purple and white tops and leafy green stems", "crop,turnip,vegetables,root"],

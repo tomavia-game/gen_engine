@@ -1,8 +1,3 @@
-/**
- * Play data reaches verification through the host seam (calibration.ts): with no `playData`, the empty
- * file or PIPELINE_TELEMETRY=0 the verify options are the very same object; with data they carry it. And
- * the acceptance check of stream G's reader against stream H's aggregator (review item 7.4).
- */
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EMPTY_CALIBRATION, HUMAN, PROFILE_FOR, parseCalibration, type Calibration, type PipelineHost, type VerifyOptions } from "@gen/spec";
@@ -13,11 +8,6 @@ const root = new URL("../../../", import.meta.url);
 const committed = JSON.parse(readFileSync(new URL("telemetry/calibration.json", root), "utf8"));
 const avg = HUMAN.average;
 
-/**
- * A non-empty file of H's shape, hand-made: people a fifth slower than the profile on travel, beating
- * standard bosses late, falling more than the yardstick. Its blocks are cast in because this branch's
- * `Calibration` may not declare them yet; `raw` is the JSON a host hands over.
- */
 const raw = {
   ...EMPTY_CALIBRATION, generatedAt: "2026-12-14T00:00:00.000Z", sessions: 120, games: 4,
   pace: { go: { ratio: 1.2, n: 80 } },
@@ -58,7 +48,6 @@ describe("play calibration through the host", () => {
   it("hands on a file with data, as H's parser reads it", async () => {
     const parsed = parseCalibration(raw);
     const cal = await playCalibration(host({ data: { calibration: raw } }));
-    // Until H's blocks are declared in this branch's `Calibration`, its parser drops them: nothing to hand on.
     if (hasPlayData(parsed)) expect(cal).toEqual(parsed);
     else expect(cal).toBeUndefined();
   });
@@ -86,7 +75,6 @@ describe("stream H's calibration file, read by the human model (acceptance 7.4)"
     expect(calibrate(avg, "standard", parseCalibration(committed))).toBe(avg);
   });
 
-  // H commits a sample made by its aggregator; until it exists this is skipped.
   const sample = new URL("packages/telemetry/src/aggregate/fixtures/calibration.sample.json", root);
   it.skipIf(!existsSync(sample))("H's aggregator sample file moves a profile number", () => {
     const cal = parseCalibration(JSON.parse(readFileSync(sample, "utf8")));
@@ -96,11 +84,6 @@ describe("stream H's calibration file, read by the human model (acceptance 7.4)"
   });
 });
 
-/*
- * Stream H's aggregator itself on synthetic sessions (`buildCalibration` from @gen/telemetry and
- * `synthSessions` from @gen/telemetry/aggregate/testing). Until H's branch is merged here those modules
- * are absent and this block is skipped. (@gen/verify cannot import @gen/telemetry: telemetry depends on verify.)
- */
 const load = async (p: string) => import(/* @vite-ignore */ p).catch(() => null);
 const tel = await load("@gen/telemetry");
 const testing = await load("@gen/telemetry/aggregate/testing");
@@ -108,15 +91,11 @@ const haveAggregator = typeof tel?.buildCalibration === "function" && typeof tel
 
 describe.skipIf(!haveAggregator)("stream H's aggregator output, read by the human model", () => {
   const NOW = Date.UTC(2026, 11, 14, 12);
-  // Side-view standard games, 40 synthetic people each; the boss is won at a 30% chance per attempt.
   const game = (n: number) => ({
     id: `sidegame0${n}`, kind: "side", diff: "standard",
     quests: [{ id: "q_go", main: true, stages: [{ k: "reach", medianS: 60 }, { k: "reach", medianS: 90 }] }],
     boss: { ref: "boss_one", winP: 0.3, medianWinS: 70, patience: 6 },
   });
-  // Built inside the tests: a skipped describe still runs its body. Each session is a different person's
-  // (`newSender` on its first batch, as the route stores it): the aggregator uses a game only from
-  // TELEMETRY_LIMITS.minPeopleForConfidence people, so sessions with no person behind them calibrate nothing.
   const accs = () => [1, 2, 3, 4].map((n) => {
     const a = tel!.newGameAcc(game(n).id);
     for (const b of testing!.synthSessions(game(n), 40, 500 + n)) tel!.foldBatch(a, b, { newSender: b.seq === 0 });

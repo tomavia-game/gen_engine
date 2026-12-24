@@ -1,9 +1,3 @@
-/**
- * supply_drop: a crate (a pickup) lands out of sight and is marked on the map; a pair of
- * hostiles starts LIFE.rivalLead tiles farther out and heads for it too. Picking it up
- * first is the reward (money, or the most useful thing the game has). Missed when a rival
- * reaches it first or time runs out.
- */
 import { ECONOMY, LIFE, type GameSpec } from "@gen/spec";
 import { setAnim } from "../../../entity";
 import type { Game } from "../../../game";
@@ -16,7 +10,6 @@ import { hostileSpawnOk, pin } from "../../core";
 import { currency } from "../../crime/economy";
 import { enemyPlural, sentence, whereFrom } from "../texts";
 
-/** What the crate holds: money where there is a currency, else ammo, a consumable or a material. */
 export function crateItem(spec: GameSpec): { item: string; n: number } | null {
   const cur = spec.progression.currency || spec.items.find((i) => i.kind === "currency")?.id || "";
   if (cur) {
@@ -45,7 +38,6 @@ export const SUPPLY_DROP: EventImpl = {
     pin(crate, PIN);
     ev.ids.push(crate.id);
     ev.n.crate = crate.id;
-    // Rivals farther out on the far side, when the game has anyone to send.
     const pool = hostilePool(g, ev.x, ev.y);
     if (pool.length) {
       const ref = pick(g, pool);
@@ -66,7 +58,6 @@ export const SUPPLY_DROP: EventImpl = {
   tick(g, ev) {
     const crate = g.get(ev.n.crate ?? 0);
     if (!crate) {
-      // Gone: the player picked it up, or a rival did (we removed it below).
       return ev.st === "taken" ? "missed" : "done";
     }
     for (const id of ev.ids) {
@@ -79,7 +70,6 @@ export const SUPPLY_DROP: EventImpl = {
         g.remove(crate);
         return "missed";
       }
-      // Heading for the crate until the player is close; then their own AI fights.
       const dp = Math.hypot(g.player.x - e.x, g.player.y - e.y);
       if (dp > 10 && !e.telegraphs.length) {
         steer(e, g, crate.x, crate.y, (e.ai.speed ?? 3) * 0.7);

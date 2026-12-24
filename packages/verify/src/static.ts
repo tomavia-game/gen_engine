@@ -1,9 +1,3 @@
-/**
- * staticCheck: code-first fixes, then every static analysis, in a fixed order.
- *
- * Fix passes run first and edit a private copy of the spec; analysis passes
- * run on the fixed copy, so their paths point into the returned spec.
- */
 import type { GameSpec, StaticCheck } from "@gen/spec";
 import { Ctx, type StaticOptions } from "./context";
 import { fixDuplicateIds } from "./ids";
@@ -83,11 +77,9 @@ export const CHECK_PASSES: Pass[] = [
   { name: "checklist", run: checklistIssues },
   { name: "promises", run: checkPromises },
   { name: "visuals", run: checkVisualStates },
-  // Last, so its warnings on stage text never stand in for a progress finding on the same stage.
   { name: "plain_text", run: checkPlainTextRules },
 ];
 
-/** Run the static passes and return the context (spec, issues and notes such as the search result). */
 export function runStatic(spec: GameSpec, options: StaticOptions = {}): Ctx {
   const ctx = new Ctx(structuredClone(spec), options);
   for (const p of FIX_PASSES) { p.run(ctx); ctx.invalidate(); }
@@ -104,7 +96,6 @@ export function createStaticCheck(options: StaticOptions = {}): StaticCheck {
 
 export const staticCheck: StaticCheck = createStaticCheck();
 
-/** Rules emptied by fixes are removed; a rule with no actions is invalid. */
 function cleanupEmpty(ctx: Ctx): void {
   const rules = ctx.spec.rules;
   for (let i = rules.length - 1; i >= 0; i--) {

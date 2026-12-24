@@ -1,4 +1,3 @@
-/** Crafting, stations, build mode, placement rules, placed objects, storage, saves. */
 import { describe, expect, it } from "vitest";
 import { Button, OPEN_FAIR, type InputFrame, type SimEvent } from "@gen/spec";
 import { Game } from "../../game";
@@ -42,7 +41,6 @@ describe("crafting", () => {
     expect(g.state.open!.recipes.find((r) => r.id === "r_wood_pick")).toMatchObject({ can: true, near: false });
     place(g, cx + 2.5, cy + 0.5);
     const ev = step(g, { ui: { type: "craft", recipe: "r_wood_pick", n: 5 } });
-    // Five asked, fibre for two.
     expect(g.state.player.inventory.wood_pick).toBe(2);
     expect(ev.find((e) => e.t === "craft")).toMatchObject({ n: 2 });
   });
@@ -86,7 +84,6 @@ describe("building", () => {
     expect(at(cx + 6, cy)).toMatchObject({ ok: false, why: "Too far." });
     expect(at(cx + 1, cy + 1)).toMatchObject({ ok: false, why: "Something is in the way." });
     expect(at(cx, cy)).toMatchObject({ ok: false, why: "You are standing there." });
-    // Without a pointer the target is the cell in front of the player.
     g.player.dir = Math.PI / 2;
     step(g);
     expect(g.state.open!.build).toMatchObject({ x: cx, y: cy + 1 });
@@ -118,7 +115,6 @@ describe("building", () => {
     expect(placeBlock(g, "plank_wall_item", cx - 1, cy).ok).toBe(true);
     expect(placeBlock(g, "plank_wall_item", cx, cy + 1).ok).toBe(true);
     expect(placeCheck(g, "plank_wall_item", cx, cy - 1)).toMatchObject({ ok: false, why: "You would be stuck." });
-    // Diagonals are fine: the way out is still open.
     expect(placeBlock(g, "plank_wall_item", cx + 1, cy - 1).ok).toBe(true);
     const home = g.area.anchors[g.spec.open!.home]!;
     place(g, home.x, home.y);
@@ -145,7 +141,6 @@ describe("building", () => {
     const bed = g.state.entities.find((e) => e.kind === "object" && e.ref === "bed");
     expect(bed).toBeTruthy();
     expect(g.solidAt(cx + 1.5, cy + 0.5)).toBe(false);
-    // Far from the player so only the vetoes matter.
     place(g, cx + 60.5, cy + 0.5);
     run(g, 1);
     expect(hostileSpawnOk(g, cx + 1.5, cy + OPEN_FAIR.safeRadius - 1)).toBe(false);
@@ -155,7 +150,6 @@ describe("building", () => {
     run(g, 1);
     expect(hostileSpawnOk(g, cx + 63.5, cy + 4.5)).toBe(false);
     expect(hostileSpawnOk(g, cx + 75.5, cy + 4.5)).toBe(true);
-    // Mining the bed removes the object and gives the bed back.
     place(g, cx + 0.5, cy + 0.5);
     run(g, 20);
     step(g, { ui: { type: "build", item: "torch_item" } });

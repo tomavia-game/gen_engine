@@ -1,4 +1,3 @@
-/** Round C, #224: the down card of a permadeath game offers no "Try again" (it did nothing; the run ends). */
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

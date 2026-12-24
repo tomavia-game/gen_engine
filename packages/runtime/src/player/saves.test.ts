@@ -22,7 +22,6 @@ class MapStorage implements SaveStorage {
   }
 }
 
-/** Just enough of a Sim for the save controller: a serialisable counter. */
 function fakeSim(spec: GameSpec): Sim & { n: number } {
   const sim = {
     spec,
@@ -48,8 +47,8 @@ describe("save slot", () => {
     expect(specHash(city)).toBe(specHash(JSON.parse(JSON.stringify(city)) as GameSpec));
     expect(specHash(city)).not.toBe(specHash({ ...city, meta: { ...city.meta, title: city.meta.title + "!" } }));
     expect(specHash(city)).toMatch(/^[0-9a-f]{16}$/);
-    // A version that differs only in its controls is the same game to a save (design review 1, item 6).
     expect(specHash({ ...city, controls: { keyboard: { interact: ["KeyN"] } } })).toBe(specHash(city));
+    expect(specHash({ ...city, meta: { ...city.meta, hud: { kit: "pixel" } } })).toBe(specHash(city));
   });
 
   it("keys saves by game id, else by a slug of the title", () => {
@@ -132,7 +131,6 @@ describe("game saves in the shell", () => {
     expect(events[1]).toEqual({ t: "toast", text: SAVED_TOAST });
     expect(saves.peek()?.label).toBe("Day 3, Harbor Row, 4 of 6 story missions");
 
-    // Reload the page: a new sim from the same spec and seed, then Continue.
     const fresh = fakeSim(city);
     const again = createSaves({ spec: city, seed: 7, gameId: "g1", storage: st, sim: () => fresh, loaded: () => loaded++ })!;
     expect(again.continueGame()).toBe(true);
@@ -164,11 +162,6 @@ describe("game saves in the shell", () => {
   });
 });
 
-/**
- * What a revision does to saved progress (docs/feedback/streams/e-revise.md, design-review-1
- * ruling 6). The page loads the new version under the same game id (PlayClient passes the
- * version number), so the slot is the same; what decides is the spec hash and the seed.
- */
 describe("saves across a revision", () => {
   const revised: GameSpec = { ...city, meta: { ...city.meta, tagline: city.meta.tagline + " (edit 1)" } };
 
@@ -180,15 +173,13 @@ describe("saves across a revision", () => {
     v1.handle([{ t: "save", label: "Day 3" }]);
     expect(v1.peek()).not.toBeNull();
 
-    // Same game id, the revision's version and spec, same seed (a revision keeps the seed).
     const fresh = fakeSim(revised);
     let loaded = 0;
     const v2 = createSaves({ spec: revised, seed: 7, gameId: "g1", version: "2", storage: st, sim: () => fresh, loaded: () => loaded++ })!;
-    expect(v2.peek()).toBeNull(); // no Continue on the title screen
+    expect(v2.peek()).toBeNull();
     expect(v2.continueGame()).toBe(false);
     expect(fresh.n).toBe(0);
     expect(loaded).toBe(0);
-    // The old save stays in storage until the new version's first save replaces it.
     expect(st.getItem("gen:save:g1")).toContain('"version":"1"');
     fresh.n = 1;
     v2.handle([{ t: "save", label: "Day 1" }]);
@@ -196,8 +187,6 @@ describe("saves across a revision", () => {
   });
 
   it("the version number alone does not decide: a new version with the very same spec keeps the save", () => {
-    // Why the creator is told "starts over" for a revision but not for a version that changes
-    // nothing the hash covers (stream D's controls; a balance edit that only moves bundle.balance).
     const st = new MapStorage();
     const sim = fakeSim(city);
     const v1 = createSaves({ spec: city, seed: 7, gameId: "g1", version: "1", storage: st, sim: () => sim, loaded: () => {} })!;

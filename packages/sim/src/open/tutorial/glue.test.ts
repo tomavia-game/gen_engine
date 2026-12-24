@@ -1,9 +1,3 @@
-/**
- * G2 guide glue (docs/FLESHOUT.md, wave 2): the `how` lines the wave 1 systems registered
- * through `registerHow`, the steps the guide recognises by their first words, the stealth
- * line added to a stage that fails when the player is seen, the free-roam sources of the
- * new activities, and missions of a later act left out of the offer flow and the list.
- */
 import { describe, expect, it } from "vitest";
 import type { GameSpec } from "@gen/spec";
 import type { Game } from "../../game";
@@ -100,7 +94,6 @@ describe("acts in the offer flow", () => {
     const acts: Record<string, number> = { m1_wheels: 1, m2_hot_cargo: 1, m3_runner: 2, m4_witness: 2, m5_relays: 3, m6_finale: 3, a_turf: 2 };
     for (const q of s.quests) if (q.mission && acts[q.id]) q.mission.act = acts[q.id];
     s.open!.story = { acts: [{ title: "One", intro: "" }, { title: "Two", intro: "" }, { title: "Three", intro: "" }], endings: [], rival: "" };
-    // A hand-written slip: the act 2 mission needs nothing.
     s.quests.find((q) => q.id === "m3_runner")!.mission!.requires = [];
   });
 
@@ -142,10 +135,9 @@ describe("free-roam sources", () => {
     const list = buildTodo(g);
     const goat = list.find((t) => t.id === "tame:goat");
     expect(goat?.text).toMatch(/Feed the Ridge Goat Wheat/);
-    // No raw venison in the bag: the fox is not listed.
     expect(list.some((t) => t.id === "tame:fox")).toBe(false);
     wd(g).hunger = 0.05;
-    expect(buildTodo(g).find((t) => t.id === "need:hunger")?.text).toMatch(/hungry/);
+    expect(buildTodo(g).find((t) => t.id === "need:hunger")?.text).toMatch(/hungry/i);
   });
 
   it("a street event in progress, and a companion who can be asked along", () => {
@@ -161,8 +153,6 @@ describe("free-roam sources", () => {
     g.inject({ quests: { done_q: -1 } });
     run(g, 2);
     const c = buildTodo(g).find((t) => t.id === "companion:rook_tamsin");
-    // Never "{option}": beside a property or a job sign that key buys or starts the job (prompts.ts puts the city's
-    // offers first), so the line names the choice itself, which shows its key, or Interact for someone with no words.
     expect(c?.text).not.toContain("{option}");
     expect(c?.text).toMatch(/pick "Ask .+ to come along" from the choices shown beside them|press \{interact\} to ask/);
   });
@@ -176,7 +166,6 @@ describe("free-roam sources", () => {
   });
 
   it("games without the systems list none of it", () => {
-    // The reference city has every system since R2: take it back to one without them.
     const g = openGame(openSpec("open_saltmarrow", false, plain));
     place(g, g.player.x, g.player.y);
     run(g, 40);

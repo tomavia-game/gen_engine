@@ -8,7 +8,6 @@ import { itemsKeyOf } from "./summary";
 
 const bugs: MetricDef = { id: "issuesShipped", label: "Bugs left in what ships", about: "shipped games only", unit: "count", better: "lower", kind: "measured", category: "bugs" };
 
-/** One result; a shipped one reports `issuesShipped`, a failed one does not. */
 const res = (item: string, rep: number, shipped: boolean, issues = 5): EvalItem => ({
   item, rep, ok: shipped, seconds: 100, usd: 0.1, metrics: shipped ? { shipped: 1, issuesShipped: issues } : { shipped: 0 },
 });
@@ -68,7 +67,6 @@ describe("withCommonStats", () => {
   it("gives every line-up the same item set, over the common games only", () => {
     expect(stat(claude.e.id)).toMatchObject({ items: 1, itemsKey: itemsKeyOf(["top"]), n: 3, mean: 6 });
     expect(stat(openai.e.id)).toMatchObject({ items: 1, itemsKey: itemsKeyOf(["top"]), n: 3, mean: 8 });
-    // A latest run outside the ranking set gets the columns too (shown, with its reason), but does not choose the games.
     expect(stat(older.e.id)?.itemsKey).toBe(itemsKeyOf(["top"]));
   });
 
@@ -89,8 +87,6 @@ describe("withCommonStats", () => {
       return { ...e, summary: { ...e.summary, ...(plain ? { issuesShipped: plain } : {}) } };
     });
     const common = rankMetric(withPlain, { id: "common.issuesShipped", better: "lower" });
-    // Both stand on the same item set now, so neither is left out as "measured on a different set of items";
-    // that set is one game here, which is a single sample: shown with its spread, not ranked.
     expect(common.ranked).toEqual([]);
     const why = new Map(common.unranked.map((r) => [r.entry.subject!.id, r.reason]));
     expect(why.get("lineup-claude")).toBe("a single sample: one item");
@@ -114,7 +110,8 @@ describe("the common block in the catalogue and the index", () => {
     expect(byId.get("common.issuesShipped")).toMatchObject({ scope: "common", category: "bugs", unit: "count", better: "lower", label: "Bugs left in what ships" });
     expect(byId.get("common.worldComplexity")).toMatchObject({ scope: "common", category: "complexity" });
     expect(byId.get("common.issuesShipped")!.about).toMatch(/over the games every compared line-up shipped/);
-    expect(byId.get("shipped")).toMatchObject({ category: "validity", notRankedFor: ["lineup-claude", "lineup-openai"] });
+    expect(byId.get("shipped")).toMatchObject({ category: "validity" });
+    expect(byId.get("shipped")!.notRankedFor).toBeUndefined();
     expect(defs.filter((m) => m.scope).every((m) => m.scope === "common")).toBe(true);
     expect(metricsOf("vector").some((m) => m.scope === "common")).toBe(false);
   });

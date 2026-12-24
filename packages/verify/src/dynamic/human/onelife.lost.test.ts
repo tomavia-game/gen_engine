@@ -1,8 +1,3 @@
-/**
- * One life (#222): a run that does not finish even with the place eased is not shipped as proven. The game is the
- * stored paper-fox; the replay of the test player's run after the easing is made to lose (a stand-in for a place no
- * single easing can mend), so the path is checked without depending on how hard a level can be built.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { parseSpec } from "@gen/spec";
@@ -14,7 +9,6 @@ vi.mock("../playtest", async (orig) => {
     ...real,
     playthrough: (...args: Parameters<typeof real.playthrough>) => {
       const out = real.playthrough(...args);
-      // The test player's second whole run (the replay after easing) ends lost, as the first did.
       if (args[2].human && ++replay.humanRuns === 2) out.run.result = { ...out.run.result, outcome: "lost" };
       return out;
     },

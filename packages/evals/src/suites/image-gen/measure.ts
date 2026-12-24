@@ -1,9 +1,3 @@
-/**
- * Everything the image-gen suite measures about one image, as a pure function of its bytes and the
- * brief's job: the library's own processing (`processJobImage`: slicing, bounds, background, seams,
- * frame checks), then complexity at game scale, consistency across the frames of one subject, and
- * distance to the library's palette for that kind.
- */
 import {
   alphaBox, blank, blit, checkSeams, crop, decode, encodeWebp, fit, processJobImage, sliceSheet,
   toSharp, type Job, type Processed, type Raster, type SlicedSprite,
@@ -13,7 +7,6 @@ import { borderClearShare, clearShare, colorHistogram, complexity, histogramDist
 import type { Brief } from "./briefs";
 import { gameScale, libraryPalette, paletteDistance, poolStats, spriteStats } from "./palette";
 
-/** Problem classes, from the strings `processJobImage` reports (`describeProblems` and the per-type checks). */
 const PROBLEMS: [string, RegExp][] = [
   ["count", /^count /],
   ["rows", /^rows /],
@@ -44,7 +37,6 @@ const CLASS: Record<string, "slice" | "bounds" | "background" | "seam" | "frames
 
 const GRID = new Set<Job["type"]>(["sheet", "poses", "states", "dirs"]);
 
-/** How the library slices this job: sprite count and grid. */
 export function gridOf(job: Job): { count: number; cols: number; rows: number } | undefined {
   switch (job.type) {
     case "sheet": return { count: job.entries.length, cols: job.cols, rows: job.rows };
@@ -55,7 +47,6 @@ export function gridOf(job: Job): { count: number; cols: number; rows: number } 
   }
 }
 
-/** Distinct frames of the processed outputs, cut from their atlases. Aliases (idle repeating dir[0]) count once. */
 export async function framesOf(outputs: Processed["outputs"]): Promise<{ asset: Asset; img: Raster }[]> {
   const out: { asset: Asset; img: Raster }[] = [];
   for (const o of outputs) {
@@ -79,13 +70,6 @@ export interface Consistency {
   frameConsistency: number;
 }
 
-/**
- * Consistency of the frames of one subject (a pose sheet, a direction sheet), measured on the sliced
- * sprites in sheet coordinates: the relative spread of their drawn heights, the mean distance between
- * their colour histograms (3 bits per channel), and the foot line (each sprite's lowest opaque row)
- * spread within a sheet row relative to the median height. `skip` leaves out frames whose feet leave
- * the ground on purpose (a jump) from the foot line. `frameConsistency` is 1 minus the mean of the three.
- */
 export function consistency(sprites: SlicedSprite[], cols: number, skip: (i: number) => boolean = () => false): Consistency {
   const boxes = sprites.map((s) => {
     const b = alphaBox(s.img, 16) ?? { x: 0, y: 0, w: s.img.w, h: s.img.h };
@@ -114,7 +98,6 @@ export interface Measured {
   metrics: Record<string, number>;
   tallies: Record<string, Record<string, number>>;
   outputs: Processed["outputs"];
-  /** A small picture of the processed result (or of the raw image when processing produced nothing). */
   preview: Raster;
 }
 
@@ -171,7 +154,6 @@ export async function measureImage(png: Uint8Array, job: Job, brief: Brief): Pro
   }
 
   if ((job.type === "poses" || job.type === "dirs") && sliced && sliced.sprites.length === grid!.count) {
-    // A direction sheet's sixth cell is the top-down plan, a different view by design.
     const sprites = job.type === "dirs" ? sliced.sprites.slice(0, 5) : sliced.sprites;
     const c = consistency(sprites, grid!.cols, (i) => job.anims?.[i] === "jump");
     m.heightSpread = r4(c.heightSpread);
@@ -185,7 +167,6 @@ export async function measureImage(png: Uint8Array, job: Job, brief: Brief): Pro
   return { checksPassed, usable, hard, soft, metrics: m, tallies: Object.keys(tally).length ? { problems: tally } : {}, outputs, preview: await previewOf(job, frames.map((f) => f.img), outputs.length, raw) };
 }
 
-/** The sample picture: the processed frames of a sheet in the sheet's grid, a texture tiled two by two (so a seam shows), a backdrop as is. */
 async function previewOf(job: Job, frames: Raster[], outputs: number, raw: Raster): Promise<Raster> {
   if (!outputs) return raw;
   if (job.type === "texture" && frames[0]) {
@@ -201,7 +182,6 @@ async function previewOf(job: Job, frames: Raster[], outputs: number, raw: Raste
     frames.forEach((f, i) => blit(out, f, (i % cols) * cw + Math.round((cw - f.w) / 2), Math.floor(i / cols) * ch + (ch - 4 - f.h)));
     return out;
   }
-  // A backdrop (one frame), or anything else: the frames in one row on a common baseline.
   const w = frames.reduce((s, f) => s + f.w + 6, -6), h = Math.max(...frames.map((f) => f.h));
   const out = blank(Math.max(1, w), Math.max(1, h));
   let x = 0;
@@ -209,7 +189,6 @@ async function previewOf(job: Job, frames: Raster[], outputs: number, raw: Raste
   return out;
 }
 
-/** Encodes the preview as a WebP of at most 512 px on its longest side, lowering quality until it is under `maxBytes`. */
 export async function sampleWebp(img: Raster, maxBytes = 45_000): Promise<Uint8Array> {
   const { img: small } = await fit(img, 512, "max");
   let bytes = await encodeWebp(small, 70);
@@ -217,8 +196,6 @@ export async function sampleWebp(img: Raster, maxBytes = 45_000): Promise<Uint8A
     if (bytes.length <= maxBytes) break;
     bytes = await encodeWebp(small, q);
   }
-  // A noisy, half-transparent background (some models return one) does not compress: show it on paper
-  // instead. The haze stays visible as a tint, which is what a judge should see.
   for (const q of [70, 50]) {
     if (bytes.length <= maxBytes) break;
     bytes = new Uint8Array(await toSharp(small).flatten({ background: "#f6f1e7" }).webp({ quality: q, effort: 6 }).toBuffer());

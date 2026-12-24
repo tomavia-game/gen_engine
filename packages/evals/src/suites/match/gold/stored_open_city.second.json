@@ -19,10 +19,9 @@
   },
   "enemy:crane_runner": {
    "ok": [
-    "enm_fb_street_thug",
-    "enm_looter_brawler"
+    "enm_fb_street_thug"
    ],
-   "why": "The street thug matches the mask, bomber jacket and bat exactly; the masked city brawler has a similar wooden weapon."
+   "why": "The young thug has the red bomber jacket, black face mask and swinging wooden bat."
   },
   "enemy:riot_officer": {
    "ok": [
@@ -47,11 +46,11 @@
    "ok": [
     "enm_fb_heavy_thug"
    ],
-   "why": "The huge bald thug has the exposed tattooed arms and fist-fighter silhouette that define the bruiser."
+   "why": "The huge bald thug has the sleeveless silhouette and tattooed arms, and his brass knuckles preserve the fist-fighter look."
   },
   "enemy:rooftop_spotter": {
    "ok": [],
-   "why": "No shortlisted enemy carries the long gun that would distinguish a rooftop sniper from a pistol shooter."
+   "why": "Neither the pistol shooter nor the bowman has the long-rifle silhouette that identifies a modern rooftop sniper."
   },
   "proj:rooftop_spotter": {
    "ok": [
@@ -64,7 +63,7 @@
    "ok": [
     "enm_fb_bodyguard"
    ],
-   "why": "The charcoal suit, earpiece and baton identify a private tower guard."
+   "why": "The charcoal suit, earpiece and baton identify the guard as private protection rather than uniformed police."
   },
   "boss:silas_crane": {
    "ok": [
@@ -82,16 +81,15 @@
   },
   "npc:mama_ines": {
    "ok": [
-    "chr_line_cook",
-    "chr_m_neighbour"
+    "chr_line_cook"
    ],
-   "why": "The cook supplies Ines’s distinctive ladle, while the white-haired neighbour fits her cardigan-clad elder look."
+   "why": "The cook’s lined face, short build and steel ladle make her recognizable as Mama Ines despite the chef uniform."
   },
   "npc:deke": {
    "ok": [
     "chr_m_arms_dealer"
    ],
-   "why": "The vested arms dealer reads as a gritty underworld shopkeeper despite his leaner build."
+   "why": "The leather vest and underworld merchant role fit Deke’s crime-shop identity despite the dealer’s leaner build."
   },
   "npc:tavi": {
    "ok": [
@@ -123,7 +121,7 @@
   },
   "npc:lark": {
    "ok": [],
-   "why": "None combines a modern street-crime silhouette with the armed authority of Crane's lieutenant."
+   "why": "None of the women reads as an armed modern gang lieutenant; even the short-haired, gloved settler carries supplies in wasteland gear."
   },
   "npc:juno": {
    "ok": [
@@ -376,6 +374,19 @@
     "item:dock_manifest",
     "weapon:pistol",
     "weapon:pipe_bomb"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "promptHash": "508b864cbd23a676c79e59ae9d60be0cd458f80ada54ba98e68b92d3cded2fc3",
+   "slots": [
+    "enemy:crane_runner",
+    "enemy:crane_bruiser",
+    "enemy:rooftop_spotter",
+    "enemy:tower_guard",
+    "npc:mama_ines",
+    "npc:deke",
+    "npc:lark"
    ]
   }
  ]

@@ -1,4 +1,3 @@
-/** The arsenal: the wheel, magazines and reloads, the melee fallback, the new weapon kinds, ammo pickups and shops. */
 import { describe, expect, it } from "vitest";
 import { ARSENAL, Button, t5, type SimEvent } from "@gen/spec";
 import { Game } from "../../game";
@@ -30,7 +29,6 @@ describe("the wheel", () => {
     expect(weaponEv(ev, "switch").length).toBe(1);
     giveItem(g, "bat_item", 1);
     run(g, 1);
-    // Holding a gun: the bat joins without being drawn.
     expect(g.state.open!.arsenal!.weapons).toEqual(["fists", "pistol", "bat"]);
     expect(g.state.open!.arsenal!.current).toBe(1);
     tap(g, Button.Next);
@@ -42,7 +40,6 @@ describe("the wheel", () => {
     expect(g.state.open!.arsenal!.current).toBe(2);
     g.step(input({ ui: { type: "select_weapon", weapon: "pistol" } }));
     expect(g.state.open!.arsenal!.current).toBe(1);
-    // Secondary and special keep their slots.
     expect(g.state.player.weapons.special).toBe("firebomb");
   });
 
@@ -54,7 +51,6 @@ describe("the wheel", () => {
     run(g, 1);
     expect(g.state.open!.arsenal!.weapons).toEqual(["fists", "pistol", "shotgun"]);
     expect(g.state.player.weapons.primary).toBe("pistol");
-    // Injecting again changes nothing on the wheel.
     g.inject({ items: { pistol_item: 1, pistol_ammo: 12, shotgun_item: 1 } });
     run(g, 1);
     expect(g.state.open!.arsenal!.weapons).toEqual(["fists", "pistol", "shotgun"]);
@@ -89,17 +85,14 @@ describe("ammo", () => {
     onRoad(g, 120.5);
     giveItem(g, "pistol_item", 1);
     run(g, 1);
-    // The gun arrives with a full magazine (#130); take those rounds away to test the dry gun.
     expect(g.state.open!.arsenal!.mag).toBe(magSize(pistol(g)));
     expect(g.state.player.weapons.primary).toBe("pistol");
     takeItem(g, "pistol_ammo", magSize(pistol(g)));
     run(g, 1);
-    // No rounds: the primary button swings the fists.
     expect(g.state.player.weapons.primary).toBe("fists");
     let ev = run(g, 30, { buttons: Button.Attack, ...AIM });
     expect(attacks(ev, "fists")).toBeGreaterThan(0);
     run(g, 5);
-    // A box of rounds: ARSENAL.pickup[n] each; the empty gun reloads by itself.
     giveItem(g, "pistol_ammo", 1);
     ev = run(g, 2);
     const per = t5(ARSENAL.pickup, 2);
@@ -111,7 +104,6 @@ describe("ammo", () => {
     const mag = magSize(pistol(g));
     expect(g.state.open!.arsenal).toMatchObject({ mag, magMax: mag, reload: 1 });
     expect(g.state.open!.arsenal!.reserve.pistol).toBe(per - mag);
-    // Three shots, then Reload tops it up from the reserve.
     let shots = 0;
     for (let i = 0; i < 3; i++) shots += attacks(tap(g, Button.Attack, AIM).concat(run(g, 30)), "pistol");
     expect(shots).toBe(3);
@@ -119,17 +111,14 @@ describe("ammo", () => {
     ev = tap(g, Button.Reload);
     expect(weaponEv(ev, "reload").length).toBe(1);
     expect(g.state.open!.arsenal!.reload).toBeLessThan(1);
-    // Firing during a reload does nothing.
     expect(attacks(tap(g, Button.Attack, AIM), "pistol")).toBe(0);
     run(g, Math.round(reload * 60) + 2);
     expect(g.state.open!.arsenal!.mag).toBe(Math.min(mag, per - mag + mag - 3));
-    // Hold the trigger until everything is spent: every round fires once, then the fists take over.
     const total = g.state.open!.arsenal!.mag + (g.state.open!.arsenal!.reserve.pistol ?? 0);
     ev = run(g, 60 * 12, { buttons: Button.Attack, ...AIM });
     expect(attacks(ev, "pistol")).toBe(total);
     expect(weaponEv(ev, "empty").length).toBeGreaterThan(0);
     expect(g.state.player.weapons.primary).toBe("fists");
-    // In an open world held melee repeats too, so the fists already answer the held trigger; after it, a tap swings once.
     expect(attacks(ev, "fists")).toBeGreaterThan(0);
     run(g, 60);
     expect(attacks(tap(g, Button.Attack, AIM), "fists")).toBe(1);
@@ -147,7 +136,6 @@ describe("ammo", () => {
     tap(g, Button.Reload);
     tap(g, Button.Prev);
     expect(crime(g).reload.pistol).toBeUndefined();
-    // Two firebombs at the start: two throws, then an empty click.
     const ev = run(g, 60 * 6, { buttons: Button.Special, ...AIM });
     expect(attacks(ev, "firebomb")).toBe(2);
     expect(weaponEv(ev, "empty").some((e) => e.t === "weapon" && e.weapon === "firebomb")).toBe(true);
@@ -276,7 +264,6 @@ describe("shared ammo", () => {
       const c = crime(g);
       const held = g.state.player.inventory.pistol_ammo ?? 0;
       const reserve = g.state.open!.arsenal!.reserve;
-      // Each gun's reserve is the same pile: what neither magazine holds.
       expect(reserve.pistol).toBe(reserve.smg);
       return (c.mags.pistol ?? 0) + (c.mags.smg ?? 0) + (reserve.pistol ?? 0) - held;
     };
@@ -289,9 +276,7 @@ describe("shared ammo", () => {
   });
 });
 
-/** #130 (Fog and Rye): a story revolver in the secondary slot started empty, its reward copy added nothing, the tutorial said to fire it and a new gun stayed holstered. */
 describe("guns arrive loaded (#130)", () => {
-  // The game's shape: a gun in the secondary slot with no rounds among the starting items.
   const fog = () => city((s) => (s.player.secondary = "pistol"));
   const mag = (g: Game) => magSize(pistol(g));
   const loaded = (g: Game) => crime(g).mags.pistol ?? 0;
@@ -315,7 +300,6 @@ describe("guns arrive loaded (#130)", () => {
     expect(g.state.open!.arsenal!.weapons).toEqual(["fists", "pistol"]);
     expect(g.state.open!.arsenal!.weapons[g.state.open!.arsenal!.current]).toBe("pistol");
     expect(g.state.player.weapons.primary).toBe("pistol");
-    // Another copy with the magazine full: a magazine of reserve.
     giveItem(g, "pistol_item", 1);
     run(g, 1);
     expect(g.state.open!.arsenal!.reserve.pistol).toBe(mag(g));

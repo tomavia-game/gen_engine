@@ -1,14 +1,7 @@
-/**
- * The intake schema: the safety verdict, references, design axes and onboarding
- * questions the small model fills for a prompt. Kept apart from the other authoring
- * schemas because intake (and mature-content detection) is owned separately
- * (docs/OPENWORLD.md, "Where two packages would touch the same file").
- */
 import { MATURE_THEMES } from "@gen/spec";
 import { GENRES, ONBOARDING_AXES, PATTERN_TAGS, type AxisId } from "@gen/design";
 import { S, type Infer, type Sch } from "../schema/builder";
 
-/** Per design axis: its option ids, plus "" (intake: the prompt does not settle it). */
 const axisEnums = (withUnknown: boolean) =>
   S.obj(Object.fromEntries(ONBOARDING_AXES.map((a) => [a.id, S.en(withUnknown ? [...a.options.map((o) => o.id), ""] : a.options.map((o) => o.id))])) as Record<AxisId, Sch<string>>);
 

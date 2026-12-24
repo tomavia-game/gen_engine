@@ -1,7 +1,3 @@
-/**
- * Q2: the text checks cover the text the fleshing-out round added: barks, bystander lines,
- * notes, call lines, act titles and intros, endings, side job, property and animal names.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -13,7 +9,6 @@ import { staticCheck } from "./static";
 import { openFixture } from "./open/testkit";
 import type { TextFinder } from "./context";
 
-/** The city fixture with one of everything new written into it. */
 function fleshed(): GameSpec {
   const s = openFixture("open_saltmarrow");
   s.npcs[0]!.barks = [{ if: [], text: "Nice night for a drive." }];
@@ -40,10 +35,8 @@ describe("collectText covers the new text", () => {
       expect(paths.has(p), p).toBe(true);
     }
     expect([...paths.keys()].some((p) => /^quests\[0\]\.stages\[0\]\.begin\[\d+\]\.text$/.test(p))).toBe(true);
-    // Optional content is never a blocking "required" string.
     expect(paths.get("npcs[0].barks[0].text")).toMatchObject({ required: false, max: 100 });
     expect(paths.get("open.story.endings[0].text")).toMatchObject({ required: false, max: 240 });
-    // Barks and endings are read in play, so stale-name checks look at them.
     expect(readableText(s).some((x) => x.path === "npcs[0].barks[0].text")).toBe(true);
   });
 
@@ -76,7 +69,6 @@ describe("plain-text rules for the new text", () => {
     expect(codesAt(s, "peds[0].lines[0]")).toEqual(["text.small_talk"]);
     expect(codesAt(s, "peds[0].lines[1]")).toEqual(["text.filler_line"]);
     expect(codesAt(s, "peds[0].lines[2]")).toEqual(["text.filler_line"]);
-    // An imperative with no place or person in it is just talk.
     s.npcs[0]!.barks![0]!.text = "Get off the road, you maniac.";
     expect(codesAt(s, "npcs[0].barks[0].text")).toEqual([]);
   });
@@ -116,7 +108,6 @@ describe("objective verbs (#115)", () => {
     const s = parseSpec(FIXTURES.top_lanternfox!);
     s.quests[0]!.title = "Race Day";
     expect(plainTextIssues(s).filter((i) => i.path === "quests[0].title").map((i) => i.code)).toEqual(["text.no_verb"]);
-    // An open world's mission title is a name on the offer card and is not asked to be an instruction.
     const o = openFixture("open_saltmarrow");
     const mi = o.quests.findIndex((q) => q.mission);
     o.quests[mi]!.title = "Race the Harbour Loop";

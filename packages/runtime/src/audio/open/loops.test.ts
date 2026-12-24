@@ -27,7 +27,6 @@ describe("engine loop", () => {
   it("revs up through the gears and drops at each change", () => {
     const f = (s: number) => engineTone("car", s).freq;
     expect(f(0.2)).toBeGreaterThan(f(0.05));
-    // Just before and after the first change (four gears: at 0.25).
     expect(f(0.26)).toBeLessThan(f(0.24));
     expect(f(1)).toBeGreaterThan(f(0));
     expect(engineTone("heavy", 0.5).freq).toBeLessThan(engineTone("bike", 0.5).freq);

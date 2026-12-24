@@ -1,4 +1,3 @@
-/** Crime with vehicles: thefts, pursuit cars by rank, their crews, retiring, drive-bys, run-over pedestrians. */
 import { describe, expect, it } from "vitest";
 import { Button, Flag, NO_INPUT, WANTED } from "@gen/spec";
 import type { Entity } from "../../entity";

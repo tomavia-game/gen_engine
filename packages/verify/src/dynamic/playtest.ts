@@ -1,8 +1,3 @@
-/**
- * The "playtest" stage: one full playthrough per seed by the mid-skill bot on
- * a freshly generated world, reported as PlaytestResult rows plus issues a
- * repair model can act on (where the bot got stuck, on what, and why).
- */
 import type { BuiltWorld, Difficulty, GameSpec, Issue } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
@@ -25,11 +20,8 @@ export interface PlayOptions {
   balance?: Record<string, number>;
   hints: PlanHints;
   trace?: boolean;
-  /** Failed attempts at a boss before giving up (default 2: auto-balance measures fights itself). */
   maxBossAttempts?: number;
-  /** A person at the controls (human/human.ts). */
   human?: import("./human/human").Human;
-  /** Wall-clock end of the run (BotOptions.deadline); absent, bounded by simulated time only. */
   deadline?: number;
 }
 
@@ -42,7 +34,6 @@ export function playthrough(spec: GameSpec, world: BuiltWorld, o: PlayOptions): 
   return { bot, run };
 }
 
-/** Issues for one playtest: softlocks with their place and objective, unreachable ledges, missing spawns. */
 export function runIssues(spec: GameSpec, world: BuiltWorld, run: PlaytestRun, opts: { balanceLater: boolean; label?: string }): Issue[] {
   const r = run.result;
   const out: Issue[] = [];
@@ -68,8 +59,6 @@ export function runIssues(spec: GameSpec, world: BuiltWorld, run: PlaytestRun, o
     case "softlock": {
       const boss = endedAtBoss(r) ? Object.entries(r.bossFights).find(([ref, f]) => !f.won && new RegExp(`defeat ${ref}\\b`).test(obj))?.[0] : undefined;
       if (boss && /no progress/.test(note)) {
-        // Stuck while fighting a boss it keeps losing to (a tough boss that sends it back each fall): a loss at that
-        // boss, which balance and the human stage steer, not a way that does not open.
         out.push(issue("playtest.lost", place.path, `${tag}The mid-skill bot lost (seed ${r.seed}) at ${place.where}: it kept falling to boss ${boss} (${r.bossFights[boss]!.attempts} attempts) and made no progress.`,
           opts.balanceLater ? "Auto-balance will try to bring this fight into range." : "Lower the boss's toughness or attack power, or give the player a heal before the fight.",
           opts.balanceLater ? "warn" : "error"));
@@ -89,11 +78,6 @@ export function runIssues(spec: GameSpec, world: BuiltWorld, run: PlaytestRun, o
   return out;
 }
 
-/**
- * A run that ended at a boss: lost there, or stuck (softlock, timeout) while working on defeating a boss it had fought
- * and not beaten. Either way the fight is what stopped it, and the boss is this stage's to tune (balance left bosses to
- * it). A tough boss the mid bot keeps dying to reads as "no progress" when its deaths send it back each time.
- */
 export function endedAtBoss(r: { outcome: string; bossFights: Record<string, { won: boolean }>; stuck?: { objective: string } }): boolean {
   if (r.outcome === "lost") return true;
   if (r.outcome !== "softlock" && r.outcome !== "timeout") return false;
@@ -108,7 +92,6 @@ function objectivePath(spec: GameSpec, objective: string): string {
   return qi >= 0 ? `quests[${qi}].stages[${Number(m[2]) - 1}].objective` : "";
 }
 
-/** Region health costs from the main run: deaths outside boss fights, or nothing at all. */
 export function regionIssues(spec: GameSpec, run: PlaytestRun): Issue[] {
   const out: Issue[] = [];
   for (const [id, r] of Object.entries(run.regions)) {
@@ -130,19 +113,6 @@ export function regionIssues(spec: GameSpec, run: PlaytestRun): Issue[] {
   return out;
 }
 
-/**
- * Shop prices against what the mid-skill bot actually held (#18): each shop's
- * cheapest item must be affordable before the first boss fight after the shop
- * is first reached (or by the end of the run when no boss follows), with the
- * currency at its peak by then (enemy drops, pickups, rewards). The static
- * check (world.shop_unaffordable) only compares prices with finite currency.
- *
- * With `fix`, a cheapest price above what was held is lowered to it (fixed,
- * warning): prices never change the built world, so the bot's run still holds.
- * When nothing at all was held, no price can fix it: the player starts with a
- * purse of that price instead (spec.player.items, fixed, warning). More money
- * at the start only widens what the player can do, so the run still holds.
- */
 export function shopIssues(spec: GameSpec, wallet: Wallet, opts: { fix: boolean }): Issue[] {
   const out: Issue[] = [];
   const cur = wallet.currency;
@@ -167,7 +137,6 @@ export function shopIssues(spec: GameSpec, wallet: Wallet, opts: { fix: boolean 
       i.fixed = true;
       out.push(i);
     } else if (opts.fix) {
-      // Nothing was held: a start purse that covers the cheapest item (one purse, the largest any shop needs).
       const start = spec.player.items.find((it) => it.item === cur);
       const had = start?.n ?? 0;
       if (had < e.price) {
@@ -222,13 +191,10 @@ export const playtestStage: VerifyStage = {
   kind: "dynamic",
   run(ctx) {
     timed(ctx, "playtest", () => {
-    // Open worlds: per-mission runs and the survival ladder (docs/OPENWORLD.md, V2).
     if (ctx.spec.open) return openPlaytestStage(ctx);
     const d = dyn(ctx);
     const spec = ctx.spec;
     const seeds = ctx.options.seeds?.length ? ctx.options.seeds : [spec.meta.seed];
-    // A revision keeping a stored balance (keep.ts): the game is played with it from the start, and it is where
-    // balance and the human stage start from.
     const keep = keepOf(ctx);
     if (keep) ctx.report.balance = { ...keep.start };
     for (const seed of seeds) {
@@ -260,11 +226,9 @@ export const playtestStage: VerifyStage = {
       if (named.length) ctx.spec = fixed;
       ctx.report.issues.push(...named);
     }
-    // The first minutes as a newcomer plays them (opening.ts): a fall outside a boss fight is a difficulty cliff.
     const first = seeds[0]!;
     const opening = playthrough(spec, worldFor(ctx, first), { seed: first, skill: "low", maxSeconds: OPENING_SECONDS, hints: d.hints, maxBossAttempts: 1 }).run;
     ctx.report.issues.push(...openingIssues(spec, opening));
-    // Push-block puzzles must survive a careless player, not only the bot's planned pushes.
     ctx.report.issues.push(...carelessPushes(spec, worldFor(ctx, seeds[0]!), seeds[0]!).issues);
     });
   },

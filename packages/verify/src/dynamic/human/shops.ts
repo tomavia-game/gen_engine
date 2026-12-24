@@ -1,41 +1,16 @@
-/**
- * Shop prices against what the difficulty's profile earned (study issue #86: a 60-penny sword in a game that pays
- * about 11). Judged on the profile's whole playthrough in the human stage, because that is the run whose wallet is
- * a person's (slower, falling, wandering) and the stage knows the difficulty; the mid-bot balance stage only scales
- * fights, and no balance key reaches a price (the sim reads prices from the spec alone). Only the named good's price
- * can be lowered here (`fix`), the way the playtest stage's `shopIssues` fixes a catalogue; the human stage asks for no
- * spec edit at all (code review 5, N1: its playthrough runs only when the clock allows, so an edit there would make the
- * returned spec depend on the machine).
- *
- * Three findings, by what the good is to the player:
- * - a good the way needs (the plan went to a shop for it: a key, a weapon or ability a gate asks for, an item a
- *   quest wants) costs more than `HUMAN_SHOP.need` of what the profile had in hand when it first needed it:
- *   `human.shop_unaffordable` when it could not pay at all then, `human.shop_tight` when it could only just; both
- *   warnings, never repaired (code review 5, M3: the first moment of need is normally before any saving, and the run
- *   cannot tell the ordinary save-up-then-buy loop apart from a price nobody can reach);
- * - a good the brief names (the prompt's own purchase) costs more than `HUMAN_SHOP.named` of everything the profile
- *   took in before the next boss after it first reached the shop: `human.shop_named` (warning), lowered to it;
- * - a won game whose profile took in more than `HUMAN_SHOP.rich` times every shop's whole stock: `human.shop_cheap`
- *   (warning; nothing raised, a repair decides).
- * A catalogue whose cheapest good is beyond what was held stays the playtest stage's `playtest.shop_unaffordable`.
- */
 import { HUMAN_SHOP, type Difficulty, type GameSpec, type Issue } from "@gen/spec";
 import type { Wallet, WalletMark } from "../bot";
 import { issue } from "../shared";
 
 export interface ShopCheck {
   difficulty: Difficulty;
-  /** The profile's id, for messages. */
   who: string;
-  /** Lower prices in `spec` (which the caller has cloned) and mark the issues fixed. */
   fix: boolean;
-  /** The playthrough was won (the named and cheap checks need a whole run). */
   won: boolean;
 }
 
 const lower = (s: string) => s.toLowerCase();
 
-/** Items sold in a shop whose name the brief or the title screen states (the prompt's own purchases). */
 export function namedGoods(spec: GameSpec): Set<string> {
   const text = lower([
     spec.brief.loop, spec.brief.fantasy, spec.brief.twist, ...spec.brief.checklist.map((c) => c.text), spec.meta.tagline, spec.meta.synopsis,
@@ -48,14 +23,12 @@ export function namedGoods(spec: GameSpec): Set<string> {
       if (!it || it.id === cur || it.kind === "currency" || it.name.trim().length < 3) continue;
       const name = lower(it.name.trim());
       const at = text.indexOf(name);
-      // A whole phrase, not part of a longer word.
       if (at >= 0 && !/[a-z0-9]/.test(text[at - 1] ?? " ") && !/[a-z0-9]/.test(text[at + name.length] ?? " ")) out.add(it.id);
     }
   }
   return out;
 }
 
-/** What the profile took in before the first boss after it first reached `region` (or in the whole run). */
 function earnedBy(wallet: Wallet, region: string): { earned: number; by: string } | null {
   const met = wallet.marks.findIndex((m) => m.kind === "region" && m.id === region);
   if (met < 0) return null;
@@ -72,7 +45,6 @@ export function shopPriceIssues(spec: GameSpec, wallet: Wallet, o: ShopCheck): I
   for (const m of wallet.marks) if (m.kind === "want" && !wants.has(m.id)) wants.set(m.id, m);
   const named = namedGoods(spec);
 
-  // 1. Goods the way needs, at the moment the plan first went to a shop for them.
   for (const [item, m] of wants) {
     const ni = spec.npcs.findIndex((n) => n.id === m.npc && n.shop.some((e) => e.item === item));
     if (ni < 0) continue;
@@ -86,15 +58,11 @@ export function shopPriceIssues(spec: GameSpec, wallet: Wallet, o: ShopCheck): I
     const said = short
       ? `${item} is needed on the way, but when the ${o.who} profile first needed it (at ${Math.round(m.seconds ?? 0)} s) it held ${held} ${cur} and ${item} costs ${price}: it had to go and earn the rest first.`
       : `${item} is needed on the way and costs ${price} ${cur}; the ${o.who} profile held ${held} when it first needed it, which leaves nothing for anything else (a ${o.difficulty} game asks for at most ${Math.round(t.need * 100)}% of it).`;
-    // Reported, never repaired (code review 5, M3): `held` is what was in hand the first time the plan went to the shop,
-    // normally before any saving, and nothing in the run tells "had to save up first" (the ordinary loop) apart from
-    // "could not get there". A warning with the numbers; the price is the spec's.
     const path = `npcs[${ni}].shop[${si}].price`;
     out.push(issue(code, path, said, `If ${item} should be bought on the way without saving up first, lower its price to ${Math.max(1, target)} or less, or pay more ${cur} before it is needed.`));
   }
   if (!o.won) return out;
 
-  // 2. Goods the brief names, by the end of the stretch they are sold in.
   spec.npcs.forEach((n, ni) => {
     n.shop.forEach((e, si) => {
       if (!named.has(e.item) || wants.has(e.item) || e.price <= 0) return;
@@ -117,7 +85,6 @@ export function shopPriceIssues(spec: GameSpec, wallet: Wallet, o: ShopCheck): I
     });
   });
 
-  // 3. Money that buys nothing worth having.
   const stock = spec.npcs.reduce((a, n) => a + n.shop.reduce((b, e) => b + Math.max(0, e.price), 0), 0);
   const earned = wallet.earned ?? 0;
   if (stock > 0 && earned > stock * t.rich) {

@@ -1,9 +1,3 @@
-/**
- * Traffic keeps moving on a generated city (issue: ambient cars stalled for minutes and filled the
- * traffic cap, so streets looked parked). The player stands still in the busiest district of the city
- * reference game for five minutes; after the first minute at least half of the ambient cars around them
- * are moving at any time on average, and no car stays blocked beyond AMBIENT.giveUp (checked every tick).
- */
 import { describe, expect, it } from "vitest";
 import { AMBIENT, NO_INPUT, districtAt, parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -31,7 +25,6 @@ function soak(seed: number) {
   for (let s = 0; s < 300; s++) {
     for (let i = 0; i < 60; i++) {
       g.step(NO_INPUT);
-      // Every tick, not once a second: no ambient car is ever blocked longer than AMBIENT.giveUp (issue #31).
       for (const v of traffic()) maxBlock = Math.max(maxBlock, v.ai.blockT ?? 0);
     }
     g.drainEvents();

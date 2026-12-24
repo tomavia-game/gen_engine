@@ -1,31 +1,10 @@
-/**
- * What a stored game has that a rebuild from its sections cannot give back.
- *
- * A revision that adds or removes things rebuilds the game from its authoring sections
- * (decompile, edit, compile). Some of a stored game is written after compile and is in no
- * section: the open-world repair ladder softens a timer or a fail condition, drops a stage or
- * turns a chase into a drive, and compile may number a duplicate id differently the second
- * time. An unedited rebuild of such a game differs from the game, and the revision used to stop
- * there ("made with an older version of the engine"), which was untrue of a game made the same
- * day (the study's first live revisions, 2026-12-14).
- *
- * A keep is one such difference: the path (tables addressed by id, as confine.ts diffById
- * writes them), the stored value and the value the unedited rebuild gives. Applied to a build,
- * it puts the stored value back wherever the build still gives the rebuilt value. A place the
- * edit, or the ladder in this run, really changed no longer holds the rebuilt value and is
- * left alone. The gate (run.ts rebuildsToItself) then asks for exactly this: the unedited
- * rebuild with its keeps applied is the stored game.
- */
 import type { GameSpec } from "@gen/spec";
 import type { DiffEntry } from "./confine";
 
 export interface Keep {
   path: string;
-  /** The stored game's value; absent when the stored game has nothing there. */
   stored?: unknown;
-  /** The unedited rebuild's value; absent when the rebuild has nothing there. */
   rebuilt?: unknown;
-  /** For a whole entry the stored game has and the rebuild lacks: its place in the stored list. */
   at?: number;
 }
 
@@ -34,7 +13,6 @@ const SEG = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[(\d+)\]|\{([a-z0-9_]+)\})?$/;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const clone = <T>(x: T): T => (x === undefined ? x : (JSON.parse(JSON.stringify(x)) as T));
 
-/** The keeps of a stored game, from the differences between it and its unedited rebuild. */
 export function keepsOf(stored: GameSpec, diffs: readonly DiffEntry[]): Keep[] {
   return diffs.map((d) => {
     const k: Keep = { path: d.path };
@@ -64,7 +42,6 @@ function valueAt(root: unknown, path: string): unknown {
   return cur;
 }
 
-/** Put the stored values back, in place, wherever the build still holds the rebuilt value. Returns how many were put back. */
 export function applyKeep(spec: GameSpec, keeps: readonly Keep[] | undefined): number {
   let n = 0;
   for (const k of keeps ?? []) {
@@ -94,7 +71,6 @@ export function applyKeep(spec: GameSpec, keeps: readonly Keep[] | undefined): n
     }
     const i = list.findIndex((x) => (x as Rec | undefined)?.id === id);
     if (k.rebuilt === undefined) {
-      // The stored game has an entry the rebuild lacks: put it back at its place, unless something took its id.
       if (i >= 0 || k.stored === undefined) continue;
       list.splice(Math.min(Math.max(k.at ?? list.length, 0), list.length), 0, clone(k.stored));
       n++;

@@ -1,9 +1,3 @@
-/**
- * How much a revision sends the model (no real calls): characters of the user messages of every edit
- * call, before (every call gets its whole part; text requests through the sections) and after (text
- * requests edit the spec directly with only the concerned lines; structural calls get the concerned
- * entries and a listing of the rest, and a call with nothing concerned is skipped).
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec, RevisionArea } from "@gen/spec";

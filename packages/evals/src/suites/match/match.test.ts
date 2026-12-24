@@ -43,7 +43,6 @@ describe("match metrics", () => {
     const baseline = { player: { asset: "hero_a" }, "npc:a": { asset: "npc_x" }, "npc:b": { asset: "npc_y" }, "enemy:e": { asset: "enm_ok" } };
     const s = scoreMatch({
       asked, slots, baseline, byId, gold,
-      // A made-up id, an id of the wrong kind and a slot left out are all invalid.
       picks: [{ slot: "player", asset: "hero_a" }, { slot: "npc:a", asset: "nope" }, { slot: "npc:b", asset: "enm_ok" }],
     });
     expect(s.validIds).toBe(0.25);
@@ -60,13 +59,9 @@ describe("match metrics", () => {
   it("scores agreement only over slots whose label still answers the job's question", () => {
     const slots = { player: { asset: "hero_a" }, "npc:a": { asset: "npc_y" }, "npc:b": { asset: "npc_x" }, "enemy:e": { asset: "enm_cop" }, "npc:c": { asset: "nope" } };
     const now: AskedLite[] = [
-      // The same shortlist in another order: still valid.
       { ...asked[0]!, candidates: ["hero_b", "hero_a"] },
       asked[1]!,
-      // npc:b is no longer asked: its label is ignored, neither scored nor stale.
-      // The enemy's shortlist gained an asset since labelling: stale, left out of agreement although the pick is wrong.
       { ...asked[3]!, candidates: ["enm_ok", "enm_cop", "enm_new"] },
-      // A slot the gold set never labelled: stale.
       { key: "npc:c", kind: "character", text: "baker's boy", candidates: ["npc_x", "npc_y"] },
     ];
     const cov = goldCoverage(gold, now);
@@ -74,13 +69,10 @@ describe("match metrics", () => {
     expect(cov.stale).toEqual(["enemy:e", "npc:c"]);
     expect(cov.coverage).toBe(0.5);
     const s = scoreMatch({ asked: now, picks: now.map((a) => ({ slot: a.key, asset: slots[a.key as keyof typeof slots].asset })), slots, baseline: slots, byId, gold });
-    // player is a hit, npc:a a miss; the stale enemy pick (wrong) does not count.
     expect(s.goldAgreement).toBe(0.5);
     expect(s).toMatchObject({ goldSlots: 2, staleSlots: 2, goldCoverage: 0.5 });
-    // Validity and era still cover every asked slot, stale or not: the made-up id on the new slot counts, as does the stale wrong-era enemy.
     expect(s.validIds).toBe(0.75);
     expect(s.eraMismatch).toBe(1);
-    // A label with no recorded shortlist cannot be checked and is stale; with nothing fresh there is no agreement.
     const unrecorded = { slots: { player: { ok: ["hero_a"], why: "" } } };
     expect(goldCoverage(unrecorded, [asked[0]!]).stale).toEqual(["player"]);
     expect(agreement(slots, unrecorded, goldCoverage(unrecorded, [asked[0]!]).fresh)).toBeUndefined();
@@ -104,14 +96,6 @@ describe("match metrics", () => {
   });
 });
 
-/**
- * Staleness never fails this suite's tests. The art stream's merges restate most shortlists at once
- * (one merge left 155 of 206 slots stale), and a red test here stops every other stream's CI for a
- * relabelling only the evals stream can do. The guard sits where a stale gold set would do harm:
- * `scripts/ranked.sh` refuses to run `match` on one (`gold-diff --strict`), each run reports its
- * `goldCoverage`, and this test prints what is stale and how to relabel.
- */
-
 describe("match gold set", () => {
   it("is consistent with itself: 0 to 5 ids per slot, each from the shortlist it was labelled against", () => {
     let labelled = 0;
@@ -121,7 +105,6 @@ describe("match gold set", () => {
       expect(gs.eras.length && gs.biomes.length).toBeTruthy();
       expect(Object.keys(gs.slots).length, g.id).toBeGreaterThan(0);
       for (const [key, slot] of Object.entries(gs.slots)) {
-        // Every label records its shortlist, or a library change could not be told from a good label.
         expect(slot.shortlist?.length, `${g.id} ${key}`).toBeGreaterThan(1);
         expect(new Set(slot.shortlist).size, `${g.id} ${key}`).toBe(slot.shortlist!.length);
         expect(slot.ok.length, `${g.id} ${key}`).toBeLessThanOrEqual(5);
@@ -141,7 +124,6 @@ describe("match gold set", () => {
       console.warn(`match gold set: ${f.game} has ${f.stale.length} of ${f.asked} slots stale (coverage ${f.coverage.toFixed(2)}); relabel: pnpm --filter @gen/evals exec tsx scripts/gold-diff.ts ${f.game} --json /tmp/gold-diff.json (README, "The match gold set")`);
     }
     for (const f of fresh) expect(f.coverage).toBeGreaterThanOrEqual(0);
-    // The suite's own staleness agrees with the slots the job asks.
     for (const g of matchGames()) expect(fresh.find((f) => f.game === g.id)!.asked).toBe(askedSlots(g.spec).length);
   });
 });
@@ -163,7 +145,6 @@ describe("match suite", () => {
       const m = it.metrics;
       expect(m.validIds, it.item).toBe(1);
       expect(m.schemaValid, it.item).toBe(1);
-      // Every asked slot is either scored against the gold set or counted stale; nothing is lost or counted twice.
       const g = matchGames().find((x) => x.id === it.item)!;
       expect(m.slots, it.item).toBe(askedSlots(g.spec).length);
       expect(m.goldSlots! + m.staleSlots!, it.item).toBe(m.slots);
@@ -171,15 +152,12 @@ describe("match suite", () => {
       expect(m.goldCoverage, it.item).toBeLessThanOrEqual(1);
       expect(m.staleSlots, it.item).toBe(fresh.find((f) => f.game === it.item)!.stale.length);
       expect(!!it.flags?.stale, it.item).toBe(m.staleSlots! > 0);
-      // Agreement columns are shares when there is anything to score.
       for (const k of ["goldAgreement", "baselineAgreement", "goldAgreementSecond", "goldAgreementBoth"]) {
         if (m[k] !== undefined) expect(m[k]! >= 0 && m[k]! <= 1, `${it.item} ${k}`).toBe(true);
       }
-      // The labellers' agreement on the item.
       expect(it.flags?.labellers).toMatch(/kappa/);
     }
     const side = a.run.items.find((i) => i.item === "side_emberwake")!;
-    // A run says in plain words when slots were left out because the library changed.
     expect(a.run.notes.some((n) => n.startsWith("The art library changed"))).toBe(fresh.some((f) => f.stale.length > 0));
     expect(a.run.notes.some((n) => n.includes("Cohen's kappa"))).toBe(true);
     expect(suite.limits.some((l) => l.includes("not a Claude model"))).toBe(true);

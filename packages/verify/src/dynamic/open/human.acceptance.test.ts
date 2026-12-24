@@ -1,13 +1,3 @@
-/**
- * The open-world human pass on both reference games at the three difficulties (stream G): each fixture is cloned
- * with `meta.difficulty` set to relaxed, standard and tough and verified in full in a plain Node child process
- * (scripts/open-human.ts), so each profile (newcomer, average, practised) fights each game's final boss. Every run
- * must end with a HumanReport and its one-line summary, or a clear human.* issue, inside the pass's budget.
- *
- * About a minute and a half of wall time per fixture (both run at once), so only with GEN_OPEN_HUMAN=1:
- *   GEN_OPEN_HUMAN=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/human.acceptance.test.ts
- * The tables it prints are the ones in docs/feedback/streams/g-difficulty.md.
- */
 import { execFile } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,14 +34,12 @@ describe.runIf(process.env.GEN_OPEN_HUMAN === "1")("open-world human pass at thr
       if (r.human) {
         expect(r.human.difficulty).toBe(r.difficulty);
         expect(r.human.line).toMatch(/^Playtested for a (relaxed|balanced|tough) game: .+\.$/);
-        // The clock only aborts, far beyond the nominal cost.
         expect(r.human.ms).toBeLessThan(HUMAN_OPEN.budgetMs * HUMAN_OPEN.abortFactor);
       }
     }
   }, 900_000);
 
   it("measures the study's tough city (cannery-row, round A finding 6) at its shipped multipliers and steers it per difficulty", async () => {
-    // About a minute and a half in plain Node: one mission chain and one pass per row.
     const cannery = join(dirname(script), "cannery-row.ts");
     const { stdout } = await run(process.execPath, ["--import", "tsx", cannery], { cwd: dirname(script), maxBuffer: 1 << 24 });
     const out = stdout.trim().split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l) as { row: string; balance: Record<string, number>; boss: { verdict: string; tries: number; hpLostPct: number; firstTryShare: number }[]; failed: string[] });
@@ -62,14 +50,9 @@ describe.runIf(process.env.GEN_OPEN_HUMAN === "1")("open-world human pass at thr
       expect(r.boss).toHaveLength(1);
       expect(r.boss[0]!.verdict).not.toBe("unproven");
     }
-    // Shipped as tough at damage x0.32: the practised player wins at the first try on more seeds than a tough game
-    // allows (HUMAN_PASS.tough.firstTry), though the verdict is inside the window.
     const first = out[0]!.boss[0]!;
     expect(first.verdict).toBe("ok");
     expect(first.firstTryShare).toBeGreaterThan(HUMAN_PASS.tough.firstTry[1]);
-    // Every difficulty ends inside its window, and the pass never leaves tough softer than shipped. (Measured: steering
-    // raised its damage to x0.91 and the practised player still won every first try, healing through 264% of their
-    // health, so the tie in steerHumanBoss keeps x0.32: multipliers alone cannot make this fight tough.)
     for (const r of out.slice(1)) expect(r.boss[0]!.verdict).toBe("ok");
     expect(out[1]!.balance["victor_krall.damage"] ?? 1).toBeGreaterThanOrEqual(0.32);
   }, 900_000);

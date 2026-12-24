@@ -1,11 +1,9 @@
-/** Touch options: the default layout is unchanged, a right stick mirrors it, sizes scale it without overlaps. */
 import { describe, expect, it } from "vitest";
 import { BIG_SLOTS, SMALL_SLOTS, TWIN_SLOTS } from "./TouchControls";
 import { STICK_REST_EM, TOUCH_REACH_EM, TOUCH_SCALE, stickSides, touchButtonCircle, touchButtonStyle, touchFitSize, touchOptions, type TouchLayoutOptions } from "./touchPlace";
 
 const ALL: TouchLayoutOptions[] = (["left", "right"] as const).flatMap((stick) => (["small", "medium", "large"] as const).map((size) => ({ stick, size })));
 
-/** The classic clusters: big buttons plus the small slots, and the twin-stick small slots. */
 const CLUSTERS: { at: [number, number]; big: boolean }[][] = [
   [...BIG_SLOTS.map((at) => ({ at, big: true })), ...SMALL_SLOTS.map((at) => ({ at, big: false }))],
   TWIN_SLOTS.map((at) => ({ at, big: false })),
@@ -35,7 +33,6 @@ describe("touch button placement", () => {
   });
 
   it("sizes never bring two buttons closer than at medium, and none leaves its safe corner", () => {
-    // Gap between two buttons relative to their radii; scaling keeps it, so a size adds no overlap.
     const gap = (o: TouchLayoutOptions, a: { at: [number, number]; big: boolean }, b: { at: [number, number]; big: boolean }) => {
       const p = touchButtonCircle(a.at, a.big, o), q = touchButtonCircle(b.at, b.big, o);
       return Math.hypot(p.x - q.x, p.y - q.y) / (p.r + q.r);
@@ -81,18 +78,15 @@ describe("large touch buttons fit the screen", () => {
     const twin = touchFitSize({ stick: "right", size: "large" }, true)!;
     const across = "(100cqw - max(1em, env(safe-area-inset-left)) - max(1em, env(safe-area-inset-right)))";
     expect(twin).toBe(`min(1em, calc(${across} / 26.82), calc((100cqh - max(.9em, env(safe-area-inset-top)) - max(.9em, env(safe-area-inset-bottom))) / 21.96))`);
-    // Without an aim stick under the buttons, they also keep clear of the move stick's resting spot, but never shrink below medium for it.
     const one = touchFitSize({ stick: "left", size: "large" }, false)!;
     expect(one).toContain(`max(0.833em, min(1em, calc((${across} - ${STICK_REST_EM}em) / 26.82)))`);
   });
 
   it("on a 320 px phone held upright the widest large cluster stays on screen", () => {
-    // Evaluate the CSS by hand at a 12 px font (the HUD's floor) and safe insets of 1em and .9em.
     const em = 12, W = 320, H = 568;
     const fitX = (W - 2 * em) / (TOUCH_REACH_EM.x * TOUCH_SCALE.large);
     const fitY = (H - 1.8 * em) / (TOUCH_REACH_EM.y * TOUCH_SCALE.large);
     const f = Math.min(em, fitX, fitY);
-    // The buttons' own safe inset is max(1em, env) in their own font size.
     expect(f + TOUCH_REACH_EM.x * TOUCH_SCALE.large * f).toBeLessThanOrEqual(W - em + 1e-9);
     expect(f).toBeLessThan(em);
   });

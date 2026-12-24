@@ -1,4 +1,3 @@
-/** Entity factories for the player, enemies, NPCs and pickups. */
 import { Flag, SIDE, TOP } from "@gen/spec";
 import type { Entity } from "./entity";
 import { setFlag, Team } from "./entity";
@@ -27,7 +26,6 @@ export function regionDifficulty(g: Game): number {
   return g.spec.regions.find((r) => r.id === g.area.regionId)?.difficulty ?? 3;
 }
 
-/** Collider size for enemies by archetype, before look.scale. */
 function enemySize(g: Game, arch: string, flying: boolean): [number, number] {
   const big = arch === "brute" || arch === "spawner";
   const tiny = arch === "swarm";

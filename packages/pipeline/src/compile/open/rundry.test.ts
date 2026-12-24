@@ -1,9 +1,3 @@
-/**
- * open.source_runs_dry (round D, Last Ferry Out): the published game's first story stage needs Scrap, which only
- * two breakable boxes give while every lasting source needs Scrap first. The bot wins the mission; a player who
- * crafts in another order is stuck. The check names it; the mend makes the Scrap Heap the stage names minable by
- * hand, and the mended game is still won by the bot.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";

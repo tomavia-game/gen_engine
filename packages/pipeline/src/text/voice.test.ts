@@ -6,14 +6,11 @@ import { isFoe, plainTextIssues } from "@gen/verify";
 import { directionLine, enforcePlainText, foeLine } from "./templates";
 import { characterBriefing } from "./briefing";
 
-/** A stored game of the study of 2026-12-14. */
 const study = (slug: string): GameSpec => {
   const url = new URL(`../../../../docs/study/2026-12-14/bundles/${slug}.json`, import.meta.url);
   return parseSpec(JSON.parse(readFileSync(fileURLToPath(url), "utf8")).spec);
 };
-/** Every line `npc` speaks in their own conversation. */
 const linesOf = (s: GameSpec, npc: string) => s.dialogues.flatMap((d) => d.nodes.filter((n) => n.who === npc).map((n) => n.text));
-/** The first line `npc` speaks in their own conversation. */
 const lineOf = (s: GameSpec, npc: string, k = 0) => {
   const d = s.dialogues.find((x) => x.id === s.npcs.find((n) => n.id === npc)!.dialogue)!;
   return d.nodes.filter((n) => n.who === npc)[k]!.text;
@@ -23,7 +20,7 @@ describe("who says what (#70)", () => {
   it("Rain Courier: the governor taunts, the law does not give directions, nobody sends you to themselves", () => {
     const s = study("ringside-couriers");
     expect(isFoe(s, "governor_calder")).toBe(true);
-    expect(isFoe(s, "roan")).toBe(true); // Spire Security is the law
+    expect(isFoe(s, "roan")).toBe(true);
     expect(isFoe(s, "moss")).toBe(false);
     expect(directionLine(s, "governor_calder")).toBe("I wait at the Governor's Spire. Come and try.");
     const codes = plainTextIssues(s).filter((i) => i.code === "text.self_named" || i.code === "text.foe_directions").length;
@@ -33,7 +30,6 @@ describe("who says what (#70)", () => {
     expect(linesOf(s, "brakka").join(" ")).not.toMatch(/That is me|Talk to Brakka/);
     expect(lineOf(s, "governor_calder")).toBe("I wait at the Governor's Spire. Come and try. Dock Bruisers charge in straight lines, little courier; sidestep, then strike.");
     expect(lineOf(s, "roan")).toBe("Spire Security will stop you. Turn back while you can. Courier, the Mile is mine. Governor Calder wants you caught.");
-    // A friend still gives directions.
     expect(lineOf(s, "moss")).toMatch(/^Head on to Neon Mile next, boss!/);
   });
 

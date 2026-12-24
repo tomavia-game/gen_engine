@@ -1,10 +1,3 @@
-/**
- * A playtest bot: plays a whole game through the public Sim interface (inputs
- * in, state and events out, `solidAt`, and `save`/`load` as a forward model for
- * testing jumps). It follows the live quest state (see brain.ts), navigates
- * with real physics (nav-top.ts, nav-side.ts), fights (combat.ts) and records
- * an honest PlaytestResult, including where and on what it got stuck.
- */
 import {
   Button, Flag, MELEE_REACH, NO_INPUT, RANGED_RANGE, t5, type Area, type BuiltWorld, type EntityView, type GameSpec,
   type Injection, type InputFrame, type PlaytestResult, type Sim, type SimEvent,
@@ -24,45 +17,18 @@ import type { Drive, RegionStats, Task, TracePoint } from "./types";
 export interface BotOptions {
   seed: number;
   skill?: SkillLevel;
-  /** Cap on simulated seconds. */
   maxSeconds?: number;
-  /** Simulated seconds without progress before the run counts as a softlock. */
   softlockSeconds?: number;
   hints?: PlanHints;
-  /** Record a position trace (every half second). */
   trace?: boolean;
-  /** Cap on tested jumps (save/load trials) per run, to bound wall-clock time. */
   maxTrials?: number;
-  /** Log a decision line every second of play (debugging). */
   debug?: boolean;
-  /** Failed attempts at one boss before the bot gives up (outcome "lost"). */
   maxBossAttempts?: number;
-  /** The player cannot be hurt (injection checks): fight without backing off. */
   fearless?: boolean;
-  /** Cap on forward-model dodge plans per run (wall-clock bound); the heuristic planner takes over after. 0 disables them (invulnerable checks). */
   maxDodges?: number;
-  /**
-   * Fight like a person holding a gun (the open-world arsenal, where the wheel weapon is
-   * the primary): keep a distance inside the gun's range and keep firing while a boss
-   * telegraphs, instead of the melee rhythm of closing in during recoveries and backing
-   * off after every hit. Off for regional games, whose bot is unchanged.
-   */
   gunner?: boolean;
-  /**
-   * A person at the controls (human/human.ts): the bot's inputs pass through their hands and its
-   * fighting uses what they have learned so far. Absent: the bot plays exactly as before.
-   */
   human?: Human;
-  /**
-   * Sees every batch of events the bot takes as real (each tick's, and those of a trial it kept; never a discarded
-   * trial's). For measurements that need more than the run's totals, such as who dealt the damage (human/split.ts).
-   */
   onEvents?: (events: readonly SimEvent[]) => void;
-  /**
-   * Wall-clock end (performance.now()) of `run()`: past it the run stops as a "timeout" and `clockCut` is set. A
-   * safety for callers with a deadline (the human stage); what it cuts is reported as not played, never judged.
-   * Absent: the run is bounded by simulated time only, as before.
-   */
   deadline?: number;
 }
 
@@ -71,9 +37,7 @@ export interface PlaytestRun {
   regions: Record<string, RegionStats>;
   trace: TracePoint[];
   log: string[];
-  /** Tested jumps (forward-model trials) used. */
   trials: number;
-  /** Forward-model dodge plans made. */
   dodges: number;
   ms: number;
 }
@@ -86,23 +50,15 @@ export interface Fight {
   won: boolean;
   seconds: number;
   hpLostPct: number;
-  /** Boss health left (percent) when the last lost attempt ended. */
   bossLeftPct?: number;
-  /** The first attempt's length and the boss health it left, when it was lost. */
   firstSeconds?: number;
   firstLeftPct?: number;
 }
 
-/** Currency over a run (shop prices are checked against it, see playtest.ts `shopIssues` and human/shops.ts). */
 export interface Wallet {
   currency: string;
   peak: number;
-  /** All currency taken in so far (every rise of the count: drops, pickups, rewards), purchases not subtracted. */
   earned?: number;
-  /**
-   * In order: the peak (and what was earned) at each first region entry and first boss fight, and a `want` the
-   * first time the plan needed a shop good (`id` the item, `held` what was in hand then, `price`, `npc`).
-   */
   marks: WalletMark[];
 }
 
@@ -117,18 +73,13 @@ export interface WalletMark {
   seconds?: number;
 }
 
-/** One wave of a waves region as the run met it (human/waves.ts judges them). */
 export interface WaveStat {
   region: string;
   n: number;
   of: number;
-  /** Enemies the wave brought. */
   size: number;
-  /** Seconds the wave allows before the next one comes anyway. */
   limit: number;
-  /** Seconds from the wave's start to its last enemy down (the limit when the next wave came first). */
   seconds: number;
-  /** Health lost during the wave, percent of max health. */
   hpLostPct: number;
   falls: number;
   cleared: boolean;
@@ -145,25 +96,17 @@ export class Bot {
   readonly combat: Combat;
   readonly side: boolean;
   readonly opts: Required<Omit<BotOptions, "hints" | "human" | "onEvents" | "deadline">> & { hints?: PlanHints; deadline?: number };
-  /** `run()` stopped at `BotOptions.deadline` (wall clock), not on its own terms. */
   clockCut = false;
   readonly human: Human | null;
   private dangerT = -99;
   private danger = false;
-  /**
-   * With a person at the controls, what the driver of this body knows about the moment beyond nearby foes
-   * (the open-world bot: a target to keep in sight counts as danger; at the wheel or against a clock the
-   * person does not stop to read). Unused without a human.
-   */
   situation: (() => { danger?: boolean; busy?: boolean }) | null = null;
   private guideText = "";
   private dialogueKey = "";
   private dialogueUntil = -1;
   private readonly placesSeen = new Set<string>();
-  /** With a person at the controls: jumps they missed HUMAN_MISSES times in a row (nav-side.ts). */
   readonly tightJumps: { area: string; x: number; y: number }[] = [];
 
-  /* live bookkeeping (only ever advanced by committed ticks) */
   readonly bossesDown = new Set<string>();
   readonly consumed = new Set<string>();
   readonly blockers = new Map<string, GateRef[]>();
@@ -175,17 +118,12 @@ export class Bot {
   readonly log: string[] = [];
   readonly regionsVisited: string[] = [];
   questsDone: string[] = [];
-  /** Situations recorded when each quest stage began and each boss fight first started. */
   readonly stageStarts: { quest: string; stage: number; at: Injection; seconds: number }[] = [];
   readonly bossStarts: { ref: string; at: Injection; seconds: number }[] = [];
-  /** The game's currency: the most held so far, and that peak at each first region entry and first boss fight, in order. */
   readonly wallet: Wallet = { currency: "", peak: 0, earned: 0, marks: [] };
-  /** The count of currency at the last committed tick (for `wallet.earned`). */
   private purse = 0;
-  /** Every wave met, in order. */
   readonly waves: WaveStat[] = [];
   private pendingStages: { quest: string; stage: number }[] = [];
-  /** A task that overrides the brain (state injection tests, balance fights). */
   forced: Task | null = null;
   lastFights: Record<string, Fight> = {};
 
@@ -194,11 +132,9 @@ export class Bot {
   task: Task = { kind: "stuck", why: "start", note: "" };
   taskLabel = "";
   trials = 0;
-  /** Forward-model dodge plans made. */
   dodges = 0;
   private nextDodge = 0;
   private giveUpT = -1e9;
-  /** Set by the navigator when the last route failed, for stuck reports. */
   navNote = "";
 
   private readonly onEvents: BotOptions["onEvents"];
@@ -211,7 +147,6 @@ export class Bot {
   private dirty = true;
   private taskT = -999;
   private progressT = 0;
-  /** Sum of the active quests' progress counters at the last tick (timers count up while defending). */
   private counted = 0;
   private best = { key: "", d: Infinity };
   private stuckSince = -1;
@@ -229,8 +164,6 @@ export class Bot {
     this.wallet.currency = spec.progression.currency || spec.items.find((i) => i.kind === "currency")?.id || "";
     this.human = opts.human ?? null;
     this.onEvents = opts.onEvents;
-    // With a person at the controls their hands set the press rate and the slips (human.filter), and
-    // what they have learned sets the dodging (combat.ts, dodge.ts): the skill row keeps only its temperament.
     this.skill = this.human ? { ...SKILLS[this.opts.skill], attackGap: 0, fumble: 0, slip: 0 } : SKILLS[this.opts.skill];
     this.rng = new BotRng(opts.seed * 7919 + this.opts.skill.length);
     this.side = spec.meta.view === "side";
@@ -238,8 +171,6 @@ export class Bot {
     this.combat = new Combat(this);
     this.lastAcc = { tick: sim.state.tick, dmg: sim.state.stats.damageTaken, deaths: sim.state.stats.deaths };
   }
-
-  /* -------------------------------------------------------------- queries */
 
   get state() {
     return this.sim.state;
@@ -262,7 +193,6 @@ export class Bot {
     const id = this.sim.state.player.weapons.secondary;
     return !!id && this.spec.weapons.some((w) => w.id === id);
   }
-  /** Is the primary weapon a gun (ranged shots on the attack button)? */
   primaryRanged(): boolean {
     const w = this.spec.weapons.find((x) => x.id === this.sim.state.player.weapons.primary);
     return !!w && w.kind.startsWith("ranged");
@@ -277,7 +207,6 @@ export class Bot {
     const w = this.spec.weapons.find((x) => x.id === this.sim.state.player.weapons.secondary);
     return w ? t5(RANGED_RANGE, w.range) * 0.85 : 0;
   }
-  /** Can the player hurt enemies at all (a damaging weapon equipped, stomp or ground pound)? */
   canFight(): boolean {
     const w = this.sim.state.player.weapons;
     for (const id of [w.primary, w.secondary, w.special]) {
@@ -290,7 +219,6 @@ export class Bot {
     return this.brain.gateOpen(g);
   }
 
-  /** Door spawns of the current area by covered cell. */
   doorCells(): Map<number, DoorCell> {
     return this.doorInfo().cells;
   }
@@ -316,7 +244,6 @@ export class Bot {
     this.doorCache = { area: a.id, cells, list };
     return this.doorCache;
   }
-  /** Changes whenever a door opens or closes, a wall breaks or a block moves. */
   doorSignature(): string {
     const info = this.doorInfo();
     let s = "";
@@ -336,7 +263,6 @@ export class Bot {
     return s;
   }
 
-  /** The navigator's latest verdict on what gates stand in the way of the current task (empty: none). */
   reportBlockers(gates: GateRef[]): void {
     const k = taskKey(this.task);
     const prev = this.blockers.get(k);
@@ -355,9 +281,6 @@ export class Bot {
     if (this.log.length < 400) this.log.push(`[${(this.tick / 60).toFixed(1)}s ${this.sim.state.areaId}] ${msg}`);
   }
 
-  /* ------------------------------------------------------------- stepping */
-
-  /** Advance the sim one tick with this input. Presses are edges: a held button presses once. */
   step(input: InputFrame): void {
     const h = this.human;
     if (h && this.trialDepth === 0 && this.sim.state.mode === "playing") {
@@ -379,7 +302,6 @@ export class Bot {
     }
   }
 
-  /** What the person's hands need to know about this tick. */
   private moment(): Moment {
     const st = this.sim.state;
     const me = this.me();
@@ -388,12 +310,10 @@ export class Bot {
       this.danger = !!st.boss || st.entities.some((e) => (e.kind === "enemy" || e.kind === "boss" || e.kind === "projectile") && e.hp > 0 && (e.flags & Flag.Hostile) !== 0 && !(e.flags & Flag.Hidden) && Math.abs(e.x - me.x) < 7 && Math.abs(e.y - me.y) < 5);
     }
     const s = this.situation?.();
-    // No foe near and none targeted: an attack press is work (a rock, a tree, a crate), not a fight.
     const work = !this.danger && !this.combat.target;
     return { hpFrac: st.player.hp / Math.max(1, st.player.maxHp), danger: this.danger || !!s?.danger, steady: (!this.side || (me.flags & Flag.Grounded) !== 0) && !s?.busy, work };
   }
 
-  /** Buttons to hold for a press this tick: a button held last tick is released first. */
   press(buttons: number): number {
     return buttons & ~this.prevButtons;
   }
@@ -401,10 +321,6 @@ export class Bot {
     return this.prevButtons;
   }
 
-  /**
-   * Run `fn` on the live sim as an experiment. If it returns true the result is
-   * kept (its events are processed); otherwise the sim is restored exactly.
-   */
   trial(fn: () => boolean, count = true, savedState?: string): boolean {
     if (count) this.trials++;
     const saved = savedState ?? this.sim.save();
@@ -452,9 +368,6 @@ export class Bot {
           if (e.state === "intro") {
             this.dirty = true;
             if (!this.bossStarts.some((b) => b.ref === e.ref)) {
-              // A boss the world held back until the last wave (#68): a snapshot carries no wave memory, so a fight
-              // recreated from it (auto-balance, the human stage, the boss re-check) would run every wave again
-              // first. The sim's bossPhase injection of a held boss marks the waves done and brings it in.
               const held = this.sim.world.areas[this.sim.state.areaId]?.spawns.some((sp) => sp.kind === "boss" && sp.ref === e.ref && sp.dormant);
               this.bossStarts.push({ ref: e.ref, at: { ...this.snapshot(), ...(held ? { bossPhase: { ref: e.ref, phase: 0 } } : {}) }, seconds: this.tick / 60 });
               this.wallet.marks.push({ kind: "boss", id: e.ref, peak: this.wallet.peak, earned: this.wallet.earned });
@@ -488,10 +401,8 @@ export class Bot {
             w.falls = st.stats.deaths - w.deaths0;
           };
           if (e.state === "start") {
-            // A wave still open when the next one comes was not cleared in its time.
             for (const w of this.waves) if (w.region === region && w.start >= 0 && !w.cleared && w.seconds < 0) close(w, false);
             const limit = this.spec.regions.find((x) => x.id === region)?.waves?.seconds ?? 0;
-            // The wave's own enemies: the generator lists them as "w<n>_" spawns; without a list, what is on the field now.
             const listed = this.sim.world.areas[st.areaId]?.spawns.filter((sp) => sp.kind === "enemy" && sp.uid.startsWith(`w${e.n}_`)).length ?? 0;
             this.waves.push({ region, n: e.n, of: e.of, size: listed || (st.wave?.remaining ?? 0), limit, seconds: -1, hpLostPct: 0, falls: 0, cleared: false, start: this.tick, dmg0: st.stats.damageTaken, deaths0: st.stats.deaths });
           } else if (e.state === "cleared") {
@@ -519,7 +430,6 @@ export class Bot {
         case "quest":
           if (e.state !== "done") {
             const q = this.sim.state.quests.find((x) => x.id === e.quest);
-            // Recorded once back in play, so a dialogue's remaining gifts are part of the situation.
             if (q) this.pendingStages.push({ quest: e.quest, stage: q.stage });
           }
           this.say(`quest ${e.quest} ${e.state}: ${e.text}`);
@@ -554,7 +464,6 @@ export class Bot {
     void me;
   }
 
-  /** The first time the plan goes to a shop for a good: what was in hand and earned by then (human/shops.ts). */
   private noteWant(): void {
     const need = this.brain.shopNeed;
     const w = this.wallet;
@@ -567,7 +476,6 @@ export class Bot {
     this.dirty = true;
   }
 
-  /** Attribute time, damage and deaths since the last committed tick to the current region. */
   private account(): void {
     const st = this.sim.state;
     const region = this.know.regionOf(st.areaId);
@@ -613,9 +521,6 @@ export class Bot {
     }
   }
 
-  /* ----------------------------------------------------------------- run */
-
-  /** The live situation as an Injection, to recreate it in a fresh sim (state injection tests, balance). */
   snapshot(): Injection {
     const st = this.sim.state;
     const p = this.me();
@@ -627,10 +532,6 @@ export class Bot {
     };
   }
 
-  /**
-   * Run until `done` holds, the game ends, or `maxSeconds` of simulated time
-   * pass. With `task` the bot pursues that instead of the quest state.
-   */
   runUntil(done: () => boolean, maxSeconds: number, task?: Task): { ok: boolean; reason: string } {
     this.forced = task ?? null;
     this.dirty = true;
@@ -643,13 +544,11 @@ export class Bot {
       const t = this.tick;
       const why = this.decideAndStep();
       if (why) return { ok: done(), reason: why };
-      // Never spin without time passing.
       if (this.tick === t) this.step(NO_INPUT);
     }
     return { ok: done(), reason: "time" };
   }
 
-  /** Play until won, lost, stuck or out of time. */
   run(): PlaytestRun {
     const t0 = performance.now();
     let outcome: PlaytestResult["outcome"] = "timeout";
@@ -727,12 +626,10 @@ export class Bot {
     const p = this.me();
     const t = this.task;
     const objective = t.kind === "stuck" ? `${this.taskLabel}: ${t.why}` : `${this.taskLabel}: ${t.why}`;
-    // The navigator's last complaint only matters when the bot was stuck travelling.
     const extra = t.kind === "stuck" ? t.note : /^no progress|^time limit/.test(note) ? this.navNote : "";
     return { area: this.sim.state.areaId, x: round1(p.x), y: round1(p.y), objective, note: extra ? `${note}; ${extra}` : note };
   }
 
-  /** One decision and at least one tick. Returns a reason when the bot gives up. */
   decideAndStep(): string | null {
     const st = this.sim.state;
     switch (st.mode) {
@@ -743,7 +640,6 @@ export class Bot {
       case "dialogue": {
         const d = st.dialogue;
         if (this.human && d) {
-          // A person reads the line before they answer or go on.
           const key = `${d.id}:${d.text}`;
           if (key !== this.dialogueKey) {
             this.dialogueKey = key;
@@ -785,7 +681,6 @@ export class Bot {
     }
   }
 
-  /** Bring the area and local navigation up to date with the sim (for drivers other than this bot's own loop). */
   syncArea(): void {
     const st = this.sim.state;
     if (!this.area || this.area.id !== st.areaId || !this.nav) this.enterArea();
@@ -806,7 +701,6 @@ export class Bot {
     }
   }
 
-  /** Mark spawns of the current area the bot can see are used up. */
   private observe(): void {
     const st = this.sim.state;
     const a = this.area;
@@ -829,7 +723,6 @@ export class Bot {
     if (!this.area || this.area.id !== st.areaId || !this.nav) this.enterArea();
     if ((st.tick & 7) === 0) this.observe();
     if (this.human && (st.tick & 15) === 0) {
-      // A new instruction on the HUD is read before it is followed.
       const g = st.guide;
       const text = g ? `${g.instruction} ${g.reason ?? ""} ${g.how ?? ""}`.trim() : "";
       if (text && text !== this.guideText) {
@@ -854,7 +747,6 @@ export class Bot {
     const task = this.task;
     if (task.kind === "stuck") {
       if (this.stuckSince < 0) this.stuckSince = st.tick;
-      // Still fight and wait a little: something may change (a door, a drop).
       if (st.tick - this.stuckSince > 5 * 60) return task.note || task.why;
       this.fightOrIdle();
       return null;
@@ -865,12 +757,10 @@ export class Bot {
       this.fightOrIdle();
       return null;
     }
-    // Progress on a timed objective (defend, survive): its counter going up, while the bot holds its ground.
     let counted = 0;
     for (const q of st.quests) if (q.state === "active") counted += q.progress;
     if (counted > this.counted) this.progressT = st.tick;
     this.counted = counted;
-    // Progress by getting closer to the target.
     const me = this.me();
     const d = target.area === st.areaId ? Math.hypot(me.x - target.x, me.y - target.y) : Infinity;
     const key = `${taskKey(task)}@${target.area}:${Math.round(target.x)},${Math.round(target.y)}`;
@@ -884,22 +774,15 @@ export class Bot {
       const tg = this.combat.target;
       this.log.push(`  dbg t=${(st.tick / 60).toFixed(0)} me=${me.x.toFixed(1)},${me.y.toFixed(1)} target=${target.area}:${target.x.toFixed(1)},${target.y.toFixed(1)} r=${target.r} foe=${tg ? `${tg.ref}@${tg.x.toFixed(1)},${tg.y.toFixed(1)} hp${tg.hp}` : "-"} nav=${this.nav?.lastNote ?? ""}`);
     }
-    // Defending a target (a defend stage's hold): fight only what comes near it, never chase across the room,
-    // or the attackers wear the target down while the bot is away (#69: the mid bot lost the pumpkin 7 s in).
-    // This also covers a target whose fall loses the game (#199, an edit's guard rule): two streams wrote the
-    // same hold on the same day, and the wider one (every defend stage of a regional game) is the one kept.
     const guard = this.guardRect(task);
-    // Sealed into a room: the way on opens only when its enemies are dead.
     const sealed = !guard && this.sealedIn();
     const clearing = sealed || (this.nav instanceof SideNav && this.nav.clearFirst >= st.tick);
-    // Long without getting closer to this target: try another way to the same end.
     if (this.tick - this.progressT > 25 * 60 && this.tick - this.giveUpT > 25 * 60) {
       this.giveUpT = this.tick;
       this.failed.set(taskKey(task), this.tick);
       this.dirty = true;
       this.say(`no headway on ${task.kind} ${task.why}; trying another way`);
     }
-    // Sealed in a room: its own foes first (the doors open only when they are down), not a boss beyond the walls.
     const bossHere = task.kind === "boss" && (!sealed || st.entities.some((e) => e.kind === "boss" && e.ref === task.ref && Math.hypot(e.x - me.x, e.y - me.y) < 12));
     const fight = this.combat.update(target, {
       boss: bossHere ? task.ref : undefined,
@@ -908,7 +791,6 @@ export class Bot {
       engageR: guard ? GUARD_REACH * 2 : sealed ? 60 : clearing ? 7 : undefined,
       within: guard ?? (sealed ? this.area.rooms.find((x) => x.id === st.roomId)?.rect : undefined),
     });
-    // A noticed threat: test a few short dodges on the forward model and play the best.
     if (fight.threat > 0 && fight.residual > 0 && this.dodges < this.opts.maxDodges && st.tick >= this.nextDodge) {
       if (planDodge(this, fight)) return null;
       this.nextDodge = st.tick + 8;
@@ -918,8 +800,6 @@ export class Bot {
       this.stepFight(fight);
       return null;
     }
-    // Sealed in with no foe in sight: one is still in the room but not showing itself (a mimic, an
-    // ambusher, something asleep). Walk up to it, as a player looking for what keeps the doors shut would.
     if (sealed && !fight.engaged && !guard) {
       const r = this.area.rooms.find((x) => x.id === st.roomId)?.rect;
       const hidden = r ? st.entities.filter((e) => (e.kind === "enemy" || e.kind === "boss") && e.hp > 0 && e.x >= r.x && e.x <= r.x + r.w && e.y >= r.y && e.y <= r.y + r.h) : [];
@@ -939,7 +819,6 @@ export class Bot {
         }
       }
     }
-    // A foe the task wants dead but out of reach: walk the route to it, swinging as we go.
     const foe = this.combat.target;
     if (fight.engaged && foe && foe.hp > 0) {
       const dr = sealed ? this.driveInRoom(foe, 1.0) : this.nav!.drive(foe.x, foe.y, 1.0, false);
@@ -950,7 +829,6 @@ export class Bot {
       }
       if (dr.kind === "acted") return null;
     }
-    // Interaction tasks: press interact when the target is in reach and offered.
     if (target.interact && st.areaId === target.area) {
       const ent = this.findInteract(task);
       if (ent && (ent.flags & Flag.Interactable) && Math.hypot(ent.x - me.x, (this.side ? ent.y - ent.h / 2 : ent.y) - (this.side ? me.y - me.h / 2 : me.y)) < 2.2) {
@@ -986,7 +864,6 @@ export class Bot {
       case "unreachable": {
         if (this.unreachableSince < 0) this.unreachableSince = st.tick;
         this.navNote = drive.note;
-        // Give the brain a chance to route around (blockers) before declaring it unreachable.
         if (st.tick - this.unreachableSince > 8 * 60) {
           this.failed.set(taskKey(task), st.tick);
           this.dirty = true;
@@ -998,11 +875,6 @@ export class Bot {
     }
   }
 
-  /** Is the player in a room whose own doors are shut by its seal? */
-  /**
-   * The ground a defend stage's hold guards: a square GUARD_REACH tiles round the live target. Regional games
-   * only (an open world's missions have their own defend runs, dynamic/open/).
-   */
   private guardRect(task: Task): { x: number; y: number; w: number; h: number } | undefined {
     if (this.spec.open || task.kind !== "hold" || !task.why.startsWith("defend ")) return undefined;
     const st = this.sim.state;
@@ -1037,7 +909,6 @@ export class Bot {
   private withPresses(input: InputFrame): InputFrame {
     return { ...input, buttons: this.pressMask(input.buttons) };
   }
-  /** Jump stays held as given (jumps need holding); other buttons are edge-triggered. */
   private pressMask(b: number): number {
     const edge = Button.Attack | Button.Secondary | Button.Special | Button.Dash | Button.Interact | Button.Item;
     return (b & ~edge) | (b & edge & ~this.prevButtons);
@@ -1056,9 +927,7 @@ export class Bot {
         }
       }
     }
-    // Keep the route walls in mind in side view: do not walk off a ledge into a pit while fighting.
     if (this.side && this.nav instanceof SideNav && input.moveX !== 0 && !this.nav.safeStep(Math.sign(input.moveX))) input.moveX = 0;
-    // Jump is held (not edge-triggered) so a dodge jump reaches full height; release once to re-press.
     if (f.jump && this.side && (!(me.flags & Flag.Grounded) || !(this.held & Button.Jump))) input.buttons |= Button.Jump;
     input = Combat.merge(input, f, this.side);
     if (this.side && f.move && Math.abs(input.moveX) < 0.2 && f.aim) input.moveX = Math.sign(f.aim.x) * 0.25;
@@ -1078,7 +947,6 @@ export class Bot {
     return undefined;
   }
 
-  /** Where to go for a task: its own spot, or the next exit toward its area. */
   private resolve(task: Exclude<Task, { kind: "stuck" }>): { area: string; x: number; y: number; r: number; interact: boolean; exit: boolean } | null {
     const st = this.sim.state;
     if (task.area !== st.areaId) {
@@ -1096,9 +964,6 @@ export class Bot {
         return { area: task.area, x: task.x, y: task.y, r: 0.9, interact: true, exit: false };
       case "boss": {
         const b = st.entities.find((e) => e.kind === "boss" && e.ref === task.ref && e.hp > 0);
-        // Close enough to strike from the body's edge: a goal inside a large boss's body (a scale-2 boss is 3.6 tiles
-        // wide) is a place the player can never stand, so the plan found no way and the bot stood still beside a boss
-        // that waited at home (sunken-library at tough).
         if (b) return { area: task.area, x: b.x, y: b.y, r: 1.2, interact: false, exit: false };
         return { area: task.area, x: task.x, y: task.y, r: 1.5, interact: false, exit: false };
       }
@@ -1116,7 +981,6 @@ export class Bot {
           }
         }
         if (best) return { area: task.area, x: best.x, y: best.y, r: 0.8, interact: false, exit: false };
-        // Walk the enemy spawn points not yet visited.
         const sp = this.area.spawns.find((s) => s.kind === "enemy" && (!task.refs.length || task.refs.includes(s.ref)) && !this.consumed.has(`${this.area.id}:${s.uid}:seen`));
         if (sp) {
           if (Math.hypot(sp.x - me.x, sp.y - me.y) < 3) this.consumed.add(`${this.area.id}:${sp.uid}:seen`);
@@ -1125,8 +989,6 @@ export class Bot {
         return null;
       }
       case "hold": {
-        // Waves count only once their enemies are down, and the next wave starts on its timer
-        // either way: with nothing hostile near, go after the nearest one (the open wave's first).
         if (task.why === "survive the waves" && st.areaId === task.area) {
           const me = this.me();
           const ids = st.wave?.ids ?? [];
@@ -1163,23 +1025,18 @@ export class Bot {
     this.fightOrIdle();
   }
 
-  /** Push-block puzzle: plan block pushes with a small BFS, then execute one push. */
   private solvePush(task: Extract<Task, { kind: "push" }>): boolean {
     return pushStep(this, task);
   }
 }
 
-// Late import to keep the module graph acyclic for type-only users.
 import { pushStep } from "./push";
 
-/** Cells within which a wave enemy is close enough to fight from where the bot holds. */
 const HOLD_REACH = 6;
-/** Cells round a defended target within which the bot fights what comes for it (inside the sim's DEFEND.threat). */
 const GUARD_REACH = 6;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Build the world, start a sim and play one full game. */
 export function playGame(spec: GameSpec, world: BuiltWorld, opts: BotOptions & { balance?: Record<string, number> }): PlaytestRun {
   const sim = createSim({ spec, world, seed: opts.seed, balance: opts.balance });
   const bot = new Bot(sim, spec, opts);

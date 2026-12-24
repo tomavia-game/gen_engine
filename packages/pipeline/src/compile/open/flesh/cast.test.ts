@@ -49,7 +49,6 @@ describe("companions and crews against the story (issue #80)", () => {
   });
 
   describe("a kind the law names in its ranks", () => {
-    /** Shaped like the published courier city: the law's two-star officer is also listed by two gangs. */
     const courier = (gangB: string[]) => {
       const s = city();
       const law = s.factions!.find((f) => f.kind === "law")!;
@@ -69,7 +68,6 @@ describe("companions and crews against the story (issue #80)", () => {
       expect(law.members).toContain(officer);
       expect(gang.members).not.toContain(officer);
       expect(tide.members).not.toContain(officer);
-      // Neither gang is left with nobody (the second keeps the kind both list, which stays reported as shared).
       expect(gang.members.length).toBeGreaterThan(0);
       expect(tide.members.length).toBeGreaterThan(0);
       const name = s.enemies.find((e) => e.id === officer)!.name;

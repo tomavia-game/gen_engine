@@ -1,8 +1,3 @@
-/**
- * Capture through the browser glue (dom.ts), on a minimal fake DOM: a mouse press on the
- * game surface is a binding; a press on HUD UI (`[data-gx-ui]`) is never captured and
- * reaches the UI as a normal click; Escape cancels with null and pauses nothing.
- */
 import { describe, expect, it } from "vitest";
 import { createDomInput, UI_ATTR } from "./dom";
 
@@ -51,7 +46,6 @@ function setup() {
   hud.setAttribute(UI_ATTR, "");
   const button = hud.add(new FakeEl(doc));
   const input = createDomInput({ target: target as unknown as HTMLElement, view: "side", twinStick: false, initialKind: "keyboard" });
-  /** Fire on the window with `target` set, as a press on `on` would reach window listeners. */
   const fire = (type: string, on: unknown, props: Record<string, unknown>) => {
     const e = new Event(type, { cancelable: true });
     Object.defineProperty(e, "target", { value: on });
@@ -76,7 +70,6 @@ describe("capture in the browser glue", () => {
     fire("pointerdown", target, { pointerType: "mouse", button: 2 });
     fire("click", target, { button: 2 });
     expect(got).toEqual(["Mouse2"]);
-    // The click the captured press makes is swallowed.
     expect(clicks).toBe(1);
     input.destroy();
   });

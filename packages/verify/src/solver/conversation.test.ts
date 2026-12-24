@@ -1,8 +1,3 @@
-/**
- * A conversation's advance_quest belongs to the stage current when it opened, and never passes a
- * stage that must be played (#35): the solver models what the sim does, and the stored study
- * games advance one stage per greeting.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameSpec } from "@gen/spec";
@@ -17,7 +12,6 @@ import { search, trace } from "./search";
 import { fixture, make } from "../testkit";
 
 describe("solver: a conversation's advance_quest (#35)", () => {
-  /** Lanternfox's route cut to: talk to Ode, then the boss; every line Fen says carries advance_quest. */
   function chatty(): GameSpec {
     const s = fixture("top_lanternfox");
     const route = s.quests.find((q) => q.id === "the_route")!;
@@ -37,9 +31,7 @@ describe("solver: a conversation's advance_quest (#35)", () => {
   it("the talk stage of the person spoken to passes once; their greeting's advance_quest is spent", () => {
     const s = chatty();
     s.dialogues.find((d) => d.id === "ode_talk")!.nodes[0]!.do.push(make.action({ do: "advance_quest", ref: "the_route" }));
-    // Fen says nothing that advances now: only Ode's greeting could.
     for (const n of s.dialogues.find((d) => d.id === "fen_talk")!.nodes) n.do = n.do.filter((a) => a.do !== "advance_quest");
-    // A second talk stage after the first: a greeting passing two stages would skip it.
     const route = s.quests.find((q) => q.id === "the_route")!;
     route.stages.splice(1, 0, { ...route.stages[0]!, objective: { ...route.stages[0]!.objective, ref: "baker_fen" } });
     const r = search(buildModel(s));
@@ -50,7 +42,6 @@ describe("solver: a conversation's advance_quest (#35)", () => {
   });
 });
 
-/** The study bundles whose greeting passed two stages (docs/study/2026-12-14/bundles). */
 const BUNDLES = ["drowned-archive", "pumpkin-watch", "hotel-heron"];
 const ROOT = new URL("../../../../docs/study/2026-12-14/bundles/", import.meta.url);
 
@@ -63,7 +54,6 @@ function play(name: string): { g: Game; spec: GameSpec } {
   return { g, spec };
 }
 
-/** Talk to someone (spawned beside the player) and read the conversation to its end. */
 function talk(g: Game, npcId: string): void {
   const npc = spawnNpc(g, npcId, g.player.x + 1, g.player.y)!;
   interactNpc(g, npc);
@@ -92,7 +82,6 @@ describe("stored game: the Fake Pearl handed to Mrs. Hale before its stage (#37)
   it("hotel-heron: the find and bring stages pass when the quest reaches them", () => {
     const { g } = play("hotel-heron");
     const q = g.d.quests.find((x) => x.id === "find_the_pearls")!;
-    // The pearl found first, in Lady Vane's room, then Mrs. Hale spoken to: she takes it at once.
     giveItem(g, "fake_pearl", 1);
     talk(g, "mrs_hale");
     expect(g.d.state.player.inventory.fake_pearl ?? 0).toBe(0);
@@ -100,7 +89,6 @@ describe("stored game: the Fake Pearl handed to Mrs. Hale before its stage (#37)
     giveItem(g, "torn_glove", 1);
     run(g, 2);
     talk(g, "lady_vane");
-    // Find the Fake Pearl and bring it to Mrs. Hale both pass: the next stage is the ledger page.
     expect(q.stage).toBe(5);
   });
 });

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { enemy, entity, testSpec, testState } from "../testkit";
 import { COMBAT_HOLD, COMBAT_RADIUS, MoodDirector } from "./director";
 
-// top_lanternfox: title cozy, explore mysterious, combat tense, boss epic.
 const spec = testSpec();
 const boss = { ref: "b", name: "B", title: "", hp: 10, maxHp: 10, phase: 0, phases: 2 };
 
@@ -17,7 +16,6 @@ describe("MoodDirector", () => {
     const d = new MoodDirector(spec);
     expect(d.update(testState(), [], 0)).toBe("mysterious");
     expect(d.update(testState({ music: "eerie" }), [], 1)).toBe("eerie");
-    // Unknown or empty values fall back to explore.
     expect(d.update(testState({ music: "not_a_mood" }), [], 2)).toBe("mysterious");
   });
 

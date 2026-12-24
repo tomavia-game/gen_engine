@@ -1,10 +1,3 @@
-/**
- * Dynamic vehicles: vehicles that must persist out of sight but are not (or no
- * longer) world spawns. A world spawn the player drives away, ambient traffic the
- * player takes, owned and given vehicles, and mission vehicles become records in
- * VehData.dyn. Records stream like spawns: live within OPEN.activeRadius (or always
- * when pinned), stored beyond OPEN.despawnRadius, with their orders and damage kept.
- */
 import { Flag, OPEN, VEHICLE } from "@gen/spec";
 import { Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -25,16 +18,11 @@ export function dropDyn(g: Game, id: string): void {
   if (i >= 0) d.dyn.splice(i, 1);
 }
 
-/** The live entity of a dynamic record, if it is live. */
 export function liveDyn(g: Game, id: string): Entity | undefined {
   for (const e of g.d.state.entities as Entity[]) if (e.kind === "vehicle" && e.ai.dv === id && !e.gone) return e;
   return undefined;
 }
 
-/**
- * Make a live vehicle persistent: a world spawn is retired (its uid marked gone so it is
- * never streamed again), ambient traffic stops being ambient, and a record keeps it.
- */
 export function adopt(g: Game, v: Entity, opts: { owned?: boolean; pin?: string; key?: string } = {}): DynVehicle {
   const d = vdata(g);
   if (v.uid) {
@@ -61,7 +49,6 @@ export function adopt(g: Game, v: Entity, opts: { owned?: boolean; pin?: string;
   return rec;
 }
 
-/** Create a persistent vehicle record (and its entity when it is in the current area and near). */
 export function createDyn(
   g: Game, ref: string, area: string, x: number, y: number, dir: number, opts: { owned?: boolean; pin?: string; key?: string; ai?: Record<string, unknown> } = {},
 ): { rec: DynVehicle; e: Entity | null } {
@@ -84,7 +71,6 @@ function instantiateDyn(g: Game, rec: DynVehicle): Entity | null {
   e.ai.dv = rec.id;
   if (((e.ai.crew as string[] | undefined) ?? []).some((c) => c.startsWith("enemy:"))) e.team = Team.Hostile;
   e.ai.amb = "";
-  // The player is never in a stored vehicle.
   if (e.ai.drv === "player") e.ai.drv = "";
   const keep = Flag.Owned | Flag.Siren | Flag.Hostile | Flag.Pursuing | Flag.Wrecking;
   e.flags = (e.flags & ~keep) | (rec.flags & keep);
@@ -117,14 +103,12 @@ function snapshot(rec: DynVehicle, e: Entity): void {
   rec.ai = structuredClone(ai);
 }
 
-/** After an area load: which records are live is read back from the entity list. */
 export function reindexDyn(g: Game): void {
   const seen = new Set<string>();
   for (const e of g.d.state.entities as Entity[]) if (e.kind === "vehicle" && e.ai.dv && !e.gone) seen.add(e.ai.dv);
   for (const r of vdata(g).dyn) r.live = seen.has(r.id);
 }
 
-/** Keep live records' positions current (cheap; a door taken while driving must not lose the car). */
 export function trackDyn(g: Game): void {
   const d = vdata(g);
   if (!d.dyn.length) return;
@@ -140,7 +124,6 @@ export function trackDyn(g: Game): void {
   }
 }
 
-/** Stream records of the current area in and out by distance (same radii as world spawns). */
 export function streamDyn(g: Game, driving: number): void {
   const d = vdata(g);
   const R2 = reach(g, OPEN.activeRadius) ** 2;
@@ -160,7 +143,6 @@ export function streamDyn(g: Game, driving: number): void {
   }
 }
 
-/** Pin or unpin a record and its live entity (missions keep their vehicles live). */
 export function pinDyn(g: Game, id: string, owner: string): void {
   const rec = findDyn(g, id);
   if (!rec) return;

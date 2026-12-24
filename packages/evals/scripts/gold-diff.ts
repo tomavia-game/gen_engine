@@ -1,27 +1,3 @@
-/**
- * What a library or resolver change did to the match suite's gold set: for each game, the slots the
- * asset job asks about now against the slots `gold/<game>.json` labels.
- *
- * A slot is
- * - removed: labelled, but the job no longer asks it (drop it from the gold file);
- * - added: asked, but not labelled (label it);
- * - changed: its shortlist is not the one it was labelled against (relabel the whole shortlist);
- * - unchanged: keep the label.
- *
- * A gold slot that records `shortlist` is compared exactly (as a set: order alone does not change
- * which ids are acceptable). One labelled before shortlists were recorded is compared against the
- * library it was labelled on (`--since <git rev>`, default 33e8640): it changed when its shortlist now
- * holds an id that library did not have, or when one of its acceptable ids left the shortlist. That
- * fallback misses a shortlist the resolver's rules reshuffled among old ids only (two slots on the
- * 2026-12-14 change, found by running the old commit), which is why gold files now record shortlists.
- *
- *   pnpm --filter @gen/evals exec tsx scripts/gold-diff.ts [game id ...] [--since <rev>] [--json <file>] [--brief] [--strict]
- *
- * --json writes { game: { removed, added, changed, unchanged } } (slot keys) for scripts/gold-second.ts --slots.
- * The last line is a one-line verdict: fresh, or how many asked slots are stale (added or changed: the
- * slots a run leaves out of gold agreement). --strict exits 1 when any slot is stale, so
- * scripts/ranked.sh can refuse to rank the match suite on a stale gold set.
- */
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import type { Asset, AssetManifest } from "@gen/spec";

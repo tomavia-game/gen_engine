@@ -1,20 +1,8 @@
-/**
- * L1 life: the nearby prompt, companions, the street event card (docs/FLESHOUT.md).
- *
- * Mounted by OpenHud for every open world. Reads its own optional part of
- * `state.open` and renders nothing when that part is absent. The work package owns
- * this file and any others it adds beside it; it does not edit OpenHud.tsx.
- *
- * - The nearby acts (the person in front and what can be done) are in the prompt stack
- *   (PromptStack.tsx, input/prompts.ts), which gives each its control.
- * - Companion strip (left): name, health, what they are doing, and one order for all.
- * - Event card (top centre): the engine's text and the time left.
- * Labels and text all come from the sim. While a menu, dialogue or cutscene has the
- * screen (`quiet`), only the event card's timer stays, smaller.
- */
 import { useInsertionEffect, type ReactElement } from "react";
 import type { CompanionView } from "@gen/spec";
 import { useHud } from "../../context";
+import { eventLine } from "../../director";
+import { useDirector } from "../../screenText";
 import { UI_ATTR } from "../../../input/dom";
 import { COMPANION_STATE, stripOrder, timeLeftText } from "./life";
 
@@ -58,7 +46,6 @@ function CompanionCard({ c }: { c: CompanionView }): ReactElement {
   );
 }
 
-/** Companions in the flesh status column (FleshHud). */
 export function CompanionStrip({ quiet }: { quiet: boolean }): ReactElement | null {
   const { state, send, sound } = useHud();
   const comps = state.open?.companions;
@@ -79,6 +66,7 @@ export function CompanionStrip({ quiet }: { quiet: boolean }): ReactElement | nu
 function EventCard({ quiet }: { quiet: boolean }): ReactElement | null {
   const { state } = useHud();
   const ev = state.open?.event;
+  const density = useDirector().density;
   if (!ev) return null;
   if (quiet) {
     return <div className="gx-chip gx-life-event is-quiet" role="timer"><time>{timeLeftText(ev.timeLeft)}</time></div>;
@@ -87,7 +75,7 @@ function EventCard({ quiet }: { quiet: boolean }): ReactElement | null {
     <div className="gx-chip gx-life-event" role="status" aria-live="polite">
       <div>
         <div className="gx-life-kind">Street event</div>
-        <p>{ev.text}</p>
+        <p>{eventLine(density, ev)}</p>
       </div>
       <time aria-label={`${Math.ceil(ev.timeLeft)} seconds left`}>{timeLeftText(ev.timeLeft)}</time>
     </div>

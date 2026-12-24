@@ -1,23 +1,9 @@
-/**
- * District checks (docs/OPENWORLD.md, "Static checks"): every top_open region is a
- * district with settings, play starts in one, the home is a point of interest in one,
- * special regions hang off a district, and every sealed district has exactly the
- * crossing the world generator can build.
- *
- * What the generator builds (W1, step 4): a district with a gated incoming connection
- * from another district is sealed along its whole border with one crossing at the
- * border with the gated neighbour. The crossing is a door for key, flag, quest, boss
- * and rep gates, a wall of seal blocks for tool gates, and a water channel for vehicle
- * gates (boat or hover). Ungated neighbours are open to each other.
- */
 import { DISTRICT_STYLES, type Gate } from "@gen/spec";
 import { skyChannels } from "@gen/worldgen";
 import type { Ctx } from "../context";
 import { isDistrict } from "./model";
 
-/** Gate kinds the generator can build as a district crossing. */
 export const SEAL_KINDS = new Set<Gate["kind"]>(["key", "flag", "quest", "boss", "rep", "tool", "vehicle"]);
-/** Vehicle kinds a water-channel crossing lets through. */
 export const CHANNEL_VEHICLES = new Set(["boat", "hover"]);
 
 const styles = Object.keys(DISTRICT_STYLES).join(", ");
@@ -42,9 +28,6 @@ export function checkDistricts(ctx: Ctx): void {
       ctx.add("open.district_missing", `regions[${ri}].district`, `District ${r.id} has no district settings, so the generator does not know how to lay it out.`,
         `Add district: { style, density, traffic, peds, water } to ${r.id}; style is one of ${styles}.`);
     }
-    // Every area of a district (the open world itself when it is the start district, and every building in it)
-    // carries the district's region: region waves there turn each building into a wave fight, law officers
-    // included, so a building the player hides in from the law is never quiet (issue #212).
     if (isDistrict(r) && r.waves) {
       ctx.add("open.district_waves", `regions[${ri}].waves`, `District ${r.id} has waves: every building in it starts ${r.waves.count} waves of its enemies when the player walks in.`,
         `Remove waves from ${r.id}; an open world's fights come from its missions, its patrols and the law.`);
@@ -55,7 +38,6 @@ export function checkDistricts(ctx: Ctx): void {
     }
   });
 
-  // The home: a landmark of a district, a home or safehouse point of interest.
   if (open.home) {
     const ri = spec.regions.findIndex((r) => r.landmarks.some((l) => l.id === open.home));
     const r = spec.regions[ri];
@@ -70,7 +52,6 @@ export function checkDistricts(ctx: Ctx): void {
     }
   }
 
-  // Special regions need a district to put their door in.
   spec.regions.forEach((r, ri) => {
     if (isDistrict(r)) return;
     const linked = r.connections.some((c) => districts.has(c.to))
@@ -125,7 +106,6 @@ function checkSeals(ctx: Ctx, districts: Set<string>): void {
         `Keep the gate on one way in (from ${neighbours[0]}) and remove the connection from ${neighbours.slice(1).join(", ")}, or route it through ${neighbours[0]}.`);
     }
     const allowed = new Set(neighbours);
-    // Districts sealed from d: their ungated connections back into d are their way home.
     const sealedFromD = new Set(edges.filter((e) => e.from === d && e.gate).map((e) => e.to));
     const leaks = edges.filter((e) => !e.gate && (
       (e.to === d && !sealedFromD.has(e.from))

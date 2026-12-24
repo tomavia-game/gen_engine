@@ -1,18 +1,3 @@
-/**
- * laser_sweep: a telegraphed beam. The live beam is a chain of hostile
- * "beam" segments (static orbit-kind projectiles the pattern moves every
- * tick), so it is drawn, hurts on touch and is cleared on phase change.
- *
- * Top view: a cone telegraph shows the arc the beam will cover (aimed at the
- * player, locked at 70% of the tell) and a line marks the edge it starts from; the beam then sweeps across it at a
- * fixed angular speed. Outrun it round the boss, leave the cone, or dash
- * through the thin beam.
- *
- * Side view: a horizontal beam toward the player at one of two heights,
- * shown by a line telegraph: knee height (jump it) or head height (stay on
- * the ground under it). The beam shoots out to the wall, holds briefly and
- * goes out. Power 4+ fires a second beam at the other height.
- */
 import { Team } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, halt, sense, tellReady } from "../../ai/helpers";
@@ -28,7 +13,6 @@ const SEG = 0.5;
 const SPAN = 1.6;
 const GROW = 80;
 const HOLD = 0.2;
-/** Side-view beam centre heights above the floor. */
 export const LOW_BEAM = 0.45;
 export const HIGH_BEAM = 1.98;
 
@@ -81,7 +65,6 @@ export const laser_sweep: BossPatternModule = {
     else {
       const a = arenaOf(b, g);
       const L = Math.hypot(a.w, a.h);
-      // The cone is the area swept; the line marks the edge where the beam starts.
       tellMany(g, b, atk, [["cone", b.x, b.y, L, SPAN / 2, b.boss!.pat.aim], ["line", b.x, b.y, L, BEAM_R * 2, b.boss!.pat.aim - (spin * SPAN) / 2]]);
     }
     b.anim = "tell";
@@ -150,7 +133,6 @@ export const laser_sweep: BossPatternModule = {
       }
       return false;
     }
-    // Between the two side-view beams.
     p.wait -= dt;
     if (p.wait <= 0) {
       p.st = "tell";

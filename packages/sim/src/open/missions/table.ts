@@ -1,9 +1,3 @@
-/**
- * The mission table: every stage of every mission of a game, reached the way a player
- * would (taken at its giver, earlier stages finished where their targets are), with the
- * instruction, target, fail conditions and timer the player would see. Used by the
- * fixture test and to check real worlds from the world generator.
- */
 import type { GameSpec } from "@gen/spec";
 import type { Game } from "../../game";
 import { completeStage } from "../../logic/quests";
@@ -22,7 +16,6 @@ export interface Row {
   guide: string;
 }
 
-/** Stand where a mission is given. */
 function atGiver(g: Game, quest: string): void {
   const ms = g.spec.quests.find((q) => q.id === quest)!.mission!;
   const sp = ms.giver ? g.area.spawns.find((s) => s.kind === "npc" && s.ref === ms.giver) : undefined;

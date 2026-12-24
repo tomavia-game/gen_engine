@@ -1,8 +1,3 @@
-/**
- * Object keys. Everything a published game points at is immutable: per-game
- * assets and drafts are content-addressed, published bundles are versioned.
- * The CDN caches all of them for a year; only lib/manifest.json is short-lived.
- */
 import { shortHash } from "./util";
 
 const EXT: Record<string, string> = {

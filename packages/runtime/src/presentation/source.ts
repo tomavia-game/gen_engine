@@ -1,20 +1,8 @@
-/**
- * Reads the presentation-relevant parts of the sim contract straight from the text of
- * `packages/spec/src/sim.ts`: the `SimEvent` kinds with their discriminator values, the
- * `Flag` keys and the `Anim` values. A type-level check does not fail under vitest, so the
- * coverage test works on the source (design decision 6 in docs/feedback/streams/b-visuals.md).
- *
- * Pure: takes text, returns data. The test feeds it the real file and doctored copies.
- */
-
-/** Fields whose string-literal union splits an event kind into one row per value. */
 export const DISCRIMINATORS = ["state", "fx", "phase", "result", "stage"] as const;
 
 export interface EventShape {
   kind: string;
-  /** Discriminator field to its literal values, for the fields in `DISCRIMINATORS` that are literal unions. */
   discs: Record<string, string[]>;
-  /** Has both `x` and `y`: something happens at a place a player would look at. */
   world: boolean;
 }
 
@@ -37,15 +25,6 @@ const literals = (s: string): string[] => [...s.matchAll(/"([^"]+)"/g)].map((m) 
 
 const strip = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
 
-/**
- * A union member may be written as `({ t: "destruct" } & import("./destruction").DestructEvent)`:
- * the payload lives in another file of the spec. This writes such members out in place
- * (`{ t: "destruct"; ...the interface's fields }`), with the named literal unions and
- * `(typeof LIST)[number]` types of that file replaced by their literals, so the parser below
- * sees the discriminator values. `read` returns the text of a spec source file by its
- * relative module name ("./destruction"). A member it cannot resolve throws: a silent miss
- * would let a new event through without rows.
- */
 export function inlineImported(text: string, read: (module: string) => string): string {
   return text.replace(/\(\s*\{\s*t:\s*"([^"]+)"\s*;?\s*\}\s*&\s*import\("([^"]+)"\)\.(\w+)\s*\)/g, (_all, kind: string, mod: string, name: string) => {
     const src = strip(read(mod));
@@ -66,11 +45,9 @@ export function inlineImported(text: string, read: (module: string) => string): 
   });
 }
 
-/** Parse the contract. Comments are stripped so documented examples do not count as kinds. */
 export function parseSimContract(text: string): SimContract {
   const plain = strip(text);
   if (/&\s*import\(/.test(block(plain, /export type SimEvent\s*=/, /\}\s*;/))) throw new Error("sim.ts: a SimEvent member is an imported type; run inlineImported() on the text first");
-  // The union runs from its declaration to the member that closes it with "};".
   const union = block(plain, /export type SimEvent\s*=/, /\}\s*;/);
   const events: EventShape[] = [];
   for (const m of union.matchAll(/\{\s*t:\s*"([^"]+)"\s*;?([^{}]*)\}/g)) {
@@ -90,7 +67,6 @@ export function parseSimContract(text: string): SimContract {
   return { events, flags, anims };
 }
 
-/** The row ids a contract demands. Discriminated kinds need one row per value instead of one for the kind. */
 export function requiredRowIds(c: SimContract): { events: string[]; flags: string[]; anims: string[] } {
   const events: string[] = [];
   for (const e of c.events) {
@@ -102,19 +78,11 @@ export function requiredRowIds(c: SimContract): { events: string[]; flags: strin
 }
 
 export interface ContractCheck {
-  /** Demanded by the contract and not in the table. */
   missing: string[];
-  /** In the table, not planned, and no longer (or not yet) in the contract. */
   stale: string[];
-  /** Planned rows whose kind or flag has not landed yet: skipped, listed for the report. */
   waiting: string[];
 }
 
-/**
- * Compare a table's row ids with a contract. `anim:<value>` is met by any row whose id starts
- * with it (`anim:dead@vehicle`). Rows outside the event, flag and anim families (`visual:*`)
- * are not checked here.
- */
 export function checkContract(c: SimContract, rows: readonly { id: string; planned?: string }[]): ContractCheck {
   const req = requiredRowIds(c);
   const have = new Set(rows.map((r) => r.id));

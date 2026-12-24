@@ -1,14 +1,3 @@
-/**
- * Property (docs/FLESHOUT.md C1). Each Property sits at a landmark (POI kind `property`).
- * Standing within PROPERTY.near of its door offers it at PROPERTY.price[price]; the
- * `buy_property` command (or the action give_property) makes it the player's:
- *
- * - a safehouse when `safehouse`: a respawn point, nothing hostile spawns near it, and
- *   every visit heals and makes a save point;
- * - its `vehicle`, owned and parked at the kerb outside, the day it is bought;
- * - PROPERTY.income[income] each in-game day, banked there up to PROPERTY.holdDays days
- *   and collected by walking up to the door.
- */
 import { OPEN_FAIR, PROPERTY, type Property } from "@gen/spec";
 import type { Game } from "../../game";
 import { core, emitSave, openArea } from "../core";
@@ -21,7 +10,6 @@ import { near } from "./places";
 export const priceOf = (p: Property): number => tierOf(PROPERTY.price, p.price);
 export const incomeOf = (p: Property): number => (p.income > 0 ? tierOf(PROPERTY.income, p.income) : 0);
 
-/** The property's door in the open area. */
 export function propertyDoor(g: Game, p: Property): { x: number; y: number; name: string } | null {
   const a = openArea(g);
   const poi = a?.open?.pois.find((x) => x.id === p.at);
@@ -32,7 +20,6 @@ export function propertyDoor(g: Game, p: Property): { x: number; y: number; name
 
 export const owns = (g: Game, id: string): boolean => city(g).owned.includes(id);
 
-/** The property whose door the player stands at, or null. */
 export function propertyHere(g: Game): Property | null {
   const a = openArea(g);
   if (!a || g.area !== a || !g.player.alive) return null;
@@ -43,7 +30,6 @@ export function propertyHere(g: Game): Property | null {
   return null;
 }
 
-/** The `buy_property` command: pay and own it. Returns a reason it cannot, or "". */
 export function buyProperty(g: Game, id: string): string {
   const p = propertyDef(g, id);
   if (!p) return "There is no such place for sale.";
@@ -60,7 +46,6 @@ export function buyProperty(g: Game, id: string): string {
   return "";
 }
 
-/** Own a property (bought for `paid`, or given by an action for 0). */
 export function grantProperty(g: Game, p: Property, paid: number): void {
   const d = city(g);
   if (d.owned.includes(p.id)) return;
@@ -76,16 +61,14 @@ export function grantProperty(g: Game, p: Property, paid: number): void {
     }
     if (p.vehicle) giveVehicle(g, p.vehicle, { x: door.x, y: door.y }, `property:${p.id}`);
   }
-  // Visiting now does not also count: the arrival is this purchase.
   if (propertyHere(g)?.id === p.id) d.at = p.id;
   g.emit({ t: "property", property: p.id, state: "bought", n: paid });
-  const what = [p.safehouse ? "a safehouse: you can rest, heal and save here" : "", p.vehicle ? "a vehicle waits outside" : "", incomeOf(p) ? `it earns ${incomeOf(p)} a day, collected here` : ""].filter(Boolean);
-  g.emit({ t: "toast", text: `${p.name} is yours${what.length ? `: ${what.join("; ")}` : ""}.` });
+  const what = [p.safehouse ? "Safehouse" : "", p.vehicle ? "a vehicle outside" : "", incomeOf(p) ? `+${incomeOf(p)} a day` : ""].filter(Boolean);
+  g.emit({ t: "toast", text: `${p.name} is yours.${what.length ? ` ${what.join(", ")}.` : ""}` });
   g.signal("property_bought", p.id, 1);
   g.d.guideDirty = true;
 }
 
-/** Per tick: income on a new day, and the visit when the player arrives at an owned door. */
 export function tickProperty(g: Game): void {
   const d = city(g);
   const c = core(g);
@@ -126,7 +109,6 @@ function visit(g: Game, p: Property): void {
   g.emit({ t: "toast", text: bank > 0 ? `${p.name}: collected ${bank}, healed and saved.` : `${p.name}: healed and saved.` });
 }
 
-/** Spawn veto: nothing hostile appears near an owned safehouse. */
 export function nearOwnedSafehouse(g: Game, x: number, y: number): boolean {
   if (!propertiesOf(g).length) return false;
   const d = city(g);

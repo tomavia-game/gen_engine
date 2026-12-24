@@ -1,24 +1,3 @@
-/**
- * Behaviour elements: written by SubQ Savant, proven by the engine (docs/ELEMENTS.md).
- *
- *   NODE_USE_ENV_PROXY=1 scripts/heavy.sh pnpm --filter @gen/pipeline exec tsx scripts/elements.ts generate [--batches 8] [--per 4] [--run NAME] [--from THEME_INDEX]
- *     asks Savant for candidates in small batches (one theme per batch), proves each and
- *     writes packages/pipeline/out/elements/<run>.json with every candidate and its verdict.
- *
- *   scripts/heavy.sh pnpm --filter @gen/pipeline exec tsx scripts/elements.ts write --runs NAME[,NAME...]
- *     gathers the candidates that passed, removes duplicates and the ones the reviewer dropped
- *     (scripts/elements.review.json), and writes the library
- *     (packages/design/src/elements/behaviors.gen.ts) and its ledger (behaviors.ledger.json).
- *
- *   NODE_USE_ENV_PROXY=1 scripts/heavy.sh pnpm --filter @gen/pipeline exec tsx scripts/elements.ts pick --games DIR[,DIR...] [--fixtures] [--times N]
- *     replays the pipeline's own encounters request (elements on) with Savant on stored games
- *     (a `gen --out` folder: debug.json sections and intake.json axes) and on the regional
- *     fixtures' briefs, compiles the answer with the stored sections, verifies the game with
- *     playtests, and reports which elements Savant picked and whether the game verified.
- *
- * Run by hand, never in tests or at request time. The model is the author; the engine and a
- * person decide what is kept. Spending is printed per call and in total.
- */
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -49,8 +28,6 @@ const LIB = path.join(repo, "packages/design/src/elements/behaviors.gen.ts");
 const LEDGER = path.join(repo, "packages/design/src/elements/behaviors.ledger.json");
 const REVIEW = path.join(here, "elements.review.json");
 
-/* ------------------------------------------------------------------ schema */
-
 const BANNED_DOS = new Set(["set_flag", "clear_flag", "give_item"]);
 const BANNED_WHENS = new Set(["flag_set", "flag_clear"]);
 const DOS = BehaviorStep.shape.do.options.filter((d) => !BANNED_DOS.has(d));
@@ -76,8 +53,6 @@ const candidateSchema = S.obj({
   })),
 });
 type Candidate = Infer<typeof candidateSchema>["elements"][number];
-
-/* ------------------------------------------------------------------ prompt */
 
 const SYSTEM = `You design enemy behaviours for a 2D action game engine. Each behaviour is a small state machine the engine layers on top of an enemy archetype. You write new behaviours that no archetype already covers; the engine then plays each one with a bot and keeps only those that work, are fair and can be beaten.
 
@@ -150,13 +125,10 @@ function userPrompt(theme: string, per: number, taken: string[]): string {
 Write ${per} different behaviours on this theme. Make each one a distinct idea a player would remember and could describe in a sentence, and make the way to beat it clear from what the player sees.${taken.length ? `\n\nAlready written (do not repeat these ideas): ${taken.join("; ")}.` : ""}`;
 }
 
-/* -------------------------------------------------------------- conversion */
-
 function toElement(c: Candidate): BehaviorElement {
   const id = slug(c.id, "element").slice(0, 48);
   const states = (c.states ?? []).map((s) => ({
     id: slug(s.id, "state"),
-    // Mechanical normalisation only (as compile does): refs are the element's placeholder or empty, text only on say.
     enter: (s.enter ?? []).map((x) => ({ do: x.do, n: Number(x.n) || 0, ref: x.do === "spawn_minion" ? MINION_REF : "", text: x.do === "say" ? String(x.text ?? "") : "" })),
     tick: (s.tick ?? []).map((x) => ({ do: x.do, n: Number(x.n) || 0, ref: x.do === "spawn_minion" ? MINION_REF : "", text: x.do === "say" ? String(x.text ?? "") : "" })),
     every: Number(s.every) || 1,
@@ -173,13 +145,10 @@ function toElement(c: Candidate): BehaviorElement {
   };
 }
 
-/** Same state machine up to state names: the signature dedupe uses. */
 function signature(e: BehaviorElement): string {
   const idx = new Map(e.behavior.states.map((s, i) => [s.id, `s${i}`]));
   return JSON.stringify(e.behavior.states.map((s) => ({ ...s, id: idx.get(s.id), transitions: s.transitions.map((t) => ({ ...t, to: idx.get(t.to) ?? t.to })) })));
 }
-
-/* ------------------------------------------------------------------- types */
 
 interface CandidateRecord {
   batch: number;
@@ -199,8 +168,6 @@ interface RunFile {
   candidates: CandidateRecord[];
   usd: number;
 }
-
-/* ---------------------------------------------------------------- generate */
 
 function arg(name: string, def: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -270,12 +237,8 @@ function ledgerLine(cs: CandidateRecord[], asked: number): string {
   return `asked ${asked}, returned ${cs.length}, structurally valid ${n(["sim", "pass"])}, passed the sim ${n(["pass"])}`;
 }
 
-/* ------------------------------------------------------------------- write */
-
 interface Review {
-  /** Element ids the reviewer removed, with why. */
   drop: Record<string, string>;
-  /** Element ids the reviewer changed by hand, with what changed (the change itself is made in the run file). */
   edited?: Record<string, string>;
 }
 
@@ -292,7 +255,6 @@ async function write() {
   const seenSig = new Set<string>();
   let dupes = 0;
   for (const c of passed) {
-    // The proof's views and archetypes are what the element is offered for.
     const e: BehaviorElement = { ...c.element!, views: c.proof!.views, archetypes: c.proof!.archetypes };
     const sig = signature(e);
     if (seenIds.has(e.id) || seenSig.has(sig)) {
@@ -332,13 +294,7 @@ async function write() {
     dropped: review.drop,
     edited: review.edited ?? {},
   };
-  const body = `/**
- * GENERATED by \`pnpm --filter @gen/pipeline exec tsx scripts/elements.ts write --runs ${names.join(",")}\` (docs/ELEMENTS.md).
- * Behaviour elements written by SubQ Savant (${ledger.model}), proven by the engine and reviewed by hand.
- * Data only. Regenerate rather than edit; an element changed by hand carries \`edited: true\`.
- * The ledger of this library is behaviors.ledger.json.
- */
-import type { BehaviorElement } from "./element";
+  const body = `import type { BehaviorElement } from "./element";
 
 export const BEHAVIOR_ELEMENTS: readonly BehaviorElement[] = ${JSON.stringify(reviewed, null, 2)};
 `;
@@ -347,8 +303,6 @@ export const BEHAVIOR_ELEMENTS: readonly BehaviorElement[] = ${JSON.stringify(re
   console.log(JSON.stringify({ ...ledger, structuralReasons: undefined, simReasons: undefined }, null, 1));
   console.log(`wrote ${path.relative(repo, LIB)} (${reviewed.length} elements) and ${path.relative(repo, LEDGER)}`);
 }
-
-/* -------------------------------------------------------------------- pick */
 
 async function pick() {
   const games = arg("games", "").split(",").filter(Boolean);
@@ -379,7 +333,6 @@ async function pick() {
       let enc: EncountersOut | null = null;
       let note = "";
       try {
-        // The pipeline's own encounters request (stages/fill.ts) with elements on.
         enc = await models.json<EncountersOut>({
           role: "mid", label: "encounters", system: encountersSystem(g.axes.view, false), ...(context ? { context } : {}), user: encountersUser(JSON.stringify(brief), idPlan(brief)),
           schema: encountersSchema(false).json, schemaName: "encounters", effort: "low", maxTokens: 12000, timeoutMs: 240_000,

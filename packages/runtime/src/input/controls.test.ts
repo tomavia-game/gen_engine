@@ -1,4 +1,3 @@
-/** G2: the open-world controls around the prompt stack: option keys, jump context, sneak toggle, Back. */
 import { describe, expect, it } from "vitest";
 import { Button, type EntityView, type GameSpec, type OpenView, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -44,7 +43,7 @@ describe("option keys", () => {
   it("X on a pad is the option while one is shown on foot, and Attack otherwise", () => {
     const c = core();
     const s = state({ nearby: ped } as never, [entity({}), entity({ id: 7, kind: "ped" })]);
-    frame(c, city, s); // sets the prompt context for the next pad read
+    frame(c, city, s);
     c.padUpdate(readPads([pad([Pad.X])], "top", "open"), 0);
     const f = frame(c, city, s);
     expect(f.ui).toEqual({ type: "act", act: "rob" });

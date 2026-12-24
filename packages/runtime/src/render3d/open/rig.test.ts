@@ -1,4 +1,3 @@
-/** F1 camera rig: pose math, boom collision, every enabled mode has a rig, projection and facing. */
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { CAMERA, CAMERA_MODES, type CameraMode } from "@gen/spec";
@@ -18,7 +17,6 @@ describe("rig math", () => {
       expect(lookHeading(yawFor(h))).toBeCloseTo(h, 9);
       expect(inputLookHeading(yawFor(h))).toBeCloseTo(h, 9);
     }
-    // Yaw 0 looks north: the heading is -pi/2 (world -y), and forward points along -z in three's axes.
     expect(lookHeading(0)).toBeCloseTo(-Math.PI / 2, 9);
     const f = forward(0, 0);
     expect(f[0]).toBeCloseTo(0, 9);
@@ -33,11 +31,10 @@ describe("rig math", () => {
   });
 
   it("the chase camera stands behind and above, over the shoulder on foot, farther back when driving", () => {
-    const yaw = yawFor(0); // looking east (+x)
+    const yaw = yawFor(0);
     const p = chasePose({ x: 10, y: 10, h: 0, yaw, pitch: 0, driving: false, speed: 0 });
     expect(p.pos[0]).toBeLessThan(10 - CAMERA.chase.back + 0.01);
     expect(p.pos[1]).toBeGreaterThan(1);
-    // Right of an east-facing player is south (+y, three's +z).
     expect(p.pivot[2]).toBeCloseTo(10 + CAMERA.shoulder, 6);
     const d = chasePose({ x: 10, y: 10, h: 0, yaw, pitch: 0, driving: true, speed: 20 });
     expect(10 - d.pos[0]).toBeGreaterThan(CAMERA.chase.backDrive);
@@ -45,7 +42,6 @@ describe("rig math", () => {
   });
 
   it("on foot the chase camera keeps the hero a small figure (#29)", () => {
-    // The hero's card is about 1.2 tiles tall (measured in the shell's screenshots).
     const HERO = 1.2;
     for (const yaw of [0, 1.1, 2.6, 4.4]) {
       const p = chasePose({ x: 20, y: 20, h: 0, yaw, pitch: REST_PITCH.chase, driving: false, speed: 0 });
@@ -58,7 +54,6 @@ describe("rig math", () => {
       const share = (top.y - foot.y) / 2;
       expect(share).toBeGreaterThan(0.08);
       expect(share).toBeLessThan(0.2);
-      // Low in the frame: the street ahead fills the top.
       expect(top.y).toBeLessThan(0.1);
       expect(foot.y).toBeGreaterThan(-1);
     }
@@ -69,7 +64,6 @@ describe("rig math", () => {
     const wall = (x: number) => x < -2;
     const k = boom([0, 1, 0], [-4, 1, 0], wall);
     expect(k).toBeGreaterThan(0.2);
-    // The camera ends at least wallGap in front of the wall.
     expect(-4 * k).toBeGreaterThanOrEqual(-2 + CAMERA.wallGap - 1e-6);
     expect(-4 * k).toBeLessThan(-2 + CAMERA.wallGap + 0.25 + 1e-6);
   });
@@ -134,7 +128,6 @@ describe("CameraRig", () => {
     rig.setMode("first");
     rig.update(1 / 60, 50, 50, 0, 0, B, false);
     const mid = rig.cam.position.clone();
-    // One frame in, the camera has moved only a little way toward the eye.
     expect(mid.distanceTo(before)).toBeLessThan(before.distanceTo(new THREE.Vector3(50, CAMERA.eye.foot, 50)) * 0.2);
     for (let i = 0; i < Math.ceil(CAMERA.blend * 60) + 2; i++) rig.update(1 / 60, 50, 50, 0, 0, B, false);
     expect(rig.cam.position.distanceTo(new THREE.Vector3(50, CAMERA.eye.foot, 50))).toBeLessThan(0.05);
@@ -144,7 +137,7 @@ describe("CameraRig", () => {
     const rig = new CameraRig();
     rig.resize(1280, 720);
     rig.setMode("chase");
-    rig.yaw = yawFor(0); // looking east: the boom reaches west
+    rig.yaw = yawFor(0);
     rig.carried = true;
     rig.blocked = (x) => x < 48;
     rig.snap(50, 50, B, false);
@@ -173,7 +166,6 @@ describe("projectPoint", () => {
     const right = projectPoint(new THREE.Vector3(3, 1, 5), cam, 800, 400);
     expect(right.x).toBeGreaterThan(400);
     expect(right.x).toBeLessThanOrEqual(800);
-    // Straight behind: the middle of the bottom edge; far to one side: the corner.
     expect(projectPoint(new THREE.Vector3(0, 1, 5), cam, 800, 400).x).toBeCloseTo(400, 6);
     expect(projectPoint(new THREE.Vector3(-50, 1, 1), cam, 800, 400).x).toBe(0);
   });
@@ -186,27 +178,22 @@ describe("projectPoint", () => {
 
 describe("viewFacing", () => {
   it("shows the back of a creature walking away and its front walking toward the camera", () => {
-    const yaw = 0; // camera looks north
-    const away = viewFacing(-Math.PI / 2, yaw); // walking north
-    const toward = viewFacing(Math.PI / 2, yaw); // walking south
+    const yaw = 0;
+    const away = viewFacing(-Math.PI / 2, yaw);
+    const toward = viewFacing(Math.PI / 2, yaw);
     expect(away.view).not.toBe(toward.view);
   });
   it("flips a sideways walker by which way it crosses the view", () => {
     const yaw = 0;
-    const right = viewFacing(0, yaw); // walking east: crosses to the right
+    const right = viewFacing(0, yaw);
     const left = viewFacing(Math.PI, yaw);
     expect(right.flip).not.toBe(left.flip);
   });
 });
 
-/**
- * #252: the chase camera's first frame. The HUD's bottom band (the place and route chips, the hint line)
- * is taken as the bottom BAND of the view; the hero's head and feet must be inside the view and above it.
- */
 const BAND = 0.12;
 const VIEWS: [string, number][] = [["844x390", 844 / 390], ["1280x720", 16 / 9]];
 
-/** The hero's feet and head on screen through the rig's real camera, as shares from the top (and the feet from the left). */
 const framed = (rig: CameraRig, x: number, y: number, h = 0) => {
   rig.cam.updateMatrixWorld();
   const f = new THREE.Vector3(x, h, y).project(rig.cam), t = new THREE.Vector3(x, h + HERO_H, y).project(rig.cam);
@@ -225,7 +212,6 @@ describe("#252 chase camera: settled pose and snap rule", () => {
         expect(s.feetY).toBeGreaterThan(0.6);
         expect(s.feetY).toBeLessThan(1 - BAND);
         expect(s.headY).toBeGreaterThan(0.55);
-        // A little left of the middle: the camera is over the right shoulder.
         expect(s.feetX).toBeGreaterThan(0.35);
         expect(s.feetX).toBeLessThan(0.5);
       }
@@ -253,14 +239,12 @@ describe("#252 chase camera: settled pose and snap rule", () => {
     expect(snapRule(a, { ...a, area: "inn_1" })).toBe("snap");
     expect(snapRule(a, { ...a, x: 140, y: 12 }, 1 / 60, 4)).toBe("snap");
     expect(snapRule(a, { ...a, x: 50.07 }, 1 / 60, 4)).toBe("follow");
-    // A fast car on a long frame covers several tiles: still a follow.
     expect(snapRule({ ...a, driving: true }, { ...a, driving: true, x: 57 }, 0.25, 28)).toBe("follow");
     expect(snapRule(a, { ...a, mode: "first" })).toBe("blend");
     expect(snapRule(a, { ...a, mode: "overhead" })).toBe("blend");
     expect(snapRule(a, { ...a, driving: true })).toBe("blend");
   });
 
-  /** The start of redline-canyon: the player at a garage door, the building north, the overhead pick facing it (yaw 0). */
   const atDoor = (mode: "chase" | "first" | "overhead", aspect: number) => {
     const rig = new CameraRig();
     rig.resize(Math.round(390 * aspect), 390);
@@ -276,7 +260,6 @@ describe("#252 chase camera: settled pose and snap rule", () => {
       const rig = atDoor("chase", aspect);
       const f1 = framed(rig, 50, 50);
       expect(inside(f1), `${name} frame 1 ${JSON.stringify(f1)}`).toBe(true);
-      // Facing the door the guide names (yaw 0 looks north, at the building).
       expect(Math.cos(rig.yaw)).toBeGreaterThan(0.9);
       for (let i = 0; i < 29; i++) rig.update(1 / 60, 50, 50, 0, 0, B, false);
       const f30 = framed(rig, 50, 50);
@@ -288,7 +271,6 @@ describe("#252 chase camera: settled pose and snap rule", () => {
   it("a respawn far away starts at the settled pose there, turned off a wall behind it, without a blend across the map", () => {
     const rig = atDoor("chase", 16 / 9);
     for (let i = 0; i < 10; i++) rig.update(1 / 60, 50, 50, 0, 0, B, false);
-    // The clinic: a wall right behind the current heading (the camera's side, south).
     rig.blocked = (_x, h, z) => (z < 49 && h < 9) || (z > 151 && z < 160 && h < 9);
     rig.update(1 / 60, 150, 150, 0, 0, B, false);
     const f = framed(rig, 150, 150);

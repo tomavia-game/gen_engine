@@ -1,9 +1,3 @@
-/**
- * The damage pipeline. Every source of harm (weapons, projectiles, contact,
- * areas, hazards, status ticks) goes through `damage` or `hurtPlayer`, which
- * apply invulnerability, shields, blocking, armour, crits, knockback,
- * stagger, status effects, feel (hit-stop, shake) and events, then `kill`.
- */
 import { harmBand, harmHalfWidth } from "../boss/helpers";
 import { Flag, SIDE, TOP } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -20,30 +14,21 @@ import { playerDie } from "../modes";
 import { memory } from "../area";
 
 export interface HitOpts {
-  /** Entity id of the attacker (0 for the world). */
   source: number;
   element: string;
-  /** Knockback speed (tiles/s) before resistances. */
   kb: number;
-  /** Direction the target is pushed (unit vector, or 0,0). */
   dirX: number;
   dirY: number;
   crit?: boolean;
   kind?: "melee" | "shot" | "contact" | "area" | "hazard" | "status" | "stomp";
   noStatus?: boolean;
-  /** Set on the secondary hit of an electric chain so it does not chain again. */
   chained?: boolean;
 }
 
 const center = (g: Game, e: Entity) => (g.side ? e.y - e.h / 2 : e.y);
 
-/**
- * Systems that rule a hit out before it lands, for any target (the player included). Open
- * worlds (X1): a player up on a roof and a foe in the street cannot reach each other in melee.
- */
 export const HIT_VETOES: ((g: Game, target: Entity, o: HitOpts) => boolean)[] = [];
 
-/** Damage a non-player entity. Returns true when damage was applied. */
 export function damage(g: Game, t: Entity, amount: number, o: HitOpts): boolean {
   if (!t.alive || t.gone || t.spawnT > 0) return false;
   if (t.kind === "player") return hurtPlayer(g, amount, o);
@@ -79,13 +64,11 @@ export function damage(g: Game, t: Entity, amount: number, o: HitOpts): boolean 
   return true;
 }
 
-/** Shielded archetypes (and custom shields) block hits from the front. */
 function frontBlocked(g: Game, t: Entity, o: HitOpts): boolean {
   if (!t.ai.frontShield || t.ai.shieldDown) return false;
   if (o.dirX === 0 && o.dirY === 0) return false;
   const fx = g.side ? t.facing : Math.cos(t.dir);
   const fy = g.side ? 0 : Math.sin(t.dir);
-  // The hit pushes along (dirX, dirY); it came from the front when that opposes facing.
   return o.dirX * fx + o.dirY * fy < -0.3;
 }
 
@@ -100,17 +83,12 @@ function push(g: Game, t: Entity, k: number, dx: number, dy: number): void {
   }
 }
 
-/**
- * Open worlds (C1): a hook that may lower the damage a hit deals the player, down to 0
- * (worn armour soaks it; an arrest replaces a fall). Only consulted when spec.open is set.
- */
 export type PlayerHurtHook = (g: Game, dmg: number, o: HitOpts) => number;
 let playerHurtHook: PlayerHurtHook | null = null;
 export function setPlayerHurtHook(h: PlayerHurtHook | null): void {
   playerHurtHook = h;
 }
 
-/** Damage the player. Respects dash, i-frames, god mode and shield_block. */
 export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
   const e = g.player;
   const P = g.d.pl;
@@ -151,7 +129,7 @@ export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
     P.swing = null;
     P.pound = 0;
     P.climbing = false;
-    g.hitstop(FEEL.hitstopPlayerHurt);
+    g.hitstop(FEEL.hitstopPlayerHurt, true);
     g.shake(FEEL.shakePlayerHurt);
     g.emit({ t: "flash", color: "#d23c3c" });
     if (!o.noStatus) ELEMENT_IMPLS[o.element]?.apply(g, e, dmg, o);
@@ -168,7 +146,6 @@ function playerFacesHit(g: Game, o: HitOpts): boolean {
   return o.dirX * fx + o.dirY * fy < -0.2;
 }
 
-/** Remove a killed entity with all its consequences. */
 export function kill(g: Game, e: Entity, killer: number): void {
   if (!e.alive) return;
   e.alive = false;
@@ -200,7 +177,6 @@ export function kill(g: Game, e: Entity, killer: number): void {
   }
 }
 
-/** Box overlap between two entities, shrinking each by `shrink` of its size. */
 export function overlap(g: Game, a: Entity, b: Entity, shrink: number): boolean {
   const aw = a.w * (1 - shrink) * 0.5;
   const bw = b.w * (1 - shrink) * 0.5;
@@ -212,7 +188,6 @@ export function overlap(g: Game, a: Entity, b: Entity, shrink: number): boolean 
   return Math.abs(ay - by) <= ah + bh;
 }
 
-/** Contact damage from hostile bodies, and the stomp ability. */
 export function contactDamage(g: Game): void {
   const p = g.player;
   if (!p.alive) return;
@@ -223,9 +198,7 @@ export function contactDamage(g: Game): void {
     if (e.team !== Team.Hostile || e.dmg <= 0 || !e.alive || e.spawnT > 0 || e.kind === "projectile" || e.kind === "zone") continue;
     if (e.flags & Flag.Hidden) continue;
     if (!overlap(g, p, e, 0.2)) continue;
-    // Fairness floor: a grounded boss's body harms only near the ground, so a floor jump clears its charge.
     if (e.kind === "boss" && p.y < e.y - harmBand(g, e)) continue;
-    // ... and only near its middle, so a running jump crosses it (FAIR.sideBodyCross).
     if (e.kind === "boss" && Math.abs(p.x - e.x) > harmHalfWidth(g, e) + p.w * 0.4) continue;
     if (g.side && g.has("stomp") && e.kind === "enemy" && p.vy > 0) {
       const prevBottom = p.y - p.vy * g.dt;

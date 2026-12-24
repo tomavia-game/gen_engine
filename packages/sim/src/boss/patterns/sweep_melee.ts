@@ -1,9 +1,3 @@
-/**
- * sweep_melee: a wide cone telegraph around the boss (220 degrees, tracking
- * the player for 60% of the tell), then a cleave across it. Only the narrow
- * wedge behind the boss and the space beyond its reach are safe. Power 4+
- * follows with a back-swing across the other side, separately telegraphed.
- */
 import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, halt, sense, strike, tellReady } from "../../ai/helpers";

@@ -1,8 +1,3 @@
-/**
- * Survival's shelters for the night (open/core/night.ts): placed beds and placed light
- * blocks are places to head for at dusk ("your bed", "your Torch"), and any bed or light
- * block (the world's own too) shelters the ground around it, as the spawn veto does.
- */
 import { BLOCKS, OPEN_FAIR } from "@gen/spec";
 import type { Game } from "../../game";
 import type { Shelter, ShelterSource } from "../core/night";

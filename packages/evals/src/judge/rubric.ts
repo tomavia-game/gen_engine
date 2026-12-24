@@ -1,13 +1,8 @@
-/**
- * Judged scores exist only where code cannot measure. Judges are blind: they see a brief and
- * unnamed outputs (letters), never a model name, a price or a measured number.
- */
 import type { SuiteId } from "../record";
 
 export interface Criterion {
   id: string;
   label: string;
-  /** What 1, 3 and 5 mean; the whole instruction a judge gets for this criterion. */
   scale: string;
 }
 
@@ -21,7 +16,7 @@ const FAITHFULNESS: Criterion = {
 };
 const STYLE: Criterion = {
   id: "style", label: "Fit with the painted storybook family",
-  scale: "Compare with the reference pictures from the game's library (the files named ref-*). 1: a different medium (flat vector, pixel art, photo, 3D render) or a clashing palette. 3: painterly but visibly a different hand: other outlines, shading or saturation. 5: it could sit in the same game beside the references without standing out.",
+  scale: "Compare with the reference pictures from the game's library (the files listed in refs.md). 1: a different medium (flat vector, pixel art, photo, 3D render) or a clashing palette. 3: painterly but visibly a different hand: other outlines, shading or saturation. 5: it could sit in the same game beside the references without standing out.",
 };
 
 export const RUBRIC: Partial<Record<SuiteId, Criterion[]>> = {

@@ -1,7 +1,3 @@
-/**
- * The refusals of rebalanceBundle, with verification replaced by crafted reports (the real
- * verify is exercised by rebalance.test.ts on the Bit Bounce bundle).
- */
 import { describe, expect, it, vi } from "vitest";
 import { parseSpec, type GameBundle, type GameSpec, type HumanReport, type VerifyReport } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -12,7 +8,6 @@ vi.mock("./adapters/verify", () => ({
     next.options?.(options);
     if (next.reportOf) {
       const r = next.reportOf(spec, options);
-      // Known conditions are carried as warnings, as the real verify does.
       for (const i of r.issues) if (options.known?.includes(`${i.code}|${i.path}`)) i.severity = "warn";
       return { spec, report: r };
     }
@@ -67,16 +62,13 @@ describe("rebalanceBundle refuses", () => {
     const out = await rebalanceBundle(bundle, { acceptSpecFixes: true });
     expect(out.bundle.spec.meta.minutes).toBe(spec.meta.minutes + 1);
     expect(out.changed).toBe(true);
-    // reverify runs on with the repaired spec and says what the repair was ("passes after a code repair").
     next.report = report({ issues: [{ code: "ramp.step", severity: "warn", path: "regions[1]", message: "The second region was far harder than the first; its difficulty was lowered.", fixed: true }] });
     const re = await reverify(bundle, {});
     expect(re.ok).toBe(true);
     expect(re.bundle!.spec.meta.minutes).toBe(spec.meta.minutes + 1);
     expect(re.repaired).toEqual(["The second region was far harder than the first; its difficulty was lowered."]);
-    // Still not proven after the repair: a refusal with codes, as for any game.
     next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
     expect((await reverify(bundle, {})).ok).toBe(false);
-    // Nothing needed repairing: no `repaired`.
     next.spec = undefined;
     next.report = report();
     expect((await reverify(bundle, {})).repaired).toBeUndefined();
@@ -85,7 +77,7 @@ describe("rebalanceBundle refuses", () => {
   it("nothing when the balance and the record come out the same (apart from the time taken)", async () => {
     next.report = report({ balance: { "boss.hp": 2 } });
     const first = await rebalanceBundle(bundle);
-    expect(first.changed).toBe(true); // the bundle had no human record
+    expect(first.changed).toBe(true);
     next.report = report({ balance: { "boss.hp": 2 }, human: { ...human("ok"), ms: 999 } });
     const second = await rebalanceBundle(first.bundle);
     expect(second.changed).toBe(false);
@@ -102,13 +94,10 @@ describe("rebalanceBundle refuses", () => {
 
   it("applies the creator's bias again to the fresh numbers and keeps every bias key (a republish never drops it)", async () => {
     const id = spec.bosses[0]!.id;
-    // As stored: verify's x2 health with the creator's x0.8 already in it (1.6), and their x1.2 damage on x1.
     const stored = { [`${id}.hp`]: 1.6, [`${id}.damage`]: 1.2, [`bias.${id}.hp`]: 0.8, [`bias.${id}.damage`]: 1.2, "bias.gone_boss.hp": 0.64 };
-    // Verify starts from no stored balance: its fresh numbers carry no bias.
     next.report = report({ balance: { [`${id}.hp`]: 1.5 } });
     const out = await rebalanceBundle({ ...bundle, balance: stored });
     expect(out.bundle.balance).toEqual({ [`${id}.hp`]: 1.2, [`${id}.damage`]: 1.2, [`bias.${id}.hp`]: 0.8, [`bias.${id}.damage`]: 1.2, "bias.gone_boss.hp": 0.64 });
-    // Re-balanced again with the same fresh numbers: the bias is not applied twice, and nothing changed.
     next.report = report({ balance: { [`${id}.hp`]: 1.5 }, human: { ...human("ok"), ms: 7 } });
     const again = await rebalanceBundle(out.bundle);
     expect(again.bundle.balance).toEqual(out.bundle.balance);
@@ -140,7 +129,6 @@ describe("rebalanceBundle refuses", () => {
       const plain = await rebalanceBundle({ ...bundle, balance: { [`${id}.hp`]: 1.5 } });
       expect(plain.bundle.balance).toEqual({ [`${id}.hp`]: 1.5, [`${id}.damage`]: 0.46 });
       expect(plain.kept).toEqual([`${id}.hp`]);
-      // Published hp x1.2 is x1.5 with the creator's x0.8 in it: x1.5 is kept against x1.81, and the bias goes back on.
       const biased = await rebalanceBundle({ ...bundle, balance: { [`${id}.hp`]: 1.2, [`bias.${id}.hp`]: 0.8 } });
       expect(biased.bundle.balance).toEqual({ [`${id}.hp`]: 1.2, [`${id}.damage`]: 0.46, [`bias.${id}.hp`]: 0.8 });
     });
@@ -149,7 +137,6 @@ describe("rebalanceBundle refuses", () => {
       const out = await rebalanceBundle({ ...bundle, spec: { ...spec, meta: { ...spec.meta, difficulty: "standard" } }, balance: { [`${id}.hp`]: 0.8, [`${id}.damage`]: 0.18 } }, { difficulty: "tough" });
       expect(out.bundle.balance).toEqual({ [`${id}.hp`]: 1.2, [`${id}.damage`]: 0.4 });
       expect(out.kept).toEqual([]);
-      // An easier difficulty asked for still never ships harder numbers.
       const easier = await rebalanceBundle({ ...bundle, spec: { ...spec, meta: { ...spec.meta, difficulty: "standard" } }, balance: { [`${id}.hp`]: 0.8 } }, { difficulty: "relaxed" });
       expect(easier.bundle.balance[`${id}.hp`]).toBe(0.8);
     });
@@ -162,7 +149,6 @@ describe("rebalanceBundle refuses", () => {
     expect(hard.ok).toBe(false);
     expect(hard.bundle).toBeUndefined();
     expect(hard.notes[0]).toMatch(/still finds boss too hard/);
-    // Codes for the republish report: verification's own blocking codes, or the refusal's when it named none.
     expect(hard.codes!.length).toBeGreaterThan(0);
     expect(hard.codes!.every((c) => /^[a-z_]+\.[a-z_.]+$/.test(c))).toBe(true);
     next.report = report({ human: human("hard"), issues: [{ code: "human.boss_hard", severity: "error", path: "bosses[0]", message: "too hard" }] });
@@ -188,7 +174,6 @@ describe("reverify carries what a stored open world already had", () => {
     const re = await reverify({ ...bundle, spec: open, balance: {} }, {});
     next.options = undefined;
     expect(calls.find((c) => !c.staticOnly)?.known).toEqual(["open.companion_early|open.life.companions[1].after"]);
-    // The mocked report keeps win.unreachable an error, so this game is still refused: only the listed codes are carried.
     expect(re.ok).toBe(false);
   });
 });
@@ -204,7 +189,6 @@ describe("reverify repairs a stored open world before it verifies", () => {
     next.report = report({ human: undefined, playtests: [{ outcome: "won", questsDone: open.quests.map((q) => q.id), stagesDone: {} } as unknown as VerifyReport["playtests"][number]] });
     const re = await reverify({ ...bundle, spec: broken, balance: {} }, {});
     next.spec = undefined;
-    // Verification got the repaired spec, not the stored one.
     expect(seen!.win.ref).toBe(finale.id);
     expect(re.ok).toBe(true);
     expect(re.bundle!.spec.win.ref).toBe(finale.id);
@@ -213,7 +197,6 @@ describe("reverify repairs a stored open world before it verifies", () => {
 });
 
 describe("reverify brings a stored open world forward with the compile settles (STORED_FIXES)", () => {
-  /** The city with an enemy kind two factions list (open.faction_shared_member), as a stored game may have it. */
   const shared = (): GameSpec => {
     const open = parseSpec(structuredClone(Object.values(FIXTURES).find((s) => s.open && (s.factions ?? []).length >= 2)!));
     const [a, b] = open.factions!;
@@ -227,7 +210,6 @@ describe("reverify brings a stored open world forward with the compile settles (
   it("verifies the settled game and returns it when it passes", async () => {
     const s = shared();
     const member = s.factions![0]!.members[0]!;
-    // The check reports the condition while the game still has it.
     const reportOf = (x: GameSpec) => report({ human: undefined, playtests: won(x), issues: both(x, member) ? [sharedIssue] : [] });
     const re = await reverifyWith(s, reportOf);
     expect(re.ok).toBe(true);
@@ -239,7 +221,6 @@ describe("reverify brings a stored open world forward with the compile settles (
     const member = s.factions![0]!.members[0]!;
     const reportOf = (x: GameSpec, o: { staticOnly?: boolean }) => {
       const has = both(x, member);
-      // The settled game's playtest fails (as Fog and Rye's did: a settle moved who drives where).
       if (!has && !o.staticOnly) return report({ human: undefined, playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]], issues: [{ code: "playtest.open_mission_stuck", severity: "error", path: "", message: "stuck" }] });
       return report({ human: undefined, playtests: won(x), issues: has ? [sharedIssue] : [] });
     };
@@ -247,13 +228,11 @@ describe("reverify brings a stored open world forward with the compile settles (
     expect(re.ok).toBe(true);
     expect(both(re.bundle!.spec, member)).toBe(true);
     expect(re.notes.join(" ")).toMatch(/The code repairs of the newer checks were not kept: with them the playtest failed \(playtest.open_mission_stuck\)/);
-    // The same facts as fields, so a reader does not depend on the wording of the notes.
     expect(re.repairsNotKept).toBe(true);
     expect(re.conditions?.length).toBeGreaterThan(0);
   });
 });
 
-/** reverify with a report computed from the spec and options verification gets. */
 describe("one republish where both rules apply (R1 and the repaired list)", () => {
   it("a settle changes a group AND the fresh balance is harder: the published number is kept and said, and the group change is named", async () => {
     const s = parseSpec(structuredClone(Object.values(FIXTURES).find((x) => x.open && (x.factions ?? []).length >= 2)!));
@@ -276,10 +255,8 @@ describe("one republish where both rules apply (R1 and the repaired list)", () =
       next.reportOf = undefined;
     }
     expect(re.ok).toBe(true);
-    // R1: the published number stays, and the notes say so.
     expect(re.bundle!.balance[`${boss}.hp`]).toBe(0.8);
     expect(re.notes.some((n) => n.startsWith(`${boss}: kept as published: hp x0.8`))).toBe(true);
-    // The settle's change is in the game returned and has its own line; never "nothing a player sees changed".
     expect(both(re.bundle!.spec)).toBe(false);
     expect(re.repaired?.some((l) => / no longer fight for /.test(l))).toBe(true);
     expect(re.repaired?.join(" ")).not.toMatch(/nothing a player sees changed/);

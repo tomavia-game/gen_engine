@@ -1,8 +1,3 @@
-/**
- * Missions as an OpenSystem (order 40): offers and givers, stage begin, timers, fail
- * conditions, retry and abandon, rewards, and the mission views in state.open and the
- * quest views. See packages/sim/ARCHITECTURE.md, "Missions".
- */
 import type { Injection, UiCommand } from "@gen/spec";
 import type { Game } from "../../game";
 import { syncQuestViews } from "../../logic/quests";
@@ -30,7 +25,6 @@ export const missionSystem: OpenSystem = {
   },
 
   signal(g, type, ref, n) {
-    // Begin calls of stages that passed in this tick, the mission ending with them, are not played after its end.
     if (type === "quest_done") dropBeginCalls(g, ref);
     if (type === "interact") onInteract(g, ref);
     else if (type === "dialogue_ended") onDialogueEnded(g, ref);
@@ -115,7 +109,6 @@ export const missionSystem: OpenSystem = {
   },
 };
 
-/** The race's checkpoints on the map: the next one pinned. */
 function raceMarkers(g: Game, out: NonNullable<Game["d"]["state"]["open"]>["markers"]): void {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;

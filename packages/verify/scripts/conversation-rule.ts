@@ -1,10 +1,3 @@
-/**
- * Stored regional games the progression solver can no longer win under the conversation rule
- * (#35: a conversation's advance_quest passes only the stage current when it opened, never a
- * played stage). Usage: tsx scripts/conversation-rule.ts <dir or json>...
- * With OLD=<module> (a copy of the solver before the rule) it also reports which games the old
- * solver won, so a game lost only to the rule stands out.
- */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { parseSpec, type GameSpec } from "@gen/spec";

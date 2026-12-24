@@ -1,14 +1,3 @@
-/**
- * Hit-flash harness (#142, scripts/hitflash-check.mjs): a stored game bundle (scripts/study-bundle.ts)
- * on the real sim and the real 2D renderer, with its boss standing just below the player so the boss is
- * drawn in front of it (top view: further down the screen is in front) and its body covers the player,
- * a ring telegraph at the boss's feet and a circle warning under the player. The sim does not step; the
- * boss's hurt time is set on the state's way to the renderer, as dev/stateRegional.ts does.
- *
- *   game=<bundle name under dist/games/>  boss=<boss id, default the first>  quality=low|high
- * window.__hf = { set(look), run(n), measure(opts), snap(width) }: `measure` does the pixel work in the
- * page (masks, barrage of hits at a rate, calm against hurt) and returns numbers only.
- */
 import { NO_INPUT, type BuiltWorld, type EntityView, type GameSpec, type ResolvedAssets, type SimState, type Telegraph } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
 import { resolveCreateSim } from "../src/player/deps";
@@ -60,7 +49,6 @@ async function main(): Promise<void> {
   }
   const s0 = sim.state;
   const pe = s0.entities.find((e) => e.id === s0.player.entity)!;
-  // The boss stands half a tile below the player: drawn in front, its body (scale from the spec) over the player.
   const bx = pe.x, by = pe.y + 0.5;
   const look: Look = { hurtT: -1, boss: true, player: true, tele: true };
   let extra = 0;
@@ -74,14 +62,12 @@ async function main(): Promise<void> {
   const state = (): SimState => {
     const s = sim.state;
     const ents: EntityView[] = [];
-    // A body left out is drawn as "hidden" (alpha 0), not removed: its lights, camera and warnings stay the same.
     ents.push({ ...pe, anim: look.player ? "idle" : "hidden", animT: 0, hurtT: -1, telegraphs: [] });
     const b = bossView();
     if (!look.boss) b.anim = "hidden";
     ents.push(b);
     return { ...s, tick: s.tick + extra, entities: ents };
   };
-  // One frame: the tick moves (the renderer's clock and interpolation run), the sim does not.
   const frame = (dt = 1 / 60) => {
     if (dt > 0) extra++;
     r.frame(state(), [], 1, dt);
@@ -95,7 +81,6 @@ async function main(): Promise<void> {
     g.drawImage(canvas, 0, 0);
     return g.getImageData(0, 0, W, H).data;
   };
-  /** The same instant drawn again with `o` changed (dt 0: no time passes), read, then put back. */
   const variant = (o: Partial<Look>): Uint8ClampedArray => {
     const keep = { ...look };
     Object.assign(look, o);
@@ -122,7 +107,6 @@ async function main(): Promise<void> {
     return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
   };
   const count = (m: Uint8Array) => m.reduce((t, v) => t + v, 0);
-  /** Mean channel difference (0..255) inside a mask. */
   const diffIn = (a: ArrayLike<number>, b: ArrayLike<number>, m: Uint8Array): number => {
     let s = 0, n = 0;
     for (let p = 0, i = 0; p < m.length; p++, i += 4) if (m[p]) {
@@ -131,7 +115,6 @@ async function main(): Promise<void> {
     }
     return n ? s / n / 3 : 0;
   };
-  /** Mean distance from a pure-white fill (0..255 per channel) inside a mask. */
   const fromWhite = (a: ArrayLike<number>, m: Uint8Array): number => {
     let s = 0, n = 0;
     for (let p = 0, i = 0; p < m.length; p++, i += 4) if (m[p]) {
@@ -140,7 +123,6 @@ async function main(): Promise<void> {
     }
     return n ? s / n / 3 : 0;
   };
-  /** Share of saturated-white pixels (every channel at least 240) in a box. */
   const whiteShare = (a: ArrayLike<number>, b: Box): number => {
     let n = 0;
     for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {
@@ -178,16 +160,13 @@ async function main(): Promise<void> {
     measure({ period, frames, avg: nAvg }) {
       look.hurtT = -1;
       for (let i = 0; i < 20; i++) frame();
-      // Footprints, each drawn alone against the same instant without it.
       const none = variant({ boss: false, player: false, tele: false });
       const playerMask = maskOf(variant({ boss: false, player: true, tele: false }), none);
       const teleMask = maskOf(variant({ boss: false, player: false, tele: true }), none);
       const bossMask = maskOf(variant({ boss: true, player: false, tele: false }), none);
       const bossBox = boxOf(bossMask)!;
-      // The parts of the player and of the warnings that the boss's body covers.
       const under = (m: Uint8Array) => m.map((v, p) => v & bossMask[p]!);
       const pUnder = under(playerMask), tUnder = under(teleMask);
-      // Barrage: a hit every `period` ticks, the hurt time counting one tick a frame.
       const rows: { white: number; playerFromWhite: number; teleFromWhite: number; playerShows: number; teleShows: number; flash: number; rim: number }[] = [];
       let hurt = -1;
       for (let f = 0; f < frames; f++) {
@@ -211,7 +190,6 @@ async function main(): Promise<void> {
       const max = (k: keyof (typeof rows)[0]) => Math.max(...rows.map((x) => x[k]));
       const min = (k: keyof (typeof rows)[0]) => Math.min(...rows.map((x) => x[k]));
       const mean = (k: keyof (typeof rows)[0]) => rows.reduce((t, x) => t + x[k], 0) / rows.length;
-      // Calm against hurt inside the boss's silhouette (the regional flow's rule: difference over the noise floor).
       look.hurtT = -1;
       for (let i = 0; i < 12; i++) frame();
       const calm1 = avg(nAvg), calm2 = avg(nAvg);
@@ -245,7 +223,6 @@ async function main(): Promise<void> {
       return cv.toDataURL("image/png");
     },
   };
-  // Let the boss's own art arrive (the library loads it in the background); up to 60 s.
   for (let i = 0; i < 600; i++) {
     frame();
     if (layer.gfx.get(BOSS_ID)?.visual?.placeholder === false) break;

@@ -1,41 +1,28 @@
-/**
- * The session recorder: what the player shell sees (live state, the frame's events, each
- * step's input, a few host signals) turned into TelemetryBatch values.
- *
- * Cost: per frame, one pass over the frame's events plus a few comparisons. The quest list
- * is compared when a quest or mission event arrived and otherwise once a second; position
- * samples, the stuck check and the search for the player entity run once per simulated
- * second of play. Nothing is allocated per frame in the steady state apart from events.
- *
- * Time: `t` on every event is whole wall-clock seconds of the session while the page was
- * visible (from `frameMs`); every duration (`dt`, `played`) is simulated seconds, counted
- * from `state.tick`, so people and bots compare in the same units. A restart (a new sim,
- * `state.tick` from 0) or a loaded save is a jump the recorder does not count as play.
- */
 import {
   TELEMETRY_LIMITS, TELEMETRY_VERSION, TelemetryBatch, type EntityView, type InputFrame, type SimEvent, type SimState,
-  type TelemetryEvent,
+  type TelemetryEvent, type UiWord,
 } from "@gen/spec";
 import { BossTracker } from "./boss";
 import { EventBuffer, PRIORITY } from "./buffer";
 import { RECORD } from "./constants";
-import { ActionCounts, FpsBuckets } from "./counters";
+import { ActionCounts, FpsBuckets, UseTotals } from "./counters";
 import { FallCause } from "./falls";
 import { PositionGrid } from "./grid";
-import { clampInt, count, safeId, secs, stageIx, tile } from "./ids";
+import { clampInt, count, safeId, secs, stageIx, tile, wallSecs } from "./ids";
+import { PanelWatch, panelOf, type ClosedPanel } from "./panels";
+import { PathTrail } from "./path";
 import { QuestTracker } from "./quests";
-import { StuckWatch } from "./stuck";
+import { StuckWatch, type StuckFinding } from "./stuck";
 import type { HostSignal, Recorder, RecorderOptions, SessionHeader } from "./types";
 
-/** The single area of an open world; its districts (state.open.region) count as areas instead. */
 const OPEN_AREA = "open";
 const SECOND = 60 * RECORD.sampleSeconds;
+const IDLE_FROM = 60 * RECORD.idleSeconds;
 
 export function createRecorder(options: RecorderOptions): Recorder {
   return new SessionRecorder(options);
 }
 
-/** Exported for tests that look inside; hosts use createRecorder. */
 export class SessionRecorder implements Recorder {
   private readonly header: SessionHeader;
   readonly buffer = new EventBuffer();
@@ -46,21 +33,31 @@ export class SessionRecorder implements Recorder {
   private readonly boss = new BossTracker();
   private readonly cause: FallCause;
   private readonly stuck = new StuckWatch();
+  private readonly panels = new PanelWatch();
+  private readonly trail = new PathTrail();
+  private readonly drove = new UseTotals();
+  private readonly fired = new UseTotals();
+  private readonly hurt = new UseTotals();
   private readonly isOpen: boolean;
   private readonly emitFn = (ev: TelemetryEvent): void => this.buffer.push(ev);
 
-  /* clocks */
   private wallMs = 0;
   private batchWallMs = 0;
   private lastTick = -1;
-  /** Session ticks since play began (not counting jumps), ticks of play (mode "playing", visible) and ticks in this batch. */
   private now = 0;
   private playTicks = 0;
   private batchTicks = 0;
   private nextSample = 0;
   private nextScan = 0;
+  private nextTrail = 0;
+  private quietTicks = 0;
+  private idleTicks = 0;
+  private menuMs = 0;
+  private hiddenMs = 0;
+  private lostBatches = 0;
+  private active = false;
+  private moving = false;
 
-  /* session */
   private begun = false;
   private ended = false;
   private hidden = false;
@@ -74,13 +71,12 @@ export class SessionRecorder implements Recorder {
   private readonly missionTries = new Map<string, number>();
   private rebound: string[] | null = null;
 
-  /* the player and the objective, as last seen */
   private playerIdx = -1;
   private pos = { x: 0, y: 0, ok: false };
   private lastGuide = "";
+  private spot: { area: string; target?: { area: string; x: number; y: number } } | null = null;
   private lastProgress = 0;
   private lastCur = "";
-  /** The mode was "playing" at the last frame (an input step is the next step of that state). */
   private playingNow = false;
 
   constructor(options: RecorderOptions) {
@@ -91,16 +87,14 @@ export class SessionRecorder implements Recorder {
     this.isOpen = !!options.spec.open;
   }
 
-  /* ------------------------------------------------------------- input */
-
   input(frame: InputFrame): void {
-    const rise = this.acts.input(frame.buttons | 0);
-    // Reading time: the first step that moves or presses a button while the game is played (not
-    // a key that turns a dialogue page or a menu) ends it for every stage waiting.
-    this.quests.input(this.playingNow && !this.hidden && (rise !== 0 || frame.moveX !== 0 || frame.moveY !== 0));
+    const playing = this.playingNow && !this.hidden;
+    const rise = this.acts.input(frame.buttons | 0, playing);
+    const moving = frame.moveX !== 0 || frame.moveY !== 0;
+    if (moving && playing) this.moving = true;
+    if (moving || frame.buttons !== 0) this.active = true;
+    this.quests.input(playing && (rise !== 0 || moving));
   }
-
-  /* ------------------------------------------------------------- frame */
 
   frame(state: SimState, events: readonly SimEvent[], frameMs: number): void {
     const ms = frameMs > 0 ? Math.min(frameMs, RECORD.maxFrameMs) : 0;
@@ -129,7 +123,11 @@ export class SessionRecorder implements Recorder {
     if (playing && !this.hidden) {
       this.playTicks += d;
       this.fps.add(ms);
+      const vehicle = state.open?.vehicle;
+      if (vehicle) this.drove.add(vehicle.ref, d);
     }
+    this.quiet(playing && !this.hidden, d);
+    if (!this.hidden) this.panel(panelOf(state), ms);
     if (playing && state.player.hp > 0) this.down = false;
     const t = this.t();
     const now = this.now;
@@ -159,6 +157,10 @@ export class SessionRecorder implements Recorder {
           break;
         case "attack": case "shoot": case "tell":
           if (ev.id !== pid) this.cause.attacker(ev.id, now);
+          else if (ev.t === "attack") this.fired.add(ev.weapon, 1);
+          break;
+        case "player_hurt":
+          this.hurt.add(this.cause.source(state, ev.src, ev.x, ev.y, now), ev.dmg);
           break;
         case "crash":
           if (ev.id !== state.open?.vehicle?.entity) this.cause.attacker(ev.id, now);
@@ -182,14 +184,12 @@ export class SessionRecorder implements Recorder {
           this.boss.respawned();
           break;
         case "end":
-          // Sent after the quest scan below, so the last stage's finish comes before it.
           if (!this.ended) end = ev.result;
           break;
         default:
           break;
       }
     }
-    // Knocked down without a death event of the player (a fall the recorder did not see happen, or a lost game).
     if ((state.mode === "dead" || (state.mode === "lost" && !this.ended)) && !this.down) this.fall(state, this.pos.x, this.pos.y, false, t);
 
     this.quests.play = this.playTicks;
@@ -220,48 +220,103 @@ export class SessionRecorder implements Recorder {
         this.visit(r, t);
       }
     }
-    if (progress || this.ended) this.stuck.progress(this.playTicks);
+    if (progress || this.ended) this.progressed();
     if (playing && !this.hidden && this.playTicks >= this.nextSample) {
       this.nextSample = this.playTicks + SECOND;
       this.second(state, t);
     }
   }
 
-  /** Once per second of play: the player's position, the grid, the guide and the stuck check. */
+  private progressed(): void {
+    this.stuck.progress(this.playTicks);
+    this.acts.newSpell();
+  }
+
+  private quiet(playing: boolean, ticks: number): void {
+    if (!playing || this.active) this.quietTicks = 0;
+    else {
+      const before = this.quietTicks;
+      this.quietTicks += ticks;
+      if (this.quietTicks >= IDLE_FROM) this.idleTicks += before >= IDLE_FROM ? ticks : this.quietTicks;
+    }
+    this.active = false;
+  }
+
+  private panel(word: UiWord | null, ms: number): void {
+    if (word) this.menuMs += ms;
+    this.closed(this.panels.see(word, ms));
+  }
+
+  private closed(panel: ClosedPanel | null): void {
+    if (panel) this.emit({ e: "ui", t: this.t(), w: panel.w, dt: wallSecs(panel.ms) });
+  }
+
+  private hostPanel(w: UiWord, on: boolean, seconds: number | undefined): void {
+    if (!this.begun || on) return;
+    const ms = Math.max(0, seconds ?? 0) * 1000;
+    this.menuMs += ms;
+    this.closed({ w, ms });
+  }
+
   private second(state: SimState, t: number): void {
+    const moving = this.moving;
+    this.moving = false;
     const me = this.player(state);
     if (me) {
       this.pos.x = me.x;
       this.pos.y = me.y;
       this.pos.ok = true;
       this.grid.add(state.areaId, me.x, me.y);
-      this.stuck.sample(this.playTicks, me.x, me.y);
+      this.stuck.sample(this.playTicks, me.x, me.y, moving);
+      if (this.playTicks >= this.nextTrail) {
+        this.nextTrail = this.playTicks + RECORD.pathSeconds * 60;
+        this.trail.add(state.areaId, t, me.x, me.y);
+      }
     }
     const g = state.guide;
     const instr = g?.instruction ?? "";
     if (instr !== this.lastGuide) {
       this.lastGuide = instr;
-      this.stuck.progress(this.playTicks);
+      this.progressed();
       return;
     }
     if (!g || !this.quests.cur || state.boss || this.ended) {
-      this.stuck.progress(this.playTicks);
+      this.progressed();
       return;
     }
-    const tg = g.target && g.target.area === state.areaId ? g.target : null;
-    const f = this.stuck.check(this.playTicks, tg);
-    if (!f) return;
+    const tg = g.target;
+    this.spot = { area: state.areaId, ...(tg ? { target: { area: tg.area, x: tg.x, y: tg.y } } : {}) };
+    const f = this.stuck.check(this.playTicks, this.targetHere());
+    if (f) this.stuckEvent(f, t);
+  }
+
+  private targetHere(): { x: number; y: number } | null {
+    const target = this.spot?.target;
+    return target && target.area === this.spot!.area ? target : null;
+  }
+
+  private stuckEvent(f: StuckFinding, t: number): void {
+    const spot = this.spot;
+    if (!spot) return;
+    const tg = spot.target;
+    const pressed = this.acts.mostPressed();
+    this.acts.newSpell();
     this.buffer.push(
       {
-        e: "stuck", t, a: safeId(state.areaId), x: tile(f.x), y: tile(f.y),
-        ...(tg ? { gx: tile(tg.x), gy: tile(tg.y) } : {}),
-        how: f.how, dt: secs(f.ticks), ...this.at(),
+        e: "stuck", t, a: safeId(spot.area), x: tile(f.x), y: tile(f.y),
+        ...(tg ? { gx: tile(tg.x), gy: tile(tg.y), ...(tg.area === spot.area ? {} : { ga: safeId(tg.area) }) } : {}),
+        how: f.how, dt: secs(f.ticks), ...this.at(), mv: f.moving, ...(pressed.length ? { p: pressed } : {}),
       },
       f.repeat ? PRIORITY.stuckAgain : PRIORITY.stuck,
     );
   }
 
-  /** The entity the player is (their vehicle while driving), through a cached index. */
+  private stuckTail(t: number): void {
+    if (!this.spot) return;
+    const f = this.stuck.tail(this.playTicks, this.targetHere());
+    if (f) this.stuckEvent(f, t);
+  }
+
   private player(state: SimState): EntityView | null {
     const id = state.open?.vehicle?.entity ?? state.player.entity;
     const ents = state.entities;
@@ -277,8 +332,6 @@ export class SessionRecorder implements Recorder {
 
   private mission(state: SimState, ev: Extract<SimEvent, { t: "mission" }>, now: number, t: number): void {
     const q = this.quests.view(state.quests, ev.quest);
-    // The live stage while the quest is active; a fail, retry or abandon seen after the quest
-    // reset or went back to the map (abandoned: inactive at stage 0) names the last stage it had.
     const ended = ev.state === "failed" || ev.state === "retry" || ev.state === "abandoned";
     const i = q?.state === "active" ? q.stage : ended ? this.quests.lastStage(ev.quest) : undefined;
     this.emit({ e: "mission", t, q: safeId(ev.quest), ...(i !== undefined ? { i: stageIx(i) } : {}), s: ev.state, ...(q?.kind ? { mk: q.kind } : {}) });
@@ -314,15 +367,12 @@ export class SessionRecorder implements Recorder {
   }
 
   private t(): number {
-    // A hair over, so 60 frames of 1000/60 ms are a whole second despite rounding.
     return clampInt(this.wallMs / 1000 + 1e-6, 0, 86_400);
   }
 
   private emit(ev: TelemetryEvent): void {
     this.buffer.push(ev);
   }
-
-  /* ------------------------------------------------------------ signals */
 
   signal(s: HostSignal): void {
     const t = this.t();
@@ -333,27 +383,42 @@ export class SessionRecorder implements Recorder {
       case "hidden":
         if (this.hidden) break;
         this.hidden = true;
+        this.quietTicks = 0;
         if (this.begun && !this.ended) {
+          this.stuckTail(t);
           const boss = this.boss.open?.ref;
           const rest = { ...(this.lastArea ? { a: safeId(this.lastArea) } : {}), played: secs(this.now), ...(boss ? { boss: safeId(boss) } : {}), ...this.at() };
-          this.emit({ e: "quit", t, ...rest });
+          this.emit({ e: "quit", t, ...rest, ...(this.pos.ok ? { x: tile(this.pos.x), y: tile(this.pos.y) } : {}), ...(s.how ? { how: s.how } : {}) });
           this.quitPending = rest;
         }
         break;
       case "visible":
         if (!this.hidden) break;
         this.hidden = false;
-        // A resume repeats the quit it cancels, so the export can take that quit back out without joining batches.
+        if (this.begun) this.hiddenMs += Math.max(0, s.seconds ?? 0) * 1000;
         if (this.quitPending) this.emit({ e: "resume", t, ...this.quitPending });
         this.quitPending = null;
         break;
+      case "paused":
+        this.hostPanel("pause", s.on, s.seconds);
+        break;
+      case "ui":
+        this.hostPanel(s.w, s.on, s.seconds);
+        break;
+      case "fault":
+        this.emit({ e: "fault", t, why: s.why, ...(this.lastArea ? { a: safeId(this.lastArea) } : {}), ...this.at() });
+        break;
+      case "lost":
+        this.lostBatches += Math.max(0, s.n);
+        break;
       case "restart":
         if (!this.begun) break;
+        this.panel(null, 0);
         this.emit({ e: "restart", t, ...this.at() });
         this.boss.leave(this.now, t, this.emitFn);
         this.quests.reset();
         this.cause.reset();
-        this.stuck.progress(this.playTicks);
+        this.progressed();
         this.acts.release();
         this.lastTick = -1;
         this.lastArea = "";
@@ -369,7 +434,12 @@ export class SessionRecorder implements Recorder {
       case "device":
         if (s.inp) this.header.inp = s.inp;
         if (s.r) this.header.r = s.r;
-        if (s.cam) this.header.cam = s.cam;
+        if (s.scr) this.header.scr = s.scr;
+        if (s.load) this.header.load = s.load;
+        if (s.cam) {
+          if (this.begun && this.header.cam && s.cam !== this.header.cam) this.emit({ e: "cam", t, to: s.cam });
+          this.header.cam = s.cam;
+        }
         break;
       case "rebound": {
         const ids = [...new Set(s.actions.map(safeId))].filter((a) => a !== "unknown").slice(0, TELEMETRY_LIMITS.actions);
@@ -379,25 +449,35 @@ export class SessionRecorder implements Recorder {
     }
   }
 
-  /* -------------------------------------------------------------- batch */
-
   take(): TelemetryBatch | null {
-    if (this.seq >= TELEMETRY_LIMITS.batchesPerSession) return null;
+    if (!this.begun || this.seq >= TELEMETRY_LIMITS.batchesPerSession) return null;
     if (!this.buffer.length && this.batchTicks < SECOND && this.rebound === null) return null;
     const h = this.header;
     const batch: TelemetryBatch = {
       v: TELEMETRY_VERSION, s: h.s, g: h.g, gv: h.gv, seq: this.seq, dev: h.dev, inp: h.inp, kind: h.kind, diff: h.diff, r: h.r,
       ...(h.cam ? { cam: h.cam } : {}), ...(h.build ? { build: h.build } : {}), ...(h.auto ? { auto: true as const } : {}),
+      ...(h.probe ? { probe: true as const } : {}), ...(h.scr ? { scr: h.scr } : {}), ...(h.load && this.seq === 0 ? { load: h.load } : {}),
       played: secs(this.batchTicks),
-      wall: Math.min(86_400, Math.round(this.batchWallMs / 100) / 10),
+      wall: wallSecs(this.batchWallMs),
       ev: [],
     };
+    if (this.lostBatches > 0) batch.lost = count(this.lostBatches);
+    if (this.hiddenMs > 0) batch.hid = wallSecs(this.hiddenMs);
+    if (this.idleTicks > 0) batch.idle = secs(this.idleTicks);
+    if (this.menuMs > 0) batch.menu = wallSecs(this.menuMs);
+    const path = this.trail.drain();
+    if (path) batch.path = path;
+    const veh = this.drove.drain(secs);
+    if (veh) batch.veh = veh;
+    const wpn = this.fired.drain(count);
+    if (wpn) batch.wpn = wpn;
+    const dmg = this.hurt.drain(count);
+    if (dmg) batch.dmg = dmg;
     const acts = this.acts.drain();
     if (acts) batch.acts = acts;
     if (this.rebound) batch.rebound = this.rebound;
     const fps = this.fps.drain();
     if (fps) batch.fps = fps;
-    // Events in order while they fit; the rest wait for the next batch.
     const budget = TELEMETRY_LIMITS.batchBytes - RECORD.byteMargin;
     let size = JSON.stringify(batch).length;
     let n = 0;
@@ -413,16 +493,23 @@ export class SessionRecorder implements Recorder {
     if (grid.length) batch.grid = grid;
     this.batchTicks = 0;
     this.batchWallMs = 0;
+    this.lostBatches = 0;
+    this.hiddenMs = 0;
+    this.idleTicks = 0;
+    this.menuMs = 0;
     this.rebound = null;
     this.seq++;
     if (JSON.stringify(batch).length > TELEMETRY_LIMITS.batchBytes) delete batch.grid;
-    // Built to the schema; the check is a last guard so a bug can never send a batch the route refuses.
     if (!TelemetryBatch.safeParse(batch).success) {
       batch.ev = [];
       delete batch.grid;
       delete batch.acts;
       delete batch.rebound;
       delete batch.fps;
+      delete batch.path;
+      delete batch.veh;
+      delete batch.wpn;
+      delete batch.dmg;
     }
     return batch;
   }

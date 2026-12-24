@@ -1,18 +1,8 @@
-/**
- * X1 exploration: secrets (docs/FLESHOUT.md). Stashes (containers in buildings and
- * hidden caches outside) and notes are searched with interact; collectibles are taken
- * by walking into them. Each is found once (saved in g.d.ow.explore.found): a stash
- * gives its item or money (EXPLORE.stashMoney of the first mission reward), a note is
- * read (its text shows like a sign, `ref` sets a flag), a collectible counts toward the
- * HUD total. Finding one emits `secret` and fires the `discovered` trigger with ref
- * "secret".
- */
 import { ECONOMY, EXPLORE, type Secret } from "@gen/spec";
 import type { Game } from "../../game";
 import { giveItem } from "../../logic/items";
 import { cache, ed, type ExploreData } from "./data";
 
-/** Secrets of the current area not found yet, at the player's level, within `r` (nearest first). */
 export function secretsNear(g: Game, r: number, d: ExploreData = ed(g)): Secret[] {
   const list = cache(g).secrets.get(g.area.id);
   if (!list) return [];
@@ -26,17 +16,14 @@ export function secretsNear(g: Game, r: number, d: ExploreData = ed(g)): Secret[
   return out.sort((a, b) => a.dd - b.dd || (a.s.id < b.s.id ? -1 : 1)).map((x) => x.s);
 }
 
-/** The stash or note interact would search now. */
 export function searchable(g: Game, d: ExploreData = ed(g)): Secret | null {
   return secretsNear(g, EXPLORE.useRange, d).find((s) => s.kind !== "collectible") ?? null;
 }
 
-/** Collectibles the player walks into are taken. */
 export function grabCollectibles(g: Game, d: ExploreData): void {
   for (const s of secretsNear(g, EXPLORE.grab, d)) if (s.kind === "collectible") find(g, d, s);
 }
 
-/** Take what a secret holds and mark it found. */
 export function find(g: Game, d: ExploreData, s: Secret): void {
   if (d.found.includes(s.id)) return;
   d.found.push(s.id);

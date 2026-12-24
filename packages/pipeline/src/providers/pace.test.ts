@@ -16,7 +16,7 @@ describe("measured pace", () => {
   it("is total tokens over total seconds of the latest calls, ignoring tiny replies", () => {
     const p = pace();
     expect(p.known()).toBe(false);
-    p.record({ tokens: 40, ms: 1500 }); // a tiny reply: latency, not writing
+    p.record({ tokens: 40, ms: 1500 });
     expect(p.known()).toBe(false);
     p.record({ tokens: 5_570, ms: 102_000 });
     p.record({ tokens: 3_000, ms: 50_000 });
@@ -47,10 +47,9 @@ describe("measured pace", () => {
   });
   it("reads a timeout as an upper bound, used only until a call is measured", () => {
     const p = pace();
-    // Intake's call (about 3,800 tokens) cut at 24 s: at most 158 tok/s, which says nothing below the tuned pace.
     p.timedOut(expectedTokens("intake")!, 24_000);
     expect(p.known()).toBe(false);
-    p.timedOut(expectedTokens("brief")!, 260_000); // a brief cut at 260 s: under 40 tok/s
+    p.timedOut(expectedTokens("brief")!, 260_000);
     expect(p.known()).toBe(true);
     expect(p.tokS()).toBeLessThan(40);
     p.record({ tokens: 5_570, ms: 102_000 });
@@ -84,7 +83,7 @@ describe("the deadline and the caps follow the pace", () => {
     const clock = new VirtualClock();
     const p = pace();
     const d = new Deadline(clock, 306_000, 2, stretch(p));
-    p.record({ tokens: 7_000, ms: 100_000 }); // 70 tok/s: twice as slow as tuned
+    p.record({ tokens: 7_000, ms: 100_000 });
     expect(d.callScale).toBeCloseTo(4, 5);
     expect(d.totalMs).toBe(612_000);
     expect(d.callTimeout(130_000)).toBe(520_000);
@@ -101,10 +100,9 @@ describe("the deadline and the caps follow the pace", () => {
     const clock = new VirtualClock();
     const p = pace();
     const d = new Deadline(clock, 306_000, 2, stretch(p));
-    p.record({ tokens: 13_236, ms: 246_000 }); // the brief at 54 tok/s
+    p.record({ tokens: 13_236, ms: 246_000 });
     const slow = d.totalMs;
     expect(slow).toBeGreaterThan(700_000);
-    // Then calls at 135 to 140 tok/s lift the running figure; the open calls follow it, the deadline does not.
     for (const [t, ms] of [[3_376, 24_000], [11_176, 82_000], [5_208, 38_000], [3_000, 21_000]]) p.record({ tokens: t!, ms: ms! });
     expect(p.factor()).toBeLessThan(1.6);
     expect(d.totalMs).toBe(slow);
@@ -161,7 +159,7 @@ describe("calls open at once", () => {
     release.shift()!();
     release.shift()!();
     await new Promise((r) => setImmediate(r));
-    expect(open).toBe(2); // two finished, nothing new started: still two open, at the new limit
+    expect(open).toBe(2);
     most = open;
     while (release.length) {
       release.shift()!();
@@ -185,7 +183,6 @@ describe("streamed calls", () => {
     expect(streamVerdict({ elapsedMs: 601_000, sinceEventMs: 1_000, writing: true }, limit())).toMatch(/ceiling/);
   });
 
-  /** A stream on the virtual clock: `think` ms of silence, then `n` text deltas `gap` ms apart, then completed. */
   async function* fakeStream(clock: VirtualClock, think: number, n: number, gap: number, stallAt = -1): AsyncGenerator<StreamEvent> {
     yield { type: "response.created" };
     await clock.sleep(think);
@@ -231,7 +228,6 @@ describe("the SubQ model layer measures its own pace", () => {
     const models = createModels({ env: { MODEL_PRESET: "savant" }, meter: new CostMeter(), clock, pace: p, warn: () => {} });
     let open = 0;
     let most = 0;
-    // The SubQ client is created lazily inside the router: reach it through the OpenAI SDK's prototype.
     const create = vi.fn(async () => {
       open++;
       most = Math.max(most, open);

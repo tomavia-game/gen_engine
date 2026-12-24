@@ -1,11 +1,3 @@
-/**
- * orbiter: once it notices the player it circles them at a fixed radius
- * (from its aggro range, 3 to 5.5 tiles), reversing when it bumps into
- * something. On its rhythm it stops, shows a line telegraph pointing inward
- * (tracking for 70% of the tell), fires one shot at the player, pauses, and
- * resumes circling. In side view it always flies (a ground orbit is
- * impossible); in top view a non-flying orbiter keeps to walkable ground.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";

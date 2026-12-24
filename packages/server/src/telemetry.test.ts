@@ -1,14 +1,13 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { TELEMETRY_LIMITS, type TelemetryBatch } from "@gen/spec";
+import { TELEMETRY_LIMITS, TELEMETRY_NEWER_BATCH_FIELDS, type TelemetryBatch } from "@gen/spec";
 import { LocalStorage } from "./storage/local";
 import { makeTestServer, putTestGame, req, sampleTelemetryBatch } from "./testing";
 import { keyedHash, senderHash } from "./telemetry";
 import { loadConfig } from "./config";
 import { dayKey } from "./util";
 
-// Random ids can be fixed for one test (a name collision inside a minute); otherwise real.
 const ids = vi.hoisted(() => ({ queue: [] as string[] }));
 vi.mock("./util", async (orig) => {
   const m = await orig<typeof import("./util")>();
@@ -23,7 +22,6 @@ async function setup(env: Record<string, string> = {}) {
   return server;
 }
 
-/** A distinct valid session id per number. */
 const sid = (n: number) => `sess${String(n).padStart(16, "0")}`;
 
 const post = (body: unknown, headers: Record<string, string> = {}) => req("POST", "/api/telemetry", body, headers);
@@ -32,7 +30,13 @@ async function code(res: Response): Promise<string> {
   return ((await res.json()) as { code: string }).code;
 }
 
-/** Every stored telemetry file under the data dir, as [day, file name]. */
+async function outcome(res: Response): Promise<string> {
+  if (res.status === 204) return "stored";
+  const body = (await res.json()) as { stored?: boolean; why?: string; code?: string };
+  if (res.status === 200) expect(body.stored).toBe(false);
+  return `${res.status} ${body.why ?? body.code}`;
+}
+
 function storedFiles(dataDir: string): [string, string][] {
   const root = join(dataDir, "telemetry");
   let days: string[];
@@ -49,7 +53,6 @@ describe("POST /api/telemetry", () => {
     const { handler, deps, dataDir } = await setup();
     const a = sampleTelemetryBatch();
     const b = sampleTelemetryBatch({ seq: 1, ev: [{ e: "resume", t: 50 }] });
-    // sendBeacon with a string body sends text/plain; fetch with keepalive sends application/json.
     const r1 = await handler(post(a, { "content-type": "text/plain;charset=UTF-8" }));
     expect(r1.status).toBe(204);
     expect(await r1.text()).toBe("");
@@ -60,24 +63,20 @@ describe("POST /api/telemetry", () => {
     expect(files).toHaveLength(2);
     const day = files[0][0];
     expect(day).toBe(dayKey());
-    // Whole minutes only (code review 3, m9): the name holds the arrival minute in ms.
     for (const [, f] of files) {
       expect(f).toMatch(/^\d{13}#[a-z0-9]{8}\.json$/);
       expect(Number(f.slice(0, 13)) % 60_000).toBe(0);
     }
 
     const listed = await deps.storage.listTelemetry(day, null, 10);
-    // Both usually arrive in the same minute, when the random suffix decides the order.
     expect(listed.map((t) => t.batch).sort((x, y) => x.seq - y.seq)).toEqual([a, b]);
     expect(listed[0].key < listed[1].key).toBe(true);
     expect(listed[0].day).toBe(day);
     expect(listed[0].receivedAt % 60_000).toBe(0);
     expect(Date.now() - listed[0].receivedAt).toBeLessThan(120_000);
 
-    // The stored record holds the batch and its arrival time: nothing about the sender.
     const raw = readFileSync(join(dataDir, "telemetry", day, files[0][1]), "utf8");
     const recs = files.map(([, f]) => JSON.parse(readFileSync(join(dataDir, "telemetry", day, f), "utf8")) as { receivedAt: number; batch: TelemetryBatch; newSender?: true });
-    // The batch, its arrival time and one bit: this sender's first session of the game today (on its first batch only).
     for (const rec of recs) expect(Object.keys(rec).sort()).toEqual(rec.batch.seq === 0 ? ["batch", "newSender", "receivedAt"] : ["batch", "receivedAt"]);
     for (const rec of recs) expect(rec.receivedAt % 60_000).toBe(0);
     expect(recs.find((r) => r.batch.seq === 0)!.newSender).toBe(true);
@@ -97,7 +96,6 @@ describe("POST /api/telemetry", () => {
     expect(await code(future)).toBe("unknown_game");
     expect(storedFiles(dataDir)).toEqual([]);
 
-    // Published since the cache learned version 1: the route looks again before refusing.
     await putTestGame(deps.storage, GAME, 2);
     expect((await handler(post(sampleTelemetryBatch({ gv: 2, s: sid(1) })))).status).toBe(204);
     expect((await handler(post(sampleTelemetryBatch({ gv: 1, s: sid(2) })))).status).toBe(204);
@@ -149,7 +147,6 @@ describe("POST /api/telemetry", () => {
     const res = await handler(post(big));
     expect(res.status).toBe(413);
     expect(await code(res)).toBe("payload_too_large");
-    // The same without a Content-Length header (a streamed body) is cut off too.
     const stream = new Request("http://test.local/api/telemetry", {
       method: "POST",
       body: new ReadableStream({
@@ -175,7 +172,6 @@ describe("POST /api/telemetry", () => {
     expect(await code(third)).toBe("rate_limited");
     expect((await handler(post(sampleTelemetryBatch({ s: sid(9) }), { "x-forwarded-for": "198.51.100.2" }))).status).toBe(204);
     expect(storedFiles(dataDir)).toHaveLength(3);
-    // The counter is keyed by a hash: no IP appears anywhere in the data directory's names.
     const counters = readdirSync(join(dataDir, "db", "counters"));
     expect(counters.some((n) => decodeURIComponent(n).startsWith("tel#"))).toBe(true);
     expect(counters.join(" ")).not.toContain("198.51.100");
@@ -192,11 +188,13 @@ describe("POST /api/telemetry", () => {
     expect(storedFiles(dataDir)).toHaveLength(2);
   });
 
-  it("with TELEMETRY=0 answers 204, stores nothing and health stops advertising it", async () => {
+  it("with TELEMETRY=0 says off, stores nothing and health stops advertising it", async () => {
     const off = await setup({ TELEMETRY: "0" });
-    expect((await off.handler(post(sampleTelemetryBatch()))).status).toBe(204);
+    expect(await outcome(await off.handler(post(sampleTelemetryBatch())))).toBe("200 off");
     expect(storedFiles(off.dataDir)).toEqual([]);
-    expect(await (await off.handler(req("GET", "/api/health"))).json()).not.toHaveProperty("telemetry");
+    const offHealth = await (await off.handler(req("GET", "/api/health"))).json();
+    expect(offHealth).not.toHaveProperty("telemetry");
+    expect(offHealth).not.toHaveProperty("telemetryCounts");
 
     const on = await setup();
     expect(await (await on.handler(req("GET", "/api/health"))).json()).toMatchObject({ telemetry: true });
@@ -260,10 +258,8 @@ describe("LocalStorage telemetry", () => {
     for (let i = 0; i < 25; i++) {
       const b = sampleTelemetryBatch({ seq: i });
       sent.push(b);
-      // Pairs share a minute; the random suffix keeps both, and sorting by key keeps the minutes in order.
       await storage.putTelemetry(b, t0 + Math.floor(i / 2) * 60_000 + (i % 2) * 7_000);
     }
-    // A torn or foreign file in the directory is skipped, not fatal.
     writeFileSync(join(dataDir, "telemetry", day, `${String(t0).padStart(13, "0")}#zzzzzzzz.json`), "{not json");
     writeFileSync(join(dataDir, "telemetry", day, `${String(t0 + 1).padStart(13, "0")}#yyyyyyyy.json`), JSON.stringify({ receivedAt: t0, batch: { v: 9 } }));
 
@@ -280,7 +276,6 @@ describe("LocalStorage telemetry", () => {
     expect(pages).toEqual([10, 10, 5]);
     expect(all.map((t) => t.key)).toEqual([...all.map((t) => t.key)].sort());
     expect(new Set(all.map((t) => t.key)).size).toBe(25);
-    // Same-minute pairs may come back in either order; by time (whole minutes) they are in order.
     expect(all.map((t) => t.receivedAt)).toEqual(sent.map((_, i) => t0 + Math.floor(i / 2) * 60_000));
     expect(all.map((t) => t.batch.seq).sort((x, y) => x - y)).toEqual(sent.map((b) => b.seq));
 
@@ -295,7 +290,6 @@ describe("LocalStorage telemetry", () => {
     const day = dayKey(Date.now());
     const t0 = Date.parse(`${day}T00:10:00Z`);
     await storage.putTelemetry(sampleTelemetryBatch({ seq: 0 }), t0 + 30_000);
-    // An old file as the route wrote it before: the arrival to the millisecond, in the name and the record.
     writeFileSync(join(dataDir, "telemetry", day, `${String(t0 + 59_999).padStart(13, "0")}#zzzzzzzz.json`), JSON.stringify({ receivedAt: t0 + 59_999, batch: sampleTelemetryBatch({ seq: 1 }) }));
     await storage.putTelemetry(sampleTelemetryBatch({ seq: 2 }), t0 + 60_000);
     const all = await storage.listTelemetry(day, null, 10);
@@ -331,7 +325,6 @@ describe("telemetry pending store (local)", () => {
     await storage.putTelemetryPending("abcdefgh", { v: 1, n: 2 });
     await storage.putTelemetryPending("abcdefgh", { v: 1, n: 3 });
     expect(await storage.getTelemetryPending("abcdefgh")).toEqual({ v: 1, n: 3 });
-    // Not under files/, so /api/files/ cannot serve it.
     expect(await storage.readPublic("../db/telpending/abcdefgh.json")).toBeNull();
     await storage.deleteTelemetryPending("abcdefgh");
     expect(await storage.getTelemetryPending("abcdefgh")).toBeNull();
@@ -347,7 +340,6 @@ describe("telemetry pending store (local)", () => {
     expect(await storage.getTelemetryGuard()).toBeNull();
     const state = { v: 1, s: { "sessionguard0|h|abc": { at: 1, q: [[0, 3]], o: ["begin"], n: {} } } };
     await storage.putTelemetryGuard(state);
-    // A game whose id is the old reserved one has its own pending entry; neither touches the other.
     await storage.putTelemetryPending("sessionguard0", { v: 1, game: "sessionguard0" });
     expect(await storage.getTelemetryGuard()).toEqual(state);
     expect(await storage.getTelemetryPending("sessionguard0")).toEqual({ v: 1, game: "sessionguard0" });
@@ -368,6 +360,7 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
       sampleTelemetryBatch({ acts: { jump: 1, fly: 3 } }),
       sampleTelemetryBatch({ rebound: ["jump", "ignore_previous"] }),
       sampleTelemetryBatch({ acts: { Jump: 1 } }),
+      sampleTelemetryBatch({ ev: [{ e: "stuck", t: 3, a: "caves", x: 1, y: 1, how: "pushing", dt: 9, p: ["jump", "sam_smith"] }] }),
     ];
     for (const b of bad) {
       const res = await handler(post(b));
@@ -375,59 +368,52 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
       expect(await code(res)).toBe("invalid_telemetry");
     }
     expect(storedFiles(dataDir)).toEqual([]);
-    // Every Button name in lower case, and every objective kind, is accepted.
     const ok = sampleTelemetryBatch({
       acts: { jump: 1, attack: 1, secondary: 1, special: 1, dash: 1, interact: 1, item: 1, next: 1, prev: 1, reload: 1, sneak: 1 },
-      ev: [{ e: "stage", t: 1, q: "main", i: 0, k: "deliver", n: 1 }, { e: "help", t: 2 }],
+      ev: [{ e: "stage", t: 1, q: "main", i: 0, k: "deliver", n: 1 }, { e: "help", t: 2 }, { e: "stuck", t: 3, a: "caves", x: 1, y: 1, how: "pushing", dt: 9, p: ["jump"] }],
     });
     expect((await handler(post(ok))).status).toBe(204);
   });
 
-  it("accepts and drops play of drafts and unpublished games without counting it", async () => {
+  it("answers and drops play of drafts and unpublished games without counting it", async () => {
     const { handler, deps, dataDir } = await setup();
     await putTestGame(deps.storage, "draftgame001", 0);
     let reads = 0;
     const getGame = deps.storage.getGame.bind(deps.storage);
     deps.storage.getGame = (id) => (reads++, getGame(id));
-    // gv 0 is a draft: answered before any storage read.
-    expect((await handler(post(sampleTelemetryBatch({ gv: 0 })))).status).toBe(204);
-    expect((await handler(post(sampleTelemetryBatch({ g: "draftgame001", gv: 0 })))).status).toBe(204);
+    expect(await outcome(await handler(post(sampleTelemetryBatch({ gv: 0 }))))).toBe("200 draft");
+    expect(await outcome(await handler(post(sampleTelemetryBatch({ g: "draftgame001", gv: 0 }))))).toBe("200 draft");
     expect(reads).toBe(0);
-    // A record that is not published, whatever version it claims.
     const unpub = await putTestGame(deps.storage, "unpubgame001", 1);
     await deps.storage.putGame({ ...unpub, published: false });
-    expect((await handler(post(sampleTelemetryBatch({ g: "unpubgame001", gv: 1 })))).status).toBe(204);
+    expect(await outcome(await handler(post(sampleTelemetryBatch({ g: "unpubgame001", gv: 1 }))))).toBe("200 unpublished");
     expect(storedFiles(dataDir)).toEqual([]);
     const counters = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent);
     expect(counters.some((n) => n.startsWith("telall#") || n.startsWith("telses#") || n.startsWith("telg#"))).toBe(false);
   });
 
-  it("records two sessions per sender per game per day; later ones, their batches and invented sessions are dropped with 204", async () => {
-    const { handler, deps, dataDir } = await setup();
+  it("records a sender's plays of a game up to the cap; later plays and all their batches are refused as session_cap", async () => {
+    const { handler, deps, dataDir } = await setup({ TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "2" });
     await putTestGame(deps.storage, "othergame001", 1);
     const from = (ip: string, n: number, seq: number, extra: Partial<TelemetryBatch> = {}) =>
       handler(post(sampleTelemetryBatch({ s: sid(n), seq, ...extra }), { "x-forwarded-for": ip }));
     const stored = async () => (await deps.storage.listTelemetry(dayKey(), null, 100)).map((t) => ({ s: t.batch.s, g: t.batch.g, seq: t.batch.seq, auto: !!t.batch.auto, ns: t.newSender }));
     const A = "198.51.100.1";
-    expect((await from(A, 1, 0)).status).toBe(204);
-    expect((await from(A, 1, 1)).status).toBe(204);
-    expect((await from(A, 2, 0)).status).toBe(204);
-    expect((await from(A, 2, 1)).status).toBe(204);
-    // The third session: 204, nothing of it stored, including its later batches.
-    expect((await from(A, 3, 0)).status).toBe(204);
-    expect((await from(A, 3, 1)).status).toBe(204);
-    expect((await from(A, 3, 2)).status).toBe(204);
-    // A later batch of a session that never sent its first one, and a repeated first batch.
-    expect((await from(A, 4, 1)).status).toBe(204);
-    expect((await from(A, 1, 0)).status).toBe(204);
-    // Another game and another sender have their own two.
-    expect((await from(A, 5, 0, { g: "othergame001" })).status).toBe(204);
-    expect((await from("198.51.100.2", 6, 0)).status).toBe(204);
-    expect((await from("198.51.100.2", 7, 0)).status).toBe(204);
+    expect(await outcome(await from(A, 1, 0))).toBe("stored");
+    expect(await outcome(await from(A, 1, 1))).toBe("stored");
+    expect(await outcome(await from(A, 2, 0))).toBe("stored");
+    expect(await outcome(await from(A, 2, 1))).toBe("stored");
+    expect(await outcome(await from(A, 3, 0))).toBe("200 session_cap");
+    expect(await outcome(await from(A, 3, 1))).toBe("200 session_cap");
+    expect(await outcome(await from(A, 3, 2))).toBe("200 session_cap");
+    expect(await outcome(await from(A, 4, 1))).toBe("200 session_cap");
+    expect(await outcome(await from(A, 1, 0))).toBe("200 duplicate");
+    expect(await outcome(await from(A, 5, 0, { g: "othergame001" }))).toBe("stored");
+    expect(await outcome(await from("198.51.100.2", 6, 0))).toBe("stored");
+    expect(await outcome(await from("198.51.100.2", 7, 0))).toBe("stored");
     const rows = await stored();
     const key = (r: { s: string; seq: number }) => `${r.s}:${r.seq}`;
     expect(rows.map(key).sort()).toEqual([`${sid(1)}:0`, `${sid(1)}:1`, `${sid(2)}:0`, `${sid(2)}:1`, `${sid(5)}:0`, `${sid(6)}:0`, `${sid(7)}:0`].sort());
-    // newSender on exactly each sender's first session of a game, first batch only.
     expect(rows.filter((r) => r.ns).map(key).sort()).toEqual([`${sid(1)}:0`, `${sid(5)}:0`, `${sid(6)}:0`].sort());
     expect(storedFiles(dataDir)).toHaveLength(7);
     const names = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent).join(" ");
@@ -439,9 +425,9 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
     const { handler, deps, dataDir } = await setup();
     const send = (seq: number) => handler(post(sampleTelemetryBatch({ s: sid(1), seq }), { "x-forwarded-for": "198.51.100.1" }));
     expect((await send(0)).status).toBe(204);
-    expect((await send(1)).status).toBe(204);
-    expect((await send(1)).status).toBe(204);
-    expect((await send(1)).status).toBe(204);
+    expect(await outcome(await send(1))).toBe("stored");
+    expect(await outcome(await send(1))).toBe("200 duplicate");
+    expect(await outcome(await send(1))).toBe("200 duplicate");
     expect((await send(2)).status).toBe(204);
     const rows = (await deps.storage.listTelemetry(dayKey(), null, 100)).map((t) => t.batch.seq).sort();
     expect(rows).toEqual([0, 1, 2]);
@@ -451,19 +437,16 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
   });
 
   it("gives automated sessions their own cap and never the newSender bit, which a later person's session still gets once", async () => {
-    const { handler, deps } = await setup({ TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "3" });
+    const { handler, deps } = await setup({ TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "3", TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "2" });
     const A = "198.51.100.3";
     const from = (n: number, seq: number, auto: boolean) =>
       handler(post(sampleTelemetryBatch({ s: sid(n), seq, ...(auto ? { auto: true as const } : {}) }), { "x-forwarded-for": A }));
-    // The sender's first session of the day is automated: stored, no bit.
     for (const n of [1, 2, 3, 4]) {
-      expect((await from(n, 0, true)).status).toBe(204);
-      expect((await from(n, 1, true)).status).toBe(204);
+      const want = n <= 3 ? "stored" : "200 session_cap";
+      expect(await outcome(await from(n, 0, true))).toBe(want);
+      expect(await outcome(await from(n, 1, true))).toBe(want);
     }
-    // A session accepted as automated cannot carry batches as people's play.
-    expect((await from(1, 2, false)).status).toBe(204);
-    // People's sessions: their own two, the first with the bit.
-    for (const n of [10, 11, 12]) expect((await from(n, 0, false)).status).toBe(204);
+    for (const n of [10, 11, 12]) expect(await outcome(await from(n, 0, false))).toBe(n <= 11 ? "stored" : "200 session_cap");
     const rows = (await deps.storage.listTelemetry(dayKey(), null, 100)).map((t) => ({ s: t.batch.s, seq: t.batch.seq, auto: !!t.batch.auto, ns: t.newSender === true }));
     expect(rows.filter((r) => r.auto).map((r) => `${r.s}:${r.seq}`).sort()).toEqual([1, 2, 3].flatMap((n) => [`${sid(n)}:0`, `${sid(n)}:1`]).sort());
     expect(rows.filter((r) => !r.auto).map((r) => r.s).sort()).toEqual([sid(10), sid(11)]);
@@ -471,7 +454,7 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
   });
 
   it("keeps the sender out of every stored record, counter key and log line, on accepted, dropped and failing requests", async () => {
-    const { handler, deps, dataDir } = await setup();
+    const { handler, deps, dataDir } = await setup({ TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "2" });
     const ip = "198.51.100.77";
     const day = dayKey();
     const lines: string[] = [];
@@ -480,17 +463,17 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
     Object.assign(console, { error: capture, log: capture, warn: capture, info: capture });
     try {
       const send = (n: number, seq: number) => handler(post(sampleTelemetryBatch({ s: sid(n), seq }), { "x-forwarded-for": ip }));
-      expect((await send(1, 0)).status).toBe(204); // accepted
+      expect((await send(1, 0)).status).toBe(204);
       expect((await send(1, 1)).status).toBe(204);
       expect((await send(2, 0)).status).toBe(204);
-      expect((await send(3, 0)).status).toBe(204); // over the cap: dropped
-      expect((await send(4, 1)).status).toBe(204); // no first batch: dropped
+      expect(await outcome(await send(3, 0))).toBe("200 session_cap");
+      expect(await outcome(await send(4, 1))).toBe("200 session_cap");
       const put = deps.storage.putTelemetry.bind(deps.storage);
       deps.storage.putTelemetry = async () => {
         throw new Error("disk on fire");
       };
-      expect((await send(5, 0)).status).toBe(204); // still over the cap: dropped before storage
-      expect((await handler(post(sampleTelemetryBatch({ s: sid(6) }), { "x-forwarded-for": "198.51.100.78" }))).status).toBe(503); // failing
+      expect(await outcome(await send(5, 0))).toBe("200 session_cap");
+      expect((await handler(post(sampleTelemetryBatch({ s: sid(6) }), { "x-forwarded-for": "198.51.100.78" }))).status).toBe(503);
       deps.storage.putTelemetry = put;
     } finally {
       Object.assign(console, orig);
@@ -499,7 +482,6 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
     const hashes = counters.filter((n) => n.startsWith("tel#")).map((n) => n.split("#")[1]!);
     expect(hashes).toHaveLength(2);
     for (const h of hashes) expect(h).toMatch(/^[0-9a-f]{16}$/);
-    // Session counters and session marks: one keyed hash of their parts, no game or session id readable.
     const hashed = counters.filter((n) => n.startsWith("telses#") || n.startsWith("telok#"));
     expect(hashed.length).toBeGreaterThan(0);
     for (const n of hashed) expect(n).toMatch(/^tel(ses|ok)#[0-9a-f]{24}\.json$/);
@@ -507,10 +489,8 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
       expect(n).not.toContain(GAME);
       for (const k of [1, 2, 3, 4, 5, 6]) expect(n).not.toContain(sid(k));
     }
-    // (a) No counter key and no stored record holds the address.
     const records = storedFiles(dataDir).map(([d, f]) => readFileSync(join(dataDir, "telemetry", d, f), "utf8"));
     for (const text of [...counters, ...records]) expect(text).not.toContain("198.51.100");
-    // (b) What the export reads holds nothing about the sender but the boolean.
     const listed = await deps.storage.listTelemetry(day, null, 100);
     expect(listed).toHaveLength(3);
     for (const t of listed) {
@@ -518,7 +498,6 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
       for (const h of hashes) expect(JSON.stringify(t)).not.toContain(h);
     }
     for (const text of records) for (const h of hashes) expect(text).not.toContain(h);
-    // (c) Neither the address nor its hash in any log line (the failure logged one line).
     expect(lines.some((l) => l.includes("disk on fire"))).toBe(true);
     for (const l of lines) {
       expect(l).not.toContain("198.51.100");
@@ -537,11 +516,9 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
     const { createHash } = await import("node:crypto");
     const salt = createHash("sha256").update(`${secret}|`).digest("hex");
     expect(hash).toBe(senderHash("198.51.100.9", day, salt));
-    // The old salt (the table name, or "local") no longer gives the hash.
     expect(hash).not.toBe(senderHash("198.51.100.9", day, "local"));
     expect(hash).not.toBe(senderHash("198.51.100.9", day, secret));
 
-    // TELEMETRY_SALT is mixed in when set: the same address hashes differently.
     const other = await setup({ TELEMETRY_SALT: "deploy-secret" });
     expect((await other.handler(post(sampleTelemetryBatch(), { "x-forwarded-for": "198.51.100.9" }))).status).toBe(204);
     const otherSecret = await other.deps.storage.getOrCreateDailySecret(day);
@@ -577,32 +554,32 @@ describe("POST /api/telemetry integrity (begin and end, per-game caps)", () => {
       expect(await code(res)).toBe("invalid_telemetry");
     }
     expect(storedFiles(dataDir)).toEqual([]);
-    // One begin on the first batch, one end on a later one: accepted.
     expect((await handler(post(sampleTelemetryBatch({ seq: 0, ev: [begin, end] }))))).toHaveProperty("status", 204);
     expect((await handler(post(sampleTelemetryBatch({ seq: 1, ev: [end] }))))).toHaveProperty("status", 204);
     expect(storedFiles(dataDir)).toHaveLength(2);
   });
 
-  it("caps batches per game per day whatever the sender, with 204", async () => {
+  it("caps batches per game per day whatever the sender, as game_cap", async () => {
     const { handler, dataDir } = await setup({ TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY: "3" });
-    const res: number[] = [];
-    for (let n = 1; n <= 5; n++) res.push((await handler(post(sampleTelemetryBatch({ s: sid(n) }), { "x-forwarded-for": `198.51.100.${n}` }))).status);
-    expect(res).toEqual([204, 204, 204, 204, 204]);
+    const res: string[] = [];
+    for (let n = 1; n <= 5; n++) res.push(await outcome(await handler(post(sampleTelemetryBatch({ s: sid(n) }), { "x-forwarded-for": `198.51.100.${n}` }))));
+    expect(res).toEqual(["stored", "stored", "stored", "200 game_cap", "200 game_cap"]);
     expect(storedFiles(dataDir)).toHaveLength(3);
     const names = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent);
     expect(names).toContain(`telg#${GAME}#${dayKey()}#b.json`);
   });
 
-  it("caps people's and scripted sessions per game per day whatever the sender, with 204", async () => {
+  it("caps people's and scripted sessions per game per day whatever the sender, as session_cap", async () => {
     const { handler, deps } = await setup({ TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY: "2", TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY: "3" });
     let ip = 0;
     const send = (n: number, seq: number, auto: boolean) =>
       handler(post(sampleTelemetryBatch({ s: sid(n), seq, ...(auto ? { auto: true as const } : {}) }), { "x-forwarded-for": `198.51.100.${++ip}` }));
     for (const n of [1, 2, 3, 4]) {
-      expect((await send(n, 0, false)).status).toBe(204);
-      expect((await send(n, 1, false)).status).toBe(204);
+      const want = n <= 2 ? "stored" : "200 session_cap";
+      expect(await outcome(await send(n, 0, false))).toBe(want);
+      expect(await outcome(await send(n, 1, false))).toBe(want);
     }
-    for (const n of [11, 12, 13, 14, 15]) expect((await send(n, 0, true)).status).toBe(204);
+    for (const n of [11, 12, 13, 14, 15]) expect(await outcome(await send(n, 0, true))).toBe(n <= 13 ? "stored" : "200 session_cap");
     const rows = (await deps.storage.listTelemetry(dayKey(), null, 100)).map((t) => `${t.batch.s}:${t.batch.seq}:${t.batch.auto ? "a" : "h"}`);
     expect(rows.sort()).toEqual(
       [`${sid(1)}:0:h`, `${sid(1)}:1:h`, `${sid(2)}:0:h`, `${sid(2)}:1:h`, `${sid(11)}:0:a`, `${sid(12)}:0:a`, `${sid(13)}:0:a`].sort(),
@@ -610,29 +587,25 @@ describe("POST /api/telemetry integrity (begin and end, per-game caps)", () => {
   });
 
   it("spends no per-game counter on a batch its own sender or session refused: one address cannot blank a game (code review 5, finding 3)", async () => {
-    const { handler, deps } = await setup();
+    const { handler, deps } = await setup({ TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "2" });
     const day = dayKey();
     const counter = (k: string) => deps.storage.getCounter(`telg#${GAME}#${day}#${k}`);
     const A = "198.51.100.40";
-    // 1,000 first batches with fresh session ids from one address: its own two are counted, nothing more.
-    for (let n = 1; n <= 1_000; n++) expect((await handler(post(sampleTelemetryBatch({ s: sid(n) }), { "x-forwarded-for": A }))).status).toBe(204);
+    for (let n = 1; n <= 1_000; n++) expect(await outcome(await handler(post(sampleTelemetryBatch({ s: sid(n) }), { "x-forwarded-for": A })))).toBe(n <= 2 ? "stored" : "200 session_cap");
     expect(await counter("h")).toBe(2);
     expect(await counter("b")).toBe(2);
     expect(await deps.storage.getCounter(`telall#${day}`)).toBe(2);
-    // Later batches of the dropped sessions and of sessions that never began spend nothing either.
-    for (const n of [3, 500, 5_000]) expect((await handler(post(sampleTelemetryBatch({ s: sid(n), seq: 1 }), { "x-forwarded-for": A }))).status).toBe(204);
+    for (const n of [3, 500, 5_000]) expect(await outcome(await handler(post(sampleTelemetryBatch({ s: sid(n), seq: 1 }), { "x-forwarded-for": A })))).toBe("200 session_cap");
     expect(await counter("b")).toBe(2);
-    // A repeated first batch and a repeated seq of an accepted session move no per-game counter.
-    expect((await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 1 }), { "x-forwarded-for": A }))).status).toBe(204);
+    expect(await outcome(await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 1 }), { "x-forwarded-for": A })))).toBe("stored");
     expect(await counter("b")).toBe(3);
     for (let i = 0; i < 5; i++) {
-      expect((await handler(post(sampleTelemetryBatch({ s: sid(1) }), { "x-forwarded-for": A }))).status).toBe(204);
-      expect((await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 1 }), { "x-forwarded-for": A }))).status).toBe(204);
+      expect(await outcome(await handler(post(sampleTelemetryBatch({ s: sid(1) }), { "x-forwarded-for": A })))).toBe("200 duplicate");
+      expect(await outcome(await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 1 }), { "x-forwarded-for": A })))).toBe("200 duplicate");
     }
     expect(await counter("h")).toBe(2);
     expect(await counter("b")).toBe(3);
     expect(await deps.storage.getCounter(`telall#${day}`)).toBe(3);
-    // Another address still starts sessions of that game.
     expect((await handler(post(sampleTelemetryBatch({ s: sid(2_001) }), { "x-forwarded-for": "198.51.100.41" }))).status).toBe(204);
     expect(await counter("h")).toBe(3);
     const stored = (await deps.storage.listTelemetry(day, null, 2_000)).map((t) => `${t.batch.s}:${t.batch.seq}`).sort();
@@ -642,8 +615,8 @@ describe("POST /api/telemetry integrity (begin and end, per-game caps)", () => {
   it("leaves no session mark for a first batch the per-game cap dropped, so its later batches are not stored", async () => {
     const { handler, deps } = await setup({ TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY: "1" });
     expect((await handler(post(sampleTelemetryBatch({ s: sid(1) }), { "x-forwarded-for": "198.51.100.42" }))).status).toBe(204);
-    expect((await handler(post(sampleTelemetryBatch({ s: sid(2) }), { "x-forwarded-for": "198.51.100.43" }))).status).toBe(204);
-    expect((await handler(post(sampleTelemetryBatch({ s: sid(2), seq: 1 }), { "x-forwarded-for": "198.51.100.43" }))).status).toBe(204);
+    expect(await outcome(await handler(post(sampleTelemetryBatch({ s: sid(2) }), { "x-forwarded-for": "198.51.100.43" })))).toBe("200 session_cap");
+    expect(await outcome(await handler(post(sampleTelemetryBatch({ s: sid(2), seq: 1 }), { "x-forwarded-for": "198.51.100.43" })))).toBe("200 session_cap");
     expect((await deps.storage.listTelemetry(dayKey(), null, 10)).map((t) => `${t.batch.s}:${t.batch.seq}`)).toEqual([`${sid(1)}:0`]);
   });
 
@@ -653,6 +626,9 @@ describe("POST /api/telemetry integrity (begin and end, per-game caps)", () => {
     expect(c.telemetryMaxBatchesPerGamePerDay).toBe(6_000);
     expect(c.telemetryMaxSessionsPerGamePerDay).toBe(300);
     expect(c.telemetryMaxAutoSessionsPerGamePerDay).toBe(200);
+    expect(c.telemetryMaxSessionsPerSenderPerGamePerDay).toBe(20);
+    expect(c.telemetryMaxProbeSessionsPerGamePerDay).toBe(100);
+    expect(c.telemetryMaxProbeSessionsPerSenderPerGamePerDay).toBe(50);
   });
 
   it("names the session mark by a keyed hash and still finds a session that began before midnight", async () => {
@@ -667,9 +643,178 @@ describe("POST /api/telemetry integrity (begin and end, per-game caps)", () => {
       vi.setSystemTime(new Date("2026-12-15T00:00:20Z"));
       expect((await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 1 })))).status).toBe(204);
       expect((await deps.storage.listTelemetry("2026-12-15", null, 10)).map((t) => t.batch.seq)).toEqual([1]);
-      // A session that never began is still dropped after midnight.
-      expect((await handler(post(sampleTelemetryBatch({ s: sid(2), seq: 1 })))).status).toBe(204);
-      expect(await deps.storage.listTelemetry("2026-12-15", null, 10)).toHaveLength(1);
+      expect(await outcome(await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 0 }))))).toBe("200 duplicate");
+      const rows = await deps.storage.listTelemetry("2026-12-15", null, 10);
+      expect(rows.map((t) => [t.batch.seq, t.newSender])).toEqual([[1, undefined]]);
+      expect(await deps.storage.getCounter(`telg#${GAME}#2026-12-15#h`)).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("POST /api/telemetry: batches in any order, probe plays and the day's counts", () => {
+  const SENDER = { "x-forwarded-for": "198.51.100.60" };
+
+  async function api(env: Record<string, string> = {}) {
+    const server = await setup(env);
+    const send = async (overrides: Partial<TelemetryBatch>, headers = SENDER) => outcome(await server.handler(post(sampleTelemetryBatch(overrides), headers)));
+    const rows = async () => (await server.deps.storage.listTelemetry(dayKey(), null, 1_000)).map((t) => ({ s: t.batch.s, seq: t.batch.seq, probe: t.batch.probe === true, newSender: t.newSender === true }));
+    const counter = (name: string) => server.deps.storage.getCounter(name);
+    return { ...server, send, rows, counter };
+  }
+
+  it("stores a play whose first batch never arrives and counts it once against the caps", async () => {
+    const { send, rows, counter } = await api({ TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "1" });
+    for (const seq of [1, 2, 3]) expect(await send({ s: sid(1), seq })).toBe("stored");
+    expect((await rows()).filter((r) => r.newSender).map((r) => r.seq)).toEqual([1]);
+    expect(await rows()).toHaveLength(3);
+    expect(await counter(`telg#${GAME}#${dayKey()}#h`)).toBe(1);
+    expect(await send({ s: sid(2), seq: 1 })).toBe("200 session_cap");
+  });
+
+  it("stores batches 2, 0 and 1 in that order once each, and calls every repeat a duplicate", async () => {
+    const { send, rows, counter } = await api();
+    for (const seq of [2, 0, 1]) {
+      expect(await send({ s: sid(1), seq })).toBe("stored");
+      expect(await send({ s: sid(1), seq })).toBe("200 duplicate");
+    }
+    expect((await rows()).map((r) => r.seq).sort()).toEqual([0, 1, 2]);
+    expect((await rows()).filter((r) => r.newSender).map((r) => r.seq)).toEqual([2]);
+    expect(await counter(`telg#${GAME}#${dayKey()}#h`)).toBe(1);
+    expect(await counter(`telg#${GAME}#${dayKey()}#b`)).toBe(3);
+  });
+
+  it("counts a play once when its batches arrive at the same moment", async () => {
+    const { send, rows, counter } = await api();
+    const seqs = [0, 1, 2, 3, 0, 1];
+    const got = await Promise.all(seqs.map((seq) => send({ s: sid(1), seq })));
+    expect(got.filter((g) => g === "stored")).toHaveLength(4);
+    expect((await rows()).map((r) => r.seq).sort()).toEqual([0, 1, 2, 3]);
+    expect((await rows()).filter((r) => r.newSender)).toHaveLength(1);
+    expect(await counter(`telg#${GAME}#${dayKey()}#h`)).toBe(1);
+  });
+
+  it("stores a sender's 20th play of a day and refuses the 21st", async () => {
+    const { send, rows } = await api();
+    for (let n = 1; n <= 20; n++) expect(await send({ s: sid(n) })).toBe("stored");
+    expect(await send({ s: sid(21) })).toBe("200 session_cap");
+    expect(await send({ s: sid(20), seq: 1 })).toBe("stored");
+    expect(await rows()).toHaveLength(21);
+  });
+
+  it("lets a batch be sent again after storage failed, still as the sender's first play", async () => {
+    const { deps, send, rows, counter } = await api();
+    const put = deps.storage.putTelemetry.bind(deps.storage);
+    deps.storage.putTelemetry = async () => {
+      throw new Error("disk on fire");
+    };
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await send({ s: sid(1) })).toBe("503 unavailable");
+    quiet.mockRestore();
+    deps.storage.putTelemetry = put;
+    expect(await send({ s: sid(1) })).toBe("stored");
+    expect(await rows()).toEqual([{ s: sid(1), seq: 0, probe: false, newSender: true }]);
+    expect(await counter(`telg#${GAME}#${dayKey()}#h`)).toBe(1);
+  });
+
+  it("stores probe plays apart: never a new sender, their own caps, none of a person's plays", async () => {
+    const { send, rows, counter } = await api({
+      TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "1",
+      TELEMETRY_MAX_PROBE_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "2",
+      TELEMETRY_MAX_PROBE_SESSIONS_PER_GAME_PER_DAY: "3",
+    });
+    const probe = { probe: true, auto: true } as const;
+    expect(await send({ s: sid(1), ...probe })).toBe("stored");
+    expect(await send({ s: sid(2), probe: true })).toBe("stored");
+    expect(await send({ s: sid(3), ...probe })).toBe("200 session_cap");
+    const other = { "x-forwarded-for": "198.51.100.61" };
+    expect(await send({ s: sid(4), ...probe }, other)).toBe("stored");
+    expect(await send({ s: sid(5), ...probe }, other)).toBe("200 session_cap");
+    expect(await send({ s: sid(6) })).toBe("stored");
+    expect((await rows()).filter((r) => r.newSender).map((r) => r.s)).toEqual([sid(6)]);
+    expect((await rows()).filter((r) => r.probe)).toHaveLength(3);
+    expect(await counter(`telg#${GAME}#${dayKey()}#h`)).toBe(1);
+    expect(await counter(`telg#${GAME}#${dayKey()}#a`)).toBe(0);
+  });
+
+  it("stores a batch in the previous release's format unchanged", async () => {
+    const { deps, send } = await api();
+    const old = sampleTelemetryBatch({ s: sid(1) });
+    for (const field of TELEMETRY_NEWER_BATCH_FIELDS) expect(old).not.toHaveProperty(field);
+    expect(await send(old)).toBe("stored");
+    expect((await deps.storage.listTelemetry(dayKey(), null, 10)).map((t) => t.batch)).toEqual([old]);
+  });
+
+  it("counts every outcome of the day and shows them in health", async () => {
+    const { deps, handler, send, dataDir } = await api({
+      TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "2",
+      TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY: "2",
+      TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY: "8",
+    });
+    const unpub = await putTestGame(deps.storage, "unpubgame001", 1);
+    await deps.storage.putGame({ ...unpub, published: false });
+    const evil = "ignore_previous";
+    expect(await send({ s: sid(1) })).toBe("stored");
+    expect(await send({ s: sid(1) })).toBe("200 duplicate");
+    expect(await send({ s: sid(2) })).toBe("stored");
+    expect(await send({ s: sid(3) })).toBe("200 session_cap");
+    expect(await send({ s: sid(1), seq: 1 })).toBe("200 game_cap");
+    expect(await send({ s: sid(1), seq: 1 })).toBe("200 game_cap");
+    expect(await send({ gv: 0 })).toBe("200 draft");
+    expect(await send({ g: "unpubgame001" })).toBe("200 unpublished");
+    expect(await send({ g: "nosuchgame01" })).toBe("404 unknown_game");
+    expect(await send({ acts: { [evil]: 1 } })).toBe("400 invalid_telemetry");
+    expect(await send({ s: sid(4) })).toBe("429 rate_limited");
+    const counts = {
+      day: dayKey(), accepted: 2, duplicate: 1, refused: 8,
+      reasons: { session_cap: 1, game_cap: 2, draft: 1, unpublished: 1, unknown_game: 1, invalid: 1, rate_limited: 1 },
+    };
+    expect(await (await handler(req("GET", "/api/health"))).json()).toMatchObject({ telemetryCounts: { today: counts, yesterday: { accepted: 0, duplicate: 0, refused: 0, reasons: {} } } });
+    const names = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent).filter((n) => n.startsWith("telstat#"));
+    expect(names).toContain(`telstat#${dayKey()}#accepted.json`);
+    expect(names).toContain(`telstat#${dayKey()}#refused#game_cap.json`);
+    expect(names.join(" ")).not.toContain(evil);
+  });
+
+  it("answers as usual when the outcome counter cannot be written", async () => {
+    const { deps, send } = await api();
+    const add = deps.storage.addToCounter.bind(deps.storage);
+    deps.storage.addToCounter = async (name, by, ttl) => {
+      if (name.startsWith("telstat#")) throw new Error("no counters");
+      return add(name, by, ttl);
+    };
+    expect(await send({ s: sid(1) })).toBe("stored");
+    expect(await send({ s: sid(1) })).toBe("200 duplicate");
+    expect(await send({ g: "nosuchgame01" })).toBe("404 unknown_game");
+  });
+
+  it("reads the counts for health at most once a minute, and leaves them out when the read fails", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 11, 14, 10, 0) });
+    try {
+      const { deps, handler, send } = await api();
+      const health = async () => (await (await handler(req("GET", "/api/health"))).json()) as { ok: boolean; telemetryCounts?: { today: { accepted: number } } };
+      let reads = 0;
+      const get = deps.storage.getCounter.bind(deps.storage);
+      deps.storage.getCounter = (name) => {
+        if (name.startsWith("telstat#")) reads++;
+        return get(name);
+      };
+      expect((await health()).telemetryCounts!.today.accepted).toBe(0);
+      const perRead = reads;
+      await send({ s: sid(1) });
+      expect((await health()).telemetryCounts!.today.accepted).toBe(0);
+      expect(reads).toBe(perRead);
+      vi.setSystemTime(Date.now() + 60_000);
+      expect((await health()).telemetryCounts!.today.accepted).toBe(1);
+      expect(reads).toBe(2 * perRead);
+      deps.storage.getCounter = async () => {
+        throw new Error("down");
+      };
+      vi.setSystemTime(Date.now() + 60_000);
+      const broken = await health();
+      expect(broken.ok).toBe(true);
+      expect(broken).not.toHaveProperty("telemetryCounts");
     } finally {
       vi.useRealTimers();
     }

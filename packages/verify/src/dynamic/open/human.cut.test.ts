@@ -1,8 +1,3 @@
-/**
- * The open-world human pass when it is cut (stream G, lead review A5): it stops at the job's clock (HumanOptions.clockMs,
- * passed in as `hardEnd`), and a search cut while its last complete measurement was too hard never ships those numbers.
- * The steering search is replaced here by its outcome, so these run in milliseconds with no fight played.
- */
 import { describe, expect, it, vi } from "vitest";
 import { HUMAN_OPEN, HUMAN_STEER, parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -16,9 +11,7 @@ vi.mock("../human/judge", async (orig) => {
     ...real,
     steerHumanBoss: (_ref: string, _base: unknown, measure: (hp: number, dmg: number) => unknown, _pass: unknown, _limit: number, o: { deadline: number; purse: { seconds: number } }) => {
       steer.calls++;
-      // A search the clock ends while it runs (the steering's own abort).
-      if (steer.spin) while (performance.now() <= o.deadline) { /* wait for the clock */ }
-      // One full measurement with the purse empty: every seed's chain is cut before an attempt (no fight is played).
+      if (steer.spin) while (performance.now() <= o.deadline) { }
       if (steer.measure) {
         o.purse.seconds = 0;
         measure(...steer.measure);
@@ -95,7 +88,6 @@ describe("a boss the clock or the search leaves untested ships no harder than wr
     const r = openHumanPass({ ...args, balance: high, hardEnd: performance.now() - 1 }, HUMAN_OPEN.budgetMs);
     expect(r.balance[`${boss.id}.hp`]).toBeLessThanOrEqual(1);
     expect(r.balance[`${boss.id}.damage`]).toBeLessThanOrEqual(1);
-    // The verify stage merges `steered` into the report's balance: the cap must be there too.
     expect(r.steered[`${boss.id}.hp`]).toBe(1);
     expect(r.steered[`${boss.id}.damage`]).toBe(1);
   });
@@ -109,7 +101,6 @@ describe("a boss the clock or the search leaves untested ships no harder than wr
     const r = openHumanPass({ ...args, hardEnd: performance.now() + 30 }, HUMAN_OPEN.budgetMs);
     steer.spin = false;
     expect(r.bosses[0]!.verdict).toBe("unproven");
-    // It was fought and measured too hard: not "unmeasured", and the line never says there was no time to fight it (M-3).
     expect(r.issues.some((i) => i.code === "human.boss_unmeasured")).toBe(false);
     expect(r.line).not.toMatch(/no time to fight/);
     expect(r.line).toContain(`found ${boss.name} too hard, so we made ${boss.name} easier; that easier version was not tested`);
@@ -130,7 +121,6 @@ describe("a boss the clock or the search leaves untested ships no harder than wr
     expect(said).toContain("ships at health x0.9 and damage x0.6, untested");
   });
   it("quotes the measured numbers for the win share and names the shipped ones as not tested", () => {
-    // The search measured x0.8/x0.5 (every seed cut: the purse is empty) and returns the next easier step, untested.
     steer.measure = [0.8, 0.5];
     steer.out = {
       result: { ref: boss.id, tries: 0, wonShare: 0, firstTryShare: 0, seconds: 0, hpLostPct: 0, verdict: "unproven", judged: 0 }, before: { ...hardResult, verdict: "hard" },

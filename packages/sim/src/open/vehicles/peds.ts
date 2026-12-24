@@ -1,12 +1,3 @@
-/**
- * Pedestrians (entity kind "ped", ref = spec ped id): ambient life on sidewalks and
- * paths. They walk along the road graph's sidewalks choosing turns by g.rand(), flee
- * from violence within AMBIENT.fleeRadius, dodge vehicles bearing down on them, and
- * are never needed for progress. S3 reads them as witnesses (`pedsNear`).
- *
- * e.ai: amb "ped"; st walk | flee | dodge | wander; e/from/side: the sidewalk being
- * followed; fleeT, fx, fy: what they run from; dodgeT, ddx, ddy: the dodge; stuck.
- */
 import { AMBIENT, Flag } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { setAnim, Team } from "../../entity";
@@ -31,7 +22,6 @@ export function spawnPed(g: Game, ref: string, x: number, y: number): Entity | n
   return e;
 }
 
-/** Put a pedestrian on the nearest sidewalk, walking the way that is nearer its facing. */
 function joinSidewalk(g: Game, e: Entity): void {
   const net = roadNet(g);
   const ep = net ? nearestEdge(net, e.x, e.y, 10, PED_KINDS) : null;
@@ -40,19 +30,16 @@ function joinSidewalk(g: Game, e: Entity): void {
     return;
   }
   const ed = ep.edge;
-  // Which side of the street is it on? Right of a->b is (-dy, dx).
   const rx = e.x - ep.x;
   const ry = e.y - ep.y;
   const right = -ed.dy * rx + ed.dx * ry >= 0;
   const fwd = g.rand() < 0.5;
   e.ai.e = ed.i;
   e.ai.from = fwd ? ed.a : ed.b;
-  // Side relative to the direction of travel.
   e.ai.side = fwd === right ? 1 : -1;
   e.ai.st = "walk";
 }
 
-/** Every pedestrian within r tiles of (x, y), alive. */
 export function pedsNear(g: Game, x: number, y: number, r: number, out: Entity[] = []): Entity[] {
   out.length = 0;
   const list = g.spatial.query(x - r, y - r, x + r, y + r, g.q3);
@@ -60,7 +47,6 @@ export function pedsNear(g: Game, x: number, y: number, r: number, out: Entity[]
   return out;
 }
 
-/** Make a pedestrian run from (x, y) for AMBIENT.fleeTime seconds. */
 export function panicPed(_g: Game, e: Entity, x: number, y: number): void {
   e.ai.st = "flee";
   e.ai.fleeT = AMBIENT.fleeTime;
@@ -68,13 +54,11 @@ export function panicPed(_g: Game, e: Entity, x: number, y: number): void {
   e.ai.fy = y;
 }
 
-/** Everyone within AMBIENT.fleeRadius of (x, y) runs. */
 export function panicAround(g: Game, x: number, y: number, r = AMBIENT.fleeRadius): void {
   const list = g.spatial.query(x - r, y - r, x + r, y + r, g.q3);
   for (const e of list) if (e.kind === "ped" && e.alive && !e.gone && (e.x - x) ** 2 + (e.y - y) ** 2 <= r * r) panicPed(g, e, x, y);
 }
 
-/** Damage a pedestrian (vehicles, shots, explosions); at 0 they fall and are removed. */
 export function hurtPed(g: Game, e: Entity, amount: number, source: number, dirX: number, dirY: number, speed = 0): void {
   if (!e.alive || e.gone) return;
   const dmg = Math.max(1, Math.round(amount));
@@ -94,9 +78,6 @@ export function hurtPed(g: Game, e: Entity, amount: number, source: number, dirX
   } else panicPed(g, e, e.x - dirX, e.y - dirY);
 }
 
-/* --------------------------------------------------------------------- tick */
-
-/** Other systems may move a pedestrian themselves for a tick (L1 life: talking, robbed, fighting back); true when they did. */
 const PED_BRAINS: ((g: Game, e: Entity) => boolean)[] = [];
 export function registerPedBrain(f: (g: Game, e: Entity) => boolean): void {
   if (!PED_BRAINS.includes(f)) PED_BRAINS.push(f);
@@ -131,7 +112,6 @@ export function updatePed(g: Game, e: Entity): void {
       ty = t.y - e.y;
     } else ai.st = "wander";
   } else {
-    // No sidewalk near: stroll in a slowly changing direction.
     ai.wt -= dt;
     if (ai.wt <= 0) {
       ai.wt = 2 + g.rand() * 3;
@@ -144,7 +124,6 @@ export function updatePed(g: Game, e: Entity): void {
     ty = ai.wy ?? 0;
   }
   const len = Math.sqrt(tx * tx + ty * ty);
-  // Knockback from a hit decays first.
   const kb = Math.sqrt(e.vx * e.vx + e.vy * e.vy);
   if (kb > speed + 0.5 && ai.st !== "dodge") {
     e.vx *= Math.max(0, 1 - 8 * dt);
@@ -172,7 +151,6 @@ export function updatePed(g: Game, e: Entity): void {
   } else setAnim(e, "idle");
 }
 
-/** Walk back the other way on the same side of the street. */
 function turnAround(g: Game, e: Entity): void {
   const ed = roadNet(g)?.edges[e.ai.e];
   if (!ed) return;
@@ -180,7 +158,6 @@ function turnAround(g: Game, e: Entity): void {
   e.ai.side = -e.ai.side;
 }
 
-/** The point a walking pedestrian heads for: a little along its sidewalk, rounding corners at nodes. */
 function walkTarget(g: Game, e: Entity): { x: number; y: number } | null {
   const net = roadNet(g);
   if (!net) return null;
@@ -207,10 +184,8 @@ function pickNext(g: Game, net: RoadNet, ed: { i: number }, node: number): numbe
   return opts[Math.floor(g.rand() * opts.length) % opts.length]!;
 }
 
-/** Step aside when a vehicle will reach them within AMBIENT.dodgeWarn seconds. */
 function dodgeCheck(g: Game, e: Entity): void {
   if (e.ai.dcd > 0 || e.ai.st === "dodge") return;
-  // Every other tick per pedestrian: the warning (AMBIENT.dodgeWarn) is many ticks long.
   if (((g.d.state.tick + e.id) & 1) !== 0) return;
   const R = 8;
   const near = g.spatial.query(e.x - R, e.y - R, e.x + R, e.y + R, g.q3);
@@ -228,7 +203,6 @@ function dodgeCheck(g: Game, e: Entity): void {
     const my = ry - uy * tc;
     const miss = Math.sqrt(mx * mx + my * my);
     if (miss > v.w / 2 + 0.7) continue;
-    // Away from the vehicle's line, to whichever side they are already on.
     const ul = Math.sqrt(u2);
     let px = -uy / ul;
     let py = ux / ul;

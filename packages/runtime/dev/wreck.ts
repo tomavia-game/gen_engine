@@ -1,25 +1,3 @@
-/**
- * Vehicle destruction harness (scripts/wreck-shots.mjs): an open-world bundle on the real sim, with
- * one vehicle of the game's own put in front of the camera and driven through its damage stages.
- *
- * The sim has no way to set a vehicle's health from outside (Injection has none), so the vehicle is
- * added to the state on its way to the renderer only (never to the sim), with the hp, flags and anim
- * of each stage (destruction.ts): intact, dented, smoking, burning (Flag.Wrecking), then the blast
- * with the events the sim fires for it (`explosion` with `source`, `destruct` "wreck") and the husk
- * it leaves (Flag.Wrecked, `anim: "dead"`, hp 0, same heading). `old=1` plays the blast as the sim
- * did before the husks: the explosion alone and the vehicle gone. Everything else (the world,
- * traffic, the clock) is the real sim.
- *
- *   bundle=<path under dev/, e.g. dist/open3d/open_saltmarrow.json>   veh=<vehicle id>
- *   camera=overhead|chase|first   quality=low|high   hour=<0..24>   dist=<tiles in front>
- *   inside=1   the vehicle stands where the player is and is the player's own (`open.vehicle`), facing
- *              the camera's way: first person sits inside it (the renderer hides the own vehicle)
- * The page exposes window.__wreck = { stage(name), run(frames), perf(frames), info() }, and for the
- * open3d rest (feedback.ts): vflags(bits) on the vehicle (Flag.Owned), pflags(bits) on the player
- * (statuses, Flag.Sneaking), drive(frames) moves the vehicle along its heading with a skid event
- * every few frames, place(block, dx, dy) shows a block placed beside the player (renderer-side
- * edits), event(ev) feeds one event to the renderer.
- */
 import { Flag, NO_INPUT, type BuiltWorld, type EntityView, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
 import { replaceRetiredFiles } from "../src/assets/retired";
@@ -45,7 +23,6 @@ declare global {
       event(ev: SimEvent): void;
       perf(frames: number): Record<string, number>;
       info(): Record<string, unknown>;
-      // For scripts/state-flow.mjs (the pixel proof): see the bottom of main().
       heading?(h?: number): number;
       hide?(on: boolean): void;
       legacy?(on: boolean): void;
@@ -85,14 +62,12 @@ async function main(): Promise<void> {
 
   const cars = (spec.vehicles ?? []).filter((v) => v.kind !== "mount" && v.kind !== "boat");
   const def = cars.find((v) => v.id === q.get("veh")) ?? cars.find((v) => v.kind === "car") ?? cars[0]!;
-  // Settle the world, then put the vehicle in front of the camera, side-on to it so the heading reads.
   for (let i = 0; i < 30; i++) {
     sim.step(NO_INPUT);
     r.frame(sim.state, sim.drainEvents(), 1, 1 / 60);
   }
   const pe = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
   const start = { x: pe.x, y: pe.y };
-  // A clear spot near the player (open ground for a few tiles all round), nearest first.
   const over = camera !== "chase" && camera !== "first";
   const d0 = num("dist", over ? 3.5 : camera === "first" ? 6 : 5.5);
   const clear = (x: number, y: number) => {
@@ -111,7 +86,6 @@ async function main(): Promise<void> {
       }
     }
   }
-  // Turn the camera so the vehicle is ahead (chase, first person) or to the right of the player (overhead).
   const dx = at.x - pe.x, dy = at.y - pe.y;
   const want = inside ? r.open!.cam.yaw : over ? Math.atan2(dy, dx) : Math.atan2(dx, -dy);
   if (inside) at = { x: pe.x, y: pe.y };
@@ -141,8 +115,6 @@ async function main(): Promise<void> {
       anim: dead ? "dead" : "idle", animT: 0, hp, maxHp, flags, hurtT: -1, scale: 1, telegraphs: [], variant: "", light: 0,
     };
   };
-  // `frozen`: the world (traffic, people, the clock) stops while the renderer and its effects run on,
-  // so a pixel comparison sees the vehicle and its effects only. The tick still advances.
   let frozen = false;
   let extra = 0;
   const state = (): SimState => {
@@ -166,7 +138,6 @@ async function main(): Promise<void> {
   };
   window.__wreck = {
     stage(s) {
-      // The events the sim fires at each change (destruction.ts), so the renderer's event paths run too.
       const ev = (st: "dented" | "smoking" | "burning" | "wreck", from: "intact" | "dented" | "smoking" | "burning") =>
         pending.push({ t: "destruct", id: FAKE, kind: "vehicle", ref: def.id, stage: st, from, x: at.x, y: at.y, dir: heading, cause: "shot" });
       if (s === "dented") ev("dented", "intact");
@@ -219,11 +190,8 @@ async function main(): Promise<void> {
       return { veh: def.id, kind: def.kind, at, heading, camera: camera ?? "default", player: pl ? r.worldToScreen(pl.x, pl.y) : null, scorch: sc ? { n: sc.pool.items.length, visible: sc.mesh.visible, a: sc.pool.items.map((i) => +i.cur.toFixed(2)) } : null };
     },
   };
-  // The pixel proof's hooks. `grab` steps n frames, `gap` apart, copying the canvas region right after
-  // each render (the drawing buffer is not preserved) and returns their per-pixel mean as RGBA base64.
   const veh = (r.open as unknown as { vehicles: { debug(id: number): Record<string, unknown> | null } }).vehicles;
   let unpatch: (() => void) | null = null;
-  // A canvas region copied right after a render (the drawing buffer is not preserved past the task).
   const copy = (box: { x: number; y: number; w: number; h: number }): Uint8ClampedArray => {
     const cv = document.createElement("canvas");
     cv.width = box.w;
@@ -245,8 +213,6 @@ async function main(): Promise<void> {
     hide(on: boolean) {
       hidden = on;
     },
-    // The negative control: the burnt body drawn from the legacy single-view wreck slot, as before
-    // this round. Patches this page's vehicle layer instance only; the renderer's code is unchanged.
     legacy(on: boolean) {
       unpatch?.();
       unpatch = null;
@@ -264,7 +230,6 @@ async function main(): Promise<void> {
     },
     screen() {
       const c = r.worldToScreen(at.x, at.y);
-      // Half the box: the farthest of the vehicle's corners (and a car's height above them) on screen, padded.
       let half = 8;
       for (const [ox, oy] of [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]] as const) {
         const p = r.worldToScreen(at.x + ox, at.y + oy);
@@ -286,10 +251,6 @@ async function main(): Promise<void> {
     freeze(on: boolean) {
       frozen = on;
     },
-    // The same instant drawn twice with no time passing (dt 0): with the vehicle layer's cards and
-    // without them. Their difference is the vehicle's drawn silhouette, free of smoke and traffic. The
-    // debris round a husk (Vehicles3.showDebris, cards of the same layer) is left out of both: the
-    // heading is the body's, not the pieces' lying round it.
     pair(box: { x: number; y: number; w: number; h: number }) {
       const cards = (veh as unknown as { cards: { group: { visible: boolean } } }).cards.group;
       const v3 = veh as unknown as { showDebris?: boolean };
@@ -305,9 +266,6 @@ async function main(): Promise<void> {
       return { w: box.w, h: box.h, with: b64(a), without: b64(b) };
     },
     debug: () => veh.debug(FAKE),
-    // Review 5 f8: the charred bake's cost. `syncMs`: the whole sheet baked at once, as it was done on
-    // the frame a vehicle first burnt (median of three); `stats`: the bake as the renderer now does it,
-    // queued at smoking and spread over frames (the longest slice one frame paid, its total, frames).
     bake() {
       const c = (veh as unknown as { cars: Map<number, { frames: { tex: { image: CanvasImageSource & { width: number; height: number } } }[] | null }> }).cars.get(FAKE);
       const img = c?.frames?.[0]?.tex.image;
@@ -322,12 +280,6 @@ async function main(): Promise<void> {
       ts.sort((a, b) => a - b);
       return { sheet: `${img.width}x${img.height}`, syncMs: +ts[1]!.toFixed(2), stats: { ...stats, maxPumpMs: +stats.maxPumpMs.toFixed(2), lastBakeMs: +stats.lastBakeMs.toFixed(2) }, budgetMs: CHAR_BUDGET_MS };
     },
-    // The painted flames' coverage (scripts/state-flow.mjs "painted fire mirror"): at n instants, `gap`
-    // frames apart, the same instant (dt 0) drawn with the fire flipbook layer and without it, once with
-    // every flame unmirrored and once with the normal mirroring; the pixels the layer changed by more
-    // than `thr` (sum of RGB) on the whole canvas, and the light it added (sum of RGB differences / 255:
-    // flames are bright-blended and overlap, so a lost flame shows in the light more than in the pixel
-    // count). Each instant gives [pixels, light]. A mirrored flame must add what an unmirrored one does.
     fireCover(n: number, gap: number, thr: number) {
       const fa = (r.open as unknown as { fxArt: { mirror: boolean; fire: { mesh: THREE_Mesh; count: number } } }).fxArt;
       const mat = fa.fire.mesh.material;
@@ -363,7 +315,6 @@ async function main(): Promise<void> {
       return { flat, mirrored, flames, mirroredFlames };
     },
     yaw: () => r.open!.cam.yaw,
-    // One frame, then the whole canvas as a WebP data URL `width` pixels wide (quality 0.7).
     snap(width: number) {
       frame();
       const cv = document.createElement("canvas");
@@ -373,7 +324,6 @@ async function main(): Promise<void> {
       return cv.toDataURL("image/webp", 0.7);
     },
   });
-  // Streaming done around the camera before the first shot.
   for (let i = 0; i < 400 && r.open && r.open.pending(r.open.cam.fx, r.open.cam.fy) > 0; i++) frame();
   window.__ready = true;
 }

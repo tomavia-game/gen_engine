@@ -5,7 +5,6 @@ import { PROOF_MINION, proveBehavior } from "./prove";
 const step = (d: string, n = 0, ref = "", text = "") => ({ do: d, n, ref, text }) as Behavior["states"][number]["enter"][number];
 const tr = (to: string, when: string, n = 0) => ({ to, when, n, ref: "" }) as Behavior["states"][number]["transitions"][number];
 
-/** Keeps its distance and shoots, charges when hurt. */
 const GOOD: Behavior = {
   id: "good",
   states: [
@@ -15,7 +14,6 @@ const GOOD: Behavior = {
   ],
 };
 
-/** Shields itself and never lowers the shield: unbeatable. */
 const WALL: Behavior = {
   id: "wall",
   states: [
@@ -24,7 +22,6 @@ const WALL: Behavior = {
   ],
 };
 
-/** Never leaves its first state. */
 const STILL: Behavior = { id: "still", states: [{ id: "a", enter: [step("stop")], tick: [], every: 1, transitions: [tr("b", "hp_below", 1)] }, { id: "b", enter: [], tick: [], every: 1, transitions: [] }] };
 
 describe("proveBehavior", () => {

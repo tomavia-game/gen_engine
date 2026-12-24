@@ -1,10 +1,5 @@
 import { slot, type BuiltWorld } from "@gen/spec";
 
-/**
- * Every art slot key a world references: terrain materials and caps, decor,
- * landmarks, backdrops, and the generic look of generator-placed objects
- * (`objtype:<type>:<biome>`). The asset stage resolves these; sorted and unique.
- */
 export function listSlots(world: BuiltWorld): string[] {
   const keys = new Set<string>();
   for (const area of Object.values(world.areas)) {

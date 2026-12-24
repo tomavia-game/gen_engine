@@ -1,9 +1,3 @@
-/**
- * A vehicle boarded behind a row of posts (replay of a stored city game, seed 1234: a van taken in a lot
- * ringed by Low tiles; the route's straight line to the road crossed a post). Backing straight off and
- * driving at the same post again never gets past it: from the second reverse in a row the driver comes
- * forward to one side. Without the sidestep this scene ends with the van still behind the posts.
- */
 import { describe, expect, it } from "vitest";
 import { NO_INPUT, Tile, parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -18,7 +12,6 @@ describe("the driving bot gets past a row of posts across its line", () => {
     const world = buildWorld(spec, 1);
     const a = world.areas.open!;
     for (const d of a.open!.districts) d.traffic = d.peds = 0;
-    // The longest axis-aligned street.
     const r = a.open!.roads;
     let best = { x: 0, y: 0, dx: 1, dy: 0, len: 0 };
     for (const e of r.edges) {
@@ -37,7 +30,6 @@ describe("the driving bot gets past a row of posts across its line", () => {
     const px = -best.dy;
     const py = best.dx;
     const at = (along: number, side: number) => ({ x: Math.floor(best.x + best.dx * along + px * side), y: Math.floor(best.y + best.dy * along + py * side) });
-    // Open ground 9 tiles to each side for the first 22 tiles, then four posts across the van's line 9 tiles ahead.
     for (let al = 2; al <= 22; al++) for (let s = -9; s <= 9; s++) g.grid.set(at(al, s).x, at(al, s).y, Tile.Empty);
     for (let s = -2; s <= 1; s++) g.grid.set(at(13, s).x, at(13, s).y, Tile.Low);
     g.player.x = best.x + best.dx * 4 + 0.5;

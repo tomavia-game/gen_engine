@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-/** Runs infra/ops-plan.mjs on two versions of the request file, as the ops-request workflow does. */
 function plan(prev: unknown, next: unknown): { ok: boolean; out: Record<string, string>; text: string } {
   const dir = mkdtempSync(join(tmpdir(), "ops-plan-"));
   writeFileSync(join(dir, "prev.json"), JSON.stringify(prev));
@@ -18,13 +17,12 @@ function plan(prev: unknown, next: unknown): { ok: boolean; out: Record<string, 
   }
 }
 
-const NOTHING = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false", republishMark: "false", republishSim: "false" };
+const NOTHING = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false", republishMark: "false", republishSim: "false", variants: "", variantsApply: "false", variantsDown: "", variantsDownApply: "false" };
 
 describe("the ops request plan", () => {
   it("does nothing when the request did not change, whatever was left in it", () => {
     const left = { note: "x", deleteGames: ["aaaaaaaa1"], publishDrafts: "apply", publishDraftsCount: 3, republish: ["bbbbbbbb1"], republishApply: true };
     expect(plan(left, left).out).toEqual(NOTHING);
-    // Only the note changed: still nothing.
     expect(plan(left, { ...left, note: "y" }).out).toEqual(NOTHING);
   });
 
@@ -40,7 +38,6 @@ describe("the ops request plan", () => {
     expect(noCount.ok).toBe(false);
     expect(noCount.text).toContain("::error");
     expect(plan({}, { publishDrafts: ["dddddddd1", "eeeeeeee1"] }).out).toMatchObject({ drafts: "only", only: "dddddddd1,eeeeeeee1" });
-    // A leftover apply runs again only if its count line changes.
     expect(plan({ publishDrafts: "apply", publishDraftsCount: 7 }, { publishDrafts: "apply", publishDraftsCount: 7, deleteGames: ["aaaaaaaa1"] }).out).toMatchObject({ drafts: "", delete: "aaaaaaaa1" });
   });
 
@@ -78,10 +75,37 @@ describe("the ops request plan", () => {
     expect(all.text).toContain('republishSim goes with named games, never with republish "all"');
     expect(plan({}, { republishSim: true }).ok).toBe(false);
     expect(plan({}, { republish: ["z3kzksdssb3vbgi4"], republishSim: "yes" }).ok).toBe(false);
-    // Without it a republish stays at each game's own version.
     expect(plan({}, { republish: ["z3kzksdssb3vbgi4"] }).out.republishSim).toBe("false");
-    // A leftover republishSim does nothing on a later push.
     const left = { republish: ["z3kzksdssb3vbgi4"], republishSim: true, republishApply: true };
     expect(plan(left, { ...left, note: "later" }).out).toEqual(NOTHING);
+  });
+  it("publishes variant sets as a dry run unless apply is set, and only when this push asks", () => {
+    const dry = plan({}, { publishVariants: ["hud-city", "feel-city"] });
+    expect(dry.out).toMatchObject({ variants: "hud-city,feel-city", variantsApply: "false", variantsDown: "" });
+    expect(dry.text).toContain("::notice title=Variants plan::dry run of publishing hud-city,feel-city");
+    const asked = { publishVariants: ["hud-city", "feel-city"] };
+    expect(plan(asked, { ...asked, publishVariantsApply: true }).out).toMatchObject({ variants: "hud-city,feel-city", variantsApply: "true" });
+    expect(plan({}, { publishVariants: "all", publishVariantsApply: true }).out).toMatchObject({ variants: "all", variantsApply: "true" });
+    const left = { publishVariants: ["hud-city"], publishVariantsApply: true };
+    expect(plan(left, { ...left, note: "later", republish: "all" }).out).toMatchObject({ variants: "", variantsApply: "false", republish: "all" });
+  });
+
+  it("takes variant sets down by name only, and never the sets the same push publishes", () => {
+    expect(plan({}, { unpublishVariants: ["hud-city"] }).out).toMatchObject({ variantsDown: "hud-city", variantsDownApply: "false", variants: "" });
+    expect(plan({}, { unpublishVariants: ["hud-city"], unpublishVariantsApply: true }).out).toMatchObject({ variantsDown: "hud-city", variantsDownApply: "true" });
+    expect(plan({}, { publishVariants: ["text-city"], unpublishVariants: ["hud-city"], unpublishVariantsApply: true }).out).toMatchObject({ variants: "text-city", variantsDown: "hud-city" });
+    for (const bad of [
+      { unpublishVariants: "all" },
+      { publishVariants: ["hud-city"], unpublishVariants: ["hud-city"] },
+      { publishVariants: "all", unpublishVariants: ["hud-city"] },
+      { publishVariants: ["Hud City"] },
+      { publishVariants: ["x; rm -rf"] },
+      { publishVariants: "everything" },
+      { publishVariants: ["hud-city"], publishVariantsApply: "true" },
+    ]) {
+      const r = plan({}, bad);
+      expect(r.ok, JSON.stringify(bad)).toBe(false);
+      expect(r.text).not.toMatch(/^(variants|variantsDown)=/m);
+    }
   });
 });

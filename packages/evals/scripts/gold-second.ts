@@ -1,22 +1,3 @@
-/**
- * A second labeller for the match suite's gold set that is not a Claude model, and the agreement
- * between the two.
- *
- * For each game an OpenAI model gets the game's slots and the same shortlists the first labeller
- * chose from (`labelSlots`, the slots `scripts/gold-candidates.ts` prints), with every asset's id,
- * name, tags and description, and lists the acceptable ids per slot. It never sees the first
- * labeller's answers. One call per game, through the pipeline's router (strict JSON schema, low
- * effort). Writes `src/suites/match/gold/<game>.second.json`, then `gold/agreement.json`.
- *
- *   OPENAI_API_KEY=proxy-injected NODE_USE_ENV_PROXY=1 \
- *     pnpm --filter @gen/evals exec tsx scripts/gold-second.ts [--model gpt-6.2-astra] [--games a,b] [--slots diff.json] [--print] [--agreement]
- *
- * --print writes the first game's request to stdout and calls nothing; --agreement only recomputes
- * agreement.json from the files already written. --slots takes the JSON `scripts/gold-diff.ts --json`
- * writes (or { game: [slot keys] }) and asks only about those slots (a game's added and changed ones):
- * their answers replace the old ones, slots the job no longer asks are dropped, the rest are kept, and
- * the call is recorded under `updates` beside the first call's prompt hash.
- */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { CostMeter, createModels } from "@gen/pipeline";
@@ -38,7 +19,6 @@ const opt = (k: string) => {
 const model = opt("--model") ?? "gpt-6.2-astra";
 const only = opt("--games")?.split(",");
 const m = libraryManifest();
-/** --slots: per game, the slot keys to ask again (gold-diff's added and changed, or a plain list). */
 const slotsFile = opt("--slots");
 const ask: Record<string, string[]> | undefined = slotsFile
   ? Object.fromEntries(Object.entries(JSON.parse(readFileSync(slotsFile, "utf8")) as Record<string, string[] | { added: string[]; changed: string[] }>)
@@ -68,7 +48,6 @@ if (!args.includes("--agreement")) {
   const rawDir = path.join(REPO, "packages/evals/out/raw/gold-second");
   mkdirSync(rawDir, { recursive: true });
   const date = new Date().toISOString().slice(0, 10);
-  // Games run at once: six calls is well inside the provider's limits and keeps the wall time short.
   await Promise.all(games.map(async (g) => {
     const all = labelSlots(g, m);
     const previous = ask ? loadSecond(g.id) : undefined;
@@ -85,7 +64,6 @@ if (!args.includes("--agreement")) {
     const labelledBy = `openai:${model}, from library descriptions`;
     let file: SecondGold = { game: g.id, labelledBy, date, promptHash: hash, slots: labelled };
     if (previous) {
-      // Keep the answers to slots still asked and not asked again; drop slots the job no longer asks.
       const kept = Object.fromEntries(Object.entries(previous.slots).filter(([k]) => all.some((s) => s.key === k) && !labelled[k]));
       const merged = Object.fromEntries(all.filter((s) => kept[s.key] || labelled[s.key]).map((s) => [s.key, labelled[s.key] ?? kept[s.key]!]));
       if (previous.labelledBy !== labelledBy) throw new Error(`${g.id}: the kept answers are from ${previous.labelledBy}; relabel the whole game with ${model} instead`);
@@ -97,8 +75,6 @@ if (!args.includes("--agreement")) {
   console.log(`spend: $${meter.usd.toFixed(4)} over ${meter.calls.length} calls (${meter.calls.filter((c) => !c.ok).length} failed)`);
 }
 
-// Agreement over every game that has both files, from the files alone (each slot's candidates are the
-// shortlist the first labeller recorded), so it does not move when the library does.
 const perGame: AgreementFile["games"] = {};
 const all: SlotPair[] = [];
 let second = "";

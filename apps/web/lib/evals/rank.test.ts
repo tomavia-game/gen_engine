@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { EvalIndex, IndexEntry, MetricDef, Stat, SuiteInfo } from "@gen/evals/record";
 import { barMax, bestPerColumn, CONTRACT_REASONS, contractReason, coverage, latestRuns, leaderboards, lineupsWith, overview, rankOf, rankOn, reportedMetrics, UNRANKED, unrankedRuns } from "./rank";
 
-/** A stat with three repetitions and a narrow spread around the mean, so distinct means do not tie. */
 const st = (mean: number, n = 4, reps = 3): Stat => ({ mean, min: mean, max: mean, n, reps, repMin: mean, repMax: mean });
 const metric = (id: string, better: MetricDef["better"], extra: Partial<MetricDef> = {}): MetricDef => ({ id, label: id, about: "", unit: "count", better, kind: "measured", ...extra });
 
@@ -37,17 +36,14 @@ describe("leaderboards", () => {
     expect(boards.map((b) => b.category)).toEqual(["cost", "complexity", "speed_generation", "speed_combination", "bugs", "validity", "judged"]);
     const cost = boards[0]!;
     expect(cost.blocks).toHaveLength(1);
-    // b's price is an estimate, so it is listed but not ranked on a dollar column; c then leads alone.
     expect(cost.blocks[0]!.ranked.map((r) => [r.entry.subject.id, r.rank, r.tied])).toEqual([["c", 1, false], ["a", 2, false]]);
     expect(cost.blocks[0]!.unranked.map((r) => [r.entry.subject.id, r.reason])).toEqual([["b", CONTRACT_REASONS.estimate]]);
     expect(boards.find((b) => b.category === "complexity")!.blocks).toEqual([]);
-    // games declares a bugs metric but has no runs: the block stays, with no rows.
     const bugs = boards.find((b) => b.category === "bugs")!;
     expect(bugs.blocks).toHaveLength(1);
     expect(bugs.blocks[0]!.ranked).toEqual([]);
     expect(bugs.blocks[0]!.unranked).toEqual([]);
     const judged = boards.find((b) => b.category === "judged")!.blocks[0]!;
-    // One judged run has nothing to be ranked against: listed with the reason, never "1st of 1".
     expect(judged.ranked).toEqual([]);
     expect(judged.unranked.map((r) => [r.entry.subject.id, r.reason])).toEqual([["a", "nothing to rank it against on the same items"]]);
     expect(judged.max).toBe(5);
@@ -60,11 +56,9 @@ describe("tables", () => {
     expect(latest).toHaveLength(3);
     expect(reportedMetrics(suite, latest).map((m) => m.id)).toEqual(["usd", "valid", "bytes", "judged.fit"]);
     const best = bestPerColumn(suite.metrics, latest);
-    // b's dollars are estimated: never the best on a dollar column.
     expect([...best.get("usd")!]).toEqual(["c"]);
     expect([...best.get("valid")!]).toEqual(["b"]);
     expect(best.has("bytes")).toBe(false);
-    // A single row is not "best" of anything.
     expect(best.has("judged.fit")).toBe(false);
   });
 
@@ -90,7 +84,7 @@ describe("the ranking rule on the site", () => {
     schema: 1, suites: [suite], totalSpendUsd: 0,
     runs: [
       entry("a", { valid: spread(0.9, 0.85, 0.95) }),
-      entry("b", { valid: spread(0.8, 0.7, 0.86) }), // overlaps a: tie
+      entry("b", { valid: spread(0.8, 0.7, 0.86) }),
       entry("c", { valid: spread(0.5, 0.45, 0.55) }),
       entry("few", { valid: spread(0.99, 0.99, 0.99, 2) }),
       entry("old", { valid: { mean: 1, min: 1, max: 1, n: 3 } }, { code: undefined, library: undefined, date: "2026-12-01T00:00:00.000Z" }),
@@ -107,7 +101,6 @@ describe("the ranking rule on the site", () => {
     ]);
     expect(rankOf(latestRuns(idx), suite.metrics[1]!, "b")).toEqual({ rank: 1, tied: true, of: 3 });
     expect(rankOf(latestRuns(idx), suite.metrics[1]!, "few")).toEqual({ reason: "fewer than three repetitions" });
-    // Both rows tied at the top are best; an unranked row is never best, even with a higher mean.
     expect(bestPerColumn(suite.metrics, latestRuns(idx)).get("valid")).toEqual(new Set(["a", "b"]));
   });
 

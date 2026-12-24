@@ -1,10 +1,3 @@
-/**
- * One character, one look (issue #62): a named character who is also a boss (the same id or the same name) is
- * drawn with one asset as a person and as the boss, generated once if needed, at person scale as the NPC.
- * The three characters are the study's (2026-12-14): Governor Calder (ringside-couriers), Victor Krall
- * (cannery-row) and Rumble (sky-shepherd). Set STUDY_DIR to a folder of the study's `<slug>.json` bundles to
- * run the same check on their full specs as well.
- */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -34,7 +27,6 @@ function job(spec: GameSpec, env: Record<string, string> = {}) {
   return new AssetJob(run);
 }
 
-/** The fixture with its first NPC turned into its first boss's other self (the same id), with the study's looks. */
 function twin(base: GameSpec, npcTags: string, bossTags: string, byName = false): { spec: GameSpec; npc: string; boss: string } {
   const b = base.bosses[0]!;
   const n = base.npcs[0]!;
@@ -81,7 +73,6 @@ describe("a character who is an NPC and a boss has one look (#62)", () => {
   });
 
   it("a boss sprite generated for this game is the NPC's too, drawn at person scale", async () => {
-    // A boss nothing in the library draws (a tabby cat): its sprite is generated.
     const t = twin(FIXTURES[fixtures[0]!]!, "small grey tabby cat in a waistcoat", "huge grey tabby cat in a waistcoat");
     const { n, b } = await resolveTwin(t.spec, t.npc, t.boss);
     expect(b.asset).toBe(t.boss.replace(/^/, "gen:"));

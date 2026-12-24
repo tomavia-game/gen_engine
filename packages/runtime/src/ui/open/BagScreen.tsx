@@ -1,9 +1,3 @@
-/**
- * Items and crafting (menus "inventory" and "craft"). Items is a grid with counts;
- * block items can be placed from here. Crafting lists recipes by the station they
- * need, craftable first, each with its inputs (held / needed) and one sentence on
- * what is missing ("You need 2 more Stone", "Needs a Furnace nearby").
- */
 import { useMemo, useRef, useState, type ReactElement } from "react";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";

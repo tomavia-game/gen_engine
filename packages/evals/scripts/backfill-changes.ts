@@ -1,15 +1,3 @@
-/**
- * Adds the `changesTold` column to a finished games run from its raw records, without a model call:
- *
- *   pnpm --filter @gen/evals exec tsx scripts/backfill-changes.ts <run file> <raw dir> [--date yyyy-mm-dd]
- *
- * `<raw dir>` holds the run's `<item>--rep<N>.json` records (out/raw/games/<line-up>/, or the evals
- * workflow's artifact). The count is read the way the suite reads it (collect.ts, changesOf): the
- * record's `changes` when it kept them, else its "changed: " notes. Each shipped item gets the
- * column only when its record is found and matches the item (same ok, seconds and dollars); a failed
- * item reports none, as in a fresh run. The summary is recomputed with the runner's own summariseSuite
- * and the script refuses to write when any other number, item or the items' order would change.
- */
 import { existsSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -47,7 +35,6 @@ for (const it of run.items) {
     continue;
   }
   const raw = JSON.parse(readFileSync(file, "utf8")) as GameRaw;
-  // The raw folder is overwritten by later runs of the same line-up: take only the record of this run.
   if (raw.ok !== it.ok || raw.seconds !== it.seconds || raw.usd !== it.usd) {
     skipped.push(`${key}: the raw record is from another run (ok ${raw.ok}, ${raw.seconds}s, $${raw.usd})`);
     continue;
@@ -75,7 +62,6 @@ if (changed) {
   ].join(""));
 }
 
-// Nothing else may move: every other metric, flag, tally, excerpt and the items' order, every other summary entry.
 const strip = (items: EvalItem[]) => items.map((i) => {
   const { changesTold: _c, ...metrics } = i.metrics;
   return { ...i, metrics };

@@ -1,8 +1,3 @@
-/**
- * Test doubles: a virtual clock, a fake model layer that answers each stage
- * with sections derived from a fixture after a configurable simulated
- * latency, and an in-memory host.
- */
 import type { AssetManifest, GameSpec, PipelineHost, ProgressUpdate, Shot } from "@gen/spec";
 import { decompile } from "../compile/decompile";
 import { decompileStory } from "../compile/open/decompile";
@@ -14,11 +9,6 @@ import type { ImageRequest, ImageResult, JsonRequest, Models, Moderation, Vision
 import type { Clock } from "../util/clock";
 import { deflateSync } from "node:zlib";
 
-/**
- * Discrete-event virtual time: sleepers wake in time order, and time jumps to
- * the next wake-up only once every concurrent task is waiting, so parallel
- * calls overlap in virtual time as they would in real time.
- */
 export class VirtualClock implements Clock {
   t = 1_000_000;
   private pending: { at: number; resolve: () => void }[] = [];
@@ -49,17 +39,13 @@ export class VirtualClock implements Clock {
 }
 
 export interface FakeOptions {
-  /** Simulated seconds per call label (default 1 s). */
   latency?: Record<string, number>;
-  /** Override what a label returns. */
   answers?: Record<string, (req: JsonRequest) => unknown>;
-  /** Labels that throw. */
   fail?: string[];
 }
 
 export class FakeModels implements Models {
   readonly calls: string[] = [];
-  /** Every JSON request, in call order (tests read prompts from it). */
   readonly requests: JsonRequest[] = [];
   readonly images: string[] = [];
   constructor(private spec: GameSpec, private clock: VirtualClock, private meter: CostMeter, private opts: FakeOptions = {}) {}
@@ -96,12 +82,10 @@ export class FakeModels implements Models {
       repair_skeleton: d.skeleton,
       repair_encounters: d.encounters,
       repair_tables: d.tables,
-      // A tester who understood everything; tests that want a confused one override this label.
       comprehension: (() => {
         const t = truthOf(this.spec);
         return { goal: `Win: ${t.goalNames.join(", ")}`, firstStep: t.firstStep, where: t.firstPlace || t.startRegion, confusing: "" };
       })(),
-      // Open worlds: a tester who understood every story mission's offer (K1).
       comprehension_missions: {
         missions: missionLooks(this.spec).map((l) => {
           const t = missionTruth(this.spec, this.spec.quests.find((q) => q.id === l.quest)!);
@@ -110,14 +94,12 @@ export class FakeModels implements Models {
       },
       text_repair: { lines: [] },
       content_review: { violations: [] },
-      // Open worlds (docs/OPENWORLD.md).
       ...(d.open
         ? {
             brief_open: d.open.briefOpen,
             sandbox: d.open.sandbox ?? { vehicles: [], factions: [], peds: [], guns: [] },
             crafting: d.open.crafting ?? { blocks: [], recipes: [], tools: [], materials: [] },
             missions: d.open.missions,
-            // The fleshed-out parts (docs/FLESHOUT.md): a compiled game's own, else ones made from its tables.
             streets: d.open.streets ?? fakeStreets(this.spec),
             wild: d.open.wild ?? fakeWild(this.spec),
             repair_streets: d.open.streets ?? fakeStreets(this.spec),
@@ -126,7 +108,6 @@ export class FakeModels implements Models {
             repair_sandbox: d.open.sandbox,
             repair_crafting: d.open.crafting,
             repair_missions: d.open.missions,
-            // The story bible and the missions of each act (stages/story.ts).
             story: fakeStory(this.spec),
             ...Object.fromEntries([1, 2, 3].flatMap((act) => {
               const acts = fakeActs(this.spec);
@@ -180,10 +161,6 @@ export function fakeHost(opts: { env?: Record<string, string>; shots?: Shot[] | 
   return { host, progress, stored };
 }
 
-/**
- * A streets section for a fixture: its pedestrians' small talk, a side job in each of two
- * districts, a place to buy, armour from its first shopkeeper, a companion, notes and a collectible.
- */
 export function fakeStreets(spec: GameSpec): StreetsOut {
   const districts = spec.regions.filter((r) => r.district && !r.district.safe);
   const car = (spec.vehicles ?? []).find((v) => v.kind === "car" && !v.siren)?.id ?? "";
@@ -208,7 +185,6 @@ export function fakeStreets(spec: GameSpec): StreetsOut {
   };
 }
 
-/** A wild section for a fixture: prey, a herd animal, a pet, a steed and a fish, their foods, a crop and the rod. */
 export function fakeWild(spec: GameSpec): WildOut {
   const plant = (spec.blocks ?? []).find((b) => b.kind === "plant" && b.abundance > 0)?.id ?? "";
   const wild = spec.regions.find((r) => r.district && !["downtown", "residential", "industrial", "harbor", "oldtown"].includes(r.district.style))?.id ?? "";
@@ -238,11 +214,6 @@ export function fakeWild(spec: GameSpec): WildOut {
   };
 }
 
-/**
- * The act of each mission of a fixture for the fake story: the story missions split into
- * three runs in order (the finale in the last), side content in the act of what it requires.
- * A spec that already has acts keeps them.
- */
 export function fakeActs(spec: GameSpec): Map<string, number> {
   const out = new Map<string, number>();
   const missions = spec.quests.filter((q) => q.mission);
@@ -253,7 +224,6 @@ export function fakeActs(spec: GameSpec): Map<string, number> {
   return out;
 }
 
-/** A story bible for a fixture: its people as the cast, the last one the rival, its missions in three acts, two endings. */
 export function fakeStory(spec: GameSpec): StoryOut {
   if (spec.open?.story) return decompileStory(spec);
   const acts = fakeActs(spec);
@@ -283,7 +253,6 @@ export function fakeStory(spec: GameSpec): StoryOut {
   };
 }
 
-/** An intake answer in the current schema: view and genre known, the rest guessed. */
 export function fakeIntake(view: "side" | "top", over: Record<string, unknown> = {}, genre = view === "side" ? "action_platformer" : "top_down_adventure") {
   return {
     safety: "ok", refusal: "", summary: "A test game.", references: [], secondaryGenre: "none", toneWords: "hopeful", tags: ["boss"],
@@ -294,7 +263,6 @@ export function fakeIntake(view: "side" | "top", over: Record<string, unknown> =
   };
 }
 
-/** A real RGBA PNG: transparent with an opaque block in the middle, so sprite processing has something to trim. */
 export function fakePng(w: number, h: number): Uint8Array {
   const raw = Buffer.alloc((w * 4 + 1) * h);
   for (let y = 0; y < h; y++) {

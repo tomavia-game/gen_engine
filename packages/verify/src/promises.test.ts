@@ -28,7 +28,6 @@ describe("promises the final game keeps", () => {
     expect(evaluateItem(s, { id: "c_dash", text: "", check: "has_ability", ref: "dash", n: 0 }).pass).toBe(false);
     const hits = unkeptPromiseHits(s);
     expect(hits.find((h) => h.path === "meta.tagline")?.names.sort()).toEqual(["Ember Boots", "dash"]);
-    // The boots' own description is read only by whoever holds them.
     expect(hits.some((h) => /^items\[\d+\]\.desc$/.test(h.path) && s.items[Number(/\d+/.exec(h.path)![0])]!.id === "ember_boots")).toBe(false);
     const issues = createStaticCheck()(s).issues.filter((i) => i.code === "text.promise_unkept");
     expect(issues.some((i) => i.path === "meta.tagline" && i.severity === "warn")).toBe(true);
@@ -44,7 +43,6 @@ describe("promises the final game keeps", () => {
     const w = quest(s, "m4_witness");
     w.stages[1]!.text = "Lead Ines to Gull Hall without being seen";
     expect(unkeptConditions(s).some((h) => h.quest === s.quests.indexOf(w) && h.stage === 1)).toBe(true);
-    // A taught skill is not a condition ("Rook teaches you to sneak").
     w.desc = "Rook teaches you to sneak past the Watch.";
     expect(unkeptConditions(s).some((h) => h.quest === s.quests.indexOf(w) && h.stage === -1)).toBe(false);
     w.stages[1]!.text = "Get Ines to Gull Hall before time runs out";
@@ -81,12 +79,9 @@ describe("promises the final game keeps", () => {
   it("Fogbound Isle (#25): the description's Wooden Pick is no stage's ref, and the Stone Pick is asked twice", () => {
     const s = fogboundExcerpt();
     const qi = (id: string) => s.quests.findIndex((q) => q.id === id);
-    // "Wooden Pick" in text names the item called "Wood Pick".
     expect(nameForms("Wood Pick")).toContain("Wooden Pick");
     expect(itemsNamed(s, "craft a workbench and a Wooden Pick").map((i) => i.id)).toEqual(["wood_pick"]);
-    // Text check: an item a mission's description names is the ref of one of its stages.
     expect(strayItems(s).filter((h) => h.stage === -1).map((h) => [h.quest, h.items])).toEqual([[qi("a_pick_of_driftwood"), ["wood_pick"]]]);
-    // Static check: one-off craft targets are unique across the story missions.
     expect(repeatedCrafts(s)).toEqual([{ quest: qi("stone_from_fernwood"), stage: 3, item: "stone_pick", first: "a_pick_of_driftwood" }]);
     const issues = createStaticCheck()(s).issues;
     expect(issues.some((i) => i.code === "open.craft_repeated" && i.path === `quests[${qi("stone_from_fernwood")}].stages[3].objective`)).toBe(true);
@@ -96,7 +91,6 @@ describe("promises the final game keeps", () => {
   it("repeated crafts are read in story order, not list order", () => {
     const s = vale();
     expect(storyOrder(s).map((i) => s.quests[i]!.id)).toEqual(s.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.id));
-    // The stone mission listed first still comes after the first pick in the story.
     const q1 = quest(s, "q1_first_light");
     q1.stages[4]!.objective.ref = "stone_pick";
     const q3 = quest(s, "q3_stone");
@@ -130,7 +124,6 @@ describe("counts quoted in text (#20)", () => {
     s.dialogues[0]!.nodes[0]!.text = "Bring me 7 Ember Shards. Then defeat 2 Frost Mites. It costs 40 coins.";
     const hits = quotedCountHits(s);
     expect(hits.map((h) => [h.name, h.said, h.asked])).toEqual([["Ember Shard", 7, 5]]);
-    // Asked in two sizes: no single count to hold the text to.
     s.quests.push({ ...s.quests.find((q) => q.id === "old_flames")!, id: "more_flames", stages: [{ text: "Gather ember shards", objective: { type: "collect", ref: "ember_shard", n: 9, to: "" }, then: [] } as never] });
     expect(quotedCountHits(s).filter((h) => h.path.startsWith("dialogues"))).toEqual([]);
   });

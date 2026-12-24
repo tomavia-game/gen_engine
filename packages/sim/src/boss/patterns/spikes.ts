@@ -1,16 +1,3 @@
-/**
- * spikes: ground erupts where it was marked.
- *
- * Side view: the arena floor is cut into two-tile strips; every other strip
- * is marked with a rect telegraph and erupts for a moment (jump them or stand
- * on an unmarked strip). Power 3+ follows with the other strips, told only
- * once the first spikes have gone down, so stepping across is always safe.
- *
- * Top view: lines of spikes from the boss to the arena edge, one aimed at the
- * player and the others evenly around; power 3+ adds a rotated second set,
- * power 4+ also erupts a patch under the player. Each line or patch is
- * marked first.
- */
 import { Team, type Entity } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, halt, sense, tellReady } from "../../ai/helpers";

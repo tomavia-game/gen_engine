@@ -1,16 +1,7 @@
-/**
- * Prompts of a revision (revise/, docs/feedback/streams/e-revise.md): the triage call
- * that reads a creator's change request against the game, and the edit calls that
- * rewrite only the sections the request touches. New text only: no prompt of the build
- * changes, so the default path's recorded prompts (elements/identity.test.ts) stay as
- * they are. Each `system` is byte-stable per section and view, so it caches.
- */
 import { MUSIC_MOODS, SFX_KITS, TREATMENTS, UI_THEMES, type View } from "@gen/spec";
 import { HOUSE } from "./stages";
 import { vocabText } from "./vocab";
 import { stageSkills, type PromptStage } from "./skills";
-
-/* ------------------------------------------------------------------ triage */
 
 export const TRIAGE_SYSTEM = `You read a change request for a small 2D game that is already made, and decide what it touches and whether this engine can do it.
 The engine is fixed: it plays games written in its own vocabulary of regions, enemies, bosses, items, weapons, people, quests (missions in an open world), dialogue and text, palettes and music moods. A change it can make is one that edits, adds or removes those.
@@ -37,8 +28,6 @@ Rules:
 - "parts" splits the request into its separate asks (at most six), each with "ask" (that part in the creator's own words, short), "kind" (text: words or names; look; difficulty; add; remove; move: a thing to another place or time; rule: how the game plays, is won or lost; other) and "ref" (the id from the summary of the thing it is about, or "").
 - Never write numbers for health, damage or speed: directions and amounts only.`;
 
-/* ------------------------------------------------------------------- check */
-
 export const CHECK_SYSTEM = `You check whether an edit to a small game made what its creator asked for. You are given the request, its parts, the change list the creator will read, and facts about what differs in the game, thing by thing. Those facts are all you know about the game.
 For each part, answer:
 - done: the facts show this part was made.
@@ -59,7 +48,6 @@ export function checkUser(request: string, parts: string[], listed: string[], fa
 export function triageUser(request: string, digest: string, earlier: string[], cannot: readonly string[] = []): string {
   return [
     `The game as it is now (ids and essentials):\n${digest}`,
-    // revise/capabilities.ts: what the engine cannot make, true of this game.
     cannot.length ? `What this engine cannot make for this game:\n${cannot.map((c) => `- ${c}`).join("\n")}` : "",
     earlier.length ? `Changes the creator already made to this game, oldest first (already done):\n${earlier.map((e) => `- ${e}`).join("\n")}` : "",
     `The creator's new change request:\n"""${request}"""`,
@@ -67,26 +55,17 @@ export function triageUser(request: string, digest: string, earlier: string[], c
   ].filter(Boolean).join("\n\n");
 }
 
-/* -------------------------------------------------------------------- edit */
-
-/** The skills each section's editor loads (the stage that first wrote it). */
 const SECTION_SKILLS: Record<string, PromptStage> = {
   skeleton: "skeleton", narrative: "narrative", encounters: "encounters", tables: "tables",
   briefOpen: "brief_open", sandbox: "sandbox", crafting: "crafting", missions: "missions", streets: "streets", wild: "wild",
 };
 
-/**
- * The editor of one section. `section` is the authoring stage ("skeleton", "narrative",
- * "encounters", "tables", or an open-world section); a "text" editor may change wording
- * and names but nothing that changes how the game plays, a "look" editor look tags only.
- */
 export function reviseSystem(view: View, open: boolean, section: string, mode: "free" | "text" | "look"): string {
   const job = mode === "text"
     ? `- This request changes words only. Change names and player-facing text (names, titles, descriptions, dialogue lines, intro, goal, win and lose text). Never change ids, numbers, tiers, kinds, positions, references, conditions or actions, never add or remove entries, and leave "remove" empty.`
     : mode === "look"
     ? `- This request changes how things look. Change only look tags (the words that describe how a character or thing looks). Never change anything else, never add or remove entries, and leave "remove" empty.`
     : `- Change, add or remove entries as the request needs, and nothing else. A new entry has a new lower_snake_case id that no existing entry uses; every reference uses an id from the game summary or one you add. To remove an entry, put its id in "remove" and do not return it.`;
-  // Editors that may change only words or look tags never choose vocabulary: they go without its listing (most of the prompt).
   const vocab = mode === "free" ? `\n\n${vocabText(view, ["all"], open)}` : "";
   return `${HOUSE}${vocab}
 
@@ -97,7 +76,7 @@ The game is already made and playable. Its creator asked for one change. You rec
 ${job}
 - Keep the game the same game: its names, story, places and style stay as they are unless the request asks to change them. Keep every id you return exactly as it is.
 - When a change touches something written elsewhere (a renamed person is named in dialogue), change it here only if it is in your part; other parts are edited separately.
-- Player-facing text follows the skills below: plain, specific, short, telling the player what to do, using the game's own names.
+- Player-facing text follows the skills below: short, specific to this game, in the game's own names.
 - Tiers are 1 to 5; never write raw numbers for health, damage or speed.
 
 ${stageSkills(SECTION_SKILLS[section] ?? "repair", open)}`;
@@ -109,7 +88,6 @@ export function reviseUser(o: { briefJson: string; digest: string; request: stri
     `The whole game (ids and essentials):\n${o.digest}`,
     o.earlier.length ? `Changes the creator already made (keep them done):\n${o.earlier.map((e) => `- ${e}`).join("\n")}` : "",
     `The creator's change request:\n"""${o.request}"""`,
-    // The second attempt of a change the playtest could not finish (revise/again.ts); absent on a first attempt.
     o.feedback ?? "",
     o.others ? `Other entries of this part, which the request does not concern and which stay as they are (id and name only; refer to them by id, never return them):\n${o.others}` : "",
     `Current entries of the part you edit (${o.part}):\n${o.currentJson}`,
@@ -117,13 +95,6 @@ export function reviseUser(o: { briefJson: string; digest: string; request: stri
   ].filter(Boolean).join("\n\n");
 }
 
-/* ------------------------------------------------- direct text and look edits */
-
-/**
- * The text editor of a revision that changes words only (revise/direct.ts): it sees the
- * lines the request concerns, each under its stable key, and returns rewrites by key and
- * renames. Byte-stable, so it caches.
- */
 export function reviseTextSystem(): string {
   return `${HOUSE}
 
@@ -149,7 +120,6 @@ export function reviseTextUser(o: { request: string; earlier: string[]; names: s
 
 const vocabLines = (t: Record<string, { desc: string; enabled?: boolean }>) => Object.entries(t).filter(([, e]) => e.enabled !== false).map(([k, e]) => `- ${k}: ${e.desc}`).join("\n");
 
-/** The look editor of a revision: art treatment, interface theme, sounds, music moods, region palettes and look tags. */
 export function reviseLookSystem(palettes: string): string {
   return `${HOUSE}
 

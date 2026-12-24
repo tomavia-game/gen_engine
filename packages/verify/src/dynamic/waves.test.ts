@@ -1,7 +1,3 @@
-/**
- * A nine-wave night arena whose mix holds a heavy brute and shooters (issue #11): wave 1
- * fields only the region's easiest enemies, so the low-skill bot clears it without falling.
- */
 import { describe, expect, it } from "vitest";
 import { Flag, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -54,7 +50,6 @@ describe("a defend stage against the bot (#9)", () => {
       base.quests[0]!.stages = [{ text: "Protect the Road Pylon", objective: { type: "defend", ref: "road_pylon", to: "", n: 20 }, then: [] }];
       const spec = staticCheck(base).spec;
       const sim = createSim({ spec, world: buildWorld(spec, seed), seed });
-      // The stage's clock runs only while hostiles are at the pylon (DEFEND.threat): count the seconds they were.
       let threatened = 0;
       const step = sim.step.bind(sim);
       sim.step = (input) => {
@@ -64,7 +59,6 @@ describe("a defend stage against the bot (#9)", () => {
       };
       const r = new Bot(sim, spec, { seed, skill: "low", maxSeconds: 240 }).run().result;
       expect(`${seed}: ${r.outcome} ${r.kills > 0}`).toBe(`${seed}: won true`);
-      // Held for its 20 seconds under attack, not by standing beside it with nothing coming.
       expect(threatened, `seed ${seed}`).toBeGreaterThanOrEqual(20 - 0.5);
     }
   });

@@ -1,8 +1,3 @@
-/**
- * The chase is fair at five stars (issue: police appeared on the player's bumper): pursuers on foot and
- * in cars first appear beyond what any of the three cameras shows, cars join one by one with their
- * sirens, and the map shows them coming.
- */
 import { describe, expect, it } from "vitest";
 import { CAMERA, OPEN_FAIR, WANTED } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -11,11 +6,6 @@ import { isDriving } from "../core";
 import { ROAD_Y, cityVehicleSpec, hold, rideAt, vehicleGame } from "../vehicles/testkit";
 import { crime } from "./data";
 
-/**
- * The furthest a camera shows anything, by camera, on foot or driving: the overhead camera's far corner
- * on a phone held sideways (OPEN_FAIR.hostileEdge past the view radius); the chase and first-person
- * cameras fade everything out across CAMERA.fadeBand inside OPEN_FAIR.view and draw nothing beyond it.
- */
 function seen(g: Game): Record<"overhead" | "chase" | "first", number> {
   const drive = isDriving(g);
   const view = drive ? OPEN_FAIR.view.drive : OPEN_FAIR.view.foot;
@@ -24,7 +14,6 @@ function seen(g: Game): Record<"overhead" | "chase" | "first", number> {
 }
 
 function watch(g: Game) {
-  // By object, not id: ids of removed entities are used again.
   const known = new WeakSet<Entity>(g.state.entities as Entity[]);
   const bad: string[] = [];
   const cars: number[] = [];
@@ -67,7 +56,6 @@ describe("five stars: a chase the player can see coming", () => {
     crime(g).spawnT = 0;
     const w = watch(g);
     let marked = 0;
-    // East along the long street and back, keeping the level.
     for (const dir of [1, -1, 1]) {
       hold(g, 8, dir, 0, 0, () => {
         w.check();

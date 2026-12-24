@@ -1,14 +1,9 @@
-/**
- * A stand-in for the rendered game, assembled from the spike art, so HUD
- * legibility is judged over something as busy as a real frame.
- */
 import type { CSSProperties, ReactElement } from "react";
 import type { GameSpec } from "@gen/spec";
 import { TitleArt } from "../src/ui/screens/TitleArt";
 
 const SPIKE = "../../../library/_spike";
 
-/** Cell of the 3x3 props sheet as a positioned sprite. */
 function Prop({ cell, x, y, h, flip }: { cell: number; x: string; y: string; h: string; flip?: boolean }): ReactElement {
   const col = cell % 3;
   const row = Math.floor(cell / 3);

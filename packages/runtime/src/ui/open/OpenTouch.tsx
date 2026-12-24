@@ -1,14 +1,3 @@
-/**
- * Touch controls of an open world. The input layer decides the layout
- * (`touchLayout`: foot, drive or build) and what every control means; this draws it
- * and feeds `GameInput.touch`:
- * - foot: the classic touch controls plus the layout's extras (reload, swap);
- * - drive: the left stick steers (point where to go), Brake, Drift, Get out, Horn,
- *   Fire when armed;
- * - build: Place and Mine, Next and Prev block, Done, and a tap on the world picks
- *   the cell to build on.
- * The top row (map, crafting, build) is drawn beside the minimap by OpenHud.
- */
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactElement } from "react";
 import { useHud } from "../context";
 import { Icon, type IconName } from "../icons";
@@ -32,7 +21,6 @@ function OpenTouchButton({ c, touch }: { c: TouchControl; touch: TouchLayoutOpti
   };
   const pressRef = useRef(press);
   pressRef.current = press;
-  // Never leave a button held when the layout changes under the thumb.
   useEffect(() => () => pressRef.current(false), []);
   const big = c.size === "big";
   const icon = (ICONS.has(c.icon) ? c.icon : "plus") as IconName;
@@ -58,13 +46,11 @@ function OpenTouchButton({ c, touch }: { c: TouchControl; touch: TouchLayoutOpti
   );
 }
 
-/** In build mode, a tap on the buttons' side of the world (the right, or the left with the stick on the right) picks the cell to build on. */
 function TapLayer({ mirrored }: { mirrored: boolean }): ReactElement {
   const { game } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => () => game?.touch.clearTap(), [game]);
   const tap = (e: RPointerEvent<HTMLDivElement>) => {
-    // CSS pixels in the game element: the HUD root covers it exactly.
     const root = ref.current?.closest(".gx-root")?.getBoundingClientRect();
     if (!root || !game) return;
     game.touch.activity();

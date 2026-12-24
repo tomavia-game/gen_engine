@@ -1,13 +1,3 @@
-/**
- * Swept AABB-vs-tile movement for both views.
- *
- * Motion is split into sub-steps no longer than STEP tiles per axis, so even
- * a ground pound at 30 tiles/s (0.5 tiles per tick) cannot tunnel through a
- * one-tile floor. X resolves before Y in each sub-step.
- *
- * Side view boxes hang above the feet (y is the bottom); top view boxes are
- * centred on (x, y).
- */
 import { Tile } from "@gen/spec";
 import type { Entity } from "../entity";
 import { M, blocks, type Grid } from "./grid";
@@ -22,7 +12,6 @@ const STEP = 0.45;
 const top = (g: Grid, e: Entity) => (g.side ? e.y - e.h : e.y - e.h / 2);
 const bot = (g: Grid, e: Entity) => (g.side ? e.y : e.y + e.h / 2);
 
-/** Does a one-way surface at row r, column c hold this mover? */
 function oneWayAt(g: Grid, e: Entity, c: number, r: number, prevBottom: number): boolean {
   if (!g.side || (e.mask & M.OneWay) === 0 || e.dropT > 0) return false;
   const t = g.at(c, r);
@@ -62,7 +51,6 @@ function rowBlocked(g: Grid, e: Entity, r: number, x0: number, x1: number): bool
   return false;
 }
 
-/** Returns HIT_U / HIT_D or 0. */
 function resolveY(g: Grid, plats: readonly Entity[] | null, e: Entity, dy: number, prevBottom: number, cc: number): number {
   const hw = e.w / 2;
   const x0 = e.x - hw;
@@ -105,7 +93,6 @@ function resolveY(g: Grid, plats: readonly Entity[] | null, e: Entity, dy: numbe
   const t = top(g, e);
   const r = Math.floor(t + EPS);
   if (!rowBlocked(g, e, r, x0, x1)) return 0;
-  // Corner correction: if only a sliver of the head clips a corner, slide around it.
   if (cc > 0) {
     const cl = Math.floor(x0 + EPS);
     const cr = Math.floor(x1 - EPS);
@@ -130,7 +117,6 @@ function resolveY(g: Grid, plats: readonly Entity[] | null, e: Entity, dy: numbe
   return HIT_U;
 }
 
-/** Would the body overlap a blocking tile at x? */
 function colBlocked(g: Grid, e: Entity, x: number): boolean {
   const r0 = Math.floor(top(g, e) + EPS);
   const r1 = Math.floor(bot(g, e) - EPS);
@@ -138,17 +124,10 @@ function colBlocked(g: Grid, e: Entity, x: number): boolean {
   return false;
 }
 
-/**
- * Top view (#28): a body pushing straight along one axis into a tile corner it only clips by
- * up to `cc` steps aside, at most `step` this tick, so it slides past instead of snagging (a
- * tree line, a crate, a fence end). Only when the side step leaves the body clear and the way
- * ahead open. `axis` is the blocked axis, `dir` its sign. Returns true when it stepped.
- */
 export function slideCorner(g: Grid, e: Entity, axis: "x" | "y", dir: number, cc: number, step: number): boolean {
   if (g.side || cc <= 0 || step <= 0 || dir === 0) return false;
   const PROBE = 0.05;
   const hw = e.w / 2, hh = e.h / 2;
-  // Cells just ahead, across the body's width on the other axis: which of them block.
   const ahead = axis === "x" ? Math.floor(dir > 0 ? e.x + hw + PROBE : e.x - hw - PROBE) : Math.floor(dir > 0 ? e.y + hh + PROBE : e.y - hh - PROBE);
   const lo = axis === "x" ? e.y - hh : e.x - hw;
   const hi = axis === "x" ? e.y + hh : e.x + hw;
@@ -160,7 +139,6 @@ export function slideCorner(g: Grid, e: Entity, axis: "x" | "y", dir: number, cc
     }
   }
   if (first === Infinity) return false;
-  // Shift so the body passes beside the blocking cells: before the first or after the last.
   const shifts = [first - hi - EPS, last + 1 - lo + EPS].filter((d) => Math.abs(d) <= cc).sort((a, b) => Math.abs(a) - Math.abs(b));
   for (const d of shifts) {
     const ox = e.x, oy = e.y;
@@ -181,12 +159,6 @@ export function slideCorner(g: Grid, e: Entity, axis: "x" | "y", dir: number, cc
   return false;
 }
 
-/**
- * Side view: a body pressed into a wall (direction `dir`) whose feet are at most `up` tiles below
- * the top of that wall steps up onto it, so a jump that lands a few pixels short of a ledge, or a
- * dash that clips its lip, still makes it. Only when the body fits above the ledge. Returns true
- * when it stepped (the feet are then on the ledge top, just past its edge).
- */
 export function snapOntoLedge(g: Grid, e: Entity, dir: number, up: number): boolean {
   if (!g.side || up <= 0 || dir === 0) return false;
   const row = Math.floor(e.y - EPS);
@@ -206,15 +178,10 @@ export function snapOntoLedge(g: Grid, e: Entity, dir: number, up: number): bool
   return true;
 }
 
-/** True when the entity's box overlaps any blocking tile. */
 export function overlapsSolid(g: Grid, e: Entity): boolean {
   return colBlocked(g, e, e.x);
 }
 
-/**
- * Move by (dx, dy) with collision. Returns HIT_* bits. Clears velocity on the
- * blocked axis. `cc` is the corner-correction allowance (player only).
- */
 export function moveBody(g: Grid, plats: readonly Entity[] | null, e: Entity, dx: number, dy: number, cc = 0): number {
   let hits = 0;
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / STEP));
@@ -245,7 +212,6 @@ export function moveBody(g: Grid, plats: readonly Entity[] | null, e: Entity, dx
   return hits;
 }
 
-/** Side view: is there support right under the feet (tile, one-way or platform)? */
 export function supported(g: Grid, plats: readonly Entity[] | null, e: Entity): boolean {
   const r = Math.floor(e.y + 0.02);
   if (Math.abs(e.y - Math.round(e.y)) < 0.02) {
@@ -265,7 +231,6 @@ export function supported(g: Grid, plats: readonly Entity[] | null, e: Entity): 
   return false;
 }
 
-/** Side view: wall contact on the given side (-1 or 1) along the middle of the body. */
 export function touchingWall(g: Grid, e: Entity, side: number, reach = 0.06): boolean {
   const x = side > 0 ? e.x + e.w / 2 + reach : e.x - e.w / 2 - reach;
   const c = Math.floor(x);
@@ -275,7 +240,6 @@ export function touchingWall(g: Grid, e: Entity, side: number, reach = 0.06): bo
   return false;
 }
 
-/** Any tile of kind `t` under the (shrunken) body? */
 export function overlapsTile(g: Grid, e: Entity, t: number, shrink: number): boolean {
   const x0 = e.x - e.w / 2 + shrink;
   const x1 = e.x + e.w / 2 - shrink;

@@ -1,18 +1,8 @@
-/**
- * Terrain: the impassable ring, elevation, cliffs and water.
- *
- * Elevation is fractal value noise scaled per district style (blended across
- * district borders so relief changes gradually); highlands are terraced into
- * plateaus whose edges become Solid cliffs. Water per district: a coast along
- * the map edges it touches, a lake (or several ponds in a swamp), or a river
- * across it. Everything else starts as walkable ground of its district.
- */
 import { Tile } from "@gen/spec";
 import { noiseField, valueNoise } from "./noise";
 import { BORDER, N4, S, dist, type District, type OpenGen } from "./gen";
 import { borderKind, styleOf } from "./styles";
 
-/** Distance in tiles (4-neighbour steps) from each tile to the nearest tile of another district. */
 export function borderDistance(g: OpenGen): Int16Array {
   const { N, owner } = g;
   const out = new Int16Array(N * N).fill(-1);
@@ -37,7 +27,6 @@ export function borderDistance(g: OpenGen): Int16Array {
   return out;
 }
 
-/** Per-tile value bilinearly interpolated from a per-district quantity at cell centres. */
 function cellBlend(g: OpenGen, per: (d: District) => number): Float32Array {
   const { N, cols, cell } = g;
   const cv = new Float32Array(cols * cols);
@@ -70,7 +59,6 @@ export function buildTerrain(g: OpenGen, bdist: Int16Array): void {
     if (tw > 0) e += (Math.floor(e / step) * step - e) * tw;
     g.elev[i] = e;
   }
-  // Cliffs: tiles standing well above a neighbour.
   for (let y = BORDER; y < N - BORDER; y++)
     for (let x = BORDER; x < N - BORDER; x++) {
       const i = y * N + x, e = g.elev[i]!;
@@ -78,7 +66,6 @@ export function buildTerrain(g: OpenGen, bdist: Int16Array): void {
       if (e - lo > 1) g.setSolid(i, S.Cliff);
     }
 
-  // The world's edge.
   for (let y = 0; y < N; y++)
     for (let x = 0; x < N; x++) {
       if (g.inner(x, y)) continue;
@@ -145,7 +132,6 @@ function lake(g: OpenGen, d: District, bdist: Int16Array, rng: ReturnType<OpenGe
       }
 }
 
-/** Unit directions without trigonometry: the eight compass directions. */
 const DIRS: [number, number][] = [[1, 0], [0.7071067811865476, 0.7071067811865476], [0, 1], [-0.7071067811865476, 0.7071067811865476]];
 
 function river(g: OpenGen, d: District, bdist: Int16Array, rng: ReturnType<OpenGen["rng"]["fork"]>): void {
@@ -161,7 +147,6 @@ function river(g: OpenGen, d: District, bdist: Int16Array, rng: ReturnType<OpenG
   while (t0 > -400 && inD(ox + dx * (t0 - 1), oy + dy * (t0 - 1))) t0--;
   while (t1 < 400 && inD(ox + dx * (t1 + 1), oy + dy * (t1 + 1))) t1++;
   if (t1 - t0 < 24) return;
-  // Polyline with a meander from noise, perpendicular to the flow.
   const pts: { x: number; y: number; w: number }[] = [];
   const n = Math.max(8, Math.floor((t1 - t0) / 6));
   for (let k = 0; k <= n; k++) {
@@ -181,7 +166,6 @@ function river(g: OpenGen, d: District, bdist: Int16Array, rng: ReturnType<OpenG
         if (dd <= (a.w + (b.w - a.w) * t) / 2) { g.tile[i] = Tile.Water; g.surf[i] = S.Water; g.elev[i] = 0; }
       }
   }
-  // A pond where the river ends inside the world, so it never just stops.
   for (const p of [pts[0]!, pts[pts.length - 1]!]) {
     if (!g.inner(Math.floor(p.x) - 6, Math.floor(p.y) - 6) || !g.inner(Math.floor(p.x) + 6, Math.floor(p.y) + 6)) continue;
     for (let y = Math.floor(p.y - 5); y <= p.y + 5; y++)
@@ -192,7 +176,6 @@ function river(g: OpenGen, d: District, bdist: Int16Array, rng: ReturnType<OpenG
   }
 }
 
-/** Distance from a point to a segment and the projection parameter (0..1). */
 export function segDist(x: number, y: number, ax: number, ay: number, bx: number, by: number): { dd: number; t: number } {
   const vx = bx - ax, vy = by - ay;
   const l2 = vx * vx + vy * vy;
@@ -202,7 +185,6 @@ export function segDist(x: number, y: number, ax: number, ay: number, bx: number
   return { dd: Math.sqrt(qx * qx + qy * qy), t };
 }
 
-/** Land falls gently to the water's edge. */
 export function shoreSlope(g: OpenGen): void {
   const { N } = g;
   const dw = new Int16Array(N * N).fill(-1);

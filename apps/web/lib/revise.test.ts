@@ -76,7 +76,6 @@ describe("revise panel: how a revision ends", () => {
   it("published: the changes and the version", () => {
     const n = revisionNotice(job({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 2, changes: ["The boss is easier.", "The boss is easier.", " "] } }));
     expect(n).toEqual({ published: true, title: "Your edit is done.", changes: ["The boss is easier."], suggestions: [], unchanged: false, counted: true, version: 2 });
-    // A done job with no outcome is published (the contract's only done outcome).
     expect(revisionOutcome(job({ status: "done", revision: { gameId: "g", n: 1 } }))).toBe("published");
   });
 
@@ -85,7 +84,6 @@ describe("revise panel: how a revision ends", () => {
       job({ status: "failed", error: "We can't make racing games.", revision: { gameId: "g", n: 1, outcome: "unsupported", suggestions: ["Make the boss easier"] } }),
     );
     expect(n).toMatchObject({ published: false, title: "Your edit could not be made.", reason: "We can't make racing games.", suggestions: ["Make the boss easier"], unchanged: true });
-    // Without a server reason each outcome still says something plain.
     for (const outcome of ["unchanged", "unproven", "failed", "refused", "unsupported"] as const) {
       expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))?.reason).toBeTruthy();
     }
@@ -97,9 +95,7 @@ describe("revise panel: how a revision ends", () => {
     for (const outcome of ["unproven", "unchanged", "failed", "unsupported", "refused"] as const) {
       expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))?.counted).toBe(false);
     }
-    // The job's own answer wins (an older job that ended under the earlier rule may say it used one).
     expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome: "unproven", counted: true } }))).toMatchObject({ counted: true, countLine: USED_ONE });
-    // "Your game is unchanged." is said once: the server's reason loses it, the count line carries it.
     const u = revisionNotice(job({ status: "failed", error: "We couldn't make that change and keep the game playable. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unproven", counted: false } }))!;
     expect(u.reason).toBe("We couldn't make that change and keep the game playable.");
     expect(unchangedLine(u)).toBe("Your game is unchanged. That edit was not counted: the new version was not published.");
@@ -107,7 +103,6 @@ describe("revise panel: how a revision ends", () => {
     expect(`${f.reason} ${unchangedLine(f)}`).toBe("The engine can't make that change yet. Your game is unchanged. That edit was not counted: we could not do that kind of change.");
   });
 
-  // One true reason per way an edit ends without publishing (code review 6, item 2).
   const end = (outcome: "unsupported" | "refused" | "failed" | "unchanged" | "unproven", superseded = false) =>
     notCountedLine({ revision: { gameId: "g", n: 1, outcome, ...(superseded ? { superseded: true } : {}) } }, outcome);
   for (const [outcome, line] of [
@@ -133,7 +128,6 @@ describe("revise panel: what is said before sending", () => {
     expect(USES_ONE_EDIT).toBe("If this edit is published it uses one of your 3 edits.");
   });
 
-  // Code review 6, item 6: the page never offers an attempt the server will refuse.
   it("shows the attempts left once three or fewer remain, and closes the box when none do", () => {
     const info = (attempts?: number, used = 1) => ({ used, limit: 3, ...(attempts !== undefined ? { attempts, attemptLimit: 9 } : {}) });
     expect(attemptsLeft(info())).toBeUndefined();
@@ -150,7 +144,6 @@ describe("revise panel: what is said before sending", () => {
     expect(canAsk(info(9))).toBe(false);
     expect(editsTag(info(9))).toBe("none left");
     expect(editsTag(info(8))).toBe("2 left");
-    // With every edit used the edits line says it all.
     expect(attemptsLeftText(info(9, 3))).toBeUndefined();
     expect(canAsk(info(2, 3))).toBe(false);
   });
@@ -187,11 +180,9 @@ describe("revise panel: title and notification", () => {
 describe("revise panel: history", () => {
   it("says how each counted edit ended; an entry without an outcome was published", () => {
     expect(historyOutcomeText({ version: 3 })).toBe("Made version 3.");
-    // An old private draft: the edit changed it, nothing went to the gallery.
     expect(historyOutcomeText({ version: 0, outcome: "published" })).toBe("Changed your private draft. It is not in the gallery.");
     expect(revisionNotice({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 0, changes: [] } } as never)!.title).toMatch(/^Your edit is done\. Your draft was changed\. It is still private/);
     expect(historyOutcomeText({ version: 3, outcome: "published" })).toBe("Made version 3.");
-    // Older entries of unpublished attempts say they did not use an edit (only a published edit does).
     expect(historyOutcomeText({ version: 2, outcome: "unproven" })).toMatch(/^Not made: .*Your game is unchanged\. This did not use an edit\.$/);
     expect(historyOutcomeText({ version: 2, outcome: "unchanged" })).toMatch(/^Nothing changed/);
   });
@@ -287,9 +278,6 @@ describe("the done card's list keeps the longest list the pipeline can make (sec
   });
 });
 
-// Third reading of the tip, MUST 3: an edit ends "unproven" for many causes, and the page must name the real one.
-// The reason shown is the pipeline's own sentence for the cause; "our playtest could not finish" is read only
-// when the pipeline says a playtest was lost.
 describe("an unproven edit names its cause", () => {
   const causes: [string, string, boolean][] = [
     ["a change outside the request", "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.", false],
@@ -307,7 +295,6 @@ describe("an unproven edit names its cause", () => {
     it(`${cause}: the pipeline's own sentence is shown, and nothing else claims a playtest`, () => {
       const n = revisionNotice({ status: "failed", error: reason, revision: { gameId: "g", n: 1, outcome: "unproven", counted: false } } as never)!;
       const shown = `${n.title} ${n.reason ?? ""} ${unchangedLine(n)}`;
-      // The cause's own words reach the creator (the notice says "Your game is unchanged." once itself).
       const core = reason.replace(/\s*Your game is unchanged[.;,]?\s*/gi, " ").replace(/\s+/g, " ").trim();
       expect(shown).toContain(core);
       expect(/playtest/i.test(shown)).toBe(playtest);

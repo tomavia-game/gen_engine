@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CharCache, charClass, charKey, charPixels, crumpleOf, planFrames, rimPixels, scanSize, seedOf, WRECK_CRUMPLE } from "./derive";
 
-/** A w x h image filled with one colour, with a transparent border column. */
 function image(w: number, h: number, rgb: [number, number, number], a = 255): Uint8ClampedArray {
   const d = new Uint8ClampedArray(w * h * 4);
   for (let i = 0; i < w * h; i++) {
@@ -33,7 +32,6 @@ describe("charPixels", () => {
       sum += lum(out, i);
       expect(sat(out, i)).toBeLessThan(sat(src, i));
     }
-    // Burnt metal, not a black blot: the old char put red paint near 25.
     expect(sum / n).toBeGreaterThan(40);
   });
 
@@ -51,10 +49,6 @@ describe("charPixels", () => {
   });
 });
 
-/**
- * A small side view of a blue car: transparent margin, blue paint, a grey window band above, two grey tyres with
- * light hubs in the lowest band, a black outline row on top.
- */
 function sideCar(w = 80, h = 40): Uint8ClampedArray {
   const d = new Uint8ClampedArray(w * h * 4);
   for (let y = 4; y < h; y++)
@@ -86,7 +80,6 @@ describe("the burnt-out shell's regions (a synthetic side view)", () => {
   it("blows the windows out to dark holes (the burnt interior, darker than the shell by far) and keeps the outline ink dark", () => {
     for (const [x, y] of [[30, 12], [45, 14], [58, 10]] as const) {
       expect(lum(out, at(x, y))).toBeLessThan(45);
-      // The shell of the same rows, beside the window band.
       expect(lum(out, at(12, y))).toBeGreaterThan(lum(out, at(x, y)) * 1.4);
     }
     expect(lum(out, at(40, 4))).toBeLessThan(20);
@@ -98,7 +91,6 @@ describe("the burnt-out shell's regions (a synthetic side view)", () => {
       expect(lum(out, at(x, y))).toBeGreaterThan(25);
     }
     expect(lum(out, at(19, 34))).toBeLessThan(70);
-    // The same grey high on the body is glass, not a tyre.
     expect(charClass(70 / 255, 78 / 255, 88 / 255, 0.3, plan[0]!)).toBe("hole");
     expect(charClass(70 / 255, 78 / 255, 88 / 255, 0.9, plan[0]!)).toBe("tyre");
   });
@@ -107,7 +99,6 @@ describe("the burnt-out shell's regions (a synthetic side view)", () => {
     let s = 0, n = 0;
     for (let y = 18; y < 28; y++) for (let x = 8; x < 72; x++) (s += lum(out, at(x, y))), n++;
     expect(s / n).toBeGreaterThan(40);
-    // Blue paint is 0.7 saturated; over a large panel, ash with rust patches is far less on the whole.
     const W2 = 300, H2 = 150;
     const big = charPixels(image(W2, H2, [60, 100, 200]), W2, H2, { seed: 5, cell: 2 });
     let st = 0, m = 0;
@@ -157,7 +148,6 @@ describe("rimPixels (the night rim)", () => {
     const w = 40, h = 10;
     const d = new Uint8ClampedArray(w * h * 4).fill(255);
     const r = rimPixels(d, w, h, 1, [{ x: 0, y: 0, w: 20, h, wheels: false }, { x: 20, y: 0, w: 20, h, wheels: false }]);
-    // The two frames touch: each one's edge at the seam is an outline of its own.
     expect(r[(5 * w + 19) * 4 + 3]).toBe(255);
     expect(r[(5 * w + 20) * 4 + 3]).toBe(255);
     expect(r[(5 * w + 10) * 4 + 3]).toBe(0);
@@ -186,14 +176,12 @@ describe("CharCache", () => {
   });
 });
 
-/** A canvas stand-in for Node: a 2D context over a plain RGBA buffer (drawImage fills a grey body). */
 function fakeCanvas(log: string[]): (w: number, h: number) => HTMLCanvasElement {
   return (w, h) => {
     const data = new Uint8ClampedArray(w * h * 4);
     const g = {
       drawImage: () => {
         log.push("draw");
-        // A grey body with a bright window and a few colours, so the char pass has something to do.
         for (let i = 0; i < data.length; i += 4) data.set([(i * 7) % 256, 140, (i * 3) % 256, (i / 4) % 9 === 0 ? 0 : 255], i);
       },
       getImageData: (_x: number, y: number, bw: number, bh: number) => ({ data: data.slice(y * w * 4, (y + bh) * w * 4), width: bw, height: bh }),
@@ -211,7 +199,6 @@ describe("CharCache off the hot frame (review 5 f8)", () => {
 
   it("queues a bake on want, spreads it over pumps within the budget, then serves it", () => {
     const log: string[] = [];
-    // A clock that moves 1 ms each time it is read: a band of rows "costs" a millisecond.
     let t = 0;
     const cache = new CharCache<string>((c) => `tex${c.width}`, () => undefined, fakeCanvas(log), () => t++);
     expect(cache.want("veh_sedan", img)).toBeUndefined();
@@ -225,10 +212,8 @@ describe("CharCache off the hot frame (review 5 f8)", () => {
       pumps++;
     }
     expect(pumps).toBeGreaterThan(2);
-    // The budget (3) plus the clock's own reads around it (each read moves this clock by 1).
     expect(cache.stats.maxPumpMs).toBeLessThanOrEqual(8);
     expect(cache.stats.lastBakeFrames).toBe(pumps);
-    // Each kind of slice is timed (the copy, the small copy, the plan, a band), none over the pump's own worst.
     for (const k of ["copy", "scan", "plan", "band"] as const) {
       expect(cache.stats.maxStepMs[k]).toBeGreaterThan(0);
       expect(cache.stats.maxStepMs[k]).toBeLessThanOrEqual(cache.stats.maxPumpMs);
@@ -251,10 +236,8 @@ describe("CharCache off the hot frame (review 5 f8)", () => {
     now.get("veh_van", img);
     expect(a).toHaveLength(2);
     expect(a[0]).toEqual(a[1]);
-    // And the same as the pure pass over the whole image at once.
     const whole = new Uint8ClampedArray(512 * 256 * 4);
     for (let i = 0; i < whole.length; i += 4) whole.set([(i * 7) % 256, 140, (i * 3) % 256, (i / 4) % 9 === 0 ? 0 : 255], i);
-    // The bake plans from its small copy (512 wide: the fake draws the same pattern into it) as one frame seen from above.
     const small = whole.slice();
     const plan = planFrames(small, 512, 256, 1, [{ x: 0, y: 0, w: 512, h: 256, wheels: false }]);
     charPixels(whole, 512, 256, { seed: seedOf("veh_van"), cell: 2, plan });
@@ -281,12 +264,10 @@ describe("CharCache off the hot frame (review 5 f8)", () => {
     cache.want("veh_sedan", img, undefined, { frames, rim: true });
     expect(cache.rim("veh_sedan")).toBeUndefined();
     while (cache.pending) cache.pump(3);
-    // The bake and its rim, the rim at the small copy's size (at most SCAN_W wide).
     expect(cache.want("veh_sedan", img)).toBeTruthy();
     expect(cache.rim("veh_sedan")).toBeTruthy();
     expect(wraps).toContain("512x256");
     expect(cache.size).toBe(1);
-    // Rim only: settles in two slices (the copy, the rim) with no char pass; the bake itself is null.
     const n0 = cache.stats.bakes;
     cache.want("rimonly:veh_wreck_car_dirs", img, undefined, { frames, rim: true, rimOnly: true });
     cache.pump(Infinity);
@@ -294,7 +275,6 @@ describe("CharCache off the hot frame (review 5 f8)", () => {
     expect(cache.stats.bakes).toBe(n0 + 1);
     expect(cache.want("rimonly:veh_wreck_car_dirs", img)).toBeNull();
     expect(cache.rim("rimonly:veh_wreck_car_dirs")).toBeTruthy();
-    // Without rim it is no rim at all.
     cache.get("plain", img);
     expect(cache.rim("plain")).toBeNull();
   });

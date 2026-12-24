@@ -1,10 +1,3 @@
-/**
- * What the interact button does for V1, and the prompt that says so. Survival depth adds
- * no button: interact (when nothing else took it this tick: a door, a person, a station)
- * reels in the line, collects from a tame herd animal, feeds an animal the food it wants,
- * harvests a grown crop, plants a seed, or casts the rod, in that order. The same acts are
- * available to touch through the `act` UI command with the prompt's act id.
- */
 import { NEEDS, type Item } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -22,14 +15,12 @@ export interface Prompt {
   x: number;
   y: number;
   entity?: number;
-  /** For plant and harvest: the cell; for plant: the seed. */
   cell?: number;
   seed?: string;
 }
 
 const itemName = (g: Game, id: string) => g.spec.items.find((i) => i.id === id)?.name ?? id;
 
-/** What interact would do here now, or null. */
 export function promptHere(g: Game): Prompt | null {
   if (!g.area.open || !g.player.alive) return null;
   const d = wd(g);
@@ -71,13 +62,11 @@ export function promptHere(g: Game): Prompt | null {
   return null;
 }
 
-/** The first seed held, in spec order. */
 export function heldSeed(g: Game): Item | undefined {
   const inv = g.d.state.player.inventory;
   return g.spec.items.find((i) => i.kind === "seed" && inv[i.id]! > 0);
 }
 
-/** A grown crop within reach, the one most in front first; -1 for none. */
 export function grownCropNear(g: Game): number {
   const p = g.player;
   const R = NEEDS.reach;
@@ -99,7 +88,6 @@ export function grownCropNear(g: Game): number {
   return best;
 }
 
-/** Do what the prompt says. Returns true when something happened. */
 export function doPrompt(g: Game, pr: Prompt): boolean {
   switch (pr.act) {
     case "reel":

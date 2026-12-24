@@ -1,8 +1,3 @@
-/**
- * #220: the run worlds of a roguelite (Fox Fold, round C). Run 0 is the stored world byte for byte; the
- * other run seeds rebuild each chambers floor: other walls and room sizes, other foes (kinds, number,
- * places). The order of the rooms on a floor, the chests and the people stay.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec, runWorldSeed } from "@gen/spec";

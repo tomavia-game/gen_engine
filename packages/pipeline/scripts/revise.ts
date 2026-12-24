@@ -1,23 +1,3 @@
-/**
- * Revise a stored game with real models (docs/feedback/streams/e-revise.md, the
- * real-model round).
- *
- *   NODE_USE_ENV_PROXY=1 pnpm --filter @gen/pipeline exec tsx scripts/revise.ts <bundle.json | smoke-result.json> "<request>"
- *     [--out DIR] [--earlier "<request>" ...] [--mature] [--savant] [--deadline MS]
- *
- * The input is a GameBundle ({ spec, assets, balance }, as gen.ts writes bundle.json and
- * the server stores it) or a smoke result (packages/pipeline/smoke-results/*.json, which
- * keeps the spec only: its art is resolved again from the library). --earlier passes the
- * game's earlier revision requests, oldest first; --mature stands for the game having
- * been made with the creator's 18+ confirmation.
- *
- * Writes to the out folder (default packages/pipeline/out/revise-<slug>):
- *   bundle.json    the revised game (only when the outcome is "published")
- *   revision.json  the RevisionOutput without its bundle
- *   debug.json     triage, edit calls, balance, timings, cost per call
- *   summary.txt    outcome, areas, what changed, time and cost
- * Uses OpenAI stand-ins unless ANTHROPIC_API_KEY is set.
- */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -44,7 +24,6 @@ function parseArgs(argv: string[]) {
   return out;
 }
 
-/** A bundle from a stored bundle or a smoke result. */
 async function loadBundle(file: string, cdnBase: string): Promise<GameBundle> {
   const j = JSON.parse(await readFile(file, "utf8")) as Record<string, unknown>;
   const b = (j.bundle ?? j) as Partial<GameBundle> & Record<string, unknown>;

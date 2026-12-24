@@ -1,11 +1,3 @@
-/**
- * Dials are direct edits (the round's lead's ruling, docs/feedback/streams/e-revise.md "Dials a revision can
- * turn"): the three live requests of study round B on the stored bundles, read by the keywords and as the live
- * reader answered, turn the tiers the spec has, name what it does not have, and never leave the direct path.
- * Then: the suggestions under a refusal never offer what the request was refused for, and a rename to the name
- * a thing already has is said. Full verification of an open world takes minutes, so the edits are tested on
- * triage, apply, diff and the guard; the runs that reach a gate replace verification as bundles.test.ts does.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -33,7 +25,6 @@ const NIGHTS = "Make the nights longer and colder, so a fire and a shelter matte
 const GUNMEN = "The fights are too easy for a tough game. Make the gang gunmen and the boss hit harder.";
 const NO_NOTICE = "This game has no setting for how quickly enemies notice you.";
 
-/** The edit a reading makes, the change list it gives, and whether the guard lets it through. */
 function edit(spec: GameSpec, t: Triage) {
   const after = applyBalanceOps(spec, t.balance).spec;
   return { after, lines: diffSpecs(spec, after), confined: confineCheck(spec, after, t.areas).ok };
@@ -50,13 +41,11 @@ describe("the security patrols tougher and quicker to notice me (city)", () => {
     expect(t.balance).toEqual([{ target: "faction", ref: "ring_security", direction: "harder", steps: 1 }]);
     expect(t.missing).toEqual(["how quickly enemies notice you"]);
     const e = edit(courier, t);
-    // Toughness, power and aggression of every member moved one step; speed did not ("quicker" is about noticing).
     for (const id of law) {
       const [a, b] = [courier.enemies.find((x) => x.id === id)!, e.after.enemies.find((x) => x.id === id)!];
       expect(b.speed).toBe(a.speed);
       expect(b.toughness).toBe(Math.min(5, a.toughness + 1));
     }
-    // Nothing outside the law moved.
     const others = courier.enemies.filter((x) => !law.includes(x.id)).map((x) => x.id);
     expect(tiers(e.after, others)).toEqual(tiers(courier, others));
     expect(e.lines).toEqual(["4 enemies are harder to fight: the Patrol Drone, the Sec Gunner, the Riot Warden and the Tower Marksman."]);
@@ -69,7 +58,6 @@ describe("the security patrols tougher and quicker to notice me (city)", () => {
     expect(t.areas).toEqual(["balance"]);
     expect(isDirect(t)).toBe(true);
     expect(t.missing).toEqual(["how quickly enemies notice you"]);
-    // The model's enemy op is kept, not doubled by the faction the keywords found; "quicker" is not read as speed.
     expect(t.balance).toEqual([{ target: "enemy", ref: "patrol_drone", direction: "harder", steps: 1 }]);
     const e = edit(courier, t);
     expect(e.after.enemies.find((x) => x.id === "patrol_drone")!.speed).toBe(courier.enemies.find((x) => x.id === "patrol_drone")!.speed);
@@ -142,7 +130,6 @@ describe("the gang gunmen and the boss hit harder (city)", () => {
     expect(e.after.bosses[0]!.toughness).toBe(cannery.bosses[0]!.toughness + 1);
     expect(e.lines).toContain("Silas Crane is harder to beat.");
     expect(e.lines).toContain("4 enemies hit harder now: the Crane Torpedo, the Crane Bruiser, the Bottle Boy and the Cannery Guard.");
-    // The police are not the gang.
     expect(e.lines.join(" ")).not.toMatch(/Patrolman|Riot Cop/);
     expect(e.confined).toBe(true);
   });
@@ -167,8 +154,6 @@ describe("the gang gunmen and the boss hit harder (city)", () => {
     expect(t.areas).toContain("enemies");
   });
 });
-
-/* ---------------------------------------------------------------- suggestions */
 
 const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, difficulty: spec.meta.difficulty, profile: "average" });
 const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
@@ -217,15 +202,12 @@ describe("the suggestions under a refusal are true for the request", () => {
   });
 });
 
-/* ------------------------------------------------------------------- renames */
-
 describe("a rename is said in its own line", () => {
   const RENAME = "Rename the rival gang boss to Silas Crane and make him talk more before the last fight.";
 
   it("reads a rename to the name the boss already has", () => {
     expect(keywordTriage(cannery, RENAME).alreadyNamed).toEqual(["Silas Crane"]);
     expect(normalise(triageOut({ areas: ["text"], rename: true, renames: [{ from: "rival gang boss", to: "Silas Crane" }], concerns: ["silas_crane"] }), cannery, RENAME).alreadyNamed).toEqual(["Silas Crane"]);
-    // Another character renamed to a name in use is a real rename, not this.
     expect(keywordTriage(cannery, "Rename Ma Dolan to Silas Crane").alreadyNamed).toEqual([]);
   });
 

@@ -8,35 +8,26 @@ import type { HudStoreImpl } from "./hudStore";
 
 const fill: CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%" };
 
-/**
- * The player shell: owns the game loop and wires sim, renderer, input, audio
- * and HUD. Fills its parent; give the parent (or `className`) a size.
- */
 export function GamePlayer(props: GamePlayerProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const ctrlRef = useRef<PlayerController | null>(null);
   const [status, setStatus] = useState<{ s: PlayerStatus; msg?: string }>({ s: "loading" });
   const [kit, setKit] = useState<{ store: HudStoreImpl; input: InputSource } | null>(null);
   const [paused, setPaused] = useState(false);
-  /** The one-line notice after an automatic switch to 2D, with the way back. */
   const [fell, setFell] = useState<"slow" | "failed" | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
-  // The one point where a game's stored asset entries enter the runtime: renderers and HUD
-  // all draw from this copy, with redrawn-in-place library files swapped (assets/retired.ts).
   const assets = useMemo(() => replaceRetiredFiles(props.assets), [props.assets]);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    // Callbacks read the latest props so a parent re-render doesn't restart the game.
     const live: GamePlayerProps = {
       ...props,
       assets,
       onStart: () => propsRef.current.onStart?.(),
       onEnd: (r, s) => propsRef.current.onEnd?.(r, s),
       onShots: props.onShots ? (shots) => propsRef.current.onShots?.(shots) : undefined,
-      // The creator's save of the controls; read live so a parent re-render need not restart the game.
       onSaveControls: props.onSaveControls
         ? (c) => propsRef.current.onSaveControls?.(c) ?? Promise.resolve({ ok: false, message: "Saving controls is not available here." })
         : undefined,
@@ -48,18 +39,15 @@ export function GamePlayer(props: GamePlayerProps) {
       onRenderer: (kind, reason) => setFell(kind === "2d" && reason !== "choice" ? reason : null),
     });
     ctrlRef.current = ctrl;
-    // Reachable from the DOM for tests and debugging: el.__genPlayer.state.
     (host as HTMLDivElement & { __genPlayer?: PlayerController }).__genPlayer = ctrl;
     void ctrl.start();
     return () => {
       ctrl.destroy();
       ctrlRef.current = null;
     };
-    // A new game, asset set or seed means a new run.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.spec, assets, props.seed, props.balance, !!props.onShots, props.gameId]);
 
-  // A host that changes `renderer` mid-game switches without restarting the game.
   const rendererProp = useRef(props.renderer);
   useEffect(() => {
     const r = props.renderer;
@@ -68,7 +56,6 @@ export function GamePlayer(props: GamePlayerProps) {
     if (r === "2d" || r === "3d") void ctrlRef.current?.switchTo(r, "choice");
   }, [props.renderer]);
 
-  // The fallback notice goes away by itself.
   useEffect(() => {
     if (!fell) return;
     const t = setTimeout(() => setFell(null), 15000);
@@ -122,10 +109,6 @@ export function GamePlayer(props: GamePlayerProps) {
   );
 }
 
-/**
- * One short line after the shell switched an open world to 2D by itself, offering the way
- * back (docs/OPENWORLD.md, "2D fallback"). The pause menu keeps the same choice.
- */
 function FallbackNotice({ reason, onBack, onClose }: { reason: "slow" | "failed"; onBack?: () => void; onClose: () => void }) {
   const btn: CSSProperties = { font: "inherit", fontWeight: 700, color: "inherit", background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.35)", borderRadius: 6, padding: "4px 10px", cursor: "pointer" };
   return (

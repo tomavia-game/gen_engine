@@ -1,10 +1,3 @@
-/**
- * Missions: the missions section becomes quests with `mission` metadata, and
- * code fills what the design says compile owns (docs/OPENWORLD.md, "What
- * compile fills in"): requirement chains, one finale, givers, timers only on
- * route objectives with a time_out fail, the begin actions objectives need,
- * and the fail conditions escorts and chases need.
- */
 import { ECONOMY, MISSION_FAILS, ids, placeInSentence, type Action, type GameSpec, type Mission, type MissionFailRef, type Quest, type QuestStage, type Rule } from "@gen/spec";
 import { BEGIN_ACTIONS, callsEnabled } from "../../authoring/open";
 import { normActions, type Ctx } from "../logic";
@@ -12,10 +5,8 @@ import { bool, int, slug, str } from "../../util/text";
 import { list, o, type OpenCtx, type Rec } from "./context";
 import { stageRemoved, talkAddsNothing } from "./stagedrop";
 
-/** Objectives that are a route from one place to another: the only ones that may carry a stage timer. */
 export const TIMED_OBJECTIVES = new Set(["race", "drive", "reach", "deliver", "steal", "escort", "chase", "destroy"]);
 
-/** The missions section as raw quest records (the shape skeleton quests have), each carrying its mission. */
 export function missionQuests(oc: OpenCtx): Rec[] {
   return list(oc.missions.missions).map((m) => ({
     id: m.id || m.title,
@@ -25,7 +16,6 @@ export function missionQuests(oc: OpenCtx): Rec[] {
     auto: false,
     stages: list(m.stages).map((s) => {
       const b = o(s.begin);
-      // Mid-mission chatter (a call when the stage begins) compiles only once the simulation plays calls.
       const call = o(s.call);
       const calls = callsEnabled() && str(call.from) && str(call.text) ? [{ do: "call", ref: call.from, text: call.text }] : [];
       return {
@@ -37,16 +27,13 @@ export function missionQuests(oc: OpenCtx): Rec[] {
         fail: str(s.fail) ? [{ kind: s.fail, ref: s.failRef }] : [],
       };
     }),
-    // A call when the mission is done rides with its rewards, like a stage's call with its begin actions.
     rewards: [...list(m.rewards), ...(callsEnabled() && str(o(m.call).from) && str(o(m.call).text) ? [{ do: "call", ref: o(m.call).from, text: o(m.call).text }] : [])],
     next: "",
     mission: { kind: m.kind, giver: m.giver, at: m.at, requires: m.requires, reward: m.reward, rep: m.rep, repeat: m.repeat, act: m.act },
   }));
 }
 
-/** Begin actions, timer and fail conditions of one stage (open worlds only). */
 export function stageExtras(raw: Rec, objective: QuestStage["objective"], ctx: Ctx, winText: string): Pick<QuestStage, "begin" | "timer" | "fail"> {
-  // At most two actions that change the world, plus one call (a line on screen, safe to run twice).
   const allowed = list(raw.begin).filter((a) => (BEGIN_ACTIONS as readonly string[]).includes(slug(a.do, "")));
   const begin = [
     ...normActions(allowed.filter((a) => slug(a.do, "") !== "call"), ctx, 2, { winText }),
@@ -65,7 +52,6 @@ export function stageExtras(raw: Rec, objective: QuestStage["objective"], ctx: C
   return { ...(begin.length ? { begin } : {}), ...(timer ? { timer } : {}), ...(fail.length ? { fail: fail.slice(0, 3) } : {}) };
 }
 
-/** A fail condition's ref by kind; null when a required ref does not resolve. */
 function failRef(kind: string, ref: unknown, ctx: Ctx): string | null {
   const { t } = ctx;
   switch (kind) {
@@ -86,7 +72,6 @@ function failRef(kind: string, ref: unknown, ctx: Ctx): string | null {
   }
 }
 
-/** Mission metadata of a raw quest; undefined when it has none. Requirements are resolved later (closeMissions). */
 export function missionMeta(raw: Rec, ctx: Ctx): (Mission & { rawRequires: unknown[] }) | undefined {
   if (!raw.mission) return undefined;
   const m = o(raw.mission);
@@ -103,7 +88,6 @@ export function missionMeta(raw: Rec, ctx: Ctx): (Mission & { rawRequires: unkno
       .filter((r) => r.faction && r.n !== 0)
       .slice(0, 3),
     repeat: kind === "activity" ? (m.repeat === undefined ? true : bool(m.repeat)) : false,
-    // The story act (1-based) the per-act missions call wrote it for; settled against the bible's acts later.
     ...(int(m.act, 0, 0, 5) > 0 ? { act: int(m.act, 0, 0, 5) } : {}),
   };
 }
@@ -112,21 +96,14 @@ interface World {
   spec: Pick<GameSpec, "npcs" | "regions" | "items" | "enemies" | "bosses" | "objects" | "start" | "player"> & { vehicles: NonNullable<GameSpec["vehicles"]>; dialogues?: GameSpec["dialogues"]; rules?: Rule[] };
   home: string;
   startVehicle: string;
-  /** Survival: items natural blocks drop, and items recipes make. */
   drops?: Set<string>;
   crafted?: Set<string>;
 }
 
-/**
- * Close the mission graph: requirements (resolved, acyclic, with defaults),
- * exactly one finale, a giver or place for every mission, timers and begin
- * actions the objectives need.
- */
 export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: string) => void): void {
   const missions = quests.filter((q) => q.mission);
   if (!missions.length) return;
   const meta = (q: Quest) => q.mission as Mission & { rawRequires?: unknown[] };
-  // Kinds: story and finale are the main chain.
   const finales = missions.filter((q) => q.mission!.kind === "finale");
   if (!finales.length) {
     const last = [...missions].reverse().find((q) => q.mission!.kind === "story") ?? missions[missions.length - 1]!;
@@ -142,7 +119,6 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     if (q.mission!.kind !== "activity") q.mission!.repeat = false;
   }
 
-  // Requirements: resolved mission ids, then defaults, then no cycles.
   const req = new Map<string, string[]>();
   for (const q of missions) {
     const given = (meta(q).rawRequires ?? []).map((x) => ctx.t.quest.resolve(typeof x === "object" && x ? o(x).ref : x)).filter((x) => x && x !== q.id && missions.some((m) => m.id === x));
@@ -154,7 +130,6 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     }
     req.set(q.id, r.slice(0, 3));
   }
-  // Drop edges that close a cycle (depth-first, in list order).
   const state = new Map<string, number>();
   const visit = (id: string) => {
     state.set(id, 1);
@@ -175,10 +150,8 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     q.mission!.requires = (req.get(q.id) ?? []).map((ref) => ({ kind: "quest" as const, ref, n: 1 }));
     delete meta(q).rawRequires;
   }
-  // The finale needs the chain before it.
   if (story.length && !finale.mission!.requires.length) finale.mission!.requires = [{ kind: "quest", ref: story[story.length - 1]!.id, n: 1 }];
 
-  // A giver or a place for every mission.
   const firstGiver = missions.find((q) => q.mission!.giver)?.mission!.giver || w.spec.npcs.find((n) => n.region === w.spec.start)?.id || w.spec.npcs[0]?.id || "";
   for (const q of missions) {
     if (q.mission!.giver || q.mission!.at) continue;
@@ -187,9 +160,6 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     fix(`mission ${q.id}: no giver or place; offered by ${q.mission!.giver || q.mission!.at}`);
   }
 
-  // One payout: a mission's money is its own reward tier, paid when it passes and shown on the offer card. A
-  // give_money among its rewards paid it a second time that the card never showed (issue #15). A fine (a negative
-  // give_money) stays.
   for (const q of missions) {
     if (!(q.mission!.reward > 0)) continue;
     const n = q.rewards.length;
@@ -197,10 +167,6 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     if (q.rewards.length < n) fix(`mission ${q.id}: its give_money reward dropped; the mission's own reward pays it`);
   }
 
-  // A first stage that asks to talk to the mission's own giver repeats the conversation the player just had to
-  // accept the offer: dropped when the mission has other stages and the talk carries no actions of its own,
-  // unless the giver has something new to say once the mission runs (a conversation that waits on it, such
-  // as a choice put to the player): then the talk is a step of its own.
   const saysMore = (q: Quest, npc: string) => (w.spec.dialogues ?? []).some((d) =>
     d.starts.some((s) => s.if.some((c) => c.test === "quest" && c.ref === q.id && c.op === "active") && d.nodes.find((n) => n.id === s.node)?.who === npc));
   for (const q of missions) {
@@ -212,8 +178,6 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     for (const m of stageRemoved(w.spec.rules, q.id, 0, "before")) fix(m);
     fix(`mission ${q.id}: its first stage asked to talk to its own giver ${q.mission!.giver}, whose offer starts it; dropped`);
   }
-  // Likewise a first stage that asks to reach the place the mission is taken at (its giver's spot, or its own
-  // place): the player is there when it begins, so it passes at once and is never played (round A, "Two Crews").
   for (const q of missions) {
     const st = q.stages[0];
     const at = q.mission!.at || w.spec.npcs.find((n) => n.id === q.mission!.giver)?.at || "";
@@ -225,11 +189,9 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     fix(`mission ${q.id}: its first stage asked to reach ${at}, where the mission is taken; dropped`);
   }
 
-  // A stage that repeats the one before it is never played (mergeRepeats): the two become one.
   const bossIds = new Set(w.spec.bosses.map((b) => b.id));
   for (const q of missions) mergeRepeats(q, fix, bossIds, w.spec.rules);
 
-  // Stages: timers only on routes (with time_out), begin actions the objective needs, the fail it needs.
   const fastest = [...w.spec.vehicles].filter((v) => !v.siren).sort((a, b) => b.speed - a.speed)[0];
   const startV = w.spec.vehicles.find((v) => v.id === w.startVehicle);
   const landmarks = w.spec.regions.flatMap((r) => r.landmarks.map((l) => l.id));
@@ -243,7 +205,6 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
       if (st.timer && !(st.fail ?? []).some((f) => f.kind === "time_out")) st.fail = [...(st.fail ?? []), { kind: "time_out" as const, ref: "", n: 0 }].slice(0, 3);
       const begins = st.begin ?? [];
       const has = (d: string, ref?: string) => begins.some((a) => a.do === d && (!ref || a.ref === ref));
-      // Two world actions at most; a call rides along without taking a place.
       const add = (a: Action) => {
         const cur = st.begin ?? [];
         st.begin = [...cur.filter((x) => x.do !== "call"), a].slice(0, 2).concat(cur.filter((x) => x.do === "call"));
@@ -252,8 +213,6 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
         add({ do: "spawn_vehicle", ref: ob.ref, n: 1, at: ob.type === "chase" ? chaseFrom(q, ob.to) || elsewhere(ob.to) : elsewhere(ob.to), text: "" });
         fix(`mission ${q.id}: ${ob.type} stage spawns its vehicle ${ob.ref}`);
       } else if (ob.type === "chase") {
-        // A chase run from where the mission is taken, or from beside its finish line, is over before the player
-        // has a ride or a ram in (round A, ringside-couriers-04): the target starts in another district.
         const sp = begins.find((a) => a.do === "spawn_vehicle" && a.ref === ob.ref);
         const from = sp && !fairChaseStart(q, sp.at, ob.to) ? chaseFrom(q, ob.to) : "";
         if (sp && from) {
@@ -269,8 +228,6 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
         fix(`mission ${q.id}: the race gives ${fastest.id} at the start line`);
       }
       if (ob.type === "destroy" && ob.ref) ensureTargets(ob, ctx, w, q, st, fix);
-      // A timer on a destroy stage is fair only when its targets stand together: targets at several places of one
-      // district are gathered at the first one's place; targets in different districts lose the timer.
       if (ob.type === "destroy" && st.timer) {
         const targets = w.spec.objects.filter((x) => x.id === ob.ref || x.id.startsWith(`${ob.ref}_`));
         const first = targets[0];
@@ -283,8 +240,6 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
           fix(`mission ${q.id}: timed destroy ${ob.ref} targets gathered at ${first.at || first.region}`);
         }
       }
-      // Places outside the open districts (a dungeon or arena region) have no roads, no block
-      // layer and no traffic: route, build and escort objectives must end in the open world.
       const lmRegion = (id: string) => w.spec.regions.find((r) => r.landmarks.some((l) => l.id === id));
       const outside = (id: string) => {
         const r = id ? lmRegion(id) ?? w.spec.regions.find((x) => x.id === id) : undefined;
@@ -299,11 +254,8 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
         const door = w.spec.regions.find((x) => x.layout === "top_open" && x.connections.some((c) => c.to === r.id));
         const gate = door?.landmarks[door.landmarks.length - 1]?.id ?? "";
         if (ob.type === "race" && gate) {
-          // A race stays a race (#248: the last race of a racing game became "reach the canyon", which passes on
-          // stepping through its door): it finishes on the roads, at the open district's place beside that region.
           fix(`mission ${q.id}: race to ${ob.to} in ${r.id} (no roads there) now finishes at ${gate} in the open world`);
           ob.to = gate;
-          // A start line off the roads is the player's own position; a give_vehicle there moves to the finish's district.
           if (ob.ref && outside(ob.ref)) ob.ref = "";
           for (const a of st.begin ?? []) if (a.do === "give_vehicle" && a.at && outside(a.at)) a.at = ob.ref;
           const lmName = (id: string) => w.spec.regions.flatMap((x) => x.landmarks).find((l) => l.id === id)?.name ?? "";
@@ -315,14 +267,12 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
           delete st.timer;
           st.fail = (st.fail ?? []).filter((f) => f.kind !== "time_out");
         } else {
-          // Escort, steal and chase end at the open district's door to that region instead.
           const door = w.spec.regions.find((x) => x.layout === "top_open" && x.connections.some((c) => c.to === r.id));
           const lm = door?.landmarks[door.landmarks.length - 1]?.id ?? w.home;
           fix(`mission ${q.id}: ${ob.type} to ${ob.to} in ${r.id} now ends at ${lm} in the open world`);
           ob.to = lm;
         }
       }
-      // An escort follows the player on foot through the open world: one waiting inside an interior is brought out to its door.
       if (ob.type === "escort") {
         const n = w.spec.npcs.find((x) => x.id === ob.ref);
         const lm = n ? w.spec.regions.find((r) => r.id === n.region)?.landmarks.find((l) => l.id === n.at) : undefined;
@@ -331,7 +281,6 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
           fix(`mission ${q.id}: ${ob.ref} waits at ${lm.id}, which has no interior now, so the escort starts outside`);
         }
       }
-      // Gathering counts what is mined; an item no block drops but a recipe makes is crafted (V1: open.stage_invalid).
       if (ob.type === "gather" && w.drops && !w.drops.has(ob.ref) && w.crafted?.has(ob.ref)) {
         ob.type = "craft";
         fix(`mission ${q.id}: gather ${ob.ref}, which no block drops, became craft`);
@@ -348,14 +297,12 @@ type SourceSpec = Pick<GameSpec, "player" | "npcs" | "quests" | "objects" | "ene
 const givenByUse = (rules: GameSpec["rules"] | undefined, item: string): number =>
   (rules ?? []).filter((r) => r.on === "interact").reduce((n, r) => n + r.do.filter((a) => a.do === "give_item" && a.ref === item).reduce((k, a) => k + (r.once ? Math.max(1, a.n) : Infinity), 0), 0);
 
-/** Where each item comes from: "shop" when only shops sell it, "other" for any other source. */
 function itemSources(s: SourceSpec): Map<string, Set<"shop" | "other">> {
   const out = new Map<string, Set<"shop" | "other">>();
   const add = (item: string, k: "shop" | "other") => item && (out.get(item) ?? out.set(item, new Set()).get(item)!).add(k);
   for (const i of s.player.items) add(i.item, "other");
   for (const n of s.npcs) for (const x of n.shop) add(x.item, "shop");
   for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item") add(a.ref, "other");
-  // An altar takes its item (it can be used only while the player holds one): what it asks for is no source of it (#169).
   for (const o of s.objects) if (o.item && o.type !== "altar") add(o.item, "other");
   for (const e of [...s.enemies, ...s.bosses]) for (const d of (e as { drops?: { item: string }[] }).drops ?? []) add(d.item, "other");
   for (const r of s.recipes ?? []) add(r.item, "other");
@@ -363,15 +310,8 @@ function itemSources(s: SourceSpec): Map<string, Set<"shop" | "other">> {
   return out;
 }
 
-/**
- * The items the main chain must have (V1's `quest.item_unobtainable` and `open.unaffordable`), settled in
- * code: an item a collect or deliver stage of a story mission needs that nothing gives is put down at the
- * stage's place (collect) or at the giver's (deliver) when the stage begins; one that only shops sell, which a
- * story mission or a gate on its way needs, costs the lowest price tier, so story rewards can pay for it.
- */
 export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string) => void, animals: readonly string[] = []): void {
   const src = itemSources(s);
-  // Hunting gives what animals drop (settle.ts puts down only what a crop or a fish alone gives, which the bot cannot get).
   for (const id of animals) src.set(id, new Set(["other"]));
   const placeOf = (q: Quest, to: string): string => {
     if (to && s.regions.some((r) => r.landmarks.some((l) => l.id === to))) return to;
@@ -409,17 +349,10 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
   }
 }
 
-/**
- * Every recipe input can be had (V1's `open.recipe_input`, an error no ladder step can act on). An input
- * nothing gives is usually an animal part written without its source ("wolf_fur" in a game with a Snow
- * Wolf): the enemy whose name shares a word with the item drops it, always. With no such enemy the input
- * is taken out of the recipe; when it is the recipe's only input, the first natural material stands in.
- */
 export function settleRecipeInputs(s: SourceSpec, fix: (m: string) => void, animals: readonly string[] = []): void {
   const recipes = s.recipes ?? [];
   const blocks = s.blocks ?? [];
   const src = itemSources(s);
-  // What the animals will give (built later, with the rest of the wild): cooking raw meat or fish is not missing.
   for (const id of animals) src.set(id, new Set(["other"]));
   const words = (id: string) => id.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2);
   const natural = () => blocks.find((b) => b.abundance > 0 && b.drops.length)?.drops[0]!.item ?? "";
@@ -445,11 +378,6 @@ export function settleRecipeInputs(s: SourceSpec, fix: (m: string) => void, anim
   }
 }
 
-/**
- * A mission's choice stage waits on a flag a dialogue choice sets; when no dialogue offers that choice the
- * stage could never finish (`quest.choice_flag_unset`). Compile makes it a talk with the mission's giver (the
- * person the choice is put to), which the static phase's code fix also does but only when time allows.
- */
 export function settleChoices(s: Pick<GameSpec, "quests" | "npcs" | "dialogues">, fix: (m: string) => void): void {
   const offered = new Set<string>();
   for (const d of s.dialogues) for (const n of d.nodes) for (const c of n.choices) for (const a of c.do) if (a.do === "set_flag") offered.add(a.ref);
@@ -465,15 +393,6 @@ export function settleChoices(s: Pick<GameSpec, "quests" | "npcs" | "dialogues">
   }
 }
 
-/**
- * Mission stages V1 would reject (`open.stage_invalid`, `open.fail_invalid`, a choice no dialogue and no person
- * can settle) are repaired at the stage, so the ladder never has to cut a story mission for them:
- * - a fail condition that cannot happen or names the wrong thing is dropped (a chase's escape names its target);
- * - gathering an item no natural block drops (and no recipe makes: closeMissions turned those into crafts) gives
- *   that drop to an ore or rock block of the mission's district (any natural block when it has none);
- * - a craft nothing makes, or a choice nobody can be asked, is dropped when the mission has other stages; a
- *   lone choice becomes reaching the mission's place.
- */
 export function settleStages(s: SourceSpec & { factions?: GameSpec["factions"]; vehicles?: GameSpec["vehicles"]; dialogues?: GameSpec["dialogues"]; rules?: Rule[] }, fix: (m: string) => void): void {
   const blocks = s.blocks ?? [];
   const recipes = s.recipes ?? [];
@@ -493,7 +412,6 @@ export function settleStages(s: SourceSpec & { factions?: GameSpec["factions"]; 
       const st = q.stages[si]!;
       const o = st.objective;
       const begin = st.begin ?? [];
-      // Fail conditions (the same tests as V1's checkFails).
       const vehicleStage = ["drive", "race", "steal"].includes(o.type) || begin.some((a) => a.do === "give_vehicle");
       const spawns = (id: string) => begin.some((a) => (a.do === "spawn_vehicle" || a.do === "give_vehicle") && a.ref === id);
       const keep = (st.fail ?? []).filter((f) => {
@@ -518,7 +436,6 @@ export function settleStages(s: SourceSpec & { factions?: GameSpec["factions"]; 
         if (keep.length) st.fail = keep;
         else delete st.fail;
       }
-      // Gathering what nothing yields: an ore or rock block of the district yields it.
       if (o.type === "gather" && o.ref && blocks.length && !blocks.some((b) => natural(b) && b.drops.some((d) => d.item === o.ref)) && !recipes.some((r) => r.item === o.ref)) {
         const region = regionOf(q);
         const rank = (b: (typeof blocks)[number]) => (b.kind === "ore" ? 0 : b.kind === "rock" ? 1 : 2) + ((b.regions ?? []).includes(region) ? 0 : 3);
@@ -528,10 +445,6 @@ export function settleStages(s: SourceSpec & { factions?: GameSpec["factions"]; 
           fix(`mission ${q.id} stage ${si + 1}: nothing yielded ${o.ref}; ${b.id} now drops it`);
         }
       }
-      // Delivering to an object that is not an altar: the sim hands items over only to people and altars (V1
-      // accepts any usable object), so the stage could never finish in play (ice-shelf, study round A: "Bring the
-      // Mast Coil to the Ridge Seal", a door). It goes to the altar that takes that item (or one at the same place),
-      // else to the mission's giver.
       const target = o.type === "deliver" && o.to && !s.npcs.some((n) => n.id === o.to) ? s.objects.find((x) => x.id === o.to) : undefined;
       if (target && target.type !== "altar") {
         const altars = s.objects.filter((x) => x.type === "altar");
@@ -560,15 +473,8 @@ export function settleStages(s: SourceSpec & { factions?: GameSpec["factions"]; 
   }
 }
 
-/** Object types whose use sets their flag in the sim (objects/index.ts in @gen/sim). */
 const FLAG_OBJECTS = new Set(["switch", "pressure_plate", "altar", "torch", "campfire"]);
 
-/**
- * Gates on district and region connections that nothing opens (a flag nothing sets, a key nothing gives:
- * V1's `flag.never_set`, `item.unobtainable` behind a gate) are repaired: the opener becomes a reward of the
- * story mission before the first story mission that needs what is behind the gate; with no such mission (the
- * first one needs it, or none does) the gate is removed. Tool gates are closed by the survival closure.
- */
 export function openOrphanGates(s: SourceSpec, fix: (m: string) => void): void {
   const flags = new Set<string>();
   for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])]) if (a.do === "set_flag") flags.add(a.ref);
@@ -589,7 +495,6 @@ export function openOrphanGates(s: SourceSpec, fix: (m: string) => void): void {
     if (boss) return boss.id;
     return s.objects.find((o) => o.id === id)?.region ?? "";
   };
-  // Regions behind a connection: the target and everything reached only through it (for the first-need test).
   const needs = (q: Quest, region: string): boolean => {
     const giver = s.npcs.find((n) => n.id === q.mission?.giver);
     if (giver?.region === region || regionOf(q.mission?.at ?? "") === region) return true;
@@ -616,54 +521,25 @@ export function openOrphanGates(s: SourceSpec, fix: (m: string) => void): void {
   }
 }
 
-/**
- * A destroy stage needs its targets: an object, a vehicle, or objects sharing
- * the ref as a prefix (the sim's `destroyObjects`). Settled here (issue #46):
- * - a ref that names one of a lettered family ("relay_box_a" beside relay_box_b and relay_box_c) asks for the
- *   family: the stage counts every one of them, and no copies of the first are made;
- * - targets nobody wrote stand where the mission is (`missionPlace`), never at a fallback district: breakables
- *   already standing there that the stage's words name (the model's "Stash Barrel A/B" for a Krall Stash) are
- *   the targets when they form a family of their own, and only the shortfall is added;
- * - fewer than the stage asks for: copies of the first one, at its place, lettered on.
- */
-/** A stage whose begin actions are only calls (a call rides along with whichever stage begins then). */
 const onlyCalls = (st: QuestStage) => (st.begin ?? []).every((a) => a.do === "call");
 
-/** A dropped first stage's calls go to the stage that now begins when the mission is taken. */
 function passCalls(from: QuestStage, to: QuestStage): void {
   const calls = (from.begin ?? []).filter((a) => a.do === "call");
   if (calls.length) to.begin = [...calls, ...(to.begin ?? [])];
 }
 
-/**
- * Objective kinds whose second stage in a row with the same ref and destination asks for nothing new: the
- * same place reached again, the same pursuit lost again, the same state held. A second talk with the same
- * person is a conversation of its own and is merged only when it asks nothing new (`talkAddsNothing`).
- * Counted kinds (defeat of enemies, activate, deliver, gather, craft, build, destroy, the routes...) ask
- * for more each time and are never merged.
- */
 const REPEATABLE_STATE = new Set(["reach", "escape", "drive", "choice", "clear", "buy"]);
 
 function repeats(sa: QuestStage, sb: QuestStage, bosses: ReadonlySet<string>): boolean {
   const a = sa.objective;
   const b = sb.objective;
   if (a.type !== b.type || a.ref !== b.ref || (a.to ?? "") !== (b.to ?? "")) return false;
-  // Each talk in a mission is a conversation of its own (the stage rule): a second one is merged only when it
-  // asks nothing new (code review 5, e11).
   if (b.type === "talk") return talkAddsNothing(sa, sb);
   if (REPEATABLE_STATE.has(b.type)) return true;
-  // Holding an item, or a boss that is down, stays true: a second stage asking for no more is already met.
   if (b.type === "collect") return b.n <= a.n;
   return b.type === "defeat" && bosses.has(b.ref);
 }
 
-/**
- * A stage that repeats the stage before it (same objective, ref and destination) passed in the moment it
- * began, so the player never played it (study round A: "Reach the Coolant Pump" then "Reach the Coolant
- * Pump unseen"; two plain "Talk to Sal" in a row). The two become one stage: the later one's begin actions, fail
- * conditions and timer apply from the start of the first (its text too when it carries them: it says what
- * the step asks), and both stages' completion actions run when it is done.
- */
 export function mergeRepeats(q: Quest, fix: (m: string) => void, bosses: ReadonlySet<string> = new Set(), rules?: Rule[]): void {
   for (let i = 1; i < q.stages.length; i++) {
     const a = q.stages[i - 1]!;
@@ -693,7 +569,6 @@ function ensureTargets(ob: QuestStage["objective"], ctx: Ctx, w: World, q: Quest
   const objs = w.spec.objects;
   if (w.spec.vehicles.some((v) => v.id === ob.ref)) return;
   const want = Math.min(6, Math.max(1, ob.n));
-  // Targets the ref names, as the sim counts them: the object itself, or objects whose id starts with `<ref>_`.
   const named = (ref: string) => objs.filter((x) => x.id === ref || x.id.startsWith(`${ref}_`) || x.type === ref);
   let have = named(ob.ref);
   const family = have.length === 1 && have[0]!.id === ob.ref && ob.n > 1 ? letteredFamily(objs, have[0]!) : "";
@@ -719,26 +594,22 @@ function ensureTargets(ob: QuestStage["objective"], ctx: Ctx, w: World, q: Quest
       return;
     }
   }
-  // Fewer than the stage asks for: copies of the first one, at its place, lettered after the last.
   if (have.length >= want) return;
   const base = have[0]!;
   for (let i = have.length; i < want; i++) {
     const letter = String.fromCharCode(97 + i);
     const id = ctx.t.object.add(`${ob.ref}_${letter}`, base.name);
-    // "Relay Mast A" copied is "Relay Mast C", not a third "Relay Mast A".
     const name = /\s[A-Z]$/.test(base.name) ? `${base.name.slice(0, -1)}${letter.toUpperCase()}` : base.name;
     objs.push({ ...base, id, name });
   }
   fix(`mission ${q.id}: destroy ${ob.n} ${ob.ref} had ${have.length}; added ${want - have.length} more at ${base.at || base.region}`);
 }
 
-/** Ids of a lettered family: "relay_box_a" gives "relay_box" when relay_box_b (or _2) of the same type stands in the same district. */
 function letteredFamily(objs: World["spec"]["objects"], one: World["spec"]["objects"][number]): string {
   const m = /^(.+)_([a-z0-9])$/.exec(one.id);
   if (!m) return "";
   const stem = m[1]!;
   const kin = objs.filter((x) => x.id.startsWith(`${stem}_`));
-  // Every object the stem would count is a sibling of the same kind in the same district, and there is more than one.
   if (kin.length < 2 || kin.some((x) => x.type !== one.type || x.region !== one.region) || objs.some((x) => x.id === stem || x.type === stem)) return "";
   return stem;
 }
@@ -746,10 +617,6 @@ function letteredFamily(objs: World["spec"]["objects"], one: World["spec"]["obje
 const GENERIC = new Set(["the", "and", "with", "box", "big", "small", "old", "new", "one", "two", "three"]);
 const wordsOf = (s: string) => new Set(s.toLowerCase().split(/[^a-z]+/).filter((x) => x.length > 2 && !GENERIC.has(x)));
 
-/**
- * Breakables already standing at the mission's place that the stage's words name, when they form a family the
- * sim can count (ids sharing a stem nothing else has): that stem, or "".
- */
 function standingFamily(objs: World["spec"]["objects"], ref: string, place: { region: string; at: string }): string {
   const want = wordsOf(ref);
   const here = objs.filter((x) => x.type === "breakable" && x.region === place.region && (!place.at || x.at === place.at)
@@ -762,11 +629,6 @@ function standingFamily(objs: World["spec"]["objects"], ref: string, place: { re
   return counted.length === here.length && counted.every((x) => here.includes(x)) ? stem : "";
 }
 
-/**
- * Where a mission's stage happens, for targets nobody placed: the stage's own destination, a place its line
- * names, where its begin actions put things, the places of the mission's other stages (nearest first, earlier
- * before later), the giver's place; the first district that is not the start only when nothing says.
- */
 export function missionPlace(q: Quest, st: QuestStage, w: Pick<World, "spec" | "home">): { region: string; at: string } {
   const regions = w.spec.regions;
   const open = (r: (typeof regions)[number] | undefined) => !!r && r.layout === "top_open";
@@ -776,7 +638,6 @@ export function missionPlace(q: Quest, st: QuestStage, w: Pick<World, "spec" | "
   };
   const region = (id: string) => {
     const r = id ? regions.find((x) => x.id === id) : undefined;
-    // A district names no single spot: its first place that is not the player's home.
     return r ? { region: r.id, at: r.landmarks.find((l) => l.id !== w.home)?.id ?? "" } : undefined;
   };
   const place = (id: string) => landmark(id) ?? region(id);
@@ -794,7 +655,6 @@ export function missionPlace(q: Quest, st: QuestStage, w: Pick<World, "spec" | "
   const others = q.stages.map((s, i) => ({ s, d: i < si ? si - i : i > si ? i - si + 0.5 : Infinity })).filter((x) => x.d !== Infinity).sort((a, b) => a.d - b.d);
   for (const { s } of others) {
     const o = s.objective;
-    // A place the stage goes to, or a person or object it is about (where they stand).
     const npc = w.spec.npcs.find((n) => n.id === o.ref);
     const obj = w.spec.objects.find((x) => x.id === o.ref);
     const p = place(o.to) ?? place(o.ref) ?? (npc ? landmark(npc.at) ?? region(npc.region) : undefined) ?? (obj ? landmark(obj.at) ?? region(obj.region) : undefined)
@@ -808,7 +668,6 @@ export function missionPlace(q: Quest, st: QuestStage, w: Pick<World, "spec" | "
   return { region: r.id, at: r.landmarks[0]?.id ?? "" };
 }
 
-/** A plain stage line for an open-world objective the model left without one. */
 export function openStageText(ob: { type: string; ref: string; to: string; n: number }, name: (kind: "region" | "npc" | "item" | "landmark" | "vehicle" | "block" | "object" | "creature" | "job" | "property", id: string) => string): string {
   const to = ob.to ? placeInSentence(name("landmark", ob.to)) : "";
   switch (ob.type) {
@@ -822,7 +681,6 @@ export function openStageText(ob: { type: string; ref: string; to: string; n: nu
     case "craft": return `Make ${ob.n > 1 ? `${ob.n} ` : "a "}${name("item", ob.ref)}`;
     case "build": return `Place ${ob.n > 1 ? `${ob.n} ` : "a "}${name("block", ob.ref) || "block"}${to ? ` at ${to}` : " at home"}`;
     case "drive": return `Drive to ${to}`;
-    // The fleshed-out objectives (docs/FLESHOUT.md); the text pass writes the full line with places (text/open.ts).
     case "tail": return `Follow ${name("npc", ob.ref) || "them"}${to ? ` to ${to}` : ""} without being seen`;
     case "discover": return ob.ref === "secret" ? (ob.n > 1 ? `Find ${ob.n} hidden stashes` : "Find a hidden stash") : `Find ${ob.n > 1 ? `${ob.n} new places` : "a new place"} on the map`;
     case "tame": return ob.n > 1 ? `Tame ${ob.n} ${(name("creature", ob.ref) || "animal").replace(/([^s])$/, "$1s")} by feeding them` : `Tame a ${name("creature", ob.ref) || "animal"} by feeding it`;
@@ -832,13 +690,6 @@ export function openStageText(ob: { type: string; ref: string; to: string; n: nu
   }
 }
 
-/**
- * An open world is won by finishing its finale (compile's win rule): a `win` action a model wrote into a
- * mission's stage, begin actions or rewards ends the game early. On a stage before the finale's last one it skips
- * what comes after (ice-shelf, study round A: "Switch on Ridge Mast" carried `win`, compile then appended the
- * boss stage behind it, and the solver called the win unreachable); on any other mission it wins around the story.
- * Each goes; the finale's last stage keeps its own (finishing it wins anyway).
- */
 export function finaleOnlyWins(quests: Quest[], fix: (m: string) => void): void {
   const finale = quests.find((q) => q.mission?.kind === "finale");
   if (!finale) return;
@@ -859,22 +710,14 @@ export function finaleOnlyWins(quests: Quest[], fix: (m: string) => void): void 
   }
 }
 
-/** What the chase helpers read of a spec. */
 type ChaseWorld = Pick<GameSpec, "regions" | "npcs">;
 
-/** The open district a route objective ends in: a region off the roads ends at the open district's door to it. */
 function endDistrict(spec: ChaseWorld, to: string): string | undefined {
   const r = spec.regions.find((x) => x.id === to || x.landmarks.some((l) => l.id === to));
   if (!r || r.layout === "top_open") return r?.id;
   return spec.regions.find((x) => x.layout === "top_open" && x.connections.some((c) => c.to === r.id))?.id;
 }
 
-/**
- * Is `at` a fair place for a chase target to start: a named place in an open district other than the one the
- * chase ends in and the one the mission is taken in, and not the home? A chase run from where the mission is
- * taken, or from beside its finish line, is over before the player has a ride or a ram in (round A,
- * ringside-couriers-04). Judged from the spec's districts, before the world is built.
- */
 export function fairChasePlace(spec: ChaseWorld, home: string, q: Quest, at: string, to: string): boolean {
   const districtOf = (id: string) => spec.regions.find((r) => r.id === id || r.landmarks.some((l) => l.id === id));
   const r = districtOf(at);
@@ -883,7 +726,6 @@ export function fairChasePlace(spec: ChaseWorld, home: string, q: Quest, at: str
   return at !== start && r.id !== endDistrict(spec, to) && r.id !== districtOf(start)?.id;
 }
 
-/** The first fair place for a chase target to start (fairChasePlace), or "" when the world has none. */
 export function chaseStartPlace(spec: ChaseWorld, home: string, q: Quest, to: string): string {
   for (const r of spec.regions) {
     if (r.layout !== "top_open") continue;

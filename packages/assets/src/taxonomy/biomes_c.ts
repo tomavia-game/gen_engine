@@ -1,4 +1,3 @@
-/** Biome art direction, part three: underground works, tech, space and the whimsical. */
 import type { BiomeId } from "@gen/spec";
 import type { BiomeArt } from "./biomes";
 

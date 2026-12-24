@@ -8,9 +8,9 @@ const item = (id: string, rep: number, metrics: Record<string, number>, extra: P
 describe("spread across repetitions", () => {
   it("takes each repetition's mean over its items and keeps mean, min, max and n as before", () => {
     const items = [
-      item("a", 1, { x: 1 }), item("b", 1, { x: 3 }), // rep 1: mean 2
-      item("a", 2, { x: 5 }), item("b", 2, { x: 5 }), // rep 2: mean 5
-      item("a", 3, { x: 0 }), item("b", 3, {}), //        rep 3: mean 0 (b did not report)
+      item("a", 1, { x: 1 }), item("b", 1, { x: 3 }),
+      item("a", 2, { x: 5 }), item("b", 2, { x: 5 }),
+      item("a", 3, { x: 0 }), item("b", 3, {}),
     ];
     const s = summarise(items).x!;
     expect(s).toEqual({ mean: 2.8, min: 0, max: 5, n: 5, reps: 3, repMin: 0, repMax: 5, items: 2, itemsKey: itemsKeyOf(["a", "b"]) });
@@ -25,9 +25,9 @@ describe("spread across repetitions", () => {
   it("takes a ratio metric's spread as the ratio per repetition", () => {
     const defs: MetricDef[] = [{ id: "perUsable", label: "", about: "", unit: "usd", better: "lower", kind: "measured", ratio: { num: "usd", den: "usable" } }];
     const items = [
-      item("a", 1, { usable: 2 }, { usd: 1 }), item("b", 1, { usable: 0 }, { usd: 1 }), // rep 1: 2 / 2 = 1
-      item("a", 2, { usable: 4 }, { usd: 1 }), item("b", 2, { usable: 4 }, { usd: 1 }), // rep 2: 2 / 8 = 0.25
-      item("a", 3, { usable: 0 }, { usd: 1 }), //                                          rep 3: no usable sprite, no ratio
+      item("a", 1, { usable: 2 }, { usd: 1 }), item("b", 1, { usable: 0 }, { usd: 1 }),
+      item("a", 2, { usable: 4 }, { usd: 1 }), item("b", 2, { usable: 4 }, { usd: 1 }),
+      item("a", 3, { usable: 0 }, { usd: 1 }),
     ];
     const s = summariseWith(defs, items).perUsable!;
     expect(s.mean).toBeCloseTo(5 / 10);
@@ -82,9 +82,7 @@ describe("scoped suites", () => {
     expect(s["judged.style"]).toMatchObject({ mean: 3, n: 1 });
     expect(s["edit.judged.style"]).toMatchObject({ mean: 5, n: 3 });
     expect(s["edit.keptBase"]!.mean).toBeCloseTo(2 / 3);
-    // Both judges accept from a faithfulness of 3: the inkpot (2, 2) is out.
     expect(s["edit.judgedSameCharacter"]!.mean).toBeCloseTo(2 / 3);
-    // Usable: kept the base and accepted: only the hero.
     expect(s["edit.usable"]!.mean).toBeCloseTo(1 / 3);
     expect(s["edit.checksPassed"]).toBeUndefined();
   });

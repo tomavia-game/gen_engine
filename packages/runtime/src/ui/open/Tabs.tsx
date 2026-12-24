@@ -1,4 +1,3 @@
-/** Tabs across the full-screen menus: Map, Items and Crafting. Switching sends the `menu` command. */
 import type { ReactElement } from "react";
 import type { OpenMenu } from "@gen/spec";
 import { useHud } from "../context";

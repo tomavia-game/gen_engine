@@ -1,8 +1,3 @@
-/**
- * Turning one cut-out sprite into a library file plus its manifest entry.
- * The game pipeline calls `processSprite` for per-game generated sprites, so
- * it takes plain bytes and plain metadata and has no file-system side effects.
- */
 import type { Asset, AssetKind, Frame } from "@gen/spec";
 import { measureColors } from "./color";
 import { type Raster, decode, encodeWebp, fit, trim } from "./raster";
@@ -22,16 +17,12 @@ export interface SpriteMeta {
   light?: Asset["light"];
   solid?: Asset["solid"];
   source?: Asset["source"];
-  /** Library-relative output path; defaults to `<kind>/<id>.webp`. */
   file?: string;
-  /** Largest output side in pixels (height for characters); defaults by kind. */
   maxSize?: number;
   pivot?: PivotMode;
-  /** WebP quality, default 84. */
   quality?: number;
 }
 
-/** Default largest side per kind, from the library brief. */
 export const MAX_SIZE: Record<AssetKind, number> = {
   character: 320,
   enemy: 320,
@@ -47,9 +38,7 @@ export const MAX_SIZE: Record<AssetKind, number> = {
   portrait: 512,
   titlecard: 1536,
   ui: 256,
-  // Open world (A1, docs/OPENWORLD-ASSETS.md): one cell of a directional vehicle sheet.
   vehicle: 384,
-  // Animals (A2, docs/FLESHOUT.md): one side view per file, shown whole as an upright card.
   creature: 384,
 };
 
@@ -62,18 +51,15 @@ export function defaultPivot(kind: AssetKind, roles: string[] = []): PivotMode {
   return "bottom";
 }
 
-/** Pivot in pixels for a trimmed sprite. */
 export function pivotOf(img: Raster, mode: PivotMode, roles: string[] = []): { px: number; py: number } {
   switch (mode) {
     case "center": return { px: Math.round(img.w / 2), py: Math.round(img.h / 2) };
     case "top": return { px: Math.round(img.w / 2), py: 0 };
-    // Held weapons: vertical ones are gripped near the bottom; horizontal (guns) near the rear lower third.
     case "grip": return roles.includes("horizontal") ? { px: Math.round(img.w * 0.28), py: Math.round(img.h * 0.62) } : { px: Math.round(img.w / 2), py: Math.round(img.h * 0.88) };
     default: return { px: Math.round(img.w / 2), py: img.h };
   }
 }
 
-/** Column centroid of the lowest opaque rows: where the feet are, not where a sword reaches. */
 export function footCenter(img: Raster, band = 0.14): number {
   const y0 = Math.floor(img.h * (1 - band));
   let s = 0, n = 0;
@@ -115,7 +101,6 @@ export function assetFrom(meta: SpriteMeta, img: Raster, frames: Asset["frames"]
   };
 }
 
-/** Trim, pivot, downscale and encode one sprite. Accepts PNG or any format sharp reads. */
 export async function processSprite(png: Uint8Array, meta: SpriteMeta): Promise<{ file: Uint8Array; asset: Asset }> {
   return processRaster(await decode(png), meta);
 }

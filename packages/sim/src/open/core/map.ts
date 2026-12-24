@@ -1,20 +1,7 @@
-/**
- * Map, discovery and markers (docs/OPENWORLD.md, "Map, minimap, discovery, markers").
- *
- * - Chunks within OPEN.exploreRadius of the player are explored (a bitset, base64 in
- *   state.open.explored; bit i is chunk i, row-major). `open.map: "full"` explores all.
- * - Points of interest within OPEN.discoverRadius are discovered (`discover` event and a
- *   toast); reaching a tower (a POI kind with `reveal`) explores around it.
- * - Markers are composed every sync. The core adds the active target, the waypoint,
- *   discovered POIs, the home and `mark` marks; other systems push theirs into
- *   state.open.markers from their own `sync` hook, which runs after the core's.
- */
 import { MISSION, OPEN, type Area, type MapMarker } from "@gen/spec";
 import type { Game } from "../../game";
 import { cache, core, openArea } from "./data";
 import { poiKind } from "./poi";
-
-/* ----------------------------------------------------------- explored */
 
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -53,7 +40,6 @@ function chunkGrid(a: Area): { cols: number; rows: number; ch: number } {
   return { cols: Math.ceil(a.w / ch), rows: Math.ceil(a.h / ch), ch };
 }
 
-/** Load the explored bitset of the open area into the cache. */
 export function loadExplored(g: Game): void {
   const a = openArea(g);
   const c = cache(g);
@@ -82,7 +68,6 @@ export function isExplored(g: Game, chunk: number): boolean {
   return chunk >= 0 && !!(bits[chunk >> 3]! & (1 << (chunk & 7)));
 }
 
-/** Mark every chunk that touches the circle as explored. */
 export function exploreAround(g: Game, x: number, y: number, r: number): void {
   const a = g.area;
   if (!a.open) return;
@@ -102,7 +87,6 @@ export function exploreAround(g: Game, x: number, y: number, r: number): void {
   }
 }
 
-/** Reveal the whole map (injection `explore`). */
 export function exploreAll(g: Game): void {
   const a = openArea(g);
   if (!a) return;
@@ -120,9 +104,6 @@ export function flushExplored(g: Game): void {
   core(g).explored = encodeBits(c.explored);
 }
 
-/* ---------------------------------------------------------- discovery */
-
-/** Every streaming pass in the open area: explore, discover POIs, towers. */
 export function tickDiscovery(g: Game): void {
   const a = g.area;
   if (!a.open) return;
@@ -146,9 +127,6 @@ export function tickDiscovery(g: Game): void {
   flushExplored(g);
 }
 
-/* ------------------------------------------------------------- markers */
-
-/** Compose the core's markers into `out` (cleared first). */
 export function composeMarkers(g: Game, out: MapMarker[]): void {
   out.length = 0;
   const a = openArea(g);
@@ -173,7 +151,6 @@ export function composeMarkers(g: Game, out: MapMarker[]): void {
   }
 }
 
-/** Where a landmark or object id is in the world (open area first), for marks. */
 export function markPoint(g: Game, key: string): { area: string; x: number; y: number } | null {
   const a = openArea(g);
   if (a) {

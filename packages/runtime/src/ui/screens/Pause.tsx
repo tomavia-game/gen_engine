@@ -1,4 +1,3 @@
-/** Pause menu: resume, restart, volume, and the controls for the current device. */
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactElement } from "react";
 import type { CameraMode } from "@gen/spec";
 import { useHud } from "../context";
@@ -36,7 +35,6 @@ function saveVolume(v: Volume): void {
   try {
     localStorage.setItem(VOLUME_KEY, JSON.stringify(v));
   } catch {
-    /* storage blocked: the setting lasts for this session only */
   }
 }
 
@@ -97,7 +95,6 @@ const ORDER: Action[] = ["jump", "attack", "secondary", "special", "dash", "inte
 
 export function ControlsReference(): ReactElement {
   const { kind, view, relevant, spec, state, game } = useHud();
-  // Open worlds list their controls by situation (on foot, driving, building, menus).
   if (spec.open) return <OpenControls />;
   const twin = !!game?.twinStick || (view === "top" && spec.player.aim === "twin_stick");
   const actions = ORDER.filter((a) => (relevant & ACTION_BUTTON[a as Exclude<Action, "pause">]) !== 0);
@@ -131,7 +128,6 @@ export function ControlsReference(): ReactElement {
   );
 }
 
-/** F1: the camera modes as the pause menu names them. */
 export const CAMERA_NAMES: Record<CameraMode, string> = { overhead: "From above", chase: "Behind", first: "First person" };
 
 export function PauseMenu({ onResume, onRestart, onVolume, telemetry }: { onResume(): void; onRestart(): void; onVolume(m: number, s: number): void; telemetry?: TelemetryChoice }): ReactElement {
@@ -142,7 +138,6 @@ export function PauseMenu({ onResume, onRestart, onVolume, telemetry }: { onResu
   const camModes = cameraChoice?.modes() ?? [];
   const [vol, setVol] = useState<Volume>(() => loadVolume() ?? { music: 0.8, sfx: 0.8 });
   const [confirming, setConfirming] = useState(false);
-  // Pause, Controls (only when the shell offers a ControlsChoice): a screen of its own over the pause menu.
   const [sub, setSub] = useState<"controls" | null>(null);
   const [fromControls, setFromControls] = useState(false);
   useMenu(ref, { onBack: () => { sound("ui_back"); onResume(); }, onMove: () => sound("ui_move"), active: sub === null });

@@ -4,7 +4,6 @@ import { forwardSpeed, statsOf, turnRateAt } from "./index";
 import { HEDGE_LOT, HEDGE_X, LAKE, ROAD_Y, cityVehicleSpec, hold, rideAt, vehicleGame } from "./testkit";
 import { boxBlocked } from "./drive";
 
-/** One of every kind: the fixture's five plus the test spec's mount, cart and hover. */
 const LAND = ["scooter", "hatchback", "sedan", "street_racer", "courier_van", "test_horse", "test_cart", "test_hover"];
 
 describe("handling per kind on a straight road", () => {
@@ -24,7 +23,6 @@ describe("handling per kind on a straight road", () => {
       expect(t90, "time to 90% of top").toBeGreaterThan(k.accel * 0.6);
       expect(t90).toBeLessThan(k.accel * 1.2);
       expect(top).toBeLessThanOrEqual(st.top * 1.001);
-      // Still on the road: the lane did not drift.
       expect(Math.abs(v.y - (ROAD_Y + 1))).toBeLessThan(0.2);
     });
   }
@@ -34,7 +32,6 @@ describe("handling per kind on a straight road", () => {
     const top = (r: string) => statsOf(g, rideAt(vehicleGame(cityVehicleSpec()), r, 40, ROAD_Y + 1)).top;
     expect(top("street_racer")).toBeGreaterThan(top("sedan"));
     expect(top("sedan")).toBeGreaterThan(top("courier_van"));
-    // The player's slowest vehicles share the drive floor (VEHICLE.minOverSprint, #131), so the van and the cart can tie.
     expect(top("courier_van")).toBeGreaterThanOrEqual(top("test_cart"));
     void g;
   });
@@ -47,7 +44,6 @@ describe("steering", () => {
     const radius = (s: number) => (s * st.top) / turnRateAt(st, s);
     expect(radius(0.3)).toBeLessThan(radius(0.6));
     expect(radius(0.6)).toBeLessThan(radius(1));
-    // Some turning even from a standstill, so the player is never stuck pointing at a wall.
     expect(turnRateAt(st, 0)).toBeGreaterThan(0);
   });
 
@@ -71,7 +67,6 @@ describe("steering", () => {
     const before = forwardSpeed(v);
     const speeds: number[] = [];
     hold(g, 4, -1, 0, 0, () => speeds.push(forwardSpeed(v)));
-    // Monotone braking down to zero first (no instant flip), heading unchanged.
     const zero = speeds.findIndex((s) => s <= 0);
     expect(zero).toBeGreaterThan(5);
     for (let i = 1; i < zero; i++) expect(speeds[i]!).toBeLessThanOrEqual(speeds[i - 1]! + 1e-9);
@@ -129,7 +124,6 @@ describe("terrain by kind", () => {
         for (const [dx, dy] of [[-r, -r], [r, -r], [-r, r], [r, r]]) expect(g.grid.atf(v.x + dx!, v.y + dy!)).toBe(Tile.Water);
       });
     }
-    // It did move about.
     expect(Math.abs(v.x - (LAKE.x + 12)) + Math.abs(v.y - (LAKE.y + 12))).toBeGreaterThan(1);
   });
 
@@ -147,9 +141,7 @@ describe("terrain by kind", () => {
 
   it("hover vehicles cross from the road onto the lake and back to land", () => {
     const g = vehicleGame(cityVehicleSpec());
-    // The street west of the lake runs north to south at x = 162.
     const v = rideAt(g, "test_hover", 162, LAKE.y + 12, 0);
-    // On the water at some point on the way (not at a fixed time: how fast it gets there is the handling's business).
     let wet = false;
     hold(g, 2.5, 1, 0, 0, () => (wet ||= g.grid.atf(v.x, v.y) === Tile.Water));
     expect(wet).toBe(true);
@@ -159,7 +151,6 @@ describe("terrain by kind", () => {
 
   it("a van shoved half into the water drives back out instead of freezing", () => {
     const g = vehicleGame(cityVehicleSpec());
-    // Facing west on the lake's west shore with its rear over the water (as a collision push leaves it).
     const v = rideAt(g, "courier_van", LAKE.x - 4, LAKE.y + 12, Math.PI);
     v.x = LAKE.x - 0.4;
     g.player.x = v.x;

@@ -1,4 +1,3 @@
-/** A player's controls per game in the browser, on top of the game's own (player/controls.ts). */
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import type { ControlsSpec, GameSpec, ResolvedControls } from "@gen/spec";
@@ -40,7 +39,6 @@ describe("player controls", () => {
     pc.choice.set({ keyboard: { jump: ["KeyZ"] } });
     const next = new PlayerControls({ spec: side, gameId: "g1", storage });
     expect(next.choice.player()).toEqual({ keyboard: { jump: ["KeyZ"] } });
-    // Another game keeps its own.
     expect(new PlayerControls({ spec: side, gameId: "g2", storage }).choice.player()).toEqual({});
   });
 
@@ -51,7 +49,6 @@ describe("player controls", () => {
     expect(issues.map((i) => i.code)).toContain("conflict");
     expect(pc.choice.player()).toEqual({});
     expect(storage.map.size).toBe(0);
-    // Checked on top of the game's own: the game moved attack to Z, so Z is taken.
     const game: GameSpec = { ...side, controls: { keyboard: { attack: ["KeyZ", "Mouse0"] } } };
     const g = new PlayerControls({ spec: game, storage });
     expect(g.choice.set({ keyboard: { jump: ["KeyZ"] } }).map((i) => i.code)).toContain("conflict");
@@ -61,14 +58,11 @@ describe("player controls", () => {
   it("fits a stale or conflicting stored value, dropping the player's entries and never the game's", () => {
     const storage = memory();
     const game: GameSpec = { ...side, controls: { keyboard: { attack: ["KeyZ", "Mouse0"] } } };
-    // Stored before the creator moved attack to Z: the player's jump on Z now clashes.
     storage.setItem(controlsKey(game, "g"), JSON.stringify({ keyboard: { jump: ["KeyZ"], item: ["KeyO"], reload: ["KeyR"] }, gamepad: { bogus: ["A"] } }));
     const pc = new PlayerControls({ spec: game, gameId: "g", storage });
     expect(pc.choice.game()).toEqual({ keyboard: { attack: ["KeyZ", "Mouse0"] } });
-    // jump dropped (conflict), reload dropped (not a side-view action), bogus dropped; item kept.
     expect(pc.choice.player()).toEqual({ keyboard: { item: ["KeyO"] } });
     expect(pc.choice.resolved().keyboard.attack).toEqual(["KeyZ", "Mouse0"]);
-    // Garbage in storage means no changes.
     storage.setItem(controlsKey(game, "h"), "{not json");
     expect(new PlayerControls({ spec: game, gameId: "h", storage }).choice.player()).toEqual({});
     storage.setItem(controlsKey(game, "i"), JSON.stringify({ keyboard: "nope" }));
@@ -78,7 +72,6 @@ describe("player controls", () => {
   it("lets a player put back a default the game changed", () => {
     const game: ControlsSpec = { keyboard: { jump: ["KeyZ"] }, touch: { stick: "right" } };
     expect(fitPlayerControls("side", game, { keyboard: { jump: ["Space"] }, touch: { stick: "left" } })).toEqual({ keyboard: { jump: ["Space"] }, touch: { stick: "left" } });
-    // ...and an entry equal to the game's says nothing.
     expect(fitPlayerControls("side", game, { keyboard: { jump: ["KeyZ"] } })).toEqual({});
     const pc = new PlayerControls({ spec: { ...side, controls: game }, storage: null });
     expect(pc.choice.set({ keyboard: { jump: ["Space"] } })).toEqual([]);

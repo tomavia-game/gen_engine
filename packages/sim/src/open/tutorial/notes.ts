@@ -1,10 +1,3 @@
-/**
- * Plain reasons at the moments a player is most often lost: after a death (what downed
- * them, where they woke and what it cost), when night danger starts (what comes out and
- * what keeps it away) and when the wanted level starts or ends (what to do about it).
- * Engine-written from the spec's names. These are polled from state each playing tick,
- * so they work whatever system caused the change.
- */
 import { Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { itemCount, landmarkName } from "../../guide/names";
@@ -13,7 +6,6 @@ import { capitalize, definite, indefinite, plural } from "../../guide/words";
 import { core } from "../core";
 import type { TutorialData } from "./data";
 
-/** Tiles within which a hostile counts as what downed the player. */
 const CAUSE_RADIUS = 12;
 
 function lawName(g: Game): string {
@@ -22,7 +14,6 @@ function lawName(g: Game): string {
   return f ? definite(f.name) : "the law";
 }
 
-/** The nearest hostile body to the player, by name: "a Dock Rat", "the Harbor Watch", "the Ember Tyrant". */
 function nearestFoe(g: Game): string {
   const p = g.player;
   let best: Entity | null = null;
@@ -41,7 +32,6 @@ function nearestFoe(g: Game): string {
   return name ? indefinite(name) : "";
 }
 
-/** The named place nearest the player: "Rook's Garage". */
 function placeHere(g: Game): string {
   const a = g.area;
   const p = g.player;
@@ -56,7 +46,6 @@ function placeHere(g: Game): string {
   return r ? r.name : "";
 }
 
-/** Enemies that come out only at night, by plural name: "Ashwraiths and Gloomcrawlers". */
 function nightFoes(g: Game): string {
   const ids = new Set<string>();
   for (const r of g.spec.regions) for (const e of r.enemies ?? []) if ((e as { when?: string }).when === "night") ids.add(e.enemy);
@@ -64,13 +53,11 @@ function nightFoes(g: Game): string {
   return names.join(" and ");
 }
 
-/** Mode "dead" seen: remember what was close (the core has already taken the money by now). */
 export function noteDeath(g: Game, t: TutorialData): void {
   if (t.cause) return;
   t.cause = nearestFoe(g) || "-";
 }
 
-/** Per playing tick. */
 export function tickNotes(g: Game, t: TutorialData): void {
   const cur = g.spec.progression.currency;
   const money = cur ? g.d.state.player.inventory[cur] ?? 0 : 0;
@@ -80,10 +67,9 @@ export function tickNotes(g: Game, t: TutorialData): void {
     const at = placeHere(g);
     const arrest = c.arrested;
     if (arrest) {
-      // #134: an arrest is reported once, as an arrest, with what it cost and where.
       delete c.arrested;
       const cost = arrest.cost > 0 && cur ? ` It cost you ${itemCount(knowledge(g), cur, arrest.cost)}.` : "";
-      g.emit({ t: "toast", text: `You were arrested.${cost} You kept your weapons and were let go${at ? ` at ${at}` : ""}.` });
+      g.emit({ t: "toast", text: `Arrested.${cost}${at ? ` Released at ${at}.` : ""}` });
     } else {
       const cause = t.cause && t.cause !== "-" ? `${capitalize(t.cause)} took you down. ` : "You went down. ";
       const lost = t.money - money;
@@ -101,11 +87,11 @@ export function tickNotes(g: Game, t: TutorialData): void {
     if (phase === "night" && was && (g.spec.open?.clock.nights ?? 0) > 0) {
       const foes = nightFoes(g);
       const sleep = g.spec.open?.clock.sleep ?? true;
-      const text = `Night has fallen. ${foes ? `${foes} come out` : "Danger comes out"} in the dark, away from light. Stay near lit torches or your home${sleep ? ", or sleep in a bed until morning" : ""}.`;
+      const text = `Night. ${foes ? `${foes} come out` : "Danger comes out"} in the dark. Stay near light${sleep ? " or sleep until morning" : ""}.`;
       if (!g.d.hints.includes("night_danger")) g.hint("night_danger", text);
-      else g.emit({ t: "toast", text: "Night has fallen. Stay near light." });
+      else g.emit({ t: "toast", text: "Night. Stay near light." });
     } else if (phase === "dawn" && was === "night" && (g.spec.open?.clock.nights ?? 0) > 0) {
-      g.emit({ t: "toast", text: "Morning: the night's danger is going." });
+      g.emit({ t: "toast", text: "Morning." });
     }
   }
 
@@ -113,9 +99,8 @@ export function tickNotes(g: Game, t: TutorialData): void {
   if (w !== t.wanted) {
     const law = lawName(g);
     if (t.wanted === 0 && w > 0 && t.shown !== "wanted") {
-      g.emit({ t: "toast", text: `${capitalize(law)} are after you. Get out of their sight and leave the search circle on the minimap.` });
+      g.emit({ t: "toast", text: `${capitalize(law)} are after you.` });
     } else if (w === 0 && t.wanted > 0 && g.d.playTime - c.respawnAt > 1) {
-      // A knockout or an arrest clears the stars; the respawn's own line said what happened (#134).
       g.emit({ t: "toast", text: `You lost ${law}.` });
     }
     t.wanted = w;

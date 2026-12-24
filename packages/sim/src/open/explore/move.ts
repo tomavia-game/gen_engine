@@ -1,48 +1,28 @@
-/**
- * X1 exploration: moving between levels (docs/FLESHOUT.md).
- *
- * - Street level: the jump button at a ladder, pipe or vines climbs to the roof (`climb`
- *   ability, EXPLORE.climbPerFloor per storey); facing a low obstacle or a one-tile gap
- *   it vaults over (`vault` ability, EXPLORE.vaultGap, vaultAir, vaultCooldown).
- * - On a roof the player walks the roof tiles of buildings of the same height, kept
- *   EXPLORE.edgeMargin from the edge (the parapet). The jump button at the ladder top
- *   climbs down, at a zip line's start rides it, and at an edge jumps across to a roof
- *   within EXPLORE.roofGap and roofStep storeys (`climb` or `vault`), else drops to the
- *   street below; a drop from above EXPLORE.safeDrop storeys hurts (dropHurtPct per storey
- *   over it) and never kills from full health. Water or a wall below is a parapet.
- *
- * Every move is an `Act` the player cannot steer out of; `z` follows it (rising, arcing,
- * falling) so the renderer draws the player at the right height.
- */
 import { Button, EXPLORE, Flag, Tile, type EntityView } from "@gen/spec";
 import type { Game } from "../../game";
 import { setAnim, setFlag } from "../../entity";
 import { hurtPlayer } from "../../combat/damage";
 import { approach, sign } from "../../math";
 import { emitMove } from "../../player/common";
+import { clearJump, liftOf } from "../../handling/move";
 import { cache, ed, roofUnder, roofZ, type Act, type ExploreCache, type ExploreData } from "./data";
 
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
 
-/** The player's level and height for the renderer and the rules. */
 export function applyLevel(g: Game, d: ExploreData): void {
   const p = g.player as typeof g.player & EntityView;
   p.level = d.level;
   setFlag(p, Flag.Raised, d.level > 0 || (!!d.act && d.act.tz > 0.5));
-  if (!d.act) p.z = d.level > 0 && d.roof >= 0 ? roofZ(cache(g).buildings[d.roof]?.floors ?? 1) : 0;
+  if (!d.act) p.z = d.level > 0 && d.roof >= 0 ? roofZ(cache(g).buildings[d.roof]?.floors ?? 1) : g.handling ? liftOf(g) : 0;
 }
 
-/** Unit direction the player means: the stick, else the way they face, snapped to the nearest axis. */
 export function heading(g: Game): [number, number] {
   let mx = g.input.moveX, my = g.input.moveY;
   if (Math.abs(mx) < 0.2 && Math.abs(my) < 0.2) (mx = Math.cos(g.player.dir)), (my = Math.sin(g.player.dir));
   return Math.abs(mx) >= Math.abs(my) ? [sign(mx) || 1, 0] : [0, sign(my) || 1];
 }
 
-/* ------------------------------------------------------------- planning */
-
 export interface Option {
-  /** "climb" (up or down), "zip", "jump", "drop", "vault". */
   kind: "climb" | "zip" | "jump" | "drop" | "vault";
   act: Act;
 }
@@ -51,7 +31,6 @@ const near = (ax: number, ay: number, bx: number, by: number, r: number) => (ax 
 const canClimb = (g: Game) => g.has("climb");
 const canJump = (g: Game) => g.has("climb") || g.has("vault");
 
-/** What the jump button would do now, or null. */
 export function jumpOption(g: Game): Option | null {
   const c = cache(g);
   const d = ed(g);
@@ -95,18 +74,15 @@ function mk(kind: Act["kind"], fx: number, fy: number, tx: number, ty: number, f
   return { kind, t: 0, dur: Math.max(0.1, dur), fx, fy, tx, ty, fz, tz, level, roof, arc: 0, hurt: 0 };
 }
 
-/** At a roof edge facing out: a jump across to a roof in reach, else a drop to walkable street, else nothing (a parapet). */
 function edgeOption(g: Game, c: ExploreCache, d: ExploreData): Option | null {
   const open = c.open!;
   const N = open.w;
   const p = g.player;
   const cur = c.buildings[d.roof]!;
   const [dx, dy] = heading(g);
-  // Distance from the player to the roof's edge that way.
   const r = cur.rect;
   const edge = dx > 0 ? r.x + r.w - p.x : dx < 0 ? p.x - r.x : dy > 0 ? r.y + r.h - p.y : p.y - r.y;
   if (edge > EXPLORE.edgeReach) return null;
-  // The first tile past this building's edge, in line with the player.
   const ox = dx > 0 ? r.x + r.w : dx < 0 ? r.x - 1 : Math.floor(p.x);
   const oy = dy > 0 ? r.y + r.h : dy < 0 ? r.y - 1 : Math.floor(p.y);
   if (canJump(g)) {
@@ -117,7 +93,6 @@ function edgeOption(g: Game, c: ExploreCache, d: ExploreData): Option | null {
       if (b < 0 || b === d.roof) continue;
       const to = c.buildings[b]!;
       if (k > EXPLORE.roofGap || Math.abs(to.floors - cur.floors) > EXPLORE.roofStep) break;
-      // Land one tile in from the far edge, on roof.
       const lx = tx + dx + 0.5, ly = ty + dy + 0.5;
       const land = roofUnder(c, lx, ly) === b ? { x: lx, y: ly } : { x: tx + 0.5, y: ty + 0.5 };
       const ax = dx !== 0 ? land.x : p.x, ay = dy !== 0 ? land.y : p.y;
@@ -128,7 +103,6 @@ function edgeOption(g: Game, c: ExploreCache, d: ExploreData): Option | null {
   if (ox < 0 || oy < 0 || ox >= N || oy >= N) return null;
   const below = open.tiles[oy * N + ox];
   if (below !== Tile.Empty || c.roofAt[oy * N + ox]) return null;
-  // The grid may hold a door or a parked thing there; the live grid decides.
   if (g.grid.at(ox, oy) !== Tile.Empty) return null;
   const lx = dx !== 0 ? ox + 0.5 : Math.min(Math.max(p.x, ox + 0.3), ox + 0.7);
   const ly = dy !== 0 ? oy + 0.5 : Math.min(Math.max(p.y, oy + 0.3), oy + 0.7);
@@ -138,7 +112,6 @@ function edgeOption(g: Game, c: ExploreCache, d: ExploreData): Option | null {
   return { kind: "drop", act };
 }
 
-/** Where a vault from here lands: past a low wall, a fence, a hedge or a one-tile gap ahead, on open ground within EXPLORE.vaultGap. */
 function vaultLanding(g: Game, c: ExploreCache): { x: number; y: number } | null {
   const p = g.player;
   const mx = g.input.moveX, my = g.input.moveY;
@@ -147,11 +120,9 @@ function vaultLanding(g: Game, c: ExploreCache): { x: number; y: number } | null
   const ux = mx / m, uy = my / m;
   const t1 = g.grid.atf(p.x + ux * 0.8, p.y + uy * 0.8);
   if (t1 !== Tile.Low && t1 !== Tile.Pit && t1 !== Tile.Water) return null;
-  // Not off a roof edge (a building tile is solid) and not into a building.
   for (let s = 1.2; s <= EXPLORE.vaultGap + 0.9; s += 0.1) {
     const x = p.x + ux * s, y = p.y + uy * s;
     if (g.grid.atf(x, y) !== Tile.Empty) continue;
-    // The whole body fits: the tile centre and a margin around it are open.
     if ([[-0.3, 0], [0.3, 0], [0, -0.3], [0, 0.3]].some(([ox, oy]) => g.grid.atf(x + ox!, y + oy!) !== Tile.Empty)) continue;
     if (roofUnder(c, x, y) >= 0) return null;
     return { x, y };
@@ -159,12 +130,10 @@ function vaultLanding(g: Game, c: ExploreCache): { x: number; y: number } | null
   return null;
 }
 
-/* -------------------------------------------------------------- running */
-
-/** Start a move; events and fx for it. */
 export function begin(g: Game, d: ExploreData, o: Option): void {
   d.act = o.act;
   const p = g.player;
+  if (g.handling) clearJump(g);
   p.vx = p.vy = 0;
   const state = o.act.kind === "up" ? "up" : o.act.kind === "down" ? "down" : o.act.kind === "zip" ? "zip" : o.act.kind === "vault" ? "vault" : null;
   if (state) g.emit({ t: "climb", state, x: round(p.x), y: round(p.y) });
@@ -175,14 +144,12 @@ export function begin(g: Game, d: ExploreData, o: Option): void {
   if (Math.abs(dx) > 0.05) p.facing = sign(dx);
 }
 
-/** Advance the current move. */
 export function tickAct(g: Game, d: ExploreData): void {
   const a = d.act!;
   const p = g.player;
   a.t += g.dt;
   const k = Math.min(1, a.t / a.dur);
   if (a.kind === "up" || a.kind === "down") {
-    // Step to the wall, climb, step off.
     const m = a.kind === "up" ? Math.min(1, k / 0.15) : Math.max(0, (k - 0.85) / 0.15);
     p.x = a.fx + (a.tx - a.fx) * m;
     p.y = a.fy + (a.ty - a.fy) * m;
@@ -203,7 +170,6 @@ export function tickAct(g: Game, d: ExploreData): void {
   p.y = a.ty;
   if (a.kind === "vault" || a.kind === "jump" || a.kind === "drop") emitMove(g, "land");
   if (a.kind === "drop" && a.hurt > 0) {
-    // A fall never kills from full health.
     const dmg = p.hp >= p.maxHp ? Math.min(a.hurt, p.maxHp - 1) : a.hurt;
     if (dmg > 0) hurtPlayer(g, dmg, { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
   }
@@ -211,7 +177,6 @@ export function tickAct(g: Game, d: ExploreData): void {
   applyLevel(g, d);
 }
 
-/** Walk on a roof: the top-view feel, confined to roof tiles of buildings as tall as this one. */
 export function roofWalk(g: Game, d: ExploreData): void {
   const c = cache(g);
   const p = g.player;
@@ -246,7 +211,6 @@ export function roofWalk(g: Game, d: ExploreData): void {
   P.jumpBuf -= g.dt;
 }
 
-/** A body at (x, y) stands on roof tiles of buildings `floors` tall, the margin included. */
 function onRoof(c: ExploreCache, x: number, y: number, floors: number, d: ExploreData): boolean {
   const m = EXPLORE.edgeMargin;
   for (const [ox, oy] of [[-m, -m], [m, -m], [-m, m], [m, m]] as const) {
@@ -257,7 +221,6 @@ function onRoof(c: ExploreCache, x: number, y: number, floors: number, d: Explor
   return true;
 }
 
-/** Keep the level honest after anything moved the player (a respawn, a retry, a teleport, an area change). */
 export function settleLevel(g: Game, d: ExploreData): void {
   const c = cache(g);
   if (d.act) return;

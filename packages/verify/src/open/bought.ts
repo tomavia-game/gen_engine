@@ -1,21 +1,10 @@
-/**
- * A vehicle the story asks the player to buy (study round C, #250): "earn money to buy faster cars between
- * races" shipped with the one faster car handed over free at the first race and sold for the lowest price.
- * A bought vehicle is one a shop sells (its item, kind `vehicle`) and a mission stage asks the player to get
- * (`collect` of that item). Until the mission that buys it is done, no mission may hand it over:
- * `open.vehicle_given_before_sale` reports each `give_vehicle` of it in the buying mission or in a mission that
- * can be played before it. Compile takes those gifts out and prices the vehicle (pipeline
- * `compile/open/bought.ts`); the same finder serves both, so the check and the repair cannot drift.
- */
 import type { GameSpec, Quest } from "@gen/spec";
 import type { Ctx } from "../context";
 
 export interface BoughtVehicle {
   vehicle: string;
   item: string;
-  /** The first mission with a stage that asks for the item. */
   buyer: string;
-  /** Where the shop's price is: `npcs[i].shop[k]`. */
   shops: { npc: number; row: number }[];
 }
 
@@ -23,7 +12,6 @@ export interface EarlyGift {
   vehicle: string;
   buyer: string;
   quest: string;
-  /** Issue path of the begin action. */
   path: string;
   qi: number;
   stage: number;
@@ -45,7 +33,6 @@ export function boughtVehicles(spec: Spec): BoughtVehicle[] {
   return out;
 }
 
-/** Missions that can only be taken once `id` is done (they require it, directly or through others). */
 export function missionsAfter(spec: Pick<GameSpec, "quests">, id: string): Set<string> {
   const after = new Set<string>();
   const needs = (q: Quest) => (q.mission?.requires ?? []).filter((g) => g.kind === "quest").map((g) => g.ref);

@@ -6,7 +6,6 @@ import { enemy, entity, testSpec, testState } from "../testkit";
 import { EVENT_SOUNDS, EventMapper, PAN_MAX, STREAK_WINDOW } from "./mapping";
 import { SOUND_NAMES, soundDef, soundLength } from "./sounds";
 
-/** One sample of every SimEvent type. The mapped type makes a missing one a type error. */
 const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   hit: { t: "hit", target: 2, source: 1, dmg: 10, x: 12, y: 5, crit: false, element: "none", killed: false },
   player_hurt: { t: "player_hurt", dmg: 10, x: 10, y: 5 },
@@ -38,7 +37,6 @@ const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   ambience: { t: "ambience", lighting: "day", weather: "none", music: "eerie" },
   respawn: { t: "respawn", x: 10, y: 5 },
   end: { t: "end", result: "won", text: "" },
-  // Open-world events (R2, docs/OPENWORLD.md).
   vehicle: { t: "vehicle", id: 3, ref: "car", state: "enter", x: 1, y: 1 },
   crash: { t: "crash", id: 3, x: 1, y: 1, speed: 12 },
   destruct: { t: "destruct", id: 3, kind: "vehicle", ref: "car", stage: "smoking", from: "dented", x: 1, y: 1, dir: 0, cause: "shot" },
@@ -73,9 +71,9 @@ const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   busted: { t: "busted", cost: 50 },
   sell: { t: "sell", item: "hide", n: 2, money: 30 },
   lesson: { t: "lesson", about: "move", state: "show" },
+  feel: { t: "feel", fx: "draw", id: 1, x: 10, y: 5, n: 0.4 },
 };
 
-/** Events that are purely visual or drive music through state. */
 const SILENT = new Set([
   "shake", "hitstop", "flash", "ambience",
 ]);
@@ -118,7 +116,6 @@ describe("event to sound mapping", () => {
     expect(sounds([{ ...s.job, state: "start" }, { ...s.job, state: "step" }, { ...s.job, state: "done" }, { ...s.job, state: "failed" }]))
       .toEqual(["job_start", "job_step", "job_done", "job_fail"]);
     expect(sounds([{ t: "need", need: "hunger", state: "ok" }])).toEqual([]);
-    // Frequent sounds stay quiet and low; the moments the player must notice are loud and high.
     for (const e of [s.say, s.climb, s.grown, { ...s.job, state: "step" as const }]) {
       expect(one(e).priority).toBeLessThanOrEqual(5);
       expect(one(e).vol).toBeLessThanOrEqual(0.7);
@@ -126,7 +123,6 @@ describe("event to sound mapping", () => {
     for (const e of [s.act, s.busted, { ...s.fish, state: "bite" as const }, { ...s.stealth, state: "spotted" as const }]) {
       expect(one(e).priority).toBeGreaterThanOrEqual(9);
     }
-    // One chatter blip and one crop chime per tick; a sale or income already voiced by money stays quiet.
     expect(sounds([s.say, { ...s.say, id: 5 }, s.grown, { ...s.grown, x: 11 }])).toHaveLength(2);
     expect(sounds([s.sell, { t: "money", n: 30, total: 30 }])).toEqual(["cash_in"]);
   });
@@ -154,9 +150,7 @@ describe("event to sound mapping", () => {
     expect(sounds([{ ...SAMPLES.hit, crit: true }])).toEqual(["crit"]);
     expect(sounds([{ ...SAMPLES.hit, killed: true }])).toEqual(["hit", "kill"]);
     expect(map([{ ...SAMPLES.hit, element: "ice" }])[0]!.params.element).toBe("ice");
-    // Hits on the player are voiced by player_hurt instead.
     expect(sounds([{ ...SAMPLES.hit, target: 1 }])).toEqual([]);
-    // A death already voiced by a kill hit is not doubled.
     expect(sounds([{ ...SAMPLES.hit, killed: true }, SAMPLES.death])).toEqual(["hit", "kill"]);
     expect(sounds([{ ...SAMPLES.death, kind: "player" }])).toEqual(["player_death"]);
   });
@@ -184,8 +178,6 @@ describe("event to sound mapping", () => {
 
   it("picks a pickup sound for every item kind", () => {
     const s = testSpec();
-    // Every kind, open-world ones included, has its own sound. The four docs/FLESHOUT.md
-    // kinds borrow one until the presentation pass; drop them from this list as they get theirs.
     const borrowed = ["food", "seed", "armor", "note"];
     const kinds = Object.keys(ITEM_KINDS).filter((k) => !borrowed.includes(k));
     s.items = kinds.map((kind) => ({ id: `it_${kind}`, name: kind, kind: kind as never, look: { tags: "" }, desc: "", ref: "", n: 1 }));
@@ -200,7 +192,6 @@ describe("event to sound mapping", () => {
     const streak = [0, 0.2, 0.4, 0.6].map((t) => m.map([coin], state, t)[0]!.params.streak);
     expect(streak).toEqual([0, 1, 2, 3]);
     expect(m.map([coin], state, 0.6 + STREAK_WINDOW + 0.1)[0]!.params.streak).toBe(0);
-    // Several coins in one tick also climb.
     expect(m.map([coin, coin, coin], state, 10).map((c) => c.params.streak)).toEqual([0, 1, 2]);
   });
 
@@ -256,7 +247,6 @@ describe("open-world events", () => {
     const atk = { ...s.attack, weapon: gun!.id, kind: "ranged_shot" };
     expect(m.map([atk], state, 0).map((c) => c.sound)).toEqual(["gunshot"]);
     expect(m.map([s.shoot], state, 0).map((c) => c.sound)).toEqual(["gunshot"]);
-    // The same kind without ammo in a classic game keeps the fantasy shot.
     expect(sounds([{ ...s.attack, kind: "ranged_shot" }])).toEqual(["shot"]);
     expect(sounds([{ ...s.attack, kind: "ranged_auto" }, { ...s.attack, kind: "ranged_spray" }])).toEqual(["gun_auto", "gun_spray"]);
   });

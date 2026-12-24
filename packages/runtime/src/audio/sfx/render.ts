@@ -1,15 +1,9 @@
-/**
- * Builds Web Audio nodes for one sound: each layer becomes an oscillator,
- * filtered noise or FM pair with its own envelope, all summed into one voice
- * gain. The kit is applied here, so recipes stay kit-agnostic.
- */
 import { driveCurve, envelope, type NoiseBank } from "../dsp";
 import type { Rng } from "../rng";
 import type { Kit } from "./kits";
 import type { FmLayer, Layer, NoiseLayer, SoundDef, ToneLayer, Wave } from "./sounds";
 
 export interface RenderedVoice {
-  /** Voice output (post envelope, pre pan). Fade this to steal the voice. */
   out: GainNode;
   end: number;
 }
@@ -21,7 +15,6 @@ export function renderSound(
   ctx: BaseAudioContext, def: SoundDef, kit: Kit, noise: NoiseBank, t0: number, pitch: number, rng: Rng,
 ): RenderedVoice {
   const out = ctx.createGain();
-  // Saturation and hollow resonance sit between the layers and the voice output.
   const pre = ctx.createGain();
   if (kit.drive > 0) {
     const shaper = ctx.createWaveShaper();
@@ -65,16 +58,13 @@ export function renderSound(
 function waveOf(w: Wave, kit: Kit): OscillatorType {
   if (w === "main") return kit.main;
   if (w === "soft") return kit.soft;
-  // Chiptune renders every pitched layer as square or triangle.
   if (kit.quantize && (w === "sawtooth" || w === "sine")) return w === "sine" ? "triangle" : "square";
   return w;
 }
 
-/** Loudness compensation: bright waveforms carry more energy than a sine. */
 const WAVE_GAIN: Record<OscillatorType, number> = { sine: 1, triangle: 0.9, square: 0.42, sawtooth: 0.5, custom: 0.5 };
 
 function semitoneSteps(p: AudioParam, f0: number, f1: number, t: number, glide: number) {
-  // Chiptune glides: a staircase of semitones, like a tracker's pitch slide.
   const semis = 12 * Math.log2(f1 / f0);
   const n = Math.max(1, Math.min(24, Math.round(Math.abs(semis))));
   for (let i = 1; i <= n; i++) p.setValueAtTime(f0 * Math.pow(2, (Math.round((semis * i) / n)) / 12), t + (glide * i) / n);
@@ -133,7 +123,6 @@ function noiseLayer(ctx: BaseAudioContext, dest: AudioNode, l: NoiseLayer, kit: 
   const src = ctx.createBufferSource();
   src.buffer = kit.quantize ? bank.chip : bank.white;
   src.loop = true;
-  // Chiptune noise pitch follows the filter frequency, like an NES noise channel.
   if (kit.quantize) src.playbackRate.value = Math.max(0.05, Math.min(4, (l.f * kit.noiseShift) / 4000));
   const f = ctx.createBiquadFilter();
   f.type = l.filter;
@@ -154,7 +143,6 @@ function fmLayer(ctx: BaseAudioContext, dest: AudioNode, l: FmLayer, kit: Kit, a
   car.frequency.setValueAtTime(f0, at);
   if (l.f2) car.frequency.exponentialRampToValueAtTime(l.f2 * pitch, at + a + h + d * 0.5);
   const g = ctx.createGain();
-  // Chiptune has no FM: a square blip stands in for the bell.
   const chip = kit.fmIndex <= 0;
   if (chip) car.type = "square";
   envelope(g.gain, at, chip ? l.vol * 0.45 : l.vol * kit.toneVol, a, h, chip ? d * 0.6 : d);

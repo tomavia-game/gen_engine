@@ -17,7 +17,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # A green run takes about half an hour; a slow runner needs the margin.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +30,12 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      - name: Comment budget
+        run: node scripts/comments.mjs check
+
+      - name: Docs check
+        run: node scripts/docs-check.mjs
 
       - name: Typecheck
         run: pnpm typecheck

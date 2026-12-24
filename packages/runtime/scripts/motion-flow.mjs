@@ -1,18 +1,3 @@
-// The player-only motion flow (`motion-check.mjs --flow --out DIR`): a short pass/fail check run
-// after each merge. It serves its own harness, makes no model calls and prints one line per step:
-//   PASS <step>: <measured value> (band <lo>..<hi>)    or    FAIL <step>: ...
-// and exits non-zero when a step fails. Virtual time, as motion-check.mjs: the shell's frame
-// function is called with exact 60 Hz timestamps once the scene is set up.
-//
-// City (open_saltmarrow, chase camera, 3D): the car accelerates (half its top speed early), brakes to
-// a stop, turns with a smooth drawn heading and no view flicking at a boundary, slides along a wall
-// it glances off, the camera follows without snapping or overshooting, and a crash into a parked car
-// pushes it and shakes the camera. Regional top view (top_lanternfox, 2D): the drawn player reaches
-// walking speed within 6 frames and stops within 6 frames of the key's release.
-//
-// Bands: the parity table (packages/sim/src/parity/driving.test.ts DRIVING) for the sim's driving,
-// MOTION (src/render3d/open/smooth.ts) and the after numbers in docs/feedback/streams/c-mechanics/
-// motion-after.md, with a margin, for what is drawn.
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
@@ -34,31 +19,18 @@ const port = Number(arg("port", "5191"));
 const DEG = 180 / Math.PI;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** The bands. */
 const BAND = {
-  /** DRIVING.t50OfT99: half of top speed within this share of the time to 99%. */
   t50OfT99: [0.2, 0.35],
-  /** DRIVING.brakeTravel: the footbrake stops within this many seconds of travel at top speed. */
   brakeTravel: [0, 1],
-  /** MOTION.maxDrawnTurn is 9 degrees a frame at 60 Hz; a step above it is a snap. */
   drawnStep: [0, 9.5],
-  /** A view shown, left and shown again within 6 frames (flicking at a boundary). */
   viewFlicks: [0, 0],
-  /** DRIVING.glanceKept is 0.6 at 30 degrees after 1 s; the flow's glance is shallower and measured over half a second. */
   glanceKept: [0.5, 1.2],
-  /** Largest camera yaw change in one frame (after: 5.3 outside crashes, 8.2 with them; a snap is tens of degrees). */
   camStep: [0, 10],
-  /** Chase camera behind the vehicle's heading in a steady turn, mean degrees (before 99, after 11.5 to 12). */
   camLag: [0, 20],
-  /** Cruising at a 50 Hz display: frames that repeat a position or jump ahead (before 10 and 10 of 49). */
   judder50: [0, 0],
-  /** Camera past the vehicle's heading after a turn ends (after: 0). */
   overshoot: [0, 2],
-  /** The parked car moves at least this far (tiles) within half a second of the hit. */
   pushed: [0.2, 50],
-  /** Camera trauma right after the crash (the sim's shake event on a crash of the player's vehicle). */
   shake: [0.05, 1],
-  /** Regional top view: frames to walking speed and to a stop, as drawn. */
   walkStart: [0, 6],
   walkStop: [0, 6],
 };
@@ -79,7 +51,6 @@ await import("./build-dev.mjs");
 const server = await serve(port);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 
-/** Open the player page, confirm the title and intro, and return helpers on it. */
 async function open(url, camera) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   page.on("pageerror", (e) => console.log("   [page]", e.message.slice(0, 200)));
@@ -100,7 +71,6 @@ async function open(url, camera) {
     for (const k of [...held]) if (!list.includes(k)) (await page.keyboard.up(k), held.delete(k));
     for (const k of list) if (!held.has(k)) (await page.keyboard.down(k), held.add(k));
   };
-  /** Run n frames of 60 Hz; `until` (a frame record test) stops early. Returns the records. */
   const run = (n, phase, opts = {}) => ctl(([n, phase, last]) => {
     const M = window.__motion;
     M.phase = phase;
@@ -117,13 +87,11 @@ async function open(url, camera) {
 }
 
 try {
-  // ------------------------------------------------------------------ city, chase camera
   const t0 = Date.now();
   const city = await open("bundle=../open3d/open_saltmarrow&renderer=3d", "chase");
   const { ctl, keys, run, inject, page } = city;
   await inject({ noTutorial: true, godMode: true, wanted: 0, hour: 12, clearEnemies: true });
   const vehicle = await ctl(() => document.querySelector("[data-gen-player]").__genPlayer.spec.vehicles.find((v) => v.kind === "car").id);
-  // The longest clear straight run of road (as motion-check.mjs picks it).
   const roads = await ctl(() => {
     const c = document.querySelector("[data-gen-player]").__genPlayer;
     const a = c.builtWorld.areas.open;
@@ -146,7 +114,6 @@ try {
     }
     return all.sort((u, v) => v.len - u.len).slice(0, 12);
   });
-  /** Put the player in a new car `along` tiles down the run, facing along it; returns its id or null. */
   const place = (road, side, along = 2) => ctl(([from, to, side, along, veh]) => {
     const c = document.querySelector("[data-gen-player]").__genPlayer;
     const L = Math.hypot(to.x - from.x, to.y - from.y);
@@ -170,7 +137,6 @@ try {
   const shot = (name) => page.screenshot({ path: join(out, `motion-flow-${name}.png`), timeout: 240000 });
   await run(20, "warm");
 
-  // 1. Accelerate from rest.
   await keys(["KeyW"]);
   const acc = await run(300, "accel", { shot: true });
   await shot("accelerate");
@@ -178,7 +144,6 @@ try {
   const t50 = acc.findIndex((r) => r.speed >= top * 0.5), t99 = acc.findIndex((r) => r.speed >= top * 0.99);
   report("accelerate", t50 >= 0 && t99 > 0 ? t50 / t99 : null, BAND.t50OfT99, "", `of the time to 99% (${t50} and ${t99} frames, top ${top.toFixed(1)} tiles/s)`);
 
-  // 2. Brake to a stop.
   await keys(["KeyS"]);
   const brk = [];
   for (let i = 0; i < 12 && !(brk.length && Math.abs(brk.at(-1).speed) < 0.3); i++) brk.push(...(await run(15, "brake")));
@@ -187,7 +152,6 @@ try {
   const travel = stopAt >= 0 ? Math.hypot(brk[stopAt].sx - acc.at(-1).sx, brk[stopAt].sy - acc.at(-1).sy) : null;
   report("brake", travel === null ? null : travel / top, BAND.brakeTravel, " s of top-speed travel", `(stopped in ${travel?.toFixed(1)} tiles, ${stopAt} frames)`);
 
-  // 2b. Cruising at a 50 Hz display: every frame draws the car one frame's travel further on.
   await place(road, side);
   await keys(["KeyW"]);
   const j50 = await ctl(() => {
@@ -203,7 +167,6 @@ try {
   report("50 Hz display: repeated or skipped frames", st.filter((x) => x < mst * 0.5 || x > mst * 1.5).length, BAND.judder50, "", `of ${st.length} cruising`);
   await run(1, "judder");
 
-  // 3. Turn: from a fresh start, gather speed, full lock left, then straight.
   await place(road, side);
   await keys(["KeyW"]);
   const turn = [...(await run(80, "run-up"))];
@@ -225,7 +188,6 @@ try {
   report("turn: drawn heading step", step, BAND.drawnStep, " deg/frame");
   report("turn: view flicks", flicks, BAND.viewFlicks, "", `(${views.length - 1} view changes)`);
 
-  // 4. The camera: largest yaw change in a frame over the turn, and overshoot after it.
   let camStep = 0;
   for (let i = 1; i < turn.length; i++) camStep = Math.max(camStep, Math.abs(wrap(turn[i].cyaw - turn[i - 1].cyaw)) * DEG);
   const tr = turn.filter((r) => r.phase === "turn").slice(20);
@@ -241,15 +203,12 @@ try {
   report("camera: lag behind the heading in the turn", lag, BAND.camLag, " deg");
   report("camera: overshoot", over, BAND.overshoot, " deg");
 
-  // 5. A glancing hit on a wall: start 1.8 tiles from the wall at the side of the run, gather speed
-  // along it, turn toward it for a moment and hold straight until the car touches it.
   const walls = await ctl(([from, to]) => {
     const c = document.querySelector("[data-gen-player]").__genPlayer;
     const L = Math.hypot(to.x - from.x, to.y - from.y);
     const ux = (to.x - from.x) / L, uy = (to.y - from.y) / L;
     const out = [];
     for (const sgn of [1, -1]) {
-      // Lateral distance to the first solid tile, sampled along the first 30 tiles of the run.
       let near = 99;
       for (let along = 4; along <= 30; along += 2) {
         for (let d = 0.5; d < 20; d += 0.25) {
@@ -277,8 +236,6 @@ try {
     await keys(["KeyW", k]);
     recs.push(...(await run(8, "glance")));
     await keys(["KeyW"]);
-    // Contact: a crash event against a wall, or (a touch under the crash speed raises none) the
-    // heading swinging back toward the run with no steering held.
     const steered = recs.at(-1).sd;
     let hit = -1;
     for (let i = 0; i < 10 && hit < 0; i++) {
@@ -295,10 +252,8 @@ try {
     if (hit < 0) continue;
     recs.push(...(await run(30, "glance", { shot: true })));
     const at = recs.findIndex((r) => r.f === hit);
-    // The speed just before the touch, and the least speed over the half second after it.
     const pre = recs[Math.max(0, at - 3)];
     const v0 = Math.abs(pre.speed);
-    // ...up to anything else it runs into (a car parked at the kerb further on).
     const other = await ctl(([h, m]) => window.__motion.events.find((e) => e.t === "crash" && e.f > h && (e.id === m || e.other === m) && e.other)?.f ?? Infinity, [hit, await ctl(() => window.__motion.veh)]);
     const win = recs.slice(at, at + 30).filter((r) => r.f < other);
     const kept = win.length ? Math.min(...win.map((r) => Math.abs(r.speed))) / Math.max(0.01, v0) : null;
@@ -313,9 +268,6 @@ try {
   report("glance along a wall: speed kept", glance ? glance.kept : null, BAND.glanceKept, "", glance ? `(from ${glance.v0.toFixed(1)} tiles/s at ${glance.into.toFixed(0)} degrees to the wall, heading swung ${glance.turned.toFixed(0)} degrees)` : "(no wall touched)");
   report("glance along a wall: drawn heading step", glance ? glance.swing : null, BAND.drawnStep, " deg/frame");
 
-  // 6. A crash into a parked car: park one down the road, then drive another into it.
-  // The scene is set up in real time, so a passing car can get between the two now and then: when the first
-  // run-up misses, park a fresh pair and try once more before calling it a failure.
   let parked = -1, mine = -1, hitF = -1;
   let crash = [];
   for (let attempt = 0; attempt < 2 && hitF < 0; attempt++) {
@@ -328,7 +280,6 @@ try {
     crash = [];
     await keys(["KeyW"]);
     for (let i = 0; i < 24 && hitF < 0; i++) {
-      // Steer at the parked car.
       const r = (await run(1, "ram"))[0];
       crash.push(r);
       if (r.tx !== undefined) {
@@ -353,7 +304,6 @@ try {
   await page.close();
   console.log(`   city: ${Math.round((Date.now() - t0) / 1000)} s`);
 
-  // ------------------------------------------------------------------ regional top view
   const t1 = Date.now();
   const top2 = await open("game=top_lanternfox&renderer=2d", "");
   const pid = await top2.ctl(() => document.querySelector("[data-gen-player]").__genPlayer.state.player.entity);

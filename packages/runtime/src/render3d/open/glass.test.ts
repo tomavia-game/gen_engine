@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALPHA_GLASS, ALPHA_GLASS_MIN, ALPHA_PLAIN, ALPHA_WALL, glassFacade, glassMask, writeGlassAlpha } from "./glass";
 
-/** A square RGBA facade: `wall` everywhere, `win` inside the windows, pale frames around them, some noise. */
 function facade(size: number, wall: number[], win: number[] | null): Uint8ClampedArray {
   const px = new Uint8ClampedArray(size * size * 4);
   let seed = 7;
@@ -46,7 +45,6 @@ describe("facade glass masks", () => {
   it("tells punched windows from a glass curtain wall", () => {
     const s = 128;
     expect(glassFacade(facade(s, [178, 82, 60], [95, 125, 150]), s)?.curtain).toBe(false);
-    // Cool dark glass is most of the wall; warm pale concrete slabs run between the floors.
     const px = new Uint8ClampedArray(s * s * 4);
     for (let y = 0; y < s; y++)
       for (let x = 0; x < s; x++) {
@@ -60,7 +58,6 @@ describe("facade glass masks", () => {
   });
 
   it("makes a window whole: glazing bars, a curtain or a highlight inside it leave no shards", () => {
-    // One window per tile, as the one-storey facades are drawn: glass crossed by pale bars, half of it behind a warm curtain.
     const s = 256;
     const px = new Uint8ClampedArray(s * s * 4);
     for (let y = 0; y < s; y++)
@@ -78,13 +75,11 @@ describe("facade glass masks", () => {
     expect(m).not.toBeNull();
     writeGlassAlpha(px, s, m);
     const at = (u: number, v: number) => px[(Math.floor(v * s) * s + Math.floor(u * s)) * 4 + 3];
-    // The pane, the bar between the panes and the curtained quarter all light together.
     for (const [u, v] of [[0.4, 0.35], [0.4, 0.65], [0.6, 0.65], [0.5, 0.6], [0.62, 0.4]] as const) expect(at(u, v), `${u},${v}`).toBe(ALPHA_GLASS);
     expect(at(0.1, 0.1)).toBe(ALPHA_WALL);
     expect(at(0.85, 0.5)).toBe(ALPHA_WALL);
   });
 
-  /** A brick facade drawn cell by cell on the 64-cell grid the mask is found on: `paint(cx, cy)` gives a cell's colour. */
   function cells(paint: (cx: number, cy: number) => number[] | null): { px: Uint8ClampedArray; at: (cx: number, cy: number) => number } {
     const s = 256, k = s / 64;
     const px = new Uint8ClampedArray(s * s * 4);
@@ -96,29 +91,23 @@ describe("facade glass masks", () => {
     return { px, at: (cx, cy) => px[((cy * k + 2) * s + cx * k + 2) * 4 + 3]! };
   }
 
-  /** Punched glass is ALPHA_GLASS minus its window's id (windowIds): any value down to ALPHA_GLASS_MIN is glass. */
   const isGlass = (a: number) => a <= ALPHA_GLASS && a >= ALPHA_GLASS_MIN;
 
   it("keeps two windows a few cells apart two: the brick pier between them stays wall (review A4)", () => {
     for (const gap of [4, 5]) {
-      // Two sash windows side by side, each crossed by a pale glazing bar, a pier of brick `gap` cells wide between.
       const left = [14, 28], right = [28 + gap + 1, 42 + gap + 1];
       const { at } = cells((cx, cy) => {
         if (cy < 18 || cy > 44) return null;
         for (const [x0, x1] of [left, right]) if (cx >= x0! && cx <= x1!) return cy >= 30 && cy <= 32 ? [235, 232, 225] : [70, 100, 130];
         return null;
       });
-      // Each window is whole, bar included...
       for (const cx of [20, right[0]! + 6]) for (const cy of [22, 31, 40]) expect(isGlass(at(cx, cy)), `gap ${gap}: ${cx},${cy} is ${at(cx, cy)}`).toBe(true);
-      // ...and they are two windows, not one: each carries its own id (windowIds), so each lights on its own.
       expect(at(20, 22), `gap ${gap}: two ids`).not.toBe(at(right[0]! + 6, 22));
-      // ...and the pier is wall, top to bottom.
       for (let cx = left[1]! + 1; cx < right[0]!; cx++) for (const cy of [22, 31, 40]) expect(at(cx, cy), `gap ${gap}: pier ${cx},${cy}`).toBe(ALPHA_WALL);
     }
   });
 
   it("does not light the frame between a window and its painted shutters (review A4)", () => {
-    // A blue pane in a pale frame two cells wide, dark green shutters either side of the frame.
     const { at } = cells((cx, cy) => {
       if (cy < 18 || cy > 44) return null;
       if (cx >= 26 && cx <= 37) return [70, 100, 130];

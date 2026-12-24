@@ -1,11 +1,5 @@
-/**
- * The link between pattern cards and the human-readable research notes in
- * docs/design/reference-games.md. Each game named in a card's `learnedFrom`
- * has a `### <game>` section there whose `Cards:` line lists those cards.
- */
 import { PATTERN_CARDS } from "./patterns";
 
-/** Reference game name to the ids of the cards that cite it, in card order. */
 export function referenceIndex(): Map<string, string[]> {
   const m = new Map<string, string[]>();
   for (const c of PATTERN_CARDS) {
@@ -19,10 +13,6 @@ export function referenceIndex(): Map<string, string[]> {
 
 export const cardsLine = (ids: readonly string[]) => `Cards: ${ids.map((id) => `\`${id}\``).join(", ")}`;
 
-/**
- * Rewrite every `Cards:` line in the notes from the card data. Returns the new
- * text and any games cited by cards that have no section.
- */
 export function syncReferenceDoc(doc: string): { text: string; missing: string[] } {
   const index = referenceIndex();
   const seen = new Set<string>();

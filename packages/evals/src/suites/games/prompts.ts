@@ -1,25 +1,14 @@
-/**
- * The five fixed prompts of the "games" suite. Original ideas with no existing game or franchise
- * named, so the intake reads them as a creator would write them. None asks for mature themes, so
- * no 18+ confirmation is needed and every line-up gets the same content policy.
- *
- * `fixture` is the reference game a dry run stands in for the generated one (no model is called);
- * the fifth prompt reuses the top-view fixture.
- */
 import type { SuiteItem } from "../../suite";
 
 export interface GamePrompt {
   id: string;
   label: string;
   prompt: string;
-  /** Design-sheet answers by what they decide (camera, size, ...), as smoke's "[answers]" takes them. Empty: the intake's defaults. */
   answers: Record<string, string>;
-  /** Why this prompt is in the set. Shown nowhere; kept for whoever changes the set. */
   why: string;
   fixture: "side_emberwake" | "top_lanternfox" | "open_saltmarrow" | "open_sundered_vale";
 }
 
-/** Like smoke runs: one world seed for every game, so two line-ups build the same prompt on the same seed. */
 export const SEED = 1234;
 
 export const PROMPTS: GamePrompt[] = [
@@ -68,7 +57,6 @@ export const PROMPTS: GamePrompt[] = [
 export const ITEMS: SuiteItem[] = PROMPTS.map((p) => ({
   id: p.id,
   label: p.label,
-  // Everything that decides the game besides the models: hashed into the run's inputs.
   input: JSON.stringify({ prompt: p.prompt, answers: p.answers, seed: SEED }),
 }));
 

@@ -1,12 +1,3 @@
-/**
- * One edit item of the image-gen suite: the product's state-picture call, measured.
- *
- * The request goes through the product's own function, `editImage` in `@gen/pipeline/visuals/stateImages`
- * (its prompt builder `statePrompt`, size, quality, transparent background, PNG output, the base file as the
- * edit's input), with a minimal `Run` around the suite's metered router. The model under test reaches it the
- * way it reaches every pipeline image call: the subject's env sets `MODEL_IMAGE` and `MODEL_IMAGE_FAST`, and
- * `ctx.models` builds the router from that env. A dry run's router answers with `syntheticEdit`.
- */
 import { CostMeter } from "@gen/pipeline";
 import { IMAGE_PRICES } from "@gen/pipeline/providers/prices";
 import type { Run } from "@gen/pipeline/stages/context";
@@ -18,15 +9,10 @@ import { loadProductCheck, measureEdit } from "./edit-measure";
 import { sampleWebp } from "./measure";
 import { syntheticEdit } from "./synthetic";
 
-/**
- * Thin parts gained (limbGain) from which an edit is flagged `limbSuspect`; see the suite's limits. A noisy hint, not
- * a verdict: the flag stays on each item and repetition and is never summed into a per-item or per-model verdict.
- */
 export const LIMB_SUSPECT = 2;
 
 const frozen: Clock = { now: () => 0, sleep: async () => {} };
 
-/** Validity columns of an edit that produced no picture. */
 const FAILED = { checksPassed: 0, editsPassed: 0, keptBase: 0, backgroundOk: 0, sliceOk: 0, boundsOk: 0, usablePerImage: 0 };
 
 export async function runEdit(ctx: SuiteContext, edit: Edit, rep: number): Promise<ItemOutcome> {
@@ -64,14 +50,12 @@ export async function runEdit(ctx: SuiteContext, edit: Edit, rep: number): Promi
     return { ok: false, usd, metrics: { ...FAILED, generationSeconds: seconds }, flags: { ...flags, failure: "unreadable" }, error: `unreadable image: ${(e as Error).message}` };
   }
   const pass = measured.ok ? 1 : 0;
-  // keptBase: the measured checks alone (edit.keptBase); usablePerImage and checksPassed keep the item's verdict for old readers.
   const metrics: Record<string, number> = { ...measured.metrics, checksPassed: pass, editsPassed: pass, keptBase: measured.independentOk ? 1 : 0, usablePerImage: pass, generationSeconds: seconds };
   if (pass) {
     metrics.usdPerUsable = Math.round(usd * 1e6) / 1e6;
     metrics.secondsPerUsable = seconds;
   }
   if (measured.problems.length) flags.problems = measured.problems.join("; ");
-  // Not part of the pass (edit-measure.ts): two or more thin parts gained is what the one limb-growing edit seen so far showed.
   if ((measured.metrics.limbGain ?? 0) >= LIMB_SUSPECT) flags.limbSuspect = `${measured.metrics.limbGain} thin parts more than the base`;
   if (measured.product?.rejected) flags.stateCheckRejected = measured.product.rejected.slice(0, 300);
   const sample = await ctx.saveSample(`${tag}.webp`, await sampleWebp(measured.preview));

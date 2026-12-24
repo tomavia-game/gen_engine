@@ -1,8 +1,3 @@
-/**
- * X1 exploration checks (explore.ts): the settings name real items of the right kinds,
- * roofs are climbable by someone, discover stages can be met, and a working setup
- * passes without findings.
- */
 import { describe, expect, it } from "vitest";
 import type { GameSpec, Issue } from "@gen/spec";
 import { staticCheck } from "../static";

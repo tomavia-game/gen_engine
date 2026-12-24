@@ -41,7 +41,6 @@ function placeForChoice(spec: GameSpec, q: Quest, host: GameSpec["npcs"][number]
   return at;
 }
 
-/** Bring a choice written behind the winning quest, where nobody sees it, into that quest, with an ending for each option. */
 export function settleChoiceAfterWin(spec: GameSpec, fix: (msg: string) => void): void {
   if (spec.open || spec.win.kind !== "quest") return;
   const q = spec.quests.find((x) => x.id === spec.win.ref);

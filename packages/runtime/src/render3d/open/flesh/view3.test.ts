@@ -1,4 +1,3 @@
-/** D2: the flesh layers' shared view helpers, the secret glints' range and the animals' size. */
 import { describe, expect, it } from "vitest";
 import { fadeAt, hideOwn, screenSize, withinFar } from "./view3";
 import { GLINT_FAR, GLINT_NEAR, glintNear } from "./explore";
@@ -28,7 +27,6 @@ describe("view3", () => {
     expect(withinFar(cam, [10, 0, 0], 100)).toEqual([10, 0, 0]);
     const p = withinFar(cam, [300, 2, 400], 100);
     expect(Math.hypot(p[0] - cam[0], p[1] - cam[1], p[2] - cam[2])).toBeCloseTo(92, 6);
-    // Same bearing.
     expect(p[2] / p[0]).toBeCloseTo(400 / 300, 6);
   });
 

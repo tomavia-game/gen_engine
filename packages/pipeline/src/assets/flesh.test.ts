@@ -1,11 +1,3 @@
-/**
- * Library art for the fleshing-out round (docs/FLESHOUT.md, A2): food, seeds, armour,
- * notes, collectibles, crops and animals resolve to the art made for them.
- *
- * The specs are the two reference games with the same additions as the runtime's dev
- * variants (`packages/runtime/dev/flesh.ts`), built here so the pipeline does not import
- * the runtime.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -21,7 +13,6 @@ const NEW_KINDS = new Set(["food", "seed", "armor", "note", "collectible"]);
 
 const item = (o: Partial<Item> & Pick<Item, "id" | "name" | "kind">, tags: string): Item => ({ desc: "", ref: "", n: 0, ...o, look: { tags } }) as Item;
 
-/** Saltmarrow with a collectible, a note and armour; the look is the first item's, as in the dev variant. */
 function cityVariant(): GameSpec {
   const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
   const tags = s.items[0]!.look.tags;
@@ -33,7 +24,6 @@ function cityVariant(): GameSpec {
   return GameSpec.parse(s);
 }
 
-/** Sundered Vale with food, a seed and its crop, a note, a collectible and an animal of every kind. */
 function survivalVariant(): GameSpec {
   const s = structuredClone(OPEN_FIXTURES.open_sundered_vale!) as unknown as Record<string, unknown[]> & GameSpec;
   s.items.push(
@@ -82,7 +72,6 @@ describe("fleshing-out art", () => {
   it("picks the animal the look names, with alternates", () => {
     const r = resolveAssetsOffline(survival, manifest, "");
     const at = (k: string) => r.slots[k]!.asset;
-    // The animal the look names; its animated strip (`_w`, idle and two walk frames) where the library has one.
     expect(at("creature:red_deer")).toBe("crt_red_deer_w");
     expect(at("creature:fox")).toBe("crt_red_fox_w");
     expect(at("creature:wild_pony")).toBe("crt_pony_w");

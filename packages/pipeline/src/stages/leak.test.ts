@@ -1,8 +1,3 @@
-/**
- * A key door the world lets the player round on most seeds tried (two or more, and two thirds of those whose door checks ran) is opened (locks.ts leakingDoorsToOpen), even
- * when locks are core; a key door the bot is merely stuck at is not. Fake verifier on Emberwake, whose Summit Gate
- * (key) and the frozen_stair -> summit connection repeat the Beacon Key lock.
- */
 import { describe, expect, it, vi } from "vitest";
 import type { GameSpec, VerifyOptions, VerifyReport } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -50,7 +45,6 @@ const run = (): Run => ({
 } as Run);
 const sections = (): Sections => {
   const s = JSON.parse(JSON.stringify({ brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables })) as Sections;
-  // Locks are core: the checklist names the key door.
   s.brief.checklist = [...(s.brief.checklist ?? []), { text: "A key opens the Summit Gate.", check: "has_key_door", ref: "", n: 0 }] as never;
   return s;
 };

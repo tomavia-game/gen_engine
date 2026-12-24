@@ -1,8 +1,3 @@
-/**
- * Compiling the defaults of each kind gives the static tables every game used before
- * (bindings.ts, openBindings.ts), field by field: a game without `spec.controls` and a
- * player without changes get exactly the input of before.
- */
 import { describe, expect, it } from "vitest";
 import { Button, resolveControls } from "@gen/spec";
 import { compileBindings, defaultBindings } from "./compiled";
@@ -11,11 +6,9 @@ import {
   OPEN_KEY_BUTTONS, OPEN_KEY_INTENTS, OPEN_KEY_TURN, OPEN_MOUSE_BUTTONS, OPEN_PAD_BUTTONS, OPEN_PAD_INTENTS,
 } from "./openBindings";
 
-/** The non-zero entries of a key table: `KeyQ: 0` in the open table means "owned, no button". */
 const nonZero = (t: Readonly<Record<string, number>>) => Object.fromEntries(Object.entries(t).filter(([, v]) => v !== 0));
 const sortPairs = <T>(xs: ReadonlyArray<readonly [number, T]>) => xs.map(([i, v]) => `${i}:${String(v)}`).sort();
 
-/** Every key code the legacy tables mention. */
 const LEGACY_CODES = new Set([
   ...Object.keys(KEY_BUTTONS), ...Object.keys(KEY_MOVE), ...KEY_PAUSE, ...KEY_CONFIRM, ...KEY_BACK,
   ...Object.keys(OPEN_KEY_BUTTONS), ...Object.keys(OPEN_KEY_INTENTS), ...Object.keys(OPEN_KEY_TURN), "KeyH", "KeyP", "KeyZ", "Tab",
@@ -55,7 +48,6 @@ describe("compiled defaults equal the legacy tables", () => {
   it("open worlds", () => {
     const c = compileBindings(resolveControls("open"));
     expect(c.profile).toBe("open");
-    // Same buttons; KeyQ is owned (Sneak) and gives no button, as `KeyQ: 0` did.
     expect(c.keyButtons).toEqual(nonZero(OPEN_KEY_BUTTONS));
     expect(OPEN_KEY_BUTTONS.KeyQ).toBe(0);
     expect(c.keyButtons.KeyQ).toBeUndefined();
@@ -69,13 +61,11 @@ describe("compiled defaults equal the legacy tables", () => {
     expect(c.keyTurn).toEqual(OPEN_KEY_TURN);
     expect(sortPairs(c.padButtons)).toEqual(sortPairs(OPEN_PAD_BUTTONS));
     expect(sortPairs(c.padIntents)).toEqual(sortPairs(OPEN_PAD_INTENTS));
-    // The rules core.ts applied to Space, B, X, Y and the stick clicks.
     expect([...c.keyJump]).toEqual(["Space"]);
     expect([...c.padJump]).toEqual([Pad.B]);
     expect(c.padOptions).toEqual([{ index: Pad.X, n: 1, bit: Button.Attack }, { index: Pad.Y, n: 2, bit: Button.Special }]);
     expect(c.padSneak).toEqual([Pad.LS]);
     expect(c.padView).toEqual([Pad.RS]);
-    // Owned keys: what isGameKey owned plus the open tables (core.ts isOurKey before).
     const legacyOwned = (code: string) => isGameKey(code) || code in OPEN_KEY_BUTTONS || code in OPEN_KEY_INTENTS || code in OPEN_KEY_TURN;
     for (const code of LEGACY_CODES) expect(c.ownedKeys.has(code), code).toBe(legacyOwned(code));
     for (const code of c.ownedKeys) expect(legacyOwned(code), code).toBe(true);
@@ -83,9 +73,6 @@ describe("compiled defaults equal the legacy tables", () => {
 });
 
 describe("the situation maps at the defaults give the buttons of before (design review 15)", () => {
-  // Before the split one table served every situation; in a vehicle the pad's triggers were
-  // left out (`driveButtons`), the right stick click was the horn, and no key or pad button
-  // jumped (Space and B stayed Dash, the handbrake).
   const legacyVehiclePad = [...OPEN_PAD_BUTTONS.filter(([i]) => i !== Pad.LT && i !== Pad.RT), [Pad.RS, Button.Jump] as const];
 
   it("on foot is the one table", () => {
@@ -167,7 +154,7 @@ describe("compiling changed bindings", () => {
     expect(c.keyButtons.Space).toBeUndefined();
     expect(c.confirmKeys).toEqual(new Set(["Enter", "NumpadEnter", "Space", "KeyO", "KeyN"]));
     expect(c.pauseKeys.has("Escape")).toBe(true);
-    expect(c.ownedKeys.has("Space")).toBe(true); // still confirms in menus
+    expect(c.ownedKeys.has("Space")).toBe(true);
   });
 
   it("a key bound only to Jump in an open world is Jump always; one shared with Dash is Dash", () => {

@@ -6,7 +6,6 @@ import { quiet } from "./director";
 
 const city = parseSpec(OPEN_FIXTURES.open_saltmarrow);
 
-/** Just the parts of the state sneaking reads: the player at 0,0 with these abilities and this stealth view. */
 function state(quest: string, stage: number, stealth: Record<string, unknown>, o: { abilities?: string[]; vehicle?: boolean } = {}): SimState {
   return {
     mode: "playing",
@@ -21,7 +20,6 @@ const watcher = (x: number) => ({ entity: 9, x, y: 0, dir: Math.PI, range: STORY
 
 describe("the bot's sneaking", () => {
   it("holds Sneak in a stage that fails when seen, while a watcher is near", () => {
-    // The Bribe File, stage 2: take the file without the Harbor Watch seeing you.
     expect(sneakNow(city, state("m3c_file", 1, { watchers: [watcher(8)] }), "m3c_file")).toBe(true);
     expect(sneakNow(city, state("m3c_file", 1, { watchers: [watcher(40)] }), "m3c_file")).toBe(false);
     expect(sneakNow(city, state("m3c_file", 1, { watchers: [] }), "m3c_file")).toBe(false);

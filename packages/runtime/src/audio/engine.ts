@@ -1,9 +1,3 @@
-/**
- * The AudioEngine the player shell drives: sim events and state in, sound out.
- *
- *   music  -> health low-pass -> dialogue duck -> music volume -\
- *   sfx (kit, voices, pan, room)               -> sfx volume  --> master (compressor, limiter, soft clip)
- */
 import { TICK_HZ, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import type { AudioEngine } from "../contracts";
 import { makeMaster, makeNoise, type MasterBus, type NoiseBank } from "./dsp";
@@ -17,11 +11,8 @@ import { FireLoops } from "./fire";
 import type { SoundName } from "./sfx/sounds";
 
 export interface AudioOptions {
-  /** Use this context instead of creating one (tests render offline). */
   context?: BaseAudioContext;
-  /** Audio-clock override for offline rendering. Defaults to context.currentTime. */
   clock?: () => number;
-  /** Run the look-ahead timer (default true for a live context). */
   timer?: boolean;
 }
 
@@ -29,11 +20,8 @@ export const UI_SOUNDS: Record<string, SoundName> = {
   ui_move: "ui_move", ui_select: "ui_select", ui_back: "ui_back", pause: "pause", blip: "blip",
 };
 
-/** Health fraction at or below which the heartbeat plays. */
 export const LOW_HEALTH = 0.3;
-/** Music level while dialogue is open. */
 export const DIALOGUE_DUCK = 0.6;
-/** Seconds the score holds for the win or lose stinger. */
 export const STINGER_HOLD = 3.2;
 
 const volumeCurve = (v: number) => Math.max(0, Math.min(1, v)) ** 2;
@@ -57,9 +45,7 @@ export class WebAudioEngine implements AudioEngine {
   private lowHealth = false;
   private nextBeat = 0;
   private destroyed = false;
-  /** Open world: engine, siren and night loops (null for every other game). */
   private loops: OpenLoops | null = null;
-  /** Fire crackle and the burning-vehicle fuse, in every game (anything can burn). */
   private fire: FireLoops;
   private vehicleKinds = new Map<string, string>();
 
@@ -95,7 +81,6 @@ export class WebAudioEngine implements AudioEngine {
     }
 
     if ((opts.timer ?? !opts.context) && typeof setInterval === "function") {
-      // Keeps music flowing between frames and when the shell renders slowly.
       this.timer = setInterval(() => this.pump(), 50);
     }
   }
@@ -105,7 +90,6 @@ export class WebAudioEngine implements AudioEngine {
     if (typeof ctx.resume === "function" && ctx.state === "suspended") await ctx.resume();
   }
 
-  /** Schedule music ahead of the clock. */
   pump() {
     if (this.destroyed || this.paused) return;
     this.music.pump(this.clock());
@@ -182,7 +166,6 @@ export class WebAudioEngine implements AudioEngine {
     this.duck.gain.setTargetAtTime(want ? DIALOGUE_DUCK : 1, now, 0.12);
   }
 
-  /** Heartbeat and a darker score while the player is close to death. */
   private updateHealth(state: SimState, now: number) {
     const { hp, maxHp } = state.player;
     const frac = maxHp > 0 ? hp / maxHp : 1;
@@ -193,7 +176,6 @@ export class WebAudioEngine implements AudioEngine {
       if (low) this.nextBeat = now + 0.05;
     }
     if (!low) return;
-    // Faster as health drops: about 63 bpm at the threshold, 100 near zero.
     const interval = 0.6 + 0.35 * (frac / LOW_HEALTH);
     while (this.nextBeat < now + 0.2) {
       if (this.nextBeat >= now - 0.05) {
@@ -204,7 +186,6 @@ export class WebAudioEngine implements AudioEngine {
   }
 }
 
-/** Used where Web Audio does not exist (server rendering, Node tests). */
 export function silentEngine(): AudioEngine {
   return {
     async resume() {},

@@ -1,7 +1,3 @@
-/**
- * Full verification of a spec, then the last-resort simplification, printing blocking issues:
- *   tsx scripts/ladder-debug.ts <spec or bundle json> | --fixture <name> [--no-fills]
- */
 import { readFileSync } from "node:fs";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";

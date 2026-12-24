@@ -1,22 +1,10 @@
-/**
- * Telegraphs as ground decals. Each warning is a quad on the floor whose
- * shader draws the shape as a signed distance field: a dark base so it reads
- * on pale ground, a bright accent edge, and a fill that grows as `t`
- * approaches 1, flashing in the last fifth. Drawn over terrain without depth
- * writes so walls and sprites still sort correctly.
- *
- * F1: a chase or first-person camera sees a decal nearly edge on, so with `upright` set
- * each warning also stands a warning sign over its origin (the attacker for lines and
- * cones, the centre of a circle), filling and flashing with the same timing. Fairness
- * (`FAIR.minTell`) depends on the warning being readable in every camera.
- */
 import * as THREE from "three";
 import type { Telegraph } from "@gen/spec";
 import { darken, lighten } from "../assets/color";
 
 const SHAPES: Record<Telegraph["shape"], number> = { circle: 0, ring: 1, line: 2, rect: 3, cone: 4 };
 
-const VERT = /* glsl */ `
+const VERT = `
 varying vec2 vL;
 uniform vec2 uHalf;
 uniform float uOff;
@@ -25,7 +13,7 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
-const FRAG = /* glsl */ `
+const FRAG = `
 varying vec2 vL;
 uniform int uShape;
 uniform float uR, uW, uT, uTime;
@@ -89,7 +77,6 @@ interface Decal {
   mat: THREE.ShaderMaterial;
 }
 
-/** A warning sign drawn in code: a bright triangle with an exclamation mark on a dark rim. */
 export function warnCanvas(n = 128, accent = "#ffcc33"): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = c.height = n;
@@ -123,7 +110,6 @@ export class Telegraphs3 {
   private accent = new THREE.Color();
   private bright = new THREE.Color();
   private dark = new THREE.Color();
-  /** F1: also stand an upright warning over each telegraph (chase and first person). */
   upright = false;
   private signs: THREE.Sprite[] = [];
   private signsUsed = 0;
@@ -208,7 +194,6 @@ export class Telegraphs3 {
     u.uW!.value = tg.w;
     u.uT!.value = tg.t;
     u.uTime!.value = this.time;
-    // Quad extent in local tiles (x along dir), centred on the shape's centre.
     let hx: number, hy: number, cx = 0;
     if (shape === 2 || shape === 3) {
       hx = tg.r / 2 + 0.3;
@@ -216,14 +201,12 @@ export class Telegraphs3 {
       cx = tg.r / 2;
     } else if (shape === 1) hx = hy = tg.r + Math.max(0.15, tg.w) / 2 + 0.3;
     else hx = hy = tg.r + 0.3;
-    // Shapes centred at the origin use a symmetric quad; lines are offset along dir.
     (u.uHalf!.value as THREE.Vector2).set(hx, hy);
     d.mesh.visible = true;
     d.mesh.scale.set(hx * 2, 1, hy * 2);
     d.mesh.rotation.set(0, -tg.dir, 0);
     const c = Math.cos(tg.dir), s = Math.sin(tg.dir);
     d.mesh.position.set(tg.x + c * cx, groundY, tg.y + s * cx);
-    // The shader's local x runs along dir from the telegraph's origin.
     u.uOff!.value = cx;
     if (this.upright) this.sign(tg, groundY);
   }

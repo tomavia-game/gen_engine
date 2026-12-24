@@ -1,6 +1,3 @@
-/**
- * Dialogue graph health and flag bookkeeping.
- */
 import type { Cond, GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 import { forEachActionList } from "./view";
@@ -20,7 +17,6 @@ export function fixDialogue(ctx: Ctx): void {
   });
 }
 
-/** Two single conditions that cannot both be false. */
 const complementary = (a: Cond[], b: Cond[]): boolean => {
   if (a.length !== 1 || b.length !== 1) return false;
   const [x, y] = [a[0]!, b[0]!];
@@ -43,7 +39,6 @@ export function checkDialogue(ctx: Ctx): void {
       return n.choices.length ? n.choices.map((c) => c.next) : [n.next];
     };
 
-    // Reachability from starts.
     const reached = new Set<number>();
     const stack = d.starts.map((s) => ids.get(s.node)).filter((i): i is number => i !== undefined);
     while (stack.length) {
@@ -59,7 +54,6 @@ export function checkDialogue(ctx: Ctx): void {
       }
     });
 
-    // Starts after an unconditional one are dead.
     const firstOpen = d.starts.findIndex((s) => s.if.length === 0);
     if (firstOpen >= 0 && firstOpen < d.starts.length - 1) {
       ctx.add("dialogue.start_shadowed", `${dp}.starts[${firstOpen + 1}]`,
@@ -67,7 +61,6 @@ export function checkDialogue(ctx: Ctx): void {
         `Move the unconditional start to the end of starts.`);
     }
 
-    // Nodes that can never reach end (loops with no exit).
     const canEnd = new Set<number>();
     let grew = true;
     while (grew) {
@@ -120,7 +113,6 @@ export function checkDialogue(ctx: Ctx): void {
 export interface FlagUse {
   flag: string;
   path: string;
-  /** For sets: whether a dialogue choice sets it (choice objectives need this). */
   byChoice?: boolean;
 }
 
@@ -156,8 +148,6 @@ export function flagUses(spec: GameSpec): { sets: FlagUse[]; reads: FlagUse[] } 
     if (s.objective.type === "choice" && s.objective.ref) reads.push({ flag: s.objective.ref, path: `quests[${qi}].stages[${si}].objective.ref` });
   }));
   if (spec.win.kind === "flag" && spec.win.ref) reads.push({ flag: spec.win.ref, path: "win.ref" });
-  // What a character calls out and which ending is shown depend on flags too (study #114: a
-  // choice read only by a bark and an ending was reported as having no effect).
   spec.npcs.forEach((n, ni) => (n.barks ?? []).forEach((b, bi) => conds(b.if, `npcs[${ni}].barks[${bi}].if`)));
   (spec.open?.story?.endings ?? []).forEach((e, ei) => conds(e.if, `open.story.endings[${ei}].if`));
   return { sets, reads };

@@ -1,28 +1,3 @@
-/**
- * Static reading of one study game's shipped bundle: the "Read" step of the game study
- * (docs/feedback/streams/j-study.md).
- *
- *   node_modules/.bin/tsx scripts/study/inspect.ts <run-dir> [--static-only]
- *
- * Run from the repository root (any worktree). <run-dir> holds bundle.json (a GameBundle);
- * job.json, state.json and game.json from make.mjs add the ids, the prompt and the cost.
- * Wrap it in the machine gate when other agents run tests:
- * `scripts/heavy.sh node_modules/.bin/tsx scripts/study/inspect.ts …`.
- *
- * Writes <run-dir>/inspect.json and <run-dir>/inspect.md:
- * - the game's settings (title, view, render, camera, genre, family, seed, difficulty);
- * - verify() on the stored spec, twice: static only, and the full pipeline with its
- *   playtests (skipped with --static-only). The shipped spec already passed verify on the
- *   site, so whatever is reported now shipped anyway. VerifyOptions has no way to pass the
- *   bundle's balance in: the full run plays with the spec's own numbers and auto-balances
- *   again; its balance is shown next to the shipped one (botplay.ts plays with the shipped one);
- * - plainTextIssues on the text, and every player-facing string (the pipeline's text dump);
- * - regions or districts, quests or missions with every stage (objective, the engine's own
- *   instruction for it, timer, fail conditions, giver, reward), bosses, enemies, NPCs;
- * - the asset table: what each slot got, and the ones that look like fallbacks (node/assets.ts);
- * - world facts from buildWorld(spec, seed) and the generator's own checker (checkWorld,
- *   and checkOpenWorld's supply and reach for open worlds), and the mission plan.
- */
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createSim } from "../../packages/sim/src/index.ts";
@@ -48,15 +23,12 @@ const t0 = performance.now();
 const log = (s: string) => console.log(s);
 log(`${spec.meta.title}: ${kindOf(spec)}, seed ${run.seed}`);
 
-/* -------------------------------------------------------------------- verify */
-
 interface VerifyRun {
   ms: number;
   ok: boolean;
   issues: Issue[];
   playtests: VerifyReport["playtests"];
   balance: Record<string, number>;
-  /** Top-level spec fields verify would change (its code-first fixes). */
   changed: string[];
   error?: string;
 }
@@ -78,8 +50,6 @@ const fullV = flag("static-only") ? null : await verifyRun(false);
 if (fullV) log(`verify (full): ok=${fullV.ok}, ${fullV.issues.length} issues, ${fullV.playtests.length} playtests in ${fullV.ms} ms`);
 
 const plain = plainTextIssues(spec);
-
-/* --------------------------------------------------------------------- world */
 
 const world = buildWorld(spec, run.seed);
 const check = checkWorld(spec, world);
@@ -103,9 +73,6 @@ const openFacts = openArea ? {
 } : null;
 const plan = spec.open ? missionPlan(spec) : null;
 
-/* ------------------------------------------------- engine-written instructions */
-
-/** The engine's instruction and target for every quest stage, read from a sim with the stage injected. */
 function instructions(): Record<string, { instruction: string; target: string }[]> {
   const out: Record<string, { instruction: string; target: string }[]> = {};
   for (const q of spec.quests) {
@@ -124,16 +91,12 @@ function instructions(): Record<string, { instruction: string; target: string }[
 }
 const instr = instructions();
 
-/* -------------------------------------------------------------------- assets */
-
 let assets: AssetTable | { error: string };
 try {
   assets = assetTable(spec, run.assets, repoRoot);
 } catch (e) {
   assets = { error: String((e as Error).stack ?? e).slice(0, 600) };
 }
-
-/* -------------------------------------------------------------------- output */
 
 const name = (id: string) => spec.npcs.find((n) => n.id === id)?.name ?? id;
 const regionName = (id: string) => spec.regions.find((r) => r.id === id)?.name ?? id;
@@ -166,7 +129,6 @@ md.push(table(["", ""], [
 if (run.prompt) md.push(`Prompt: ${run.prompt}`, "");
 if (run.changes.length) md.push("What the build changed:", "", ...run.changes.map((c) => `- ${c}`), "");
 
-// At a glance.
 const sev = (v: VerifyRun | null, s: string) => v ? v.issues.filter((i) => i.severity === s && !i.fixed).length : 0;
 const at = AssetCounts();
 md.push("## At a glance", "");

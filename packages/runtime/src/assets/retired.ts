@@ -1,20 +1,5 @@
-/**
- * Library files that were redrawn in place, and what stored games draw instead.
- *
- * A stored game carries its own copy of every library picture's manifest entry, and the
- * renderers cut the loaded file by those stored frames. Library files are immutable on the
- * CDN, so a picture redrawn under the same file name leaves older games with frames that
- * no longer fit the file. The old picture cannot come back (it was withdrawn), so every
- * stored entry that names a retired file is swapped for the entry of the file that now
- * holds the picture. `replaceRetiredFiles` is applied once, where a game's assets enter
- * the runtime (`player/GamePlayer.tsx`; the dev harnesses call it too), never per renderer.
- *
- * Add a row only when a library file was overwritten; a picture replaced under a new file
- * name needs nothing here, because stored games keep pointing at the old file.
- */
 import type { Asset, ResolvedAssets } from "@gen/spec";
 
-/** The replacement fields of a retired file's entry. `id` is not here: see `replaceRetiredFiles`. */
 type Replacement = Readonly<Omit<Asset, "id">>;
 
 function deepFreeze<T>(o: T): T {
@@ -25,15 +10,6 @@ function deepFreeze<T>(o: T): T {
   return o;
 }
 
-/**
- * Retired library file -> the full entry of the file that replaces it.
- *
- * `character/chr_chef.webp` (2026-12-14): the chef hero was redrawn in place (sheet 1627 px
- * wide, then 1258 px, every frame moved). Today's sheet was copied to `chr_chef_r1.webp`;
- * the row is the library manifest's `chr_chef` entry as of that day, every field
- * (kind, name, tags, desc, roles, source included) taken from the manifest because it
- * describes the picture that is now drawn, with `file` set to the new name.
- */
 export const RETIRED_FILES: Readonly<Record<string, Replacement>> = deepFreeze({
   "character/chr_chef.webp": {
     kind: "character",
@@ -64,13 +40,6 @@ export const RETIRED_FILES: Readonly<Record<string, Replacement>> = deepFreeze({
   },
 } satisfies Record<string, Replacement>);
 
-/**
- * A game's resolved assets with every entry whose `file` is retired replaced by the table's
- * entry. The stored `id` is kept, since slots and the `assets` map refer to the entry by it.
- * Returns the same object when nothing is retired (so React memo and effect deps stay
- * stable); never mutates its input. Applying it twice changes nothing more: replacement
- * files are never keys of the table.
- */
 export function replaceRetiredFiles(resolved: ResolvedAssets): ResolvedAssets {
   if (!resolved?.assets) return resolved;
   let out: Record<string, Asset> | null = null;

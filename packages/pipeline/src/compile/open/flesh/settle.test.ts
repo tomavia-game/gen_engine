@@ -3,7 +3,6 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { settleStages } from "./settle";
 
-/** The survival reference game with a story stage that catches two trout. */
 function withCatch(): GameSpec {
   const s = parseSpec(OPEN_FIXTURES.open_sundered_vale!);
   s.quests.find((q) => q.id === "q2b_hearth")!.stages.unshift({ text: "Catch 2 Raw Trout at the river", objective: { type: "collect", ref: "raw_trout", to: "", n: 2 }, then: [] });

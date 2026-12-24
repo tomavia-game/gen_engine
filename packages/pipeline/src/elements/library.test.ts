@@ -1,8 +1,3 @@
-/**
- * The committed behaviour elements still pass the proof they were kept on
- * (structure, static text checks, and the sim proof on every view and
- * archetype each claims), with no model call.
- */
 import { describe, expect, it } from "vitest";
 import { BEHAVIOR_ELEMENTS } from "@gen/design";
 import { proveElement } from "./proof";

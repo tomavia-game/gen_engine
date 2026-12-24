@@ -1,17 +1,3 @@
-/**
- * Taming (objective `tame`, trigger `tamed`, flags Tame and Ally).
- *
- * Feeding an animal the `food` it likes CREATURES.feeds[hp tier] times tames it:
- * - a pet follows the player, jumps back beside them when left behind, and bites hostile
- *   enemies near the player (Creature.bite, flag Ally; the player never hits it);
- * - a steed becomes the player's mount: its `vehicle` (kind mount), owned, parked where
- *   it stood. A mount the player leaves behind (out of range, so stored) goes back home
- *   (`open.home`), and the toast says so: a tamed mount is never lost where it was tamed;
- * - a herd animal stays near where it was tamed and gives its `gives` item once a day.
- * Pets and herd animals are kept (WildData.tame), at most CREATURES.tameMax, and come back
- * as entities near the player (pets) or where they were left (herd) whenever the player is
- * in the open area.
- */
 import { CREATURES, OPEN, type Creature } from "@gen/spec";
 import { damage } from "../../combat/damage";
 import { Team, type Entity } from "../../entity";
@@ -28,17 +14,14 @@ import { graze, makeCreature, markTame, steer } from "./creatures";
 
 const t5 = (arr: readonly number[], tier: number) => arr[Math.max(0, Math.min(arr.length - 1, Math.round(tier) - 1))]!;
 
-/** Can this kind of animal be tamed at all, and is this one wild? */
 export function tamable(c: Creature | undefined, e?: Entity): c is Creature {
   return !!c && !!c.food && (c.kind === "pet" || c.kind === "steed" || c.kind === "herd") && (!e || !e.ai.tame);
 }
 
-/** Feeds this creature needs to be tamed. */
 export function feedsNeeded(c: Creature): number {
   return t5(CREATURES.feeds, c.hp);
 }
 
-/** Animals kept now (pets and herd; steeds are vehicles). */
 export function keptCount(g: Game): number {
   return wd(g).tame.length;
 }
@@ -47,7 +30,6 @@ export type FeedResult = "fed" | "tamed" | "no_food" | "full" | "not_tamable";
 
 const itemName = (g: Game, id: string) => g.spec.items.find((i) => i.id === id)?.name ?? id;
 
-/** Feed one of its food to an animal. Returns what happened. */
 export function feed(g: Game, e: Entity): FeedResult {
   const c = creatureDef(g, e.ref);
   if (!tamable(c, e)) return "not_tamable";
@@ -74,7 +56,6 @@ export function feed(g: Game, e: Entity): FeedResult {
   return "tamed";
 }
 
-/** The animal is tame now: what that means depends on its kind. */
 export function tameIt(g: Game, e: Entity, c: Creature): void {
   const d = wd(g);
   d.tamed[c.id] = (d.tamed[c.id] ?? 0) + 1;
@@ -84,7 +65,7 @@ export function tameIt(g: Game, e: Entity, c: Creature): void {
     if (v) {
       adopt(g, v, { key: `${STEED_KEY}${c.id}` });
       const home = homeName(g);
-      g.emit({ t: "toast", text: `${capitalize(definite(c.name))} is yours to ride. Get on with {interact}.${home ? ` If you leave it, it goes back to ${home}.` : ""}` });
+      g.emit({ t: "toast", text: `${capitalize(definite(c.name))} is yours to ride.${home ? ` Left alone, it goes back to ${home}.` : ""}` });
     } else g.warnOnce(`steed:${c.id}`, `steed ${c.id} has no vehicle "${c.vehicle}"`);
   } else {
     const rec: TameRecord = { uid: `tame:${++d.tameN}`, ref: c.id, x: e.x, y: e.y, hx: e.x, hy: e.y, gave: 0 };
@@ -104,11 +85,7 @@ export function tameIt(g: Game, e: Entity, c: Creature): void {
   g.signal("tamed", c.id, 1);
 }
 
-/* -------------------------------------------------------------- steeds */
-
-/** The dynamic-vehicle key of a tamed steed's mount ("steed:<creature id>"). */
 export const STEED_KEY = "steed:";
-/** A stabled mount within this many tiles of home stays where it is. */
 const STABLE_NEAR = 6;
 
 function homeName(g: Game): string {
@@ -117,11 +94,6 @@ function homeName(g: Game): string {
   return "";
 }
 
-/**
- * World hook: a tamed mount the player left behind goes home. Its record is stored (not live)
- * once the player is out of range; then it is parked on a free spot beside `open.home`, where
- * it comes back into the world when the player does. Nothing moves while the player can see it.
- */
 export function stableSteeds(g: Game): void {
   const home = g.spec.open?.home;
   if (!home) return;
@@ -130,7 +102,6 @@ export function stableSteeds(g: Game): void {
   for (const rec of d.dyn) {
     if (rec.live || !rec.key.startsWith(STEED_KEY)) continue;
     pt ??= placePoint(g, home);
-    // Moved only while the player is in the open world, where a free spot by home can be found.
     if (!pt || g.area.id !== pt.area) return;
     if (rec.area !== pt.area || (rec.x - pt.x) ** 2 + (rec.y - pt.y) ** 2 <= STABLE_NEAR ** 2) continue;
     const st = vehicleStats(g.spec, rec.ref);
@@ -140,9 +111,6 @@ export function stableSteeds(g: Game): void {
   }
 }
 
-/* ------------------------------------------------------------ tame life */
-
-/** World hook: bring kept animals in near the player, keep their records up to date, herd animals out of range go. */
 export function streamTame(g: Game): void {
   const a = g.area;
   if (!a.open) return;
@@ -177,7 +145,6 @@ function spawnTame(g: Game, c: Creature, rec: TameRecord, x: number, y: number):
   rec.y = y;
 }
 
-/** A free tile next to the player (no random numbers: the same choice every time). */
 function besidePlayer(g: Game): { x: number; y: number } | null {
   const p = g.player;
   const ring: [number, number][] = [[-1.2, 0.6], [1.2, 0.6], [0, 1.3], [-1.2, -0.6], [1.2, -0.6], [0, -1.3], [-2, 0], [2, 0]];
@@ -185,7 +152,6 @@ function besidePlayer(g: Game): { x: number; y: number } | null {
   return walkable(g, p.x, p.y) ? { x: p.x, y: p.y } : null;
 }
 
-/** Entity hook for tame animals. */
 export function updateTame(g: Game, e: Entity): void {
   if (g.dt <= 0 || !e.alive) return;
   const c = creatureDef(g, e.ref);
@@ -235,7 +201,6 @@ function updatePet(g: Game, e: Entity, c: Creature): void {
   else steer(g, e, 0, 0, 0);
 }
 
-/** The nearest hostile enemy within CREATURES.guard of the player. */
 function nearestFoe(g: Game, e: Entity): Entity | null {
   const p = g.player;
   const R = CREATURES.guard;
@@ -250,9 +215,6 @@ function nearestFoe(g: Game, e: Entity): Entity | null {
   return best;
 }
 
-/* --------------------------------------------------------------- herds */
-
-/** Can this tame herd animal give its item now (once per in-game day)? */
 export function canCollect(g: Game, e: Entity): boolean {
   const c = creatureDef(g, e.ref);
   if (!c || c.kind !== "herd" || !c.gives || !e.ai.tame) return false;

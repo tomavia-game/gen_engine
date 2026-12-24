@@ -1,58 +1,26 @@
-/**
- * Driving and escaping (docs/OPENWORLD.md, "Playtest bots": driving, escaping pursuit).
- *
- * - Board the nearest suitable vehicle when the target is more than `driveOver`
- *   tiles away by road: owned first, then parked, then traffic (needs `hotwire`).
- * - Steer toward a look-ahead point along the car route (6 tiles plus a share of the
- *   speed); ease off when the route turns sharper than 50 degrees ahead.
- * - When the vehicle stops making headway for a second, reverse for one second;
- *   after three reverses without progress, get out and walk.
- * - Get out near targets that need feet (the body asks).
- * - Escaping: a garage that clears the wanted level when it is near and affordable;
- *   else a building door within HIDE tiles, to wait inside (the law waits outside and
- *   the stars drop); else drive (or run) along roads away from the search centre and
- *   the pursuers until outside the search circle and out of sight.
- *
- * The sim's driving model is direction steering: the stick is a world direction and
- * its magnitude the throttle; pointing far behind reverses (packages/sim, vehicles).
- */
 import { Button, ECONOMY, Flag, NO_INPUT, t5, Tile, VEHICLE, WANTED, type EntityView, type InputFrame } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import { fitRoute } from "./fit";
 import { along, project, RoadMap, type Route } from "./roads";
 
 const SHARP = (50 * Math.PI) / 180;
-/** The sidestep after a second reverse: this far off the nose (radians). */
 const SIDESTEP = 1.0;
-/** Walking distance a bot will go to fetch a vehicle. */
 const FETCH = 14;
-/** Tiles of walk a tile per second of top speed is worth when the ride must be fast (DriveOpts.fast). */
 const FAST_WALK = 0.5;
-/** Top speed in tiles per second from the vehicle's tiers (what the sim drives it at). */
 const topSpeed = (v: { kind: string; speed: number }) => t5(VEHICLE.topSpeed, v.speed) * ((VEHICLE.kind as Record<string, { speed: number }>)[v.kind]?.speed ?? 1);
-/** Tiles to a building's door the bot will go to hide from the law. */
 const HIDE = 45;
 const SNAG = 12;
 const MISSED = 6;
-/** Get out and walk the last stretch inside this distance (targets are often off the road). */
 export const DISMOUNT = 14;
 
 export interface DriveOpts {
-  /** Never get out when stuck (a chase: reverse and try again). */
   stay?: boolean;
-  /** The objective needs the vehicle to arrive (drive, deliver it, race, escort by car): ride whatever is near. */
   mustDrive?: boolean;
-  /** Do not ease off near the point (a moving target). */
   full?: boolean;
-  /** Prefer any other vehicle to a bike when boarding (a chase: bikes throw their rider when they ram). */
   noBike?: boolean;
-  /** How far to walk to a ride (tiles); default FETCH. A long way to go is worth a longer walk to a car. */
   fetch?: number;
-  /** Prefer a faster ride to a slower one a few steps nearer (a chase: catching up needs top speed). */
   fast?: boolean;
-  /** Never this entity (the vehicle being chased is no ride). */
   not?: number;
-  /** Only a vehicle standing clear of the area's doorways: walking up to one on a doorway takes the player indoors. */
   clear?: boolean;
 }
 
@@ -63,18 +31,14 @@ export class Driver {
   private lastPos = { x: 0, y: 0, t: 0, sp: 0 };
   private reverseUntil = -1;
   private reverses = 0;
-  /** After the second reverse in a row: pull forward to one side until this tick (sidestep past what blocks the nose). */
   private sideUntil = -1;
   private sideFlip = false;
   private sideSign = 0;
-  /** The vehicle last left wedged: not taken again for a while. */
   private wedged = { id: -1, t: -1e9 };
-  /** How often each vehicle was left wedged, and when last: one that wedges again and again is the wrong ride for this place. */
   private wedges = new Map<number, { n: number; t: number }>();
   private snag = { id: -1, x: 0, y: 0 };
   private presses = { n: 0, t: -1e9 };
   private fit: { id: number; x: number; y: number; none: boolean } | null = null;
-  /** Ticks spent rolling backwards along a route, and the end of a forced U-turn. */
   private backT = 0;
   private turnUntil = -1;
   private noDriveUntil = -1;
@@ -123,40 +87,30 @@ export class Driver {
     return v ? this.bot.state.entities.find((e) => e.id === v.entity) : undefined;
   }
 
-  /**
-   * Another ride for one that keeps wedging (twice or more, the last time within two minutes): a truck too wide for
-   * the lane to a quay is boarded again and again when the guide points at it. Null while the vehicle still deserves
-   * a try or nothing else is near.
-   */
   insteadOf(id: number): EntityView | null {
     const w = this.wedges.get(id);
     if (!w || w.n < 2 || this.bot.tick - w.t > 120 * 60) return null;
     return this.candidate({ not: id, mustDrive: true, fetch: FETCH * 3 });
   }
 
-  /** A vehicle the bot may take, near enough to fetch, best first. */
   candidate(o: DriveOpts = {}): EntityView | null {
     const st = this.bot.state;
     const p = this.bot.me();
-    // On the way to a stage that fails on being seen a person does not steal a ride: a witnessed theft is a
-    // star, and the law then sees the player wherever the mission goes.
     const hot = st.player.abilities.includes("hotwire") && !this.lawShy();
     let best: EntityView | null = null;
     let bs = Infinity;
     for (const e of st.entities) {
-      if (e.kind !== "vehicle" || e.hp <= 0 || (e.flags & Flag.Wrecking) || e.id === o.not) continue;
+      if (e.kind !== "vehicle" || e.hp <= 0 || (e.flags & Flag.Wrecking) || e.id === o.not || (this.bot.handled && e.id === st.open?.stealth?.target)) continue;
       const def = this.bot.spec.vehicles?.find((v) => v.id === e.ref);
       if (!def || def.kind === "boat") continue;
       const owned = !!(e.flags & Flag.Owned);
       if (!owned && !hot) continue;
-      // Pursuers and mission targets are not rides; nor the one just left wedged.
       if (e.flags & Flag.Pursuing) continue;
       if (e.id === this.wedged.id && st.tick - this.wedged.t < (o.mustDrive ? 4 : 30) * 60) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       if (d > (o.fetch ?? FETCH)) continue;
       if (o.clear && this.onDoorway(e)) continue;
       const moving = Math.hypot(e.vx, e.vy) > 1;
-      // Each tile per second of top speed is worth half a tile of walking: a sports car across the street before a van beside you.
       const score = d - (o.fast ? topSpeed(def) * FAST_WALK : 0) + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0) + (o.noBike && def.kind === "bike" ? 12 : 0) + (o.noBike && (def.kind === "heavy" || def.kind === "cart") ? 30 : 0);
       if (score < bs || (score === bs && best && e.id < best.id)) {
         bs = score;
@@ -166,10 +120,6 @@ export class Driver {
     return best;
   }
 
-  /**
-   * Is the bot on its way to a stage that fails when the law sees the player? From the stage it is on to that one
-   * it takes no one's vehicle, unless the stage it is on is itself done from a vehicle (a tail by car, a drive).
-   */
   private lawShy(): boolean {
     const bot = this.bot;
     const qv = bot.quest ? bot.state.quests.find((q) => q.id === bot.quest && q.state === "active") : undefined;
@@ -179,13 +129,11 @@ export class Driver {
     return stages.slice(qv.stage).some((s) => (s.fail ?? []).some((f) => f.kind === "spotted"));
   }
 
-  /** Does the vehicle stand on or beside one of the area's doorways? */
   private onDoorway(e: EntityView): boolean {
     const r = Math.max(e.w, e.h) / 2 + 1;
     return this.bot.area().exits.some((x) => e.x > x.rect.x - r && e.x < x.rect.x + x.rect.w + r && e.y > x.rect.y - r && e.y < x.rect.y + x.rect.h + r);
   }
 
-  /** Is it worth driving to (x, y)? */
   wantsToDrive(x: number, y: number, r: number): boolean {
     const bot = this.bot;
     if (!bot.area().open || bot.opts.driveOver === Infinity) return false;
@@ -200,10 +148,8 @@ export class Driver {
     this.fetchFor = Math.min(30, Math.max(FETCH, dist / 5));
     return !!this.candidate({ fetch: this.fetchFor });
   }
-  /** The fetch distance wantsToDrive judged worth it for the current trip. */
   private fetchFor = FETCH;
 
-  /** One tick toward (x, y) by vehicle. Returns null when it stepped the sim, "walk" when walking is better. */
   driveTo(x: number, y: number, r: number, o: DriveOpts = {}): null | "walk" {
     const bot = this.bot;
     if (!bot.driving()) {
@@ -218,17 +164,12 @@ export class Driver {
     return null;
   }
 
-  /** The input that drives toward (x, y) along the roads this tick; null when it got out (stuck, unless staying). */
   followInput(x: number, y: number, o: DriveOpts = {}): InputFrame | null {
     const res = this.steer(x, y, o);
     if (res === "out") return null;
     return typeof res === "string" ? { ...NO_INPUT } : res;
   }
 
-  /**
-   * Straight at (x, y) at full throttle (a ram), reversing for a second when the vehicle
-   * stops making headway (wedged against a wall or the target).
-   */
   ramInput(x: number, y: number, mag = 1): InputFrame {
     const v = this.vehicleView();
     if (!v) return { ...NO_INPUT };
@@ -239,38 +180,26 @@ export class Driver {
     return { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
   }
 
-  /**
-   * The body let the vehicle coast on purpose this tick (inside the distance it keeps, a tail
-   * holding back): slowing down is not lost headway, so the next check measures from here.
-   */
   coast(): void {
     const v = this.vehicleView();
     if (v) this.lastPos = { x: v.x, y: v.y, t: this.bot.tick, sp: Math.hypot(v.vx, v.vy) };
   }
 
-  /** Slow the vehicle down: the handbrake while it rolls (a mount gallops on that button instead, so it coasts). */
   brakeInput(): InputFrame {
     const v = this.vehicleView();
     const mount = this.bot.spec.vehicles?.find((d) => d.id === v?.ref)?.kind === "mount";
     return v && !mount && Math.hypot(v.vx, v.vy) > 1 ? { ...NO_INPUT, buttons: Button.Dash } : { ...NO_INPUT };
   }
 
-  /** Headway check once a second: reverse when stuck; after three reverses, get out (unless staying). */
   private headway(v: EntityView, stay: boolean): "out" | null {
     const bot = this.bot;
     const t = bot.tick;
     if (t - this.lastPos.t < 60) return null;
     const moved = Math.hypot(v.x - this.lastPos.x, v.y - this.lastPos.y);
     const sp = Math.hypot(v.vx, v.vy);
-    // Still gathering speed (a heavy van takes seconds to reach top speed): that is headway too.
     const gaining = sp > this.lastPos.sp + 0.6 && sp > 1;
     this.lastPos = { x: v.x, y: v.y, t, sp };
-    // Backing off and stepping aside covers little ground on purpose: judge headway again once the sidestep is done.
     if (t < this.sideUntil) return null;
-    // Stuck: barely moved, or slow and not speeding up. A heavy van turning a corner covers little ground
-    // in a second while still rolling: that is not stuck (reversing it then is what wedges it).
-    // Pulling away from a standstill (just out of a turn round) covers little ground in its first second but
-    // gains speed: not stuck either.
     const stuck = !gaining && (moved < 0.5 || (moved < 1.5 && sp < 1));
     if (stuck && t >= this.reverseUntil) {
       if (bot.opts.debug) bot.say(`no headway at ${v.x.toFixed(1)},${v.y.toFixed(1)} dir ${v.dir.toFixed(2)} speed ${Math.hypot(v.vx, v.vy).toFixed(1)} route ${JSON.stringify(this.route?.points.slice(0, 4).map((q) => [Math.round(q.x), Math.round(q.y)]))} reverses ${this.reverses}`);
@@ -287,9 +216,6 @@ export class Driver {
       }
       if (this.reverses > 3) this.reverses = 0;
       this.reverseUntil = t + 60;
-      // Backing off and driving at the same spot again does not get past a row of posts or a corner the route's
-      // straight line crosses (a van boarded in a fenced lot): from the second reverse on, come forward to one
-      // side, the look-ahead's side first, then the other.
       if (this.reverses >= 2) {
         this.sideUntil = this.reverseUntil + 50 + 40 * (this.reverses - 2);
         this.sideFlip = this.reverses >= 3;
@@ -309,9 +235,6 @@ export class Driver {
     if (!route) return "walk";
     const speed = Math.hypot(v.vx, v.vy);
     const at = project(route.points, v.x, v.y).at;
-    // Turning round in the road: its own manoeuvre, with its own idea of headway (it rocks on purpose).
-    // The way on: a point well along the route, so a wiggle at the start of it (back to the road's middle from
-    // a junction's corner) does not read as the way being behind.
     const wayOn = along(route.points, at + 10);
     if (this.kturn) {
       const k = this.turnRound(v);
@@ -322,8 +245,6 @@ export class Driver {
     }
     this.aim = { x, y, within };
     if (this.headway(v, !!o.stay) === "out") return "out";
-    // The look-ahead cuts corners; where the cut runs over water or a wall (a pond on the inside of a bend),
-    // aim nearer along the route instead, or the vehicle noses into the bank and wedges there.
     const hover = bot.spec.vehicles?.find((d) => d.id === v.ref)?.kind === "hover";
     let ahead = 6 + speed * 0.35;
     let look = along(route.points, at + ahead);
@@ -334,12 +255,8 @@ export class Driver {
     let dx = look.x - v.x;
     let dy = look.y - v.y;
     let mag = 1;
-    // The way on is behind it and the trip is not a short back-up: turn round in the road rather than reverse
-    // along it (a person three-point-turns; a van backing the length of a street behind a car it follows loses it).
     const back = angle(Math.atan2(wayOn.y - v.y, wayOn.x - v.x) - v.dir);
     if (t >= this.reverseUntil && t - this.kturnEnd > 120 && speed < 3 && route.length - at > 10 && Math.abs(back) > UTURN && this.canTurnRound(v)) {
-      // The heading to turn to is fixed now: the route is re-planned as the vehicle swings, and chasing a point
-      // that moves with it turns it in circles.
       this.kturn = { id: v.id, h: Math.atan2(wayOn.y - v.y, wayOn.x - v.x), s: Math.sign(back) || 1, ph: 1, t0: t, until: t + 10 * 60 };
       const k = this.turnRound(v);
       if (k) {
@@ -347,11 +264,8 @@ export class Driver {
         return k;
       }
     }
-    // Wedged while backing toward a point behind it (its tail against a building's corner): reversing again
-    // only pushes the tail harder into it. Pull forward and round instead, the start of a turn.
     if (t < this.reverseUntil && Math.abs(angle(Math.atan2(dy, dx) - v.dir)) > UTURN) this.turnUntil = Math.max(this.turnUntil, this.reverseUntil + 60);
     if (t < this.reverseUntil && t >= this.turnUntil) {
-      // Reverse: point the stick behind the heading, turning away from the look-ahead.
       const hx = Math.cos(v.dir);
       const hy = Math.sin(v.dir);
       dx = -hx;
@@ -373,7 +287,6 @@ export class Driver {
       if (turn > SHARP && speed > 7) mag = 0.35;
       const left = Math.hypot(x - v.x, y - v.y);
       if (!o.full && left < 10 + speed * 0.5) mag = Math.min(mag, 0.45);
-      // Backing along the route for long (the target is behind): turn around instead.
       const fwd = v.vx * Math.cos(v.dir) + v.vy * Math.sin(v.dir);
       this.backT = fwd < -0.5 ? this.backT + 1 : Math.max(0, this.backT - 2);
       if (this.backT > 120 || t < this.turnUntil) {
@@ -385,25 +298,14 @@ export class Driver {
     return { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
   }
 
-  /** A turn round in the road under way: the vehicle, the heading it turns to, the side it swings its nose to, forward (1) or back (-1), since when, until when. */
   private kturn: { id: number; h: number; s: number; ph: 1 | -1; t0: number; until: number } | null = null;
-  /** When the last turn round ended: ordinary steering gets two seconds before another starts. */
   private kturnEnd = -1e9;
 
-  /**
-   * Cars, vans and carts turn round in the road. A bike's ordinary U-turn fits any road (rocking one back and forth
-   * left a scooter stalled where the ordinary turn got it away), mounts turn on the spot and boats have water all round.
-   */
   private canTurnRound(v: EntityView): boolean {
     const kind = this.bot.spec.vehicles?.find((d) => d.id === v.ref)?.kind;
     return kind === "car" || kind === "fast_car" || kind === "heavy" || kind === "cart";
   }
 
-  /**
-   * One tick of turning round to the heading the turn started for: forward on full lock until a wall is close ahead, back on the
-   * opposite lock until one is close behind (the nose keeps swinging the same way), as often as the road's
-   * width needs. Null once it faces the way on (or after ten seconds): ordinary steering takes over.
-   */
   private turnRound(v: EntityView): InputFrame | null {
     const k = this.kturn!;
     const t = this.bot.tick;
@@ -411,7 +313,6 @@ export class Driver {
     if (Math.abs(diff) < 0.45 || t > k.until || k.id !== v.id) {
       this.kturn = null;
       this.kturnEnd = t;
-      // It ends facing the way on, all but stopped: the next headway check measures the pull away from here.
       this.lastPos = { x: v.x, y: v.y, t, sp: 0 };
       return null;
     }
@@ -421,14 +322,11 @@ export class Driver {
     const stalled = inPhase > 30 && sp < 0.2;
     if (k.ph === 1 && (inPhase > 132 || stalled || (inPhase > 12 && this.wallNear(v, 1)))) (k.ph = -1), (k.t0 = t);
     else if (k.ph === -1 && (inPhase > 96 || stalled || (inPhase > 12 && this.wallNear(v, -1)))) (k.ph = 1), (k.t0 = t);
-    // Forward: the stick well to the side it turns to. Back: the stick behind and to the other side (the tail
-    // swings toward the stick, so the nose goes on round the same way). Gently while still rolling the other way.
     const a = k.ph === 1 ? v.dir + k.s * 1.4 : v.dir - k.s * (Math.PI - 0.7);
     const mag = k.ph === 1 ? (fwd < -0.3 ? 0.2 : 0.55) : fwd > 0.3 ? 0.2 : 0.55;
     return { ...NO_INPUT, moveX: Math.cos(a) * mag, moveY: Math.sin(a) * mag };
   }
 
-  /** A tile that stops the vehicle within a short distance of its nose (`dir` 1) or tail (-1). */
   private wallNear(v: EntityView, dir: 1 | -1): boolean {
     const a = this.bot.area();
     const half = Math.max(v.w, v.h) / 2;
@@ -445,7 +343,6 @@ export class Driver {
     return false;
   }
 
-  /** Is the straight run from the vehicle to p clear of tiles that stop it (for its width)? */
   private lineDry(v: EntityView, p: { x: number; y: number }, hover: boolean): boolean {
     const a = this.bot.area();
     const half = Math.max(v.w, v.h) / 2;
@@ -464,10 +361,6 @@ export class Driver {
     return true;
   }
 
-  /**
-   * A parked or wrecked vehicle on the lane ahead (they stand on roads): steer past its side, as a driver
-   * would, instead of into it. (dx, dy) is the wanted direction; returns it bent sideways when needed.
-   */
   private roundParked(v: EntityView, dx: number, dy: number): [number, number] {
     const n = Math.hypot(dx, dy) || 1;
     const ux = dx / n;
@@ -485,7 +378,6 @@ export class Driver {
       if (!best || along < best.along) best = { along, side, half };
     }
     if (!best) return [dx, dy];
-    // Pass on the side away from its centre, by the clearance still missing.
     const s = best.side >= 0 ? -1 : 1;
     const need = (best.half - Math.abs(best.side)) / Math.max(1.5, best.along);
     return [ux + -uy * s * Math.min(2, need * 2), uy + ux * s * Math.min(2, need * 2)];
@@ -528,7 +420,6 @@ export class Driver {
     const stale = !this.route || Math.hypot(this.routeGoal.x - x, this.routeGoal.y - y) > 3 || t - this.routeT > 300 || project(this.route.points, v.x, v.y).off > 8;
     if (stale) {
       const roads = this.roads();
-      // A hover vehicle crosses water as well as land; everything else on wheels or legs keeps to dry edges.
       const kind = this.bot.spec.vehicles?.find((d) => d.id === v.ref)?.kind;
       this.route = roads ? roads.route(v.x, v.y, x, y, kind === "hover" ? "hover" : "car") : { points: [{ x: v.x, y: v.y }, { x, y }], length: Math.hypot(x - v.x, y - v.y) };
       this.routeGoal = { x, y };
@@ -537,14 +428,11 @@ export class Driver {
     return this.route;
   }
 
-  /** Walk to a vehicle and get in. */
   private board(c: EntityView, mayWalk = false): null | "walk" {
     const bot = this.bot;
     const p = bot.me();
     const d = Math.max(0, Math.hypot(c.x - p.x, c.y - p.y) - Math.max(c.w, c.h) / 2);
     if (d < 1.4) {
-      // A person or object at least as near takes the Interact press (the prompt shows on it): step round
-      // to the vehicle's far side from it first.
       const other = bot.state.entities.find((e) => e.id !== c.id && e.kind !== "vehicle" && (e.flags & Flag.Interactable) && Math.hypot(e.x - p.x, e.y - p.y) - Math.max(e.w, e.h) / 2 <= d + 0.3);
       if (other) {
         const ax = c.x - other.x;
@@ -582,7 +470,6 @@ export class Driver {
     return "walk";
   }
 
-  /** Get out (press Interact once the vehicle has nearly stopped). */
   getOut(): void {
     const bot = this.bot;
     const v = this.vehicleView();
@@ -592,18 +479,10 @@ export class Driver {
       bot.step({ ...NO_INPUT, buttons: Button.Interact });
       return;
     }
-    // Brake: point the stick backwards gently, without reversing for long.
     if (v && !slow) bot.step({ ...NO_INPUT, buttons: Button.Dash });
     else bot.step(NO_INPUT);
   }
 
-  /* --------------------------------------------------------------- escape */
-
-  /**
-   * Lose the wanted level: head away from the search centre and the pursuers until
-   * outside the circle (the sim drops stars while unseen there). With `outrun`, only that: no garage and no
-   * building to wait in (the escape probe's proof that the chase itself can be fled).
-   */
   escape(outrun = false): void {
     const bot = this.bot;
     const w = bot.state.open?.wanted;
@@ -615,7 +494,6 @@ export class Driver {
     const p = bot.me();
     const t = bot.tick;
     if (this.escapeSince < 0) this.escapeSince = t;
-    // A garage clears the stars for a price: use it when near, or once outrunning them has failed for a while.
     const gar = outrun ? null : this.garage();
     if (gar) {
       const d = Math.hypot(gar.x - p.x, gar.y - p.y);
@@ -636,14 +514,10 @@ export class Driver {
         }
       }
     }
-    // Inside a building the law waits outside and the stars drop as if out of the circle: wait there.
     if (!bot.area().open) {
       bot.idle();
       return;
     }
-    // A building near enough to slip into: hide there rather than outrun a pursuit that keeps closing in
-    // from every side (pursuers come from all round the player, so a long chase at three or four stars
-    // is often seen again before the circle is left).
     const hide = outrun ? null : this.hideout();
     if (hide) {
       if (this.hideGoal !== hide.id) bot.say(`hide in ${hide.to} (door at ${hide.x.toFixed(0)},${hide.y.toFixed(0)})`);
@@ -658,7 +532,6 @@ export class Driver {
     const pursuers = bot.state.entities.filter((e) => e.flags & Flag.Pursuing);
     const seen = !w.searching;
     if (outside && !seen) {
-      // Out of the circle and out of sight: wait in a quiet spot, defending.
       bot.idle();
       return;
     }
@@ -680,18 +553,12 @@ export class Driver {
     }
   }
 
-  /**
-   * The nearest open door into a building (an interior with no gate) within HIDE tiles, not
-   * one that failed lately and not a police station, else null. Mission interiors and generated
-   * ones alike: any roof the law waits outside of.
-   */
   private hideout(): { id: string; to: string; x: number; y: number } | null {
     const bot = this.bot;
     const area = bot.area();
     const p = bot.me();
     let best: { id: string; to: string; x: number; y: number } | null = null;
     let bd = HIDE;
-    // Not a police station: the law is inside it and arrests a player on foot at low stars.
     const lawInside = new Set((area.open?.pois ?? []).filter((q) => q.kind === "station" && q.interior).map((q) => q.interior!));
     for (const ex of area.exits) {
       if (ex.gate || !ex.toArea.startsWith("int_") || lawInside.has(ex.toArea)) continue;
@@ -705,7 +572,6 @@ export class Driver {
     return best;
   }
 
-  /** The nearest garage object in this area when the money held pays for a visit, else null. */
   private garage(): { x: number; y: number } | null {
     const bot = this.bot;
     const area = bot.area();
@@ -726,7 +592,6 @@ export class Driver {
     return best;
   }
 
-  /** A road node outside the search circle, far from pursuers, not too far by road. */
   private pickEscape(cx: number, cy: number, radius: number, pursuers: EntityView[]): { x: number; y: number; t: number } {
     const bot = this.bot;
     const p = bot.me();
@@ -735,7 +600,6 @@ export class Driver {
     if (!roads) return { x: p.x + (p.x - cx), y: p.y + (p.y - cy), t };
     let best = { x: p.x, y: p.y, t };
     let bs = -Infinity;
-    // Away from the pursuers (their centroid), else from the search centre.
     let ax = p.x - cx;
     let ay = p.y - cy;
     if (pursuers.length) {
@@ -750,10 +614,8 @@ export class Driver {
     }
     const al = Math.hypot(ax, ay) || 1;
     const area = bot.area();
-    // Deterministic order: node index; jitter from the bot's seeded RNG breaks ties between retries.
     roads.nodes.forEach((n, i) => {
       const deg = roads.adj[i]!.filter((a) => a.kind !== "water" && a.kind !== "path").length;
-      // Dead ends and the world's rim are traps.
       if (deg < 2) return;
       if (n.x < 14 || n.y < 14 || n.x > area.w - 14 || n.y > area.h - 14) return;
       const fromMe = Math.hypot(n.x - p.x, n.y - p.y);
@@ -772,12 +634,6 @@ export class Driver {
   }
 }
 
-/**
- * A stick pointing far behind the heading reverses (the sim's direction steering), so a
- * target behind the vehicle would be reached backwards at reverse speed. Turn instead:
- * point the stick square to the heading, on the side of the target, until it is ahead.
- */
-/** A wanted direction further than this from the heading is behind the vehicle: the stick there reverses. */
 const UTURN = (115 * Math.PI) / 180;
 
 function uTurn(dir: number, dx: number, dy: number): [number, number] {

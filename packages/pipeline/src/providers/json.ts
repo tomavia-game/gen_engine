@@ -1,6 +1,5 @@
 import type { JsonSchema } from "../schema/builder";
 
-/** Parse model text as JSON, tolerating code fences and leading prose. */
 export function parseJsonText(text: string): unknown {
   const t = text.trim();
   try {
@@ -11,7 +10,6 @@ export function parseJsonText(text: string): unknown {
       try {
         return JSON.parse(fenced[1]!);
       } catch {
-        /* fall through */
       }
     }
     const a = t.indexOf("{");
@@ -21,7 +19,6 @@ export function parseJsonText(text: string): unknown {
   }
 }
 
-/** Appended to the user turn when a provider rejected the strict schema. */
 export function instructedJsonSuffix(schema: JsonSchema): string {
   return [
     "",

@@ -24,7 +24,6 @@ describe("slicing", () => {
     const { sprites, problems } = sliceSheet(img, { count: 9, cols: 3, rows: 3 });
     expect(problems).toEqual([]);
     expect(sprites).toHaveLength(9);
-    // Reading order: the first three are on the top row, left to right.
     expect(sprites[0].box.x).toBeLessThan(sprites[1].box.x);
     expect(sprites[2].box.y + sprites[2].box.h).toBeLessThan(sprites[4].box.y + sprites[4].box.h);
   });
@@ -86,7 +85,6 @@ describe("atlas", () => {
 
 describe("directional sheets", () => {
   const job = allJobs().find((j) => j.type === "dirs")!;
-  /** A 3 x 2 sheet with one opaque block per cell; `h` gives each block's height. */
   const sheet = (h: number[], skip = -1) => {
     const W = 600, H = 400, img = blank(W, H);
     h.forEach((bh, i) => {
@@ -109,7 +107,6 @@ describe("directional sheets", () => {
     for (const f of a.frames.dir!) expect([f.px, f.py]).toEqual([Math.round(f.w / 2), f.h]);
     const top = a.frames.top![0]!;
     expect([top.px, top.py]).toEqual([Math.round(top.w / 2), Math.round(top.h / 2)]);
-    // One common scale: the drawn heights keep their ratios.
     expect(a.frames.dir![2]!.h / a.frames.dir![0]!.h).toBeCloseTo(80 / 120, 1);
     expect(validateManifest(buildManifest([a]))).toEqual([]);
   });
@@ -185,8 +182,6 @@ describe("the generated library", () => {
     for (const k of available(ITEM_KINDS)) expect(m.assets.some((a) => a.kind === "item" && a.roles.includes(k)), k).toBe(true);
     const animals = m.assets.filter((a) => a.kind === "creature");
     for (const k of Object.keys(CREATURE_KINDS)) expect(animals.filter((a) => a.roles.includes(k)).length, k).toBeGreaterThanOrEqual(4);
-    // One side view per file, so a renderer can show the whole image as a card; animated ones
-    // (role `animated`) are a strip of idle and two walk frames, which the 3D layer plays.
     for (const a of animals) {
       expect(Object.keys(a.frames), a.id).toEqual(a.roles.includes("animated") ? ["idle", "walk"] : ["idle"]);
       expect(a.facing, a.id).toBe("right");
@@ -219,7 +214,6 @@ describe("taxonomy", () => {
 
   it("covers the vocabulary", () => {
     const cats = categoriesCovered();
-    // Enabled vocabulary only: open-world ids need their art (docs/OPENWORLD-ASSETS.md) before they are enabled.
     for (const b of available(BIOMES)) expect(cats[b], b).toEqual(Object.keys(DECOR_CATEGORIES));
     const roles = new Set(entries.filter((e) => e.kind === "enemy").flatMap((e) => e.roles));
     for (const a of available(ENEMY_ARCHETYPES)) expect(roles.has(a), a).toBe(true);

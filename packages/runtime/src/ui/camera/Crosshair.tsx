@@ -1,27 +1,14 @@
-/**
- * F1 (docs/FLESHOUT.md): the crosshair of the chase and first-person cameras, with hit
- * feedback, and the "click to look around" line while the mouse is not captured.
- *
- * Drawn over the game by the player shell, never over menus. It runs its own animation
- * frame loop and writes styles directly, so the HUD's React tree does not re-render at 60
- * Hz for it. Takes no clicks (pointer-events: none).
- */
 import { useEffect, useRef, type CSSProperties, type ReactElement } from "react";
 
 export interface CrosshairStatus {
-  /** Draw the crosshair (a look camera on foot, in play). */
   show: boolean;
-  /** Show the "click to look around" line (keyboard and mouse, mouse not captured). */
   hint: boolean;
-  /** Seconds since the player's last hit landed (Infinity for none), and whether it killed. */
   hitAge: number;
   kill: boolean;
 }
 
-/** How long the hit marker shows, seconds. */
 export const HIT_SHOW = 0.22;
 
-/** The marker's look for a hit `age` seconds ago: opacity and spread in px (pure, tested). */
 export function hitMarker(age: number, kill: boolean): { opacity: number; spread: number } {
   if (!(age >= 0) || age >= HIT_SHOW * (kill ? 1.6 : 1)) return { opacity: 0, spread: 0 };
   const k = age / (HIT_SHOW * (kill ? 1.6 : 1));

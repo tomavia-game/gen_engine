@@ -1,12 +1,6 @@
 import type { z } from "zod";
 import type { GameSpec } from "../spec";
 
-/**
- * Reference game 1: a side-view action platformer.
- * Exercises: linear stage, vertical climb, boss arena, ability pickup that
- * gates progress, a key door, NPC dialogue with a consequence, a two-phase
- * boss, quest chain, rules and hints.
- */
 export const sideEmberwake: z.input<typeof GameSpec> = {
   version: 1,
   meta: {

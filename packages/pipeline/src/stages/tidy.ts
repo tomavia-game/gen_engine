@@ -1,20 +1,3 @@
-/**
- * Leftovers after a cut (regional repair ladder). Side content written for every region stays
- * when the ladder keeps only some of them: a shop row written twice, a side quest counting
- * shells two of five chests still hold, an altar whose quest was cut, a quest item placed in
- * two chests. And a step can cut the one source of something the prompt asked for (the item
- * that grants the double jump sat in a cut region). `tidyAfterCut` runs on the spec a ladder
- * step made, before it is played, so the game the bot proves is the game that ships:
- *
- * - a shop sells each item once;
- * - a side quest asks for no more of an item than the spec can give (none left: the quest goes);
- * - an altar nothing uses (no quest, rule or gate reads it) goes;
- * - a quest item or ability item lies in no more chests than the game asks for it;
- * - an ability the brief's checklist asks for, which the step left with no source, is put in a
- *   chest in the start region (what the prompt named is cut last, never as a side effect).
- *
- * Deterministic. Returns a changed copy and a note per change.
- */
 import type { GameSpec } from "@gen/spec";
 import { obtainableAbilities, scatteredItems, staticSupply } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
@@ -25,7 +8,6 @@ import { stageNames } from "./needed";
 
 type Spec = GameSpec;
 
-/** Each shop sells each item once (the first row wins). Mutates; returns notes. */
 export function dedupeShops(spec: Spec): string[] {
   const out: string[] = [];
   for (const n of spec.npcs) {
@@ -39,7 +21,6 @@ export function dedupeShops(spec: Spec): string[] {
   return out;
 }
 
-/** Does anything but the object itself name `id` (a quest, a rule, a gate, a dialogue, a beat)? */
 function referenced(spec: Spec, id: string, self: number): boolean {
   if (!id) return false;
   const rest = { ...spec, objects: spec.objects.filter((_, i) => i !== self) };
@@ -85,7 +66,6 @@ function inertAltars(spec: Spec): string[] {
   return out;
 }
 
-/** How many of an item the game ever asks for at once: objective counts, items gates, key gates. */
 function need(spec: Spec, item: string): number {
   let n = 0;
   for (const q of spec.quests) for (const st of q.stages) if (st.objective.ref === item) n = Math.max(n, st.objective.n);
@@ -105,7 +85,6 @@ function surplusChests(spec: Spec): string[] {
     const sup = staticSupply(spec, it.id);
     if (sup.renewable || sup.finite <= want) continue;
     let extra = Math.min(sup.finite - want, beats.length);
-    // The last chests go first: the first one is where the player meets it.
     for (const [ri, bi] of beats.reverse()) {
       if (extra <= 0) break;
       spec.regions[ri]!.beats.splice(bi, 1);
@@ -116,7 +95,6 @@ function surplusChests(spec: Spec): string[] {
   return out;
 }
 
-/** Abilities the checklist asks for that `before` gave and `spec` does not: their item goes in a chest in the start region. */
 export function keepPromised(before: Spec, spec: Spec): string[] {
   const out: string[] = [];
   const had = obtainableAbilities(before);
@@ -135,7 +113,6 @@ export function keepPromised(before: Spec, spec: Spec): string[] {
   return out;
 }
 
-/** The leftovers of a ladder step, tidied (see the file comment). `before` is the spec the step started from. */
 export function tidyAfterCut(before: Spec, spec: Spec): { spec: Spec; changes: string[] } {
   const s: Spec = structuredClone(spec);
   const changes = [...keepPromised(before, s), ...dedupeShops(s), ...sideCounts(s), ...inertAltars(s), ...surplusChests(s)];
@@ -144,16 +121,12 @@ export function tidyAfterCut(before: Spec, spec: Spec): { spec: Spec; changes: s
     pruneDangling(s, () => {});
     out = parseSpec(s);
   }
-  // A step that removed locks (spine drops every gate and door) leaves keys and plates to nothing (#67).
   const dead = deadLocks(out, before);
-  // Enemies, items and dark places the cut left without a use or a source (#96).
   const left = tidyLeftovers(dead.spec, before);
-  // No cut takes the last source of an item the game still asks for (round B's hotel: surplus chests).
   const kept = keepLastSources(before, left.spec);
   return { spec: kept.spec, changes: [...changes, ...dead.changes, ...left.changes, ...kept.changes] };
 }
 
-/** Items the game asks for: stage objectives, key and items gates, has_item conditions of rules and conversations. */
 function askedFor(spec: Spec): Set<string> {
   const out = new Set<string>();
   for (const q of spec.quests) for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") out.add(st.objective.ref);
@@ -163,11 +136,6 @@ function askedFor(spec: Spec): Set<string> {
   return out;
 }
 
-/**
- * Guard after every cut: an item the game still asks for that had a source before the step and has
- * none after it gets one back, a chest where it was (in a region that is still there) or in the start
- * region. Nothing a cut leaves may wait on an item no longer anywhere.
- */
 export function keepLastSources(before: Spec, spec: Spec): { spec: Spec; changes: string[] } {
   if (spec.open) return { spec, changes: [] };
   const lost = [...askedFor(spec)].filter((id) => spec.items.some((i) => i.id === id) && staticSupply(before, id).sources > 0 && staticSupply(spec, id).sources === 0);
@@ -177,8 +145,6 @@ export function keepLastSources(before: Spec, spec: Spec): { spec: Spec; changes
   for (const id of lost) {
     const home = before.regions.find((r) => r.beats.some((b) => b.beat === "treasure" && b.ref === id) && s.regions.some((x) => x.id === r.id))?.id;
     const r = s.regions.find((x) => x.id === home) ?? s.regions.find((x) => x.id === s.start) ?? s.regions[0]!;
-    // As many chests as the game asks for at once (a stage that wants three gears gets three back), never more
-    // than the finite supply the game had before the step (a renewable source had no such bound).
     const had = staticSupply(before, id);
     const n = Math.max(1, had.renewable || had.scatter ? countAsked(s, id) : Math.min(countAsked(s, id), had.finite));
     const at = Math.max(0, r.beats.findIndex((b) => b.beat === "exit" || b.beat === "boss"));
@@ -188,7 +154,6 @@ export function keepLastSources(before: Spec, spec: Spec): { spec: Spec; changes
   return { spec: parseSpec(s), changes };
 }
 
-/** The most of an item the game asks for at once: a collect or deliver stage's count, an items gate's count, a has_item test. */
 function countAsked(spec: Spec, id: string): number {
   let n = 1;
   for (const q of spec.quests) for (const st of q.stages) if ((st.objective.type === "collect" || st.objective.type === "deliver") && st.objective.ref === id) n = Math.max(n, st.objective.n ?? 1);

@@ -1,7 +1,3 @@
-/**
- * Review B3: a top arena whose first fight beat is not the waves (beats combat_room, waves, boss) holds its boss
- * for the waves too. The room's entry must not wake it, and the last wave must not bring a second one.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

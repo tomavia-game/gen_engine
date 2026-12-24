@@ -1,8 +1,3 @@
-/**
- * Open-world mutation suite: break the open fixtures in targeted ways and assert the
- * right code fires at the path the repair stage edits, with a message that says what
- * to change. Runs with the open vocabulary enabled (see testkit.ts).
- */
 import { describe, expect, it } from "vitest";
 import { Region, Tile, type GameSpec, type Issue } from "@gen/spec";
 import { CODES } from "../codes";
@@ -32,7 +27,6 @@ const region = (s: GameSpec, id: string) => s.regions.find((r) => r.id === id)!;
 const recipe = (s: GameSpec, id: string) => s.recipes!.find((r) => r.id === id)!;
 
 const cases: Case[] = [
-  /* ------------------------------------------------- X1 exploration (open/explore.ts) */
   {
     name: "exploration: a collectible that is not an item", fixture: S,
     mutate: (s) => { s.open!.explore = { interiors: 1, roofs: 0, secrets: 1, collectible: "no_such_item", loot: [] }; },
@@ -54,13 +48,11 @@ const cases: Case[] = [
     want: [{ code: "open.discover_shut", severity: "warn", message: /only 0 can still be new/ }],
   },
   {
-    // Issue #76: "Talk to Rook at the Long Rope Bridge" while he stands at the Petal Shrine.
     name: "text: a stage line names a place the stage does not send the player to", fixture: S,
     mutate: (s) => { quest(s, "m4_witness").stages[0]!.text = "Meet Ines at Gull Hall"; },
     want: [{ code: "text.stray_place", path: "quests[6].stages[0].text", severity: "warn", message: /Gull Hall/ }],
   },
   {
-    // Issue #81: the Cannery Key in a strongbox open two missions before the mission that hands it out.
     name: "keys: a chest holds the key a story mission hands out", fixture: V,
     mutate: (s) => {
       s.quests.find((q) => q.id === "q5_sunkey")!.rewards.push({ do: "give_item", ref: "sunkey", n: 1, at: "", text: "" });
@@ -70,13 +62,11 @@ const cases: Case[] = [
     want: [{ code: "open.key_early", message: /mission q5_sunkey hands out/ }],
   },
   {
-    // Issue #80: a companion the story meets in act 2 joins after the first mission.
     name: "cast: a companion who joins before the story meets them", fixture: S,
     mutate: (s) => { s.open!.life!.companions[1]!.after = "m1_wheels"; },
     want: [{ code: "open.companion_early", path: "open.life.companions[1].after", message: /m4_witness/ }],
   },
   {
-    // Issue #80: the Moreno Crew's members were Krall gunmen.
     name: "cast: two factions share an enemy kind", fixture: S,
     mutate: (s) => { s.factions!.find((f) => f.id === "nightjar")!.members.push("gull_hook"); },
     want: [{ code: "open.faction_shared_member", path: "factions[2].members[4]" }],
@@ -87,8 +77,6 @@ const cases: Case[] = [
     want: [{ code: "open.law_foe", path: "quests[0].stages[0]", message: /watch_heavy, a member of the law \(harbor_watch\)/ }],
   },
   {
-    // Issue #212: the courier city's Coil Yards had waves, so every building in it (the hide from the law
-    // included) started five waves of its enemies, the law's officers among them.
     name: "districts: a district with waves", fixture: S,
     mutate: (s) => {
       const r = s.regions.find((x) => x.id === "glass_mile")!;
@@ -98,8 +86,6 @@ const cases: Case[] = [
     want: [{ code: "open.district_waves", path: /^regions\[\d+\]\.waves$/ }],
   },
   {
-    // Issue #290: the only way into a district waited on a late mission, and an earlier mission teleported the
-    // player in: the static search counted the district as entered, the built bridge stayed shut.
     name: "districts: a teleport into a district sealed until a later mission", fixture: S,
     mutate: (s) => {
       s.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "palm_heights")!.gate = { kind: "quest", ref: "m5_relays", n: 1 };
@@ -108,12 +94,10 @@ const cases: Case[] = [
     want: [{ code: "open.teleport_into_seal", path: "quests[1].stages[0].begin[0]", message: /locked in palm_heights/ }],
   },
   {
-    // Issue #77: "Finish 2 deliveries" with no job named ran taxi fares.
     name: "city: a job stage that names no job", fixture: S,
     mutate: (s) => { quest(s, "m2b_loft").stages[0]!.objective.ref = ""; },
     want: [{ code: "city.job_unnamed", path: "quests[2].stages[0].objective.ref" }],
   },
-  /* ------------------------------------------------- text the final missions keep (promises.ts) */
   {
     name: "a mission that says to stay unseen with nothing failing when seen", fixture: S,
     mutate: (s) => { quest(s, "m3c_file").stages[1]!.fail = []; },
@@ -127,7 +111,6 @@ const cases: Case[] = [
       { code: "open.craft_repeated", severity: "warn", message: /make Stone Pick again/ },
     ],
   },
-  /* ------------------------------------------------------------ settings */
   {
     name: "districts without open settings", fixture: V,
     mutate: (s) => { delete s.open; },
@@ -183,7 +166,6 @@ const cases: Case[] = [
     want: [{ code: "open.special_unanchored", severity: "warn", path: "regions[6].connections" }],
   },
 
-  /* ---------------------------------------------------------------- seals */
   {
     name: "an items gate between districts", fixture: V,
     mutate: (s) => { region(s, "stonebarrow").connections[1]!.gate = { kind: "items", ref: "stone", n: 5 }; },
@@ -214,7 +196,6 @@ const cases: Case[] = [
     want: [{ code: "open.seal_multiple", path: "regions[4].connections[2].gate", message: /exactly one crossing/ }],
   },
 
-  /* ------------------------------------------------------------- missions */
   {
     name: "a mission with no giver or place", fixture: S,
     mutate: (s) => { quest(s, "a_harbor_sprint").mission!.at = ""; },
@@ -225,7 +206,6 @@ const cases: Case[] = [
     mutate: (s) => { quest(s, "m1_wheels").mission!.requires.push({ kind: "quest", ref: "m6_finale", n: 1 }); },
     want: [{ code: "open.mission_cycle", path: /^quests\[\d\]\.mission\.requires\[\d\]$/, message: /loop/ }],
   },
-  // Study round A: a win the finale does not bring about (sky-shepherd: unwinnable; ringside: won in 130 s without a mission).
   {
     name: "win: a boss the finale does not fight", fixture: V,
     mutate: (s) => { const q = s.quests.find((x) => x.mission?.kind === "finale")!; q.stages = q.stages.filter((st) => st.objective.type !== "defeat"); },
@@ -241,7 +221,6 @@ const cases: Case[] = [
     mutate: (s) => { s.win = { ...s.win, kind: "quest", ref: "m1_wheels" }; },
     want: [{ code: "open.win_not_finale", path: "win" }],
   },
-  // Study round A, ringside-couriers-03: the last place open from the start, a key that opens nothing.
   {
     name: "the finale's region with its gate gone (city: the flag a story mission sets)", fixture: S,
     mutate: (s) => { for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate; },
@@ -253,7 +232,6 @@ const cases: Case[] = [
     want: [{ code: "open.finale_open", path: /^regions\[\d+\]\.connections\[\d+\]$/ }],
     after: (_spec, issues) => { expect(issues.some((i) => i.code === "open.key_opens_nothing")).toBe(false); },
   },
-  // Code review 4, finding 5: the ways in are read as the world generator reads them.
   {
     name: "the finale's region joined only from its own side: its door is built ungated in that district", fixture: S,
     mutate: (s) => { const gm = region(s, "glass_mile"); gm.connections = gm.connections.filter((c) => c.to !== "nightjar_tower"); },
@@ -271,11 +249,9 @@ const cases: Case[] = [
     after: (spec) => {
       const seal = finaleSeal(spec)!;
       expect(seal.ways).toEqual([{ from: 1, conn: region(spec, "harbor_row").connections.findIndex((c) => c.to === "nightjar_tower") }]);
-      // The gate the author wrote on the way the world does not build.
       expect(seal).toMatchObject({ by: "written", gate: { kind: "flag", ref: "tower_open" } });
     },
   },
-  // Code review 4, finding 11a: a win by every main quest ignores a finale that is not main.
   {
     name: "win: every main quest, and the finale is not one", fixture: S,
     mutate: (s) => { s.win = { ...s.win, kind: "quest", ref: "" }; quest(s, "m6_finale").main = false; },
@@ -333,7 +309,6 @@ const cases: Case[] = [
     want: [{ code: "open.fail_invalid", path: "quests[6].stages[1].fail[0].ref", message: /ines_larkspur/ }],
   },
 
-  /* ------------------------------------------------------------- survival */
   {
     name: "no recipe makes planks any more", fixture: V,
     mutate: (s) => { s.recipes!.splice(s.recipes!.findIndex((r) => r.id === "r_planks"), 1); },
@@ -369,8 +344,6 @@ const cases: Case[] = [
     want: [{ code: "open.tool_uncraftable", path: "regions[2].connections[1].gate.n", message: /iron_rock, which itself needs a pick of tier 2/ }],
   },
   {
-    // Issue #216 (Last Ferry Out): the first wooden pick is made at a furnace of stone that only a pick mines, and
-    // the stone a later side mission hands out does not count at the first mission.
     name: "the first pick is made at a furnace of the stone it mines", fixture: V,
     mutate: (s) => {
       recipe(s, "r_wood_pick").station = "furnace";
@@ -387,14 +360,11 @@ const cases: Case[] = [
     want: [{ code: "open.vehicle_given_before_sale", severity: "warn", path: /quests\[\d+\]\.stages\[0\]\.begin\[0\]/, message: /hands over street_racer/ }],
   },
   {
-    // Issue #196 (Last Light Ice): the tier 2 pick is made of wood alone, so the tier 1 rung (stone, coal) is skipped
-    // and the seal it keys is open from the first minute.
     name: "a stone pick made of planks", fixture: V,
     mutate: (s) => { recipe(s, "r_stone_pick").inputs = [{ item: "plank", n: 3 }]; },
     want: [{ code: "open.tool_tier_skipped", severity: "warn", path: /^items\[\d+\]\.n$/, message: /pick stone_pick counts for tier 2, but it can be made without anything a tier 1 pick mines \(stone_rock, coal_rock\)/ }],
   },
   {
-    // Round D, Last Ferry Out: the first wood comes only from a crate, and every tree needs the axe made of it.
     name: "the first material comes only from a box, and every lasting source needs it first", fixture: V,
     mutate: (s) => {
       const wood = quest(s, "q1_first_light").stages.find((st) => st.objective.type === "gather")!.objective.ref;
@@ -404,8 +374,6 @@ const cases: Case[] = [
     want: [{ code: "open.source_runs_dry", path: /^quests\[\d+\]\.stages\[\d+\]\.objective$/, message: /only from sources that run out/ }],
   },
   {
-    // Issue #279 (Last Ferry Out): "Gather Scrap from Scrap Heaps", every pick made of Scrap, and the only Scrap
-    // outside the heaps in a breakable box. The box closes the chain as sets, so open.source_loop stays quiet.
     name: "a stage gathers from rock no pick reaches without the rock's own stone", fixture: V,
     mutate: (s) => {
       recipe(s, "r_wood_pick").inputs = [{ item: "stone", n: 2 }];
@@ -424,7 +392,6 @@ const cases: Case[] = [
     want: [{ code: "open.supply_short", severity: "warn", path: "blocks[6].abundance", message: /iron_ore/ }],
   },
 
-  /* ------------------------------------------------- plan and real sources */
   {
     name: "the tower's flag carried only by a relay box (breakables never set their flag)", fixture: S,
     mutate: (s) => {
@@ -434,7 +401,6 @@ const cases: Case[] = [
     want: [{ code: "open.plan_unsourced", message: /flag tower_open/ }],
   },
 
-  /* ---------------------------------------------------- arsenal (open/arsenal.ts) */
   {
     name: "the pistol loads one ammo item while the armory sells another", fixture: S,
     mutate: (s) => {
@@ -447,7 +413,6 @@ const cases: Case[] = [
     ],
   },
 
-  /* ---------------------------------------------------- economy and wanted */
   {
     name: "the crate is sold for more than the story pays", fixture: S,
     mutate: (s) => {
@@ -470,7 +435,6 @@ const cases: Case[] = [
     ],
   },
 
-  /* ------------------------------------------------- promised openings (#22) */
   {
     name: "a mission says a district opens but no gate seals it", fixture: S,
     mutate: (s) => {
@@ -480,7 +444,6 @@ const cases: Case[] = [
     want: [{ code: "open.gate_promise", path: /^quests\[\d+\]\.desc$/, severity: "warn", message: /Cinder Yards opens/ }],
   },
 
-  /* ------------------------------------------------- consistency (K1 clarity) */
   {
     name: "the giver promises a step no mission has", fixture: V,
     mutate: (s) => { s.dialogues[0]!.nodes[0]!.text = "Oh! A living person. First you must steal a cart from the mire folk."; },
@@ -502,7 +465,6 @@ const cases: Case[] = [
     want: [{ code: "open.choice_unset", path: "quests[12].stages[0].objective.ref", message: /nothing sets that flag/ }],
   },
 
-  /* ------------------------------------------------------------ references */
   {
     name: "dangling references in the open tables", fixture: S,
     mutate: (s) => {
@@ -531,7 +493,6 @@ const cases: Case[] = [
     ],
   },
 
-  /* ---------------------------------------------------------- content limits */
   {
     name: "sexual content in a line", fixture: S,
     mutate: (s) => { s.dialogues[0]!.nodes[0]!.text = "Welcome back. The brothel upstairs is closed tonight."; },
@@ -542,7 +503,6 @@ const cases: Case[] = [
     mutate: (s) => { s.items[9]!.desc = "Mix 200 ml of fuel oil with ammonium nitrate, then pack it tight."; },
     want: [{ code: "text.limit", path: "items[9].desc", message: /content limit 4.*No real-world harm instructions/ }],
   },
-  // L1 life (open/life.ts, life.test.ts has the rest).
   {
     name: "a companion with a missing weapon and a recruit of a stranger", fixture: S,
     mutate: (s) => {
@@ -559,7 +519,6 @@ const cases: Case[] = [
     mutate: (s) => { s.open!.life = { talk: true, rob: false, events: 3, eventKinds: ["trader"], companions: [] }; },
     want: [{ code: "life.event_unfit", path: "open.life.eventKinds[0]", message: /cannot happen/ }],
   },
-  /* ------------------------------------------- C1 side jobs and property (open/city.ts) */
   {
     name: "a taxi job without a vehicle", fixture: S,
     mutate: (s) => { s.jobs![0]!.vehicle = ""; },
@@ -573,7 +532,6 @@ const cases: Case[] = [
   {
     name: "a story mission must buy a place nobody can pay for", fixture: S,
     mutate: (s) => {
-      // No side jobs at all, so the job stage of the loft mission goes too.
       s.jobs = [];
       for (const q of s.quests) q.stages = q.stages.filter((st) => st.objective.type !== "job");
       s.properties!.find((p) => p.id === "quay_loft")!.price = 5;
@@ -583,8 +541,6 @@ const cases: Case[] = [
     want: [{ code: "city.buy_unaffordable", path: /^quests\[\d+\]\.stages\[0\]\.objective\.ref$/, message: /no side job/ }],
   },
 ];
-
-/* --------------------------------------------------------- solver mutations */
 
 const solverCases: Case[] = [
   {
@@ -642,7 +598,6 @@ describe("open-world mutations", () => {
           const matching = issues.filter((i) => i.code === w.code && (w.path === undefined || (typeof w.path === "string" ? i.path === w.path : w.path.test(i.path))));
           expect(matching.some((i) => w.message!.test(`${i.message} ${i.hint ?? ""}`)), describeIssues(matching)).toBe(true);
         }
-        // Every open-world finding says what to change.
         if (w.code.startsWith("open.") || w.code === "text.limit") expect(hit!.hint, hit!.message).toBeTruthy();
       }
       c.after?.(out, issues);
@@ -650,13 +605,11 @@ describe("open-world mutations", () => {
   }
 
   it("the finale seal never gates with a key the finale still needs inside (code review 4, finding 11c)", () => {
-    // The Tower Pass is handed out by a story mission and opens nothing: the natural gate for the open tower.
     const spec = openFixture(S);
     for (const r of spec.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate;
     spec.items.push({ ...spec.items.find((i) => i.kind === "quest")!, id: "tower_pass", name: "Tower Pass", kind: "key" });
     quest(spec, "m5_relays").rewards.push({ do: "give_item", ref: "tower_pass", n: 1, at: "", text: "" });
     expect(finaleSeal(spec)).toMatchObject({ by: "key", gate: { kind: "key", ref: "tower_pass" } });
-    // A finale stage inside the tower asks for it again: a gate would use it up, so the seal is the flag instead.
     for (const later of [
       { text: "Show the Tower Pass", objective: { type: "collect", ref: "tower_pass", to: "", n: 1 }, then: [] },
       { text: "Hand over the Tower Pass", objective: { type: "deliver", ref: "tower_pass", to: "rook_tamsin", n: 1 }, then: [] },
@@ -675,7 +628,6 @@ describe("open-world mutations", () => {
     for (const r of spec.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate;
     const sealedBefore = finaleSeal(spec);
     expect(sealedBefore).not.toBeNull();
-    // "Tell them your choice" in the mission before the finale, and the only one who offers it stands in the tower.
     const src = spec.npcs.find((n) => n.dialogue && spec.dialogues.some((d) => d.id === n.dialogue && d.nodes.some((x) => x.choices.length)))!;
     const dlg = structuredClone(spec.dialogues.find((d) => d.id === src.dialogue)!);
     dlg.id = "keeper_talk";
@@ -685,18 +637,14 @@ describe("open-world mutations", () => {
     const was = { region: src.region, at: src.at };
     const npc = { ...structuredClone(src), id: "tower_keeper", name: "Tower Keeper", dialogue: dlg.id, region: there.id, at: there.landmarks[0]?.id ?? "" };
     spec.npcs.push(npc);
-    // Standing there alone does not open the place: only the step that needs them does.
     expect(finaleSeal(spec)).not.toBeNull();
     quest(spec, "m5_relays").stages.push({ text: `Tell ${npc.name} your choice`, objective: { type: "choice", ref: "side_chosen", to: "", n: 1 }, then: [] } as never);
     expect(finaleSeal(spec)).toBeNull();
-    // The same choice offered out in a district: the tower is sealed as before.
     Object.assign(npc, was);
     expect(finaleSeal(spec)).toMatchObject({ by: sealedBefore!.by });
   });
 
   it("a key lying in a district's treasure chest is a source for the plan", () => {
-    // Two locks and two passes: the chest's pass is held from the first mission on (one pass does not open two
-    // locks), so every mission start injects it. The chest is where a player gets it.
     const spec = openFixture(S);
     spec.items.push({ ...spec.items.find((i) => i.kind === "quest")!, id: "tower_pass", name: "Tower Pass", kind: "key" });
     const gate = { kind: "key" as const, ref: "tower_pass", n: 1 };
@@ -710,12 +658,9 @@ describe("open-world mutations", () => {
   });
 
   it("the survival plan keeps the finale when the boss's spire is open before the finale is taken", () => {
-    // Without the Sunkey door the Ember Spire opens with the Ashfields. The paced search used to win there by
-    // walking in on the boss during q4 or q5, so its plan could end before q6 and no playtest proved the finale.
     const spec = openFixture(V);
     for (const c of region(spec, "ashfields").connections) if (c.to === "ember_spire") delete c.gate;
     const r = search(buildModel(spec), undefined, { paced: true });
-    // Every win of the paced search comes inside the finale: the boss is fought only once q6 is taken.
     expect(r.winning.length).toBeGreaterThan(0);
     expect(r.winning.filter((i) => !r.nodes[i]!.s.quests.has("q6_hollow_king"))).toEqual([]);
     const plan = missionPlan(spec);
@@ -725,7 +670,6 @@ describe("open-world mutations", () => {
   });
 
   it("a mission stage that asks to use a portal is completed by the search", () => {
-    // A portal in the Old Quarter that leads to Harbor Row, and the first mission opens by using it.
     const spec = openFixture(S);
     spec.objects.push({ id: "quay_portal", type: "portal", name: "Quay Stairs", region: "old_quarter", at: "courier_depot", text: "harbor_row", item: "", flag: "", hidden: false });
     const q = quest(spec, "m1_wheels");
@@ -735,16 +679,13 @@ describe("open-world mutations", () => {
     expect(r.winning.length).toBeGreaterThan(0);
   });
 
-  // Codes of the world stage (verify/src/dynamic/world.ts), on a built world rather than the spec.
   const WORLD_CODES = ["open.islands_joined"];
 
   it("islands the brief chose: a world whose districts' land touches without a bridge fails open.islands_joined", () => {
     const spec = openFixture(S);
     spec.open!.layout = "islands";
     const codes = (w: ReturnType<typeof buildWorld>) => checkWorldCounts(spec, w, { fix: false }).issues.filter((i) => i.code === "open.islands_joined");
-    // As built: every district on its own island.
     expect(codes(buildWorld(spec, 1))).toEqual([]);
-    // Mutation: the channel filled in, so the islands' land touches.
     const filled = buildWorld(spec, 1);
     const a = filled.areas.open!;
     for (let i = 0; i < a.tiles.length; i++) if (a.tiles[i] === Tile.Water) a.tiles[i] = Tile.Empty;
@@ -753,11 +694,9 @@ describe("open-world mutations", () => {
     expect(hit[0]!.severity).toBe("error");
     expect(hit[0]!.message).toMatch(/asks for islands, but the land of \w+ and \w+ touches/);
     expect(hit[0]!.hint).toBeTruthy();
-    // A world built as land fails against a spec that asks for islands.
     const land = structuredClone(spec);
     delete land.open!.layout;
     expect(codes(buildWorld(land, 1)).length).toBeGreaterThan(0);
-    // And a land spec is never asked.
     expect(checkWorldCounts(land, buildWorld(land, 1), { fix: false }).issues.filter((i) => i.code === "open.islands_joined")).toEqual([]);
   });
 

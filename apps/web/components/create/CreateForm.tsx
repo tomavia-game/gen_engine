@@ -10,23 +10,17 @@ import { EXAMPLES } from "../examples";
 import { Glyph } from "../Glyph";
 import styles from "./CreateForm.module.css";
 
-/** The server's MAX_PROMPT_CHARS default. */
 const MAX = 600;
 
 export function CreateForm() {
   const router = useRouter();
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
-  // False until this component's script runs. The form is rendered by the server first, and a submit pressed
-  // before the script has loaded would be a plain page load that loses the idea; so the button waits for it.
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState(0);
-  // The site may ask for an access code before it makes a game (GET /api/health says so; a 401 says so too).
   const [needsCode, setNeedsCode] = useState(false);
   const [code, setCode] = useState("");
-  // Model choices the server offers beside the default (GET /api/health), and the creator's
-  // remembered choice, which counts only while it is offered.
   const [offered, setOffered] = useState<ModelChoice[]>([]);
   const [remembered, setRemembered] = useState<ModelChoice>("default");
   const model = effectiveModel(remembered, offered);
@@ -41,7 +35,6 @@ export function CreateForm() {
     let live = true;
     setCode(getAccessCode());
     setRemembered(getModelChoice());
-    // One health read answers both: whether to ask for a code and which models to offer.
     void api.health().then((h) => {
       if (!live) return;
       if (h?.accessCode === true) setNeedsCode(true);
@@ -52,10 +45,8 @@ export function CreateForm() {
     };
   }, []);
 
-  // "Change the idea" from onboarding comes back with ?prompt=...
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("prompt");
-    // Text typed into the server-rendered field before this script ran is kept, not replaced by the empty state.
     const typed = ref.current?.value ?? "";
     if (typed.trim()) setPrompt(typed.slice(0, MAX));
     else if (q) {
@@ -91,7 +82,6 @@ export function CreateForm() {
       router.push(`/make/${encodeURIComponent(job.id)}`);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        // Asked for a code, or the one sent was wrong: show the field and forget a stored code that no longer works.
         setNeedsCode(true);
         saveAccessCode("");
         setError(sent ? "That access code isn't right. Check it and try again." : err.message);
@@ -217,7 +207,6 @@ export function CreateForm() {
               <kbd>Enter</kbd> to begin · <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line
             </span>
           </p>
-          {/* Disabled until the script runs (see `ready`), keeping its normal look so nothing flashes. */}
           <button type="submit" className={`btn btn-seal btn-lg ${styles.submit}`} disabled={busy || !ready} data-waiting={ready ? undefined : ""}>
             {busy ? (
               <>

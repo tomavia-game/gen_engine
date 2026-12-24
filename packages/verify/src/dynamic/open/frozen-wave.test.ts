@@ -1,10 +1,3 @@
-/**
- * Issue #237 (round C, the published western city "Dust and Iron"): the Railhead Yards' waves begin inside one of
- * that district's buildings; the player leaves, the wave stays "running" for the rest of the game, and the
- * finale's "Defeat every enemy on the Trestle Bridge" never passed because a clear stage waited on any wave at
- * all. Played here on the game's own bundle and seed: the finale from its planned start, with such a wave left
- * behind in the saved game.
- */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,10 +21,8 @@ describe("a wave left behind in another district (#237)", () => {
     const inj = startInjection(spec, finale);
     const place = startPlacement(spec, world, finale)!;
     sim.inject({ ...inj, area: place.area, pos: place.pos });
-    // The saved game of the study's chained run: wave 2 of 3 of the yards, active, its enemies in a building left long ago.
     const save = JSON.parse(sim.save()) as Record<string, unknown>;
     const wave = { n: 2, of: 3, t: 37.2, seconds: 45, spawned: [], active: true, region: "railhead_yards", by: {} };
-    // The wave sits beside the count of waves cleared in the saved data.
     expect("wavesCleared" in save).toBe(true);
     save.wave = wave;
     sim.load(JSON.stringify(save));

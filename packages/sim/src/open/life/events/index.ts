@@ -1,15 +1,3 @@
-/**
- * Street events (docs/FLESHOUT.md, L1): the scheduler and the table of kinds.
- *
- * One event at a time. With spec.open.life.events > 0 the scheduler tries to start one
- * of `eventKinds` every LIFE.eventEvery[tier] seconds of play in the open area, never
- * within LIFE.eventQuiet seconds of the last one ending, never during a timed, chase,
- * race, tail or escort mission stage, never while the player stands in a safe place.
- * The event takes place LIFE.eventMin or more tiles away, out of sight (and, when it
- * brings hostiles, where `hostileSpawnOk` allows), and ends by itself after
- * LIFE.eventSeconds. Events are never needed for progress: the bots ignore them, and a
- * respawn or an area change simply ends the one in progress.
- */
 import { LIFE, type WorldEventView } from "@gen/spec";
 import type { Game } from "../../../game";
 import { core, inSafeZone } from "../../core";
@@ -22,7 +10,6 @@ import { STRANDED } from "./stranded";
 import { SUPPLY_DROP } from "./supply";
 import { TRADER } from "./trader";
 
-/** The kinds this package ships (WORLD_EVENT_IMPLS). */
 export const EVENTS: Record<string, EventImpl> = {
   mugging: MUGGING,
   ambush: AMBUSH,
@@ -33,7 +20,6 @@ export const EVENTS: Record<string, EventImpl> = {
 
 export const eventEvery = (tier: number): number => LIFE.eventEvery[Math.max(1, Math.min(5, tier)) - 1]!;
 
-/** Objectives during which nothing may start: they are timed or need the player's full attention. */
 const BUSY = new Set(["escort", "tail", "chase", "race"]);
 
 export function busyStage(g: Game): boolean {
@@ -48,7 +34,6 @@ export function busyStage(g: Game): boolean {
   return false;
 }
 
-/** Start an event of `kind` near the player now (scheduler, action, injection). */
 export function startEvent(g: Game, kind: string): boolean {
   const impl = EVENTS[kind];
   if (!impl || !g.area.open || impl.unfit(g.spec)) return false;
@@ -86,7 +71,6 @@ export function finishEvent(g: Game, how: "done" | "missed"): void {
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** Per playing tick in the open area (games with the life block). */
 export function tickEvents(g: Game): void {
   const d = life(g);
   sweepLeftovers(g, d.leftovers);
@@ -110,7 +94,6 @@ export function tickEvents(g: Game): void {
   const p = g.player;
   if (!p.alive || core(g).dying || busyStage(g) || inSafeZone(g, p.x, p.y)) return;
   const kind = kinds[Math.floor(g.rand() * kinds.length) % kinds.length]!;
-  // A failed try (no room out of sight right now) tries again a few seconds later.
   d.evtT = startEvent(g, kind) ? eventEvery(tier) : 5;
 }
 

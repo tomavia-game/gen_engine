@@ -1,22 +1,3 @@
-/**
- * Offers: which missions are available, their markers on the map, and the offer card.
- *
- * A mission is available while it is inactive (or done and repeatable), its
- * requirements hold and no other mission is active. Its giver shows a marker; talking
- * to the giver (after their dialogue, if they have one) or walking onto its place (a
- * mission with `at` and no giver) opens the card (mode "offer", state.open.offer) with
- * what, where and the reward. Accept starts it; decline closes the card.
- *
- * Clarity rules (K1, docs/FLESHOUT.md):
- * - A giver's dialogue plays before the card only when the player has not heard that
- *   opening of it yet; a repeat visit goes straight to the card, so nothing stale or
- *   repeated stands between the player and the job.
- * - After a decline, the giver's shop opens once as usual (a shopkeeper who offers a job is
- *   still a shopkeeper); the next visit offers the job again. A giver with no shop offers it
- *   again at once. Walking away also clears the decline.
- * - While another mission runs, a giver with work says so ("Rook has work for you once
- *   Hot Cargo is done.") instead of saying nothing.
- */
 import { MISSION, placeInSentence, type MapMarker, type MissionOfferView, type Quest } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
@@ -36,17 +17,14 @@ import { destination, landmarkPoint } from "./places";
 import { missionTotal, stageTimer } from "./stages";
 import { worldPoint } from "../core";
 
-/** Walk this far from a giver and their offer can open again. */
 const AWAY = 12;
 
-/** A requirement as the gate logic sees it (rep gates before S3 lands read state.open.rep). */
 function requirementMet(g: Game, gate: { kind: string; ref?: string; n?: number }): boolean {
   const spec: GateSpec = { kind: gate.kind, ref: gate.ref ?? "", n: gate.n ?? 1 };
   if (spec.kind === "rep" && !GATE_IMPLS.rep) return (g.d.state.open?.rep[spec.ref] ?? -Infinity) >= spec.n;
   return gateOpen(g, spec);
 }
 
-/** Could this mission be offered now if nothing else were running? */
 export function offerable(g: Game, qd: Quest): boolean {
   const ms = qd.mission;
   if (!ms) return false;
@@ -54,17 +32,14 @@ export function offerable(g: Game, qd: Quest): boolean {
   if (!q) return false;
   if (q.state === "active") return false;
   if (q.state === "done" && !ms.repeat) return false;
-  // M1 acts: a mission of a later act waits, whatever its requirements say (story/acts.ts).
   if (!actAllows(g, qd)) return false;
   return ms.requires.every((r) => requirementMet(g, r));
 }
 
-/** Available: offerable and no mission is running. */
 export function available(g: Game, qd: Quest): boolean {
   return !missions(g).active && offerable(g, qd);
 }
 
-/** The missions a giver (an NPC id) or a place (a landmark id) offers now, story first. */
 export function offersAt(g: Game, who: string): Quest[] {
   const order = { story: 0, finale: 1, side: 2, activity: 3 } as const;
   return g.spec.quests
@@ -102,7 +77,6 @@ export function declineOffer(g: Game): void {
   }
 }
 
-/** Start a mission now (accepted, or started by an action): a repeatable one starts over. */
 export function startMission(g: Game, quest: string): void {
   const qd = questDef(g, quest);
   const q = g.d.quests.find((x) => x.id === quest);
@@ -122,17 +96,10 @@ function resetQuest(q: QuestData): void {
   q.base = 0;
 }
 
-/** Offer-flow memory beside the mission data: the dialogue openings already heard before an offer. */
 function heardData(g: Game): { heard: string[]; passed?: Record<string, string[]> } {
-  // `passed` appears only once a job was declined: a save where nobody said no is the same data as before the rule.
   return owData(g, "offers", () => ({ heard: [] as string[] }));
 }
 
-/**
- * The mission a giver offers now: the first of their list the player has not just declined. A giver with two
- * jobs offered only the first for ever: a player who said no to it could not be offered the second (a published
- * courier city's "Parcel Run" behind "Koi Charm Hunt"). Once every job was declined the round starts again.
- */
 function nextOffer(g: Game, who: string, list: Quest[]): Quest {
   const passed = heardData(g).passed;
   const seen = (passed?.[who] ?? []).filter((id) => list.some((q) => q.id === id));
@@ -142,7 +109,6 @@ function nextOffer(g: Game, who: string, list: Quest[]): Quest {
   return list[0]!;
 }
 
-/** The opening of a dialogue that would play now, as "dialogue:node". */
 function openingKey(g: Game, dialogue: string): string {
   const dlg = g.spec.dialogues.find((d) => d.id === dialogue);
   if (!dlg || !dlg.starts.length) return "";
@@ -150,7 +116,6 @@ function openingKey(g: Game, dialogue: string): string {
   return `${dialogue}:${start.node}`;
 }
 
-/** The player talked to someone: a giver with a mission opens the card (after their dialogue, the first time it is heard). */
 export function onInteract(g: Game, npc: string): void {
   const def = g.spec.npcs.find((n) => n.id === npc);
   if (!def) return;
@@ -161,7 +126,6 @@ export function onInteract(g: Game, npc: string): void {
     return;
   }
   if (m.declined.includes(npc)) {
-    // One visit as usual after a decline when there is a shop to visit; then the job again.
     m.declined.splice(m.declined.indexOf(npc), 1);
     if (def.shop.length && !def.dialogue) return;
   }
@@ -175,7 +139,6 @@ export function onInteract(g: Game, npc: string): void {
   } else openOffer(g, nextOffer(g, npc, list).id);
 }
 
-/** A giver with work while another mission runs says so. */
 function waitingWord(g: Game, npc: string, active: string): void {
   const own = g.spec.quests.filter((qd) => qd.mission && qd.id !== active && qd.mission.giver === npc && offerable(g, qd));
   if (!own.length) return;
@@ -184,7 +147,6 @@ function waitingWord(g: Game, npc: string, active: string): void {
   g.emit({ t: "toast", text: `${npcName(k, npc)} has work for you once ${title} is done.` });
 }
 
-/** A dialogue closed: the giver it belonged to now offers their mission. */
 export function onDialogueEnded(g: Game, dialogue: string): void {
   const m = missions(g);
   const w = m.waiting;
@@ -195,7 +157,6 @@ export function onDialogueEnded(g: Game, dialogue: string): void {
   if (list.length) openOffer(g, nextOffer(g, w.npc, list).id);
 }
 
-/** Per playing tick: places that offer missions, and givers the player has walked away from. */
 export function tickOffers(g: Game): void {
   const m = missions(g);
   const p = g.player;
@@ -212,10 +173,6 @@ export function tickOffers(g: Game): void {
     const pt = landmarkPoint(g, ms.at);
     if (!pt || pt.area !== g.area.id) continue;
     const d = Math.hypot(pt.x - p.x, pt.y - p.y);
-    // The latch (no second card until the player has walked off and come back) belongs to the mission that
-    // was offered, not to the place: a mission that opens while the player stands at its place, because the
-    // one before it ended there, is offered at once. (The latch used to be the place's and was set on any
-    // visit, so a finale at the door the last mission ended at was never offered to a player standing there.)
     const key = `${ms.at}:${qd.id}`;
     const at = m.near.indexOf(key);
     if (d > MISSION.arriveRadius * 2) {
@@ -229,15 +186,11 @@ export function tickOffers(g: Game): void {
   }
 }
 
-/* ------------------------------------------------------------- the views */
-
-/** The engine's first step of a mission, for the card: "Steal the Courier Van at Pier Four in Harbor Row." */
 export function offerFirst(g: Game, qd: Quest): string {
   const preview: QuestData = { id: qd.id, state: "inactive", stage: 0, progress: 0, timer: 0, base: 0 };
   return stageInstruction(g, preview).text || qd.stages[0]!.text;
 }
 
-/** Other rewards in plain words. */
 export function offerExtras(g: Game, qd: Quest): string[] {
   const k = knowledge(g);
   const out: string[] = [];
@@ -272,7 +225,6 @@ export function offerExtras(g: Game, qd: Quest): string[] {
   return out;
 }
 
-/** "45 seconds", "1 minute 5 seconds". */
 function duration(n: number): string {
   const t = Math.max(1, Math.round(n));
   const m = Math.floor(t / 60);
@@ -281,18 +233,12 @@ function duration(n: number): string {
   return m ? (sec ? `${part(m, "minute")} ${part(sec, "second")}` : part(m, "minute")) : part(sec, "second");
 }
 
-/**
- * The first timed step of a mission and its clock, as the stage would set it: measured from the door of the
- * building the player stands in (the clock starts once they are outside), or from where the step before it ends.
- */
 export function offerTiming(g: Game, qd: Quest): { step: number; limit: number } | null {
   const i = qd.stages.findIndex((st) => (st.timer ?? 0) > 0);
   if (i < 0) return null;
   const st = qd.stages[i]!;
   const p = g.player;
   let from = worldPoint(g, g.area.id, p.x, p.y);
-  // Where the step before it ends: its destination, else where the guide sends the player for it (a person to
-  // talk to, a place to reach). The timed step's clock is measured from there, as the stage will measure it.
   const before: QuestData = { id: qd.id, state: "active", stage: i - 1, progress: 0, timer: 0, base: 0 };
   const prev = i > 0 ? destination(g, qd.stages[i - 1]!.objective) ?? stageInstruction(g, before).target : null;
   if (prev) from = worldPoint(g, prev.area, prev.x, prev.y) ?? from;
@@ -303,7 +249,6 @@ export function offerTiming(g: Game, qd: Quest): { step: number; limit: number }
   return { step: i, limit: Math.round(stageTimer(g, preview, st, from ?? undefined)) };
 }
 
-/** What fails the mission, every step together, in plain words; the clock is said apart (offerTiming). */
 export function offerFails(g: Game, qd: Quest): string[] {
   const clock = MISSION_FAILS_IMPL.time_out!.text(g, { kind: "time_out", ref: "", n: 0 }, qd.stages[0]!);
   const out: string[] = [];
@@ -332,11 +277,6 @@ export function offerView(g: Game): MissionOfferView | null {
   return view;
 }
 
-/**
- * A mission marker's label: who offers it and what it is ("Rook: Wheels of Your Own",
- * "Rook: Hot Cargo, and 1 more job" when one giver has several), or what and where for a
- * mission offered at a place ("Harbor Sprint at the Race Line"). Built from names only.
- */
 function markerLabel(g: Game, k: ReturnType<typeof knowledge>, qd: Quest): string {
   const ms = qd.mission!;
   if (!ms.giver) return ms.at ? `${qd.title} at ${landmarkName(k, ms.at)}` : qd.title;
@@ -344,7 +284,6 @@ function markerLabel(g: Game, k: ReturnType<typeof knowledge>, qd: Quest): strin
   return `${npcName(k, ms.giver)}: ${qd.title}${more ? `, and ${more} more ${more === 1 ? "job" : "jobs"}` : ""}`;
 }
 
-/** Map markers of the missions available now, at their givers or places. */
 export function offerMarkers(g: Game, out: MapMarker[]): void {
   if (missions(g).active) return;
   const k = knowledge(g);

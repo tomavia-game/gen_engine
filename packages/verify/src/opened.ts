@@ -4,14 +4,8 @@ import { startAfterWin } from "./afterwin";
 type Action = GameSpec["rules"][number]["do"][number];
 type Dialogue = GameSpec["dialogues"][number];
 
-/** What a player can bring about: the conversations they can open, the flags that can be set, the rules that can fire. */
 export interface Reach { dialogues: Set<string>; flags: Set<string>; deadRules: Set<string> }
 
-/**
- * A fixed point from what is certainly reachable: people's own conversations, quest stages and rewards (a quest
- * is assumed to run), objects that carry a flag, and rules whose trigger is not a flag. A rule that waits for a
- * flag fires only once that flag can be set; a conversation opens once a reachable action starts it.
- */
 export function reach(spec: GameSpec): Reach {
   const placed = new Set(spec.regions.flatMap((r) => [r.id, ...r.beats.filter((b) => b.beat === "npc" || b.beat === "shop").map((b) => `beat:${b.ref}`)]));
   const dialogues = new Set(spec.npcs.filter((n) => n.dialogue && (placed.has(n.region) || placed.has(`beat:${n.id}`))).map((n) => n.dialogue));

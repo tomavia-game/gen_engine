@@ -1,10 +1,3 @@
-/**
- * V1 survival depth: hunger and food, crops, animals and taming, fishing (docs/FLESHOUT.md).
- *
- * Registers the package's OpenSystem (order 32), its ids in the core tables (objective
- * tame, trigger tamed, item kinds food and seed), the open-world tables (block kind crop,
- * tool kind rod, POI kind fishing, every creature kind) and its guide entries.
- */
 import { ITEM_KIND_IMPLS } from "../../logic/items";
 import { OBJECTIVE_IMPLS } from "../../logic/quests";
 import { TRIGGER_IMPLS } from "../../logic";

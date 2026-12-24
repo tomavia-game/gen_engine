@@ -1,7 +1,3 @@
-/**
- * Static quest checks: starters, the main chain, and objectives that can be
- * judged without the search (the search reports stages that stall).
- */
 import type { GameSpec, Severity } from "@gen/spec";
 import type { Ctx } from "./context";
 import { usedEnemies } from "./structure";
@@ -13,7 +9,6 @@ import { buildModel } from "./solver/model";
 import { keysAsked } from "./gifts";
 import { waveRegionsOf } from "./waves";
 
-/** Object types an activate objective can use. */
 export const ACTIVATABLE = new Set(["switch", "pressure_plate", "torch", "altar", "pylon", "checkpoint", "campfire", "chest", "sign", "portal", "push_block", "breakable", "door"]);
 export const SURVIVE_MIN = 5;
 export const SURVIVE_MAX = 1800;
@@ -22,16 +17,10 @@ export function questStarted(spec: GameSpec): Set<string> {
   const started = new Set<string>();
   for (const q of spec.quests) { if (q.auto) started.add(q.id); if (q.next) started.add(q.next); }
   forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "start_quest") started.add(a.ref); }));
-  // Open worlds: a mission is offered by its giver (whether it ever is, is the open-world pass's finding).
   if (spec.open) for (const q of spec.quests) if (q.mission) started.add(q.id);
   return started;
 }
 
-/**
- * Count requirements the spec alone settles: an items gate, or the key gates of
- * one key, needing more copies than every source could ever provide. Items the
- * generator scatters, and renewable ones, are left to the world stage.
- */
 export function checkCounts(ctx: Ctx): void {
   const spec = ctx.spec;
   const scattered = scatteredItems(spec);
@@ -69,7 +58,6 @@ export function checkQuests(ctx: Ctx): void {
     }
   });
 
-  // next links must not loop.
   for (const q of spec.quests) {
     const chain = [q.id];
     let cur = q.next ? ix.quests.get(q.next) : undefined;
@@ -119,7 +107,6 @@ export function checkQuests(ctx: Ctx): void {
       }
       case "activate": case "defend": {
         const targets = spec.objects.filter((x) => objectiveTargets(o, x.id));
-        // A written pylon is a defend target: the player cannot hit it, so it is never "used" (only a boss's own shield pylons break).
         const usable = targets.filter((x) => (o.type === "defend" ? true : ACTIVATABLE.has(x.type) && x.type !== "pylon"));
         if (targets.length && !usable.length) {
           ctx.add("quest.activate_invalid", `${path}.ref`, `Quest ${q.id} asks to activate ${o.ref}, but it is a ${targets[0]!.type}, which cannot be used.`,
@@ -138,7 +125,6 @@ export function checkQuests(ctx: Ctx): void {
         }
         break;
       case "survive": {
-        // With waves, n counts waves, not seconds (checked in waves.ts).
         if (!spec.open && waveRegionsOf(spec).length) break;
         const limit = spec.lose.timeLimit;
         if (o.n < SURVIVE_MIN || o.n > SURVIVE_MAX) {
@@ -154,14 +140,12 @@ export function checkQuests(ctx: Ctx): void {
           ctx.add("quest.item_unobtainable", `${path}.ref`, `Quest ${q.id} needs ${o.n} × ${o.ref}, but nothing gives the player ${o.ref}.`,
             `Place ${o.ref} in treasure beats (one chest each), drops or give_item actions.`, sev(q.main));
         } else if (!supply.renewable && supply.finite < o.n) {
-          // Scattered items may still be numerous enough; the world stage counts the built world and decides.
           ctx.add("quest.item_unobtainable", `${path}.n`,
             `Quest ${q.id} needs ${o.n} × ${o.ref}, but the spec guarantees only ${supply.finite}${supply.scatter ? " (the generator scatters more at random; the world check counts them)" : ""}.`,
             `Add ${o.n - supply.finite} more treasure beats with ref "${o.ref}", or lower n to ${supply.finite}.`, supply.scatter ? "warn" : sev(q.main));
         }
         if (o.type === "deliver" && o.to && ix.objects.has(o.to) && !ix.npcs.has(o.to)) {
           const t = ix.objects.get(o.to)!;
-          // Only people and altars take items in the sim (tryDeliver); a door or a switch never finishes the stage.
           if (t.type !== "altar") {
             ctx.add("quest.activate_invalid", `${path}.to`, `Quest ${q.id} delivers to ${o.to}, a ${t.type}, which cannot receive items.`, `Deliver to an NPC or an altar.`, sev(q.main));
           }
@@ -187,7 +171,6 @@ function checkMainChain(ctx: Ctx): void {
     ctx.add("quest.main_chain", "quests", `The win condition is a quest, but no quest is marked main.`, `Mark the quests on the path to the win as main.`);
     return;
   }
-  // Open-world missions chain by their requirements, not by next (checked in open/missions.ts).
   if (spec.open && mains.every((q) => q.mission)) return;
   const targets = new Set(mains.map((q) => q.next).filter(Boolean));
   const heads = mains.filter((q) => !targets.has(q.id));

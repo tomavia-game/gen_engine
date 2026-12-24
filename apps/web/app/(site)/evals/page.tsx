@@ -7,7 +7,6 @@ import { loadEvals } from "../../../lib/evals/data";
 import { formatDate, formatUsd } from "../../../lib/evals/format";
 import { leaderboards, overview } from "../../../lib/evals/rank";
 
-// Built once from the committed results; nothing here changes per request.
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {

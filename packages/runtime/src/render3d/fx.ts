@@ -1,9 +1,3 @@
-/**
- * Feedback driven by sim events, in 3D: sparks that burst in the air, dust
- * that settles, flat shock rings on the ground, death bursts, explosions with
- * a light flash, screen shake and the white or coloured flash. Mirrors the 2D
- * Fx so both renderers answer the same events the same way.
- */
 import { VEHICLE, type SimEvent } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix } from "../assets/color";
@@ -13,74 +7,47 @@ import { PCELL } from "./textures";
 import type { Particles } from "./particles";
 import { crashLook, rearWheels, skidMarks, type SkidMark } from "./open/feedback";
 
-/**
- * The vehicle blast and the generic explosion (docs/feedback/streams/b-visuals.md, Design 2 and 4).
- * Times in seconds, sizes in tiles, counts at high quality (low quality halves them).
- */
-/** The colour of a fire or fuel blast; the painted explosion flipbook is drawn only for it. */
 export const FIRE_ORANGE = 0xff8a2a;
 export const BLAST = {
-  /** White flash over the screen: one or two frames (about 40 ms). */
   flash: 0.6,
   flashDecay: 45,
-  /** The smoke column starts a few frames after the flash. */
   smokeDelay: 0.05,
-  /** Fireball: hot core, rolling orange body, dark edge; fraction of the blast radius. */
   fireballPuffs: 14,
   fireballLife: 0.75,
   fireballSize: 0.75,
-  /** Ground shock ring, to this many radii. */
   ringTo: 1.5,
   ringLife: 0.45,
   sparks: 30,
-  /** Spark life, a range. */
   sparkLife: [0.5, 1.5] as readonly [number, number],
-  /** Debris chunks thrown out (a range), their life and gravity. */
   debrisMin: 6,
   debrisMax: 10,
   debrisLife: 2.4,
   debrisGravity: 20,
-  /** Smoke column: puffs emitted over `smokeFor` seconds, each rising for `smokeLife`. */
   smokePuffs: 16,
   smokeFor: 1.4,
   smokeLife: 2.6,
-  /** Light: radius in blast radii, seconds. */
   lightR: 4,
   lightLife: 0.7,
-  /** Camera trauma (0..1) by camera: the chase camera takes the full shake, the closer views less. */
   shake: { chase: 1, overhead: 0.6, first: 0.5 } as Readonly<Record<"chase" | "overhead" | "first", number>>,
-  /** Flipbook (`fx:explosion` frames): how long each of eight frames is held, ms (about 560 in all), and size in blast radii. */
   flipHold: [40, 50, 60, 70, 75, 80, 90, 95] as readonly number[],
   flipSize: 2.2,
-  /** Scorch mark radius in blast radii. */
   scorch: 1.1,
 } as const;
 
-/** What the renderer knows about a vehicle that blew up (its own record of it). */
 export interface BlastVehicle {
   kind: string;
-  /** Heading, sim radians. */
   dir: number;
-  /** Length and width, tiles. */
   len: number;
   wid: number;
   x: number;
   y: number;
 }
 
-/**
- * Painted effect art a renderer can play when the bundle resolves it (`fx:explosion` frames as
- * a flipbook, `fx:debris_metal` frames as chunks). Absent or false: the procedural stand-in.
- */
 export interface FxArtSink {
   has(name: "explosion" | "debris" | "fire" | "smoke"): boolean;
-  /** One painted flame standing this frame (`fx:fire`), foot at world height `z`, `h` tiles tall, loop phase 0..1. */
   flame(x: number, y: number, z: number, h: number, phase: number, alpha?: number): void;
-  /** One painted smoke puff (`fx:smoke`), the same arguments as Fx3.puff. */
   puff(x: number, y: number, z: number, size: number, rise: number, life: number, color: number, alpha: number, vx?: number, vy?: number): void;
-  /** Play a flipbook once at a point (`z` above the ground), `size` tiles wide over `life` seconds. */
   flipbook(name: "explosion", x: number, y: number, z: number, size: number, holdMs: readonly number[]): void;
-  /** One thrown chunk with gravity and one bounce. */
   chunk(x: number, y: number, z: number, vx: number, vy: number, vz: number, size: number, life: number): void;
 }
 
@@ -94,7 +61,6 @@ export interface TempLight {
   max: number;
 }
 
-/** Blast radius used when only the destruction event announces a vehicle blast. */
 const BLAST_R = VEHICLE.explodeRadius;
 
 export class Fx3 {
@@ -105,34 +71,18 @@ export class Fx3 {
   private flashDecay = 4;
   trauma = 0;
   onBreak: ((x: number, y: number) => void) | null = null;
-  /** Height of the body centre for an entity id, so hits spark at chest height. */
   bodyH: (id: number) => number = () => 0.7;
-  /** Damage number sink (x, y, height, value, colour, big). */
   number: ((x: number, y: number, z: number, v: number, c: number, big: boolean) => void) | null = null;
-  /** Scorch mark sink (x, y, radius): the open world's decal layer. */
   onScorch: ((x: number, y: number, r: number) => void) | null = null;
-  /** Where water is not drawn although the sim says water (open sky between islands): no splash there. */
   noWater: ((x: number, y: number) => boolean) | null = null;
-  /**
-   * The vehicle an explosion at (x, y) belongs to, from the renderer's own record (a car that was
-   * burning there; `id` when the event names it), or null for any other explosion.
-   */
   vehicleAt: ((x: number, y: number, id?: number) => BlastVehicle | null) | null = null;
-  /** The vehicle layer's kind of a vehicle by id, or null: a mount (an animal) gets no smoke, sparks or blast. */
   vehicleKind: ((id: number) => string | null) | null = null;
-  /** The open world's record of a vehicle (where it is drawn, its heading and size), for skids. */
   vehicleShape: ((id: number) => { x: number; y: number; dir: number; kind: string; len: number; wid: number; speed: number } | null) | null = null;
-  /** Skid mark sink: the open world's skid decal layer. */
   onSkid: ((m: SkidMark) => void) | null = null;
-  /** The id of the vehicle the player drives (-1 on foot), so only the player's own crash shakes the camera. */
   ownVehicle: () => number = () => -1;
-  /** The camera the open world draws with, for the blast's shake. */
   view: "overhead" | "chase" | "first" = "overhead";
-  /** Painted effect art, when the bundle has it. */
   art: FxArtSink | null = null;
-  /** Emissions scheduled a little later (the smoke column after the fireball). */
   private later: { t: number; run: () => void }[] = [];
-  /** Blasts drawn in the last moment, so one blast announced by two events draws once. */
   private recent: { x: number; y: number; t: number }[] = [];
 
   constructor(private ps: Particles, private palette: Palette, private look: BiomeLook, private quality: "low" | "high") {}
@@ -247,7 +197,6 @@ export class Fx3 {
     this.ps.emit(o);
   }
 
-  /** A melee crescent swept flat above the ground along `dir`. */
   slash(x: number, y: number, z: number, dir: number, reach: number, color: number, spin: boolean, combo: number): void {
     const o = this.ps.make();
     Object.assign(o, {
@@ -257,10 +206,8 @@ export class Fx3 {
     this.ps.emit(o);
   }
 
-  /** A fireball: a white-hot core, rolling orange puffs, a darker rim; or the bundle's flipbook. */
   fireball(x: number, y: number, r: number, color = FIRE_ORANGE, scale = 1): void {
     const R = r * BLAST.fireballSize * scale;
-    // The painted flipbook is a fuel fire: only for a fire-coloured blast. Ice, poison and the rest keep their own colour.
     if (color === FIRE_ORANGE && this.art?.has("explosion")) {
       this.art.flipbook("explosion", x, y, R * 0.35, r * BLAST.flipSize * scale, BLAST.flipHold);
       this.glow(x, y, R * 0.5, 0xfff0c0, R * 1.1, 0.18, 1);
@@ -281,7 +228,6 @@ export class Fx3 {
       });
       this.ps.emit(o);
     }
-    // The dark rim the fire rolls into.
     for (let i = 0; i < this.n(8); i++) {
       const a = this.r() * Math.PI * 2;
       Object.assign(o, {
@@ -293,7 +239,6 @@ export class Fx3 {
     }
   }
 
-  /** Dark smoke rising in a column for a while after a blast or over a fire. */
   smokeColumn(x: number, y: number, r: number, puffs: number, over: number, color = 0x26211f): void {
     const n = this.n(puffs);
     for (let i = 0; i < n; i++) {
@@ -303,7 +248,6 @@ export class Fx3 {
     }
   }
 
-  /** One smoke puff that rises and grows: vehicles' damage smoke and the blast's column. */
   puff(x: number, y: number, z: number, size: number, rise: number, life: number, color: number, alpha: number, vx = 0, vy = 0): void {
     const o = this.ps.make();
     Object.assign(o, {
@@ -313,13 +257,11 @@ export class Fx3 {
     this.ps.emit(o);
   }
 
-  /** A vehicle stage's smoke puff: the painted sequence when the bundle has `fx:smoke`, the procedural puff otherwise. */
   stagePuff(x: number, y: number, z: number, size: number, rise: number, life: number, color: number, alpha: number): void {
     if (this.art?.has("smoke")) this.art.puff(x, y, z, size, rise, life, color, alpha);
     else this.puff(x, y, z, size, rise, life, color, alpha);
   }
 
-  /** Chunks thrown by a blast: painted debris when the bundle has it, dark shards otherwise. They fall and bounce. */
   chunks(x: number, y: number, r: number, n: number, color = 0x2c2a2a): void {
     const art = this.art?.has("debris") ? this.art : null;
     const o = this.ps.make();
@@ -339,12 +281,10 @@ export class Fx3 {
         alpha: 1, alpha1: 0.7, add: false, flat: false, bounces: 1, gravity: BLAST.debrisGravity, drag: 0.4, rot: this.r() * 6, vr: (this.r() - 0.5) * 14,
       });
       this.ps.emit(o);
-      // A spark trails some of them.
       if (i % 2 === 0) this.sparks(x, y, 0.6, 0xffa040, 1, sp);
     }
   }
 
-  /** Whether a blast was already drawn at this point a moment ago (two events announcing one blast). */
   private claimed(x: number, y: number): boolean {
     return this.recent.some((b) => (b.x - x) ** 2 + (b.y - y) ** 2 < 2.25);
   }
@@ -353,7 +293,6 @@ export class Fx3 {
     this.recent.push({ x, y, t: 0.25 });
   }
 
-  /** A generic explosion: element-coloured flash, fireball, ring, sparks, smoke and, for fire, a scorch mark. */
   explosion(x: number, y: number, r: number, element: string): void {
     const c = element && element !== "none" ? elementColor(element) : 0xffa040;
     const fire = !element || element === "none" || element === "fire";
@@ -368,12 +307,6 @@ export class Fx3 {
     this.addTrauma(Math.min(0.7, 0.2 + r * 0.12));
   }
 
-  /**
-   * A vehicle blowing up: a white flash frame, the fireball, a shock ring on the ground, sparks,
-   * 6 to 10 chunks of the body thrown out (more for a heavy), a smoke column that rises for a couple
-   * of seconds, a big light, a strong shake and a scorch mark. `kind` sizes it; `dir` throws the
-   * chunks a little along the body.
-   */
   vehicleBlast(x: number, y: number, r: number, kind: string, dir: number): void {
     const big = kind === "heavy" || kind === "boat" ? 1.25 : kind === "bike" ? 0.7 : 1;
     this.flash(0xffffff, BLAST.flash, BLAST.flashDecay);
@@ -392,16 +325,13 @@ export class Fx3 {
     this.addTrauma(BLAST.shake[this.view]);
   }
 
-  /** Run `fn` after `t` seconds of effect time. */
   private after(t: number, fn: () => void): void {
     if (t <= 0) fn();
     else this.later.push({ t, run: fn });
   }
 
-  /** An explosion event: a vehicle's blast when the renderer knows a vehicle blew up there, else the generic one. */
   private onExplosion(x: number, y: number, r: number, element: string, source?: number): void {
     if (this.claimed(x, y)) return;
-    // An animal does not explode: if the sim fires one for a mount, nothing is drawn.
     if (source !== undefined && this.vehicleKind?.(source) === "mount") return;
     const v = this.vehicleAt?.(x, y, source) ?? null;
     this.remember(x, y);
@@ -469,7 +399,6 @@ export class Fx3 {
             this.ring(ev.x, ev.y, 0.05, 0xffffff, 0.3, 1.2, 0.25, 0.6);
             break;
           case "wall_jump":
-            // Kicked off the wall: a puff of dust at the body's height and a small ring where the foot pushed.
             this.dust(ev.x, ev.y, 6, 0.8, 0.6);
             this.ring(ev.x, ev.y, 0.6, 0xffffff, 0.15, 0.7, 0.22, 0.6, false);
             break;
@@ -547,7 +476,6 @@ export class Fx3 {
         if (ev.state === "skid") this.skid(ev.id, ev.x, ev.y);
         break;
       case "race": {
-        // A race gate passed: a gold ring bursts out from it, stars and a light; the last gate bigger.
         const last = ev.i >= ev.of;
         this.ring(ev.x, ev.y, 0.08, 0xffd24a, 0.4, last ? 4 : 2.6, 0.5, 0.95);
         this.ring(ev.x, ev.y, 1.2, 0xfff2b0, 0.3, last ? 2.4 : 1.6, 0.35, 0.8, false);
@@ -556,7 +484,6 @@ export class Fx3 {
         break;
       }
       case "secret": {
-        // A stash or collectible found: a burst of glints and a light where it was (its glint goes out).
         const c = lighten(accent, 0.25);
         this.glow(ev.x, ev.y, 0.6, c, 0.9, 0.45, 1);
         this.stars(ev.x, ev.y, 0.6, c, 14, 0.8, 2.6);
@@ -565,7 +492,6 @@ export class Fx3 {
         break;
       }
       case "building":
-        // In or out of an ordinary building: a short warm flash of the room's light at the door.
         this.glow(ev.x, ev.y, 1.0, 0xffd08a, 0.9, 0.3, 0.9);
         this.ring(ev.x, ev.y, 0.06, 0xffd08a, 0.2, 1.1, 0.3, 0.6);
         this.lights.push({ x: ev.x, y: ev.y, h: 1.4, r: 4.5, color: 0xffc070, life: 0, max: ev.state === "enter" ? 0.35 : 0.5 });
@@ -575,10 +501,6 @@ export class Fx3 {
     }
   }
 
-  /**
-   * A skid: tyre smoke puffs at the rear wheels and short dark marks on the road (the open
-   * world's skid layer). Without the renderer's record of the vehicle, smoke at its centre.
-   */
   private skid(id: number, x: number, y: number): void {
     const v = this.vehicleShape?.(id) ?? null;
     const at = v ? rearWheels(v.x, v.y, v.dir, v.len, v.wid, v.kind) : [{ x, y }];
@@ -587,13 +509,11 @@ export class Fx3 {
     if (v && this.onSkid) for (const m of skidMarks(v.x, v.y, v.dir, v.len, v.wid, v.kind, v.speed)) this.onSkid(m);
   }
 
-  /** A crash: sparks thrown toward what was hit and dust, both by impact speed; the camera kicks for the player's own vehicle only. */
   private crash(ev: Extract<SimEvent, { t: "crash" }>): void {
     const c = crashLook(ev.x, ev.y, ev.speed, ev.id === this.ownVehicle(), ev.nx, ev.ny);
     if (c.aim) {
       const o = this.ps.make();
       for (let i = 0; i < this.n(c.sparks); i++) {
-        // A cone of about 70 degrees round the contact normal, bouncing up off the impact.
         const a = Math.atan2(c.aim.y, c.aim.x) + (this.r() - 0.5) * 1.2;
         const sp = c.speed * (0.5 + this.r() * 0.8);
         Object.assign(o, {
@@ -609,14 +529,8 @@ export class Fx3 {
     if (c.trauma > 0) this.addTrauma(c.trauma);
   }
 
-  /**
-   * A vehicle's change of damage stage (destruction.ts). Dented and smoking get a one-shot puff or
-   * spark burst (the lasting smoke is the vehicle layer's); "wreck" is the blast, which the sim
-   * fires in the same tick as the explosion: whichever comes first draws it, once.
-   */
   private onDestruct(ev: Extract<SimEvent, { t: "destruct" }>): void {
     if (this.vehicleKind?.(ev.id) === "mount") {
-      // The sim's one event for a mount: it is hurt and runs off. A scuff of dust where it stood, nothing else.
       if (ev.stage === "gone") this.dust(ev.x, ev.y, 8, 1.2, 0.8, 0.4);
       return;
     }

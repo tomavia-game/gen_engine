@@ -1,20 +1,3 @@
-/**
- * HUD, dialogue, menus and touch controls drawn over the canvas.
- *
- * Mount it inside the element passed to `createInput` as `target`, so the
- * input layer treats focus on HUD buttons as focus on the game. It covers the
- * game container (position: absolute; inset: 0) and only takes pointer events
- * where it draws something interactive.
- *
- * Data flow
- * - State: read from `props.store` on each notification (never assumes 60 Hz).
- * - Events: drained on each notification into the notice lanes.
- * - Commands: sent with `input.pushUi`, delivered to the sim with the next read.
- * - Input mode: while any menu is open the HUD puts a `GameInput` in "menu"
- *   mode, so keys and pad buttons navigate instead of acting in the game.
- *   While paused, the pause menu handles Escape/Start (resume) itself; the
- *   shell's `consumePause` only fires during play.
- */
 import {
   useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement,
 } from "react";
@@ -23,7 +6,8 @@ import type { HudProps, HudStore, InputKind, InputSource } from "../contracts";
 import { isGameInput } from "../input/dom";
 import { relevantButtons } from "../input/relevance";
 import { injectStyles } from "./styles";
-import { Notices } from "./notices";
+import type { Notices } from "./notices";
+import { Director, browserLearned } from "./director";
 import { HudContext, type HudCtx } from "./context";
 import { NavProvider, NavRegistry } from "./nav";
 import { PlayHud } from "./play/PlayHud";
@@ -37,16 +21,19 @@ import { Icon } from "./icons";
 import { HelpPanel } from "./screens/Help";
 import { HELP_PAD_BUTTON, HELP_PAD_HOLD_BUTTON, isHelpKey } from "./HelpGlyph";
 import { BACK_HOLD_MS } from "../input/openBindings";
-import { OpenScreen, OpenTitle, OpenTouch, handleOpenEvents } from "./open";
+import { OpenScreen, OpenTitle, OpenTouch } from "./open";
+import { KitHud } from "./kits/KitHud";
+import { useKitFlow } from "./kits/flow";
+import { forcedKit, kitRuntime } from "./kits/runtime";
+import { injectKitStyles } from "./kits/styles";
+import { loadFonts } from "./kits/fonts/load";
 
 export { TouchControls } from "./TouchControls";
 export { Notices } from "./notices";
 export { HUD_CSS, injectStyles } from "./styles";
 export { THEME_VARS } from "./themes";
 
-/** Re-render on every store notification; drain events into the notices as they arrive. */
 function useStore(store: HudStore, onEvents: (e: SimEvent[]) => void): number {
-  // Called on every notification, with or without events.
   const version = useRef(0);
   const cb = useRef(onEvents);
   cb.current = onEvents;
@@ -57,7 +44,6 @@ function useStore(store: HudStore, onEvents: (e: SimEvent[]) => void): number {
         version.current++;
         notify();
       };
-      // Events published before we subscribed.
       pump();
       return store.subscribe(pump);
     },
@@ -66,7 +52,6 @@ function useStore(store: HudStore, onEvents: (e: SimEvent[]) => void): number {
   return useSyncExternalStore(subscribe, () => version.current, () => 0);
 }
 
-/** Re-render when the bindings in force change (the choice notifies after every change). */
 function useControlsVersion(controls: HudProps["controls"]): number {
   const [v, setV] = useState(0);
   useEffect(() => controls?.subscribe(() => setV((n) => n + 1)), [controls]);
@@ -82,7 +67,6 @@ function useInputKind(input: InputSource): InputKind {
   return kind;
 }
 
-/** Re-render when notices change, and expire them on time. */
 function useNotices(notices: Notices): void {
   useSyncExternalStore(
     useCallback((fn: () => void) => notices.subscribe(fn), [notices]),
@@ -119,13 +103,6 @@ interface HelpLive {
 const isTextEntry = (el: Element | null) =>
   !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el as HTMLElement).isContentEditable);
 
-/**
- * H or Tab and the left stick click open and close "What now?"; Enter closes the
- * briefing card. Listens on its own (the input layer leaves these keys and that
- * button unbound) and only while focus is on the game, not in a host page form.
- * G2: in an open world the left stick click toggles sneaking, so there Back held for
- * BACK_HOLD_MS opens it instead (a tap of Back is the map, input/core.ts).
- */
 function useHelpControls(
   rootRef: { current: HTMLElement | null },
   notices: Notices,
@@ -148,7 +125,6 @@ function useHelpControls(
       if (e.ctrlKey || e.metaKey || e.altKey || !ours()) return;
       const { live, open, close } = ref.current;
       const l = live.current;
-      // The help action's keys in force, and Tab (input/inForce.ts).
       if (isHelpKey(e.code, specRef.current)) {
         if (l.help) close();
         else if (l.paused || l.mode !== "playing") return;
@@ -201,15 +177,11 @@ export function Hud(props: HudProps): ReactElement {
   helpRef.current = props.onHelp;
   useInsertionEffect(() => injectStyles(), []);
 
-  const notices = useMemo(() => Object.assign(new Notices(() => performance.now()), { cardsHoldHints: !!spec.open }), []);
+  const director = useMemo(() => new Director({ spec, now: () => performance.now(), learned: browserLearned(spec) }), []);
+  const notices: Notices = director.notices;
   const rootRef = useRef<HTMLDivElement>(null);
   const registry = useMemo(() => new NavRegistry(), []);
-  useStore(store, (ev) => {
-    // Mode first: the briefing must queue ahead of the opening quest event it covers.
-    notices.observe(store.getState());
-    if (ev.length) notices.handle(ev, spec);
-    if (ev.length) handleOpenEvents(notices, ev, spec, performance.now(), store.getState());
-  });
+  useStore(store, (ev) => director.step(store.getState(), ev, performance.now()));
   useNotices(notices);
   const state = store.getState();
   const kind = useInputKind(input);
@@ -226,7 +198,6 @@ export function Hud(props: HudProps): ReactElement {
   const menuOpen = paused || !playing;
   useEffect(() => game?.setMode(menuOpen ? "menu" : "game"), [game, menuOpen]);
   useEffect(() => notices.setPaused(paused), [notices, paused]);
-  // A new run (restart) starts on the title screen with a clean slate.
   useEffect(() => {
     if (state.mode === "title") {
       notices.clear();
@@ -235,7 +206,6 @@ export function Hud(props: HudProps): ReactElement {
     }
   }, [state.mode, notices]);
 
-  // Apply saved volume once, so the shell's audio matches the sliders.
   const volumeRef = useRef(onVolume);
   volumeRef.current = onVolume;
   useEffect(() => {
@@ -245,7 +215,6 @@ export function Hud(props: HudProps): ReactElement {
 
   const send = useCallback((cmd: UiCommand) => input.pushUi(cmd), [input]);
 
-  // "What now?" is the pause state with the help panel in place of the pause menu.
   const [help, setHelp] = useState(false);
   useEffect(() => {
     if (!paused) setHelp(false);
@@ -255,7 +224,6 @@ export function Hud(props: HudProps): ReactElement {
   const openHelp = useCallback(() => {
     const l = live.current;
     if (l.help || (l.mode !== "playing" && l.mode !== "transition")) return;
-    // Only a briefing on screen is put away: one hidden behind a call or a panel stays for when it shows.
     notices.dismissSeenBriefing();
     sound("ui_select");
     setHelp(true);
@@ -267,11 +235,19 @@ export function Hud(props: HudProps): ReactElement {
     if (live.current.paused) live.current.onPauseToggle();
   }, []);
   useHelpControls(rootRef, notices, { open: openHelp, close: closeHelp, live }, spec);
-  // Glyphs and hints follow a change of bindings at once (Pause, Controls).
   useControlsVersion(props.controls);
 
+  const kit = useMemo(() => kitRuntime(spec, { touch: kind === "touch", force: forcedKit() }), [spec, kind]);
+  const classic = kit.def.id === "classic";
+  useInsertionEffect(() => {
+    if (!classic) injectKitStyles();
+  }, [classic]);
+  useEffect(() => void loadFonts(kit.def.fonts), [kit.def]);
+  const flow = useKitFlow({ state, spec, send, sound, notices, kit, director });
+
   const ctx: HudCtx = {
-    spec, assets, state, input, game, kind, view: spec.meta.view, notices, relevant, send, paused,
+    kit,
+    spec, assets, state, input, game, kind, view: spec.meta.view, notices, director, relevant, send, paused,
     sound, store, project: props.project, drawnTop: props.drawnTop, openHelp, world: props.world, camera: props.view, saves: props.saves, graphics: props.graphics,
     cameraChoice: props.camera,
     controls: props.controls,
@@ -281,41 +257,43 @@ export function Hud(props: HudProps): ReactElement {
   const openPause = () => {
     if (!paused) onPauseToggle();
   };
+  const hud = (quiet?: boolean) => classic
+    ? <PlayHud quiet={quiet} onPause={onPauseToggle} />
+    : <KitHud quiet={quiet} onPause={onPauseToggle} captions={flow.captions} />;
   let screen: ReactElement | null = null;
   switch (state.mode) {
     case "title":
       screen = spec.open && props.saves ? <OpenTitle active={active} /> : <TitleScreen active={active} />;
       break;
     case "intro":
-      screen = <IntroScreen active={active} />;
+      screen = flow.skipIntro ? null : <IntroScreen active={active} />;
       break;
     case "playing":
     case "transition":
       screen = (
         <>
           {kind === "touch" && !paused && state.mode === "playing" ? (state.open ? <OpenTouch /> : <TouchControls />) : null}
-          <PlayHud onPause={onPauseToggle} />
+          {hud()}
         </>
       );
       break;
     case "dialogue":
-      screen = <><PlayHud quiet onPause={onPauseToggle} /><DialogueScreen active={active} onPause={openPause} /></>;
+      screen = <>{hud(true)}<DialogueScreen active={active} onPause={openPause} /></>;
       break;
     case "shop":
-      screen = <><PlayHud quiet onPause={onPauseToggle} /><ShopScreen active={active} /></>;
+      screen = <>{hud(true)}<ShopScreen active={active} /></>;
       break;
     case "levelup":
-      screen = <><PlayHud quiet onPause={onPauseToggle} /><LevelUpScreen active={active} onPause={openPause} /></>;
+      screen = <>{hud(true)}<LevelUpScreen active={active} onPause={openPause} /></>;
       break;
     case "dead":
-      // #30: one modal at a time; the pause menu replaces a full-screen card (screens/modal.ts).
       screen = modalStack(state.mode, paused, help).includes("dead") ? <DeadScreen active={active} /> : null;
       break;
     case "menu":
     case "offer":
     case "failed":
     case "sleep":
-      screen = <><PlayHud quiet onPause={onPauseToggle} /><OpenScreen active={active} /></>;
+      screen = <>{hud(true)}{state.mode === "offer" && flow.skipOffer ? null : <OpenScreen active={active} />}</>;
       break;
     case "won":
     case "lost":
@@ -326,8 +304,10 @@ export function Hud(props: HudProps): ReactElement {
   return (
     <HudContext.Provider value={ctx}>
       <NavProvider input={input} registry={registry}>
-        <div className="gx-root" data-theme={spec.look.uiTheme} ref={rootRef}>
-          <div className="gx-ui" data-kind={kind} data-mode={state.mode} data-view={spec.meta.view}>
+        <div className={classic ? "gx-root" : "gx-root gk"} data-theme={spec.look.uiTheme} data-kit={kit.def.id} data-enter={classic ? undefined : kit.def.motion.enter} ref={rootRef}
+          style={classic ? undefined : ({ ["--gk-game" as string]: kit.hud.accent ?? "#ffd23f", ["--gk-ms" as string]: `${kit.def.motion.ms}ms` })}>
+          <div className="gx-ui" data-kind={kind} data-mode={state.mode} data-view={spec.meta.view}
+            {...(classic ? {} : { "data-title": kit.def.screens.title, "data-pause": kit.def.screens.pause, "data-map": kit.def.screens.map, "data-dead": kit.def.screens.dead, "data-talk": kit.def.screens.talk, "data-wheel": kit.def.screens.wheel, "data-now": state.mode })}>
             {screen}
             {paused && help ? <HelpPanel onClose={closeHelp} /> : null}
             {paused && !help ? <PauseMenu onResume={onPauseToggle} onRestart={onRestart} onVolume={onVolume} telemetry={props.telemetry} /> : null}

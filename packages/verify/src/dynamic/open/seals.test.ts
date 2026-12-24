@@ -1,15 +1,8 @@
-/**
- * #22: a district the story opens later is sealed from the start. On the built world of both reference games, a walk
- * from the start that crosses no gated door, no seal wall and no water never sets foot in a district behind a gated
- * crossing, and does reach every district the start joins without one. (The sim's side, that side jobs only send the
- * player where they can go, is packages/sim/src/open/city/places.test.ts.)
- */
 import { describe, expect, it } from "vitest";
 import { districtAt, parseSpec, Tile, type Area, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 
-/** Districts the start's district joins through crossings with no gate on either side's listing. */
 function openAtStart(spec: GameSpec, from: string): Set<string> {
   const districts = new Set(spec.regions.filter((r) => r.layout === "top_open").map((r) => r.id));
   const pair = new Map<string, boolean>();
@@ -30,7 +23,6 @@ function openAtStart(spec: GameSpec, from: string): Set<string> {
   return seen;
 }
 
-/** Cells of the open area a person on foot reaches from a point, with every gated door shut. */
 function walk(spec: GameSpec, a: Area, sx: number, sy: number): Uint8Array {
   const shut = new Uint8Array(a.w * a.h);
   const gated = new Set(spec.objects.filter((o) => o.gate).map((o) => o.id));

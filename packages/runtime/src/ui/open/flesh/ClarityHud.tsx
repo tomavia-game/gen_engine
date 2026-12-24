@@ -1,19 +1,7 @@
-/**
- * K1 clarity: the opening lessons, how-to lines, the free-roam list (docs/FLESHOUT.md).
- *
- * - `ClarityHud` (mounted by OpenHud through FleshHud) shows the lesson on screen
- *   (state.open.tutorial) as a card low in the middle, with its controls drawn for the
- *   device in use. It never takes input: the game plays on under it.
- * - `StepExtras` is the how / progress / after block of the mission panel (OpenHud's
- *   MissionPanel uses it), sized for a phone: one how line, a count, one "Then" line.
- * - `TodoList` is the free-roam list (state.open.todo) with a Track button per mission,
- *   shown in the "What now?" panel and on the map screen.
- *
- * Every word comes from the sim; this file adds only layout and the control glyphs.
- */
 import { useInsertionEffect, type ReactElement } from "react";
 import type { GuideView, TodoView } from "@gen/spec";
 import { useHud } from "../../context";
+import { useScreen } from "../../screenText";
 import { TokenText } from "../../TokenText";
 import { formatDistance } from "../../waypoint";
 import { injectStyles } from "../../styles";
@@ -72,33 +60,24 @@ export function useClarityStyles(): void {
   useInsertionEffect(() => injectClarityStyles(), []);
 }
 
-/* ------------------------------------------------------------- the lesson */
-
 export function ClarityHud({ quiet }: { quiet: boolean }): ReactElement | null {
-  const { state, notices } = useHud();
   useClarityStyles();
-  const l = state.open?.tutorial;
-  // #29: one overlay teaches at a time; the lesson waits for the goal card, the act banner and a hint.
-  if (quiet || !l || state.mode !== "playing" || notices.teachingBusy) return null;
+  const l = useScreen().lesson;
+  if (quiet || !l) return null;
   return (
     <div className="gx-chip gx-cl-lesson" role="status" aria-live="polite" key={l.about}>
-      <span className="gx-cl-k">Tip {l.step}/{l.of}</span>
+      <span className="gx-cl-k">{l.of ? `Tip ${l.step}/${l.of}` : "Tip"}</span>
       <span className="gx-cl-t"><TokenText text={l.text} /></span>
     </div>
   );
 }
 
-/* ------------------------------------------------------ the step's extras */
-
-/**
- * How, progress and what comes after, for the mission panel. `count` false leaves the
- * count to a bar the panel already draws. Nothing when the guide has none of them.
- */
 export function StepExtras({ guide, count = true }: { guide: GuideView | null | undefined; count?: boolean }): ReactElement | null {
   useClarityStyles();
+  const t = useScreen().tracker;
   if (!guide) return null;
-  const how = guide.how?.trim();
-  const after = guide.after?.find((x) => x.trim());
+  const how = t ? t.how : guide.how?.trim();
+  const after = t ? (guide.after?.some((x) => x.trim()) ? t.then : "") : guide.after?.find((x) => x.trim());
   const p = count ? guide.progress : undefined;
   if (!how && !after && !p) return null;
   return (
@@ -110,11 +89,8 @@ export function StepExtras({ guide, count = true }: { guide: GuideView | null | 
   );
 }
 
-/* ---------------------------------------------------------- the free roam */
-
 const TODO_ICON = new Set(["story", "finale", "side", "activity"]);
 
-/** The free-roam list: what there is to do now, nearest first, with Track for missions. */
 export function TodoList({ max = 6, heading = true }: { max?: number; heading?: boolean }): ReactElement | null {
   const { state, send, sound } = useHud();
   useClarityStyles();

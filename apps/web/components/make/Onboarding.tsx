@@ -19,15 +19,9 @@ export interface StartChoice {
   mature: boolean;
   notes: string;
   review: boolean;
-  /** The Controls section's bindings, only where they differ from the defaults; "Surprise me" sends none. */
   controls?: ControlsSpec;
 }
 
-/**
- * The design sheet (docs/FLESHOUT.md, O1): the questions intake is least sure about up
- * front, grouped; the rest under "More options"; a free-text note; the 18+ confirmation
- * when the idea has mature themes; and "Show me the plan first", on by default.
- */
 export function Onboarding({
   job,
   busy,
@@ -40,7 +34,6 @@ export function Onboarding({
   onStart(choice: StartChoice): void;
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>(() => defaultAnswers(job));
-  // The 18+ confirmation starts unticked every time; only the creator sees it.
   const [adult, setAdult] = useState(false);
   const [review, setReview] = useState(true);
   const [notes, setNotes] = useState("");
@@ -52,7 +45,6 @@ export function Onboarding({
   const max = noteLimit(layout.note);
   const count = counter(notes, max);
   const set = (id: string, v: string) => setAnswers((a) => ({ ...a, [id]: v }));
-  // While the controls have an issue the sheet cannot be sent, and the line by the button says why.
   const blocked = controlsBlockedLine(job, answers, controls);
   const blockedId = useId();
   let n = 0;

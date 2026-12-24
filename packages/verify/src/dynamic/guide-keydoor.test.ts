@@ -1,9 +1,3 @@
-/**
- * The guide never routes through a door that needs an item the player does not hold while another
- * way is shut by something the player can get (a real-model detective, the first spec its ladder
- * played on 2026-12-14: the Brass Room Key sits in the Wine Cellar; the Guest Wing doors need it;
- * the cellar's own way from the Snowy Gardens needs only light, and the Storm Lantern is there).
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";

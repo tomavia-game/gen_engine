@@ -1,7 +1,3 @@
-/**
- * #8: the notice intake writes for a kind of game the engine cannot make yet (IntakeOutput.notice)
- * is stored on the job, so the design sheet shows it before anything is built.
- */
 import { describe, expect, it } from "vitest";
 import type { Job } from "@gen/spec";
 import { makeTestServer, req } from "./testing";

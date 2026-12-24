@@ -1,7 +1,3 @@
-/**
- * Stages the ice-shelf models wrote that could never be played (study round A, issue #34): a win action before the
- * finale's boss stage, and an item brought to a door.
- */
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec } from "@gen/spec";
@@ -21,7 +17,6 @@ describe("an open world is won by finishing its finale", () => {
     const a = fromVale();
     type Stage = { type: string; then: { do: string; ref: string; n: number; at: string }[] };
     const fin = (a.open!.missions as unknown as { missions: { kind: string; stages: Stage[] }[] }).missions.find((m) => m.kind === "finale")!;
-    // As the ice-shelf finale was written: no boss stage, a win on the last stage the model wrote.
     fin.stages = fin.stages.filter((st) => st.type !== "defeat");
     fin.stages.at(-1)!.then = [{ do: "win", ref: "", n: 0, at: "" }];
     const { spec, repairs } = compile(a);

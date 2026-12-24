@@ -1,15 +1,3 @@
-/**
- * Batched moving cards for the open world's crowds: pedestrians and vehicles
- * with directional art. A city keeps up to about 200 live entities near the
- * player; drawn one mesh each they cost one draw call apiece (two with
- * shadows), which alone breaks the low-quality budget of 120. Here every card
- * that shares a texture (one sheet per pedestrian look or vehicle) is one
- * instance of one InstancedMesh, refilled each frame, so a crowd costs a draw
- * per look on screen.
- *
- * `DynCards` is the batch; `Peds3` draws pedestrians with it (interpolated
- * position, walk cycle, facing, a soft shadow, hurt flash by tint).
- */
 import * as THREE from "three";
 import { Flag, type EntityView, type GameSpec } from "@gen/spec";
 import { creatureArt } from "../../assets/placeholders";
@@ -22,7 +10,6 @@ import { isJump, prevPose, ticksSince } from "./smooth";
 import { cardFlash } from "../../assets/hitFlash";
 import { uvLuma } from "../../assets/spriteLuma";
 
-/** One card of a dynamic batch. `z` is the foot height in world units. */
 export interface DynCard {
   x: number;
   y: number;
@@ -33,11 +20,9 @@ export interface DynCard {
   ax: number;
   ay: number;
   flip: boolean;
-  /** Tint; above 1 brightens (hurt flash). */
   r: number;
   g: number;
   b: number;
-  /** Sideways lean per unit of height (a crumpled wreck sags); 0 or absent stands straight. */
   lean?: number;
 }
 
@@ -53,13 +38,11 @@ interface Batch {
   used: boolean;
 }
 
-/** Per-texture instanced batches of moving cards, refilled every frame. */
 export class DynCards {
   readonly group = new THREE.Group();
   private batches = new Map<THREE.Texture, Batch>();
   private geo = cardGeometry();
   private m = new THREE.Matrix4();
-  /** Draws issued last frame (one per texture in use), for the perf readout. */
   draws = 0;
 
   constructor(private shared: SharedUniforms, private opts: { lean: number; castShadow: boolean; seeThru?: boolean; fade?: boolean }) {}
@@ -94,7 +77,6 @@ export class DynCards {
     this.group.add(mesh);
     const nb: Batch = { mesh, mat, depth, aUv, aCard, color, cap, n: old?.n ?? 0, used: old?.used ?? false };
     if (old) {
-      // Keep what this frame already wrote.
       (nb.aUv.array as Float32Array).set(old.aUv.array as Float32Array);
       (nb.aCard.array as Float32Array).set(old.aCard.array as Float32Array);
       (nb.color.array as Float32Array).set(old.color.array as Float32Array);
@@ -113,7 +95,6 @@ export class DynCards {
     const i = b.n++;
     b.used = true;
     this.m.makeScale(Math.max(0.01, c.w), Math.max(0.01, c.h), 1);
-    // The billboard shader reads the lean from the unused z column's x (billboard.ts, BB_BEGIN).
     this.m.elements[8] = c.lean ?? 0;
     this.m.setPosition(c.x, c.z, c.y);
     b.mesh.setMatrixAt(i, this.m);
@@ -143,7 +124,6 @@ export class DynCards {
         b.aCard.needsUpdate = true;
         b.color.needsUpdate = true;
       } else if (!b.used && b.cap > 64) {
-        // A look that left the streets gives its large buffers back.
         this.drop(tex, b);
       }
     }
@@ -183,15 +163,12 @@ export interface PedEnv {
   ground: (x: number, y: number) => number;
 }
 
-/** Pedestrians (`kind: "ped"`) as batched cards. */
 export class Peds3 {
   private peds = new Map<number, Ped>();
-  /** F1: a horizon camera's yaw (sprites mirror by the walk across the screen), or null for the overhead camera. */
   horizonYaw: number | null = null;
 
   constructor(private env: PedEnv, private cards: DynCards) {}
 
-  /** Call between `cards.begin()` and `cards.end()`. */
   sync(list: readonly EntityView[], tick: number, alpha: number, dt: number): void {
     for (const p of this.peds.values()) p.seen = false;
     const { lib, tex, blobs, ground } = this.env;
@@ -233,10 +210,8 @@ export class Peds3 {
       const v = p.visual!;
       const hh = v.tiles * v.scale * (e.scale || 1);
       const ww = (hh * f.w) / f.h;
-      // Procedural bob when the art has no walk cycle of its own.
       const bob = moving ? Math.abs(Math.sin(p.walk * Math.PI)) * (walk?.length ? 0.03 : 0.08) : 0;
       const z = ground(x, y);
-      // Hurt flash (assets/hitFlash.ts, #142): capped by size, warm on pale art.
       const [fr, fg, fb] = cardFlash(e.hurtT, hh * ww, e.hurtT >= 0 ? uvLuma(f.tex.image, f.uv) : null);
       const fade = e.anim === "dead" ? Math.max(0.25, 1 - e.animT / 40) : 1;
       const t = v.tint;

@@ -1,4 +1,3 @@
-/** The cap of a mission with an escape stage counts the designed decay of the game's highest wanted level. */
 import { describe, expect, it } from "vitest";
 import { parseSpec, WANTED } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -25,7 +24,6 @@ describe("mission cap and escape stages", () => {
     q.stages.push({ ...structuredClone(q.stages[0]!), objective: { type: "escape", ref: law, to: "", n: 1 }, begin: [], then: [] });
     expect(escapeTime(spec, q)).toBe((had + 1) * decay);
     expect(missionCap(spec, start)).toBe(before + decay);
-    // Four stars: 8 + 12 + 18 + 24 = 62 s; a story mission's 300 s becomes 362 s.
     if (max === 4) expect(decay).toBe(62);
   });
 

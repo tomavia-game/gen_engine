@@ -11,7 +11,6 @@ describe("wreckArt2d", () => {
   it("prefers the vehicle's own #wreck top frame, then the class wreck with a top frame", () => {
     expect(wreckArt2d("cab", "car", true, probe({ "vehicle:cab#wreck": "top", "vehicle:_wreck_car": "top" }))).toEqual({ source: "own", key: "vehicle:cab#wreck" });
     expect(wreckArt2d("cab", "car", true, probe({ "vehicle:_wreck_car": "top" }))).toEqual({ source: "class", key: "vehicle:_wreck_car" });
-    // A boat's class wreck, then its legacy name.
     expect(wreckArt2d("skiff", "boat", true, probe({ "vehicle:_wreck_heavy": "top" }))).toEqual({ source: "class", key: "vehicle:_wreck_heavy" });
   });
 
@@ -21,7 +20,6 @@ describe("wreckArt2d", () => {
 
   it("uses a single view only for a vehicle with no top art, else chars the drawn stand-in", () => {
     expect(wreckArt2d("cab", "car", false, probe({ "vehicle:_wreck_car": "single" }), true)).toEqual({ source: "single", key: "vehicle:_wreck_car" });
-    // Drawn in code (no art of its own): the charred drawn stand-in, which rotates with the heading, never the one picture.
     expect(wreckArt2d("cab", "car", false, probe({ "vehicle:_wreck_car": "single" }))).toEqual({ source: "drawn" });
     expect(wreckArt2d("cab", "car", false, probe({}))).toEqual({ source: "drawn" });
   });
@@ -33,7 +31,6 @@ describe("vehLook", () => {
     expect(looks.map((l) => l.stage)).toEqual(["intact", "dented", "smoking", "burning", "wreck"]);
     expect(looks.map((l) => l.mode)).toEqual(["paint", "paint", "paint", "charred", "wreck"]);
     expect(looks[0]!.fx.smoke).toBe(0);
-    // Dented: light wisps, no flames. Smoking: dark smoke, sparks, a small flicker only. Burning: large flames and a light.
     expect(looks[1]!.fx.smoke).toBeGreaterThan(0);
     expect(looks[1]!.fx.flames).toBe(0);
     expect(looks[1]!.fx.smokeColor).toBeGreaterThan(looks[2]!.fx.smokeColor);
@@ -116,7 +113,6 @@ describe("DecalPool", () => {
   });
 });
 
-/** A recording sink: counts each call by name. */
 function sink(): VehSink & { calls: Record<string, number> } {
   const calls: Record<string, number> = {};
   const c = (n: string) => () => void (calls[n] = (calls[n] ?? 0) + 1);
@@ -142,7 +138,6 @@ describe("vehEvent", () => {
     expect(s.calls.column).toBe(1);
     expect(s.calls.piece).toBeGreaterThanOrEqual(6);
     expect(s.calls.piece).toBeLessThanOrEqual(10);
-    // The procedural fireball when the flipbook is absent.
     expect(s.calls.puff).toBeGreaterThan(5);
     const s2 = sink();
     const c2 = new BlastClaims();

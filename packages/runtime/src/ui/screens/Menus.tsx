@@ -1,4 +1,3 @@
-/** Shop, level-up draft, death, results. */
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
@@ -14,13 +13,10 @@ import { EndGate, type ConfirmKey } from "./endGate";
 
 const navAttr = { [NAV_ATTR]: "" };
 
-/* -------------------------------------------------------------------- shop */
-
 export function ShopScreen({ active }: { active: boolean }): ReactElement | null {
   const { state, spec, send, sound } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const shop = state.shop;
-  // C1: open worlds add a Sell tab (ui/open/flesh/CitySell.tsx).
   const [tab, setTab] = useState<ShopTab>("buy");
   const close = () => {
     sound("ui_back");
@@ -82,14 +78,11 @@ export function ShopScreen({ active }: { active: boolean }): ReactElement | null
   );
 }
 
-/* ------------------------------------------------------------------ level up */
-
 export function LevelUpScreen({ active, onPause }: { active: boolean; onPause(): void }): ReactElement | null {
   const { state, spec, send, sound } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const key = state.draft.join(",");
-  // Guard against a mashed attack button picking a card before the player has read them.
   useMenu(ref, { active: active && state.draft.length > 0, horizontal: true, guardMs: 450, onBack: onPause, onMove: () => sound("ui_move") });
   if (!state.draft.length) return null;
   return (
@@ -97,9 +90,7 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
       <div className="gx-panel gx-modal gx-levelup" role="dialog" aria-label="Level up">
         <div className="gx-modal-head">
           <div>
-            {/* A game without experience offers the choice as a reward (a boss rush after each boss): no level to name. */}
             <h2 className="gx-modal-title gx-display">{spec.progression.xp ? `Level ${state.player.level}` : "Your reward"}</h2>
-            {/* Which input takes a card (a playthrough found no hint here; the card is the one focused). */}
             <div className="gx-modal-sub" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: ".2em .6em" }} data-testid="levelup-hint">
               <span>Choose an upgrade.</span>
               <ConfirmPrompt text="to take it" />
@@ -144,25 +135,21 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
   );
 }
 
-/* -------------------------------------------------------------------- dead */
-
-/** Said on the down card of a game with one life, in place of "Try again". */
 export const PERMADEATH_DOWN = "You had one life. The run ends here.";
-/** #220: a game with run worlds (meta.runs): Play again starts the next run in another world. */
 export const RUNS_DOWN = "You had one life. The run ends here; the next one starts in rebuilt rooms.";
 
 export function DeadScreen({ active }: { active: boolean }): ReactElement {
-  const { spec, state, send, sound } = useHud();
+  const { spec, state, send, sound, kit } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const sent = useRef(false);
+  const fast = !!kit && kit.def.id !== "classic";
   const respawn = () => {
     if (sent.current) return;
     sent.current = true;
     sound("ui_select");
     send({ type: "respawn" });
   };
-  useMenu(ref, { active, guardMs: 600 });
-  // #134: the heading and the count fit the cause; never "You fell" for spikes or a foe.
+  useMenu(ref, { active, guardMs: kit?.def.flow.deadGuardMs ?? 600 });
   const title = deathScreenTitle(state);
   const line = deathScreenText(spec, state);
   const down = timesDownText(state.stats.deaths);
@@ -170,12 +157,10 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
     <div className="gx-screen gx-dead" ref={ref} role="dialog" aria-label={title}>
       <h2 className="gx-dead-title gx-display">{title}</h2>
       {line ? <p className="gx-dead-sub">{line}</p> : null}
-      {/* Round C, #224: with one life there is nothing to try again from here (the sim ends the run and the end card
-          offers the restart), so the card offers no button that does nothing; it says what happens next. */}
       {spec.lose.death === "permadeath" ? (
         <p className="gx-dead-sub" data-gx-permadeath-down="">{spec.meta.runs ? RUNS_DOWN : PERMADEATH_DOWN}</p>
       ) : (
-        <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
+        <button type="button" className="gx-btn" {...navAttr} {...(fast ? { "data-gx-autofocus": "" } : {})} onClick={respawn} style={{ minWidth: "12em" }}>
           <Icon name="restart" /> Try again
         </button>
       )}
@@ -184,14 +169,6 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
   );
 }
 
-/* ---------------------------------------------------------------- won/lost */
-
-/**
- * The end card's gate (#154): counts the frames the card is drawn and remembers the keydown
- * being dispatched, so a confirm from the input layer can be traced to its key and its time.
- * The capture listener runs before the input layer's own (window, bubble) listener, which
- * emits the confirm in the same dispatch; the key is forgotten once that dispatch is over.
- */
 function useEndGate(): () => boolean {
   const gate = useRef(new EndGate());
   const key = useRef<ConfirmKey | null>(null);
@@ -226,7 +203,6 @@ export function EndScreen({ active, onRestart }: { active: boolean; onRestart():
   const canConfirm = useEndGate();
   useMenu(ref, { active, canConfirm });
   const text = notices.endText || (won ? spec.win.text : spec.lose.text);
-  // #134: only the numbers that fit the game played (no kills for a game without fights).
   const stats = endStats(spec, state);
   return (
     <div className="gx-screen" style={{ background: "#000" }}>

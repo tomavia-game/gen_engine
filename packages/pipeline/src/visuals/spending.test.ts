@@ -1,12 +1,3 @@
-/**
- * What images cost the game (code review 5, f6) and what a state image must pass before use (f7), on the real
- * asset stage with a fake image provider:
- * - an image's estimated cost is held from when it is taken until its call settles, so images started together
- *   cannot pay past the dollar cap;
- * - an image that was generated and then failed in our own processing is booked at what it cost;
- * - the edit call says the sprite file's real type;
- * - a state image that fails its checks is not written and the report says why.
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameBundle, GameSpec } from "@gen/spec";
@@ -50,7 +41,6 @@ function setup(env: Record<string, string>, opts: { latency?: Record<string, num
   return { run, meter, requests, job: new AssetJob(run), logs };
 }
 
-/** What the fake provider books for one image (fake.ts: 100 text tokens in, 1450 image tokens out). */
 const FAKE_IMAGE_USD = (100 * 5 + 1450 * 30) / 1e6;
 
 describe("the dollar cap holds for images in flight (f6)", () => {
@@ -58,8 +48,6 @@ describe("the dollar cap holds for images in flight (f6)", () => {
     const { job, meter } = setup({ MAX_IMAGES_PER_GAME: "12", MAX_USD_PER_GAME: "0.13" });
     let taken = 0;
     while (job.takeImage()) taken++;
-    // Before: every take saw $0 spent and the count cap (12) was the only limit.
-    // A sprite's take holds the picture and its judge (m2 item 2d); each part is released when it settles.
     expect(taken).toBe(Math.floor(0.13 / takeHold("sprite")));
     expect(meter.reserved).toBeCloseTo(taken * takeHold("sprite"), 6);
     for (let i = 0; i < taken; i++) job.settleImage();
@@ -76,7 +64,6 @@ describe("the dollar cap holds for images in flight (f6)", () => {
     const go = needs.filter(() => job.takeImage());
     expect(go.length).toBe(2);
     const made = job.generateNow(odd, go);
-    // While both are in flight nothing is spent yet, and no third image may start.
     await Promise.resolve();
     expect(meter.usd).toBe(0);
     expect(job.planView().canGenerate).toBe(false);
@@ -85,7 +72,6 @@ describe("the dollar cap holds for images in flight (f6)", () => {
     expect(meter.reserved).toBe(0);
     expect(meter.usd).toBeCloseTo(2 * FAKE_IMAGE_USD, 6);
     expect(meter.usd).toBeLessThanOrEqual(cap);
-    // Spent plus one more estimate passes the cap: still no room.
     expect(job.takeImage()).toBe(false);
   });
 
@@ -99,7 +85,6 @@ describe("the dollar cap holds for images in flight (f6)", () => {
     await actOnPlan(run, job, bundle, ready);
     expect(meter.reserved).toBe(0);
     expect(meter.usd).toBeLessThanOrEqual(cap);
-    // Sprites hold $0.048 and state edits $0.063 (c1): as many images start as the holds of their kinds pay for.
     const n = meter.calls.filter((c) => c.kind === "image").length;
     expect(n).toBeGreaterThanOrEqual(Math.floor(cap / imageHold("edit")));
     expect(n).toBeLessThanOrEqual(Math.floor(cap / imageHold("sprite")));
@@ -130,7 +115,6 @@ describe("the edit call's input type (f7)", () => {
     await editImage(run, odd, e, png, () => settled++);
     expect(requests[0]!.images![0]!.mediaType).toBe("image/png");
     expect(settled).toBe(1);
-    // A file that is no image is not sent at all (and its hold is released).
     expect(await editImage(run, odd, e, new Uint8Array([0, 1, 2, 3]), () => settled++)).toBeUndefined();
     expect(requests).toHaveLength(1);
     expect(settled).toBe(2);

@@ -1,4 +1,3 @@
-/** The archetypes beyond the three kernel references, keyed by ENEMY_ARCHETYPES id. */
 import type { Archetype } from "../registry";
 import { charger } from "./charger";
 import { hopper } from "./hopper";

@@ -1,6 +1,3 @@
-/**
- * Issue #85: side missions and activities off the winning path get a start and are played (as warnings).
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";

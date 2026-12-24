@@ -1,4 +1,3 @@
-/** The open world's small feedback effects (feedback.ts) and their effect handlers in fx.ts. */
 import { describe, expect, it } from "vitest";
 import { Flag, type SimEvent } from "@gen/spec";
 import { PALETTES } from "@gen/design";
@@ -18,7 +17,6 @@ describe("skid marks", () => {
       expect(s.len).toBeCloseTo(SKID.len);
     }
     expect(Math.abs(m[0]!.y - m[1]!.y)).toBeGreaterThan(0.5);
-    // Heading south (pi/2): the marks lie north of the car.
     for (const s of skidMarks(10, 10, Math.PI / 2, 2.6, 1.4, "car", 14)) expect(s.y).toBeLessThan(9);
   });
 
@@ -90,7 +88,6 @@ describe("first-person status tint", () => {
     const c = [statusEdge(Flag.Burning, false, 1), statusEdge(Flag.Chilled, false, 1), statusEdge(Flag.Poisoned, false, 1), statusEdge(0, true, 1)];
     expect(c.every((x) => x && x.a > 0.1 && x.a < 0.85)).toBe(true);
     expect(new Set(c.map((x) => x!.color)).size).toBe(4);
-    // Burning wins over the rest; the shock buzzes sideways.
     expect(statusEdge(Flag.Burning | Flag.Chilled, true, 1)!.color).toBe(c[0]!.color);
     expect([0.1, 0.2, 0.3].some((t) => statusEdge(0, true, t)!.jitter !== 0)).toBe(true);
   });

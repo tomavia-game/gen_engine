@@ -1,9 +1,3 @@
-/**
- * Weather particles for every WEATHER id. Screen space with camera parallax:
- * when the view moves, particles shift as if they sat at a depth in the
- * world. Lit weather (rain, snow, leaves) sits under the lighting layer;
- * glowing weather (embers, fireflies, spores) sits over it.
- */
 import { Container, Sprite, type Texture } from "pixi.js";
 import type { Palette } from "@gen/design";
 import { hex, lighten, mix } from "../assets/color";
@@ -27,7 +21,6 @@ export interface WeatherDef {
   tex: keyof SharedTextures["particle"];
   count: number;
   glow: boolean;
-  /** Velocity in screen heights per second. */
   vx: [number, number];
   vy: [number, number];
   size: [number, number];
@@ -35,18 +28,11 @@ export interface WeatherDef {
   sway: number;
   spin: number;
   colors: number[];
-  /** Restrict to the lower part of the screen (fog). */
   band?: [number, number];
   stretch?: number;
   pulse?: boolean;
 }
 
-/**
- * The particle definition of a WEATHER id. `open`: the game is an open world (`spec.open`). Only
- * fog differs: an open world gets #143's faint banks along the bottom edge (its 3D views carry the
- * fog as distance haze); a regional game keeps the rolling fog over the lower part of the screen,
- * which is all the fog it has.
- */
 export function weatherDef(id: string, p: Palette, look: BiomeLook, open: boolean): WeatherDef | null {
   const haze = hex(p.haze);
   switch (id) {
@@ -67,8 +53,6 @@ export function weatherDef(id: string, p: Palette, look: BiomeLook, open: boolea
       return { tex: "dot", count: 90, glow: false, vx: [-0.01, 0.02], vy: [-0.01, 0.01], size: [0.003, 0.006], alpha: [0.25, 0.55], sway: 0.02, spin: 0, colors: [lighten(hex(p.key), 0.4)] };
     case "fog":
       if (!open) return { tex: "smoke", count: 16, glow: false, vx: [0.01, 0.03], vy: [-0.003, 0.003], size: [0.4, 0.7], alpha: [0.22, 0.36], sway: 0, spin: 0, colors: [lighten(haze, 0.3)], band: [0.55, 1.05] };
-      // #143: thin, faint, grey banks along the bottom edge, clear of the player at the centre of the
-      // view (the 2D top view has no distance to haze); the lighting layer darkens them at night.
       return { tex: "smoke", count: 12, glow: false, vx: [0.006, 0.016], vy: [-0.002, 0.002], size: [0.18, 0.3], alpha: [0.1, 0.18], sway: 0, spin: 0, colors: [mix(lighten(haze, 0.3), 0xd0d4da, 0.7)], band: [0.94, 1.1] };
     case "spores":
       return { tex: "dot", count: 60, glow: true, vx: [-0.015, 0.015], vy: [-0.05, -0.015], size: [0.006, 0.012], alpha: [0.4, 0.9], sway: 0.03, spin: 0, colors: [hex(p.accent), lighten(hex(p.accent), 0.4)], pulse: true };
@@ -88,11 +72,9 @@ export class Weather {
   private time = 0;
   private lastCam: { x: number; y: number } | null = null;
   private nextLightning = 4;
-  /** Called when a storm lightning strike happens. */
   onLightning: (() => void) | null = null;
   private r = rng(1234);
 
-  /** `open`: the game is an open world (`spec.open`); it picks the fog (weatherDef). */
   constructor(private tex: SharedTextures, private palette: Palette, private look: BiomeLook, private quality: "low" | "high", private open: boolean) {
     this.over.blendMode = "add";
   }
@@ -132,7 +114,6 @@ export class Weather {
     this.time += dt;
     const d = this.def;
     if (!d) return;
-    // Camera parallax, converted to screen fractions.
     let dcx = 0, dcy = 0;
     if (this.lastCam) {
       dcx = ((camX - this.lastCam.x) * ppt) / w;

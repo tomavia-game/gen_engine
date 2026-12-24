@@ -1,21 +1,3 @@
-/**
- * Open-world authoring sections (docs/OPENWORLD.md, "Generation").
- *
- * An open world adds four sections next to the existing ones instead of
- * growing them, so every call stays under the strict-decoding limit of about
- * 60 schema nodes (`schemaSize`, the measure scripts/schema-probe.ts uses):
- *
- * - briefOpen (top model, right after the brief, alongside the skeleton): world
- *   settings, the plan of vehicle, faction and material names the parallel
- *   parts share, district settings and point-of-interest kinds.
- * - sandbox (mid, city, core and both): vehicles, factions, pedestrians, guns' ammo.
- * - crafting (mid, survival and both): blocks, recipes, tools, materials.
- * - missions (mid, every open world): missions replace the logic part's quests.
- *
- * Vocabulary enums use `openAvailable` (enabled ids plus open-world ids), so
- * the schemas are the same before and after the simulation enables the ids.
- * Tiers and small counts only; no money amounts, no seconds.
- */
 import {
   ACTIONS, BLOCK_KINDS, DISTRICT_STYLES, FACTION_KINDS, MISSION_FAILS, MISSION_KINDS, OBJECTIVES, OPEN_FAMILIES, POI_KINDS,
   TOOL_KINDS, VEHICLE_KINDS, type OpenFamily,
@@ -25,21 +7,17 @@ import { S, type Infer } from "../schema/builder";
 import type { StoryOut } from "./story";
 import type { FleshSettings, StreetsOut, WildOut } from "./flesh";
 
-/** Families that write the sandbox part (vehicles and factions) and the crafting part (blocks and recipes). */
 export const writesSandbox = (f: OpenFamily | "") => f === "city" || f === "both" || f === "core";
 export const writesCrafting = (f: OpenFamily | "") => f === "survival" || f === "both";
 
-/** Objects a placed block may also create. */
 export const BLOCK_OBJECTS = ["bed", "storage", "torch", "door", "safehouse", "chest"] as const;
-
-/* ------------------------------------------------------------ brief open */
 
 export const briefOpenSchema = () =>
   S.obj({
     family: S.en(Object.keys(OPEN_FAMILIES), "city: streets, traffic, law and gangs; survival: gather, craft, build; both; core: any theme with missions and travel."),
     size: S.en(["S", "M", "L"], "World size: M for most games, L only with fast vehicles early, S on foot."),
     home: S.str("Name of the landmark in the start region where play starts: the safehouse or home base."),
-    goal: S.str("The final goal in one plain sentence naming the final boss or place, under 150 chars."),
+    goal: S.str("The final goal in one short sentence naming the final boss or place."),
     dayLength: S.int("Day length tier 1 (short) to 5 (long)."),
     startHour: S.int("Hour of day when play starts, 0-23."),
     nights: S.int("Night danger 0 (calm) to 5 (deadly). Survival 2-3, city 0-1."),
@@ -72,8 +50,6 @@ export const briefOpenSchema = () =>
   });
 export type BriefOpenOut = Infer<ReturnType<typeof briefOpenSchema>>;
 
-/* --------------------------------------------------------------- sandbox */
-
 export const sandboxSchema = () =>
   S.obj({
     vehicles: S.arr(S.obj({
@@ -101,8 +77,6 @@ export const sandboxSchema = () =>
   });
 export type SandboxOut = Infer<ReturnType<typeof sandboxSchema>>;
 
-/* -------------------------------------------------------------- crafting */
-
 export const craftingSchema = () =>
   S.obj({
     blocks: S.arr(S.obj({
@@ -124,15 +98,10 @@ export const craftingSchema = () =>
   });
 export type CraftingOut = Infer<ReturnType<typeof craftingSchema>>;
 
-/* -------------------------------------------------------------- missions */
-
-/** Actions a mission stage may run when it begins (safe to run twice: a call only shows a line). */
 export const BEGIN_ACTIONS = ["spawn_vehicle", "give_vehicle", "add_wanted", "spawn_item", "spawn_enemy", "set_time", "mark", "call"] as const;
 
-/** Whether the simulation plays `call` actions yet (M1). Until it does, schemas do not ask for them and compile drops them. */
 export const callsEnabled = (): boolean => openAvailable(ACTIONS).includes("call");
 
-/** Which part of the game one missions call writes: the whole game (one call), or one act of a story in acts. */
 export interface MissionsScope {
   act: number;
   acts: number;
@@ -148,8 +117,8 @@ export const missionsSchema = (scope?: MissionsScope) =>
   S.obj({
     missions: S.arr(S.obj({
       id: S.str(),
-      title: S.str("Under 40 chars: \"Wheels of Your Own\", \"Steal the Bread Van\"."),
-      desc: S.str("One or two plain sentences: what, where, what you get."),
+      title: S.str("A few words: \"Wheels of Your Own\", \"The Bread Van\"."),
+      desc: S.str("One short sentence: why it matters or what it pays. The tracker shows the step."),
       kind: S.en(MISSION_KINDS),
       giver: S.str("npc id who offers it, or \"\""),
       at: S.str("landmark id that offers it when there is no giver, or \"\""),
@@ -158,7 +127,7 @@ export const missionsSchema = (scope?: MissionsScope) =>
       repeat: S.bool("activities only"),
       rep: S.arr(S.obj({ faction: S.str("faction id"), n: S.int("-3..3") })),
       stages: S.arr(S.obj({
-        text: S.str("A verb, the target's exact name and its place, under 60 chars."),
+        text: S.str("A verb and the target's exact name, no place."),
         type: S.en(openAvailable(OBJECTIVES, "top")),
         ref: S.str(), to: S.str(), n: S.int(),
         timer: S.int("0 none, 1 generous to 5 tight; route stages only"),
@@ -166,16 +135,14 @@ export const missionsSchema = (scope?: MissionsScope) =>
         failRef: S.str(),
         begin: S.obj({ do: S.en(["", ...BEGIN_ACTIONS.filter((x) => x !== "call" && openAvailable(ACTIONS).includes(x))]), ref: S.str(), n: S.int(), at: S.str("landmark id"), text: S.str("driver enemy id for spawn_vehicle") }),
         then: S.arr(S.obj({ do: S.en(openAvailable(ACTIONS).filter((k) => ACTIONS[k]!.prompt !== false)), ref: S.str(), n: S.int(), at: S.str() }), "Actions when the stage completes, usually []."),
-        ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the stage begins, or \"\""), text: S.str("What they say, under 120 chars: news, a warning or a taunt in their voice; never the step itself.") }) } : {}),
+        ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the stage begins, or \"\""), text: S.str("One or two short sentences: news, a warning or a taunt; never the step itself.") }) } : {}),
       }), scope ? "3-5 stages, one verb each, mixing objective types." : "2-4 stages, one verb each."),
       rewards: S.arr(S.obj({ do: S.en(openAvailable(ACTIONS).filter((k) => ACTIONS[k]!.prompt !== false)), ref: S.str(), n: S.int() }), "give_item the next gun or tool, set_flag that opens a district, unlock_recipe."),
-      ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the mission is done, or \"\""), text: S.str("What they say, under 120 chars: what the mission opened and who to see next.") }) } : {}),
+      ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the mission is done, or \"\""), text: S.str("One short sentence: what the mission changed for them.") }) } : {}),
     }), missionCount(scope)),
   });
-/** A mission as written; `act` is set in code from the call that wrote it (the per-act calls). */
 export type MissionOut = Infer<ReturnType<typeof missionsSchema>>["missions"][number] & {
   act?: number;
-  /** A call when the mission is done (present once the simulation plays calls). */
   call?: { from: string; text: string };
   stages: (Infer<ReturnType<typeof missionsSchema>>["missions"][number]["stages"][number] & { call?: { from: string; text: string } })[];
 };
@@ -183,18 +150,14 @@ export interface MissionsOut {
   missions: MissionOut[];
 }
 
-/** The open-world sections of one game. Null parts failed or were not written for this family. */
 export interface OpenSections {
   family: OpenFamily;
   briefOpen: BriefOpenOut | null;
   sandbox: SandboxOut | null;
   crafting: CraftingOut | null;
   missions: MissionsOut | null;
-  /** The story bible (authoring/story.ts): acts, endings, the rival. Absent or null when it was not written. */
   story?: StoryOut | null;
-  /** Fleshed-out systems (authoring/flesh.ts): city-side and survival-side content. Absent or null when not written. */
   streets?: StreetsOut | null;
   wild?: WildOut | null;
-  /** Settings of a compiled game (decompile only; models never write this). */
   settings?: FleshSettings;
 }

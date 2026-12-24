@@ -1,8 +1,3 @@
-/**
- * Sound games the two story checks must not fail (independent review of Milestone 2, verify M2 and M3):
- * open.key_early on an items gate or a shut holder, open.ending_unreachable on a choice behind a start the check
- * cannot judge.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -15,7 +10,6 @@ const vale = (mut: (s: GameSpec) => void): GameSpec => {
   mut(s);
   return parseSpec(s);
 };
-/** The mutation of open/mutations.test.ts: a chest in the first district holds the key a story mission hands out. */
 const strongbox = (s: GameSpec, gate?: { kind: string; ref: string; n: number }, region = "greenhollow") => {
   s.quests.find((q) => q.id === "q5_sunkey")!.rewards.push({ do: "give_item", ref: "sunkey", n: 1, at: "", text: "" });
   const ob = { ...structuredClone(s.objects[0] ?? {}), id: "old_strongbox", type: "chest", name: "Old Strongbox", region, at: "", item: "sunkey", flag: "", text: "", hidden: false, look: { tags: "iron box" } } as Record<string, unknown>;
@@ -33,7 +27,7 @@ describe("open.key_early leaves sound games alone", () => {
   it("a chest inside the district the key opens is not early", () => {
     const s = vale((x) => strongbox(x));
     const to = s.regions.flatMap((r) => r.connections).find((c) => c.gate?.kind === "key" && c.gate.ref === "sunkey")?.to;
-    if (!to) return; // the fixture gates an object, not a way, with this key: nothing to place behind it
+    if (!to) return;
     expect(earlyKeys(vale((x) => strongbox(x, undefined, to))).flatMap((k) => k.objects)).toHaveLength(0);
   });
 

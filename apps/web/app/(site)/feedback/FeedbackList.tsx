@@ -8,7 +8,6 @@ import styles from "./feedback.module.css";
 
 const KEY = "gen.feedbackKey";
 
-/** Groups feedback by game, newest feedback first; asks for the key when the server wants one. */
 export function FeedbackList() {
   const [key, setKey] = useState("");
   const [items, setItems] = useState<FeedbackListItem[]>();

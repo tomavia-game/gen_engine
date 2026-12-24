@@ -1,20 +1,3 @@
-/**
- * Recomputes the `summary` of every committed run file with the package's own `summariseSuite` and today's
- * metric definitions (scopes, `items`, `itemsKey`, the edit block), with no model call:
- *
- *   pnpm --filter @gen/evals exec tsx scripts/resummarise.ts [--raw <raw dir>] [--write]
- *
- * Items are left exactly as they are, except the edit items of image-gen runs whose pictures are in `<raw dir>`
- * (`<raw>/image-gen/<model>/<item>-r<rep>/raw.png`, default the package's out/raw): those are measured again with
- * today's edit measure, which adds `sizeRatio` and `keptBase`. A picture is used only when measuring it again
- * gives back every number the item already has (so it is the picture of this run, not of a later one), and the
- * script refuses to write when the new size check would change an item's verdict.
- *
- * For every summary key that existed before and still exists, mean, min, max, n and the spread must be unchanged,
- * except the image-gen sheet columns of runs that had edit items (they used to include the edits). Every changed
- * key is printed with the reason. Failures whose cause is known to be the engine (ENGINE_CAUSE) get the flag
- * `cause: "engine"` and a run note. Without `--write` nothing is written.
- */
 import { existsSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -39,7 +22,6 @@ const after: EvalRun[] = [];
 const report: string[] = [];
 const notRecomputed: string[] = [];
 
-/** Edit items measured again from their stored pictures; returns the new items and whether any changed. */
 async function remeasureEdits(run: EvalRun): Promise<{ items: EvalItem[]; touched: number }> {
   let touched = 0;
   const items: EvalItem[] = [];
@@ -66,16 +48,11 @@ async function remeasureEdits(run: EvalRun): Promise<{ items: EvalItem[]; touche
     const metrics = { ...it.metrics, sizeRatio: m.metrics.sizeRatio!, keptBase: m.independentOk ? 1 : 0 };
     if (metrics.keptBase !== it.metrics.editsPassed) throw new Error(`${run.id} ${it.item} r${it.rep}: keptBase ${metrics.keptBase} differs from the stored pass ${it.metrics.editsPassed}; nothing written`);
     touched++;
-    // Same key order as a fresh run would write is not needed: readers go by key.
     items.push({ ...it, metrics });
   }
   return { items, touched };
 }
 
-/**
- * Failures whose cause is known to be the engine, not the models, from a replay of their raw records. Each listed
- * item gets the flag `cause: "engine"` and the run the note; nothing else in those items changes.
- */
 const ENGINE_CAUSE: Record<string, { items: string[]; note: string }> = {
   "games--lineup-openai--20261214-a59dc7e": {
     items: ["side#1", "side#2", "side#3"],
@@ -83,7 +60,6 @@ const ENGINE_CAUSE: Record<string, { items: string[]; note: string }> = {
   },
 };
 
-/** The old Stat's numbers are unchanged (a file written before the spread fields gains them; that is an addition). */
 const same = (a: Stat, b: Stat) => a.mean === b.mean && a.min === b.min && a.max === b.max && a.n === b.n && (a.reps === undefined || (a.reps === b.reps && a.repMin === b.repMin && a.repMax === b.repMax));
 
 for (const old of before) {
@@ -104,7 +80,6 @@ for (const old of before) {
     if (!run.notes.includes(known.note)) run.notes.push(known.note);
   }
   run.summary = summariseSuite(run.suite, run.items);
-  // Nothing but the summary (and the added edit metrics and note) may move.
   const strip = (r: EvalRun) => JSON.stringify({ ...r, summary: {}, notes: [], items: r.items.map((i) => {
     const { cause: _c, ...flags } = i.flags ?? {};
     return { ...i, ...(i.flags ? { flags } : {}), metrics: Object.fromEntries(Object.entries(i.metrics).filter(([k]) => k !== "sizeRatio" && k !== "keptBase")) };
@@ -135,7 +110,6 @@ for (const old of before) {
 for (const l of report) console.log(l);
 for (const l of notRecomputed) console.log(`not recomputed: ${l}`);
 
-// Before and after, on the boards the reader checked.
 const entries = (runs: EvalRun[]): (RankEntry & { label: string })[] => {
   const newest = new Map<string, string>();
   for (const r of [...runs].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))) if (r.complete) newest.set(`${r.suite}|${r.subject.id}`, r.id);

@@ -1,16 +1,3 @@
-/**
- * Build mode and placing blocks.
- *
- * The `build` UI command enters build mode holding a block item ("" leaves it). The target
- * cell is InputFrame.cursor, or the cell in front of the player. In build mode Attack
- * places (repeating every BLOCKS.placeCooldown while held, onto new cells), Secondary
- * takes blocks down (anything, including what the player built), Next and Prev change the
- * block in hand; the weapons do not fire. Every refusal says why.
- *
- * Placing never blocks a way: roads, POI doors, exits and the start stay clear, and a
- * solid block that would leave the player's tile with no walkable neighbour is refused
- * ("You would be stuck"). Everything placed can be taken down again with Secondary.
- */
 import { BLOCKS, Button, Tile, type BuildView } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -23,17 +10,14 @@ import { hitCell, refuse } from "./mining";
 import { spawnPlacedObject } from "./objects";
 import { itemName } from "./crafting";
 
-/** Placement log length kept for build objectives (triples). */
 const LOG_MAX = 1024;
 
 export interface PlaceCheck {
   ok: boolean;
   why: string;
-  /** Block index the item places, 0 when it places nothing. */
   block: number;
 }
 
-/** The target cell in build mode: the pointer's cell, else the cell in front of the player. */
 export function buildTarget(g: Game): { x: number; y: number } {
   const c = g.input.cursor;
   if (c) return { x: Math.floor(c.x), y: Math.floor(c.y) };
@@ -43,7 +27,6 @@ export function buildTarget(g: Game): { x: number; y: number } {
   return { x: Math.floor(p.x) + dx, y: Math.floor(p.y) + dy };
 }
 
-/** Can this block item go on the cell (x, y) now, and if not, why (plain words for the HUD). */
 export function placeCheck(g: Game, item: string, x: number, y: number): PlaceCheck {
   const a = g.area;
   const t = blockTable(g);
@@ -84,7 +67,6 @@ function occupiedByObject(g: Game, cell: number): boolean {
   );
 }
 
-/** Would a solid block on `cell` leave the player's tile with no walkable neighbour? */
 function wouldTrap(g: Game, cell: number): boolean {
   const p = g.player;
   const px = Math.floor(p.x);
@@ -103,10 +85,6 @@ function wouldTrap(g: Game, cell: number): boolean {
   return true;
 }
 
-/**
- * Place a block item on a cell (build mode's Attack; bots and tests may call it directly).
- * Uses one of the item, records the edit and the placement, creates the block's object.
- */
 export function placeBlock(g: Game, item: string, x: number, y: number): PlaceCheck {
   const chk = placeCheck(g, item, x, y);
   if (!chk.ok) return chk;
@@ -121,13 +99,12 @@ export function placeBlock(g: Game, item: string, x: number, y: number): PlaceCh
   if (d.log.length > LOG_MAX * 3) d.log.splice(0, d.log.length - LOG_MAX * 3);
   if (def.object) spawnPlacedObject(g, cell);
   g.emit({ t: "block", state: "placed", block: def.id, x, y, progress: 1 });
-  if (def.kind === "station") g.hint("station", `Stand by your ${def.name} and open crafting with {craft} to use it.`);
-  if (def.object === "bed") g.hint("bed", "Sleep in your bed with {interact} when night falls. It also saves your game.");
+  if (def.kind === "station") g.hint("station", `Craft at your ${def.name} with {craft}.`);
+  if (def.object === "bed") g.hint("bed", "Sleep here at night with {interact}. It saves the game.");
   g.signal("block_placed", def.id, 1);
   return chk;
 }
 
-/** Enter build mode with a block item, or leave it with "". */
 export function setBuild(g: Game, item: string): void {
   const d = sv(g);
   if (!item) {
@@ -144,20 +121,15 @@ export function setBuild(g: Game, item: string): void {
     s.mode = "playing";
     if (s.open) s.open.menu = null;
   }
-  g.hint("build_mode", "Place with {attack}, take blocks down with {secondary}. {build} leaves build mode.");
+  g.hint("build_mode", "{attack} places, {secondary} removes, {build} leaves.");
 }
 
-/** Block items the player holds, in spec order, for Next and Prev in build mode. */
 function heldBlockItems(g: Game): string[] {
   const t = blockTable(g);
   const inv = g.d.state.player.inventory;
   return g.spec.items.filter((i) => t.placeOf.has(i.id) && (inv[i.id] ?? 0) > 0).map((i) => i.id);
 }
 
-/**
- * Before the player controller (prePlayer): in build mode the attack buttons place and take
- * down instead of firing weapons.
- */
 export function tickBuild(g: Game): void {
   const d = sv(g);
   const b = d.build;
@@ -195,7 +167,6 @@ export function tickBuild(g: Game): void {
   }
 }
 
-/** state.open.build: what is in hand and whether it can go on the target cell. */
 export function buildView(g: Game, prev: BuildView | null): BuildView | null {
   const b = sv(g).build;
   if (!b) return null;

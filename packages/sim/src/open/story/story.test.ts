@@ -1,11 +1,3 @@
-/**
- * The story system on the hand-built open world, with a copy of the city fixture that
- * has acts, endings, calls, a rival and stealth stages set: calls (timing, queue, gap,
- * waiting behind menus, dismiss, the dead and the unknown, begin calls on a retry), acts
- * (the banner, act_began, the act condition, missions held back, injection), endings
- * (chosen, by condition, none), stealth (sneaking, cones, walls, the meter behind the
- * spotted fail), saving mid-call and mid-tail, replay, and a game without any of it.
- */
 import { describe, expect, it } from "vitest";
 import { Button, Flag, STORY, type GameSpec, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -26,7 +18,6 @@ import { rideAt } from "../vehicles/testkit";
 const CITY = "open_saltmarrow";
 const ROAD_Y = 33.5;
 
-/** The city fixture with its acts replaced by test ones and endings: missions 1-2b act 1, 3-4 act 2, 5, 5b and the finale act 3. */
 function storySpec(mut?: (s: GameSpec) => void): GameSpec {
   return openSpec(CITY, false, (s) => {
     const acts: Record<string, number> = {
@@ -59,8 +50,6 @@ const bare = (mut?: (s: GameSpec) => void) => openSpec(CITY, true, mut);
 const ev = <T extends SimEvent["t"]>(list: SimEvent[], t: T) => list.filter((e): e is Extract<SimEvent, { t: T }> => e.t === t);
 const call = (ref: string, text: string) => ({ do: "call", ref, text });
 
-/* --------------------------------------------------------------- calls */
-
 describe("calls", () => {
   it("show the caller's name and the text for base plus per character, without stopping play", () => {
     const g = game(bare((s) => (s.rules = [rule({ id: "r", on: "game_start", do: [call("rook_tamsin", "Kid, the van is at the pier.")] })])));
@@ -82,7 +71,6 @@ describe("calls", () => {
     expect(g.state.open!.call?.text).toBe("One.");
     g.step(input({ ui: { type: "call_dismiss" } }));
     expect(g.state.open!.call).toBeUndefined();
-    // The gap, then the next one; a menu in between holds the queue.
     g.step(input({ ui: { type: "menu", menu: "map" } }));
     expect(g.state.mode).toBe("menu");
     run(g, Math.ceil(STORY.callGap * 60) + 30);
@@ -102,7 +90,6 @@ describe("calls", () => {
     const benny = live(g).find((e) => e.kind === "npc" && e.ref === "benny_quill");
     if (benny) benny.alive = false;
     else {
-      // Benny is not streamed in: his spawn is gone for good.
       for (const aid in g.world.areas) {
         const sp = g.world.areas[aid]!.spawns.find((x) => x.kind === "npc" && x.ref === "benny_quill");
         if (sp) (g.d.areas[aid] ??= { gone: [], objs: {}, tiles: {}, visited: false }).gone.push(sp.uid);
@@ -126,7 +113,6 @@ describe("calls", () => {
     const first = run(g, 2);
     expect(ev(first, "call").length).toBe(1);
     g.step(input({ ui: { type: "call_dismiss" } }));
-    // Fail the stage and retry it.
     failStage(g, "m", "Test.");
     expect(g.state.mode).toBe("failed");
     g.step(input({ ui: { type: "retry" } }));
@@ -148,8 +134,6 @@ describe("calls", () => {
     expect(stateHash(h)).toBe(stateHash(g));
   });
 });
-
-/* ---------------------------------------------------------------- acts */
 
 describe("acts", () => {
   it("act 1 begins at the start; the act rises when its story missions are done", () => {
@@ -179,23 +163,19 @@ describe("acts", () => {
 
   it("a later act's mission is not offered before the earlier act is done, whatever its requirements say", () => {
     const g = game(storySpec((s) => {
-      // A hand-written slip: the act 2 mission needs nothing, and Rook would offer it first.
       const m3 = s.quests.find((q) => q.id === "m3_runner")!;
       m3.mission!.requires = [];
       s.quests = [m3, ...s.quests.filter((q) => q !== m3)];
     }));
     run(g, 2);
-    // Rook's marker is for an act 1 mission, not the act 2 one.
     const marks = g.state.open!.markers.filter((m) => m.id.startsWith("mission:"));
     expect(marks.some((m) => m.id === "mission:m3_runner")).toBe(false);
     expect(marks.some((m) => m.id === "mission:m1_wheels")).toBe(true);
-    // Talking to Rook offers the act 1 mission.
     g.signal("interact", "rook_tamsin", 0);
     run(g, 1);
     expect(g.state.mode).toBe("offer");
     expect(g.state.open!.offer?.quest).toBe("m1_wheels");
     g.step(input({ ui: { type: "decline" } }));
-    // Act 1 done: now it may be offered.
     g.inject({ quests: { m1_wheels: -1, m2_hot_cargo: -1, m2b_loft: -1 } });
     run(g, 2);
     expect(g.state.open!.markers.some((m) => m.id === "mission:m3_runner")).toBe(true);
@@ -208,8 +188,6 @@ describe("acts", () => {
     expect(g.state.open!.act).toBeUndefined();
   });
 });
-
-/* ------------------------------------------------------------- endings */
 
 describe("endings", () => {
   const winSpec = (mut?: (s: GameSpec) => void) => storySpec((s) => {
@@ -257,9 +235,6 @@ describe("endings", () => {
   });
 });
 
-/* ------------------------------------------------------------- stealth */
-
-/** A hostile Nightjar thug standing still at (x, y), looking along `dir`. */
 function watcher(g: Game, x: number, y: number, dir: number): Entity {
   const e = put(g, "nightjar_thug", x, y);
   e.ai.owProv = true;
@@ -267,7 +242,6 @@ function watcher(g: Game, x: number, y: number, dir: number): Entity {
   return e;
 }
 
-/** Freeze a watcher in place (its AI would turn it toward the player). */
 function freeze(e: Entity): void {
   e.vx = e.vy = 0;
   e.speedMul = 0;
@@ -305,15 +279,12 @@ describe("stealth", () => {
     expect(watcherSees(g, e, 104.5, ROAD_Y, false)).toBeGreaterThan(0);
     expect(watcherSees(g, e, 104.5, ROAD_Y, true)).toBe(-1);
     expect(watcherSees(g, e, 108, ROAD_Y, true)).toBeGreaterThan(0);
-    // Behind it, out of hearing.
     expect(watcherSees(g, e, 116.5, ROAD_Y, false)).toBe(-1);
-    // Out of range ahead.
     expect(watcherSees(g, e, 110.5 - STORY.sight - 1, ROAD_Y, false)).toBe(-1);
   });
 
   it("walls block a watcher's sight", () => {
     const g = game(bare());
-    // A solid tile with open ground three tiles either side on the same row.
     let found: { x: number; y: number } | null = null;
     for (let y = 40; y < 200 && !found; y++) {
       for (let x = 40; x < 200; x++) {
@@ -328,7 +299,7 @@ describe("stealth", () => {
     while (g.grid.at(wx, found!.y) === 1) wx--;
     let px = found!.x + 1;
     while (g.grid.at(px, found!.y) === 1) px++;
-    if (px - wx > STORY.sight) return; // a building too wide to test the line through
+    if (px - wx > STORY.sight) return;
     place(g, px + 0.5, found!.y + 0.5);
     const e = watcher(g, wx + 0.5, found!.y + 0.5, 0);
     freeze(e);
@@ -351,20 +322,17 @@ describe("stealth", () => {
     const e = watcher(g, 110.5, ROAD_Y, Math.PI);
     run(g, 1);
     freeze(e);
-    // In sight: the meter fills, but not at once.
     run(g, 20, {});
     freeze(e);
     expect(g.state.mode).toBe("playing");
     expect(g.state.open!.stealth!.notice).toBeGreaterThan(0);
     expect(g.state.open!.stealth!.notice).toBeLessThan(1);
     expect(g.state.open!.stealth!.watchers?.some((w) => w.entity === e.id)).toBe(true);
-    // Break away out of range: it drains.
     place(g, 80.5, ROAD_Y);
     const out = run(g, Math.ceil(STORY.noticeDrain * 60) + 10);
     expect(g.state.mode).toBe("playing");
     expect(g.state.open!.stealth!.notice).toBe(0);
     expect(ev(out, "stealth").map((x) => x.state)).toContain("hidden");
-    // Stay in sight: spotted, and the stage fails with the old reason.
     place(g, 105.5, ROAD_Y);
     for (let i = 0; i < 200 && g.state.mode === "playing"; i++) {
       freeze(e);
@@ -393,8 +361,6 @@ describe("stealth", () => {
   });
 });
 
-/* ---------------------------------------------------------------- tail */
-
 describe("tail", () => {
   const tailSpec = (to = "palm_gazebo") => bare((s) => {
     s.quests = [quest({
@@ -412,7 +378,6 @@ describe("tail", () => {
     return live(g).find((e) => e.kind === "npc" && e.ref === "ines_larkspur")!;
   }
 
-  /** Follow at about `gap` tiles behind, on the target's own trail. */
   function follow(g: Game, ines: Entity, gap: number, ticks: number): void {
     const trail: { x: number; y: number }[] = [];
     for (let i = 0; i < ticks && g.state.mode === "playing" && g.d.quests[0]!.state === "active"; i++) {
@@ -481,7 +446,6 @@ describe("tail", () => {
   it("the target steps round a parked car in its way rather than walk into it for good", () => {
     const g = game(tailSpec("pier_four"));
     const ines = startTail(g);
-    // Stay put until the target is 10 tiles off, then walk its trail 10 tiles behind.
     const trail: { x: number; y: number }[] = [];
     const shadow = (ticks: number) => {
       for (let i = 0; i < ticks && g.d.quests[0]!.state === "active" && !g.state.open!.failed; i++) {
@@ -492,7 +456,6 @@ describe("tail", () => {
       }
     };
     shadow(60 * 4);
-    // A van three tiles ahead, just across the line the target walks (as a car the player left on the kerb).
     const k = Math.hypot(ines.vx, ines.vy);
     expect(k).toBeGreaterThan(0);
     const fx = ines.vx / k;
@@ -518,8 +481,6 @@ describe("tail", () => {
       }
     };
     shadow(60 * 2);
-    // Round A acceptance, city seed 4: the player's car and a parked sedan either side of a walking target, and
-    // the kerb behind her. Here: cars on all four sides, so no sidestep gets her out.
     for (const [dx, dy] of [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]] as const) {
       const v = spawnVehicle(g, "sedan", ines.x + dx, ines.y + dy)!;
       v.x = ines.x + dx;
@@ -544,8 +505,6 @@ describe("tail", () => {
       }
     };
     shadow(60 * 2);
-    // A sedan standing on the next corner of the route (from a real run: the target circled it for a minute,
-    // aiming at a point under the car and sidestepping back and forth).
     const rec = story(g).tail!;
     const i = rec.path.findIndex((q, k) => k >= rec.pi && k < rec.path.length - 1 && Math.hypot(q.x - ines.x, q.y - ines.y) > 5);
     expect(i).toBeGreaterThanOrEqual(0);
@@ -554,7 +513,6 @@ describe("tail", () => {
     const k = Math.hypot(corner.x - prev.x, corner.y - prev.y) || 1;
     const ux = (corner.x - prev.x) / k;
     const uy = (corner.y - prev.y) / k;
-    // As in that run: half a tile short of the corner and a little to one side, covering the point.
     spawnVehicle(g, "sedan", corner.x - ux * 0.5 - uy * 0.7, corner.y - uy * 0.5 + ux * 0.7);
     shadow(60 * 20);
     expect(g.state.open!.failed).toBeFalsy();
@@ -575,13 +533,11 @@ describe("tail", () => {
     const start = { x: mine.x, y: mine.y };
     const van = live(g).find((e) => e.kind === "vehicle" && e.ref === "courier_van")!;
     expect(van).toBeTruthy();
-    // Within the start distance it sets off, nose first along its route.
     run(g, 1);
     const c = van.ai.c as { m: string; pts: { x: number; y: number }[] };
     expect(c.m).toBe("route");
     const lead = c.pts.find((q) => Math.hypot(q.x - van.x, q.y - van.y) > 2)!;
     expect(Math.cos(Math.atan2(lead.y - van.y, lead.x - van.x) - van.dir)).toBeGreaterThan(0.5);
-    // Close in front of it (meeting it head on): no notice.
     const keep = (k: number, ticks: number) => {
       for (let i = 0; i < ticks && g.state.mode === "playing"; i++) {
         mine.x = van.x + Math.cos(van.dir) * k;
@@ -593,7 +549,6 @@ describe("tail", () => {
     };
     keep(5, 30);
     expect(story(g).tail!.notice).toBe(0);
-    // As close behind it: the notice fills, then it spots the player.
     keep(-5, Math.ceil(STORY.noticeFill * 60) + 30);
     expect(g.state.open!.failed?.why).toBe("Ines Larkspur spotted you.");
     g.step(input({ ui: { type: "retry" } }));
@@ -617,8 +572,6 @@ describe("tail", () => {
     expect(story(h).tail).toEqual(story(g).tail);
   });
 });
-
-/* -------------------------------------------------------- determinism */
 
 describe("replay and games without the story", () => {
   it("an input stream replays to the same state with calls, acts and sneaking", () => {
@@ -644,7 +597,6 @@ describe("replay and games without the story", () => {
     expect(o.call).toBeUndefined();
     expect(o.stealth).toBeUndefined();
     expect(g.player.flags & Flag.Sneaking).toBe(0);
-    // The sneak button without the ability changes nothing.
     const a = game(openSpec(CITY, false, plain));
     const b = game(openSpec(CITY, false, plain));
     run(a, 300, { moveX: 1 });

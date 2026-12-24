@@ -1,19 +1,3 @@
-/**
- * Which stored games the side-view boss fairness fixes of stream G change (docs/feedback/streams/g-difficulty.md,
- * "The fairness floor's proof (tall bosses)"). Walks every stored bundle and fixture and prints, per side-view
- * boss, which fix can touch its fight:
- *
- * - height: the body harms only near the ground (harmBand: tall for the player's jump tier, grounded)
- * - width: ... and only near its middle (harmHalfWidth: also too wide for the player's run speed tier)
- * - fan: the fan gap, whenever the player has neither a dash nor a double jump at the volley (any size)
- * - bombs: bomb_lob marks moved in to what an arc reaches (any size, far targets only)
- * - stalk: a tall stalking boss with sweep_melee or shield_phase stops out of their reach
- *
- * "Dash/double jump at the boss" is "yes" when the player starts with it, "no" when the game has no way to
- * grant it, and "unknown" when an item or action grants it somewhere (whether before the boss is not derived).
- *
- *   pnpm --filter @gen/verify exec tsx scripts/floor-inventory.ts [--md]
- */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { SIDE, t5 } from "@gen/spec";
@@ -41,7 +25,6 @@ function* jsonFiles(dir: string): Generator<string> {
   }
 }
 
-/** docs/study: only the published bundles (data/ holds working copies and repros of the same games). */
 const wanted = (p: string) => !p.includes("/docs/study/") || p.includes("/bundles/");
 
 function* specsIn(o: unknown): Generator<Spec> {
@@ -53,7 +36,6 @@ function* specsIn(o: unknown): Generator<Spec> {
   }
 }
 
-/** Does anything in the game grant `ability` (an ability item, or a grant_ability action anywhere)? */
 function granted(s: Spec, ability: string): boolean {
   if ((s.items ?? []).some((i: Spec) => i.kind === "ability" && i.ref === ability)) return true;
   let found = false;
@@ -100,7 +82,6 @@ function rows(file: string, s: Spec): Row[] {
     const pats = new Set<string>((b.phases ?? []).flatMap((ph: Spec) => (ph.attacks ?? []).map((a: Spec) => a.pattern)));
     const dash = atBoss(s, "dash");
     const dj = atBoss(s, "double_jump");
-    // The fan gap is on whenever the player has neither at the volley.
     const fan = !pats.has("fan") ? "" : dash === "yes" || dj === "yes" ? "" : dash === "no" && dj === "no" ? "yes" : "unless dash or double jump picked up";
     out.push({
       file, title: s.meta.title ?? "", boss: b.id, scale, movement: b.movement, flying: !!b.flying, tiers: `${s.player.jump ?? 3}/${s.player.speed ?? 3}`,

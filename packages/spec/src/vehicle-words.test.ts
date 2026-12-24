@@ -27,15 +27,12 @@ describe("vehicle words (#90)", () => {
   });
 
   it("with no vehicle named, the words follow what the player is in, else what the game has", () => {
-    // Woolwind: two goats, a cart and a skimmer, and the player starts on a goat.
     const woolwind = { vehicles: [v("bramble", "mount"), v("cloudhorn", "mount"), v("wool_cart", "cart"), v("breeze_skiff", "hover")], open: { startVehicle: "bramble" } };
     expect(gameVehicleWords(woolwind).Go).toBe("Ride");
     expect(gameVehicleWords(woolwind, "cart").Go).toBe("Drive");
     expect(gameVehicleWords({ vehicles: [v("a", "mount"), v("b", "mount")] }).getIn).toBe("get on");
     expect(gameVehicleWords({ vehicles: [v("a", "boat")] }).Go).toBe("Sail");
-    // Land vehicles agreeing decide over a boat on the side.
     expect(gameVehicleWords({ vehicles: [v("a", "mount"), v("b", "boat")] }).Go).toBe("Ride");
-    // A city of cars, bikes and boats keeps "drive", though the player starts on a scooter.
     expect(gameVehicleWords(OPEN_FIXTURES.open_saltmarrow!).Go).toBe("Drive");
     expect(gameVehicleWords({ vehicles: [] }).Go).toBe("Drive");
     expect(gameVehicleWords({}).noun).toBe("vehicle");

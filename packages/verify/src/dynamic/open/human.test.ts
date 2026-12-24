@@ -1,8 +1,3 @@
-/**
- * The open-world human pass (stream G): judging a boss from a person's chains of attempts, steering, the pace
- * estimate, and the timer, night and hunger checks. The fights with real profiles on both reference games at the
- * three difficulties are in human.acceptance.test.ts (a few minutes; GEN_OPEN_HUMAN=1).
- */
 import { describe, expect, it } from "vitest";
 import { HUMAN, HUMAN_OPEN, HUMAN_PASS, parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -26,7 +21,6 @@ describe("a boss as a person meets it (the regional judging, human/stage.ts)", (
   it("is trivial at tough only when every seed wins at the first try barely touched", () => {
     const pass = HUMAN_PASS.tough;
     const limit = triesToMeasure(HUMAN.practised, pass);
-    // Tough's window starts at the first try: a practised player winning at once with most of their health gone is right.
     expect(judgeBoss("b", [chain(win(60, 70)), chain(win(61, 80)), chain(win(63, 75))], pass, limit).verdict).toBe("ok");
     expect(judgeBoss("b", [chain(win(60, 10)), chain(win(61, 20)), chain(win(63, 15))], pass, limit).verdict).toBe("trivial");
   });
@@ -45,7 +39,6 @@ describe("a person's pace from the bot's run", () => {
   it("measures the bot's cadence and slows fighting to the person's rate, but not work", () => {
     expect(f.botGap).toBeCloseTo(20 / 60, 2);
     expect(f.fight).toBeGreaterThan(1);
-    // Mining and chopping are not held to the fight's press rate (Moment.work): only lapses and slips.
     expect(f.work).toBeLessThan(f.fight);
     expect(f.work).toBeLessThan(1.05);
     expect(f.travel).toBeGreaterThan(1);
@@ -64,7 +57,6 @@ describe("a person's pace from the bot's run", () => {
   });
 });
 
-/** The relays mission of the city with its timed stage at this tier, played by the bot from its planned start. */
 function relays(tier: number): { spec: GameSpec; run: MissionRun } {
   const raw = structuredClone(OPEN_FIXTURES.open_saltmarrow) as { quests: { id: string; stages: { timer?: number }[] }[] };
   raw.quests.find((q) => q.id === "m5_relays")!.stages[0]!.timer = tier;
@@ -75,8 +67,6 @@ function relays(tier: number): { spec: GameSpec; run: MissionRun } {
 
 describe("timers against a person's pace", () => {
   it("flag a clock the bot beats but a newcomer would not, and pass the generous tier", () => {
-    // Measured (seed 1): tier 3 gives 32 s, the bot used 29.5 and a newcomer is estimated at 37; tier 1 gives 46 s,
-    // the bot used 34 and our average player is estimated at 39.
     for (const [tier, difficulty, tight] of [[3, "relaxed", true], [1, "standard", false]] as const) {
       const { spec, run } = relays(tier);
       expect(run.outcome).toBe("done");
@@ -118,15 +108,12 @@ describe("the pass gives the same answer on a slow machine", () => {
     const finale = plan.missions.find((m) => m.kind === "finale")!;
     const { run } = playMission(spec, world, 1, finale);
     expect(run.bossStarts?.length).toBeGreaterThan(0);
-    // A small purse keeps the test short; the rule is the same at any size.
     const args = { spec, worldFor: () => world, runs: [run], balance: {}, plan, difficulty: "standard" as const, seeds: 2, fightSeconds: 150, replay: false };
     const strip = (r: ReturnType<typeof openHumanPass>) => ({ ...openHumanReport(r), ms: 0 });
     const a = openHumanPass(args, HUMAN_OPEN.budgetMs);
     const b = openHumanPass(args, HUMAN_OPEN.budgetMs * 100);
     expect(b.balance).toEqual(a.balance);
     expect(strip(b)).toEqual(strip(a));
-    // (With 150 s for two seeds the purse leaves the second seed no attempt: since code review 5, M4, it is a cut chain and
-    // the boss "unproven" rather than judged on one seed. The point here is that both clocks give the same answer.)
     expect(a.bosses[0]!.verdict).not.toBe("hard");
     const none = openHumanPass(args, 0);
     expect(none.issues.filter((i) => i.code === "human.boss_unmeasured").map((i) => i.severity)).toEqual(["warn"]);

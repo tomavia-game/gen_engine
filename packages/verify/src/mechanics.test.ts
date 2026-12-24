@@ -1,13 +1,3 @@
-/**
- * #50: text that promises what the game lacks (`text.promise_unkept`, mechanics.ts), on the six games of the
- * 2026-12-14 playthrough study. The specs are the shipped `bundle.json` specs of the study's data folders
- * (`docs/study/2026-12-14/data/<slug>/bundle.json` on the study branch), stored spec-only under
- * packages/pipeline/src/testing/study/. Every detector is held quiet on the four fixtures.
- *
- * The second block holds the sentences of the independent review of the first version (findings 1 to 10):
- * true instructions the detectors read as false. Each is asserted to raise no hit at all, or only a warning
- * that is not `certain` where the review says the line is doubtful rather than false.
- */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,7 +26,6 @@ describe("text.promise_unkept: mechanics (#50)", () => {
     const s = study("drowned-archive");
     const hits = of(s, "gift");
     expect(hits.map((h) => [h.sentence, h.certain])).toEqual([["Take this Book Shield.", true], ["Take this Cork Vest so you can swim there.", false]]);
-    // The verify report carries them as text.promise_unkept, with the truth in the message.
     const issues = staticCheck(s).issues.filter((i) => i.code === "text.promise_unkept" && /Take this Book Shield/.test(i.message));
     expect(issues[0]!.message).toMatch(/find it in a chest in Upper Stacks/);
   });
@@ -50,9 +39,7 @@ describe("text.promise_unkept: mechanics (#50)", () => {
     ]);
     const rc = of(study("ringside-couriers"), "source");
     expect(rc.map((h) => [h.sentence, h.replace, h.certain])).toEqual([
-      // Doc Ilsa's mission does hand over a Dart Pistol; the player also starts with one: true, so only a warning.
       ["Doc Ilsa gives it to you after your first story mission.", undefined, false],
-      // The boots come from Brakka's mission and a chest at the Tide Crew Hangout; Pier Nine is neither, and no one line says both.
       ["A gift from the Tide Crew at Pier Nine.", undefined, false],
     ]);
     expect(of(study("cannery-row"), "source").map((h) => [h.sentence, h.certain])).toEqual([["Maggie gives it to you.", false]]);
@@ -61,7 +48,6 @@ describe("text.promise_unkept: mechanics (#50)", () => {
   it("kill: \"kill Lou Gatto\" for a character nobody fights (cannery-row-04): a warning, since Lou belongs to a faction of an open world", () => {
     const h = of(study("cannery-row"), "kill");
     expect(h.map((x) => [x.path, x.clause?.trim(), x.certain])).toEqual([["quests[10].desc", "and kill Lou Gatto", false]]);
-    // Without the faction, nothing in the game can fight him: certain.
     const s = study("cannery-row");
     delete s.npcs.find((n) => n.id === "lou_gatto")!.faction;
     expect(of(s, "kill").map((x) => x.certain)).toEqual([true]);
@@ -71,7 +57,6 @@ describe("text.promise_unkept: mechanics (#50)", () => {
     expect(of(study("cannery-row"), "ability").map((h) => [h.sentence, h.why, h.certain])).toEqual([["You get the sneak skill and Tommy's thanks.", "promises sneak, but the player starts with it", true]]);
     const sky = of(study("sky-shepherd"), "ability");
     expect(sky.map((h) => [h.path, h.clause?.trim(), h.why, h.certain])).toEqual([["quests[9].desc", ", and you learn to climb the misty ledges", "teaches climb, but nothing in the game needs it", false]]);
-    // With roofs to climb, the lesson is kept.
     const roofs = study("sky-shepherd");
     roofs.open!.explore!.roofs = 2;
     expect(of(roofs, "ability")).toEqual([]);
@@ -83,7 +68,6 @@ describe("text.promise_unkept: mechanics (#50)", () => {
     expect(h.map((x) => x.path)).toEqual(expect.arrayContaining(["lose.text", "text.goal", "rules[0].do[1].text", "dialogues[0].nodes[3].text"]));
     expect(h.find((x) => x.path === "text.goal")!.clause?.trim()).toBe("and keep the Lantern Pumpkins safe until dawn");
     expect(Object.fromEntries(h.map((x) => [x.path, x.certain]))).toMatchObject({ "lose.text": true, "text.goal": true, "objects[3].text": true, "rules[0].do[1].text": false, "dialogues[0].nodes[3].text": false, "text.intro[2]": false });
-    // A defend stage on one of them keeps every such line.
     const kept = study("pumpkin-watch");
     kept.quests[0]!.stages[1]!.objective = { type: "defend", ref: kept.objects[0]!.id, to: "", n: 30 };
     expect(of(kept, "guard")).toEqual([]);
@@ -91,7 +75,6 @@ describe("text.promise_unkept: mechanics (#50)", () => {
 
   it("enemy: the Night Porter and the Steam Valves the built world never places (hotel-heron-08): warnings, the generator decides", () => {
     const s = study("hotel-heron");
-    // The spec lists them in their regions, so only the built world tells.
     expect(of(s, "enemy")).toEqual([]);
     const world = buildWorld(s, s.meta.seed);
     const h = worldEnemyHits(s, world);
@@ -100,7 +83,6 @@ describe("text.promise_unkept: mechanics (#50)", () => {
       ["regions[3].intro", "Cold Cellar: Steam Valves and Cellar Mice guard the Ice Room."],
     ]));
     expect(h.filter((x) => x.certain)).toEqual([]);
-    // A world that places a porter in the Guest Wing keeps the banner.
     const area = Object.values(world.areas).find((a) => a.regionId === "guest_wing")!;
     area.spawns.push({ ...area.spawns[0]!, kind: "enemy", ref: "night_porter", uid: "porter_test" } as unknown as (typeof area.spawns)[number]);
     expect(worldEnemyHits(s, world).some((x) => x.path === "regions[1].intro")).toBe(false);
@@ -124,22 +106,17 @@ describe("text.promise_unkept: mechanics (#50)", () => {
     const da = study("drowned-archive");
     expect(sourceLine(da, "book_shield")).toBe("Find it in a chest in Upper Stacks.");
     expect(sourceLine(da, "steel_quill")).toBe("Buy it from Tobb in Quillby Town.");
-    // Sold and dropped: no one line says where; the sentence is dropped rather than half true.
     expect(sourceLine(da, "lantern_oil")).toBe("");
   });
 });
 
-/* ------------------------------------------------- the review's false positives */
-
 type Raw = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/** Saltmarrow (start abilities sprint, hotwire, climb, vault) with `edit` applied to its raw JSON. */
 function salt(edit: (s: Raw) => void = () => {}): GameSpec {
   const s = structuredClone(FIXTURES.open_saltmarrow!) as unknown as Raw;
   edit(s);
   return parseSpec(s);
 }
-/** Captain Marrow's first line (Rook has no conversation in the fixture). */
 const marrowNode = (s: Raw) => s.dialogues.find((d: Raw) => d.id === "marrow_talk").nodes[0];
 const addItem = (s: Raw, id: string, name: string, kind: string, desc = "") => s.items.push({ id, name, kind, desc, look: structuredClone(s.items[0].look) });
 const addNpc = (s: Raw, id: string, name: string) => s.npcs.push({ ...structuredClone(s.npcs.find((n: Raw) => n.id === "benny_quill")), id, name, dialogue: "", shop: [], barks: [] });
@@ -151,7 +128,6 @@ describe("the review's sentences (findings 1 to 10): true lines are not promises
       x.quests[1].desc = "Bring the crate to Rook. If you get spotted, sprint for the gate.";
     });
     expect(of(s, "ability")).toEqual([]);
-    // The same words with the ability as the object are a lesson for what the player already has.
     const learn = salt((x) => { x.quests[0].desc = "Steal the van. You get the climb skill."; });
     expect(of(learn, "ability").map((h) => [h.sentence, h.certain])).toEqual([["You get the climb skill.", true]]);
   });
@@ -168,7 +144,6 @@ describe("the review's sentences (findings 1 to 10): true lines are not promises
       marrowNode(x).text = "Take this road north to the docks, then find the Moon Key. Here's the plan: find the Iron Key in the Crypt. Do you have these Shells yet?";
     });
     expect(of(s, "gift")).toEqual([]);
-    // A real hand-over of the same key, which nothing of Marrow's gives, is one.
     const given = salt((x) => { addItem(x, "moon_key", "Moon Key", "key"); marrowNode(x).text = "Take this Moon Key."; });
     expect(of(given, "gift").map((h) => [h.sentence, h.certain])).toEqual([["Take this Moon Key.", true]]);
   });
@@ -181,7 +156,6 @@ describe("the review's sentences (findings 1 to 10): true lines are not promises
       x.quests[1].desc = "Bring the crate to Rook. They will kill Rook if we wait.";
     });
     expect(of(s, "kill")).toEqual([]);
-    // Vesper Kade belongs to the Nightjar: in an open world a faction member can be attacked, so the fight is a warning.
     const member = salt((x) => { x.quests[4].desc = "Kill Vesper Kade in the penthouse."; });
     expect(of(member, "kill").map((h) => [h.sentence, h.certain])).toEqual([["Kill Vesper Kade in the penthouse.", false]]);
     const plain = salt((x) => { x.quests[4].desc = "Kill Vesper Kade in the penthouse."; delete x.npcs.find((n: Raw) => n.id === "vesper_kade").faction; });
@@ -211,14 +185,12 @@ describe("the review's sentences (findings 1 to 10): true lines are not promises
   });
 
   it("7. an animal's or an open world's enemy drop has no recorded place: a district named in the item text is not called wrong", () => {
-    // A hide only the Red Deer gives; the deer roams every district without streets (no regions listed).
     const vale = structuredClone(FIXTURES.open_sundered_vale!) as unknown as Raw;
     addItem(vale, "deer_hide", "Deer Hide", "material", "A Red Deer drops it in Stonebarrow Hills.");
     const deer = vale.creatures.find((c: Raw) => c.id === "red_deer");
     deer.regions = [];
     deer.drops.push({ item: "deer_hide", n: 1 });
     expect(of(parseSpec(vale), "source")).toEqual([]);
-    // The Watch Officer is in no region's mix: an open world sends it wherever the law goes.
     const s = salt((x) => {
       addItem(x, "brass_tag", "Brass Tag", "collectible", "A Watch Officer drops it in Palm Heights.");
       x.enemies.find((e: Raw) => e.id === "watch_officer").drops.push({ item: "brass_tag", chance: 0.5 });
@@ -234,7 +206,6 @@ describe("the review's sentences (findings 1 to 10): true lines are not promises
       x.quests[0].desc = "Head to Crow Hill, then meet Rook at the Wolf Den. Go as the crow flies.";
     });
     expect(of(s, "enemy")).toEqual([]);
-    // The kind itself, named on its own, is never placed: certain.
     const named = salt((x) => {
       x.enemies.push({ ...structuredClone(x.enemies[0]), id: "crow", name: "Crow" });
       x.quests[0].desc = "Watch out for the Crow on the docks.";
@@ -251,7 +222,6 @@ describe("the review's sentences (findings 1 to 10): true lines are not promises
     });
     expect(of(s, "buy")).toEqual([]);
     expect(of(s, "effect")).toEqual([]);
-    // Experience from an item that is no xp upgrade is still false.
     const seed = salt((x) => { addItem(x, "moon_seed", "Moon Seed", "collectible", "Fills your level bar."); });
     expect(sure(seed, "effect")).toEqual(["Fills your level bar."]);
   });

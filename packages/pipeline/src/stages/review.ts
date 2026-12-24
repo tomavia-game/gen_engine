@@ -1,18 +1,3 @@
-/**
- * The content review (docs/OPENWORLD.md, "Mature content", step 7).
- *
- * For a game whose creator confirmed 18+, one small-model call reads every
- * player-facing string of the final spec once and reports lines that break one of
- * the four CONTENT_LIMITS, each with a rewrite that keeps the line's job inside the
- * limits. Rewrites that fit the line's length are applied; any other violating line
- * is stripped (emptied). The deterministic term check (V1's `text.limit`) runs in
- * verification for every game; this review is the model's second look at mature
- * games, whose text is deliberately less restrained.
- *
- * A failure or refusal of the review is recorded as a note and the spec is returned
- * unchanged; the review itself is never rephrased or retried to get past a refusal.
- * It keeps REVIEW_FLOOR_MS of its own even when the run is behind schedule.
- */
 import { CONTENT_LIMITS, type GameSpec } from "@gen/spec";
 import { collectText, type TextString } from "@gen/verify";
 import { scrubText } from "../protected";
@@ -38,11 +23,6 @@ export const contentReviewSchema = () =>
 export type ContentReviewOut = Infer<ReturnType<typeof contentReviewSchema>>;
 export type Violation = ContentReviewOut["violations"][number];
 
-/**
- * The review's own time, kept even when the run is past its deadline: a full spec takes
- * the small model about 15 to 20 s to read, and a mature game should not ship without
- * its second look because verification ran long.
- */
 export const REVIEW_FLOOR_MS = REGIONAL_BUDGET.reviewFloorMs;
 
 export interface ReviewResult {
@@ -53,16 +33,10 @@ export interface ReviewResult {
   skipped?: string;
 }
 
-/**
- * Every player-facing string of a spec: verify's collectText, which covers the text the
- * fleshing-out round added too (barks, bystander lines, notes, calls, act titles and
- * intros, endings, side job, property and animal names), so the review reads all of it.
- */
 export function reviewStrings(spec: GameSpec): TextString[] {
   return collectText(spec);
 }
 
-/** Text the reviewer reads: every non-empty player-facing string and look tag, one per line. */
 export function reviewText(strings: readonly TextString[]): string {
   return strings.filter((s) => s.text.trim()).map((s) => `${s.path}: ${s.text.replace(/\s+/g, " ")}`).join("\n");
 }
@@ -88,11 +62,6 @@ export async function contentReview(run: Run, spec: GameSpec, policy: ContentPol
   return { ...applyViolations(spec, out.violations ?? [], strings), violations: out.violations ?? [] };
 }
 
-/**
- * Applies a review: each reported path that exists gets its rewrite when the rewrite
- * is non-empty, within the line's limit and free of protected names; otherwise the
- * line is emptied. Paths the reviewer invented are ignored. Pure; returns a copy.
- */
 export function applyViolations(spec: GameSpec, violations: readonly Violation[], strings: readonly TextString[] = collectText(spec)): Omit<ReviewResult, "violations"> {
   const byPath = new Map(strings.map((s) => [s.path, s]));
   const next = structuredClone(spec);
@@ -109,10 +78,6 @@ export function applyViolations(spec: GameSpec, violations: readonly Violation[]
   return { spec: next, rewritten, stripped };
 }
 
-/**
- * Sets a string at a collectText path (`a.b[2].c`). Behaviour say-steps are listed as
- * `states[i].steps[k]` over enter then tick, so that one segment is mapped back.
- */
 export function setAtPath(root: unknown, path: string, value: string): boolean {
   const keys: (string | number)[] = [];
   for (const part of path.split(".")) {

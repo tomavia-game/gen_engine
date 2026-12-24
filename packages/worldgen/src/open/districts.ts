@@ -1,14 +1,3 @@
-/**
- * District layout: where each district sits and which 8 x 8 tile cells it owns.
- *
- * Seeds are placed by a seeded force-directed layout (connected districts
- * attract, all repel, the start district is pulled toward the centre, sealed and
- * coastal districts toward the map edge). Cells go to districts by a power
- * diagram whose weights are adjusted until every district's share is close to
- * its size target; then each district is made contiguous. A layout where some
- * connection joins districts that do not touch is retried with the next seed
- * fork, keeping the best attempt.
- */
 import { BORDER, type District, type OpenGen } from "./gen";
 
 export interface Conn {
@@ -16,7 +5,6 @@ export interface Conn {
   b: number;
 }
 
-/** District pairs joined by a connection in either direction (deduplicated). */
 export function districtConns(g: OpenGen): Conn[] {
   const out: Conn[] = [];
   for (const d of g.districts)
@@ -29,7 +17,6 @@ export function districtConns(g: OpenGen): Conn[] {
   return out;
 }
 
-/** Districts that need the map edge: sealed ones (a shorter seal) and coastal ones. */
 function wantsEdge(d: District): boolean {
   const s = d.region.district;
   return d.locked || s?.water === "coast" || d.style === "harbor" || d.style === "shore";
@@ -69,7 +56,6 @@ export function layoutDistricts(g: OpenGen): void {
         const p = pos[i]!;
         if (i === startIdx) { dx[i] += (0.5 - p.x) * 0.2; dy[i] += (0.5 - p.y) * 0.2; }
         if (wantsEdge(g.districts[i]!)) {
-          // Toward the nearest map edge.
           const ds = [p.y, 1 - p.x, 1 - p.y, p.x];
           const k = ds.indexOf(Math.min(...ds));
           if (k === 0) dy[i] -= 0.04; else if (k === 1) dx[i] += 0.04; else if (k === 2) dy[i] += 0.04; else dx[i] -= 0.04;
@@ -79,7 +65,6 @@ export function layoutDistricts(g: OpenGen): void {
       }
     }
 
-    // Power diagram with weights tuned toward the size targets.
     const wt = new Float64Array(n);
     const owner = new Int16Array(cols * cols);
     const assign = () => {
@@ -118,7 +103,6 @@ export function layoutDistricts(g: OpenGen): void {
       err += Math.abs(count[i]! / (cols * cols) - target[i]!);
       if (count[i]! < 9) bad += 10;
     }
-    // Connected districts share a real stretch of border (a crossing needs room), not a corner.
     for (const c of conns) { const n = sharedEdges(owner, cols, c.a, c.b); if (n === 0) bad += 2; else if (n < 3) bad++; }
     if (!best || bad < best.bad || (bad === best.bad && err < best.err)) best = { owner: owner.slice(), pos: pos.map((p) => ({ ...p })), bad, err };
     if (bad === 0) break;
@@ -127,7 +111,6 @@ export function layoutDistricts(g: OpenGen): void {
   finishDistricts(g, best!.pos);
 }
 
-/** Every district one connected set of cells: orphan pieces join the neighbour they share most edges with. */
 function makeContiguous(owner: Int16Array, cols: number, n: number): void {
   for (let pass = 0; pass < 6; pass++) {
     let changed = false;
@@ -174,7 +157,6 @@ function makeContiguous(owner: Int16Array, cols: number, n: number): void {
   }
 }
 
-/** Number of cell edges districts a and b share. */
 export function sharedEdges(owner: Int16Array, cols: number, a: number, b: number): number {
   let n = 0;
   for (let y = 0; y < cols; y++)
@@ -198,14 +180,12 @@ export function touches(owner: Int16Array, cols: number, a: number, b: number): 
   return false;
 }
 
-/** Tile owner map, centres (the most inland cell), bounding boxes and map edges touched. */
 function finishDistricts(g: OpenGen, pos: { x: number; y: number }[]): void {
   const { cols, cell, N } = g;
   for (let y = 0; y < N; y++) {
     const cy = Math.min(cols - 1, Math.floor(y / cell));
     for (let x = 0; x < N; x++) g.owner[y * N + x] = g.cellOwner[cy * cols + Math.min(cols - 1, Math.floor(x / cell))]!;
   }
-  // Distance (in cells) from each cell to the nearest cell of another district or the map edge.
   const depth = new Int16Array(cols * cols).fill(-1);
   const q: number[] = [];
   for (let cy = 0; cy < cols; cy++)
@@ -255,7 +235,6 @@ function finishDistricts(g: OpenGen, pos: { x: number; y: number }[]): void {
   }
 }
 
-/** Districts behind a gate: not reachable from the start through ungated connections. */
 export function markLocked(g: OpenGen): void {
   const open = new Set<number>([g.start.idx]);
   const q = [g.start.idx];
@@ -263,8 +242,6 @@ export function markLocked(g: OpenGen): void {
     const d = g.districts[q.shift()!]!;
     for (const o of g.districts) {
       if (open.has(o.idx)) continue;
-      // Entering o from d is gated only by d's own connection to o; a gate written on
-      // o's connection back to d guards d, not o.
       const c = d.region.connections.find((x) => x.to === o.id);
       const back = o.region.connections.find((x) => x.to === d.id);
       if (!c && !back) continue;

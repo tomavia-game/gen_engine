@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { TelemetryStatus } from "@gen/runtime";
 import type { GameBundle, GameRecord } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import { getEditToken, getJobEntryForGame, isGalleryNoteSeen, markGalleryNoteSeen } from "../../lib/creator";
@@ -22,33 +23,53 @@ import styles from "./play.module.css";
 
 type Access = "checking" | "ok" | "private";
 
-/** Play telemetry goes to the site's own API (same origin, so the beacon needs no CORS preflight). */
 const TELEMETRY = { endpoint: "/api/telemetry", build: process.env.NEXT_PUBLIC_GEN_BUILD || undefined };
 
 const TELEMETRY_NOTE = "This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.";
 
-export function PlayClient({ initial }: { initial: GameRecord }) {
+const NOT_RECORDED: Record<string, string> = {
+  off: "play data is switched off on this site.",
+  draft: "this game is still a draft.",
+  unpublished: "this game is not published.",
+  session_cap: "this connection has reached today's limit of recorded plays for this game.",
+  game_cap: "this game has reached today's limit of recorded plays.",
+  unknown_game: "the server does not know this game.",
+  switched_off: "you switched play data off.",
+  browser: "your browser asks sites not to track you.",
+};
+
+function recordingLine(s: TelemetryStatus): string | null {
+  if (s.state === "refused" || s.state === "stopped") return `Not recorded: ${NOT_RECORDED[s.why ?? ""] ?? "the server did not keep this play."}`;
+  if (s.state === "waiting") return `Not reaching the server: ${s.queued} ${s.queued === 1 ? "report is" : "reports are"} waiting and will be sent when the connection is back.`;
+  return s.sent > 0 ? `Recording: ${s.sent} ${s.sent === 1 ? "report" : "reports"} sent.` : null;
+}
+
+const isProbe = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("probe") === "1";
+
+export interface VariantSibling {
+  id: string;
+  key: string;
+  label: string;
+}
+
+export function PlayClient({ initial, siblings }: { initial: GameRecord; siblings?: VariantSibling[] }) {
   const [game, setGame] = useState(initial);
   const [access, setAccess] = useState<Access>(initial.published ? "ok" : "checking");
   const [editToken, setEditToken] = useState<string>();
-  // The creator's own browser remembers which model wrote this game (lib/creator.ts); others are not told.
   const [savant, setSavant] = useState(game.model === "savant");
   const [bundle, setBundle] = useState<GameBundle>();
-  /** The site's health says it collects play telemetry: only then does the player start the collector and the page say so. */
   const [telemetryOn, setTelemetryOn] = useState(false);
+  const [recording, setRecording] = useState<TelemetryStatus>();
+  const telemetry = useMemo(() => ({ ...TELEMETRY, probe: isProbe(), onStatus: setRecording }), []);
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const [toast, setToast] = useState<string>();
-  // The play-data notice as a card over the stage: the whole sentence, wrapped, never clipped by the bar.
   const [dataCard, setDataCard] = useState(false);
-  // Only for an old draft made before every finished game went to the gallery (version 0, unpublished).
   const [publishOpen, setPublishOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  // The creator's note: the game is in the gallery, with the job's notes (lib/notes.ts: what changed, what it reused, ...).
   const [jobNoteGroups, setJobNoteGroups] = useState<JobNoteGroup[]>([]);
   const [noteOpen, setNoteOpen] = useState(false);
   const [stageEmpty, setStageEmpty] = useState(false);
-  // Mature games show a content notice with a Play button before the game mounts; nobody is asked their age.
   const [noticeAccepted, setNoticeAccepted] = useState(false);
   const showNotice = needsContentNotice(game) && !noticeAccepted;
 
@@ -60,19 +81,15 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const portrait = usePortraitHint();
   usePlayLock();
 
-  // Unpublished games open only in the browser that made them.
   useEffect(() => {
     const token = getEditToken(game.id);
     setEditToken(token);
-    // The record says who wrote the game (GameRecord.model); the creator's own browser also knows it for games made before that was recorded.
     setSavant(game.model === "savant" || (Boolean(token) && getJobEntryForGame(game.id)?.model === "savant"));
     if (!game.published) setAccess(token ? "ok" : "private");
   }, [game.id, game.published]);
 
-  // In the creator's browser, say once that the game is in the gallery, with the job's notes. Others see nothing.
   useEffect(() => {
     if (!editToken || !game.published || isGalleryNoteSeen(game.id)) return;
-    // Shown on the first visit only; it stays until closed or until play starts.
     setNoteOpen(true);
     markGalleryNoteSeen(game.id);
   }, [editToken, game.id, game.published]);
@@ -101,9 +118,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     if (access !== "ok") return;
     let alive = true;
     setLoadError(undefined);
-    setBundle(undefined); // a new version (specUrl) shows the curtain while it loads
-    // Health is read once per page and shared; the bundle is shown only once it is known, so the
-    // player mounts with telemetry on or off from the start (null health: off).
+    setBundle(undefined);
     Promise.all([api.getBundle(game.specUrl), api.health()])
       .then(([b, h]) => {
         if (!alive) return;
@@ -116,7 +131,6 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     };
   }, [access, game.specUrl, attempt]);
 
-  // The runtime draws into a canvas; if none appears, say so instead of showing a blank stage.
   useEffect(() => {
     if (!bundle || showNotice) return;
     setStageEmpty(false);
@@ -124,7 +138,6 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     return () => clearTimeout(t);
   }, [bundle, showNotice]);
 
-  // The site's health is asked for as the page opens, so the curtain can show the notice while the game loads.
   useEffect(() => {
     let alive = true;
     void api.health().then((h) => alive && h?.telemetry === true && setTelemetryOn(true));
@@ -133,9 +146,6 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     };
   }, []);
 
-  // The card opens by itself once when a game arrives, while the game's own title screen waits for a
-  // first press, and is gone with that press: it is read before play, never over it. After that it
-  // opens only from the bar's "Play data" label.
   useEffect(() => {
     if (!bundle || !telemetryOn) return;
     setDataCard(true);
@@ -144,9 +154,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     if (!dataCard) return;
     const stage = stageRef.current;
     const close = () => setDataCard(false);
-    // Any key that is not just moving focus to the card, and any press on the stage, is the player going on.
     const onKey = (e: KeyboardEvent) => {
-      // Keys pressed on the card or on the label that opens it belong to them, not to the game.
       const on = e.target instanceof Element ? e.target.closest('#telemetry-card, [data-testid="telemetry-tag"]') : null;
       if (!on && e.key !== "Tab" && e.key !== "Shift") close();
     };
@@ -182,21 +190,16 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     }
   }
 
-  /**
-   * Loads the game's record again and remounts the player on the version it points at (after
-   * the creator saves the game's controls). Stream E's reloadGame() takes this one's place.
-   */
   const reloadGame = useCallback(async () => {
     const fresh = await api.getGame(game.id);
     setBundle(undefined);
     setGame(fresh);
-    // Load the bundle again even when the record still points at the same file.
     setAttempt((a) => a + 1);
   }, [game.id]);
   const onSaveControls = useSaveControls(game.id, editToken, reloadGame, flash);
 
+  const recordingText = recording ? recordingLine(recording) : null;
   const isCreator = Boolean(editToken);
-  // The creator's drawer (Revise, later Controls), its bar button and its banner; nothing for anyone else.
   const creator = useCreatorArea({ game, editToken, onNewVersion: setGame });
 
   if (access === "private") {
@@ -233,7 +236,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             balance={bundle.balance}
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
-            telemetry={telemetryOn ? TELEMETRY : undefined}
+            telemetry={telemetryOn ? telemetry : undefined}
             onStart={onPlayStart}
             onSaveControls={onSaveControls}
             className={styles.player}
@@ -277,7 +280,6 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         </div>
       ) : null}
 
-      {/* On short screens and in full screen the bar is tucked away behind this tab, so it never covers the game's HUD. */}
       <button
         type="button"
         className={styles.barTab}
@@ -294,6 +296,24 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         </Link>
         <div className={styles.barTitle}>
           <span className={styles.barName}>{game.title}</span>
+          {game.variant ? (
+            <nav className={styles.variantNav} aria-label={`Versions of ${game.variant.name}`} data-testid="variant-nav">
+              <Link href="/variants" className={styles.variantTag} title={game.variant.question} data-testid="variant-tag">
+                Variant
+              </Link>
+              {(siblings ?? []).map((s) =>
+                s.id === game.id ? (
+                  <span key={s.id} className={styles.variantKey} aria-current="page" title={s.label}>
+                    {s.key}
+                  </span>
+                ) : (
+                  <a key={s.id} href={`/g/${encodeURIComponent(s.id)}`} className={styles.variantKey} title={s.label}>
+                    {s.key}
+                  </a>
+                ),
+              )}
+            </nav>
+          ) : null}
           {!game.published ? <span className={styles.privateTag}>Private</span> : null}
           {game.mature ? <span className={styles.matureTag}>Mature</span> : null}
           {difficultyLabel(game.difficulty) ? (
@@ -307,10 +327,9 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               {SAVANT_COPY.short}
             </span>
           ) : null}
-          {/* A short label that always fits; the whole sentence is the card over the stage. */}
           {telemetryOn ? (
-            <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" aria-label="Play data: what is recorded and how to turn it off" data-testid="telemetry-tag">
-              Play data
+            <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" aria-label="Play data: what is recorded and how to turn it off" data-testid="telemetry-tag" data-state={recording?.state ?? "sending"}>
+              {recording?.state === "waiting" ? "Play data: waiting" : recording?.state === "refused" || recording?.state === "stopped" ? "Play data: off" : "Play data"}
             </button>
           ) : null}
         </div>
@@ -367,11 +386,16 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         </div>
       ) : null}
 
-      {/* Not drawn while the creator's own note has that place. It stays open underneath, so it shows
-          when that note is closed, which is still before play. */}
       {telemetryOn && dataCard && !noteOpen ? (
         <div id="telemetry-card" className={styles.dataCard} role="note" data-testid="telemetry-card">
-          <p>{TELEMETRY_NOTE}</p>
+          <div className={styles.dataCardText}>
+            <p>{TELEMETRY_NOTE}</p>
+            {recording && recordingText ? (
+              <p data-testid="telemetry-status" data-state={recording.state}>
+                {recordingText}
+              </p>
+            ) : null}
+          </div>
           <button type="button" className={styles.dataCardClose} onClick={() => setDataCard(false)} aria-label="Close this notice">
             OK
           </button>
@@ -388,8 +412,6 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         </div>
       ) : null}
 
-      {/* The game's own end card (won or lost, with Play again) is the only one: a second card here
-          outlived a restart from the game's card and covered live play (#30). Share stays in the bar. */}
       {isCreator && editToken ? (
         <PublishDialog
           open={publishOpen}

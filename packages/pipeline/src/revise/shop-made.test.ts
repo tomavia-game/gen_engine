@@ -1,9 +1,3 @@
-/**
- * What the published shopkeeper edit of Shellbound held (version 4, round D's confirming run; GitHub #289), replayed
- * from version 3 with the rewrite the live models gave, part by part: the people part named the new shopkeeper
- * "Barnaby", the dialogue part wrote his talk for "dune_clawsmith", the item's line said to buy the claw "at Pip's
- * Stall", and a weapon was added that nothing gives. The stored bundles; fake models; verification replaced.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -46,7 +40,6 @@ const edits: Record<string, EditAnswer> = {
 };
 
 type B = Parameters<typeof build>;
-/** Verification replaced: the game as built, one won playtest, and the Tangle Eel measured softer than published. */
 const passes = async (run: B[0], sections: B[1]): Promise<RepairResult> => {
   const out = build(run, sections).spec;
   return {
@@ -73,7 +66,6 @@ describe("each fault at its cause", () => {
     const before = spec.rules.length;
     attachOrphans(spec, () => {});
     expect(spec.rules.length).toBe(before);
-    // The same conversation, with its flag read by a rule elsewhere: a check the game needs, so it still happens.
     spec.rules.push({ id: "reads_it", on: "flag_set", ref: "met_dune_clawsmith", n: 0, if: [], once: true, do: [{ do: "toast", ref: "", n: 0, at: "", text: "Noted." }] } as never);
     attachOrphans(spec, () => {});
     expect(spec.rules.some((r) => r.on === "timer" && r.id.startsWith("auto_dune_clawsmith_talk"))).toBe(true);
@@ -86,7 +78,6 @@ describe("each fault at its cause", () => {
     expect(desc).toContain("Barnaby");
     expect(desc).toContain("Makes your Claw Pinch hit harder.");
     expect(m.lines).toHaveLength(1);
-    // A line of the published game is never touched here.
     expect(mendSources(v4, v4).lines).toEqual([]);
   });
 
@@ -94,11 +85,9 @@ describe("each fault at its cause", () => {
     expect(newGoods(v3, v4).map((g) => `${g.seller}:${g.item}`)).toEqual(["Barnaby:sharp_claw_item", "Barnaby:kelp_cake"]);
     const f = { before: v3, after: v4, tri: triageOut({}) as never, changes: changesOf(v3, v4, { balanceBefore: {}, balanceAfter: {} }) };
     expect(byCode({ ask: "The shopkeeper sells a stronger claw", kind: "add", ref: "" }, f as never)).toEqual({ verdict: "done", reason: "" });
-    // Kelp cakes alone would not be a stronger claw, and that is said precisely.
     const cakes = structuredClone(v4) as GameSpec;
     cakes.npcs.find((n) => n.id === "barnaby")!.shop = [{ item: "kelp_cake", price: 5 }];
     expect(byCode({ ask: "The shopkeeper sells a stronger claw", kind: "add", ref: "" }, { ...f, after: cakes } as never)).toEqual({ verdict: "partly", reason: "Barnaby sells Kelp Cake, and none of it makes an attack stronger" });
-    // Nothing new to buy at all.
     expect(byCode({ ask: "Add a shop that sells a stronger claw", kind: "add", ref: "" }, { ...f, after: v3 } as never)?.verdict).toBe("not_done");
   });
 
@@ -115,17 +104,13 @@ describe("the same rewrite on version 3, with the fixes", () => {
     expect(r.output.reason).toBeUndefined();
     expect(r.output.outcome).toBe("published");
     const after = r.output.bundle!.spec;
-    // One shopkeeper, who runs the talk written for him under another name and speaks it himself.
     const barnaby = after.npcs.find((n) => n.id === "barnaby")!;
     const talk = after.dialogues.find((d) => d.id === barnaby.dialogue)!;
     expect(talk.nodes.some((n) => n.text.startsWith("I sell the Sharp Claw"))).toBe(true);
     expect(talk.nodes.every((n) => n.who === "barnaby")).toBe(true);
     expect(after.dialogues.filter((d) => /barnaby|clawsmith/.test(d.id))).toHaveLength(1);
-    // No rule on a timer says his lines.
     expect(after.rules.filter((x) => x.on === "timer" && !v3.rules.some((y) => y.id === x.id))).toEqual([]);
-    // The weapon nothing gives is not in the game, and not in the list.
     expect(after.weapons.map((w) => w.id)).toEqual(v3.weapons.map((w) => w.id));
-    // The line says where the claw is really bought.
     const desc = after.items.find((i) => i.id === "sharp_claw_item")!.desc;
     expect(desc).not.toContain("Pip");
     expect(desc).toContain("Barnaby");
@@ -147,7 +132,6 @@ describe("the same rewrite on version 3, with the fixes", () => {
   }, 240_000);
 });
 
-/** A stored game rebuilt with one more character nobody wrote a line for, and what else a test adds to its sections. */
 const withFisher = (spec: GameSpec, more: (d: ReturnType<typeof decompile>) => void = () => {}) => {
   const d = decompile(spec);
   const npcs = d.skeleton.npcs as Rec[];
@@ -176,13 +160,9 @@ describe("review of the fixes (17 December)", () => {
   const cakes = () => { const x = structuredClone(v4) as GameSpec; x.npcs.find((n) => n.id === "barnaby")!.shop = [{ item: "kelp_cake", price: 5 }]; return x; };
 
   it("a shop verdict checks what was asked for", () => {
-    // Healing potions asked, a claw and cakes sold: not done by code.
     expect(byCode({ ask: "Add a shopkeeper who sells healing potions", kind: "add", ref: "" }, facts(v4))?.verdict).not.toBe("done");
-    // The thing named and sold: done.
     expect(byCode({ ask: "Add a shopkeeper who sells kelp cake", kind: "add", ref: "" }, facts(cakes()))).toEqual({ verdict: "done", reason: "" });
-    // Better armour is not judged by what makes an attack stronger.
     expect(byCode({ ask: "Add a merchant who sells better armour", kind: "add", ref: "" }, facts(cakes()))?.reason ?? "").not.toMatch(/attack/);
-    // A place asked for, nothing sold: not "nobody sells anything new".
     const stall = structuredClone(v4) as GameSpec;
     stall.npcs.find((n) => n.id === "barnaby")!.shop = [];
     expect(byCode({ ask: "Add a stall in the square", kind: "add", ref: "" }, facts(stall))?.reason ?? "").not.toBe("nobody sells anything new");
@@ -193,7 +173,6 @@ describe("review of the fixes (17 December)", () => {
     const i = moved.items.findIndex((x) => x.id === "sharp_claw_item");
     moved.items.unshift(...moved.items.splice(i, 1));
     expect(mendSources(v4, moved).lines).toEqual([]);
-    // A line the edit did write is still mended, wherever its item stands.
     const fromV3 = structuredClone(moved) as GameSpec;
     expect(mendSources(v3, fromV3).lines).toHaveLength(1);
   });

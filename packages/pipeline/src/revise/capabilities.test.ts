@@ -1,8 +1,3 @@
-/**
- * Requests the engine cannot make are answered by the cheap reading call, before any rewrite (capabilities.ts,
- * GitHub #266): the reader is told what this game cannot have, the words that make it certain are read in code,
- * and a request answered that way, or one that needs a rebuild the job has no time for, makes no rewrite call.
- */
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { CAPABILITIES, cannotLines, cannotMake } from "./capabilities";
@@ -20,7 +15,6 @@ describe("the list of what the engine cannot make", () => {
     expect(CAPABILITIES.length).toBeLessThan(15);
     expect(cannotLines(ember).join(" ")).toMatch(/no vehicles/);
     expect(cannotLines(ember).join(" ")).toMatch(/no day-and-night cycle/);
-    // An open world has vehicles and a day-and-night clock.
     expect(cannotLines(salt).join(" ")).not.toMatch(/no vehicles|no day-and-night cycle/);
     expect(cannotLines(salt).join(" ")).toMatch(/own kinds/);
   });
@@ -30,16 +24,12 @@ describe("the list of what the engine cannot make", () => {
     expect(cannotMake(ember, "Add a night race with headlights.")?.id).toBe("vehicles");
     expect(cannotMake(ember, "Add a day and night cycle where night falls over the forest.")?.id).toBe("clock");
     expect(cannotMake(salt, "Let me fly a helicopter over the harbour.")?.id).toBe("aircraft");
-    // How often weather comes and how long it stays is not a setting (round C); how a place looks in a storm is.
-    // Losing by an answer is something the engine has (the `lose` action on a dialogue choice): never refused by
-    // words, and the reader's list says so (Pearls in the Snow, GitHub #289).
     expect(cannotMake(ember, "The game is won only by naming the right guest to the owner, and naming the wrong guest loses.")).toBeUndefined();
     const losing = cannotLines(ember).find((l) => /\blost\b/.test(l))!;
     expect(losing).toMatch(/an answer in a conversation ends it/);
     expect(losing).not.toMatch(/\bonly when\b/);
     expect(cannotMake(salt, "Make sandstorms come more often and last longer.")?.id).toBe("weather");
     expect(cannotMake(ember, "Make the storm over the keep look darker.")).toBeUndefined();
-    // What the game can have: an open world's night race, a place lit as night, a boss that is a helicopter.
     expect(cannotMake(salt, "Add a night race with headlights.")).toBeUndefined();
     expect(cannotMake(salt, "Let me drive a boat across the bay.")).toBeUndefined();
     expect(cannotMake(ember, "Make the summit a dark night with snow.")).toBeUndefined();

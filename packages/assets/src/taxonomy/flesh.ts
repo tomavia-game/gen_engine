@@ -1,15 +1,4 @@
-/**
- * Art for the fleshing-out round (docs/FLESHOUT.md, work package A2): icons for the item
- * kinds food, seed, armor and note plus open-world collectibles, crops as upright plant
- * blocks, and animals (`spec.creatures`) as single side-view cards.
- *
- * Rows are "name: prompt description" plus comma-separated extra roles. The roles of an
- * item row start with its item kind, which is what `ItemNeed.prefer` asks for; the roles
- * of an animal name the creature kinds it suits (prey, herd, pet, steed, fish).
- */
 import type { Row } from "./openworld";
-
-/* ------------------------------------------------------------------- items */
 
 export const FOOD_A: Row[] = [
   ["raw meat: a thick raw red steak of meat with a white bone", "food,meat,raw"],
@@ -89,9 +78,6 @@ export const COLLECTIBLES_OW: Row[] = [
   ["bottle cap: a shiny red bottle cap", "collectible,cap,modern"],
 ];
 
-/* ------------------------------------------------------------------- crops */
-
-/** Grown crops: upright plant blocks with roles block, crop, plant and the crop's word. */
 export const CROPS: Row[] = [
   ["carrot crop: a row of leafy carrot tops with orange carrot shoulders peeking out of the soil", "crop,carrot,vegetables"],
   ["potato crop: a bushy green potato plant with small white flowers", "crop,potato,vegetables"],
@@ -104,17 +90,12 @@ export const CROPS: Row[] = [
   ["glow crop: a strange alien crop of curling teal stalks with glowing pods", "crop,alien,glowing,scifi"],
 ];
 
-/* ----------------------------------------------------------------- animals */
-
 export interface AnimalDef {
   name: string;
   subject: string;
-  /** Creature kinds it suits, most fitting first. */
   kinds: ("prey" | "herd" | "pet" | "steed" | "fish")[];
-  /** Extra roles and tag words (mammal, bird, fish, fantasy, alien...). */
   roles: string[];
   biomes: string[];
-  /** Height in tiles when drawn at scale 1. */
   tiles: number;
 }
 
@@ -127,7 +108,6 @@ const a = (name: string, subject: string, kinds: AnimalDef["kinds"], roles: stri
   name, subject, kinds, roles: roles.split(",").map((r) => r.trim()).filter(Boolean), biomes, tiles,
 });
 
-/** Six animals per sheet, in sheet order. */
 export const ANIMAL_SHEETS: { id: string; what: string; animals: AnimalDef[] }[] = [
   {
     id: "flesh_animals_wild", what: "wild animals",

@@ -1,14 +1,3 @@
-/**
- * The PixiJS 2D renderer. Owns the scene graph and wires the pieces:
- * sky and backdrops, terrain, decor, entities, particles, lighting, weather,
- * feedback, camera and post-processing.
- *
- * Scene order (back to front):
- *   sky/backdrops (screen) -> world (camera): far decor, terrain, decor, entities,
- *   particles, water, front decor, glow -> lit weather (screen) -> light map
- *   (multiply) -> glowing weather -> overlay (camera): telegraphs, bars,
- *   markers, damage numbers -> fade/flash.
- */
 import { Container, Rectangle, RendererType, Sprite, autoDetectRenderer, type Renderer as PixiRenderer } from "pixi.js";
 import { Tile, type Area, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
 import { paletteById } from "@gen/design";
@@ -33,7 +22,6 @@ import { TelegraphLayer } from "./telegraphs";
 import { BloomFilter, PostFilter, bloomFor, treatmentAccent } from "./post";
 import { buildOpenScene, emptyDecor, openSlotKeys, type OpenScene } from "./open";
 
-/** Above 2x, extra pixels are invisible on a phone but every fullscreen pass (light map, post, bloom) pays for them. */
 const MAX_DPR = 2;
 
 interface AreaScene {
@@ -43,13 +31,10 @@ interface AreaScene {
   terrain: { update(t: number, view: ViewRect): void; breakAt(x: number, y: number): void; destroy(): void; lights: TerrainLight[] };
   decor: DecorBuild;
   containers: Container[];
-  /** Open world (render2d/open): chunked terrain, streamed props, vehicles, clock lighting. */
   open?: OpenScene;
-  /** Regional top view: the fade of scenery over the player, threats and marked people (render2d/cover.ts, #209). */
   cover?: { fader: CoverFader; wall(b: CoverBox): number };
 }
 
-/** Slot keys an area needs, so textures load before the area is shown. */
 export function areaSlotKeys(spec: GameSpec, area: Area): Set<string> {
   const k = new Set<string>();
   const b = area.biome;
@@ -59,7 +44,6 @@ export function areaSlotKeys(spec: GameSpec, area: Area): Set<string> {
     if (m.cap) k.add(m.cap);
   }
   for (const part of ["ground", "wall", "floor", "path", "platform"]) k.add(`terrain:${b}:${part}`);
-  // Top-view natural walls are planted with the biome's scenery.
   if (area.view === "top") for (const c of ["tall", "bush", "rock"]) k.add(`prop:${b}:${c}`);
   k.add(`cap:${b}`);
   for (const d of ["far", "mid", "near"]) k.add(`backdrop:${b}:${d}`);
@@ -106,11 +90,6 @@ export class Renderer2D implements Renderer {
   private skyRoot = new Container();
   private worldRoot = new Container();
   private overlayRoot = new Container();
-  /**
-   * The world, lit weather and the light map, rendered offscreen together so
-   * the multiply light map darkens only what is drawn there: the sky and
-   * backdrops behind stay as painted (they get their own gentler dim).
-   */
   private litRoot = new Container();
   private skyDim = new Sprite();
   private lightApply = new LightApplyFilter();
@@ -142,7 +121,6 @@ export class Renderer2D implements Renderer {
   private treatment = "painted";
   private lastView: ViewRect = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
   private destroyed = false;
-  /** True after the WebGL context was lost; the shell should rebuild the renderer on a fresh canvas. */
   lost = false;
   private onLost: ((e: Event) => void) | null = null;
   private onRestored: (() => void) | null = null;
@@ -171,20 +149,17 @@ export class Renderer2D implements Renderer {
       preserveDrawingBuffer: false,
       powerPreference: "high-performance",
     });
-    // destroy() may have run while the context was being created (React StrictMode mounts twice).
     if (this.destroyed) {
       r.destroy({ removeView: false });
       throw new Error("renderer destroyed during init");
     }
     this.r = r;
     if (this.r.type !== RendererType.WEBGL) throw new Error("WebGL is not available");
-    // A lost context draws nothing; stop rendering until the shell rebuilds us.
     this.onLost = (e: Event) => {
       e.preventDefault();
       this.lost = true;
     };
     init.canvas.addEventListener("webglcontextlost", this.onLost);
-    // Pixi rebuilds its GPU resources when the context comes back.
     this.onRestored = () => {
       this.lost = false;
     };
@@ -250,7 +225,6 @@ export class Renderer2D implements Renderer {
     };
   }
 
-  /** Build the scene graph for an area. Textures should already be loading or loaded. */
   private build(area: Area): void {
     this.teardownArea();
     const ctx = makeSceneCtx({ renderer: this.r, lib: this.lib, spec: this.spec, quality: this.quality, tex: this.tex }, area);
@@ -281,14 +255,12 @@ export class Renderer2D implements Renderer {
       for (const s of decor.sorted) this.entities.layer.addChild(s);
       containers.push(t.ground, decor.far, decor.back, decor.mid, this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
       cover = { fader: new CoverFader([...t.cover, ...(decor.cover ?? [])]), wall: (b) => t.wallCover(b) };
-      // From the first frame: decor's own point fade must not touch a sprite the fader manages (it left one at 0.91 for the whole area).
       decor.coverManaged = !this.debugOff.has("cover");
     }
     for (const c of containers) this.worldRoot.addChild(c);
     this.cur = { area, ctx, sky, terrain, decor, containers, open, cover };
     this.fx.setScene(ctx.palette, ctx.look, view);
     this.telegraphs.setAccent(treatmentAccent(ctx.palette, this.treatment));
-    // Rebuild lighting for the palette; the id may change later through ambience.
 
     this.lights.glow.parent?.removeChild(this.lights.glow);
     this.lights.destroy();
@@ -313,7 +285,6 @@ export class Renderer2D implements Renderer {
       return;
     }
     this.post.configure(ctx.palette, this.treatment);
-    // The painted look only wants a hint of bloom; skip its extra passes on dense displays.
     const b = this.treatment === "painted" && this.dpr > 1.5 ? null : bloomFor(this.treatment);
     if (b && this.bloom && !this.debugOff.has("bloom")) {
       this.bloom.set(b[0], b[1], b[2]);
@@ -325,7 +296,6 @@ export class Renderer2D implements Renderer {
     if (!this.cur) return;
     this.entities.clear();
     for (const c of this.cur.containers) c.parent?.removeChild(c);
-    // Sorted children of the shared entity layer belong to the area.
     for (const ch of [...this.entities.layer.children]) ch.destroy({ children: true });
     this.cur.terrain.destroy();
     this.cur.decor.destroy();
@@ -338,14 +308,11 @@ export class Renderer2D implements Renderer {
     this.fadeTarget = 1;
     const job = (async () => {
       const load = this.lib.preload(areaSlotKeys(this.spec, area));
-      // Wait for the fade to cover the screen (or a short cap) and textures to land.
       const t0 = performance.now();
       while (this.fadeAmt < 0.98 && performance.now() - t0 < 400) await new Promise((r) => setTimeout(r, 16));
       await load;
       if (this.destroyed) return;
       this.build(area);
-      // Only this area's textures (and the player's) stay resident; inside a building, the open
-      // world's too, so walking out does not wait for the street's art to load again (#132).
       const keep = areaSlotKeys(this.spec, area);
       const parent = area.parent ? this.world.areas[area.parent] : undefined;
       if (parent?.open) for (const k of areaSlotKeys(this.spec, parent)) keep.add(k);
@@ -369,7 +336,6 @@ export class Renderer2D implements Renderer {
     const area = this.cur.area;
     const playerId = state.player?.entity ?? -1;
 
-    // Events: feedback, entity reactions.
     for (const ev of events) {
       this.fx.handle(ev);
       switch (ev.t) {
@@ -403,7 +369,6 @@ export class Renderer2D implements Renderer {
     this.entities.view = this.lastView;
     if (state.areaId === area.id || !state.areaId) this.entities.sync(state.entities, state.tick, alpha, animDt, playerId);
 
-    // Camera.
     const pe = state.entities.find((e) => e.id === playerId);
     const pp = this.entities.pos(playerId, alpha) ?? { x: state.camera.x, y: state.camera.y };
     const target = pe ? pp : { x: state.camera.x, y: state.camera.y };
@@ -419,7 +384,6 @@ export class Renderer2D implements Renderer {
       if (room?.lock) this.cam.roomChanged();
     }
     if (area.view === "side") {
-      // Sample a few columns around the player: is the lower part of the frame solid ground or open space?
       const span = Math.ceil(this.cam.viewH * 0.3);
       let solid = 0, n = 0;
       for (const dx of [-4, -2, 0, 2, 4]) {
@@ -443,7 +407,6 @@ export class Renderer2D implements Renderer {
       root.position.set(this.cssW / 2, this.cssH / 2);
     }
 
-    // World animation and culling.
     const view = this.lastView;
     view.x0 = this.cam.left - 2;
     view.y0 = this.cam.top - 2;
@@ -453,12 +416,10 @@ export class Renderer2D implements Renderer {
     this.cur.terrain.update(this.time, view);
     this.updateCover(state, dt);
 
-    // Lights: player lantern, decor, terrain glow, transient flashes.
     const preset = this.lights.preset;
     if (pe && preset.player > 0) {
       this.lights.add(this.cam, pp.x, pp.y - 0.8, preset.player, 0xffe6c0, 1, 1, 0.5);
       this.lights.add(this.cam, pp.x, pp.y - 0.8, preset.player * 0.45, 0xffffff, 0.6, 0, 0);
-      // A wide faint halo gives the lantern a soft edge instead of a disc.
       this.lights.add(this.cam, pp.x, pp.y - 0.8, preset.player * 1.6, 0xffd9a8, 0.35, 0, 0);
     }
     this.cur.open?.frame(state, alpha, animDt, this.cam, this.lights, events);
@@ -475,7 +436,6 @@ export class Renderer2D implements Renderer {
     this.weather.update(dt, this.cam.x, this.cam.y, ppt, this.cssW, this.cssH);
     this.cur.sky.update(this.cam, this.cssW, this.cssH, dt);
 
-    // Fade and flash.
     const fk = 1 - Math.exp(-dt * 9);
     this.fadeAmt += (this.fadeTarget - this.fadeAmt) * fk;
     if (Math.abs(this.fadeAmt - this.fadeTarget) < 0.01) this.fadeAmt = this.fadeTarget;
@@ -517,11 +477,6 @@ export class Renderer2D implements Renderer {
 
   private coverSubjects: CoverBox[] = [];
 
-  /**
-   * Regional top view (#209): scenery drawn over the player, a threat on screen or a person a marker
-   * points at eases see-through (cover.ts); then the player's ghost is styled for what still hides them.
-   * `debugOff` "cover" switches it off for before shots (the ghost goes back to its old look).
-   */
   private updateCover(state: SimState, dt: number): void {
     const c = this.cur?.cover;
     if (!c) return this.entities.setGhostCover(null);
@@ -532,12 +487,10 @@ export class Renderer2D implements Renderer {
     if (!on || !subjects.length) return this.entities.setGhostCover(on ? { wall: 0, faded: 0, under: 0 } : null);
     const wall = c.wall(subjects[0]!);
     const look = this.cur!.ctx.look;
-    // How bright what covers the player is once lit: foliage for planted cover, the wall top for strips.
     const under = luma(wall > c.fader.playerCover ? look.wallTop : look.foliage) * this.lights.preset.level;
     this.entities.setGhostCover({ wall, faded: c.fader.playerCover, under });
   }
 
-  /** World y (tiles) of the top of what is drawn for an entity (sprite, or its marker), for the HUD's pin. */
   drawnTop(entity: number): number | null {
     return this.entities?.drawnTop(entity) ?? null;
   }
@@ -563,15 +516,12 @@ export class Renderer2D implements Renderer {
     return new Promise((resolve, reject) => out.toBlob((b) => (b ? resolve(b) : reject(new Error("capture failed"))), "image/png"));
   }
 
-  /** Debug and test helpers. */
   get stats(): { particles: number; area: string; ppt: number; open?: OpenScene["stats"] } {
     return { particles: this.particles.count, area: this.cur?.area.id ?? "", ppt: this.cam.ppt, open: this.cur?.open?.stats };
   }
 
-  /** Features switched off for debugging (dev harness): "post", "bloom", "lights", "cover" (the scenery fade of #209). */
   debugOff = new Set<string>();
 
-  /** Override the treatment (dev harness). */
   setTreatment(id: string): void {
     this.treatment = id;
     if (this.cur) {
@@ -585,7 +535,6 @@ export class Renderer2D implements Renderer {
     this.destroyed = true;
     if (this.onLost) this.canvas?.removeEventListener("webglcontextlost", this.onLost);
     if (this.onRestored) this.canvas?.removeEventListener("webglcontextrestored", this.onRestored);
-    // A half-initialised renderer (destroy during init) may lack any of these.
     try {
       this.teardownArea();
       this.entities?.destroy();

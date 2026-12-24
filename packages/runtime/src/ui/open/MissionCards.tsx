@@ -1,8 +1,3 @@
-/**
- * Mission cards over a frozen world: the offer (what, where, the first step, the time
- * limit, what fails it and the reward, before the player commits), the failure (why,
- * with Retry and Abandon), Abandon in "What now?" and the sleep screen.
- */
 import { useRef, type ReactElement } from "react";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
@@ -98,10 +93,6 @@ export function FailedCard({ active }: { active: boolean }): ReactElement | null
   );
 }
 
-/**
- * Abandon in "What now?": a running mission can always be given up, not only from the failed card, so a stage
- * that cannot be finished never keeps the player (issue #1). It goes back on the map from its first step.
- */
 export function AbandonMission({ onDone }: { onDone(): void }): ReactElement | null {
   const { state, send, sound } = useHud();
   const m = state.open && state.mode === "playing" ? activeMission(state) : null;

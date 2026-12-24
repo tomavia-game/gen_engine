@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CostMeter } from "@gen/pipeline";
 import { EvalIndex, EvalRun, type EvalItem } from "./record";
 import { missingCredentials, runSuite } from "./runner";
-import { buildIndex, listRuns, REPO, writeIndex, type Roots } from "./store";
+import { buildIndex, listRuns, readRun, REPO, writeIndex, type Roots } from "./store";
 import { provenance } from "./provenance";
 import { findSubject, priced, SUBJECTS } from "./subjects";
 import { summarise, summariseWith, judged } from "./summary";
@@ -59,7 +59,81 @@ describe("runSuite", () => {
     let calls = 0;
     const counting: Suite = { ...toy, run: (c, i, r) => (calls++, toy.run(c, i, r)) };
     await runSuite(counting, findSubject("gpt-6.2-sol"), { ...opts, resume: true });
-    expect(calls).toBe(2); // only the two crashed repetitions run again
+    expect(calls).toBe(2);
+  });
+
+  it("extends an earlier run on the same code with the items it lacks, and runs nothing twice", async () => {
+    const roots = scratch();
+    const sol = findSubject("gpt-6.2-sol");
+    const tree = { code: "t1", library: "l1", dirty: false };
+    const first = await runSuite(toy, sol, { dry: true, roots, date: "2026-12-14T00:00:00.000Z", commit: "aaaaaaa1", provenance: tree, items: ["a", "boom"] });
+    let calls = 0;
+    const counting: Suite = { ...toy, run: (c, i, r) => (calls++, toy.run(c, i, r)) };
+    const second = await runSuite(counting, sol, { dry: true, roots, date: "2026-12-15T00:00:00.000Z", commit: "bbbbbbb2", provenance: tree, items: ["b", "boom"], extend: true });
+    expect(calls).toBe(2);
+    expect(second.file).toBe(first.file);
+    expect(second.run).toMatchObject({ id: first.run.id, date: first.run.date, commit: "aaaaaaa1", complete: true });
+    expect(second.run.inputs.items).toEqual(["a", "b", "boom"]);
+    expect(second.run.items.map((i) => `${i.item}#${i.rep}`)).toEqual(["a#1", "a#2", "b#1", "b#2", "boom#1", "boom#2"]);
+    expect(second.run.limits.some((l) => l.includes("partial"))).toBe(false);
+    expect(second.run.notes.some((n) => n.startsWith("Measured in 2 sittings"))).toBe(true);
+    const whole = await runSuite(toy, sol, { dry: true, roots: scratch(), date: "2026-12-14T00:00:00.000Z", commit: "aaaaaaa1", provenance: tree });
+    expect(second.run.inputs.hash).toBe(whole.run.inputs.hash);
+    expect(second.run.summary).toEqual(whole.run.summary);
+    expect(listRuns(roots.results)).toHaveLength(1);
+
+    const other = await runSuite(counting, sol, { dry: true, roots, date: "2026-12-16T00:00:00.000Z", commit: "ccccccc3", provenance: { ...tree, code: "t2" }, items: ["a"], extend: true });
+    expect(other.file).not.toBe(first.file);
+    expect(calls).toBe(4);
+    await expect(runSuite(toy, sol, { dry: true, roots, provenance: { ...tree, dirty: true }, extend: true })).rejects.toThrow(/clean tree/);
+  });
+
+  it("starts nothing new once the time is up, and the same line with --extend goes on from there", async () => {
+    const roots = scratch();
+    const sol = findSubject("gpt-6.2-sol");
+    const tree = { code: "t1", library: "l1", dirty: false };
+    let t = 0;
+    let calls = 0;
+    const slow: Suite = { ...toy, run: (c, i, r) => (calls++, (t += 10), toy.run(c, i, r)) };
+    const opts = { dry: true, roots, commit: "aaaaaaa1", provenance: tree, extend: true, clock: () => t };
+    const first = await runSuite(slow, sol, { ...opts, date: "2026-12-14T00:00:00.000Z", stopAt: 25 });
+    expect(calls).toBe(3);
+    expect(first.left).toBe(3);
+    expect(first.run.complete).toBe(false);
+    expect(readRun(first.file).items.map((i) => `${i.item}#${i.rep}`)).toEqual(["a#1", "a#2", "b#1"]);
+    const none = await runSuite(slow, sol, { ...opts, date: "2026-12-15T00:00:00.000Z", stopAt: 0 });
+    expect(calls).toBe(3);
+    expect(none.left).toBe(3);
+    expect(readRun(first.file).items).toHaveLength(3);
+    const second = await runSuite(slow, sol, { ...opts, date: "2026-12-16T00:00:00.000Z", stopAt: 1000 });
+    expect(calls).toBe(6);
+    expect(second.file).toBe(first.file);
+    expect(second.left).toBe(0);
+    expect(second.run.complete).toBe(true);
+    const whole = await runSuite(toy, sol, { dry: true, roots: scratch(), date: "2026-12-14T00:00:00.000Z", commit: "aaaaaaa1", provenance: tree });
+    expect(second.run.items.map((i) => `${i.item}#${i.rep}`)).toEqual(whole.run.items.map((i) => `${i.item}#${i.rep}`));
+    expect(second.run.summary).toEqual(whole.run.summary);
+    const empty = scratch();
+    await runSuite(slow, sol, { ...opts, roots: empty, stopAt: 0 });
+    expect(listRuns(empty.results)).toHaveLength(0);
+  });
+
+  it("finishes what a cut sitting left out even when the extending line names other items", async () => {
+    const roots = scratch();
+    const sol = findSubject("gpt-6.2-sol");
+    let t = 0;
+    const slow: Suite = { ...toy, run: (c, i, r) => ((t += 10), toy.run(c, i, r)) };
+    const opts = { dry: true, roots, commit: "aaaaaaa1", provenance: { code: "t1", library: "l1", dirty: false }, extend: true, clock: () => t };
+    const first = await runSuite(slow, sol, { ...opts, date: "2026-12-14T00:00:00.000Z", stopAt: 25 });
+    expect(first.run.complete).toBe(false);
+    const second = await runSuite(slow, sol, { ...opts, date: "2026-12-16T00:00:00.000Z", items: ["a"] });
+    expect(second.file).toBe(first.file);
+    expect(second.run.complete).toBe(true);
+    expect(second.run.items).toHaveLength(first.run.items.length + first.left);
+    const written = readFileSync(second.file, "utf8");
+    const third = await runSuite(slow, sol, { ...opts, date: "2026-12-17T00:00:00.000Z" });
+    expect(third.run.notes).toEqual(second.run.notes);
+    expect(readFileSync(second.file, "utf8")).toBe(written);
   });
 
   it("refuses a subject of the wrong kind and a Claude run without a key", async () => {
@@ -82,7 +156,6 @@ describe("index", () => {
     expect(EvalIndex.parse(JSON.parse(readFileSync(path.join(roots.results, "index.json"), "utf8")))).toEqual(index);
     expect(index.runs.filter((r) => r.latest).map((r) => r.id).sort()).toEqual(["vector--gpt-6-luna--20261214-aaaaaaa", "vector--gpt-6.2-sol--20261215-bbbbbbb"]);
     expect(buildIndex(listRuns(roots.results), [toy])).toEqual(index);
-    // The toy borrows the "vector" id, so the real vector columns follow the common ones.
     expect(index.suites[0]!.metrics.map((m) => m.id).slice(0, 3)).toEqual(["ok", "seconds", "usd"]);
   });
 });
@@ -92,6 +165,9 @@ describe("subjects and summaries", () => {
     expect(new Set(SUBJECTS.map((s) => s.id)).size).toBe(SUBJECTS.length);
     expect(priced(findSubject("claude-opus-5-5"))).toBe(true);
     expect(priced(findSubject("gpt-6.3-astra"))).toBe(false);
+    for (const id of ["claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2", "lineup-claude-next", "lineup-claude-fable"]) expect(priced(findSubject(id)), id).toBe(true);
+    expect(priced(findSubject("subq-savant-1.5"))).toBe(false);
+    expect(findSubject("savant-next").env).toMatchObject({ MODEL_PRESET: "savant", MODEL_SAVANT: "subq:subq-savant-1.5" });
     expect(findSubject("claude").id).toBe("lineup-claude");
   });
 

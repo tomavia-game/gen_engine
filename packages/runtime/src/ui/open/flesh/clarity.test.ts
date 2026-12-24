@@ -1,8 +1,3 @@
-/**
- * K1 clarity in the HUD and the 3D layer's plain data: the lesson card, the step's how,
- * count and "Then" line in the mission panel, the free-roam list with Track, the prompt
- * verb matching the guide, and the beacon, route and icon placement.
- */
 import { describe, expect, it } from "vitest";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

@@ -73,14 +73,11 @@ describe("open-world slots", () => {
     expect(pick(city, "poi:garage:city").asset.roles).toEqual(expect.arrayContaining(["poi", "garage"]));
     expect(pick(city, "poi:dock:harbor").asset.roles).toEqual(expect.arrayContaining(["poi", "dock"]));
     expect(pick(city, "terrain:downtown:road").asset.id).toBe("tex_downtown_road");
-    // The harbour's own facade, of those drawn as one clean storey.
     const facade = pick(city, "terrain:harbor:facade").asset;
     expect(facade.biomes).toContain("harbor");
     expect(facade.roles).toEqual(expect.arrayContaining(["facade", "storey"]));
-    // The factory has no street art of its own: its road falls back to its own path.
     const road = pick(city, "terrain:factory:road").asset;
     expect(road.roles.includes("road") || (road.roles.includes("path") && road.biomes.includes("factory"))).toBe(true);
-    // Wild districts get a natural road that suits their biome.
     expect(pick(survival, "terrain:meadow:road").asset.id).toBe("tex_road_dirt_road");
   });
 

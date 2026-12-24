@@ -1,11 +1,3 @@
-/**
- * Menu navigation shared by every screen.
- *
- * Keyboard and gamepad navigation arrive from the input layer as NavActions
- * (see input/core.ts). The top-most registered handler receives them. Menus
- * use real buttons and real DOM focus, so screen readers, mouse hover and
- * touch taps all agree with the keyboard about what is selected.
- */
 import { createContext, useContext, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import type { NavAction } from "../input/bindings";
 import type { InputSource } from "../contracts";
@@ -39,7 +31,6 @@ const FALLBACK_KEYS: Record<string, NavAction> = {
   Enter: "confirm", Space: "confirm", Escape: "back", Backspace: "back",
 };
 
-/** Connects the input layer's navigation to the registry. Falls back to raw keys for foreign InputSources. */
 export function NavProvider({ input, registry, children }: { input: InputSource; registry: NavRegistry; children: ReactNode }) {
   useEffect(() => {
     if (isGameInput(input)) return input.onNav((n) => registry.dispatch(n));
@@ -53,7 +44,6 @@ export function NavProvider({ input, registry, children }: { input: InputSource;
   return <NavContext.Provider value={registry}>{children}</NavContext.Provider>;
 }
 
-/** Receive navigation while mounted and `active`. Return false to let lower handlers see it. */
 export function useNavHandler(handler: NavHandler, active = true): void {
   const reg = useContext(NavContext);
   const ref = useRef(handler);
@@ -73,17 +63,10 @@ function navItems(root: HTMLElement | null): HTMLElement[] {
   );
 }
 
-/**
- * Whether hovering may move a menu's focus. After the keyboard or a pad moves the focus, a
- * list that scrolls under a resting mouse fires pointerover on whatever slides under it;
- * that must not pull the focus back. Hover counts again once the mouse really moves (a
- * pointermove at new coordinates).
- */
 export class HoverGate {
   private last: { x: number; y: number } | null = null;
   private held = false;
 
-  /** A pointermove; true when it is real movement that lifts a hold. */
   moved(x: number, y: number): boolean {
     const same = !!this.last && this.last.x === x && this.last.y === y;
     this.last = { x, y };
@@ -92,7 +75,6 @@ export class HoverGate {
     return true;
   }
 
-  /** The focus was moved by the keyboard or a pad. */
   navigated(): void {
     this.held = true;
   }
@@ -104,26 +86,15 @@ export class HoverGate {
 
 export interface MenuOptions {
   onBack?: () => void;
-  /** Start / P. Defaults to onBack. */
   onPause?: () => void;
-  /** Left and right also move between items (card rows). */
   horizontal?: boolean;
-  /** Ignore confirm for this long after opening, so a mashed attack button cannot pick blindly. */
   guardMs?: number;
-  /** A stricter test of a confirm than `guardMs` (the end card's, #154); false ignores it. */
   canConfirm?: () => boolean;
   autoFocus?: boolean;
-  /** Called when focus moves, for UI sounds. */
   onMove?: () => void;
   active?: boolean;
 }
 
-/**
- * Focus management for a menu container: focuses the first item on open,
- * moves focus with navigation (wrapping), clicks the focused item on confirm,
- * keeps Tab inside the menu, follows mouse hover, and gives focus back to the
- * page when the menu closes.
- */
 export function useMenu(ref: RefObject<HTMLElement | null>, opts: MenuOptions = {}): void {
   const optsRef = useRef(opts);
   optsRef.current = opts;

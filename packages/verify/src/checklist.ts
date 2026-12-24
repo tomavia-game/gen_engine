@@ -1,6 +1,3 @@
-/**
- * Brief checklist evaluation: each machine check against the finished spec.
- */
 import type { ChecklistItem, GameSpec, VerifyReport } from "@gen/spec";
 import { forEachActionList } from "./view";
 import { usedEnemies } from "./structure";
@@ -16,11 +13,6 @@ export type ChecklistResult = VerifyReport["checklist"][number];
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-/**
- * Abilities the player has at start or can gain. An ability item counts only when something
- * gives it (a chest, a drop, a shop, an action): an item defined but never placed grants nothing,
- * which is what a cut region leaves behind.
- */
 export function obtainableAbilities(spec: GameSpec): Set<string> {
   const out = new Set<string>(spec.player.abilities);
   const scattered = scatteredItems(spec);
@@ -100,7 +92,6 @@ export function evaluateItem(spec: GameSpec, c: ChecklistItem): ChecklistResult 
     }
     case "uses_layout": return atLeast(spec.regions.filter((r) => r.layout === c.ref).length, `${c.ref} region`, 1);
     case "uses_weapon_kind": {
-      // "none" is the brief's way of saying "no fighting" (peace.ts): kept only when nothing in the game is a fight.
       if (c.ref === "none") {
         const fights = fightsIn(spec);
         return res(!fights.length, fights.length ? `the game has fighting: ${fights.slice(0, 4).map((f) => f.words).join("; ")}` : "nothing in the game is a fight");

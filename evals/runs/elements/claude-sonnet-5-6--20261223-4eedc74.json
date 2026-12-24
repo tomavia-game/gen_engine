@@ -1,0 +1,249 @@
+{
+ "schema": 1,
+ "id": "elements--claude-sonnet-5-6--20261223-4eedc74",
+ "suite": "elements",
+ "subject": {
+  "kind": "text",
+  "id": "claude-sonnet-5-6",
+  "label": "Claude Sonnet 5.6",
+  "provider": "anthropic",
+  "models": {
+   "model": "claude-sonnet-5-6"
+  }
+ },
+ "commit": "4eedc74baa2f6a3da4ccec8dec1cd2402ddbff63",
+ "date": "2026-12-23T17:51:12.941Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "side_emberwake"
+  ],
+  "hash": "fcaaf3a2af4fc62a4bfce9ca4fac174101fdc95808f7332f83e1355bc81d78a5",
+  "seeds": [
+   7
+  ],
+  "code": "d66921ce5b6e43b67c352ee1aff5056bbb45be20",
+  "library": "624f58267cb2ed6b0ee8f5e689b5ebe645d229edf7d06a31c1774e6ad3efeb6d"
+ },
+ "reps": 1,
+ "spendUsd": 0.0397,
+ "seconds": 14.1,
+ "complete": true,
+ "items": [
+  {
+   "item": "side_emberwake",
+   "rep": 1,
+   "ok": true,
+   "seconds": 14.11,
+   "usd": 0.03968,
+   "metrics": {
+    "genSeconds": 7.01,
+    "dollars": 0.039676,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 1,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 1
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, swing_feint, backpedal_barrage, final_fuse, final_barrage\npicked backpedal_barrage on icicle_imp (shooter)\nverified: yes; control: yes"
+  }
+ ],
+ "summary": {
+  "archetypeFit": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "controlVerified": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "customBehaviors": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "dollars": {
+   "mean": 0.039676,
+   "min": 0.039676,
+   "max": 0.039676,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.039676,
+   "repMax": 0.039676,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "genSeconds": {
+   "mean": 7.01,
+   "min": 7.01,
+   "max": 7.01,
+   "n": 1,
+   "reps": 1,
+   "repMin": 7.01,
+   "repMax": 7.01,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "offered": {
+   "mean": 6,
+   "min": 6,
+   "max": 6,
+   "n": 1,
+   "reps": 1,
+   "repMin": 6,
+   "repMax": 6,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "picks": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "picksKept": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "picksProven": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "seconds": {
+   "mean": 14.11,
+   "min": 14.11,
+   "max": 14.11,
+   "n": 1,
+   "reps": 1,
+   "repMin": 14.11,
+   "repMax": 14.11,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "unproven": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "usd": {
+   "mean": 0.03968,
+   "min": 0.03968,
+   "max": 0.03968,
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.03968,
+   "repMax": 0.03968,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "validPicks": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  },
+  "verified": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "880c2b752974"
+  }
+ },
+ "notes": [],
+ "limits": [
+  "Four games (two hand-written fixtures and two stored generated games) with three repetitions each by default.",
+  "Verification plays whole games with bots and has causes of failure other than the elements; the control game (the same answer without its picks) separates them, and only a failure the control does not share counts as unproven.",
+  "The stored games' axes are rebuilt from their specs (the stored results keep only the chosen options), so the element shortlist may differ slightly from the one the original run saw.",
+  "Both stored games are top view: of the stored regional games whose own encounters were tried, only two top-view ones verify without the pipeline's repair pass, which this suite does not run.",
+  "Picking no element is allowed by the prompt; those repetitions report no pick shares.",
+  "A partial run: 1 of the suite's 4 items."
+ ]
+}

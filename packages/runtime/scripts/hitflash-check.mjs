@@ -1,21 +1,3 @@
-// #142's pixel proof: a large pale boss's hit flash never hides the player standing under it. On the real
-// 2D renderer with Straw Sentinel's own art (the study bundle; the boss's sprite from the game's CDN, the
-// rest from the repo's library), the boss stands half a tile below the player (drawn in front, its body
-// over the player) with a ring warning at its feet and a circle under the player, and takes hits at the
-// dart weapon's rate (0.28 s: speed tier 4) and at twice it (darts with the sickle orbit).
-//
-//   scripts/heavy.sh --browser node packages/runtime/scripts/hitflash-check.mjs [--out DIR] [--bundle PATH]
-//     [--label after] (names the pictures)  [--report] (print the numbers and exit 0: for a "before" run)
-//
-// Checks, every frame of each barrage (one PASS or FAIL line each):
-//  - saturated white (every channel 240 or more) covers under WHITE_MAX of the boss's box;
-//  - the player's sprite region under the boss stays at least FROM_WHITE_MIN (mean channel, 0..255)
-//    from a pure-white fill, and the player shows: that region differs from the same instant without
-//    the player by at least SHOWS_MIN;
-//  - the warnings' region under the boss stays at least FROM_WHITE_MIN from white;
-// and hurt differs from calm inside the boss's silhouette by more than the regional flow's margin
-// (NOISE_MARGIN times the larger noise floor, scripts/state-regional-flow.mjs).
-// Run with NODE_USE_ENV_PROXY=1 behind a proxy: the game's own sprites are fetched through Node and cached in --out.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -42,8 +24,6 @@ const reportOnly = process.argv.includes("--report");
 const W = 960, H = 540;
 
 const WHITE_MAX = 0.1;
-// Two fifths of the channel range from white, and a figure that changes its region by a sixth of it:
-// the old white flash measured 79 and 70 from white and 21 shown through (it fails both), the new 164, 110 and 64.
 const FROM_WHITE_MIN = 100;
 const SHOWS_MIN = 40;
 const NOISE_MARGIN = 2;
@@ -80,7 +60,6 @@ const numbers = { bundle: bundlePath, label, bounds: { WHITE_MAX, FROM_WHITE_MIN
 const t0 = Date.now();
 try {
   const context = await browser.newContext({ viewport: { width: W, height: H } });
-  // Library art from the repo; a game's own sprites fetched once through Node and cached.
   const libDir = join(repo, "library");
   await context.route(/^https:\/\/[^/]+\.cloudfront\.net\//, async (route) => {
     const url = new URL(route.request().url());

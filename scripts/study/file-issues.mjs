@@ -1,11 +1,3 @@
-// File a study round's deduplicated issues on GitHub, once each, and keep their numbers.
-//
-//   node scripts/study/file-issues.mjs docs/study/<date>/issues-<round>.json [--dry] [--only a-01,a-02] [--label NAME] [--branch NAME]
-//
-// The file is an array of { key, owner, area, severity, title, seen[], games[], body, number? }.
-// An entry that already has `number` is skipped, so a rerun files only what is new; the number is
-// written back into the file after every issue. Labels: bug, the study label (--label, default
-// study-2026-12-14), area:<area>, severity:<severity>, stream:<owner> when an entry has an owner. `gh issue` is refused in these sessions: REST through `gh api`.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
@@ -36,7 +28,6 @@ for (const i of issues) {
   i.number = JSON.parse(outJson).number;
   writeFileSync(file, JSON.stringify(issues, null, 2) + "\n");
   console.log(`#${i.number} ${i.key} ${i.title}`);
-  // GitHub's secondary rate limit dislikes bursts of content creation.
   execFileSync("sleep", ["2"]);
 }
 console.log(`${issues.filter((i) => i.number).length} of ${issues.length} filed (${doc})`);

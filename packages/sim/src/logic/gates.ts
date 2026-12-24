@@ -1,4 +1,3 @@
-/** Gate kinds, keyed by GATE_KINDS id: whether a gate is open and what opening costs. */
 import type { Entity } from "../entity";
 import { Team } from "../entity";
 import type { Game } from "../game";
@@ -13,7 +12,6 @@ export interface GateSpec {
 
 export interface GateImpl {
   open(g: Game, gate: GateSpec, at?: Entity): boolean;
-  /** Pay for passing (keys are consumed). */
   consume?(g: Game, gate: GateSpec): void;
 }
 
@@ -65,7 +63,6 @@ export function pickupNeed(g: Game, gate: GateSpec, item: string): string {
   return takeText(g, gate, item);
 }
 
-/** Short player-facing reason a gate is shut: "This door needs the Beacon Key." */
 export function gateNeed(g: Game, gate: GateSpec, subject = "This way"): string {
   return lockedText(g, gate, subject);
 }

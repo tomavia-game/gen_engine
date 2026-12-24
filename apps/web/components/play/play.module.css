@@ -31,13 +31,9 @@
   height: 100%;
 }
 
-/* ---------------------------------------------------------------- curtain */
-
 .curtain {
   position: absolute;
   inset: 0;
-  /* Above the stage: the stage has order 2 and so paints after the curtain; without this it
-     covers the content notice's Play button and the error state's Try again button. */
   z-index: 1;
   display: grid;
   place-content: center;
@@ -88,7 +84,6 @@
   background: rgba(8, 13, 25, 0.5);
 }
 
-/* Content notice for mature games: shown before the game (and its title screen) mounts. */
 .notice {
   display: grid;
   justify-items: center;
@@ -123,13 +118,6 @@
   color: #f2b3a2;
 }
 
-/* -------------------------------------------------------------------- bar */
-
-/*
- * The bar is a row above the stage, never over it: the game's own HUD uses the
- * stage's corners (health top left, quest tracker top right). On short screens
- * (phones in landscape) and in full screen it slides away behind a small tab.
- */
 .bar {
   position: relative;
   z-index: 10;
@@ -238,6 +226,45 @@
   text-overflow: ellipsis;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
+.variantNav {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.variantTag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(216, 177, 105, 0.92);
+  color: #1a1408;
+  text-decoration: none;
+}
+.variantKey {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(236, 208, 143, 0.35);
+  color: var(--parchment-200);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.variantKey[aria-current] {
+  background: rgba(236, 208, 143, 0.9);
+  border-color: transparent;
+  color: #1a1408;
+}
+a.variantKey:hover {
+  border-color: var(--brass-300);
+}
+
 .privateTag {
   flex: none;
   font-size: 0.66rem;
@@ -250,7 +277,6 @@
   color: var(--brass-300);
 }
 
-/* The difficulty the game was made and playtested for (GameRecord.difficulty). */
 .levelTag {
   flex: none;
   font-size: 0.66rem;
@@ -263,7 +289,6 @@
   color: var(--parchment-200);
 }
 
-/* Only in the creator's browser, for a game SubQ Savant wrote. */
 .modelTag {
   flex: none;
   font-size: 0.66rem;
@@ -320,8 +345,6 @@
   }
 }
 
-/* ------------------------------------------------------------ rotate hint */
-
 .rotate {
   position: absolute;
   left: max(16px, env(safe-area-inset-left));
@@ -363,8 +386,6 @@
   color: var(--sepia-700);
   cursor: pointer;
 }
-
-/* ----------------------------------------------------------------- dialog */
 
 .dialog {
   width: min(520px, calc(100vw - 32px));
@@ -419,8 +440,6 @@
   margin-top: 6px;
 }
 
-/* ---------------------------------------------------------- private / 404 */
-
 .missing {
   min-height: 100dvh;
   display: grid;
@@ -449,7 +468,6 @@
   margin-top: 6px;
 }
 
-/* Play telemetry notice: quieter than the content notice, under the curtain's status line. */
 .telemetryNote {
   margin-top: 10px;
   max-width: 46ch;
@@ -459,7 +477,6 @@
   opacity: 0.85;
 }
 
-/* The notice's short label in the bar: it never shrinks or clips; the sentence itself is the card below. */
 .dataTag {
   flex: none;
   margin-left: 6px;
@@ -473,15 +490,11 @@
   white-space: nowrap;
   cursor: pointer;
 }
-/* A narrow bar (a phone, more so with the creator's buttons) has no room for it: there the notice is the card
-   before play, and the pause menu's own row says the same and holds the switch. */
 @media (max-width: 760px) {
   .dataTag {
     display: none;
   }
 }
-/* The whole notice, wrapped, in the band at the top of the stage under the bar: the title screen's goal box and
-   buttons are in the middle and below, and the card is gone with the first press, before play. */
 .dataCard {
   position: absolute;
   left: 50%;
@@ -502,9 +515,11 @@
   line-height: 1.35;
   box-shadow: var(--shadow-lift);
 }
-.dataCard p {
+.dataCardText {
   flex: 1;
   min-width: 0;
+}
+.dataCard p {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -519,7 +534,6 @@
   font-weight: 600;
   cursor: pointer;
 }
-/* Where the bar is tucked away (full screen, short windows) the card sits at the very top of the stage. */
 .root[data-fs] .dataCard {
   top: 8px;
 }
@@ -529,14 +543,10 @@
   }
 }
 
-/* ------------------------------------------------- creator's gallery note */
-
-/* Only in the creator's browser: the game is in the gallery, and what it reused (Job.reuse). */
 .galleryTag {
   color: var(--brass-300);
   text-decoration: none;
 }
-/* Top centre, under the bar: the stage's corners hold the game's HUD and the bottom its start prompt and touch controls. */
 .creatorNote {
   position: absolute;
   top: 72px;
@@ -587,7 +597,6 @@
   animation: none;
 }
 
-/* --------------------------------------------------------------- feedback */
 .feedbackStars {
   display: flex;
   gap: 4px;

@@ -1,11 +1,3 @@
-/**
- * Open worlds: missions and their order, districts, vehicles, the wanted
- * level, factions, the survival ladder, home and nights (docs/OPENWORLD.md).
- *
- * These cards use open-world vocabulary that is enabled as the simulation
- * ships it; they serve only the open-world genres, and `selectPatternCards`
- * never returns them for any other game.
- */
 import { card, type PatternCard } from "./card";
 
 export const OPEN_CARDS: readonly PatternCard[] = [

@@ -1,4 +1,3 @@
-/** Print the character size of each stage's stable prompt prefix (roughly 4 characters per token). */
 import { briefSystem, encountersSystem, INTAKE_SYSTEM, narrativeSystem, skeletonSystem, tablesSystem, designKnowledge } from "../src/prompts/stages";
 import { vocabText } from "../src/prompts/vocab";
 

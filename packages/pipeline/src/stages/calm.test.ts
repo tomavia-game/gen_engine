@@ -1,4 +1,3 @@
-/** #127: a regional game that promises no fighting places nothing that hurts (Pearls in the Snow's Bell Hound). */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
@@ -8,7 +7,6 @@ import { peaceFix } from "./promises";
 import { GUARD_LINE } from "./calm";
 
 const pearls = () => parseSpec(JSON.parse(readFileSync(new URL("../../../../docs/study/2026-12-14/bundles/hotel-heron.json", import.meta.url), "utf8")).spec);
-/** The same game without its "guards to sneak past" checklist line. */
 const unguarded = (): GameSpec => {
   const s = pearls();
   s.brief.checklist = s.brief.checklist.filter((c) => !(c.check === "uses_archetype" && c.ref === "guard"));
@@ -21,7 +19,6 @@ describe("no fighting means nothing that hurts (#127)", () => {
     const issues = staticCheck(pearls()).issues.filter((i) => i.code === "peace.enemy_hurts");
     expect(issues.some((i) => /Bell Hound/.test(i.message))).toBe(true);
     expect(issues.every((i) => i.severity === "warn")).toBe(true);
-    // Its guard (the Night Porter, the brief's guard to sneak past) is not reported.
     expect(issues.some((i) => /Night Porter/.test(i.message))).toBe(false);
   });
 

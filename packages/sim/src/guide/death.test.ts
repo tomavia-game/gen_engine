@@ -1,4 +1,3 @@
-/** The death screen's line says what knocked the player down, where, and what to try (#5). */
 import { describe, expect, it } from "vitest";
 import { Tile } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -28,7 +27,7 @@ describe("death line", () => {
     run(g, 2);
     knockDown(g, spawnEnemy(g, "mill_rat", g.player.x + 2, g.player.y, false)!);
     expect(g.state.mode).toBe("dead");
-    expect(g.state.deathText).toBe("A Mill Rat knocked you down on the Marsh Road. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.");
+    expect(g.state.deathText).toBe("A Mill Rat knocked you down on the Marsh Road. Strike between its attacks.");
     expect(g.state.deathText).not.toContain("Unread");
   });
 
@@ -36,7 +35,7 @@ describe("death line", () => {
     const g = inRegion("marsh_road");
     run(g, 2);
     knockDown(g, spawnEnemy(g, "paper_wraith", g.player.x + 4, g.player.y, false)!, "shot");
-    expect(g.state.deathText).toMatch(/^A Paper Wraith shot you down on the Marsh Road\. Watch for its aim line/);
+    expect(g.state.deathText).toMatch(/^A Paper Wraith shot you down on the Marsh Road\. Step off its aim line/);
   });
 
   it("keeps the model's lose text in the region of the boss it names while that boss's fight is on", () => {
@@ -49,8 +48,6 @@ describe("death line", () => {
   });
 
   it("before the boss is met, a fall in its region names what knocked the player down (#287)", () => {
-    // Round D, Sump Light (one life): a Drowned Miner ended the run two rooms before the boss and the card read
-    // "The Deep Warden crushed you". The boss not there yet, or there and still dormant: the foe is named.
     for (const dormant of [false, true]) {
       const g = inRegion("mill_cellars", "permadeath");
       run(g, 2);
@@ -97,13 +94,13 @@ describe("death line", () => {
     expect(line({ abilities: ["dash"] })).toMatch(/Go around the spikes, or dash over them\.$/);
     expect(line({ abilities: ["sprint"] })).toMatch(/Marsh Road\. Go around the spikes\.$/);
     const rat = (g: Game) => spawnEnemy(g, "mill_rat", g.player.x + 2, g.player.y, false)!;
-    expect(line({ by: rat })).toMatch(/strike between its attacks/);
-    expect(line({ by: rat, armed: false })).toMatch(/Marsh Road\. Keep out of its reach and go around it\.$/);
-    expect(line({ by: rat, armed: false, kind: "shot" })).toMatch(/step aside before it fires\.$/);
+    expect(line({ by: rat })).toMatch(/Strike between its attacks\.$/);
+    expect(line({ by: rat, armed: false })).toMatch(/Marsh Road\. Keep out of its reach\.$/);
+    expect(line({ by: rat, armed: false, kind: "shot" })).toMatch(/Step off its aim line before it fires\.$/);
   });
 
   it("tells a top-view hero who fell into a pit about the edge, not about jumping (#325)", () => {
-    for (const [abilities, tip] of [[[], "Keep away from the edge."], [["dash"], "Keep away from the edge, or dash across."]] as const) {
+    for (const [abilities, tip] of [[[], "Keep off the edge."], [["dash"], "Dash across, or keep off the edge."]] as const) {
       const spec = bareSpec("top", (s) => void (s.player.abilities = [...abilities]));
       const g = game(spec, asciiWorld({ view: "top", id: "marsh_road", region: "marsh_road", map: OPEN_TOP }));
       run(g, 2);
@@ -137,7 +134,6 @@ describe("death line", () => {
     expect(named.mode).toBe("lost");
     expect(named.text).toMatch(/^Time ran out\./);
     expect(named.text).not.toContain("Unread");
-    // Lose text about the clock itself is kept.
     expect(timed("The tide came in before you rang the bell. Run straight for the Bell Tower.").text).toBe("The tide came in before you rang the bell. Run straight for the Bell Tower.");
   });
 });

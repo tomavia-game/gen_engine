@@ -1,10 +1,8 @@
-/** Minimal RGBA raster helpers on top of sharp. */
 import sharp from "sharp";
 
 export interface Raster {
   w: number;
   h: number;
-  /** RGBA, row-major, 4 bytes per pixel. */
   data: Uint8Array;
 }
 
@@ -53,7 +51,6 @@ export function crop(r: Raster, b: Box): Raster {
   return out;
 }
 
-/** Draws `src` into `dst` at (x, y), alpha-over. */
 export function blit(dst: Raster, src: Raster, x: number, y: number) {
   for (let sy = 0; sy < src.h; sy++) {
     const dy = y + sy;
@@ -73,7 +70,6 @@ export function blit(dst: Raster, src: Raster, x: number, y: number) {
   }
 }
 
-/** Bounding box of pixels with alpha above `t`, or null when empty. */
 export function alphaBox(r: Raster, t = 8): Box | null {
   let x0 = r.w, y0 = r.h, x1 = -1, y1 = -1;
   for (let y = 0; y < r.h; y++)
@@ -93,14 +89,12 @@ export function trim(r: Raster, pad = 0, t = 8): Raster {
   return crop(r, { x: b.x - pad, y: b.y - pad, w: b.w + pad * 2, h: b.h + pad * 2 });
 }
 
-/** High-quality resize (lanczos, premultiplied so edges do not halo). */
 export async function resize(r: Raster, w: number, h: number): Promise<Raster> {
   if (w === r.w && h === r.h) return r;
   const { data, info } = await toSharp(r).resize(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), { fit: "fill", kernel: "lanczos3" }).raw().toBuffer({ resolveWithObject: true });
   return { w: info.width, h: info.height, data: new Uint8Array(data.buffer, data.byteOffset, data.length) };
 }
 
-/** Scale so the larger side (or height, when `by` is "h") is at most `max`. Never upscales. */
 export async function fit(r: Raster, max: number, by: "max" | "h" = "max"): Promise<{ img: Raster; scale: number }> {
   const side = by === "h" ? r.h : Math.max(r.w, r.h);
   if (side <= max) return { img: r, scale: 1 };
@@ -108,7 +102,6 @@ export async function fit(r: Raster, max: number, by: "max" | "h" = "max"): Prom
   return { img: await resize(r, r.w * s, r.h * s), scale: s };
 }
 
-/** Fraction of pixels with alpha above t. */
 export function opaqueShare(r: Raster, t = 128): number {
   let n = 0;
   for (let i = 3; i < r.data.length; i += 4) if (r.data[i] > t) n++;

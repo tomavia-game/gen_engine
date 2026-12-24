@@ -1,12 +1,3 @@
-/**
- * Sim tick cost on the generated open worlds (docs/OPENWORLD.md: at most 0.3 ms per
- * tick in Node). Builds each reference game with the world generator, warms up, then
- * times several thousand ticks per case: standing, walking, driving, by day and by
- * night, with and without a wanted level. Prints one line per case and a JSON summary.
- *
- *   node --import tsx packages/verify/scripts/perf-open.ts [fixture] [--ticks N] [--seed S]
- *   CASE=wanted node --cpu-prof --import tsx packages/verify/scripts/perf-open.ts open_saltmarrow   # profile some cases
- */
 import { Button, NO_INPUT, type GameSpec, type InputFrame } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
@@ -39,7 +30,6 @@ function fresh(spec: GameSpec, c: Case): Game {
   const g = new Game({ spec: structuredClone(spec), world: buildWorld(spec, SEED), seed: SEED, autostart: true });
   g.inject({ godMode: true, hour: c.hour });
   if (c.mode === "drive") {
-    // The nearest vehicle (hotwire lets the player take it).
     const v = (g.state.entities as Entity[]).filter((e) => e.kind === "vehicle").sort((a, b) => Math.hypot(a.x - g.player.x, a.y - g.player.y) - Math.hypot(b.x - g.player.x, b.y - g.player.y))[0];
     if (v) {
       g.player.x = v.x;
@@ -52,7 +42,6 @@ function fresh(spec: GameSpec, c: Case): Game {
   return g;
 }
 
-/** A wandering stick: a slow turn, so walking and driving cover ground and meet streets. */
 function stick(t: number, mode: Case["mode"]): InputFrame {
   if (mode === "stand") return NO_INPUT;
   const a = t / (mode === "drive" ? 240 : 150);

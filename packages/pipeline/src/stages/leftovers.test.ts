@@ -1,8 +1,3 @@
-/**
- * Dead parts a cut leaves (#96), on the two shipped study games that show them and on a fixture
- * cut by the spine: every enemy placed or removed, no key to nothing, no item without a source
- * and a use, no dark place without light, no line naming a cut quest.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";

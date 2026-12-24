@@ -1,4 +1,3 @@
-/** The logic rung (stages/logic.ts) on the detective game of 2026-12-14, with a condition nothing can satisfy. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

@@ -1,4 +1,3 @@
-/** Animals: kept around by abundance, out of sight; prey flees; hunting gives drops; taming. */
 import { describe, expect, it } from "vitest";
 import { Button, CREATURES, Flag, OPEN, Quest, Rule, type SimEvent } from "@gen/spec";
 import { hasFlag, Team } from "../../entity";
@@ -20,7 +19,6 @@ describe("wild animals", () => {
       for (const e of creatures(g)) {
         if (seen.has(e.id)) continue;
         seen.add(e.id);
-        // Appeared this pass (within 30 ticks of moving): out of sight.
         expect(Math.hypot(e.x - g.player.x, e.y - g.player.y)).toBeGreaterThan(CREATURES.ringMin - 6);
       }
     }
@@ -28,7 +26,6 @@ describe("wild animals", () => {
     for (const e of creatures(g)) byRef[e.ref] = (byRef[e.ref] ?? 0) + 1;
     expect(byRef.red_deer).toBe(CREATURES.around[2]);
     expect(byRef.goat).toBe(CREATURES.around[1]);
-    // Night-only owls are not out by day; fish never walk.
     expect(byRef.night_owl).toBeUndefined();
     expect(byRef.trout).toBeUndefined();
     expect(creatures(g).length).toBeLessThanOrEqual(CREATURES.max);
@@ -121,11 +118,9 @@ describe("taming", () => {
     expect(hasFlag(fox, Flag.Tame)).toBe(true);
     expect(hasFlag(fox, Flag.Ally)).toBe(true);
     expect(wd(g).tame).toHaveLength(1);
-    // It follows.
     for (let i = 0; i < 120; i++) run(g, 1, { moveX: 1 });
     run(g, 60);
     expect(Math.hypot(fox.x - g.player.x, fox.y - g.player.y)).toBeLessThan(CREATURES.follow + 2);
-    // Swings pass through it.
     const hp = fox.hp;
     face(g, fox.x, fox.y);
     run(g, 1, { buttons: Button.Attack });
@@ -169,7 +164,6 @@ describe("taming", () => {
     expect(g.state.player.inventory.milk).toBe(1);
     run(g, 2);
     expect(g.state.open!.needs!.prompt?.act).not.toBe("collect");
-    // The next day it gives again.
     g.inject({ hour: 23.9 });
     run(g, 60 * 10);
     place(g, goat.x - 1, goat.y);
@@ -205,14 +199,12 @@ describe("taming", () => {
     expect(rec.key).toBe("steed:wild_pony");
     const area = g.world.areas.open!;
     const home = area.anchors[g.spec.open!.home]!;
-    // Walk off to the far side of the world: the mount is stored out of range, then stabled at home.
     const fx = rec.x < area.w / 2 ? area.w - 12 : 12;
     const fy = rec.y < area.h / 2 ? area.h - 12 : 12;
     place(g, fx + 0.5, fy + 0.5);
     run(g, 30 * 4);
     expect(rec.live).toBe(false);
     expect(Math.hypot(rec.x - home.x, rec.y - home.y)).toBeLessThan(14);
-    // Back home: the mount is there to ride.
     place(g, home.x + 0.5, home.y + 0.5);
     run(g, 30 * 2);
     const v = g.state.entities.find((e) => e.kind === "vehicle" && e.ref === "pony");
@@ -256,7 +248,6 @@ describe("taming", () => {
     run(g, 3);
     const q = g.state.quests.find((x) => x.id === "q_tame")!;
     expect(q.instruction).toMatch(/^Tame a Ridge Goat in Greenhollow: feed it Wheat 2 times\.$/);
-    // The target is a live wild goat (the nearest when the guide last looked).
     const t = creatures(g).find((e) => e.id === q.target?.entity);
     expect(t?.ref).toBe(goat.ref);
   });

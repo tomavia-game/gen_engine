@@ -1,12 +1,3 @@
-/**
- * Placeholder art for slots with no asset or images that failed to load.
- *
- * The goal is "intentional, just simpler": soft shaded shapes with outlines,
- * coloured from a hash of the ref and nudged toward the region palette, in the
- * same chunky storybook spirit as the library. Each placeholder is returned as
- * a canvas plus frames in the manifest's `Frame` format, so the renderer treats
- * it exactly like a library asset.
- */
 import type { AnimName, Frame } from "@gen/spec";
 import { hashStr, rng } from "./hash";
 import { css, darken, fromHsl, lighten, mix, toHsl } from "./color";
@@ -16,7 +7,6 @@ import type { BiomeLook } from "./biomes";
 export interface PlaceholderArt {
   canvas: HTMLCanvasElement;
   frames: Partial<Record<AnimName, Frame[]>>;
-  /** Drawn height in tiles at scale 1. */
   tiles: number;
   facing: "right" | "front" | "none";
   light?: { r: number; color: string };
@@ -70,7 +60,6 @@ const single = (w: number, h: number, px = w / 2, py = h): Partial<Record<AnimNa
   idle: [{ x: 0, y: 0, w, h, px, py }],
 });
 
-/** A hue from the ref's hash, pulled part way toward a palette colour so placeholders sit in the scene. */
 export function placeholderColor(ref: string, paletteTint: number, sat = 0.55, light = 0.55): number {
   const h = hashStr(ref);
   const hue = (h % 360);
@@ -78,8 +67,6 @@ export function placeholderColor(ref: string, paletteTint: number, sat = 0.55, l
   const blended = hue + ((((ph - hue) % 360) + 540) % 360 - 180) * 0.25;
   return fromHsl(blended, sat, light);
 }
-
-/* -------------------------------------------------------------- creatures */
 
 export type CreatureKind = "player" | "enemy" | "boss" | "npc";
 
@@ -96,27 +83,22 @@ export function creatureArt(kind: CreatureKind, ref: string, opts: { accent: num
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   if (opts.flying) {
-    // Wings behind the body.
     const wc = lighten(body, 0.25);
     for (const s of [-1, 1]) {
       poly(ctx, [cx + s * 20, cy - 10, cx + s * 92, cy - 50, cx + s * 80, cy + 4, cx + s * 94, cy + 18, cx + s * 30, cy + 20], css(wc), css(outline), 5);
     }
   }
-  // Feet.
   if (!opts.flying) {
     for (const s of [-1, 1]) shadedEllipse(ctx, cx + s * bw * 0.22, footY - 10, 18, 11, darken(body, 0.45), outline, 4);
   }
   if (kind === "npc") {
-    // Robe flares toward the ground.
     poly(ctx, [cx - bw * 0.42, cy, cx + bw * 0.42, cy, cx + bw * 0.55, footY - 6, cx - bw * 0.55, footY - 6], css(darken(body, 0.1)), css(outline), 5);
   }
   shadedEllipse(ctx, cx, cy, bw / 2, bh / 2, body, outline, 6);
-  // Belly patch.
   ctx.fillStyle = css(lighten(body, 0.35), 0.55);
   ctx.beginPath();
   ctx.ellipse(cx + 6, cy + bh * 0.18, bw * 0.26, bh * 0.22, 0, 0, TAU);
   ctx.fill();
-  // Eyes look right (the facing the renderer flips).
   const eyeY = cy - bh * 0.12;
   const er = kind === "boss" ? 15 : 13;
   const angry = kind === "enemy" || kind === "boss";
@@ -145,7 +127,6 @@ export function creatureArt(kind: CreatureKind, ref: string, opts: { accent: num
       ctx.stroke();
     }
   }
-  // Cheek blush or mouth.
   if (!angry) {
     ctx.fillStyle = css(mix(body, 0xff6a6a, 0.5), 0.6);
     ctx.beginPath();
@@ -155,9 +136,7 @@ export function creatureArt(kind: CreatureKind, ref: string, opts: { accent: num
     ctx.fillStyle = "#fff";
     poly(ctx, [cx + bw * 0.08, eyeY + 22, cx + bw * 0.14, eyeY + 32, cx + bw * 0.2, eyeY + 22], "#fff", css(outline), 2);
   }
-  // Kind accessories.
   if (kind === "player") {
-    // Scarf in the accent colour, the brightest thing on the sprite.
     ctx.fillStyle = css(opts.accent);
     ctx.strokeStyle = css(outline);
     ctx.lineWidth = 5;
@@ -165,7 +144,6 @@ export function creatureArt(kind: CreatureKind, ref: string, opts: { accent: num
     ctx.fill();
     ctx.stroke();
     poly(ctx, [cx - bw * 0.3, cy + bh * 0.08, cx - bw * 0.62, cy + bh * 0.3, cx - bw * 0.36, cy + bh * 0.26], css(opts.accent), css(outline), 4);
-    // Plume.
     poly(ctx, [cx - 4, cy - bh * 0.45, cx - 26, cy - bh * 0.72, cx + 8, cy - bh * 0.62, cx + 14, cy - bh * 0.44], css(lighten(opts.accent, 0.1)), css(outline), 4);
   } else if (kind === "enemy") {
     const horn = lighten(mix(body, 0xfff4d0, 0.6), 0.1);
@@ -193,8 +171,6 @@ export function creatureArt(kind: CreatureKind, ref: string, opts: { accent: num
   const tiles = kind === "boss" ? 3.2 : kind === "player" ? 1.75 : 1.6;
   return { canvas: c, frames: { idle: [frame] }, tiles, facing: "right" };
 }
-
-/* ------------------------------------------------------------------ items */
 
 export function itemArt(ref: string, accent: number): PlaceholderArt {
   const S = 128;
@@ -264,8 +240,6 @@ export function itemArt(ref: string, accent: number): PlaceholderArt {
   return { canvas: c, frames: single(S, S, S / 2, S / 2 + 44), tiles: 0.8, facing: "none" };
 }
 
-/* ---------------------------------------------------------------- weapons */
-
 export function weaponArt(ref: string, accent: number): PlaceholderArt {
   const W = 192, H = 48;
   const [c, ctx] = makeCanvas(W, H);
@@ -279,7 +253,6 @@ export function weaponArt(ref: string, accent: number): PlaceholderArt {
     poly(ctx, [10, y - 5, 150, y - 5, 150, y + 5, 10, y + 5], "#8a5a32", "#2a1a10", 4);
     poly(ctx, [130, y - 22, 172, y - 18, 176, y + 18, 130, y + 22], "#c8ccd4", "#2a2a34", 4);
   } else {
-    // Sword: handle at the left (pivot), blade to the right.
     poly(ctx, [6, y - 5, 40, y - 5, 40, y + 5, 6, y + 5], "#6a3a22", "#2a1a10", 4);
     poly(ctx, [40, y - 16, 50, y - 16, 50, y + 16, 40, y + 16], "#e0b040", "#3a2a10", 4);
     poly(ctx, [50, y - 9, 168, y - 7, 186, y, 168, y + 7, 50, y + 9], "#e8edf4", "#2a2a3a", 4);
@@ -288,8 +261,6 @@ export function weaponArt(ref: string, accent: number): PlaceholderArt {
   }
   return { canvas: c, frames: single(W, H, 18, H / 2), tiles: 0.45, facing: "right" };
 }
-
-/* ---------------------------------------------------------------- props */
 
 export type PropCategory = "tall" | "bush" | "rock" | "small" | "structure" | "light" | "container" | "hanging" | "wall" | "furniture" | "water" | "sign";
 
@@ -302,7 +273,6 @@ export function propArt(category: string, look: BiomeLook, seed: string): Placeh
       const W = 256, H = 384;
       const [c, ctx] = makeCanvas(W, H);
       if (look.indoor) {
-        // Pillar.
         const col = rock;
         ctx.fillStyle = css(col);
         ctx.strokeStyle = out;
@@ -325,7 +295,6 @@ export function propArt(category: string, look: BiomeLook, seed: string): Placeh
         ctx.stroke();
         return { canvas: c, frames: single(W, H, W / 2, H - 4), tiles: 4, facing: "none" };
       }
-      // Tree: trunk plus clustered crowns, lit from the upper left.
       const pine = r() < 0.45;
       ctx.lineJoin = "round";
       poly(ctx, [W / 2 - 22, H - 6, W / 2 - 12, H * 0.5, W / 2 + 12, H * 0.5, W / 2 + 24, H - 6], css(wood), out, 6);
@@ -336,7 +305,6 @@ export function propArt(category: string, look: BiomeLook, seed: string): Placeh
           poly(ctx, [W / 2, y0 - 26, W / 2 - w * 0.75, y0 + 64, W / 2 - w * 0.2, y0 + 58], css(lighten(leaf, 0.12), 0.8));
         }
       } else {
-        // Branches into the crown, then overlapping leaf clusters lit from the upper left.
         poly(ctx, [W / 2 - 6, H * 0.55, W / 2 - 50, H * 0.4, W / 2 - 42, H * 0.37, W / 2, H * 0.5], css(wood), out, 5);
         poly(ctx, [W / 2 + 4, H * 0.52, W / 2 + 54, H * 0.36, W / 2 + 46, H * 0.33, W / 2 - 2, H * 0.47], css(wood), out, 5);
         const blobs: [number, number, number][] = [[-0.3, 0.14, 0.36], [0.3, 0.12, 0.38], [0, 0.04, 0.48], [-0.16, -0.14, 0.38], [0.18, -0.12, 0.36], [0, -0.24, 0.32]];
@@ -512,7 +480,6 @@ export function propArt(category: string, look: BiomeLook, seed: string): Placeh
         poly(ctx, [22, 64, 32, 64, 32, H - 4, 22, H - 4], css(wood), out, 4);
         poly(ctx, [W - 32, 64, W - 22, 64, W - 22, H - 4, W - 32, H - 4], css(wood), out, 4);
       } else {
-        // Crate.
         const col = lighten(wood, 0.1);
         ctx.fillStyle = css(col);
         ctx.strokeStyle = out;
@@ -538,12 +505,6 @@ export function propArt(category: string, look: BiomeLook, seed: string): Placeh
   }
 }
 
-/* ---------------------------------------------------------------- objects */
-
-/**
- * World objects (chests, doors, switches...). Stateful types get frames for
- * their states side by side in one canvas.
- */
 export function objectArt(type: string, look: BiomeLook, accent: number): PlaceholderArt {
   const S = 128;
   const out = css(darken(mix(look.rock, 0x1a1428, 0.5), 0.6));

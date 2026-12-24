@@ -1,12 +1,3 @@
-/**
- * One study run folder (`study-runs/<round>/<slug>/`, written by make.mjs) as the Node
- * steps read it: the shipped bundle, the ids from the job, and the seed the play page uses.
- *
- * The play page (`apps/web/components/play/PlayClient.tsx`) mounts the runtime's GamePlayer
- * with `spec`, `assets` and `balance` from the bundle and no `seed`, so the controller uses
- * `spec.meta.seed` (`packages/runtime/src/player/controller.ts`). The bots play that seed
- * with the bundle's balance multipliers: the world and numbers people play.
- */
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve, basename } from "node:path";
 import { parseSpec, type GameBundle, type GameSpec, type ResolvedAssets } from "../../../packages/spec/src/index.ts";
@@ -15,17 +6,13 @@ export interface RunDir {
   dir: string;
   slug: string;
   spec: GameSpec;
-  /** The spec exactly as stored (the browser hashes this for its save slot). */
   rawSpec: unknown;
   assets: ResolvedAssets;
   balance: Record<string, number>;
-  /** The seed the live play page builds the world from (spec.meta.seed). */
   seed: number;
   gameId: string;
   jobId: string;
-  /** "draft" until published (the runtime's save slot version). */
   version: string;
-  /** The sheet's genre answer, when make.mjs recorded one. */
   genre: string;
   prompt: string;
   cost?: number;
@@ -63,7 +50,6 @@ export function loadRun(dirArg: string): RunDir {
   };
 }
 
-/** `--name value` and `--flag` from argv. */
 export function argv(args = process.argv.slice(2)) {
   const opt = (name: string): string | undefined => {
     const i = args.indexOf(`--${name}`);
@@ -77,7 +63,6 @@ export function argv(args = process.argv.slice(2)) {
   return { opt, flag, positional };
 }
 
-/** The game's kind in a few words, for headings. */
 export function kindOf(spec: GameSpec): string {
   if (spec.open) return `open world (${spec.open.family})`;
   const layouts = [...new Set(spec.regions.map((r) => r.layout))].join(", ");

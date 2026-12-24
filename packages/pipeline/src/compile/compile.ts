@@ -1,16 +1,3 @@
-/**
- * compile(): authoring sections -> canonical GameSpec.
- *
- * Pure and deterministic. Anything a model gets slightly wrong is repaired
- * here in code: defaults are applied, tiers and ranges clamped, ids slugged
- * and de-duplicated, dangling references remapped to the nearest valid id or
- * dropped, vocabulary invalid for the view remapped, lock-and-key ordering
- * guaranteed, and the result validated with parseSpec. Every non-trivial
- * repair is logged in `repairs` so the report can say what code fixed.
- *
- * Input may be partial (a fill stage that failed is null) or slightly off
- * schema (instructed-JSON fallbacks): every field is read defensively.
- */
 import { settleCollectedAgain } from "./open/again";
 import { settleDistrictClears } from "./open/clears";
 import { settleNights } from "./open/nights";
@@ -18,7 +5,7 @@ import {
   ABILITIES, BEATS, BOSS_MOVEMENT, BOSS_PATTERNS, ELEMENTS, EMOTES, ITEM_KINDS, LIGHTING, MUSIC_MOODS, SFX_KITS, TREATMENTS,
   UI_THEMES, UPGRADE_STATS, WEAPON_KINDS, WEATHER, ENEMY_ARCHETYPES, LAYOUTS, OBJECTIVES, available, parseSpec,
   type Behavior, type Boss, type BossAttack, type ChecklistItem, type Dialogue, type DialogueNode, type Enemy, type GameSpec,
-  type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
+  type HudSpec, type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
 } from "@gen/spec";
 import { settleBoughtVehicles } from "./open/bought";
 import { settleGivingAltars } from "./open/altars";
@@ -26,7 +13,7 @@ import { settleRunsDry } from "./open/rundry";
 import { settleSealedTeleports } from "./open/sealed-teleport";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
-import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
+import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, type FeelSpec, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
 import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
@@ -55,12 +42,16 @@ import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion, settleOpenGenVersion } from "./gen";
 import { joinChoiceFlags, settleBossChoice } from "./bosschoice";
+import { settleHud } from "./hud";
 import { attachOrphans, dropHollowChoices, sourceNeededItems } from "./orphans";
 import { guardPylons } from "./guard";
 import { oneBossPerArena } from "./bossarena";
 import { settleNamedLand } from "./placebiome";
 import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
 import { settleSimVersion } from "./sim";
+import { settleFeel } from "./feel";
+import { settleTextStyle } from "./text";
+import type { TextStyle } from "@gen/spec";
 import { offerUpgradeAfterRooms } from "./rooms";
 import { dropDoubleTakes } from "./handovers";
 import { settleGifts } from "./gifts";
@@ -116,26 +107,13 @@ export interface Authoring {
   narrative?: Partial<NarrativeOut> | null;
   encounters?: Partial<EncountersOut> | null;
   tables?: Partial<TablesOut> | null;
-  /**
-   * Open-world sections (docs/OPENWORLD.md). Present (even with null parts) only
-   * for open-world games; its presence is what makes compile() build `spec.open`.
-   */
   open?: Partial<OpenSections> | null;
-  /**
-   * Gameplay elements are on (docs/ELEMENTS.md): a behaviours entry with empty states
-   * whose id names a library element compiles to that element's proven states.
-   */
   elements?: boolean;
-  /**
-   * The simulation version of the stored game this rebuilds (decompile writes it: 1 for a game stored without
-   * meta.sim). Absent for a new game, which is compiled with SIM_VERSION (compile/sim.ts).
-   */
   sim?: number;
-  /**
-   * #220: the run worlds of the stored game this rebuilds (decompile writes it: 0 for a game stored without
-   * meta.runs), kept as stored. Absent for a new game, which gets them when it is built in runs (runWorlds).
-   */
   runs?: number;
+  feel?: FeelSpec | null;
+  hud?: HudSpec | null;
+  text?: TextStyle | null;
 }
 
 export interface CompileResult {
@@ -151,23 +129,12 @@ const RANGED = new Set(["ranged_shot", "ranged_charge", "thrown_bomb", "boomeran
 const COMBAT_BEATS = new Set(["gauntlet", "combat_room", "ambush", "waves", "miniboss"]);
 const MAX_BEATS = 16;
 
-/**
- * Open worlds' table caps (docs/FLESHOUT.md, P1): a story in three acts has nine or ten
- * story missions, a finale and four to six side missions and activities, a cast of eight
- * to twelve named characters, and conversations that follow the story through more
- * conditional openings. Regional games keep their caps, except `starts`, which holds for every game.
- */
-/**
- * Stages a model may write for one quest: more are cut here, as before. `QUEST_STAGES_MAX` in @gen/spec is
- * higher only for stages compile adds itself (compile/questioning.ts); the authoring schemas set no count.
- */
 export const AUTHORED_STAGES_MAX = 8;
 
 export const OPEN_CAPS = { quests: 24, dialogues: 28, npcs: 16, items: 40, objects: 40, starts: 40 } as const;
 
 export function compile(a: Authoring): CompileResult {
   const oc = openContext(a.open, a.axes);
-  // Open worlds may use open-world vocabulary the sim has not enabled yet (see view.ts).
   return withOpenVocab(!!oc, () => compileWith(a, oc));
 }
 
@@ -183,14 +150,11 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const tab = o(a.tables);
   const combatOn = a.axes.combat !== "none";
 
-  /* --------------------------------------------------- 1. register all ids */
-
   let rawRegions = list(sk.regions).slice(0, 8);
   if (!rawRegions.length) {
     rawRegions = list(brief.regions).slice(0, 8).map((r, i) => ({
       ...r, id: r.name, beats: [], difficulty: r.difficulty || 2 + i * 2,
       landmarks: arr(r.landmarks).map((l) => ({ id: str(l), name: str(l), tags: str(l) })),
-      // Linear chain in play order; lock-and-key repairs come later.
       connections: i + 1 < arr(brief.regions).length ? [{ to: list(brief.regions)[i + 1]!.name }] : [],
     }));
     if (!rawRegions.length) rawRegions = [{ id: "start", name: "The First Steps", biome: "meadow" }];
@@ -213,12 +177,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const rawNpcs = orBrief(list(sk.npcs), list(brief.cast), (c) => ({ id: c.name, name: c.name, role: c.role, lookTags: c.name, personality: c.concept, region: c.region })).slice(0, oc ? OPEN_CAPS.npcs : 12);
   const npcIds = rawNpcs.map((n, i) => t.npc.add(n.id, n.name, `npc_${i + 1}`));
   const rawItems = orBrief(list(sk.items), list(brief.items), (x) => ({ id: x.name, name: x.name, kind: x.kind, lookTags: x.name, ref: x.kind === "ability" ? x.purpose : "" })).slice(0, oc ? OPEN_CAPS.items : 30);
-  // Open worlds: vehicle, faction, block and recipe ids, and the items their sections imply.
   if (oc) registerOpen(oc, ctx, rawItems);
-  // A recipe written for a tool makes that tool, minted here when the game lacks it (issue #279).
   if (oc) for (const m of planToolOutputs(oc, ctx, rawItems)) fix(m);
   const itemIds = rawItems.map((x, i) => t.item.add(x.id, x.name, `item_${i + 1}`));
-  // Open worlds: what each block is, for objectives that name a block instead of its drop.
   if (oc) {
     ctx.blocks = new Map(oc.raw.blocks.map((b, i) => [t.block.ids[i]!, {
       kind: str(b.kind), drop: t.item.resolve(b.drop), region: t.region.resolve(Array.isArray(b.regions) ? b.regions[0] : ""),
@@ -228,20 +189,16 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const upgradeIds = rawUpgrades.map((u, i) => t.upgrade.add(u.id, u.name, `upgrade_${i + 1}`));
   const rawObjects = list(sk.objects).slice(0, oc ? OPEN_CAPS.objects : 30);
   const objectIds = rawObjects.map((x, i) => t.object.add(x.id, x.name, `object_${i + 1}`));
-  // Open worlds: missions replace the logic part's quests.
   const missionRaw = oc ? missionQuests(oc) : [];
   const rawQuests = (missionRaw.length ? missionRaw : list(sk.quests)).slice(0, oc ? OPEN_CAPS.quests : 10);
   const questIds = rawQuests.map((q, i) => t.quest.add(q.id, q.title, `quest_${i + 1}`));
   const rawDialogues = list(narr.dialogues).slice(0, oc ? OPEN_CAPS.dialogues : 16);
-  // Story endings (open worlds with a story bible): registered now so set_ending actions can name them.
   if (oc) registerEndings(oc, ctx);
   const dialogueIds = rawDialogues.map((d, i) => t.dialogue.add(d.id, d.npc ? `${str(d.npc)} talk` : "", `dialogue_${i + 1}`));
   const rawBehaviors = list(enc.behaviors).slice(0, 4);
   const behaviorIds = rawBehaviors.map((b, i) => t.behavior.add(b.id, "", `behavior_${i + 1}`));
 
   const start = t.region.resolve(sk.start) || regionIds[0]!;
-
-  /* --------------------------------------------------------------- 2. items */
 
   const items: Item[] = rawItems.map((x, i) => {
     const id = itemIds[i]!;
@@ -282,8 +239,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     return id;
   };
 
-  /* --------------------------------------------------------------- weapons */
-
   const weapons: Weapon[] = rawWeapons.map((w, i) => {
     const kind = vocab(WEAPON_KINDS, w.kind, "melee_swing");
     const melee = kind.startsWith("melee");
@@ -298,15 +253,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     };
   });
 
-  /* ----------------------------------------------------------------- player */
-
   const rp = o(sk.player);
   const bp = o(brief.player);
   const startAbilities = uniq(arr(rp.abilities).map((x) => abilityFor(view, x)).filter(Boolean)) as GameSpec["player"]["abilities"];
   let primary = t.weapon.resolve(rp.primary);
   if (!primary && combatOn) {
     if (!weapons.length) {
-      // The combat answer's implied weapons (design onboarding) pick the default kind.
       const kind = vocab(WEAPON_KINDS, (a.axes.implies?.weapons ?? []).find((w) => w !== "none"), "melee_swing");
       const id = t.weapon.add("trusty_weapon", "Trusty Weapon");
       weapons.push({ id, name: kind === "melee_swing" ? "Trusty Blade" : "Trusty Shot", kind, look: { tags: kind === "melee_swing" ? "short sword" : "glowing bolt" }, damage: 3, speed: 3, range: 3, knockback: 2, element: "none", count: kind === "melee_swing" ? 2 : 1, spread: 0, pierce: 0, bounce: 0, homing: false, arc: false });
@@ -314,7 +266,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
     primary = weapons[0]!.id;
   }
-  // A peaceful game states it with a weapon of kind none (the engine's "no attack"), which checklists can test for.
   if (!primary && !combatOn && !weapons.some((w) => w.kind !== "none")) {
     const existing = weapons.find((w) => w.kind === "none");
     const id = existing?.id ?? t.weapon.add("no_attack", "No Attack");
@@ -333,8 +284,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     items: list(rp.startItems).map((s) => ({ item: t.item.resolve(s.item), n: int(s.n, 1, 1, 99) })).filter((s) => s.item).slice(0, 6),
   };
 
-  /* --------------------------------------------------------------- upgrades */
-
   const upgrades: Upgrade[] = rawUpgrades.map((u, i) => {
     const stat = vocab(UPGRADE_STATS, u.stat, "damage");
     const flat = stat === "projectile_count" || stat === "pierce";
@@ -344,8 +293,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       maxStacks: int(u.maxStacks, 5, 1, 10),
     };
   });
-
-  /* ---------------------------------------------------------------- enemies */
 
   const enemies: Enemy[] = rawEnemies.map((e, i) => ({
     id: enemyIds[i]!, name: clip(e.name || titleCase(enemyIds[i]!), 40), archetype: archetypeFor(view, e.archetype),
@@ -373,8 +320,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   }
   const weakestEnemy = () => [...enemies].filter((e) => e.archetype !== "spawner").sort((x, y) => x.toughness - y.toughness)[0]?.id ?? "";
 
-  /* ----------------------------------------------------------------- bosses */
-
   const encBosses = list(enc.bosses);
   const briefBosses = list(brief.bosses);
   const bosses: Boss[] = rawBosses.map((b, i) => {
@@ -396,14 +341,11 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     };
   });
 
-  /* -------------------------------------------------------------- behaviors */
-
   const behaviors: Behavior[] = [];
   rawBehaviors.forEach((b, i) => {
     const id = behaviorIds[i]!;
     const enemy = t.enemy.resolve(b.enemy);
     if (a.elements && !list(b.states).length) {
-      // A library element by id: its proven states, on the named enemy.
       const host = enemies.find((x) => x.id === enemy);
       const use = elementUse(b.id, host, enemies, view);
       if ("drop" in use) return fix(`behaviour ${id}: ${use.drop}; dropped`);
@@ -422,7 +364,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       return stateIds.includes(s) ? s : "";
     };
     type Step = Behavior["states"][number]["enter"][number];
-    // Step refs by kind: spawn_minion -> enemy (empty = host's minion), give_item -> item (required), flags -> slug.
     const step = (x: Rec): Step | null => {
       const kind = x.do as Step["do"];
       let ref = "";
@@ -455,22 +396,17 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (en) en.behavior = id;
   });
 
-  /* ---------------------------------------------------------------- regions */
-
   const encRegions = list(enc.regions);
   const tabRegions = list(tab.regions);
   const n = rawRegions.length;
   const wantsBacktracking = a.axes.structure === "connected" || a.axes.genre === "metroidvania_lite" || a.axes.progression === "abilities" && a.axes.genre !== "action_platformer" && a.axes.genre !== "precision_platformer";
   const regions: Region[] = rawRegions.map((r, i) => {
     const id = regionIds[i]!;
-    // A region named for a kind of land is drawn as that land (round C #234); regional games only.
     const land = oc ? null : settleNamedLand(str(r.name), biomeFor(r.biome), vocab(WEATHER, r.weather, "none"));
     const biome = land?.biome ?? biomeFor(r.biome);
     if (land?.changed) fix(`region ${regionIds[i]}: named for ${land.biome} land but written as ${biomeFor(r.biome)}; drawn as ${land.biome}`);
     let layout = layoutFor(view, r.layout, view === "side" ? (i === n - 1 && n > 1 ? "side_arena" : "side_linear") : "top_overworld") as Region["layout"];
-    // Open worlds: every outdoor region is a district of the one map; the start region always is.
     if (oc) layout = openLayout(layout, id === start) as Region["layout"];
-    // Interconnected hubs are the costliest layout to generate and to navigate: only where the design wants backtracking.
     if (layout === "side_hub" && !wantsBacktracking) {
       layout = "side_linear";
       fix(`region ${regionIds[i]}: side_hub without a need for backtracking became side_linear`);
@@ -484,7 +420,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       .filter((m) => m.enemy);
     const landmarkIds = landmarksOf.get(id)!;
     const landmarks: Region["landmarks"] = rawLandmarks.get(id)!.map((l, j) => ({ id: landmarkIds[j]!, name: clip(l.name || titleCase(landmarkIds[j]!), 40), tags: clip(l.tags || l.name || "landmark", 120) }));
-    // Open worlds: district landmarks are points of interest.
     if (oc && layout === "top_open") for (const l of landmarks) {
       const pl = placeFor(oc, ctx, l);
       if (pl.poi) l.poi = pl.poi;
@@ -506,16 +441,13 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   });
   const regionById = new Map(regions.map((r) => [r.id, r]));
 
-  // Beats need every table, so they are built after regions exist.
   rawRegions.forEach((r, i) => {
     const region = regions[i]!;
     region.beats = normBeats(list(r.beats), region, ctx, landmarksOf.get(region.id)!);
   });
-  // A boss rush is its bosses: no waves, gauntlets or obstacle courses on the way to one (round C #228).
   const rush = !oc && isBossRush(a.axes);
   if (rush) bossRushBeats(regions, fix);
 
-  // Connections: resolved, de-duplicated, no self loops.
   rawRegions.forEach((r, i) => {
     const region = regions[i]!;
     const conns: Region["connections"] = [];
@@ -527,7 +459,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
     region.connections = conns.slice(0, 6);
   });
-  // Every region reachable from start (ignoring gates): link orphans from the previous region in list order.
   for (let guard = 0; guard < regions.length; guard++) {
     const order = regionOrder({ regions, start });
     const orphan = regions.find((r) => !order.includes(r.id));
@@ -537,7 +468,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     prev.connections.push({ to: orphan.id });
     fix(`region ${orphan.id} was unreachable; connected it from ${prev.id}`);
   }
-  // Way back: top-down worlds and side hubs get return paths so backtracking is possible.
   for (const r of regions) {
     for (const c of r.connections) {
       const dest = regionById.get(c.to)!;
@@ -545,8 +475,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       if (wantsBack && !dest.connections.some((x) => x.to === r.id) && dest.connections.length < 6) dest.connections.push({ to: r.id });
     }
   }
-
-  /* ------------------------------------------------------------------- npcs */
 
   const castOf = (name: string) => list(brief.cast).find((c) => slug(c.name) === slug(name));
   const npcs: Npc[] = rawNpcs.map((x, i) => {
@@ -557,14 +485,11 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       look: { tags: clip(x.lookTags || x.name || "friendly villager", 160) },
       bible: { personality: clip(x.personality || "Kind and a little guarded.", 200), voice: clip(x.voice || "Plain, warm, short sentences.", 200), wants: clip(x.wants || "To see the journey succeed.", 200) },
       dialogue: "",
-      // Open worlds write shop prices as tiers (ECONOMY.price).
       shop: list(x.shop).map((s) => ({ item: t.item.resolve(s.item), price: oc ? tierPrice(s.price) : int(s.price, 10, 0, 9999) })).filter((s) => s.item).slice(0, oc ? SHOP_MAX_OPEN : 6),
       region,
       at: t.landmark.resolve(x.at, landmarksOf.get(region)),
     };
   });
-
-  /* ---------------------------------------------------------------- objects */
 
   const objects: WorldObject[] = [];
   rawObjects.forEach((x, i) => {
@@ -585,7 +510,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     });
   });
 
-  // key_door beats name a door of their own region (or none: the generator places a generic one).
   for (const r of regions) {
     for (const b of r.beats) {
       if (b.beat !== "key_door") continue;
@@ -595,10 +519,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
 
-  /* ---------------------------------------------------------------- quests */
-
   const winText = clip(tab.winText || "", 240);
-  // With waves, survive stages count waves (fitted to the regions' wave counts after the waves fix-ups below).
   ctx.waves = !oc && regions.some((r) => r.waves || r.beats.some((b) => b.beat === "waves"));
   const quests: Quest[] = [];
   rawQuests.forEach((q, i) => {
@@ -620,24 +541,18 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   });
   for (const q of quests) if (q.next === q.id || !quests.some((x) => x.id === q.next)) q.next = "";
 
-  /* -------------------------------------------------------------- dialogues */
-
   const dialogues: Dialogue[] = [];
-  /** Who each conversation was written for, as authored ("bea_and_kit" for a pair). */
   const writtenFor = new Map<string, string>();
   rawDialogues.forEach((d, i) => {
     const dlg = normDialogue(d, dialogueIds[i]!, ctx, winText, quests, npcs);
     if (!dlg) return fix(`dialogue ${dialogueIds[i]}: no usable nodes; dropped`);
     const owner = t.npc.resolve(d.npc) || t.npc.resolve(dlg.nodes.find((x) => t.npc.has(x.who))?.who);
     dialogues.push(dlg);
-    // Empty when written for nobody: slug's fallback ("x") would read as a name nobody has.
     const forName = str(d.npc).trim() || owner;
     writtenFor.set(dlg.id, forName ? slug(forName) : "");
     const npc = npcs.find((x) => x.id === owner && !x.dialogue);
     if (npc) npc.dialogue = dlg.id;
   });
-  // A conversation written for a pair ("bea_and_kit") belongs to both people: the one the pair's id resolved to
-  // has it, and the other runs it too, instead of a one-line greeting that sets none of its flags.
   for (const npc of npcs) {
     if (npc.dialogue) continue;
     const pair = dialogues.find((dl) => (writtenFor.get(dl.id) ?? "").split("_and_").includes(npc.id) && (writtenFor.get(dl.id) ?? "").includes("_and_"));
@@ -645,15 +560,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     npc.dialogue = pair.id;
     fix(`npc ${npc.id}: runs the conversation written for ${writtenFor.get(pair.id)}`);
   }
-  // A conversation written for a name nobody has, beside exactly one person who has no conversation: the same
-  // person under two names (an edit's people part called the new shopkeeper "Barnaby", its dialogue part
-  // "dune_clawsmith"; GitHub #289). The person runs it and speaks its lines, instead of a one-line greeting beside
-  // a conversation nobody can open.
   {
     const silent = npcs.filter((x) => !x.dialogue);
     const claimed = new Set(npcs.map((x) => x.dialogue).filter(Boolean));
-    // A conversation something starts (a rule, a quest step, another conversation) is a scene with its own way in,
-    // not a person's lost talk: handing it over would put a narrator's words in a bystander's mouth.
     const opened = new Set<string>();
     const scan = (v: unknown, raw: boolean): void => {
       if (Array.isArray(v)) return v.forEach((x) => scan(x, raw));
@@ -664,8 +573,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     };
     scan([quests, dialogues], false);
     scan(list(sk.rules), true);
-    // Whom it was written for: its authored `npc` field only. A stored game's unowned conversation decompiles with
-    // an empty one, so an edit never hands it to a character it adds.
     const forWhom = (dl: Dialogue) => writtenFor.get(dl.id) ?? "";
     const nobody = (w: string) => !!w && w !== "narrator" && w !== "player" && !t.npc.has(w);
     const ownerless = dialogues.filter((dl) => !claimed.has(dl.id) && !opened.has(dl.id) && nobody(forWhom(dl)));
@@ -679,17 +586,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   for (const npc of npcs) {
     if (npc.dialogue) continue;
     const id = t.dialogue.add(`${npc.id}_talk`);
-    // A shopkeeper nobody wrote a line for says what they sell: an instruction the player can use. What a person
-    // "wants" is a note about them in the third person ("To give Sir Pinch a stronger claw before the trip"), and
-    // read as their greeting it told the player nothing (GitHub #289). Everyone else keeps the line as it was.
     const goods = npc.shop.map((g) => items.find((x) => x.id === g.item)?.name).filter((x): x is string => !!x);
     const said = goods.length ? `I sell ${goods.length > 1 ? `${goods.slice(0, -1).join(", ")} and ${goods[goods.length - 1]}` : goods[0]}.` : `${npc.bible.wants}`;
     dialogues.push({ id, starts: [{ node: "hello", if: [] }], nodes: [{ id: "hello", who: npc.id, text: clip(said, 280) || "Safe travels.", emote: "neutral", next: "end", choices: [], do: [] }] });
     npc.dialogue = id;
     fix(`npc ${npc.id}: no dialogue arrived; added a one-line greeting`);
   }
-
-  /* ------------------------------------------------------------------ rules */
 
   ctx.makes = list(brief.checklist).some((c) => c.check === MAKE_CHECK);
   const rules: Rule[] = [];
@@ -702,7 +604,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (!doActs.length) continue;
     const id = uniqueSlug(slug(teaches || reads ? str(r.id).replace(teaches && reads ? /^(?:fact|read)_/i : teaches ? /^fact_/i : /^read_/i, "rule_") : r.id, `rule_${rules.length + 1}`), ruleIds);
     const conds = normConds(r.if, ctx);
-    // A rule that sets flag F while requiring F to be set can never fire: that is a once-guard written backwards.
     for (const c of conds) {
       if (c.test === "flag" && c.op === "is" && !(trig.on === "flag_set" && trig.ref === c.ref) && doActs.some((x) => x.do === "set_flag" && x.ref === c.ref)) {
         c.op = "not";
@@ -712,15 +613,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     rules.push({ id, on: trig.on as Rule["on"], ref: trig.ref, n: trig.n, if: conds, do: doActs, once: trig.on === "timer" ? false : r.once === undefined ? true : bool(r.once, true) });
   }
 
-  // Open worlds: a rule waiting on a flag nothing sets (a choice the dialogue never offered) can never fire.
   if (oc) {
     for (let i = rules.length - 1; i >= 0; i--) {
       const r = rules[i]!;
       if (r.on === "flag_set" && !ctx.flagsSet.has(r.ref)) (rules.splice(i, 1), fix(`rule ${r.id}: waits on flag ${r.ref}, which nothing sets; dropped`));
     }
   }
-
-  /* ------------------------------------------------------------ progression */
 
   const rprog = o(sk.progression);
   let currency = t.item.resolve(rprog.currency);
@@ -729,7 +627,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const it = itemById.get(currency)!;
     if (it.kind !== "currency") (it.kind = "currency"), (it.ref = ""), (it.n = it.n || 1);
   }
-  // Open worlds that pay mission rewards need money even without a shop.
   const hasShop = npcs.some((x) => x.shop.length) || (!!oc && oc.family !== "survival" && rawQuests.some((q) => num(o(q.mission).reward, 0) > 0));
   if (hasShop && !currency) {
     currency = addItem("coin", "Coin", "currency", "", "small shiny gold coin");
@@ -756,9 +653,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!xp) draft = [];
   xp = xp && draft.length > 0;
 
-  /* -------------------------------------------- 3. structural guarantees */
-
-  // Bosses: placed in exactly one region each; boss regions carry a boss beat.
   const placed = new Set(regions.map((r) => r.boss).filter(Boolean));
   for (const b of bosses) {
     if (placed.has(b.id)) continue;
@@ -790,21 +684,17 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       fix(`region ${r.id}: boss beat without a boss became a miniboss`);
     }
     for (const b of r.beats) if (b.beat === "boss") b.ref = r.boss;
-    // One boss arena per region: keep the last boss beat (the climax).
     const lastBossAt = r.beats.map((b) => b.beat).lastIndexOf("boss");
     r.beats = r.beats.filter((b, i) => b.beat !== "boss" || i === lastBossAt);
   }
-  // A side arena with a boss has one boss: no other fight beat before its waves or boss beat (round C #229).
   if (!oc) oneBossPerArena(regions, fix);
 
-  // NPCs appear in their region's beats.
   for (const npc of npcs) {
     const r = regionById.get(npc.region)!;
     if (r.beats.some((b) => (b.beat === "npc" || b.beat === "shop") && b.ref === npc.id)) continue;
     const at = Math.min(r.beats.findIndex((b) => b.beat === "intro") + 1, r.beats.length);
     r.beats.splice(at, 0, { beat: npc.shop.length ? "shop" : "npc", ref: npc.id });
   }
-  // Shop beats name a shopkeeper in this region, or fall back to a plain NPC beat.
   for (const r of regions) {
     for (const b of r.beats) {
       if (b.beat !== "shop") continue;
@@ -814,7 +704,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
 
-  // Enemy mixes: regions with combat beats get enemies; town layouts get none.
   const order = regionOrder({ regions, start });
   const briefEnemies = list(brief.enemies);
   for (const r of regions) {
@@ -831,13 +720,11 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     r.enemies = pick.map((id, j) => ({ enemy: id, weight: j === 0 ? 3 : 1.5 }));
     fix(`region ${r.id}: no enemy mix arrived; chose ${pick.join(", ")} by tier`);
   }
-  // Every enemy appears somewhere (or is a minion / spawned by a rule), else it is dead weight.
   const usedEnemy = new Set<string>();
   for (const r of regions) for (const m of r.enemies) usedEnemy.add(m.enemy);
   for (const e of enemies) if (e.minion) usedEnemy.add(e.minion);
   for (const b of bosses) for (const p of b.phases) for (const at of p.attacks) if (at.minion) usedEnemy.add(at.minion);
   for (const r of rules) for (const ac of r.do) if (ac.do === "spawn_enemy") usedEnemy.add(ac.ref);
-  // Open worlds: faction members (the law's ranks, gangs) and mission spawns appear without a region mix.
   if (oc) {
     for (const f of oc.raw.factions) for (const m of [...(Array.isArray(f.members) ? f.members : []), ...list(f.ranks).map((r) => r.enemy)]) usedEnemy.add(t.enemy.resolve(m));
     for (const q of quests) for (const st of q.stages) for (const ac of st.begin ?? []) usedEnemy.add(ac.do === "spawn_vehicle" ? ac.text : ac.do === "spawn_enemy" ? ac.ref : "");
@@ -848,7 +735,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (target) target.enemies.push({ enemy: e.id, weight: 1 });
   }
 
-  // Waves beats need wave settings, and enemies to fill them.
   for (const r of regions) {
     if (!r.enemies.length) {
       if (r.waves || r.beats.some((b) => b.beat === "waves")) fix(`region ${r.id}: waves without any enemies; removed`);
@@ -864,7 +750,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       r.beats.splice(at >= 0 ? at : r.beats.length, 0, { beat: "waves", ref: "" });
     }
   }
-  // A boss rush has no waves to outlast: a survive stage would be a wait (round C #228).
   if (rush) {
     for (const q of quests) {
       const kept = q.stages.filter((st) => st.objective.type !== "survive");
@@ -875,9 +760,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   }
   if (ctx.waves) fitSurviveStages(regions, quests, fix);
 
-  /* ------------------------------------------------------------ open world */
-
-  // Tables, closure and the mission graph (docs/OPENWORLD.md). Before the win condition, which names the finale.
   const ow = oc ? buildOpenWorld() : null;
   function buildOpenWorld() {
     const c = oc!;
@@ -892,52 +774,31 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (c.family === "survival" || c.family === "both") closeSurvival(ctx, s, addItem, fix);
     const home = ensureHome(c, ctx, regions, start, fix);
     const open = openBlock(c, ctx, { vehicles, factions }, home);
-    // A mission that opens by going where it is offered loses that stage (issue #78).
     dropRouteToGiver(quests, { npcs, regions, rules }, fix);
     closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues, rules }, home, startVehicle: open.startVehicle,
       ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
-    // A district the story says a mission opens is sealed behind the flag that mission sets (issue #22).
     sealPromised(regions, start, quests, npcs, fix);
-    // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
     fixSeals(regions, start, items, quests, fix, { layout: open.layout, vehicles });
-    // What the main chain must have can be had: put down what nothing gives, price what only shops sell low.
     settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix, animalGives(c, ctx, items));
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, rules }, home, fix, animalGives(c, ctx, items, true));
-    // An altar written as a giver (its item has no source anywhere) gives: it asks for nothing and its stage hands the item over (#169).
-    // After the line above, which puts down an offering a collect stage asks for: that altar is a real one and keeps taking it.
     settleGivingAltars({ items, player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, rules, dialogues }, fix, animalGives(c, ctx, items));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
-    // A vehicle the story asks to buy is not handed over first, and costs more than the first prize (#250).
     settleBoughtVehicles({ items, npcs, quests }, fix);
-    // A mission that teleports the player into a district sealed until a later mission opens the way in itself (#290).
     settleSealedTeleports({ quests, regions, start, open, objects }, fix);
-    // #90: a default "Drive to" line takes the game's own word (a game of mounts rides, a game of boats sails).
     rideWords(quests, { vehicles, open });
-    // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
-    // the tier below mines in the districts open by then (issue #34; the closure only broke the first rung).
     if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);
-    // A story stage whose item only a later mission gives or that needs itself first, at that stage (issue #216).
     if (blocks.length) for (const m of breakStageCycles({ items, npcs, quests, player, start, regions, blocks, recipes, objects } as Parameters<typeof breakStageCycles>[0])) fix(m);
-    // A story stage that gathers from a block no tool the player can make by then mines (issue #279).
     if (blocks.length) settleStageTools({ items, npcs, quests, player, start, regions, blocks, recipes, objects, rules, dialogues } as Parameters<typeof settleStageTools>[0], fix);
     describePlannedTools(c, items, blocks);
-    // A material the first stages need that only sources that run out give gets a block mined by hand (round D, Last Ferry Out).
     if (blocks.length) settleRunsDry({ items, npcs, quests, player, start, regions, blocks, recipes, objects, dialogues, open } as Parameters<typeof settleRunsDry>[0], fix);
-    // "Ring the 3 Calm Bells" is each bell once, not the first bell three times (issue #84).
     splitSiblingActivates(quests, objects, fix, rules);
-    // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
-    // The place the story ends in is shut until the story opens it; a key opens something or is a plain item.
     sealFinale({ regions, quests, items, npcs, objects, start, open, dialogues }, fix);
-    // Exploration, street life, needs, animals, crops, jobs, places to buy and companions (docs/FLESHOUT.md).
     const flesh = buildFlesh(c, ctx, { player, items, npcs, regions, quests, peds, blocks, vehicles, factions, enemies, weapons, start, open }, fix);
-    // The story bible: acts, endings and the rival; each mission's act; the characters' barks.
     const story = buildStory(c, ctx, { quests, npcs, dialogues, rules }, fix);
     if (story) open.story = story;
-    // The choice an ending reads is put to the player by a story mission before the end (issue #40).
     if (story?.endings.length) settleEndingChoices({ quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleEndingChoices>[0], fix);
-    // A rule reading a choice flag nothing sets runs on the option that names it; an option gives an item once (#40).
     settleChoiceEffects({ quests, npcs, dialogues, rules, objects }, fix);
     if (story?.endings.length) {
       const shape = { quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleForcedEndings>[0];
@@ -948,19 +809,11 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
 
-  // "Light the braziers" written with pylons: a pylon cannot be used, so the stage could never be done.
   lightPylons({ quests, objects }, fix);
 
-  /* --------------------------------------------------------- win and lose */
-
   const rwin = { ...o(sk.win) };
-  // An open world is won by finishing its finale mission: a boss the finale
-  // does not fight leaves a finished story that never ends, and a flag or boss win outside the finale lets the
-  // game be won around the story (study round A, sky-shepherd-01 and ringside-couriers-03). A final boss still
-  // stands in the way: the finale gets its defeat stage below unless the creator asked for no fighting.
   const openFinale = oc ? quests.find((q) => q.mission?.kind === "finale") : undefined;
   const openLast = openFinale?.stages[openFinale.stages.length - 1]?.objective;
-  // A boss win agrees with the finale when defeating that boss is the finale's last stage: it is kept as written.
   const bossAgrees = str(rwin.kind) === "boss" && openLast?.type === "defeat" && openLast.ref === t.boss.resolve(rwin.ref);
   if (openFinale && !bossAgrees) {
     const was = str(rwin.kind || "quest");
@@ -1009,10 +862,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const mainQuest = winKind === "quest" ? quests.find((q) => q.id === winRef) : undefined;
   if (mainQuest) {
     mainQuest.main = true;
-    // The final boss must stand between the player and the win: if the main quest never asks for it, it does now.
     const finalBoss = lastBoss();
     const chain = [mainQuest, ...quests.filter((q) => q.main && q !== mainQuest)];
-    // A peaceful open world (combat "none" on the sheet) is not handed a boss fight its finale never asked for.
     if (finalBoss && !(openFinale && !combatOn) && !chain.some((q) => q.stages.some((st) => st.objective.type === "defeat" && st.objective.ref === finalBoss))) {
       const b = bosses.find((x) => x.id === finalBoss)!;
       const stage = { text: clip(`Defeat ${b.name}`, 80), objective: { type: "defeat" as const, ref: finalBoss, to: "", n: 1 }, then: [] };
@@ -1021,24 +872,19 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       fix(`main quest ${mainQuest.id} never asked for the final boss ${finalBoss}; added a stage`);
     }
   }
-  // After the boss stage: a win action before the finale's last stage would skip it.
   if (openFinale) finaleOnlyWins(quests, fix);
 
-  // Quests must be startable: auto, chained, or started by an action somewhere.
   const started = new Set<string>();
   const scanStarts = (acts: { do: string; ref: string }[]) => acts.forEach((x) => x.do === "start_quest" && started.add(x.ref));
   for (const q of quests) (q.next && started.add(q.next), scanStarts(q.rewards), q.stages.forEach((s) => scanStarts(s.then)));
   for (const d of dialogues) for (const nd of d.nodes) (scanStarts(nd.do), nd.choices.forEach((c) => scanStarts(c.do)));
   for (const r of rules) scanStarts(r.do);
   for (const q of quests) {
-    // Missions are offered by their givers on the map, never auto-started.
     if (!q.auto && !started.has(q.id) && !q.mission) {
       q.auto = true;
       fix(`quest ${q.id} was never started; made it start automatically`);
     }
   }
-
-  /* ----------------------------------------------------- lock and key */
 
   const draftSpec = (): GameSpec =>
     ({ regions, start, player, items, objects, npcs, dialogues, quests, rules, bosses, enemies, ...(ow ? { blocks: ow.blocks, recipes: ow.recipes } : {}) } as unknown as GameSpec);
@@ -1068,16 +914,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
 
-  /* ------------------------------------------------ wave rewards (#109) */
-
   if (!oc) settleWaveRewards(draftSpec(), fix);
 
-  /* -------------------------------------------------- item count supply */
-
-  // Every "collect n" / "deliver n" objective and "items" gate needs n copies to exist. Shops and enemy
-  // drops are repeatable sources; otherwise count placed copies and add treasure beats for any shortfall.
   {
-    // Open worlds: what blocks drop and recipes make can be had again and again.
     const renewable = (item: string) => !!ow && (ow.blocks.some((b) => b.abundance > 0 && b.drops.some((d) => d.item === item)) || ow.recipes.some((r) => r.item === item));
     const need = new Map<string, number>();
     const handed = new Map<string, number>();
@@ -1087,7 +926,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       + regions.reduce((s, r) => s + r.beats.filter((b) => beats.includes(b.beat) && b.ref === item).length, 0)
       + objects.filter((o) => o.item === item && ["chest", "pickup", "breakable"].includes(o.type)).length
       + acts.filter((x) => (x.do === "give_item" || x.do === "spawn_item") && x.ref === item).reduce((s, x) => s + Math.max(1, x.n), 0);
-    // Big collections are where specs and built worlds disagree: keep required counts small.
     const kept = (item: string, n: number) => n <= MAX_REQUIRED_COPIES || renewable(item) || written(item, ["treasure", "secret"]) >= n;
     for (const q of quests) for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") {
       if (!kept(st.objective.ref, st.objective.n)) {
@@ -1108,16 +946,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     for (const [item, n] of need) {
       const repeatable = npcs.some((x) => x.shop.some((s) => s.item === item)) || enemies.some((e) => e.drops.some((d) => d.item === item)) || bosses.some((b) => b.drops.some((d) => d.item === item)) || renewable(item);
       if (repeatable) continue;
-      // The world generator fills a secret with the game's bonus pickup and ignores its ref
-      // (worldgen content.secretItem), so an item a quest or gate needs, written as a secret, would
-      // never be placed: it becomes a treasure in the same place (the smoke detective's Pawn Ticket).
       for (const r of regions) for (const b of r.beats) if (b.beat === "secret" && b.ref === item) {
         b.beat = "treasure";
         fix(`region ${r.id}: secret ${item} is needed by a quest or a gate; now a treasure there, which the world places`);
       }
       const have = written(item, ["treasure"]);
       if (have >= n) continue;
-      // Spread the missing copies over the regions the player passes through before the last one.
       const route = order.map((id) => regionById.get(id)!).filter((r, i, all) => i < all.length - 1 || all.length === 1);
       for (let k = 0; k < n - have; k++) {
         const r = route[k % route.length]!;
@@ -1128,16 +962,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
 
-  /* ----------------------------------------------------- time to kill */
-
-  // Open worlds: the player meets the finale with the best weapon the game offers (an arsenal), not the starting fists.
   const ttkPlayer = oc ? { ...player, primary: [...weapons].filter((w) => w.kind !== "none" && w.kind !== "heal_pulse").sort((x, y) => y.damage - x.damage)[0]?.id ?? player.primary } : player;
   capTimeToKill({ view, player: ttkPlayer, weapons, items, enemies, bosses, regions, difficulty: decidedDifficulty(a.axes, brief.difficulty) }, fix);
 
-  /* ------------------------------------------------------ gate semantics */
-
-  // Key gates need key items; a gate on any other kind of item means "holds it" (items gate, not consumed).
-  // Clear gates need a player who can deal damage.
   const canDamage = [player.primary, player.secondary, player.special].some((w) => {
     const k = weapons.find((x) => x.id === w)?.kind;
     return !!k && k !== "none" && k !== "heal_pulse";
@@ -1158,9 +985,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
 
-  /* -------------------------------------------------- 4. beats final pass */
-
-  // Ability items are taught right after they are found.
   for (const r of regions) {
     for (let i = 0; i < r.beats.length; i++) {
       const b = r.beats[i]!;
@@ -1173,14 +997,11 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   }
 
   for (const r of regions) {
-    // Districts of an open world are one seamless map: no entry stretch and no exit beat of their own.
     if (r.layout === "top_open") continue;
     if (!r.beats.length || r.beats[0]!.beat !== "intro") r.beats.unshift({ beat: "intro", ref: "" });
     if (r.connections.some((c) => order.indexOf(c.to) > order.indexOf(r.id)) && !r.beats.some((b) => b.beat === "exit")) r.beats.push({ beat: "exit", ref: "" });
     if (r.beats.length > MAX_BEATS) r.beats = trimBeats(r.beats);
   }
-
-  /* --------------------------------------------------------- checklist */
 
   const checklist: ChecklistItem[] = [];
   const usedCheck = new Set<string>();
@@ -1191,9 +1012,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     checklist.push({ ...item, id });
   }
 
-  // The prompt says the player is alone (#102): a manual line the review reads.
   if (a.axes.solitary && checklist.length < 16) checklist.push({ id: uniqueSlug("c_solitary", usedCheck), text: SOLITARY_CHECK, check: "manual", ref: "", n: 0 });
-  // Engagement floor for games with fighting: enemies to face, and a boss where the genre's climax is one.
   if (combatOn) {
     const has = (check: string) => checklist.some((c) => c.check === check);
     if (!has("min_enemies")) checklist.push({ id: "c_engaging_enemies", text: "Enemies to fight or dodge across the game.", check: "min_enemies", ref: "", n: 3 });
@@ -1201,8 +1020,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (!has("has_boss") && !has("boss_min_phases") && !bosslessGenres.includes(a.axes.genre)) checklist.push({ id: "c_engaging_boss", text: "A boss fight as the climax.", check: "has_boss", ref: "", n: 0 });
     checklist.splice(16);
   }
-
-  /* --------------------------------------------------------------- text */
 
   for (const d of list(tab.items)) {
     const it = itemById.get(t.item.resolve(d.id));
@@ -1218,10 +1035,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       synopsis: clip(tab.synopsis || [brief.fantasy, brief.loop].filter(Boolean).join(" ") || title, 400),
       seed: Math.max(0, Math.floor(num(a.seed, 1))),
       view,
-      // Open worlds render in 3D on capable devices (the player falls back to 2D).
       render: oc ? "3d" : "2d",
       tone: clip(brief.tone || a.axes.tone, 80),
-      // The design sheet's answers decide length, difficulty and camera in code (authoring/axes.ts).
       minutes: specMinutes(a.axes, brief.minutes, !!oc),
       difficulty: decidedDifficulty(a.axes, brief.difficulty),
       ...decidedCamera(a.axes, !!oc),
@@ -1248,7 +1063,6 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     rules,
     behaviors,
     progression: { currency, xp, draft },
-    // Open-world tables appear only when they have entries (a survival game has no vehicles).
     ...(ow ? { ...nonEmpty({ vehicles: ow.vehicles, factions: ow.factions, peds: ow.peds, blocks: ow.blocks, recipes: ow.recipes, creatures: ow.creatures, jobs: ow.jobs, properties: ow.properties }), open: ow.open } : {}),
     win: { kind: winKind, ref: winRef, n: winN, text: winText || clip(`${title}: complete.`, 240) },
     lose: { death: deathRule(a.axes, !!oc, o(sk.lose).death, fix), timeLimit: clamp(num(o(sk.lose).timeLimit, 0), 0, 7200), text: clip(tab.loseText || "Not this time.", 240) },
@@ -1258,60 +1072,37 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       hints: list(tab.hints).map((h) => ({ about: slug(h.about, "move"), text: clip(h.text, 120) })).filter((h) => h.text).slice(0, 8),
     },
   };
-  // #220: a new regional game built in runs gets a small fixed set of run worlds, each proven by the bots.
   const runs = a.runs !== undefined ? a.runs : runWorlds(a.axes, !!oc, spec as unknown as GameSpec);
   if (runs >= 2) {
     (spec.meta as GameSpec["meta"]).runs = runs;
     if (a.runs === undefined) fix(`meta: ${runs} run worlds: after a fall the next run starts in rebuilt rooms`);
   }
-  // What needs the whole spec: new mission objectives, event kinds, purchases, acts (open/flesh/settle.ts).
-  // A job stage that names no job runs the one its words name (issue #77).
   if (ow) resolveJobRefs(spec as unknown as GameSpec, fix);
-  // A tame stage that names no animal tames the one its mission means; no mount before the mission gives it (#82).
   if (ow) resolveTameRefs(spec as unknown as GameSpec, fix);
-  // A ride stage in a world where no ride stands anywhere gives its ride at its start (issue #169).
-  // A city world on a land map that puts the player in a boat: the missions' rides move to land (issue #268).
   if (ow) settleBoatRides(spec as unknown as GameSpec, fix);
-  // A district reached only through a dungeon whose door is in another district gets a crossing to it (issue #268).
   if (ow) settleDistrictsBehind(spec as unknown as GameSpec, fix);
   if (ow) settleRides(spec as unknown as GameSpec, fix);
-  // A hunt for the collectible counts the collectible; its text names no total (issue #128).
   if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix, !oc?.settings);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
   if (ow) settleAnimals(spec as unknown as GameSpec, fix);
-  // Every item a mission stage asks for has a source the game can play: an animal, else a pickup the stage puts down (open/sources.ts).
   if (ow) settleSources(spec as unknown as GameSpec, fix);
-  // A district has no waves: every building in it would start a wave fight (issue #212).
   if (ow) settleDistrictWaves(spec as unknown as GameSpec, fix);
-  // Companions join once the story has met them; one enemy kind belongs to one faction (issue #80).
   if (ow) (settleCompanionTiming(spec as unknown as GameSpec, fix), settleFactionMembers(spec as unknown as GameSpec, fix));
-  // A story key's only source is the mission that gives it (issue #81).
   if (ow) settleKeySources(spec as unknown as GameSpec, fix);
-  // One ammo item per gun, and every gun the player can hold can be loaded (open/ammo.ts).
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
-  // A collect stage met before it begins (the currency, an item held from the start) is dropped (issue #83).
   if (ow) settleHeldCollects(spec as unknown as GameSpec, fix);
   if (ow) settleDistrictClears(spec as unknown as GameSpec, fix);
   if (ow) settleCollectedAgain(spec as unknown as GameSpec, fix);
   if (ow) settleNights(spec as unknown as GameSpec, fix);
   if (ow) settleNewPlaces(spec as unknown as GameSpec, fix);
-  // Other stages met before they begin (a reach of where the stage before ended, a talk that was the hand-over before
-  // it, a collect of what the mission handed over, a boss or district already done) go; some are made acts (open/met.ts).
   if (ow) settleMetStages(spec as unknown as GameSpec, fix);
-  // Two places of one game never share a name (issue #79).
   if (ow) settlePlaceNames(spec as unknown as GameSpec, fix);
-  // Two items never share a name in singular and plural (issue #111).
   if (ow) settleItemNames(spec as unknown as GameSpec, fix);
   if (!ow) settleMaking(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
-  // A currency nothing spends is a collectible, not money (round B, Straw Sentinel).
   if (!ow) settleUnspentCurrency(spec as unknown as GameSpec, fix);
-  // A conversation's advance_quest on the stage that talking to that person already passes (#35).
   dropSpentAdvances(spec as unknown as GameSpec, fix);
-  // Regional games: a conversation does not take an item a deliver stage hands to the same person (round B hotel).
   if (!ow) dropDoubleTakes(spec as unknown as GameSpec, fix);
-  // A regional game that promises no fighting places no enemy: every one of them hurts (#127). A stealth
-  // puzzle is built on guards to get past: its brief carries that, and its guards stay (guardsKept).
   {
     const g = spec as unknown as GameSpec;
     const guarded = g.enemies.some((e) => e.archetype === "guard") && !g.brief.checklist.some((c) => c.check === "uses_archetype" && c.ref === "guard");
@@ -1321,77 +1112,46 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
   calmPeace(spec as unknown as GameSpec, fix);
-  // A chest with no item gives nothing; fill it from the unsourced item it names (#98).
   fillEmptyChests(spec as unknown as GameSpec, fix);
-  // Regional games: a door the story opens is shut until it does (#66).
   if (!ow) gateStoryDoors(spec as unknown as GameSpec, fix);
-  // Regional games: a clue the text says to show to someone gets that moment in their conversation (#64).
   if (!ow) buildClueShowing(spec as unknown as GameSpec, fix);
-  // Regional games: a "rescue" that is a conversation does not promise a return (#106).
   if (!ow) honestRescues(spec as unknown as GameSpec, fix);
-  // A region banner that opens with the region's name, which the HUD already shows above it (#145).
   stripBannerNames(spec as unknown as GameSpec, fix);
-  // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
-  // Regional games: a final choice no conversation offers is offered by the person where the choice is (round B hotel).
-  // Regional games: a mid-quest "choice" nothing reachable offers is a milestone written as a stage (#170).
   if (!ow) joinChoiceFlags(spec as unknown as GameSpec, fix);
   if (!ow) settleBossChoice(spec as unknown as GameSpec, fix);
   if (!ow) attachOrphans(spec as unknown as GameSpec, fix);
   if (!ow) dropHollowChoices(spec as unknown as GameSpec, fix);
-  // Regional games: an accusation written in a conversation while the quest ends on another step becomes its last stage (#272).
   if (!ow) adoptAccusation(spec as unknown as GameSpec, fix);
   if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
   if (!ow) settleChoiceAfterWin(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (!ow) endEveryOption(spec as unknown as GameSpec, fix);
-  // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
   if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
-  // Regional games: an item a stage asks for that only an unreachable conversation gave gets a chest there (#170).
   if (!ow) sourceNeededItems(spec as unknown as GameSpec, fix);
   if (!ow && a.sim === undefined) settleGifts(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
-  // A boss rush offers the choice of upgrades after each boss but the last (round C #227).
   if (rush) offerPowerAfterBosses(spec as unknown as GameSpec, regionOrder({ regions, start }), fix);
-  // Regional games: a defend game gets the defence it promised, and the fall of what it defends loses (#69).
-  // Only for a game that will be played by the defend rules (SIM_DEFEND): under the older rules the pylon has 40
-  // hit points and nothing comes for it while it is guarded, a defence the bots were never shown to win.
   if (!ow && (a.sim ?? SIM_VERSION) >= SIM_DEFEND) guardPylons(spec as unknown as GameSpec, fix);
-  // New games with a defended pylon in a top arena are built with the generator that places it there (#69 d).
   (ow ? settleOpenGenVersion : settleGenVersion)(spec as unknown as GameSpec, a.sim === undefined);
-  // Every new game is played, balanced and proven under the current simulation rules; a rebuild keeps its own.
   settleSimVersion(spec as unknown as GameSpec, a.sim);
-  // A game of runs offers its choice of upgrades after every cleared room, from SIM_ROOM_CLEARED on (#221).
+  settleTextStyle(spec as unknown as GameSpec, a.text, a.axes);
   if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
   if (!ow && a.sim === undefined) gateFinale(spec as unknown as GameSpec, fix);
   placeFacts(spec as unknown as GameSpec, list(sk.facts).map((x) => ({ region: t.region.resolve(x.region), fact: str(x.fact) })), fix);
   if (!ow) placeReadings(spec as unknown as GameSpec, list(sk.readings).map((x) => ({ item: t.item.resolve(x.item), texts: arr(x.texts).map(str) })), fix);
   if (!ow) servedGiverRepeats(spec as unknown as GameSpec, fix);
+  settleHud(spec as unknown as GameSpec, { genre: a.axes.genre, mature: a.axes.mature, kit: a.axes.hud, stored: a.hud });
   const built = parseSpec(spec);
   if (!ow && promisesPeace(built)) dropUnplaced(built, fix);
+  settleFeel(built, a.feel, a.axes.handling);
   return { spec: built, repairs: ctx.repairs };
 }
 
-/* =================================================================== helpers */
-
-/** A percent stat's amount of 1 to 5 is a tier the model wrote, not a percent (round C, c-pf-07): UPGRADE_TIER_PCT. */
 export function upgradePercent(stat: string, amount: number): number {
   if (!UPGRADE_TIER_STATS.includes(stat) || amount > 5 || amount !== Math.round(amount)) return amount;
   return UPGRADE_TIER_PCT[amount] ?? amount;
 }
 
-/**
- * Permadeath only when the skeleton asks for it and the creator chose a game of runs: the
- * "Short runs" structure on the design sheet or the roguelite genre (or a published game that
- * already had it, Axes.permadeath). A genre recipe that defaults to it (the survivor arena) or
- * the model asking for it alone is not enough: a first-time player who falls in wave 1
- * should not lose the whole run (issue #10). Open worlds always respawn.
- */
-/**
- * #220: how many run worlds a new game gets (0: one world, as before). Only a regional game built in runs
- * (the structure or genre of runs, one life) whose every region is top_chambers: another seed rebuilds a
- * chambers floor (room sizes and walls, the foes in each room: their kinds, number and places) while the
- * order of the rooms, the chests and the people stay. Other layouts are not claimed.
- */
 export function runWorlds(axes: Authoring["axes"], open: boolean, spec: Pick<GameSpec, "lose" | "regions">): number {
   if (open || spec.lose.death !== "permadeath") return 0;
   const inRuns = axes.structure === "runs" || axes.genre === "roguelite_chambers" || axes.secondaryGenre === "roguelite_chambers";
@@ -1406,17 +1166,10 @@ export function deathRule(axes: Authoring["axes"], open: boolean, asked: unknown
   return asked === "permadeath" && chosen ? "permadeath" : "respawn";
 }
 
-/** Largest count a quest objective or items gate may require of one non-repeatable item the written game does not place that often. */
 export const MAX_REQUIRED_COPIES = 6;
-/** Hits with the player's best weapon: a boss fight should last roughly 40-90 s, an enemy a few seconds. */
 export const MAX_BOSS_HITS_TARGET = 60;
 export const MAX_ENEMY_HITS_TARGET = 8;
 
-/**
- * Reject absurd time-to-kill up front with the same tables the sim uses:
- * lower toughness first, then raise the player's primary weapon damage.
- * Auto-balance in verify does the fine tuning afterwards.
- */
 export function capTimeToKill(
   g: { view: View; player: GameSpec["player"]; weapons: Weapon[]; items: Item[]; enemies: Enemy[]; bosses: Boss[]; regions: Region[]; difficulty: GameSpec["meta"]["difficulty"] },
   fix: (m: string) => void,
@@ -1463,7 +1216,6 @@ function dropGate(lock: { from: string; to: string; gate: { kind: string; ref: s
   fix(`lock and key: ${lock.from} -> ${lock.to} could never open (${lock.gate.kind} "${lock.gate.ref}"); gate removed`);
 }
 
-/** Skeleton table, or one derived from the brief when the skeleton part that writes it failed. */
 function orBrief(fromSkeleton: Rec[], fromBrief: Rec[], map: (x: Rec, i: number) => Rec): Rec[] {
   return fromSkeleton.length ? fromSkeleton : fromBrief.map(map);
 }
@@ -1477,11 +1229,6 @@ function dedupeBy<T>(xs: T[], key: (x: T) => string): T[] {
   return xs.filter((x) => (seen.has(key(x)) ? false : (seen.add(key(x)), true)));
 }
 
-/**
- * A region's entry banner: its name, plus at most one plain line about what
- * is there ("Cold Caves: the Frost Key is inside."). Models write only the
- * line; a line that already starts with the name is kept as is.
- */
 export function regionBanner(name: string, line: string): string {
   const l = line.replace(/\s+/g, " ").trim();
   if (!l || l.toLowerCase() === name.toLowerCase()) return name;
@@ -1490,11 +1237,6 @@ export function regionBanner(name: string, line: string): string {
   return full.length <= 80 ? full : name;
 }
 
-/**
- * #90: openStageText writes "Drive to <place>" for a drive stage the model left without a line, whatever the game
- * travels by. With the vehicles known, the verb becomes the game's own (VEHICLE_WORDS through gameVehicleWords):
- * a city of cars is unchanged.
- */
 export function rideWords(quests: { stages: { text: string; objective: { type: string } }[] }[], spec: Parameters<typeof gameVehicleWords>[0]): void {
   const Go = gameVehicleWords(spec).Go;
   if (Go === "Drive") return;
@@ -1574,7 +1316,6 @@ function normBeats(raw: Rec[], region: Region, ctx: Ctx, landmarkIds: string[]):
   return out;
 }
 
-/** Keep structural beats; drop surplus generic ones from the end until within the limit. */
 function trimBeats(beats: Region["beats"]): Region["beats"] {
   const keep = new Set(["intro", "boss", "key_door", "npc", "shop", "exit", "teach", "landmark", "waves"]);
   const out = [...beats];
@@ -1610,7 +1351,6 @@ function normPhases(raw: Rec[], ctx: Ctx, fallbackMinion: string): Boss["phases"
   let prev = 100;
   phases.forEach((p, i) => {
     if (i === k - 1) return void (p.untilHpPct = 0);
-    // Leave room below for the remaining phases to stay strictly decreasing.
     const minV = k - 1 - i;
     let v = Math.round(p.untilHpPct > 0 && p.untilHpPct < 1 ? p.untilHpPct * 100 : p.untilHpPct);
     if (!(v < prev && v >= minV && v <= 99)) v = Math.round(100 - (100 / k) * (i + 1));
@@ -1618,7 +1358,6 @@ function normPhases(raw: Rec[], ctx: Ctx, fallbackMinion: string): Boss["phases"
     p.untilHpPct = v;
     prev = v;
   });
-  // A phase that repeats the previous one's patterns learns one new, telegraphed move, so every phase change is felt.
   const ESCALATE: BossAttack["pattern"][] = ["leap", "ring", "dash_combo", "rain", "spikes", "aimed_burst", "slam", "fan"];
   for (let i = 1; i < phases.length; i++) {
     const prev = new Set(phases[i - 1]!.attacks.map((x) => x.pattern));
@@ -1630,22 +1369,14 @@ function normPhases(raw: Rec[], ctx: Ctx, fallbackMinion: string): Boss["phases"
       ctx.repairs.push(`boss phase ${i + 1} repeated the previous phase; added ${pattern}`);
     }
   }
-  // Every phase keeps at least one real attack (enrage alone cannot hurt anyone).
   for (const p of phases) if (p.attacks.every((x) => x.pattern === "enrage" || x.pattern === "shield_phase")) p.attacks.push({ pattern: "fan", power: 2, speed: 2, element: "none", minion: "" });
   return phases;
 }
 
-/** Choices on one page of a question with more than four (the fourth leads on to the next page). */
 const PAGE_CHOICES = 3;
-/** The choice that leads to the next page; "Someone else" when the page's choices name people of the cast. */
 const MORE_PEOPLE = "Someone else";
 const MORE_THINGS = "Something else";
 
-/**
- * A question written with more than four choices is asked in pages of three and a fourth choice that leads on,
- * from the last page back to the first (the node keeps its line on every page). Nothing a model wrote as an
- * option is lost. Pages are "<node>_2", "<node>_3": for a node "accuse" these are the ids accusation.ts uses.
- */
 function pageChoices(nodes: DialogueNode[], extra: Map<string, DialogueNode["choices"]>, ids: string[], ctx: Ctx, dialogue: string): void {
   for (const [nodeId, rest] of extra) {
     const first = nodes.find((n) => n.id === nodeId)!;
@@ -1654,7 +1385,6 @@ function pageChoices(nodes: DialogueNode[], extra: Map<string, DialogueNode["cho
     const people = all.filter((c) => names.some((nm) => c.text.toLowerCase().includes(nm))).length * 2 > all.length;
     const pageId = (k: number) => (k === 0 ? nodeId : `${nodeId.slice(0, 36)}_${k + 1}`);
     const count = Math.ceil(all.length / PAGE_CHOICES);
-    // Room for the pages (a conversation holds at most 40 nodes) and free ids, else the old cut stands, said aloud.
     if (nodes.length + count - 1 > 40 || Array.from({ length: count - 1 }, (_, k) => pageId(k + 1)).some((x) => ids.includes(x))) {
       first.choices = all.slice(0, 4);
       ctx.repairs.push(`dialogue ${dialogue}: node ${nodeId} had ${all.length} choices and no room for pages; ${all.length - 4} were cut`);
@@ -1694,10 +1424,7 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string, quests: Que
     const choices = list(nd.choices)
       .map((c) => ({ text: clip(c.text, 80, { clause: true }), next: target(c.next), if: normConds(c.if, ctx), do: normActions(c.do, ctx, 6, { winText }) }))
       .filter((c) => c.text);
-    // A node holds at most four choices. Further ones are never cut (#272: the cut took the culprit out of a
-    // six-name accusation): they are asked on following pages, below.
     if (choices.length > 4) extra.set(ids[i]!, choices.splice(3));
-    // Choices hidden by conditions must leave at least one always-available option.
     if (choices.length && choices.every((c) => c.if.length)) choices[0]!.if = [];
     return {
       id: ids[i]!, who, text: clip(nd.text || "...", 280), emote: (EMOTES as readonly string[]).includes(str(nd.emote)) ? (nd.emote as DialogueNode["emote"]) : "neutral",
@@ -1709,15 +1436,11 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string, quests: Que
   const starts = list(d.starts)
     .map((s) => ({ node: alias.get(str(s.node)) ?? alias.get(slug(s.node, "")) ?? "", if: normConds(s.if, ctx) }))
     .filter((s) => s.node);
-  // Entries are tried in order and the first whose conditions hold wins: conditional entries go first (in
-  // their written order) and one unconditional entry last. Written the other way round, an unconditional
-  // "thank you" line listed first would play every time and the conditional ones never.
   const open = starts.find((s) => !s.if.length);
   const written = starts.filter((s) => s.if.length);
   const fit = fittingOpenings(written.filter((s) => !followStart(s)), nodes, quests, OPEN_CAPS.starts);
   const kept = [...written.filter((s) => fit.includes(s) || followStart(s)), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
   if (open && starts.indexOf(open) < starts.length - 1 && starts.some((s, i) => i > starts.indexOf(open) && s.if.length)) ctx.repairs.push(`dialogue ${id}: conditional starts moved ahead of the unconditional one`);
-  // A first-meeting node nothing starts at: open with it until the player has heard it once.
   const reach = new Set(kept.map((s) => s.node));
   for (const q = [...reach]; q.length; ) {
     const n = nodes.find((x) => x.id === q.shift());
@@ -1809,5 +1532,4 @@ function normLook(x: Rec, axes: Axes): Look {
   };
 }
 
-// Re-exported for tests.
 export { hash as _hash, ABILITIES as _ABILITIES, BEATS as _BEATS, ELEMENTS as _ELEMENTS };

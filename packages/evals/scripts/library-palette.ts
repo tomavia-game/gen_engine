@@ -1,14 +1,3 @@
-/**
- * Computes the image-gen suite's palette reference from the library, once, offline:
- *
- *   pnpm --filter @gen/evals exec tsx scripts/library-palette.ts
- *
- * For each kind the suite's briefs cover, it takes at most 60 library assets spread evenly over the
- * kind's assets sorted by id, measures the first idle frame at game scale and writes the pooled
- * hue/saturation/value histogram and representative colours to
- * src/suites/image-gen/library-palette.json. Rerun only when the library changes on purpose; the
- * result is committed so runs never read the library.
- */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { crop, decode } from "@gen/assets";

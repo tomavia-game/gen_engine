@@ -1,6 +1,3 @@
-/**
- * Lock-and-key and win reachability, reported from the abstract state search.
- */
 import type { Ctx } from "./context";
 import { paidOnTheWay } from "./gifts";
 import { unusedItems } from "./uses";
@@ -11,17 +8,11 @@ import { Engine, search, trace, type SearchResult, type Union } from "./solver/s
 import { Explainer, formatWhy, type Why } from "./solver/explain";
 
 export const DEFAULT_MAX_STATES = 20_000;
-/** Difficulty may dip this much below the running maximum before it is flagged. */
 export const DIFFICULTY_SLACK = 2;
 
 export interface ProgressNotes {
   model: Model;
   result: SearchResult;
-  /**
-   * Open worlds whose ordinary search ran out of states: the mission-ordered (paced) search, which goes deep
-   * along the mission chain where the ordinary one goes wide. A stage or a mission the ordinary search never
-   * got to is only a finding when this one did not get to it either.
-   */
   paced?: SearchResult;
 }
 
@@ -32,8 +23,6 @@ export function checkProgress(ctx: Ctx): void {
   const model = buildModel(spec);
   const result = search(model, ctx.options.maxStates ?? DEFAULT_MAX_STATES);
   const { union: u, nodes, complete } = result;
-  // A big survival world (items, tools, recipes) fills the state budget before the ordinary search has played
-  // the last missions; it used to report the finale's last stages as impossible there.
   const paced = !complete && model.open ? search(model, ctx.options.maxStates ?? DEFAULT_MAX_STATES, { paced: true }) : undefined;
   ctx.notes.set("progress", { model, result, ...(paced ? { paced } : {}) } satisfies ProgressNotes);
   const ex = new Explainer(model, u);
@@ -43,7 +32,6 @@ export function checkProgress(ctx: Ctx): void {
       `Simplify branching (fewer conditional dialogue paths or shared keys), or raise maxStates.`);
   }
 
-  // Regions never entered. Regions with no incoming connection at all are already reported as disconnected.
   spec.regions.forEach((r, ri) => {
     if (u.regions.has(r.id) || !model.conns.some((c) => c.to === r.id)) return;
     const why = ex.region(r.id);
@@ -54,10 +42,8 @@ export function checkProgress(ctx: Ctx): void {
         : `Make the requirement obtainable before the way into ${r.id}.`);
   });
 
-  // Gates in reach that never open.
   for (const g of model.gates.values()) {
     if (!u.regions.has(g.region) || (u.pos.get(g.region) ?? 0) < g.pos || u.opened.has(g.id) || everMet(model, u, g.id)) continue;
-    // The count check already said exactly how many copies are missing.
     if (ctx.issues.some((i) => i.code === "item.count_short" && i.path === `${g.path}.n`)) continue;
     const why = ex.gate(g.id);
     if (!why) continue;
@@ -66,8 +52,6 @@ export function checkProgress(ctx: Ctx): void {
       `Place what it needs (${g.gate.kind} ${g.gate.ref}) somewhere the player can reach before this gate.`);
   }
 
-  // Win.
-  // The declared condition must hold somewhere; a win action alone does not count (that is reported as a bypass).
   const won = result.winning.filter((i) => nodes[i]!.s.won === 1);
   if (!won.length) {
     const why = ex.win();
@@ -82,22 +66,18 @@ export function checkProgress(ctx: Ctx): void {
     ctx.add("win.bypass", "rules", `A win action ends the game before the win condition (${spec.win.kind} ${spec.win.ref}) holds, after: ${short(trace(nodes, bypass))}.`,
       `Guard the win action with a condition on the win quest or flag, or let the win condition alone end the game.`);
   }
-  // Any victory (even by a bypassing action) counts as not stuck.
   if (complete && result.winning.length) reportSoftlock(ctx, model, result);
 
-  // Quests that stall.
   spec.quests.forEach((q, qi) => {
     const ua = u.quests.get(q.id);
     const pa = paced?.union.quests.get(q.id);
     const at = ua === undefined ? pa : pa === undefined ? ua : Math.max(ua, pa);
     if (at === q.stages.length) return;
     const starters = model.questStarters.get(q.id) ?? [];
-    if (at === undefined && !starters.length) return; // reported as quest.never_started
-    // A mission never offered is reported by the open-world pass (open.mission_locked, open.giver_unreachable).
+    if (at === undefined && !starters.length) return;
     if (at === undefined && q.mission && model.open) return;
     const severity = q.main ? "error" : "warn";
     const k = at ?? 0;
-    // A static quest check already explained this stage.
     if (at !== undefined && ctx.issues.some((i) => i.path.startsWith(`quests[${qi}].stages[${k}]`) && !i.fixed)) return;
     const why = at === undefined ? ex.quest(q.id) : ex.objective(q.id, k);
     const o = q.stages[k]!.objective;
@@ -116,7 +96,6 @@ export function checkProgress(ctx: Ctx): void {
       at === undefined ? `Start ${q.id} from something the player reaches.` : `Make "${q.stages[k]!.text}" achievable: fix the first broken link in that chain.`, severity);
   });
 
-  // Rules that never fire.
   if (complete) {
     spec.rules.forEach((r, ri) => {
       if (u.rules.has(ri) || isFactRule(spec, r) || isReadRule(spec, r)) return;
@@ -126,14 +105,12 @@ export function checkProgress(ctx: Ctx): void {
     });
   }
 
-  // Items with no source at all.
   spec.items.forEach((it, ii) => {
     if ((model.itemSources.get(it.id) ?? []).length) return;
     ctx.add("item.unobtainable", `items[${ii}]`, `Nothing gives the player ${it.id}: no treasure beat, chest, drop, shop, start item or give_item names it.`,
       `Name it in a treasure or secret beat ref, a drop, a shop or a give_item action, or delete it.`);
   });
 
-  // Plain items (currency, quest items) that nothing reads (round B, Straw Sentinel): picking them up does nothing.
   const unused = new Set(unusedItems(spec));
   spec.items.forEach((it, ii) => {
     if (!unused.has(it.id)) return;
@@ -141,7 +118,6 @@ export function checkProgress(ctx: Ctx): void {
       it.kind === "currency" ? "Sell something for it in a shop, or make it a collectible the HUD counts." : "Use it in a quest objective, gate or delivery, or delete it.");
   });
 
-  // Keys that open nothing.
   const anonymousDoors = new Set(spec.regions.filter((r) => r.beats.some((b) => b.beat === "key_door" && !b.ref)).map((r) => r.id));
   spec.items.forEach((it, ii) => {
     if (it.kind !== "key" || model.keyGates.has(it.id)) return;
@@ -180,7 +156,6 @@ function everMet(m: Model, u: Union, id: string): boolean {
   }
 }
 
-/** A reachable state from which no win is reachable (the one progress.softlock reports), or -1. */
 export function softlockNode(res: SearchResult): number {
   const { nodes } = res;
   const pred: number[][] = nodes.map(() => []);
@@ -195,13 +170,11 @@ export function softlockNode(res: SearchResult): number {
   return nodes.findIndex((n, i) => !canWin[i] && !n.s.lost && n.s.won === 0);
 }
 
-/** Find a reachable state from which no win is reachable, and explain it. */
 function reportSoftlock(ctx: Ctx, model: Model, res: SearchResult): void {
   const { nodes } = res;
   const stuck = softlockNode(res);
   if (stuck < 0) return;
 
-  // Explain from what is still possible after the fatal step.
   const engine = new Engine(model);
   const seen = new Set<number>([stuck]);
   const work = [stuck];
@@ -223,7 +196,6 @@ function reportSoftlock(ctx: Ctx, model: Model, res: SearchResult): void {
 }
 
 function checkCurve(ctx: Ctx, model: Model, res: SearchResult, win: number): void {
-  // Regions in order of first entry along the first winning trace.
   const chain: number[] = [];
   for (let n = win; n >= 0; n = res.nodes[n]!.parent) chain.push(n);
   chain.reverse();

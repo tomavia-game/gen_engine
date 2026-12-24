@@ -1,17 +1,3 @@
-/**
- * Static checks of C1 city depth (docs/FLESHOUT.md): side jobs, property and armour.
- *
- * - `checkCity` (before the search, from checkOpen): in a game without open settings the
- *   job and property tables, objectives, triggers, the owns condition, the give_property
- *   action and armour items are flagged (the engine runs none of them there). In an open
- *   world every job and property is checked: ids resolve, places are landmarks of the
- *   right point-of-interest kind in a district, a taxi has a vehicle and a vehicle job
- *   without a place uses a vehicle the player can get, a vigilante job works for the law
- *   faction, a rampage names a faction with members, the kind is implemented.
- * - `checkCityPlan` (after the plan, from checkOpenProgress): a property a main mission
- *   asks the player to buy is affordable from the story money paid before it, or from
- *   side jobs the player can do by then (a warning naming how many it takes).
- */
 import { JOBS, JOB_KINDS, PROPERTY, available, type GameSpec } from "@gen/spec";
 import type { Ctx } from "../context";
 import { forEachActionList } from "../view";
@@ -28,7 +14,6 @@ function landmark(spec: GameSpec, id: string): { region: string; poi: string; op
   return null;
 }
 
-/** Vehicles the player can come to own without hotwiring: the start vehicle, give/spawn actions, ownership items, property. */
 function obtainableVehicles(spec: GameSpec): Set<string> {
   const out = new Set<string>();
   if (spec.open?.startVehicle) out.add(spec.open.startVehicle);
@@ -97,7 +82,6 @@ export function checkCity(ctx: Ctx): void {
     const o = st.objective;
     const path = `quests[${qi}].stages[${si}].objective.ref`;
     if (o.type === "job" && (o.ref ? !jobIds.has(o.ref) : !jobIds.size)) ctx.add("ref.missing", path, `Stage ${si} of ${q.id} asks for side job ${o.ref || "(any)"}, which is not in the jobs table.`, `Use a job id from the jobs table.`);
-    // Any job at all (issue #77): the line promised deliveries and the sim sent the player to drive fares.
     else if (o.type === "job" && !o.ref && q.mission) ctx.add("city.job_unnamed", path, `Stage ${si} of ${q.id} asks for a run of any side job, so the job the player is sent to need not be the one its line describes ("${st.text}").`, `Set ref to the job the stage means (${[...jobIds].join(", ")}).`);
     if (o.type === "buy" && !propIds.has(o.ref)) ctx.add("ref.missing", path, `Stage ${si} of ${q.id} asks to buy ${o.ref || "(nothing)"}, which is not in the properties table.`, `Use a property id from the properties table.`);
   }));
@@ -109,7 +93,6 @@ export function checkCity(ctx: Ctx): void {
   }));
 }
 
-/** C1 data in a game without open settings: the engine runs none of it there. */
 function checkOutsideCity(ctx: Ctx): void {
   const spec = ctx.spec;
   const flag = (path: string, what: string) => ctx.add("open.outside_open", path, `${what} only works in an open world, and this game has no open settings.`,
@@ -126,11 +109,9 @@ function checkOutsideCity(ctx: Ctx): void {
   });
 }
 
-/** Money a property costs, in currency units. */
 const priceOf = (tier: number) => PROPERTY.price[Math.max(1, Math.min(5, Math.round(tier))) - 1]!;
 const payOf = (tier: number) => JOBS.pay[Math.max(1, Math.min(5, Math.round(tier))) - 1]!;
 
-/** A buy stage of a main mission is affordable from the money the story paid before it, or (warning) with side jobs. */
 export function checkCityPlan(ctx: Ctx, plan: MissionPlan): void {
   const spec = ctx.spec;
   if (!spec.open || !plan.won || !spec.properties?.length) return;

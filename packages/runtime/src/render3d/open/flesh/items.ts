@@ -1,29 +1,12 @@
-/**
- * D2: what the player just got, shown in the world (docs/FLESHOUT.md). A picked-up item (a
- * pickup, a found stash or note, a gathered drop) or a caught fish rises from where it was
- * taken as an upright card of its library picture (`item:<id>`, else the code-drawn item),
- * grows, hangs a moment over the player's head and shrinks away. The HUD already says what it
- * was in words; this is the picture, so food, seeds, armour and notes from the library read
- * as themselves in every camera.
- *
- * In first person a pop is lifted to sit in front of the eye rather than at the player's feet,
- * and nothing is drawn closer than an arm's length to the camera.
- */
 import * as THREE from "three";
 import type { SimEvent, SimState } from "@gen/spec";
 import { itemArt } from "../../../assets/placeholders";
 import { DynCards } from "../crowd";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
 
-/** Seconds a pop lasts. */
 export const POP_LIFE = 1.1;
-/** At most this many at once (a stash of five things pops five, staggered). */
 export const POP_MAX = 6;
 
-/**
- * A pop's rise above where it started (tiles) and its size (0 to 1) at `t` seconds: grows in
- * quickly, rises and slows, holds, and shrinks away at the end. Pure, for tests.
- */
 export function popShape(t: number): { rise: number; size: number } {
   if (t < 0 || t >= POP_LIFE) return { rise: 0, size: 0 };
   const k = t / POP_LIFE;
@@ -68,7 +51,6 @@ export function itemsExtra(ctx: OpenExtraCtx): OpenExtra | null {
           const z = ctx.stand(ev.x, ev.y) + (Math.hypot(ev.x - (me?.x ?? ev.x), ev.y - (me?.y ?? ev.y)) < 2 ? lift : 0);
           push(ev.item, ev.x, ev.y, z + 0.4, n++ * 0.18);
         } else if (ev.t === "fish" && ev.state === "catch" && me && !events.some((x) => x.t === "pickup" && x.item === ev.item)) {
-          // A catch gives its drops as pickups at the float; pop the fish only when it did not.
           push(ev.item, me.x, me.y, ctx.stand(me.x, me.y) + lift + 0.6, 0);
         }
       }
@@ -88,7 +70,6 @@ export function itemsExtra(ctx: OpenExtraCtx): OpenExtra | null {
         if (!f) continue;
         let x = p.x, y = p.y, z = p.z + rise;
         if (view.mode === "first") {
-          // At the player's own feet the pop would be under the eye: show it ahead, at eye height.
           const cam = view.camera;
           if (Math.hypot(x - cam.position.x, y - cam.position.z) < 1.5) {
             cam.getWorldDirection(fwd);

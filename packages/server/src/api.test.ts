@@ -11,7 +11,6 @@ async function body<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** Strips the test origin so handler URLs can be fetched back through the handler. */
 const pathOf = (url: string) => new URL(url).pathname;
 
 describe("full flow", () => {
@@ -59,18 +58,15 @@ describe("full flow", () => {
     expect(done.cost!.usd).toBeCloseTo(0.001 + 0.1, 6);
     expect(await spentTodayUsd(deps.storage)).toBeCloseTo(0.101, 6);
 
-    // Only the creator (holding the token) sees it on the job.
     const mine = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}`, undefined, { "x-edit-token": token })));
     expect(mine.job.editToken).toBe(token);
     const wrong = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}`, undefined, { "x-edit-token": "nope" })));
     expect(wrong.job.editToken).toBeUndefined();
-    // A token in the query string is ignored, even the right one: it must never travel in a URL.
     const inUrl = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}?editToken=${encodeURIComponent(token)}`)));
     expect(inUrl.job.editToken).toBeUndefined();
 
     const gameId = done.gameId!;
     const g0 = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${gameId}`)));
-    // Finishing publishes: the game is version 1 and in the gallery with no publish step.
     expect(g0.game).toMatchObject({ id: gameId, published: true, version: 1, title: "The Last Lantern Route", view: "top" });
     expect(g0.game.thumbUrl).toMatch(/\/api\/files\/games\/.+\/a\/[0-9a-f]{10}-titlecard\.png$/);
     expect(Object.keys(g0.game).sort()).toEqual(
@@ -86,7 +82,6 @@ describe("full flow", () => {
     const list = await body<{ games: GameRecord[] }>(await handler(req("GET", "/api/games?limit=5")));
     expect(list.games.map((g) => g.id)).toEqual([gameId]);
 
-    // The publish route is kept for drafts made before automatic publishing: token required and checked.
     expect((await handler(req("POST", `/api/games/${gameId}/publish`, {}))).status).toBe(401);
     const forbidden = await handler(req("POST", `/api/games/${gameId}/publish`, { editToken: "wrong-token" }));
     expect(forbidden.status).toBe(403);
@@ -94,7 +89,6 @@ describe("full flow", () => {
     const again = await body<{ game: GameRecord }>(
       await handler(req("POST", `/api/games/${gameId}/publish`, {}, { "x-edit-token": token })),
     );
-    // An already published game is returned as it is.
     expect(again.game.version).toBe(1);
     expect((await handler(req("GET", pathOf(g0.game.specUrl)))).status).toBe(200);
   });
@@ -129,11 +123,9 @@ describe("full flow", () => {
     const cards = await deps.storage.listReferences();
     expect(cards).toHaveLength(1);
     expect(cards[0]).toMatchObject({ gameId: first.gameId, version: 1, mature: false, what: { kind: "regional", view: "side" } });
-    // No name or line of the game is on the card.
     const text = JSON.stringify(cards[0]).toLowerCase();
     for (const banned of ["emberwake", first.reveal.title!.toLowerCase(), first.reveal.tagline!.toLowerCase()]) expect(text).not.toContain(banned);
 
-    // A second game of the same kind is told what it built on; a different kind is told nothing.
     const second = await make("another knight on another mountain", {});
     expect(second.reuse).toMatchObject({ games: 1, lines: [expect.stringContaining("1 published game like this one"), expect.any(String)] });
     const other = await make("a fox who delivers letters at night", { answers: { view: "top" } });
@@ -141,7 +133,6 @@ describe("full flow", () => {
     expect(other.reuse).toBeUndefined();
     expect(await deps.storage.listReferences()).toHaveLength(3);
 
-    // A mature game's card is never a reference for a game made without the confirmation.
     const mature = await make("a knight with a gun on a mountain", { mature: true });
     expect((await deps.storage.getReference(mature.gameId!))!.mature).toBe(true);
     expect(mature.reuse).toMatchObject({ games: 2 });
@@ -165,7 +156,6 @@ describe("full flow", () => {
     const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "knight climbs a frozen mountain" })));
     await handler(req("POST", `/api/jobs/${job.id}/start`, {}));
     const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
-    // Four old games got cards (newest first), the new game got its own, and the new game was told about them.
     const ids = (await deps.storage.listReferences()).map((c) => c.gameId).sort();
     expect(ids).toEqual([done.gameId!, "oldgame000000002", "oldgame000000003", "oldgame000000004", "oldgame000000005"].sort());
     expect(done.reuse).toMatchObject({ games: 4 });
@@ -178,8 +168,6 @@ describe("full flow", () => {
     const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "knight climbs a frozen mountain" })));
     const started = await body<{ job: Job }>(await handler(req("POST", `/api/jobs/${job.id}/start`, {})));
     const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
-    // The record exists in storage... It is written just after the job is marked done (it must never
-    // delay the creator), so a poll that saw "done" can be ahead of it on a busy machine: wait for it.
     let record: string | null = null;
     for (let i = 0; i < 150 && !record; i++) {
       record = await deps.storage.getBuildRecord(job.id);
@@ -188,7 +176,6 @@ describe("full flow", () => {
     expect(record).toBeTruthy();
     const fields = Object.keys(JSON.parse(record!)).filter((k) => !["v", "jobId", "gameId", "outcome", "cost", "changes", "failure"].includes(k));
     expect(fields.length).toBeGreaterThan(0);
-    // ...and neither the job (also for its creator) nor the game carries it or any of its own fields.
     const token = started.job.editToken!;
     const views = [
       await body<{ job: Record<string, unknown> }>(await handler(req("GET", `/api/jobs/${job.id}`))).then((b) => b.job),
@@ -199,7 +186,6 @@ describe("full flow", () => {
     for (const view of views) {
       for (const k of ["record", "build", "sections", "ladder", "repair", "report", "breakdown", "timings"]) expect(view).not.toHaveProperty(k);
     }
-    // There is no route for it either.
     for (const path of [`/api/builds/${job.id}`, `/api/jobs/${job.id}/build`, `/api/jobs/${job.id}/record`, `/api/files/builds/${job.id}.json`, `/api/files/db/builds/${job.id}.json`]) {
       expect((await handler(req("GET", path))).status).toBe(404);
     }
@@ -222,7 +208,6 @@ describe("full flow", () => {
     }
     expect(seen).toEqual(["G7", "G6", "G5", "G4", "G3", "G2", "G1"]);
     expect(pages).toBe(3);
-    // Exactly a full last page has no `next`.
     expect((await body<{ next?: number }>(await handler(req("GET", "/api/games?limit=7")))).next).toBeUndefined();
     expect((await handler(req("GET", "/api/games?before=soon"))).status).toBe(400);
   });
@@ -255,7 +240,6 @@ describe("full flow", () => {
     const hard = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "a really hard climb up a frozen mountain" })));
     expect(hard.job.questions!.find((x) => x.id === "difficulty")!.default).toBe("tough");
 
-    // While it runs there is no line; once done the job carries the human report's sentence as is.
     await handler(req("POST", `/api/jobs/${job.id}/start`, { answers: { difficulty: "tough" } }));
     const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
     expect(done.status).toBe("done");
@@ -311,7 +295,6 @@ describe("full flow", () => {
       const failed = await pollJob(handler, job.id, (j) => j.status === "failed" || j.status === "done");
       expect(failed.status).toBe("failed");
       expect(failed.error).toBe(FAILED_MESSAGE);
-      // Where and why is kept on the job, without the error's message.
       expect(failed.failure).toMatchObject({ stage: "brief", kind: "internal", error: "Error", seconds: expect.any(Number) });
       expect(JSON.stringify(failed.failure)).not.toContain("exploded");
       expect(failed.stages.find((s) => s.id === "brief")?.status).toBe("failed");
@@ -337,10 +320,8 @@ describe("guards", () => {
   it("refuses new jobs and starts once the daily spend cap is reached", async () => {
     const { handler } = makeTestServer({ DAILY_SPEND_CAP_USD: "0.0015" });
     const first = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "first game" })));
-    // Intake cost 0.001 so far: still under the cap.
     const second = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "second game" })));
     expect(second.job.status).toBe("questions");
-    // Now 0.002 spent: over the cap.
     const third = await handler(req("POST", "/api/jobs", { prompt: "third game" }));
     expect(third.status).toBe(503);
     expect((await body<{ code: string }>(third)).code).toBe("budget_exhausted");
@@ -354,9 +335,7 @@ describe("guards", () => {
     expect((await handler(req("POST", "/api/jobs", { prompt: "a game", accessCode: "nope" }))).status).toBe(401);
     expect((await handler(req("POST", "/api/jobs", { prompt: "a game", accessCode: "letmein" }))).status).toBe(201);
     expect((await handler(req("POST", "/api/jobs", { prompt: "a game" }, { "x-access-code": "letmein" }))).status).toBe(201);
-    // Typed by hand: case and stray spaces do not matter.
     expect((await handler(req("POST", "/api/jobs", { prompt: "a game", accessCode: " LetMeIn " }))).status).toBe(201);
-    // The web app learns from health that it must ask for a code; the code itself is never sent back.
     const health = await (await handler(req("GET", "/api/health"))).json();
     expect(health).toMatchObject({ ok: true, accessCode: true });
     expect(JSON.stringify(health)).not.toContain("letmein");
@@ -430,6 +409,9 @@ describe("validation and errors", () => {
 
   it("reports health", async () => {
     const { handler } = makeTestServer();
-    expect(await body(await handler(req("GET", "/api/health")))).toEqual({ ok: true, storage: "local", pipeline: "fake", telemetry: true });
+    expect(await body(await handler(req("GET", "/api/health")))).toEqual({
+      ok: true, storage: "local", pipeline: "fake", telemetry: true,
+      telemetryCounts: { today: expect.objectContaining({ accepted: 0 }), yesterday: expect.objectContaining({ accepted: 0 }) },
+    });
   });
 });

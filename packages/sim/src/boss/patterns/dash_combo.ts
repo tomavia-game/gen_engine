@@ -1,10 +1,3 @@
-/**
- * dash_combo: two to four short dashes in quick succession (by power). Each
- * has its own brief line telegraph (75% of the attack's tell, never below
- * FAIR.minTell) that tracks the player for its first 30%, then a dash of a
- * few tiles along it with heavier contact damage. Grounded side-view bosses
- * dash horizontally; walls cut a dash short.
- */
 import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, halt, holdArmed, sense, tellReady } from "../../ai/helpers";
@@ -32,14 +25,12 @@ function tell(b: Entity, g: Game, atk: BossAttack): void {
   const p = b.boss!.pat;
   p.dir = dir(b, g);
   p.len = len(b, g, atk, p.dir);
-  // The centre travels p.len; the old line ran from the centre to the front's reach (dashLine adds the rear).
   const ln = dashLine(g, b, p.dir, bcy(g, b), p.len, p.len + b.w * 0.5, chargeBand(g, b, bcy(g, b)).w);
   tellMany(g, b, atk, [["line", ln.x, ln.y, ln.r, ln.w, p.dir]], 0.75);
   setAnim(b, "tell");
 }
 
 export const dash_combo: BossPatternModule = {
-  // The body is the attack: each dash along its own line telegraph.
   body: true,
   start(b, atk, g) {
     halt(b, g);

@@ -1,8 +1,3 @@
-/**
- * Small inline SVG charts, drawn here rather than with a library. Each one is a picture of numbers
- * that are also in the suite's table, which is their text alternative; every mark carries a
- * <title>, so hovering shows the exact value.
- */
 import type { MetricDef } from "@gen/evals/record";
 import { formatValue } from "../../lib/evals/format";
 import { autoScale, linearScale, placeLabels } from "../../lib/evals/chart";
@@ -21,14 +16,12 @@ export interface ScatterPoint {
 }
 
 export function Scatter({ points, xMetric, yMetric, title }: { points: ScatterPoint[]; xMetric: MetricDef; yMetric: MetricDef; title: string }) {
-  // A narrow viewBox keeps text near its real size on a phone; on wide screens the SVG is capped.
   const W = 340, H = 260, L = 46, R = 14, T = 12, B = 40;
   const x = autoScale(points.map((p) => p.x), L, W - R);
   const yMax = yMetric.unit === "share" ? 1 : yMetric.kind === "judged" ? 5 : Math.max(...points.map((p) => p.y), 0) * 1.08 || 1;
   const yMin = yMetric.kind === "judged" ? 1 : 0;
   const y = linearScale(yMin, yMax, H - B, T, 4);
   const pts = points.map((p) => ({ ...p, px: x(p.x), py: y(p.y) }));
-  // Dots carry a number, not a name: names collide when models sit close; the key below names them.
   const labels = placeLabels(pts.map((p, i) => ({ x: p.px, y: p.py, text: String(i + 1) })), { right: W - R, charWidth: 7, lineHeight: 12, top: T + 8, bottom: H - B - 4 });
   const fill = yMetric.kind === "judged" ? INK.judged : INK.mark;
   const id = `sc-${xMetric.id}-${yMetric.id}`.replace(/[^a-z0-9-]/gi, "_");
@@ -94,7 +87,6 @@ export interface BarRow {
   n: number;
 }
 
-/** Horizontal bars of a mean with a thin min-to-max range, label above each bar so long names fit on a phone. */
 export function RangeBars({ rows, metric, title }: { rows: BarRow[]; metric: MetricDef; title: string }) {
   const W = 340, L = 4, R = 60, rowH = 34, T = 4;
   const sorted = [...rows].sort((a, b) => (metric.better === "higher" ? b.mean - a.mean : a.mean - b.mean));

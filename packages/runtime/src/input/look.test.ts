@@ -1,4 +1,3 @@
-/** F1 look input: mouse, stick and touch look; InputFrame.look and the cell in front; the camera key. */
 import { describe, expect, it } from "vitest";
 import { BLOCKS, Button, CAMERA, CAMERA_MODES, type CameraMode, type OpenView, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -23,7 +22,6 @@ function openView(over: Partial<OpenView> = {}): OpenView {
 }
 const state = (): SimState => testState({ entities: [entity({ x: 10, y: 10 })], open: openView() });
 
-/** A renderer stub with a rig: records look calls; 10 px per tile on screen. */
 function rig(mode: CameraMode, yaw0 = 0) {
   const r = { yaw: yaw0, pitch: 0, rate: [0, 0] as [number, number], turned: 0 };
   const renderer: NonNullable<FrameContext["renderer"]> = {
@@ -54,7 +52,7 @@ describe("look mode input", () => {
     for (const mode of ["chase", "first"] as const) {
       const c = core();
       const { r, renderer } = rig(mode, 0.3);
-      readFrame(src(c), { renderer, state: state(), spec: city }); // enters look mode
+      readFrame(src(c), { renderer, state: state(), spec: city });
       c.lookMove(100, -50);
       const f = readFrame(src(c), { renderer, state: state(), spec: city });
       expect(r.yaw).toBeCloseTo(0.3 + 100 * CAMERA.look.mouse, 9);
@@ -115,13 +113,11 @@ describe("look mode input", () => {
     expect(near.x).toBeCloseTo(11, 9);
     const far = lookCursor(10, 10, Math.PI / 2, { x: 10, y: 30 });
     expect(far.y).toBeCloseTo(10 + BLOCKS.reach, 9);
-    // Behind (looking up past the horizon hits nothing in front): straight ahead at reach.
     expect(lookCursor(10, 10, 0, { x: 5, y: 10 }).x).toBeCloseTo(10 + BLOCKS.reach, 9);
 
     const c = core();
-    const { renderer } = rig("first", Math.PI / 2); // looking east
+    const { renderer } = rig("first", Math.PI / 2);
     const f = readFrame(src(c), { renderer, state: state(), spec: vale, viewSize: { w: 240, h: 200 } });
-    // The stub maps the screen centre to (12, 10): two tiles east of the player.
     expect(f.cursor!.x).toBeCloseTo(12, 6);
     expect(f.cursor!.y).toBeCloseTo(10, 6);
   });

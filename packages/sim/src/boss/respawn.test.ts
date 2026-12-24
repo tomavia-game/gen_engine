@@ -1,9 +1,3 @@
-/**
- * #125 (Straw Sentinel): the boss shared the wave arena; each time the player fell it went back to full health
- * and played its intro again while the waves ran on, so it had to be beaten in one life. A boss whose area is
- * still running its waves keeps the damage done across a fall; a boss fought on its own still resets for a
- * clean retry, as before.
- */
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../entity";
 import type { Game } from "../game";

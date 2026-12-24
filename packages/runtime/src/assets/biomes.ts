@@ -1,31 +1,21 @@
-/**
- * Per-biome fallback look: the colours and surface styles the renderer and the
- * procedural textures use when a slot has no library asset. Painted assets,
- * when present, always win; these keep an unresolved game looking deliberate.
- */
-
 export type Surface = "soil" | "rock" | "brick" | "metal" | "sand" | "snow" | "wood" | "grass" | "tiles" | "crystal" | "candy" | "basalt";
 export type CapKind = "grass" | "snow" | "sand" | "moss" | "rock" | "crust" | "frosting" | "metal" | "leaves" | "none";
 export type HazardKind = "spikes" | "lava" | "thorns" | "acid" | "ice";
 
 export interface BiomeLook {
-  /** Side view solid fill and top view wall faces. */
   ground: number;
   groundStyle: Surface;
   cap: number;
   capKind: CapKind;
-  /** Top view walkable floor. */
   floor: number;
   floorStyle: Surface;
   path: number;
   pathStyle: Surface;
   wall: number;
   wallStyle: Surface;
-  /** Top of a top-view wall. */
   wallTop: number;
   water: number;
   hazard: HazardKind;
-  /** One-way platforms and ladders. */
   wood: number;
   foliage: number;
   rock: number;

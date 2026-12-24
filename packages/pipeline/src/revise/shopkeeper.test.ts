@@ -1,10 +1,3 @@
-/**
- * "Add a shopkeeper in the first village who sells a stronger claw." on Shellbound version 3 (round D, 17 Dec 2026,
- * GitHub #264) ended "The new version also changed parts of the game you did not ask about". The cause: the
- * published game misses one design goal of its own brief (a checklist line about delivering the lanterns), the
- * build of the edit spent a model repair round on it, and that round changed a step of the main quest. A revision
- * no longer spends a model round on a goal nobody asked about. The stored bundle, the real verification, fake models.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -19,7 +12,6 @@ const stored = parseSpec(bundle.spec);
 const REQUEST = "Add a shopkeeper in the first village who sells a stronger claw.";
 
 type Rec = Record<string, unknown>;
-/** What the rewrite of the live edit did, kept small: a new shopkeeper in the village who sells what Pip sells. */
 const edits: Record<string, EditAnswer> = {
   revise_skeleton_people: (cur) => {
     const pip = (cur.npcs as Rec[]).find((n) => n.id === "pip")!;
@@ -46,7 +38,6 @@ describe("a shopkeeper added to a published game that misses a design goal of it
     after.npcs.push({ ...structuredClone(pip), id: "marn", name: "Marn" });
     const lines = factLines(stored, after, changesOf(stored, after, { balanceBefore: {}, balanceAfter: {} }), []);
     expect(lines.some((l) => /^Marn \(a new character\) in Tidewhistle Village sells: /.test(l))).toBe(true);
-    // A shop that did not change is no fact.
     expect(lines.some((l) => l.startsWith("Pip"))).toBe(false);
   });
 });

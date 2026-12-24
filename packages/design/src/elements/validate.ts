@@ -1,11 +1,3 @@
-/**
- * Structural validation of gameplay elements: everything that can be decided
- * without running the sim. The sim proof (`proveBehavior` in @gen/verify) runs
- * after this and decides the rest (it runs, it changes state, the player sees
- * it, it is fair and a bot can kill it).
- *
- * Pure and deterministic; returns readable problems, empty when the element is sound.
- */
 import { Behavior, ENEMY_ARCHETYPES, VIEWS, available } from "@gen/spec";
 import { findProtectedNames } from "../names";
 import { ATTACK_STEPS, BANNED_STEPS, BANNED_WHENS, ELEMENT_LIMITS as L, ELEMENT_NEEDS, MINION_REF, type BehaviorElement } from "./element";
@@ -16,12 +8,10 @@ type Step = State["enter"][number];
 const ID = /^[a-z][a-z0-9_]{2,47}$/;
 const TAG = /^[a-z][a-z0-9_]{1,31}$/;
 const ARCHETYPES = new Set<string>(available(ENEMY_ARCHETYPES));
-/** Conditions that fire on their own, so a state that hides or shields itself can always be left. */
 const SELF_EXITS = new Set(["timer", "player_near", "player_far", "always", "minions_dead"]);
 
 const within = (v: number, [lo, hi]: readonly [number, number]) => v >= lo && v <= hi;
 
-/** Plain-text problems of one line a player or designer reads. */
 export function elementTextIssues(text: string, max: number): string[] {
   const out: string[] = [];
   if (!text.trim()) out.push("is empty");
@@ -34,7 +24,6 @@ export function elementTextIssues(text: string, max: number): string[] {
   return out;
 }
 
-/** The step bounds for its `n`, or null when `n` must be 0. */
 function stepRange(s: Step): readonly [number, number] | null {
   switch (s.do) {
     case "move_toward_player":
@@ -75,7 +64,6 @@ function whenRange(when: string): readonly [number, number] | null {
   }
 }
 
-/** Every problem with one element. */
 export function validateBehaviorElement(el: BehaviorElement): string[] {
   const out: string[] = [];
   const p = (msg: string) => out.push(`${el.id || "?"}: ${msg}`);
@@ -106,7 +94,6 @@ export function validateBehaviorElement(el: BehaviorElement): string[] {
   return out;
 }
 
-/** Problems with the state machine itself (also used by the generator before an element exists). */
 export function behaviorIssues(b: Behavior, el: Pick<BehaviorElement, "needs" | "tags">): string[] {
   const out: string[] = [];
   const states = b.states;
@@ -169,7 +156,6 @@ export function behaviorIssues(b: Behavior, el: Pick<BehaviorElement, "needs" | 
   if (!states.some((s) => s.transitions.length)) out.push("has no transitions");
   if (out.some((m) => m.includes(": no state "))) return out;
 
-  // Every state reachable from the first.
   const seen = new Set<string>([states[0]!.id]);
   const queue = [states[0]!.id];
   while (queue.length) {
@@ -177,7 +163,6 @@ export function behaviorIssues(b: Behavior, el: Pick<BehaviorElement, "needs" | 
   }
   for (const id of ids) if (!seen.has(id)) out.push(`state "${id}" can never be reached`);
 
-  // A line said in a state the enemy comes back to would pop up again on every round.
   const reach = (from: string): Set<string> => {
     const r = new Set<string>();
     const q = byId.get(from)!.transitions.map((t) => t.to);
@@ -193,7 +178,6 @@ export function behaviorIssues(b: Behavior, el: Pick<BehaviorElement, "needs" | 
     if (s.enter.some((x) => x.do === "say") && reach(s.id).has(s.id)) out.push(`state "${s.id}" says a line but is on a loop, so the line repeats; say only in a state entered once`);
   }
 
-  // "always" edges: no cycles and no chain longer than the interpreter's hop budget allows.
   const chain = (id: string, path: string[]): number => {
     if (path.includes(id)) return Infinity;
     const next = byId.get(id)!.transitions.filter((t) => t.when === "always").map((t) => t.to);
@@ -208,8 +192,6 @@ export function behaviorIssues(b: Behavior, el: Pick<BehaviorElement, "needs" | 
     if (n > 3) out.push(`"always" transitions chain more than 3 states from "${id}"`);
   }
 
-  // A state in which the enemy may be shielded or hidden must be leavable on its own:
-  // hits do not land then, so "hit" and "hp_below" would never fire.
   const prot = protectedStates(b);
   for (const s of states) {
     if (!prot.has(s.id)) continue;
@@ -219,10 +201,6 @@ export function behaviorIssues(b: Behavior, el: Pick<BehaviorElement, "needs" | 
   return out;
 }
 
-/**
- * States the enemy may be in while shielded or hidden (a forward pass over the
- * graph: a state's enter decides, otherwise it inherits from whoever enters it).
- */
 function protectedStates(b: Behavior): Set<string> {
   const decide = (steps: readonly Step[]): boolean | null => {
     let v: boolean | null = null;
@@ -252,7 +230,6 @@ function protectedStates(b: Behavior): Set<string> {
       const s = byId.get(id)!;
       const t = decide(s.tick);
       for (const v of vals) {
-        // A tick that changes the status takes effect while still in the state.
         const leaving = new Set([v, ...(t === null ? [] : [t])]);
         for (const tr of s.transitions) for (const lv of leaving) if (enter(tr.to, lv)) changed = true;
       }
@@ -261,7 +238,6 @@ function protectedStates(b: Behavior): Set<string> {
   return new Set([...after].filter(([id, vals]) => vals.has(true) && decide(byId.get(id)!.tick) !== false).map(([id]) => id));
 }
 
-/** Problems across a whole library: each element's, plus duplicate ids. */
 export function validateLibrary(els: readonly BehaviorElement[]): string[] {
   const out = els.flatMap(validateBehaviorElement);
   const ids = els.map((e) => e.id);

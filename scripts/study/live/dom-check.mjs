@@ -1,8 +1,3 @@
-// A synthetic HUD for play-live's DOM pass (live/page.mjs domCheck), checked in a browser in seconds:
-// overlapping boxes, layers of one widget, text out of its box, a line clamp, an empty button, a
-// broken image, placeholder text, and HUD drawn over an open screen (z-order) or under it.
-//
-//   scripts/heavy.sh --browser node scripts/study/live/dom-check.mjs
 import { createRequire } from "node:module";
 import { domCheck } from "./page.mjs";
 

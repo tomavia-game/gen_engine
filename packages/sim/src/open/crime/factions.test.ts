@@ -1,4 +1,3 @@
-/** Factions: neutral members, provocation, reputation and its triggers, conditions, actions and gate. */
 import { describe, expect, it } from "vitest";
 import { FACTION, Flag, type SimEvent } from "@gen/spec";
 import { damage } from "../../combat/damage";
@@ -74,8 +73,6 @@ describe("neutral factions", () => {
   });
 
   it("members posted in a special region fight whatever their faction thinks outside, unless it is friendly", () => {
-    // A generated finale asked the player to clear a tower of the law's officers: neutral at zero stars, they
-    // stood idle, and went idle again each time the wanted level ran out inside.
     const g = city();
     onRoad(g, 120.5);
     const street = put(g, "watch_officer", 124.5);
@@ -92,7 +89,6 @@ describe("neutral factions", () => {
     expect(mate.team).toBe(Team.Hostile);
     run(g, 2);
     expect(cop.flags & Flag.Hostile).toBeTruthy();
-    // A faction the player has befriended keeps the peace in its own hall.
     addRep(g, "brass_gulls", 3);
     addRep(g, "brass_gulls", 3);
     addRep(g, "brass_gulls", 3);
@@ -100,7 +96,6 @@ describe("neutral factions", () => {
     run(g, 1);
     expect(mate.team).toBe(Team.Neutral);
     expect(guard.team).toBe(Team.Hostile);
-    // A building of a district is not a stronghold.
     const shop = g.world.areas.open!.open!.pois.find((p) => p.interior)!;
     g.inject({ area: shop.interior! });
     expect(put(g, "watch_officer", g.player.x + 2, g.player.y).team).toBe(Team.Neutral);
@@ -129,7 +124,6 @@ describe("neutral factions", () => {
     const ev = run(g, 1);
     expect(ev.find((x) => x.t === "crime")).toMatchObject({ crime: "assault" });
     expect(crime(g).heat).toBeGreaterThan(0.4);
-    // A provoked (hostile) gang member is self-defence, not a new crime.
     const h = crime(g).heat;
     gull.invulnT = 0;
     hit(g, gull, 9999);
@@ -183,7 +177,6 @@ describe("logic", () => {
       ];
     });
     run(g, 2);
-    // Scripted chases never exceed open.wanted.max (5).
     expect(crime(g).stars).toBe(5);
     expect(g.state.flags.five).toBe(true);
     expect(conditionsHold(g, [{ test: "wanted", ref: "", op: "ge", n: 3 }])).toBe(true);

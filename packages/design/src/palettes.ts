@@ -1,33 +1,15 @@
-/**
- * Region palettes.
- *
- * A palette is the colour script of a place: sky, haze, light and the tints
- * applied to backdrop layers. It is what makes library art from different
- * sheets sit together as one world. Models pick a palette id per region; the
- * renderer applies it as sky gradient, atmospheric perspective and a final
- * colour grade.
- */
 export interface Palette {
   id: string;
-  /** Shown to the model. */
   desc: string;
-  /** Sky gradient, top then horizon. */
   sky: [string, string];
-  /** Distance haze laid over far layers. */
   haze: string;
-  /** Tints for far, mid and near backdrop silhouettes. */
   far: string;
   mid: string;
   near: string;
-  /** Colour of ambient light multiplied over the world. White means untouched. */
   ambient: string;
-  /** Key light colour for glows, rim light and god rays. */
   key: string;
-  /** Shadow tint used by the grade's lift. */
   shadow: string;
-  /** Accent for pickups, UI highlights and telegraphs that must pop. */
   accent: string;
-  /** Final grade: saturation and contrast multipliers. */
   saturation: number;
   contrast: number;
 }

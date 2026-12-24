@@ -7,10 +7,6 @@ const vale = (): GameSpec => parseSpec(OPEN_FIXTURES.open_sundered_vale!);
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
 const lines = (s: GameSpec) => s.quests.flatMap((q) => q.stages.map((st) => st.text));
 
-/**
- * The stage-line rule (review of the #115 verb list): a model's line stays only when it starts with a verb
- * AND names its objective's target; any other line becomes the engine's phrase.
- */
 describe("stage lines after the text pass", () => {
   it("keeps every stage line of both open reference games as written", () => {
     for (const s of [vale(), city()]) {

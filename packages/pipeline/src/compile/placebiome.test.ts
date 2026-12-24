@@ -1,4 +1,3 @@
-/** A region named for a kind of land is drawn as that land (round C #234). */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

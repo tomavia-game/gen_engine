@@ -1,28 +1,15 @@
-/**
- * What a job reused from published games, told to the creator in plain words
- * (PipelineOutput.reuse, shown on the progress screen and the play page).
- *
- * Only true lines: each one is written from a count of what this run actually used.
- * Undefined when there was no pack (nothing was close enough, so nothing was used).
- */
 import { libraryUnreadReuse, type ReferencePack, type ReuseNote } from "@gen/spec";
 
 export interface ReuseCounts {
-  /** Characters and objects drawn with library art a close game had proven. */
   art: number;
-  /** Sprites made for an earlier game, used instead of drawing new ones. */
   sprites: number;
-  /** Source games the used art and sprites came from (kept for the report; the note counts the pack's sources). */
   games: string[];
-  /** Combination entries the prompt blocks offered (reference/block.ts, offeredCombinations). */
   combinations: number;
-  /** World slots (ground, walls, scenery) that took a proven choice. */
   world?: number;
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** The note of a job whose library could not be read: one true line, no counts (ReuseNote.library). */
 export function unreadNote(): ReuseNote {
   return libraryUnreadReuse();
 }

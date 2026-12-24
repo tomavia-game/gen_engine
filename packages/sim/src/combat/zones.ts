@@ -1,8 +1,3 @@
-/**
- * Area damage, explosions, lingering zones and breakable tiles.
- * Zones are entities of kind "zone" whose `variant` names the look
- * ("explosion", "pool_fire", "pool_poison", "aura", "shockwave").
- */
 import { Tile } from "@gen/spec";
 import type { Entity } from "../entity";
 import { Team } from "../entity";
@@ -14,7 +9,6 @@ import { hitObject } from "../objects";
 
 const q3: Entity[] = [];
 
-/** Damage everything of the other team inside a circle. Returns the number hit. */
 export function areaDamage(g: Game, x: number, y: number, r: number, dmg: number, team: number, element: string, kb: number, source: number, exclude?: number[]): number {
   let n = 0;
   if (team !== Team.Player) {
@@ -70,7 +64,6 @@ export interface ZoneOpts {
   dmg: number;
   element: string;
   life: number;
-  /** Seconds between damage pulses; 0 for a single pulse on creation. */
   period: number;
   follow?: number;
   source?: number;
@@ -89,7 +82,6 @@ export function spawnZone(g: Game, variant: string, x: number, y: number, r: num
   return e;
 }
 
-/** Explosion: one damage pulse, a short-lived visual zone, optional lingering pool. */
 export function explode(g: Game, x: number, y: number, r: number, dmg: number, team: number, element: string, source: number, linger = ""): void {
   g.emit({ t: "explosion", x, y, r, element });
   g.shake(FEEL.shakeExplosion);

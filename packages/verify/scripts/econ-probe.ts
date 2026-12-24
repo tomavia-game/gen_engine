@@ -1,7 +1,3 @@
-/**
- * What the difficulty's profile earned at each shop and how each wave went (study issues #86, #116; stream G).
- *   pnpm --filter @gen/verify exec tsx scripts/econ-probe.ts <bundle.json|fixture> [--difficulty=standard]
- */
 import { readFileSync } from "node:fs";
 import { parseSpec, type Difficulty, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";

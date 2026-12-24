@@ -1,13 +1,3 @@
-/**
- * Render open-world fixtures (or a bundle) to PNG maps and print the world check.
- *
- *   pnpm --filter @gen/worldgen exec tsx scripts/preview-open.ts [open_saltmarrow|open_sundered_vale|all|path/to/bundle.json] [seeds, e.g. 1,2,3] [outDir] [scale] [islands]
- *
- * A fifth argument `islands` builds each spec with `open.layout = "islands"`.
- *
- * Writes <outDir>/<spec>_s<seed>.png for the open area and <spec>_s<seed>_<area>.png
- * for interiors and special regions (needs ImageMagick `convert`).
- */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";

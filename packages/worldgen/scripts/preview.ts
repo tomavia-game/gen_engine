@@ -1,11 +1,3 @@
-/**
- * Render every area of a fixture (or synthetic spec) to PNG for inspection.
- *
- *   pnpm --filter @gen/worldgen preview [fixture|synthetic:<layout>|path/to/bundle.json] [seed] [outDir]
- *
- * Writes <outDir>/<spec>_<area>.png (via ImageMagick `convert`) and prints
- * the check report. outDir defaults to <os tmpdir>/worldgen-preview.
- */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";

@@ -1,12 +1,3 @@
-/**
- * Parity: vehicle damage and destruction (docs/feedback/research/mechanics-reference.md, family 2).
- *
- * The reference sequence of the games people know: damage shows in stages before it
- * matters, a badly hurt vehicle drives worse, fatal damage sets it on fire for a few
- * seconds in which the driver can still get out, the blast hurts most at its centre,
- * throws what stands around and sets off the next burning vehicle sooner, and what is
- * left is a burnt wreck that stays as an obstacle and is cleared away out of sight.
- */
 import { describe, expect, it } from "vitest";
 import { FAIR, Flag, NO_INPUT, OPEN_FAIR, VEHICLE, damageStage, type DestructEvent, type SimEvent } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -18,26 +9,12 @@ import { Game } from "../game";
 type Destruct = DestructEvent & { t: "destruct" };
 const destructs = (ev: SimEvent[], id?: number) => ev.filter((e): e is Destruct => e.t === "destruct" && (id === undefined || e.id === id));
 
-/**
- * The ranges this file holds the sim to. Sources (docs/feedback/research/mechanics-reference.md, section 2):
- * only the stage thresholds have a documented source (the vehicle health documentation of a multiplayer mod
- * of a well-known open-world game, read from search excerpts: smoke from about 65% of health, dark smoke under
- * about 39%, fire under 25%; ours are VEHICLE.stage). Every range below is CHOSEN HERE from community
- * convention ([C] in the note: no published measurement was found), sized to this engine's tiles and fairness
- * floors. They are design targets, not measured reference values.
- */
 const REF = {
-  /** Chosen here: seconds from fatal damage to the blast: long enough to bail out, short enough to stay tense (convention: 3 to 6 s). */
   fuse: [2.5, 6],
-  /** Chosen here: a chain reaction is quicker than a first fire but never under the telegraph floor. */
   chainFuse: [FAIR.minTell * 2, 2],
-  /** Chosen here: blast radius in car lengths (a sedan is 1.9 tiles long; convention is 2 to 3, kept smaller because streets are two lengths wide). */
   radiusLengths: [1, 2.5],
-  /** Chosen here: damage at the rim as a share of the centre. */
   rimShare: [0.2, 0.6],
-  /** Chosen here: a smoking vehicle keeps this share of its top speed. */
   smokingTop: [0.7, 0.95],
-  /** Chosen here: seconds a wreck stays at least (convention: until off screen). */
   linger: [10, 60],
 };
 const within = (v: number, [lo, hi]: readonly number[]) => v >= lo! && v <= hi!;
@@ -55,7 +32,6 @@ describe("parity: damage stages", () => {
     expect(damageStage(v)).toBe("smoking");
     const ev = destructs(g.drainEvents(), v.id);
     expect(ev.map((e) => `${e.from}>${e.stage}:${e.cause}`)).toEqual(["intact>dented:crash", "dented>smoking:shot"]);
-    // Small damage inside a stage announces nothing.
     damageVehicle(g, v, 1, 0, "shot");
     expect(destructs(g.drainEvents(), v.id)).toHaveLength(0);
   });
@@ -115,7 +91,6 @@ describe("parity: fire, blast and wreck", () => {
     expect(within(VEHICLE.explodeEdge, REF.rimShare)).toBe(true);
     expect(within(VEHICLE.chainDelay, REF.chainFuse)).toBe(true);
     expect(within(VEHICLE.wreckLinger, REF.linger)).toBe(true);
-    // The order a renderer relies on: burning (with the old "wreck" vehicle event), then the blast, then the wreck.
     const order = events.filter((e) => (e.t === "destruct" && e.id === v.id) || e.t === "explosion" || (e.t === "vehicle" && e.state === "wreck"))
       .map((e) => (e.t === "destruct" ? `destruct:${e.stage}` : e.t === "vehicle" ? "vehicle:wreck" : "explosion"));
     expect(order).toEqual(["vehicle:wreck", "destruct:burning", "explosion", "destruct:wreck"]);
@@ -135,13 +110,11 @@ describe("parity: fire, blast and wreck", () => {
     expect(v.anim).toBe("dead");
     expect(v.dir).toBeCloseTo(0.4, 5);
     expect(v.telegraphs).toHaveLength(0);
-    // Not a ride and not a target.
     g.player.x = v.x;
     g.player.y = v.y - 1.6;
     hold(g, 0.1, 0, 0);
     expect(enterable(g)).toBeNull();
     expect(damageVehicle(g, v, 50, 0, "shot")).toBe(false);
-    // Solid and pushable: a car driven into it is stopped short and the wreck moves.
     g.player.x = 40;
     g.player.y = ROAD_Y + 1;
     const car = rideAt(g, "sedan", 48, ROAD_Y + 1, 0);
@@ -168,7 +141,6 @@ describe("parity: fire, blast and wreck", () => {
     g.player.x = 60 - VEHICLE.explodeRadius + 0.2;
     g.player.y = ROAD_Y + 1;
     g.step(NO_INPUT);
-    // Hold everyone where they are until the blast.
     const pos = [nearPed, rimPed, farPed].map((p) => ({ p, x: p.x, y: p.y }));
     const px = g.player.x;
     g.drainEvents();
@@ -182,7 +154,6 @@ describe("parity: fire, blast and wreck", () => {
     expect(lost(nearPed)).toBeGreaterThan(lost(rimPed));
     expect(lost(rimPed)).toBeGreaterThan(0);
     expect(lost(farPed)).toBe(0);
-    // The player at the rim loses less than the full share, and is never killed from full health.
     const share = (g.player.maxHp - g.player.hp) / g.player.maxHp;
     expect(share).toBeGreaterThan(0);
     expect(share).toBeLessThan(VEHICLE.explodeDamagePct / 100);
@@ -286,7 +257,6 @@ describe("parity: fire, blast and wreck", () => {
     expect(v.gone, "in view it stays").toBe(false);
     hold(g, VEHICLE.wreckLingerMax - VEHICLE.wreckLinger, 0, 0);
     expect(v.gone, "the hard limit").toBe(true);
-    // Out of view: gone as soon as it lingered.
     const w = spawnVehicle(g, "sedan", 60, ROAD_Y + 1)!;
     g.step(NO_INPUT);
     blowUp(g, w);

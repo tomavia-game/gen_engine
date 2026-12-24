@@ -1,7 +1,3 @@
-/**
- * The vector suite's fixed briefs: art the engine draws in code today, asked for as one SVG each in
- * a 128 by 128 box with a small palette taken from a region palette of @gen/design.
- */
 import { paletteById } from "@gen/design";
 
 export const BOX = 128;
@@ -9,9 +5,7 @@ export const BOX = 128;
 export interface VectorBrief {
   id: string;
   label: string;
-  /** What to draw, in plain words. */
   brief: string;
-  /** Region palette the colours come from. */
   palette: string;
 }
 
@@ -26,7 +20,6 @@ export const BRIEFS: VectorBrief[] = [
   { id: "simple_tree", label: "Simple tree", palette: "jungle_canopy", brief: "A simple tree for a top-down world: a short trunk and a full round leafy crown in two or three shades of green." },
 ];
 
-/** The brief's colours: the palette's shadow, near, mid and far tints, accent and key light, deduplicated. */
 export function briefPalette(b: VectorBrief): string[] {
   const p = paletteById(b.palette);
   return [...new Set([p.shadow, p.near, p.mid, p.far, p.accent, p.key].map((c) => c.toLowerCase()))];

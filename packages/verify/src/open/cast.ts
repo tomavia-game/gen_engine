@@ -1,12 +1,3 @@
-/**
- * Companions and crews against the story (issue #80).
- *
- * - `open.companion_early`: a companion can join (after their `after` mission) before the first
- *   story mission that meets them (one they give, or that talks to or escorts them), so a
- *   prisoner freed in act 3 fights beside the player in act 1.
- * - `open.faction_shared_member`: two factions list the same enemy kind, so a crew is made of
- *   its rival gang's gunmen.
- */
 import type { GameSpec, Quest } from "@gen/spec";
 import type { Ctx } from "../context";
 

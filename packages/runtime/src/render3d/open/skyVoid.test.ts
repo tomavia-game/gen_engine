@@ -1,10 +1,3 @@
-/**
- * Open sky between floating islands (assets/skyFloor.ts, skyVoid.ts): built from
- * the real generator, a sky-islands world draws no water on its channel and hangs
- * rock undersides and bridge decks instead; the same world with a sea biome, and
- * both reference fixtures, draw exactly what they drew before (golden hashes of
- * the chunk geometry, recorded from the renderer before open sky existed).
- */
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Tile, type Area, type BuiltWorld, type GameSpec, type SimEvent } from "@gen/spec";
@@ -27,7 +20,6 @@ function islands(spec: GameSpec, patch: (s: GameSpec) => void = () => {}): GameS
   return s;
 }
 
-/** Like stream K's "sky_vale" probe (packages/worldgen/src/open/islands.test.ts). */
 const SKY = islands(OPEN_FIXTURES.open_sundered_vale!, (s) => {
   s.open!.size = "L";
   s.regions.find((r) => r.id === "greenhollow")!.biome = "sky_islands";
@@ -64,7 +56,6 @@ function chunks(e: ChunkEnv) {
   return out;
 }
 
-/** FNV hash of every chunk's opaque and water positions, layers and kinds (rounded). */
 function geoHash(e: ChunkEnv): string {
   let h = 0x811c9dc5;
   const eat = (v: number) => {
@@ -84,7 +75,6 @@ function geoHash(e: ChunkEnv): string {
   return h.toString(16).padStart(8, "0");
 }
 
-/** Tiles under the centroid of each triangle. */
 function triTiles(a: { pos: Float32Array; count: number }, w: number): number[] {
   const out: number[] = [];
   for (let t = 0; t < a.count; t += 3) {
@@ -118,20 +108,16 @@ describe("open sky between islands", () => {
         if (c.opaque.meta[k * 2] === 8 && c.opaque.nrm[k * 3 + 1]! < -0.3) under++;
         if (V.deck[ti] && c.opaque.nrm[k * 3 + 1]! < -0.9 && y > e.heights.tile[ti]! - 1.2) deckUnder++;
       }
-      // Nothing is drawn on a sky tile itself: every triangle's centroid sits over land (walls sit on the edge).
       for (const i of triTiles(c.opaque, a.w)) if (V.mask[i] && i >= 0 && i < a.w * a.h) onSky++;
     }
     expect(water, "no water over open sky").toBe(0);
     expect(under, "downward-facing rock under the islands").toBeGreaterThan(1000);
     expect(deckUnder, "bridges are thin decks, not hanging rock").toBeGreaterThan(0);
-    // Bridges have parapets: trim-kind faces rising above a deck tile's ground.
     let rails = 0;
     for (const c of chunks(e))
       for (let k = 0; k < c.opaque.count; k++) if (c.opaque.meta[k * 2] === 5 && c.opaque.layer[k] === 7) rails++;
     expect(rails, "bridge parapets").toBeGreaterThan(0);
-    // Walls are vertical faces on the tile edge: their centroids land on either side, so some fall on sky tiles.
     expect(onSky).toBeGreaterThan(0);
-    // The skirt hangs well below the island: its lowest point is at least the lip plus the taper below the ground.
     let lowest = Infinity, ground = Infinity;
     for (const c of chunks(e)) for (let k = 0; k < c.opaque.count; k++) lowest = Math.min(lowest, c.opaque.pos[k * 3 + 1]!);
     for (let i = 0; i < a.w * a.h; i++) if (!V.mask[i]) ground = Math.min(ground, e.heights.tile[i]!);
@@ -147,7 +133,6 @@ describe("open sky between islands", () => {
   });
 
   it("sea islands and both reference worlds draw exactly the geometry they drew before open sky", () => {
-    // Recorded with the chunk builder before this change (no `sky` in ChunkEnv).
     const GOLDEN: [string, GameSpec][] = [
       ["sea_islands", SEA],
       ["open_saltmarrow", OPEN_FIXTURES.open_saltmarrow!],
@@ -157,7 +142,6 @@ describe("open sky between islands", () => {
     const plain = Object.fromEntries(GOLDEN.map(([name, spec]) => [name, geoHash(env(spec, false))]));
     expect(got).toEqual(plain);
     expect(got).toEqual(BEFORE);
-    // Their sea channel is still water.
     const e = env(SEA, true);
     let water = 0;
     for (const c of chunks(e)) if (c.water) water += c.water.count;
@@ -180,7 +164,6 @@ describe("open sky between islands", () => {
     const sea = classifyArea(world(SEA).areas.open!, world(SEA), SEA);
     expect([...sea.kind].some((k) => k === Cell.Sky)).toBe(false);
     expect([...sea.kind].some((k) => k === Cell.Water)).toBe(true);
-    // Map pixels of a chunk with sky: none of its sky tiles uses the water colour.
     const pal = paletteFor("dark");
     const C = a.open!.chunk, cols = Math.ceil(a.w / C);
     const first = mask.findIndex((v) => v === 1);
@@ -251,6 +234,4 @@ describe("nothing that sits on water is drawn over open sky", () => {
   });
 });
 
-// sea_islands was 3a3532bd until the islands generator tightened its shores (stream K, 1fa296a6: shore walls on
-// locked islands, rock beside crossings); the two reference worlds are land and did not move.
 const BEFORE: Record<string, string> = { sea_islands: "72541fbc", open_saltmarrow: "5e107bc7", open_sundered_vale: "963f4b9d" };

@@ -1,4 +1,3 @@
-/** Conversation panel: portrait, name, typewriter text and choices. */
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import type { DialogueView } from "@gen/spec";
 import { useHud } from "../context";
@@ -20,7 +19,6 @@ function prefersReducedMotion(): boolean {
   }
 }
 
-/** Time at which each character appears, with short rests after punctuation. */
 export function revealSchedule(text: string, cps = CPS): number[] {
   const out: number[] = [];
   let t = 0;
@@ -49,7 +47,6 @@ export function useTypewriter(text: string, key: string, onTick?: () => void): {
       const el = (performance.now() - t0) / 1000;
       let n = 0;
       while (n < sched.length && sched[n]! <= el) n++;
-      // One voice blip every third character keeps speech lively without becoming a buzz.
       if (n >= ticked + 3) {
         ticked = n;
         tickRef.current?.();
@@ -74,7 +71,6 @@ const EMOTE_MARK: Record<string, string> = {
   happy: "♪", sad: "…", angry: "!", surprised: "!?", worried: "?", smug: "~", thinking: "…?",
 };
 
-/** "The Miller" -> "M": skip leading articles so the initial is the meaningful one. */
 export function initial(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   const word = words.length > 1 && /^(the|a|an|old|young|sir|lady|lord)$/i.test(words[0]!) ? words[1]! : words[0] ?? "?";
@@ -101,7 +97,6 @@ function DialoguePanel({ d, active, onPause }: { d: DialogueView; active: boolea
   const narrator = d.who === "narrator";
   const name = d.name || (d.who === "player" ? spec.player.name : "");
 
-  // If the sim answers an advance with an identical node, accept input again after a moment.
   useEffect(() => {
     if (!sentFor) return;
     const t = setTimeout(() => setSentFor(null), 1200);

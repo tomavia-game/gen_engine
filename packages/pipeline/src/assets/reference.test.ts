@@ -1,7 +1,3 @@
-/**
- * Proven art and reused sprites from a reference pack (assets/reference.ts), against a small
- * hand-made manifest and, for "no pack changes nothing", the real library and the asset stage.
- */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -35,7 +31,6 @@ const manifest: AssetManifest = {
   ],
 };
 
-/** A spec with just what slot vocabulary lookups read. */
 const spec = { enemies: [{ id: "moss", archetype: "brute" }, { id: "rat", archetype: "swarm" }], bosses: [], weapons: [], objects: [], npcs: [] } as unknown as GameSpec;
 const enemyNeed: SlotNeed = { key: "enemy:moss", kind: "enemy", text: "hulking moss golem with glowing eyes", prefer: ["brute"], world: false, genPriority: 60, group: "enemy" };
 const cand = (id: string, score = 5) => ({ asset: manifest.assets.find((a) => a.id === id)!, text: score, score });
@@ -72,8 +67,6 @@ describe("proven art choices", () => {
   });
 
   it("is offered right behind a good offline pick, which keeps the slot, its hue and the head of the shortlist", () => {
-    // The pick was matched to what this creator's game says the thing is, and the model that reviews the
-    // shortlist tends to take its first entry: a proven asset of a similar game must not lead it then.
     const picks = picksWith(enemyNeed.key, "lib_rat", "ok");
     prefer(samplePack(), [enemyNeed], picks);
     const p = picks.get(enemyNeed.key)!;
@@ -87,7 +80,6 @@ describe("proven art choices", () => {
     const p = picks.get(enemyNeed.key)!;
     expect(p.slot).toEqual({ asset: "lib_rat" });
     expect(p.candidates.map((c) => c.asset.id)).toEqual(["lib_old_man", "lib_rat", "lib_golem", "lib_old_woman"]);
-    // Already in the shortlist further down: moved up behind the pick, not listed twice.
     const again = new Map<string, PickLike>([[enemyNeed.key, { slot: { asset: "lib_rat" }, fit: "ok", candidates: [cand("lib_old_man"), cand("lib_rat"), cand("lib_old_woman"), cand("lib_golem")] }]]);
     prefer(samplePack(), [enemyNeed], again);
     expect(again.get(enemyNeed.key)!.candidates.map((c) => c.asset.id)).toEqual(["lib_old_man", "lib_rat", "lib_golem", "lib_old_woman"]);
@@ -186,14 +178,12 @@ describe("world slots", () => {
     use.preferWorld(samplePack(), [need], picks);
     expect(picks.get(need.key)!.slot).toEqual({ asset: "lib_ground", alts: ["lib_ground_b"] });
     expect(use.counts({ base: "", slots: { [need.key]: picks.get(need.key)!.slot }, assets: {} }).world).toBe(1);
-    // Not one of the slot's candidates: left alone.
     const other = new Map<string, PickLike>([[need.key, { slot: { asset: "lib_ground_b" }, fit: "ok", candidates: [cand("lib_ground_b")] }]]);
     new ReferenceUse().preferWorld(samplePack(), [need], other);
     expect(other.get(need.key)!.slot).toEqual({ asset: "lib_ground_b" });
   });
 });
 
-/** The asset stage of one game with fake models that count image calls. */
 function job(game: GameSpec, references: ReferencePack | null | undefined, opts: { manifest?: AssetManifest; maxImages?: number } = {}) {
   const clock = new VirtualClock();
   const meter = new CostMeter();
@@ -214,7 +204,6 @@ async function resolve(game: GameSpec, references: ReferencePack | null | undefi
   return { ...out, images: models.images, imagesUsed: assets.imagesUsed, counts: assets.reference.counts(out.resolved) };
 }
 
-/** PNG bytes as a source game's CDN would serve them. */
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
 const served = (over: { type?: string | null; status?: number; bytes?: Uint8Array; length?: number } = {}) =>
   vi.fn(async (url: string | URL | Request) => {
@@ -240,8 +229,6 @@ describe("sprite reuse", () => {
     expect(reused.images).not.toContain("sprite:player");
     expect(reused.images).toHaveLength(1);
     const slot = reused.resolved.slots.player!;
-    // The bytes were stored under THIS game ("g"), never pointed at the source game's URL.
-    // Its id comes from the copied bytes and never names the source game (the bundle is public).
     const id = `ref:${createHash("sha256").update(PNG).digest("hex").slice(0, 12)}`;
     expect(refId(PNG)).toBe(id);
     expect(slot).toEqual({ asset: id, url: "https://cdn.example/games/g/player.png" });

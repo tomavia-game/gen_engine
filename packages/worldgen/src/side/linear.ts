@@ -1,11 +1,3 @@
-/**
- * side_linear: a left-to-right stage assembled from beat chunks.
- *
- * Order: a safe arrival run, then the region's beats in order with extra
- * pieces spliced in where the rules need them (key alcoves before key doors,
- * spots for NPCs and landmarks no beat hosts, filler traversal for larger
- * sizes), then ability gates and the exit at the far right.
- */
 import { GEN_OWN_GATES, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { SIZE_MUL } from "../content";
@@ -33,10 +25,6 @@ type Step =
 
 const TENSE = new Set(["gauntlet", "hazards", "ambush", "miniboss", "platforming", "moving_platforms", "waves", "vertical", "puzzle"]);
 
-/**
- * Build, and if a long beat list overflows the stage width, rebuild with
- * shorter chunks and no filler until it fits.
- */
 export function buildSideLinear(ctx: LayoutCtx): Area {
   let scale = 1;
   let last: { area: Area; w: number } | undefined;
@@ -57,7 +45,6 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   kit.ceiling = INDOOR.has(region.biome);
   const hostPlan = planHosts(spec, kit.content, "side");
 
-  /* -------------------------------------------------------------- sequence */
   const beats = region.beats.filter((x) => x.beat !== "exit");
   const steps: Step[] = [];
   const usedKeys = new Set<string>();
@@ -72,20 +59,15 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   });
   for (const e of hostPlan.extras) if (e.before >= region.beats.length && e.kind !== "door") steps.push({ t: "extra", kind: e.kind, hosts: e.hosts, ref: e.ref, index: region.beats.length });
   for (const e of hostPlan.extras) if (e.kind === "door") {
-    // Gated door objects sit just before the next beat after their landmark, or before the exit.
     const pos = steps.findIndex((s) => s.t === "beat" && s.index >= e.before);
     const step: Step = { t: "extra", kind: "door", hosts: e.hosts, ref: e.ref, index: e.before };
     if (pos < 0) steps.push(step); else steps.splice(pos, 0, step);
   }
-  // Key alcoves go two steps before their door, after the opening.
   for (const [index, dp] of doorPlans) if (dp.nook) {
     const di = steps.findIndex((s) => s.t === "beat" && s.index === index);
     const at = Math.max(Math.min(1, di), di - 1);
     steps.splice(at, 0, { t: "nook", index, paidIndex: steps[at]?.index, ...dp.nook });
   }
-  // Traversal pieces (tunnels, tiers, islands, terraces) go between two calm
-  // beats first, so the stage alternates breathing room and structure; the
-  // count grows with size and shrinks when a long beat list must fit.
   const want = Math.max(0, Math.round({ S: 2, M: 3, L: 5 }[region.size] + Math.max(0, 7 - beats.length) * 0.5) - fillerCut);
   const calmStep = (s: Step | undefined) => !s || s.t !== "beat" || !TENSE.has(s.beat.beat);
   const slots: number[] = [];
@@ -94,7 +76,6 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   const chosen = slots.slice(0, want).sort((a, z) => z - a);
   for (const at of chosen) steps.splice(at, 0, { t: "filler", index: steps[Math.min(at, steps.length - 1)]?.index ?? 0 });
 
-  /* ------------------------------------------------------------------ build */
   const L = new Lin(kit, 0, 28, abilitiesAt(spec, plan, 0));
   L.scale = scale;
   L.run(2);
@@ -131,7 +112,6 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   };
   let prevTense = false;
   let budgetHit = false;
-  // Chunks already used in this stage are avoided while fresh ones remain.
   const used = new Set<unknown>();
   for (const s of steps) {
     if (L.x > MAX_W - 60) { budgetHit = true; if (s.t === "filler") continue; }
@@ -178,7 +158,6 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
     }
   }
 
-  /* ------------------------------------------------------------- the exit */
   L.setAbilities(abilitiesAt(spec, plan, region.beats.length));
   connector(L, prevTense);
   const hall = L.x - 0.5;
@@ -233,36 +212,25 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   const x0 = L.x;
   L.run(6 + Math.max(0, last.length - 1) * 5);
   L.wp();
-  // Extra forward exits are doorways on the final stretch; the main one is the right edge.
-  // A doorway stands on a ledge one step above the floor, so walking past it
-  // along the floor (arriving back from a later region, say) never takes it by
-  // accident: the player steps up into the doorway on purpose.
   last.forEach((e, k) => {
     if (k < last.length - 1) { doorwayExit(L, e, x0 + 3 + k * 5, exitGateFor(e.gate)); return; }
     b.exit(e.to, { x: L.x - 1, y: L.gy - 4, w: 1, h: 4 }, exitGateFor(e.gate));
     b.anchor(`to:${e.to}`, L.x - 1.5, L.gy);
   });
   if (ownGates && last.some((e) => e.gate)) for (const from of plan.incoming) if (!b.anchors[`from:${from}`] && (forward.length > 1 || forward[0]!.to !== from)) b.anchor(`from:${from}`, hall, hallY);
-  // Arrivals from later regions land at this end.
   for (const from of plan.incoming) if (!b.anchors[`from:${from}`]) b.anchor(`from:${from}`, L.x - 3.5, L.gy);
   if (!forward.length) b.anchor("goal", L.x - 3.5, L.gy);
   b.waypoint(L.x - 1.5, L.gy);
-  // Bookend walls keep the player in the stage.
   const fullW = L.x;
   const w = Math.min(L.x, MAX_W);
   b.crop(w);
   for (const x of [0, w - 1]) for (let y = 0; y < b.h; y++) if (b.get(x, y) === Tile.Empty && !(x === w - 1 && forward.length) && !(x === 0 && backs.length)) b.set(x, y, Tile.Solid);
-  // A long stage with almost nobody in it plays as an empty walk: top up to the enemy floor.
   fillSideEnemies(kit, w);
   finishSide(kit);
   decorateSide(kit);
   return { area: b.finish(), w: fullW };
 }
 
-/**
- * The gate an Exit carries. Keys are consumed by the door that honours them,
- * so a key-gated exit relies on its door and carries no gate of its own.
- */
 export function exitGateFor(g: Parameters<typeof gateSpec>[0]): GateSpec | undefined {
   return g && g.kind !== "key" ? gateSpec(g) : undefined;
 }
@@ -317,7 +285,6 @@ function raisedRoom(L: Lin, gate: GateSpec, ref: string | undefined, inner: numb
   return { x: d + 1, y, porch: d - 0.5 };
 }
 
-/** A lever on a shelf for a door with no key in the game. */
 function leverNook(c: ChunkCtx, flag: string) {
   const { L } = c;
   L.run(3);
@@ -331,7 +298,6 @@ function leverNook(c: ChunkCtx, flag: string) {
   L.run(2);
 }
 
-/** Landmarks at the centre, NPCs and objects spread either side on the same ground. */
 function hostAt(kit: SideKit, hosts: HostSet, x: number, gy: number) {
   const offsets = [0, -3.5, 3.5, -6, 6, -8, 8];
   const own = (ox: number) => (kit.ownSpots ? kit.nearestOwn(ox, groundAround(kit, x, gy)) : undefined);

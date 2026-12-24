@@ -1,11 +1,3 @@
-/**
- * Barks (Npc.barks, docs/FLESHOUT.md L1): a named character within LIFE.barkRange of the
- * player, with a clear line of sight, calls out the first bark whose conditions hold and
- * turns to face them; the same character speaks again at most every LIFE.barkEvery
- * seconds. Only while playing (never during a dialogue, a shop, an offer card or a
- * cutscene: the world does not tick then), and never over a line they are still saying.
- * Barks are flavour: they never carry an instruction the player needs.
- */
 import { LIFE } from "@gen/spec";
 import type { Game } from "../../game";
 import { conditionsHold } from "../../logic";
@@ -14,7 +6,6 @@ import { life } from "./data";
 import { face, say } from "./say";
 import { around } from "./scan";
 
-/** Checked every few ticks: barks are not frame-precise. */
 const EVERY = 6;
 
 export function tickBarks(g: Game): void {

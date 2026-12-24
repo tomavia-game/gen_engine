@@ -1,8 +1,3 @@
-/**
- * The visual plan acting on a real asset stage (fake image provider, the real library): sprites made for the
- * game get their earned poses as image edits, written into the bundle as frames of the base asset; the
- * allowance and the switch are honoured; the report says what was made, what was poor and why.
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameBundle, GameSpec } from "@gen/spec";
@@ -18,7 +13,6 @@ import { earnedStateImages, frameShare } from "./stateImages";
 import { planVisuals } from "./plan";
 
 const side = FIXTURES.side_emberwake!;
-/** A hero and a final boss no library art fits: the asset stage makes sprites for both. */
 const odd: GameSpec = {
   ...side,
   player: { ...side.player, look: { tags: "zorblax quinthorpe glimmerwump" } },
@@ -73,7 +67,6 @@ describe("acting on the visual plan", () => {
     expect(acts.stateImages.every((s) => s.how === "off")).toBe(true);
     expect(acts.stateImages.map((s) => `${s.state} ${s.subject}`)).toContain("player.hurt player");
     expect(bundle.assets.assets["gen:player"]?.frames.hurt).toBeUndefined();
-    // The owner's question: yes, art is needed and was not made.
     expect(report.visuals.needsNewArt).toBeGreaterThanOrEqual(acts.stateImages.length);
     expect(report.visuals.madeNewArt).toBe(report.visuals.base!.generated);
     expect(report.visuals.items.find((i) => i.state === "player.hurt")?.how).toBe("derived");
@@ -83,8 +76,6 @@ describe("acting on the visual plan", () => {
     const { acts, report, requests, bundle, stored, ready } = await stage({ PIPELINE_STATE_IMAGES: "1", MAX_IMAGES_PER_GAME: "10", MAX_USD_PER_GAME: "5" });
     const made = acts.stateImages.filter((s) => s.how === "made");
     expect(made.map((s) => `${s.state} ${s.subject}`)).toContain("player.hurt player");
-    // An edit of the sprite: the request carries the base image.
-    // Asked once, right after the early sprites, and used at the end.
     expect(requests.filter((r) => r.label === "state:player#hurt")).toHaveLength(1);
     expect(ready.has("player|hurt")).toBe(true);
     const edit = requests.find((r) => r.label === "state:player#hurt")!;
@@ -98,7 +89,6 @@ describe("acting on the visual plan", () => {
     const item = report.visuals.items.find((i) => i.state === "player.hurt")!;
     expect(item).toMatchObject({ how: "generated", slot: "player" });
     expect(report.visuals.madeNewArt).toBe(report.visuals.base!.generated + made.length);
-    // The final boss gets its hurt and wind-up poses in one atlas.
     const boss = side.bosses[side.bosses.length - 1]!;
     if (made.some((s) => s.subject === boss.id)) expect(Object.keys(bundle.assets.assets[`gen:boss:${boss.id}`]!.frames).sort()).toEqual(expect.arrayContaining(["idle", "hurt"]));
   });

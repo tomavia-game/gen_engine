@@ -18,7 +18,6 @@ describe("open.race_not_raced is repaired in code (#248)", () => {
     expect(out.changes).toHaveLength(2);
     expect(findRacesNotRaced(out.spec)).toEqual([]);
     expect(staticCheck(out.spec).issues.filter((i) => i.code === "open.race_not_raced")).toEqual([]);
-    // Words only: what the mission asks is untouched.
     expect(out.spec.quests.map((x) => x.stages.map((s) => s.objective))).toEqual(spec.quests.map((x) => x.stages.map((s) => s.objective)));
   });
 

@@ -1,12 +1,7 @@
-// Pure pixel measures for the browser proofs (scripts/state-flow.mjs); tested in test/state-flow-pixels.test.ts.
-// Images are { w, h, data } with data RGBA bytes (Uint8Array or a base64 string of them).
-
-/** RGBA bytes of an image whose data may be base64. */
 export function bytes(img) {
   return typeof img.data === "string" ? new Uint8Array(Buffer.from(img.data, "base64")) : img.data;
 }
 
-/** Mean absolute difference per colour channel (0 to 255) between two images of the same size. */
 export function meanAbsDiff(a, b) {
   const x = bytes(a), y = bytes(b);
   if (x.length !== y.length) throw new Error(`size differs: ${x.length} vs ${y.length}`);
@@ -15,7 +10,6 @@ export function meanAbsDiff(a, b) {
   return s / ((x.length / 4) * 3);
 }
 
-/** Mean luminance (Rec. 601 weights, 0 to 255), optionally of a sub-box { x, y, w, h } only. */
 export function luminance(img, box) {
   const d = bytes(img);
   const b = box ?? { x: 0, y: 0, w: img.w, h: img.h };
@@ -29,7 +23,6 @@ export function luminance(img, box) {
   return n ? s / n : 0;
 }
 
-/** Mask of pixels that differ from a background image by more than `thr` (sum of RGB differences). */
 export function diffMask(img, bg, thr = 60) {
   const x = bytes(img), y = bytes(bg);
   const m = new Uint8Array(img.w * img.h);
@@ -40,11 +33,6 @@ export function diffMask(img, bg, thr = 60) {
   return m;
 }
 
-/**
- * Principal axis of a mask from its second moments: the angle of the long axis in radians
- * (0 along screen x, increasing toward screen y, in [0, pi)), the elongation (long over short
- * standard deviation, 1 for a disc) and the pixel count.
- */
 export function principalAxis(mask, w) {
   let n = 0, sx = 0, sy = 0;
   for (let p = 0; p < mask.length; p++) if (mask[p]) {
@@ -72,23 +60,17 @@ export function principalAxis(mask, w) {
   return { angle, elong: Math.sqrt(l1 / l2), n };
 }
 
-/** Difference of two axis angles (lines, so modulo pi), in degrees, 0 to 90. */
 export function axisDeltaDeg(a, b) {
   let d = Math.abs(a - b) % Math.PI;
   if (d > Math.PI / 2) d = Math.PI - d;
   return (d * 180) / Math.PI;
 }
 
-/**
- * A threshold between a noise floor and the smallest real difference: the geometric mean of the
- * two, and whether it separates them with a margin (the noise times `margin` below the smallest).
- */
 export function calibrate(noise, smallest, margin = 2) {
   const thr = Math.sqrt(Math.max(noise, 0.05) * smallest);
   return { thr, ok: smallest > Math.max(noise, 0.05) * margin && thr > noise && thr < smallest };
 }
 
-/** Bounding box { x, y, w, h } of a mask's set pixels, or null when none is set. */
 export function maskBox(mask, w) {
   let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
   for (let p = 0; p < mask.length; p++) if (mask[p]) {
@@ -101,7 +83,6 @@ export function maskBox(mask, w) {
   return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 
-/** A copy of a mask with everything outside `box` (grown by `pad` of its size on each side) cleared. */
 export function clipMask(mask, w, box, pad = 0.15) {
   const px = Math.round(box.w * pad), py = Math.round(box.h * pad);
   const x0 = box.x - px, x1 = box.x + box.w + px, y0 = box.y - py, y1 = box.y + box.h + py;
@@ -113,10 +94,6 @@ export function clipMask(mask, w, box, pad = 0.15) {
   return m;
 }
 
-/**
- * Percentage of pixels whose RGB difference (sum of the three channels) exceeds `thr`. Unlike the
- * mean, a faint shimmer spread over the whole crop does not add up; a puff of smoke or a flame does.
- */
 export function changedPct(a, b, thr = 45) {
   const m = diffMask(a, b, thr);
   let n = 0;
@@ -124,7 +101,6 @@ export function changedPct(a, b, thr = 45) {
   return (100 * n) / m.length;
 }
 
-/** Mean absolute difference per colour channel over the pixels set in `mask` only (0 when none). */
 export function meanAbsDiffIn(a, b, mask) {
   const x = bytes(a), y = bytes(b);
   let s = 0, n = 0;
@@ -136,7 +112,6 @@ export function meanAbsDiffIn(a, b, mask) {
   return n ? s / (n * 3) : 0;
 }
 
-/** Percentage of the pixels set in `mask` whose RGB difference (sum of channels) exceeds `thr`. */
 export function changedPctIn(a, b, mask, thr = 45) {
   const d = diffMask(a, b, thr);
   let c = 0, n = 0;
@@ -147,10 +122,6 @@ export function changedPctIn(a, b, mask, thr = 45) {
   return n ? (100 * c) / n : 0;
 }
 
-/**
- * The smoke and fire region of a body mask: its bounding box widened by `pad` of its width on each
- * side and raised by `rise` times its height above it (smoke and flames climb), minus the body.
- */
 export function smokeRegion(mask, w, rise = 1, pad = 0.15) {
   const b = maskBox(mask, w);
   const m = new Uint8Array(mask.length);

@@ -1,8 +1,3 @@
-/**
- * Shared side-view building blocks: terrain primitives, object placement and
- * enemy placement by archetype. Rows grow downward; a "surface row" `gy` is
- * the first solid row, so an entity standing on it has feet at y = gy.
- */
 import { GEN_OWN_SPOT, Tile, type Enemy, type GameSpec, type Spawn } from "@gen/spec";
 import { AreaBuilder, type GateSpec, type SpawnProps } from "../canvas";
 import { Content, isFlying } from "../content";
@@ -16,27 +11,21 @@ export interface Zone {
   y0: number;
   y1: number;
   beat: string;
-  /** Calm zones get lights and furniture, tense ones get none of that. */
   mood: "calm" | "tense" | "set";
 }
 
 export class SideKit {
   readonly content: Content;
   readonly zones: Zone[] = [];
-  /** Points enemies must keep away from (arrivals, checkpoints). */
   readonly safe: { x: number; y: number; r: number }[] = [];
-  /** Enclosed biome: the stage gets a ceiling and hazards may use it. */
   ceiling = false;
-  /** Spawns on optional routes; pruned if the finished stage cannot reach them. */
   readonly optional = new Set<string>();
 
-  /** The item used for pickup trails that teach a route: currency, else a collectible. */
   trailItem(): string | undefined {
     const it = this.spec.items.find((i) => i.kind === "currency") ?? this.spec.items.find((i) => i.kind === "collectible");
     return it?.id;
   }
 
-  /** Pickups along a route (optional: removed later if unreachable). */
   trail(points: { x: number; y: number }[]): void {
     const item = this.trailItem();
     if (!item) return;
@@ -68,14 +57,10 @@ export class SideKit {
     return j;
   }
 
-  /* -------------------------------------------------------------- terrain */
-
-  /** Solid from `top` to the bottom of the area. Rows above are left alone. */
   column(x: number, top: number): void {
     for (let y = Math.max(0, top); y < this.H; y++) this.b.set(x, y, Tile.Solid);
   }
 
-  /** A hole down to a spiked floor. */
   pit(x: number): void {
     for (let y = 0; y < this.H; y++) this.b.set(x, y, Tile.Empty);
     this.b.set(x, this.H - 1, Tile.Solid);
@@ -95,7 +80,6 @@ export class SideKit {
     this.b.fill(x, y, w, h, Tile.Empty, 0);
   }
 
-  /** Topmost surface row at column x below row `from`, or -1. */
   surfaceBelow(x: number, from = 0): number {
     for (let y = Math.max(0, from); y < this.H; y++) {
       const t = this.b.get(x, y);
@@ -105,14 +89,11 @@ export class SideKit {
     return -1;
   }
 
-  /** Can a standing body occupy column x with feet on row gy? */
   standable(x: number, gy: number): boolean {
     const sup = this.b.get(x, gy);
     if (sup !== Tile.Solid && sup !== Tile.OneWay && sup !== Tile.Breakable) return false;
     return free(this.b.get(x, gy - 1)) && free(this.b.get(x, gy - 2));
   }
-
-  /* -------------------------------------------------------------- objects */
 
   get ownSpots(): boolean {
     return (this.spec.meta.gen ?? 1) >= GEN_OWN_SPOT;
@@ -148,7 +129,6 @@ export class SideKit {
     return s;
   }
 
-  /** A side-view door blocks a 1x3 doorway. */
   door(x: number, gy: number, gate?: GateSpec, extra: Partial<Spawn> = {}, ref?: string): Spawn {
     const props: SpawnProps = { w: 1, h: 3 };
     if (gate) props.gate = { ...gate };
@@ -164,17 +144,10 @@ export class SideKit {
     return this.object("sign", x, gy, { text: text.slice(0, 240) });
   }
 
-  /* -------------------------------------------------------------- enemies */
-
   isSafe(x: number, y: number): boolean {
     return !this.safe.some((s) => Math.hypot(s.x - x, s.y - y) < s.r);
   }
 
-  /**
-   * Put `n` enemies from the region mix in the column range, each where its
-   * archetype makes sense: flyers in the air, turrets and snipers on the
-   * highest ledges, ambushers beside cover, walkers on runs of ground.
-   */
   enemies(n: number, x0: number, x1: number, opts: { dormant?: boolean; room?: string; pick?: (e: Enemy) => boolean; y0?: number; y1?: number } = {}): Spawn[] {
     const out: Spawn[] = [];
     const used: number[] = [];
@@ -195,7 +168,6 @@ export class SideKit {
     if (opts.room) extra.room = opts.room;
     const a = e.archetype;
     if (isFlying(e)) {
-      // Flyers prefer to hang over a gap, where they threaten the jump.
       const gaps: { x: number; gy: number }[] = [];
       for (let x = Math.max(1, x0); x < Math.min(this.b.w - 1, x1); x++) {
         if (this.surfaces(x, x + 1, opts.y0, opts.y1).length) continue;
@@ -208,7 +180,6 @@ export class SideKit {
         if (y > 2 && free(this.b.get(g.x, y - 1)) && free(this.b.get(g.x, y - 2))) return this.b.spawn("enemy", e.id, g.x + 0.5, y, extra);
       }
       const s = this.rng.pick(spots);
-      // Hover 3 to 5 tiles above the ground in open air.
       for (let up = 5; up >= 3; up--) {
         const y = s.gy - up;
         if (y > 1 && free(this.b.get(s.x, y - 1)) && free(this.b.get(s.x, y)) && free(this.b.get(s.x, y - 2)))
@@ -217,13 +188,11 @@ export class SideKit {
       return this.b.spawn("enemy", e.id, s.x + 0.5, s.gy - 2, extra);
     }
     if (a === "turret" || a === "sniper" || a === "lobber" || a === "shooter") {
-      // Highest ground in range: a ledge overlooking the path.
       const top = Math.min(...spots.map((s) => s.gy));
       const high = spots.filter((s) => s.gy <= top + 1);
       const s = this.rng.pick(high);
       return this.b.spawn("enemy", e.id, s.x + 0.5, s.gy, extra);
     }
-    // Chargers and brutes want a long flat to run on; others want room to move.
     const flat = (s: { x: number; gy: number }, n: number) => { for (let d = -n; d <= n; d++) if (!this.standable(s.x + d, s.gy)) return false; return true; };
     const long = a === "charger" || a === "brute" || a === "walker" ? spots.filter((s) => flat(s, 4)) : [];
     const roomy = long.length ? long : spots.filter((s) => this.standable(s.x - 1, s.gy) && this.standable(s.x + 1, s.gy) && this.standable(s.x + 2, s.gy));
@@ -232,7 +201,6 @@ export class SideKit {
     return this.b.spawn("enemy", e.id, s.x + 0.5, s.gy, extra);
   }
 
-  /** Every standable cell in a column range, as (column, surface row). */
   surfaces(x0: number, x1: number, y0 = 3, y1 = this.H - 1): { x: number; gy: number }[] {
     const out: { x: number; gy: number }[] = [];
     for (let x = Math.max(1, x0); x < Math.min(this.b.w - 1, x1); x++)

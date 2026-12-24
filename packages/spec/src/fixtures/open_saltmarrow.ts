@@ -1,27 +1,6 @@
 import type { z } from "zod";
 import type { GameSpec } from "../spec";
 
-/**
- * Reference game 3: a city sandbox (docs/OPENWORLD.md).
- * Exercises: one seamless world of five districts and one interior region, roads and
- * traffic, pedestrians, vehicles of five kinds (stolen, owned, bought, raced, chased),
- * a wanted level answered by a law faction's ranks, two rival gangs with reputation,
- * an arsenal of guns with ammo and a melee fallback, money, an armory and a garage,
- * a main chain of ten missions in three acts from givers on the map ending in a finale,
- * and three side activities (a race, timed deliveries, a turf fight).
- *
- * The fleshing-out systems (docs/FLESHOUT.md), all on: a story in three acts with calls
- * between missions, a rival who taunts by phone and three endings chosen by one choice;
- * barks, bystanders who talk, react and can be robbed, two companions and five kinds of
- * street event; five side jobs (one per district), two properties and armour; enterable
- * buildings, roofs, hidden stashes, a collectible and notes; climbing, vaulting and
- * sneaking. Story missions use a side job, a purchase, a tail, a hidden stash to find and
- * a stealth stage that fails when the Watch sees you. Mature: guns, crime, police and
- * violence written plainly, no gore.
- *
- * Uses vocabulary that starts disabled (top_open, steal, escape, ...); work packages
- * enable ids as they ship. It is not in FIXTURES until the open-world systems play it.
- */
 export const openSaltmarrow: z.input<typeof GameSpec> = {
   version: 1,
   meta: {
@@ -496,7 +475,6 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       stages: [
         { text: "Tell Captain Marrow who gets the ledger", objective: { type: "talk", ref: "captain_marrow" } },
         {
-          // A tail by car: Vesper drives the Syndicate Runner from the Velvet Room to the pier.
           text: "Follow Vesper Kade's car to Pier Four",
           objective: { type: "tail", ref: "vesper_kade", to: "pier_four" },
           begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "velvet_room" }, { do: "call", ref: "captain_marrow", text: "Vesper Kade just left the Velvet Room in her black coupe. Follow her car, and stay out of her mirrors." }],

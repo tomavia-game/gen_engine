@@ -13,7 +13,6 @@ import type { GameRaw } from "./raw";
 import type { Measured } from "./measure";
 
 const tmp = () => mkdtempSync(path.join(tmpdir(), "evals-refs-"));
-/** A hand-made card: only what the suite reads (the pipeline validates the rest). */
 const card = (gameId: string, verdict = "ok") => ({
   v: 1, gameId, version: 1, at: 0, mature: false,
   what: { kind: "regional", view: "side", render: "2d", family: "", axes: { genre: "platformer" }, keywords: ["clock"], concept: "platformer clock" },
@@ -43,7 +42,6 @@ describe("the games host and references", () => {
     const cards = await host.loadReferences!();
     expect(cards.map((c) => c.gameId)).toEqual(["game-a", "game-b"]);
     expect(stats.offered).toBe(2);
-    // A missing folder is an empty library, as gen.ts --refs treats it.
     expect(await makeHost({ EVALS_REFS: path.join(dir, "none") }, "/repo", tmp()).loadReferences!()).toEqual([]);
   });
 
@@ -88,7 +86,6 @@ describe("the games host and references", () => {
     expect(saved).toEqual(["side--rep2.reference.json"]);
     expect(JSON.parse(readFileSync(path.join(rawDir, saved[0]!), "utf8")).gameId).toBe(out.gameId);
     expect(JSON.parse(readFileSync(path.join(save, `${out.gameId}.json`), "utf8"))).toEqual(out);
-    // Without EVALS_REFS_SAVE nothing is written outside the raw folder.
     await saveCard({ ...ctx, env: {} }, ITEMS[0]!, 1, card("x"));
     expect(readdirSync(save)).toHaveLength(1);
     expect(existsSync(path.join(rawDir, "side--rep1.reference.json"))).toBe(true);

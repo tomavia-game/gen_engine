@@ -1,14 +1,3 @@
-/**
- * Ambient traffic and pedestrians around the player (docs/OPENWORLD.md, "Traffic and
- * pedestrians"). Every AMBIENT.every ticks: remove ambient entities beyond
- * AMBIENT.despawn that are off screen, then add up to AMBIENT.tries new ones in the
- * ring AMBIENT.ringMin..ringMax, never on screen (`spawnOk`), never past the entity
- * budget (`room`), up to AMBIENT.cars / AMBIENT.peds of the tier of the district
- * the player is in. Cars that gave up waiting in a jam (`ai.gaveUp`) are removed once off
- * screen and do not count toward the cap. Cars spawn in the right-hand lane of a road edge, boats on water
- * lanes, pedestrians on sidewalks; each spawn point's own district must have traffic
- * (or pedestrians) too.
- */
 import { AMBIENT, districtAt, type DistrictInfo, type GameSpec, type Vehicle } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -42,8 +31,6 @@ export function tickAmbientLife(g: Game): void {
     if (!amb || e.gone) continue;
     if (e.kind === "vehicle" && e.id === d.drive) continue;
     const far = (e.x - p.x) ** 2 + (e.y - p.y) ** 2 > D2;
-    // A car that gave up waiting (ai.ts, AMBIENT.giveUp) is replaced as soon as nobody sees it go,
-    // and never holds a place under the cap: stalled cars must not keep moving ones from coming.
     const gaveUp = amb === "traffic" && !!e.ai.gaveUp;
     if ((far || gaveUp) && !onScreen(g, e.x, e.y) && !isPinned(e)) {
       g.remove(e);
@@ -64,7 +51,6 @@ export function tickAmbientLife(g: Game): void {
 
 const clampTier = (t: number | undefined) => Math.max(0, Math.min(5, t ?? 0));
 
-/** Vehicles that may appear in traffic on an edge of this kind in this district, with their weights. */
 function trafficPool(spec: GameSpec, region: string, water: boolean): Vehicle[] {
   return (spec.vehicles ?? []).filter((v) => {
     if (v.traffic <= 0) return false;
@@ -86,11 +72,6 @@ function pickWeighted<T extends { traffic: number }>(g: Game, list: T[]): T {
   return list[list.length - 1]!;
 }
 
-/**
- * A lane point in the ring around the player, off screen, on an edge of the given
- * kinds, with its direction of travel; null when this try found none. Also used for
- * pursuers (S3) and mission spawns.
- */
 export function roadSpawnPoint(
   g: Game, min: number, max: number, kinds: readonly EdgeKind[], size: number,
 ): { x: number; y: number; dir: number; edge: number; from: number; region: string } | null {
@@ -107,7 +88,6 @@ export function roadSpawnPoint(
   const p = g.player;
   const d2 = (at.x - p.x) ** 2 + (at.y - p.y) ** 2;
   if (d2 < min * min * 0.8 || !spawnOk(g, at.x, at.y)) return null;
-  // Clear of other vehicles and walkers.
   const gap = AMBIENT.carGap;
   for (const o of g.spatial.query(at.x - gap, at.y - gap, at.x + gap, at.y + gap, g.q3)) {
     if (!o.alive || o.gone) continue;
@@ -139,7 +119,6 @@ function spawnCar(g: Game): boolean {
     g.remove(v);
     return false;
   }
-  // Already rolling at traffic speed so it does not block the lane while it starts.
   const sp0 = st.top * 0.35;
   v.vx = Math.cos(v.dir) * sp0;
   v.vy = Math.sin(v.dir) * sp0;

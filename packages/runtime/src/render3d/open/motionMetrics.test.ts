@@ -1,4 +1,3 @@
-/** The numbers of scripts/motion-check.mjs on made-up frame records. */
 import { describe, expect, it } from "vitest";
 import { cameraFollow, headingJumps, inputDelay, jitter, judder, type MotionFrame } from "../../../scripts/motion-metrics.mjs";
 
@@ -7,7 +6,6 @@ const frames = (n: number, fn: (i: number) => Partial<MotionFrame>): MotionFrame
 
 describe("motion metrics", () => {
   it("counts apparent heading steps over 10 degrees per second", () => {
-    // A view change every 30 frames (45 degrees), smooth otherwise.
     const r = headingJumps(frames(121, (i) => ({ app: Math.floor(i / 30) * 45 * DEG })));
     expect(r.count).toBe(4);
     expect(r.perSec).toBeCloseTo(2, 6);
@@ -19,7 +17,6 @@ describe("motion metrics", () => {
     const smooth = frames(40, (i) => ({ dx: i * 0.2, dy: 0 }));
     expect(jitter(smooth, "dx", "dy").rel).toBeCloseTo(0, 9);
     expect(judder(smooth)).toMatchObject({ dup: 0, skip: 0 });
-    // Every fifth frame shows the last position again, then catches up.
     const bad = frames(40, (i) => ({ dx: (i - (i % 5 === 4 ? 1 : 0)) * 0.2, dy: 0 }));
     const j = judder(bad);
     expect(j.dup).toBeGreaterThan(5);

@@ -1,10 +1,6 @@
-/**
- * Soft contact shadows on the ground: one instanced draw for many ellipses.
- * Static decor fills a layer once; entities refill theirs every frame.
- */
 import * as THREE from "three";
 
-const VERT = /* glsl */ `
+const VERT = `
 attribute vec4 aBlob;   // x, y (sim tiles), radius x, radius y
 attribute float aAlpha;
 attribute float aLift;
@@ -18,7 +14,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
 }`;
 
-const FRAG = /* glsl */ `
+const FRAG = `
 uniform sampler2D uTex;
 uniform vec3 uColor;
 varying vec2 vUv;
@@ -35,7 +31,6 @@ export class BlobLayer {
   private blob: Float32Array;
   private alpha: Float32Array;
   private lift: Float32Array;
-  /** Ground height lookup for open worlds with elevation. */
   ground: ((x: number, y: number) => number) | null = null;
   private n = 0;
   readonly mat: THREE.ShaderMaterial;
@@ -72,7 +67,6 @@ export class BlobLayer {
     this.n = 0;
   }
 
-  /** `h` overrides the ground height (D2: a shadow on a roof). */
   add(x: number, y: number, rx: number, ry: number, a: number, h?: number): void {
     if (this.n >= this.cap || a <= 0.003) return;
     this.blob.set([x, y, rx, ry], this.n * 4);

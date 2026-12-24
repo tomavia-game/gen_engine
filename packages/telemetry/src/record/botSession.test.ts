@@ -1,8 +1,3 @@
-/**
- * The recorder on real play: the reference games played by the playtest bot with the
- * real sim, every tick fed to the recorder (botSession.ts). The open-world session runs
- * only with GEN_TELEMETRY_OPEN=1 (two missions take about half a minute under vitest).
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, TELEMETRY_LIMITS, TICK_HZ, TelemetryBatch, type TelemetryEvent } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -25,7 +20,6 @@ function checkBatches(s: { batches: TelemetryBatch[] }): TelemetryEvent[] {
   return s.batches.flatMap((b) => b.ev);
 }
 
-/** Every `stage_done` follows the `stage` it finishes; returns the finished (quest, stage) keys. */
 function pairs(ev: TelemetryEvent[]): string[] {
   const open = new Map<string, number>();
   const done: string[] = [];
@@ -45,7 +39,6 @@ function wonSession(s: BotSession): void {
   expect(s.faithful).toBe(true);
   const ev = checkBatches(s);
   expect(of(ev, "begin")).toHaveLength(1);
-  // A stage and its finish for every stage of every main quest the bot finished.
   const finished = pairs(ev);
   for (const q of s.spec.quests.filter((x) => x.main && r.questsDone.includes(x.id))) {
     for (let i = 0; i < q.stages.length; i++) expect(finished, `${q.id}#${i}`).toContain(`${q.id}#${i}`);
@@ -54,13 +47,11 @@ function wonSession(s: BotSession): void {
   expect(end).toHaveLength(1);
   expect(end[0]).toMatchObject({ r: "won", falls: r.deaths });
   expect(Math.abs(end[0]!.played - r.seconds)).toBeLessThanOrEqual(0.2);
-  // Boss attempts: one event per attempt, a win for each boss the bot beat.
   for (const [ref, f] of Object.entries(r.bossFights)) {
     const b = of(ev, "boss").filter((e) => e.ref === ref);
     expect(b.length, ref).toBe(f.attempts);
     if (f.won) expect(b.at(-1)).toMatchObject({ r: "won", hp: 0 });
   }
-  // The batches cover the whole game.
   const played = s.batches.reduce((a, b) => a + b.played, 0);
   expect(Math.abs(played - r.seconds)).toBeLessThanOrEqual(1);
   expect(of(ev, "fall")).toHaveLength(r.deaths);
@@ -90,7 +81,6 @@ describe("recorded bot sessions", () => {
     expect(attempts.map((b) => b.n)).toEqual(attempts.map((_, i) => i + 1));
     expect(attempts.every((b) => b.r === "lost" && b.hp > 0)).toBe(true);
     expect(attempts.length).toBeLessThanOrEqual(fight.attempts);
-    // The session ended with the page closed during the fight it was losing.
     expect(of(ev, "end")).toHaveLength(0);
     expect(of(ev, "quit").at(-1)).toMatchObject({ boss: ref });
     expect(of(ev, "again").filter((e) => e.what === "boss")).toHaveLength(attempts.length - 1 + (fight.attempts > attempts.length ? 1 : 0));
@@ -130,21 +120,17 @@ describe.runIf(process.env.GEN_TELEMETRY_OPEN === "1")("recorded open-world bot 
     pairs(ev);
     const missions = of(ev, "mission");
     for (const [k, r] of s.runs.entries()) {
-      // The sim announces "passed" a tick after the quest is done, and the bot stops at done: not the last one.
       if (k < s.runs.length - 1) expect(missions.filter((m) => m.q === r.quest).map((m) => m.s)).toContain("passed");
       expect(of(ev, "quest_done").map((q) => q.q)).toContain(r.quest);
     }
     const retries = missions.filter((m) => m.s === "retry").length;
     expect(of(ev, "again").filter((e) => e.what === "mission")).toHaveLength(retries);
     expect(of(ev, "stage").filter((e) => e.n >= 2).length).toBeGreaterThanOrEqual(retries);
-    // Every fail and retry names the stage it happened at, and the retry the stage that failed.
     const ended = missions.filter((m) => m.s === "failed" || m.s === "retry" || m.s === "abandoned");
     expect(ended.length).toBeGreaterThan(0);
     expect(ended.every((m) => m.i !== undefined)).toBe(true);
     for (const [k, m] of missions.entries()) if (m.s === "retry") expect(missions.slice(0, k).findLast((x) => x.q === m.q && x.s === "failed")?.i).toBe(m.i);
-    // Reading times: the bot feeds inputs, so every finish carries one, at most its dt.
     expect(of(ev, "stage_done").every((d) => d.read !== undefined && d.read <= d.dt)).toBe(true);
-    // The game file's missions section, through the export's closed set.
     const closed = closedSetFromSpec(s.spec, Object.keys(s.world.areas), Object.fromEntries(Object.entries(s.world.areas).map(([id, a]) => [id, { w: a.w, h: a.h }])));
     const acc = newGameAcc("botsession");
     for (const b of s.batches) foldBatch(acc, sanitizeBatch({ ...b, gv: 1 }, closed).batch, { newSender: b.seq === 0 });

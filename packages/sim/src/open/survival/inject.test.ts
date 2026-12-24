@@ -1,4 +1,3 @@
-/** Injection of a playthrough's world edits: seals already broken through. */
 import { describe, expect, it } from "vitest";
 import { Tile } from "@gen/spec";
 import { Game } from "../../game";

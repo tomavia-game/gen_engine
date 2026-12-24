@@ -1,9 +1,3 @@
-/**
- * chaser: idles (patrols in side view, wanders in top view) until the player is
- * visible within aggro range, then pursues. Side view: hops one-tile steps and
- * waits at ledges rather than falling; flyers chase in both axes. Top view:
- * steering with an A* fallback around walls. Hurts on contact only.
- */
 import { setAnim } from "../../entity";
 import type { Archetype } from "../registry";
 import { canSee, hop, steer, wander, WALK_LEDGE, WALK_OK, WALK_WALL, walkSide } from "../helpers";
@@ -25,7 +19,6 @@ export const chaser: Archetype = {
         if (g.side) {
           if (e.gravity && !e.grounded) return;
           if (!e.gravity) {
-            // Hover in place with a slow bob.
             e.vx = 0;
             e.vy = Math.sin(e.t * 2 + e.id) * 0.6;
             setAnim(e, "idle");
@@ -37,7 +30,6 @@ export const chaser: Archetype = {
         return;
       }
     }
-    // Chasing
     if (!canSee(e, aggro * 1.6)) e.ai.lost += g.dt;
     else e.ai.lost = 0;
     if (e.ai.lost > 2) {
@@ -52,7 +44,6 @@ export const chaser: Archetype = {
       if (!e.grounded) return;
       const r = walkSide(e, g, dir, speed);
       if (r === WALK_WALL) {
-        // Hop a one-tile step if the tile above it is clear.
         const ahead = Math.floor(e.x + dir * (e.w / 2 + 0.1));
         const top = Math.floor(e.y - e.h - 1);
         if (!g.grid.blocked(ahead, top, e.mask) && !g.grid.blocked(ahead, Math.floor(e.y - 1.5), e.mask)) {
@@ -60,7 +51,6 @@ export const chaser: Archetype = {
           e.vx = dir * speed;
         }
       } else if (r === WALK_LEDGE && e.ai.pdy > 1) {
-        // The player is below: commit to the drop.
         e.vx = dir * speed;
       }
       if (dir) e.facing = dir;

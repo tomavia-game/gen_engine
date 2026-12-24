@@ -1,8 +1,3 @@
-/**
- * GameSpec -> the streets and wild sections and the settings of a compiled game: the inverse of
- * the fleshed-out part of compile (prepare.ts, build.ts) for well-formed specs. `settings` marks
- * the sections as a compiled game's, so compile keeps their content and tiers as they are.
- */
 import type { GameSpec } from "@gen/spec";
 import type { FleshSettings, StreetsOut, WildOut } from "../../../authoring/flesh";
 
@@ -41,7 +36,6 @@ export function decompileFlesh(spec: GameSpec): { streets: StreetsOut | null; wi
           id: c.id, name: c.name, kind: c.kind, lookTags: c.look.tags, regions: c.regions, region: "", abundance: c.abundance, hp: c.hp,
           drops: c.drops.map((d) => ({ item: d.item, n: d.n })), food: c.food, gives: c.gives, vehicle: c.vehicle, bite: c.bite, night: c.night,
         })),
-        // Cooking recipes are kept with the crafting section; foods carry only their tier here.
         foods: foods.map((i) => ({ name: i.id, tier: i.n, lookTags: i.look?.tags ?? "", cookedFrom: "" })),
         crops: crops.map((b) => {
           const seed = items.find((i) => i.kind === "seed" && i.ref === b.id)?.id ?? "";

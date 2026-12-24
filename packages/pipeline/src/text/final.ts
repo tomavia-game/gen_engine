@@ -1,29 +1,8 @@
-/**
- * Text from the final stages. Models write mission descriptions, stage lines and dialogue for
- * the game they authored; compile, the consistency pass and the repair ladders then change
- * stages (a stealth escort softened to a plain one, a deliver turned into a talk, a count
- * halved, a fish put on the ground) and cut others. This pass reads the text against the game
- * that ships and rewrites what no longer holds, in code:
- *
- * - a stage line whose stage changed (same line, different objective, fail conditions or timer),
- *   that sets a condition the stage does not keep, that names a thing to make or get the stage
- *   is not about, or that names a place the stage does not send the player to (issue #76), is
- *   rebuilt from its objective (the engine's own phrasing);
- * - a mission description loses the clause or sentence that sets an unkept condition, names a
- *   stray item or names what a cut stage was about; if anything was taken out, a summary of the
- *   final stages leads it, and an emptied one is that summary;
- * - numbers a line quotes for an item ("bring me 10 Sparks") follow the count the game asks;
- * - a line that asks for an item no stage, gate or recipe uses any more (its quest was cut)
- *   loses that sentence.
- *
- * Deterministic and idempotent: the same specs give the same rewrites, and a second run on its
- * own output changes nothing.
- */
-import { plural, splitSentences, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
+import { plural, splitSentences, writtenTextStyle, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
 import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, quotedCountHits, quotedPriceHits, unkeptConditions, namesPhrase, type CountHit } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
-import { stepPhrase } from "./templates";
+import { stepText } from "./templates";
 
 type Spec = GameSpec;
 
@@ -32,17 +11,12 @@ const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCa
 const DESC_MAX = 200;
 const STAGE_MAX = 80;
 
-/** Objective, fail kinds and timer: what a stage asks, as a comparable key. */
 const stageKey = (st: QuestStage) => JSON.stringify([st.objective.type, st.objective.ref, st.objective.to, st.objective.n, (st.fail ?? []).map((f) => f.kind).sort(), st.timer ?? 0]);
 
-/**
- * A description from the final stages, at most `room` characters: "Gather 6 Wood Logs, make the
- * Workbench, then make the Stone Pick." A long mission is told by its first stage and its last two,
- * then by its first and last, then by its last.
- */
 export function questSummary(spec: Spec, q: Quest, room = DESC_MAX): string {
-  const phrases = q.stages.map((st) => stepPhrase(spec, st.objective)).filter(Boolean);
+  const phrases = q.stages.map((st) => stepText(spec, st.objective)).filter(Boolean);
   const L = phrases.length;
+  if (writtenTextStyle(spec)) return clip(`${phrases[L - 1]}.`, room);
   if (!L) return "Finish the job.";
   const picks = [L <= 3 ? phrases : [phrases[0]!, phrases[L - 2]!, phrases[L - 1]!], L >= 2 ? [phrases[0]!, phrases[L - 1]!] : phrases, [phrases[L - 1]!]];
   for (const ps0 of picks) {
@@ -53,7 +27,6 @@ export function questSummary(spec: Spec, q: Quest, room = DESC_MAX): string {
   return clip(`${phrases[L - 1]}.`, room);
 }
 
-/** Display names of the things a set of ids points at (items, people, places, foes, vehicles, animals, objects). */
 function namesOf(spec: Spec, ids: Iterable<string>): string[] {
   const want = new Set(ids);
   const out: string[] = [];
@@ -72,27 +45,19 @@ function namesOf(spec: Spec, ids: Iterable<string>): string[] {
   return out;
 }
 
-/** The sentence with the condition's clauses cut out, or null when it still sets the condition (it must go). */
 function withoutCondition(sentence: string, what: (typeof CONDITIONS)[number]["what"]): string | null {
   const c = CONDITIONS.find((x) => x.what === what)!;
   const cut = sentence.replace(c.clause, "").replace(/\s+([.!?,])/g, "$1").replace(/\s{2,}/g, " ").trim();
   return setsCondition(c, cut) || !/[a-z]/i.test(cut) ? null : cut;
 }
 
-/**
- * Mission and quest text against the final stages. `authored` (optional) is the game as the
- * models wrote it: stages whose line is unchanged but whose objective is not were changed by
- * code, and what a cut stage was about must not stay in the description. Mutates `spec`.
- */
 export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
   const changes: string[] = [];
   const condHits = unkeptConditions(spec);
   const strayHits = strayItems(spec);
-  // A stage line naming a place the stage does not send the player to (issue #76).
   const placeHits = strayPlaces(spec);
   spec.quests.forEach((q, qi) => {
     const before = authored?.quests.find((x) => x.id === q.id);
-    // Stage lines.
     let changed = !!before && (before.stages.length !== q.stages.length);
     q.stages.forEach((st, si) => {
       const was = before?.stages.find((x) => x.text === st.text);
@@ -102,7 +67,7 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
       const place = placeHits.some((h) => h.quest === qi && h.stage === si);
       if (moved) changed = true;
       if (!moved && !cond.length && !stray && !place) return;
-      const line = clip(stepPhrase(spec, st.objective), STAGE_MAX);
+      const line = clip(stepText(spec, st.objective), STAGE_MAX);
       if (!line || line === st.text) return;
       const why = moved ? "its stage changed" : cond.length ? `its stage has no ${cond.map((c) => c.what).join(" or ")}` : stray ? "it named something the stage does not ask for" : "it named a place the stage does not send the player to";
       changes.push(`quests[${qi}].stages[${si}].text: "${st.text}" -> "${line}" (${why})`);
@@ -112,12 +77,9 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
       const now = new Set(q.stages.map(stageKey));
       changed = before.stages.some((s) => !now.has(stageKey(s)));
     }
-    // The description.
     if (!q.desc.trim()) return;
     const cond = condHits.filter((h) => h.quest === qi && h.stage === -1).map((h) => h.what);
     const strayIds = new Set(strayHits.filter((h) => h.quest === qi && h.stage === -1).flatMap((h) => h.items));
-    // What cut or changed stages were about and the final quest is not: a sentence naming it describes the old mission.
-    // Only what a stage was about (its target and destination): the tools and inputs around it may still be in play.
     const aims = new Set(q.stages.flatMap((st) => [st.objective.ref, st.objective.to]).filter(Boolean));
     const lostIds = new Set<string>();
     if (before && changed) for (const st of before.stages) for (const r of [st.objective.ref, st.objective.to]) if (r && !aims.has(r)) lostIds.add(r);
@@ -137,15 +99,14 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
       else kept.push(cur);
     }
     let desc = kept.join(" ").trim();
-    if (dropped) {
-      // The summary leads; what the writer said beyond the stages (a reward, who is next) follows while it fits.
+    if (dropped && !writtenTextStyle(spec)) {
       while (kept.length && DESC_MAX - kept.join(" ").length - 1 < 40) kept.pop();
       const rest = kept.join(" ");
       const lead = questSummary(spec, q, rest ? DESC_MAX - rest.length - 1 : DESC_MAX);
       desc = rest ? `${lead} ${rest}` : lead;
     }
     desc = clip(desc, DESC_MAX);
-    if (desc && desc !== q.desc) {
+    if ((desc || writtenTextStyle(spec)) && desc !== q.desc) {
       changes.push(`quests[${qi}].desc: rewritten from the final stages (${[...cond.map((c) => `no ${c}`), ...stray.map((i) => `not about ${i.name}`), ...(lost.length ? [`cut: ${lost.join(", ")}`] : [])].join("; ")})`);
       q.desc = desc;
     }
@@ -153,9 +114,6 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
   return changes;
 }
 
-/* --------------------------------------------------------------- counts */
-
-/** Text paths that can ask for an item: dialogue, quest descriptions, intro lines. */
 function countedPaths(spec: Spec): { path: string; get(): string; set(t: string): void; quest?: Quest }[] {
   const out: { path: string; get(): string; set(t: string): void; quest?: Quest }[] = [];
   spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => out.push({ path: `dialogues[${di}].nodes[${ni}].text`, get: () => n.text, set: (t) => (n.text = t) })));
@@ -188,11 +146,6 @@ function putCount(text: string, h: CountHit): string | null {
   return ONE_AFTER.test(after) ? null : put(many);
 }
 
-/**
- * A number quoted before an item or foe ("bring me 10 Sparks", "defeat 3 Tusk Boars") that is no count the game
- * asks of it (`quotedCountHits`) becomes the one it does ask, with the noun to match. What cannot be put in good
- * words stays, and the check's warning with it.
- */
 export function fixQuotedCounts(spec: Spec, authored?: Spec): string[] {
   const changes = new Set<string>();
   const max = limits(spec);
@@ -235,11 +188,8 @@ export function fixQuotedPrices(spec: Spec): string[] {
   return changes;
 }
 
-/* ------------------------------------------------------- asks for nothing */
-
 const ASK = /\b(?:bring|find|fetch|collect|gather|get me|need|needs|want|wants|trade|swap|give me|hand over|look for)\b/i;
 
-/** Items some stage, gate or recipe asks for. */
 function askedItems(spec: Spec): Set<string> {
   const out = new Set<string>();
   for (const q of spec.quests) for (const st of q.stages) {
@@ -254,12 +204,6 @@ function askedItems(spec: Spec): Set<string> {
   return out;
 }
 
-/**
- * A line that asks the player for an item nothing asks for any more (the quest that wanted it was
- * cut) loses that sentence: "Bring me 10 Sparks" with no use for sparks sends the player hunting
- * for nothing. Only items `authored` asked for and `spec` does not: an item the game never asked
- * for was never promised.
- */
 export function dropUnusedAsks(spec: Spec, authored: Spec): string[] {
   const before = askedItems(authored);
   const now = askedItems(spec);
@@ -277,7 +221,6 @@ export function dropUnusedAsks(spec: Spec, authored: Spec): string[] {
   return changes;
 }
 
-/** Everything above, in order. Mutates `spec`. */
 export function finalText(spec: Spec, authored?: Spec): string[] {
   const changes = reconcileQuests(spec, authored);
   if (authored) changes.push(...dropUnusedAsks(spec, authored));

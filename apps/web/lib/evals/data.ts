@@ -1,12 +1,3 @@
-/**
- * The only place the site reads eval results. Server-only: it reads `evals/index.json` and the run
- * files from the repository with `fs`, at build time (every /evals page is static), so nothing
- * here runs per request and Vercel's file tracing never needs the results.
- *
- * `EVALS_DIR` moves the root (the demo data, a scratch folder). A missing index is not an error:
- * the pages render their empty state. A present but invalid file is: it fails the build loudly
- * rather than publishing wrong numbers.
- */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { EvalIndex, EvalRun, SCHEMA_VERSION, SUITE_IDS, type IndexEntry, type SuiteInfo } from "@gen/evals/record";
@@ -16,14 +7,12 @@ import expectedJson from "./subjects.json";
 
 export interface EvalData {
   index: EvalIndex;
-  /** False when no index.json was found: every page shows its empty state. */
   present: boolean;
   dir: string;
 }
 
 const EMPTY: EvalIndex = { schema: SCHEMA_VERSION, suites: [], runs: [], totalSpendUsd: 0 };
 
-// Reads happen only while pages are prerendered, so the files must not be traced into the server
 // bundle: `turbopackIgnore` keeps Turbopack from tracing the whole project for these dynamic paths.
 export function evalsDir(): string {
   return path.resolve(/*turbopackIgnore: true*/ process.env.EVALS_DIR ?? path.resolve(/*turbopackIgnore: true*/ process.cwd(), "../../evals"));
@@ -47,7 +36,6 @@ export function loadEvals(): EvalData {
   return cached;
 }
 
-/** The full run behind an index entry (items, samples, notes, limits). */
 export function loadRun(entry: Pick<IndexEntry, "id" | "file">): EvalRun {
   const hit = runCache.get(entry.id);
   if (hit) return hit;
@@ -60,11 +48,6 @@ export function loadRun(entry: Pick<IndexEntry, "id" | "file">): EvalRun {
   return parsed.data;
 }
 
-/**
- * How far the two labellers of the picking suite's gold set agree, from the evals package's own file
- * (read like a run file, at build time). Undefined when the file is missing or not in that shape: the
- * method page then leaves the sentence out.
- */
 export function loadAgreement(): Agreement | undefined {
   const file = path.resolve(/*turbopackIgnore: true*/ process.cwd(), "../../packages/evals/src/suites/match/gold/agreement.json");
   if (!existsSync(file)) return undefined;
@@ -80,17 +63,14 @@ export function suiteInfo(id: string): SuiteInfo | undefined {
   return loadEvals().index.suites.find((s) => s.id === id);
 }
 
-/** The subjects the evals plan to measure, from `subjects.json` (see `scripts/evals-subjects.ts`). */
 export function expectedSubjects(): ExpectedSubject[] {
   return expectedJson as unknown as ExpectedSubject[];
 }
 
 export interface SubjectRef extends ExpectedSubject {
-  /** True when at least one run of this subject exists. */
   hasRuns: boolean;
 }
 
-/** Every subject the site has a page for: the ones with runs, then the expected ones not run yet. */
 export function allSubjects(): SubjectRef[] {
   const out = new Map<string, SubjectRef>();
   for (const r of loadEvals().index.runs) {

@@ -1,9 +1,3 @@
-/**
- * Top-view decoration. Tall pieces line wall edges and frame paths, ground
- * cover gathers in clusters away from the route, interiors get wall pieces on
- * north walls and furniture in calm rooms, dark regions get glowing pieces,
- * water gets edge detail, and landmarks become set pieces.
- */
 import { Tile, slot } from "@gen/spec";
 import { INDOOR, ORGANIC, isDark } from "../content";
 import { lightColor } from "../side/finish";
@@ -20,11 +14,6 @@ export function landmarkTop(kit: TopKit, id: string, x: number, y: number): void
   b.deco("sign", x + 2.4, y + 1.2, "mid", { scale: 0.8 });
 }
 
-/**
- * Safety net after all geometry: anything that ended up on a wall, pit or
- * hedge (a later beat reshaped the floor) moves to the nearest free floor.
- * Doors and anchors stay put: doors define the walls they sit in.
- */
 export function settleTop(kit: TopKit): void {
   const b = kit.b;
   for (const s of b.spawns) {
@@ -50,7 +39,6 @@ export function decorateTop(kit: TopKit): void {
   for (const s of b.spawns) occupied.add(Math.floor(s.y) * W + Math.floor(s.x));
   const onRoute = new Set<number>();
   for (const p of b.route) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) onRoute.add((Math.floor(p.y) + dy) * W + Math.floor(p.x) + dx);
-  // Roads and their edges stay clear of clutter.
   for (let k = 0; k < W * H; k++) if (b.floor?.[k] === kit.pathMat) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) onRoute.add(k + dy * W + dx);
   const used = new Set<number>();
   const put = (cat: Parameters<typeof b.deco>[0], x: number, y: number, o: Parameters<typeof b.deco>[4] = {}, layer: "back" | "mid" | "front" = "mid") => {
@@ -62,18 +50,15 @@ export function decorateTop(kit: TopKit): void {
   const wall = (x: number, y: number) => b.get(x, y) === Tile.Solid;
   const floor = (x: number, y: number) => { const t = b.get(x, y); return t === Tile.Empty; };
 
-  // Edge pieces: trees or pillars on the wall cells that border floor.
   for (let y = 1; y < H - 1; y++)
     for (let x = 1; x < W - 1; x++) {
       if (!wall(x, y)) continue;
       const borders = floor(x + 1, y) || floor(x - 1, y) || floor(x, y + 1) || floor(x, y - 1);
       if (!borders) {
-        // Deep forest reads as canopy: sparse tall pieces inside thick walls.
         if (organic && !indoor && rng.chance(0.012)) put("tall", x + 0.5, y + 0.9, { scale: rng.range(1.1, 1.6), sway: true }, "back");
         continue;
       }
       if (indoor) {
-        // North wall faces get wall pieces and the odd torch.
         if (floor(x, y + 1) && rng.chance(0.09)) put("wall", x + 0.5, y + 0.95, { scale: rng.range(0.9, 1.1) }, "back");
         else if (floor(x, y + 1) && rng.chance(0.04)) put("light", x + 0.5, y + 0.95, { light: { r: 4, color } }, "back");
         else if (floor(x, y + 1) && rng.chance(0.03)) put("hanging", x + 0.5, y + 0.95, { scale: 1 }, "back");
@@ -82,7 +67,6 @@ export function decorateTop(kit: TopKit): void {
       }
     }
 
-  // Ground clusters on open floor away from the route and spawns.
   for (let y = 2; y < H - 2; y += 1)
     for (let x = 2; x < W - 2; x += 1) {
       const k = y * W + x;
@@ -100,7 +84,6 @@ export function decorateTop(kit: TopKit): void {
       }
     }
 
-  // Paths framed by tall pieces and lit at night.
   let next = 0;
   b.route.forEach((p, i) => {
     if (i < next) return;
@@ -113,7 +96,6 @@ export function decorateTop(kit: TopKit): void {
     }
   });
 
-  // Calm zones: furniture and containers in corners; lights in the dark.
   for (const z of kit.zones) {
     if (z.mood !== "calm") continue;
     const corners = [[z.x + 1, z.y + 1], [z.x + z.w - 2, z.y + 1], [z.x + 1, z.y + z.h - 2], [z.x + z.w - 2, z.y + z.h - 2]];
@@ -124,13 +106,11 @@ export function decorateTop(kit: TopKit): void {
     if (dark) put("light", z.x + z.w / 2 + 2.5, z.y + z.h / 2 - 1.5, { light: { r: 5, color } });
   }
 
-  // Water edges.
   for (let y = 1; y < H - 1; y++)
     for (let x = 1; x < W - 1; x++)
       if (b.get(x, y) === Tile.Water && (floor(x + 1, y) || floor(x - 1, y) || floor(x, y + 1) || floor(x, y - 1)) && rng.chance(0.08))
         put("water", x + 0.5, y + 0.5, { sway: true });
 
-  // Spread glowing pieces through dark open ground.
   if (dark) {
     for (let y = 3; y < H - 3; y += 11)
       for (let x = 3; x < W - 3; x += 11) {

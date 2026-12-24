@@ -45,7 +45,6 @@ describe("mature content on jobs", () => {
     expect(game.themes).toEqual(["guns", "crime"]);
     expect(bundle.spec.meta.mature).toBe(true);
 
-    // Published mature games are listed, carrying the tag.
     await handler(req("POST", `/api/games/${game.id}/publish`, { editToken: started.job.editToken }));
     const { games } = await body<{ games: GameRecord[] }>(await handler(req("GET", "/api/games")));
     expect(games.map((g) => [g.id, g.mature, g.themes])).toEqual([[game.id, true, ["guns", "crime"]]]);

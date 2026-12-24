@@ -1,9 +1,3 @@
-/**
- * QUEST_STAGES_MAX (16, @gen/spec) is room for stages compile writes itself; a model still gets at most
- * eight per quest. The cut is in compile (`AUTHORED_STAGES_MAX`, where authored stages are mapped):
- * the authoring schema sets no count, and before the bound moved the spec's max(8) was never reached
- * because compile had already cut to eight.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

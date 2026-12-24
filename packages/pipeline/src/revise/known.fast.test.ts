@@ -1,9 +1,3 @@
-/**
- * The fast half of known.test.ts: a difficulty edit of a stored open world verifies the edited game in full with the
- * stored game's own condition keys as known (VerifyOptions.known), and a game without such a condition with none.
- * Full verification is replaced by the static checks with the same options (the real one takes minutes), so what is
- * asserted is what proveDirect hands to verification and that the condition is then no longer blocking.
- */
 import { describe, expect, it, vi } from "vitest";
 import { parseSpec, type GameSpec, type VerifyOptions } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";

@@ -1,12 +1,12 @@
 {
   "v": 1,
   "game": "z3kzksdssb3vbgi4",
-  "generatedAt": "2026-12-16T01:08:27.781Z",
+  "generatedAt": "2026-12-24",
   "confidence": "none",
   "fared": {
     "game": "z3kzksdssb3vbgi4",
-    "version": 2,
-    "epoch": 2,
+    "version": 3,
+    "epoch": 3,
     "kind": "side",
     "difficulty": "standard",
     "sessions": 0,
@@ -35,7 +35,7 @@
     "Minutes per session is the median time played when each session ended, or else at its last quit; a session whose last batch never arrived is missing from it, and one that restarted after a loss counts at both.",
     "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
     "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
-    "Positions are left out under 3 sessions."
+    "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt."
   ],
   "stages": [],
   "bosses": [],
@@ -52,26 +52,27 @@
     "actions": {},
     "rebound": {}
   },
-  "cursor": { "day": "2026-12-14", "key": "1797285780000#gphk7udw" },
+  "cursor": { "day": "2026-12-24", "key": "" },
+  "releases": 1,
   "automated": {
-    "sessions": 2,
-    "wins": 0,
+    "sessions": 1,
+    "wins": 1,
     "stages": [
       {
         "quest": "fix_the_board",
         "stage": 0,
         "objective": "talk",
         "main": true,
-        "reached": 2,
-        "finished": 2,
-        "medianS": 25.2,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 4.88,
         "falls": 0,
         "retries": 0,
         "abandons": 0,
         "fails": 0,
         "stuck": 0,
         "stuckBy": {},
-        "help": 2,
+        "help": 0,
         "quits": 0
       },
       {
@@ -79,37 +80,35 @@
         "stage": 1,
         "objective": "defeat",
         "main": true,
-        "reached": 2,
-        "finished": 0,
-        "medianS": null,
-        "falls": 51,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 36.3,
+        "falls": 0,
         "retries": 0,
         "abandons": 0,
         "fails": 0,
         "stuck": 0,
         "stuckBy": {},
-        "help": 0,
-        "quits": 2
+        "help": 1,
+        "quits": 0
       }
     ],
     "bosses": [
       {
         "boss": "metastable",
         "difficulty": "standard",
-        "fights": 2,
-        "attempts": 51,
-        "wins": 0,
-        "losses": 51,
-        "left": 2,
-        "winRate": 0,
-        "wonAt": { "a1": 0, "a2": 0, "a3": 0, "a4_5": 0, "a6_8": 0, "a9": 0 },
-        "medianWinS": null,
-        "medianHpLeftAtLoss": 75
+        "fights": 1,
+        "attempts": 1,
+        "wins": 1,
+        "losses": 0,
+        "left": 0,
+        "winRate": 1,
+        "wonAt": { "a1": 1, "a2": 0, "a3": 0, "a4_5": 0, "a6_8": 0, "a9": 0 },
+        "medianWinS": 36.3,
+        "medianHpLeftAtLoss": null
       }
     ],
-    "quits": [
-      { "quest": "fix_the_board", "stage": 1, "count": 2, "share": 1 }
-    ]
+    "quits": []
   },
   "acc": {
     "auto": {
@@ -175,14 +174,14 @@
         "won": 0
       },
       "2": {
-        "acts": { "attack": 415, "interact": 2, "jump": 50 },
+        "acts": { "attack": 415, "interact": 2, "jump": 58 },
         "again": {
           "area:clock_tower": { "n": 2, "s": 2 },
           "area:logic_meadow": { "n": 2, "s": 2 },
           "boss:metastable": { "n": 51, "s": 2 }
         },
-        "batches": 130,
-        "began": 2,
+        "batches": 134,
+        "began": 4,
         "bosses": {
           "metastable": {
             "at": [2, 2, 2, 2, 2, 2, 2, 2, 35],
@@ -195,35 +194,43 @@
           }
         },
         "cam": {},
-        "dev": { "desktop": 2 },
-        "diff": { "standard": 2 },
+        "dev": { "desktop": 4 },
+        "diff": { "standard": 4 },
         "endLost": {},
         "endWon": {},
         "fallArea": { "clock_tower": 51 },
         "fallBy": { "metastable": 51 },
         "falls": 51,
         "fallsBoss": 51,
-        "fps": [3536, 0, 0, 0, 0],
-        "grid": {},
+        "fps": [3594, 0, 0, 0, 0],
+        "grid": {
+          "logic_meadow": {
+            "c": { "235": 4, "236": 15 },
+            "cs": 5,
+            "h": 8,
+            "n": 4,
+            "w": 47
+          }
+        },
         "gridDrop": 0,
         "help": 2,
         "helpEarly": 2,
         "hot": {},
-        "inp": { "keyboard": 2 },
-        "kind": { "side": 2 },
+        "inp": { "keyboard": 4 },
+        "kind": { "side": 4 },
         "lost": 0,
         "people": 0,
-        "played10": 9912,
+        "played10": 10094,
         "posHeld": 916,
         "quests": {},
-        "quitHist": { "37": 1, "39": 1 },
-        "quits": 2,
-        "r": { "2d": 2 },
+        "quitHist": { "16": 1, "17": 1, "37": 1, "39": 1 },
+        "quits": 4,
+        "r": { "2d": 4 },
         "rebound": {},
         "restarts": 0,
         "resumes": 0,
         "resumesBare": 0,
-        "ses": 2,
+        "ses": 4,
         "stages": {
           "fix_the_board#0": {
             "abandon": 0,
@@ -235,11 +242,11 @@
             "help": 2,
             "k": "talk",
             "main": true,
-            "quits": 0,
-            "reach": 2,
+            "quits": 2,
+            "reach": 4,
             "restarts": 0,
             "retry": 0,
-            "starts": 2,
+            "starts": 4,
             "stuck": {},
             "tDone": { "28": 1, "31": 1 }
           },
@@ -264,8 +271,148 @@
         },
         "stuck": 0,
         "stuckBy": {},
-        "wall10": 38587,
+        "wall10": 39411,
         "won": 0
+      },
+      "3": {
+        "acts": { "attack": 30, "jump": 6 },
+        "again": {},
+        "batches": 2,
+        "began": 1,
+        "bosses": {
+          "metastable": {
+            "at": [1, 0, 0, 0, 0, 0, 0, 0, 0],
+            "falls": 0,
+            "hp": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "left": 0,
+            "lost": 0,
+            "winDt": { "24": 1 },
+            "won": [1, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        },
+        "cam": {},
+        "dev": { "desktop": 1 },
+        "diff": { "standard": 1 },
+        "endLost": {},
+        "endWon": { "25": 1 },
+        "fallArea": {},
+        "fallBy": {},
+        "falls": 0,
+        "fallsBoss": 0,
+        "fps": [8, 10, 13, 0, 9],
+        "grid": {
+          "clock_tower": {
+            "c": {
+              "423": 1,
+              "455": 1,
+              "456": 1,
+              "459": 1,
+              "498": 6,
+              "500": 8,
+              "501": 5,
+              "502": 5,
+              "503": 2,
+              "504": 1,
+              "507": 2,
+              "508": 2,
+              "509": 1
+            },
+            "cs": 2,
+            "h": 16,
+            "n": 2,
+            "w": 44
+          },
+          "logic_meadow": {
+            "c": { "235": 5 },
+            "cs": 5,
+            "h": 8,
+            "n": 1,
+            "w": 47
+          }
+        },
+        "gridDrop": 0,
+        "help": 1,
+        "helpEarly": 1,
+        "hot": {},
+        "inp": { "keyboard": 1 },
+        "kind": { "side": 1 },
+        "lost": 0,
+        "page": {
+          "dmg": {},
+          "faults": {},
+          "hid10": 0,
+          "idle10": 0,
+          "load": {},
+          "lost": 0,
+          "menu10": 0,
+          "panels": {},
+          "scr": {},
+          "veh10": {},
+          "wpn": {}
+        },
+        "people": 0,
+        "played10": 409,
+        "posHeld": 0,
+        "quests": {
+          "fix_the_board": {
+            "done": 1,
+            "dt": { "25": 1 },
+            "mk": "",
+            "ms": {}
+          }
+        },
+        "quitHist": {},
+        "quits": 0,
+        "r": { "2d": 1 },
+        "rebound": {},
+        "restarts": 0,
+        "resumes": 0,
+        "resumesBare": 0,
+        "ses": 1,
+        "stages": {
+          "fix_the_board#0": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "13": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "talk",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "read": { "13": 1 },
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "18": 1 }
+          },
+          "fix_the_board#1": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "24": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 1,
+            "k": "defeat",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "read": { "14": 1 },
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "26": 1 }
+          }
+        },
+        "stuck": 0,
+        "stuckBy": {},
+        "wall10": 543,
+        "won": 1
       }
     },
     "game": "z3kzksdssb3vbgi4",

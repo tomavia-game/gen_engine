@@ -1,8 +1,3 @@
-/**
- * Fields: farmland districts and the land around a village get fenced plots of
- * crops beside their roads and paths. A low fence rings each plot with a gate
- * gap facing the nearest road; rows of crops are decor on field floor.
- */
 import { Tile, slot } from "@gen/spec";
 import { S, type OpenGen } from "./gen";
 
@@ -29,7 +24,6 @@ export function plantFields(g: OpenGen): void {
           if (g.owner[i] !== d.idx || g.tile[i] !== Tile.Empty || g.keep[i] || g.surf[i] !== S.Ground) { ok = false; break; }
         }
       if (!ok) continue;
-      // A gate gap on the side nearest the middle of the plot's long edge.
       const gx = x + (w >> 1), gy = y + h - 1;
       for (let yy = y; yy < y + h; yy++)
         for (let xx = x; xx < x + w; xx++) {

@@ -1,16 +1,3 @@
-/**
- * The live play data the pipeline reads through PipelineHost.playData (design review ruling 22,
- * docs/OPERATIONS.md "How fresh data reaches the live site").
- *
- * The telemetry export writes the aggregate files to the repository and a private copy to
- * storage (Storage.putPlayData). Running servers read that copy, so new play data needs no
- * code deploy and starts none. Each server instance keeps what it read for PLAY_DATA_TTL_MS,
- * so a job sees data at most that stale and a storage read costs at most one per period.
- *
- * Never an error: a storage failure is null (a run without play data). With STORAGE=local and
- * nothing stored, the committed files under <repo>/telemetry/ are read instead, so local
- * development sees them.
- */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { findRepoRoot } from "./config";
@@ -22,17 +9,14 @@ export const PLAY_DATA_EMPTY_TTL_MS = 30_000;
 export type PlayDataView = { lessons?: unknown; calibration?: unknown; index?: unknown } | null;
 
 type Entry = { value: Promise<PlayDataView>; until: number };
-/** Per storage instance (one per server or Lambda instance), so every job of an instance shares it. */
 const cache = new WeakMap<object, Entry>();
 
 export interface PlayDataOptions {
   now?: () => number;
-  /** Where the committed files are read from when local storage holds no copy (default <repo>/telemetry). */
   repoTelemetryDir?: string;
   log?: (line: string) => void;
 }
 
-/** Reads the play data for a job, through the instance cache. */
 export function readPlayData(storage: Storage, opts: PlayDataOptions = {}): Promise<PlayDataView> {
   const now = (opts.now ?? Date.now)();
   const hit = cache.get(storage);
@@ -40,14 +24,12 @@ export function readPlayData(storage: Storage, opts: PlayDataOptions = {}): Prom
   const value = load(storage, opts);
   const entry: Entry = { value, until: now + PLAY_DATA_TTL_MS };
   cache.set(storage, entry);
-  // Nothing read (no copy yet, a read during the export's write, a failure) is believed only briefly.
   void value.then((v) => {
     if (v === null) entry.until = Math.min(entry.until, now + PLAY_DATA_EMPTY_TTL_MS);
   });
   return value;
 }
 
-/** Forgets what an instance read (tests). */
 export function forgetPlayData(storage: Storage): void {
   cache.delete(storage);
 }

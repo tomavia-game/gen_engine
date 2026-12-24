@@ -1,8 +1,3 @@
-/**
- * Pitch, scale and chord helpers. Pure functions on MIDI numbers so the
- * composition can be unit-tested without Web Audio.
- */
-
 export const SCALES = {
   major: [0, 2, 4, 5, 7, 9, 11],
   minor: [0, 2, 3, 5, 7, 8, 10],
@@ -24,9 +19,7 @@ export const noteName = (midi: number): string => `${NOTE_NAMES[pc(midi)]}${Math
 
 export interface Chord {
   symbol: string;
-  /** Semitones from the key's tonic to the chord root. */
   root: number;
-  /** Semitones above the chord root, ascending, root first. */
   intervals: number[];
 }
 
@@ -34,12 +27,6 @@ const NUMERALS: [string, number][] = [
   ["VII", 11], ["VI", 9], ["IV", 5], ["V", 7], ["III", 4], ["II", 2], ["I", 0],
 ];
 
-/**
- * Parse a roman-numeral chord relative to the tonic: "I", "vi7", "bVImaj7",
- * "Vsus4", "IV6", "Iadd9", "viidim", "V7sus4". Uppercase is major, lowercase
- * minor; "b"/"#" shift the root. Throws on anything else so typos in mood
- * data fail tests instead of sounding wrong.
- */
 export function parseChord(symbol: string): Chord {
   let s = symbol;
   let shift = 0;
@@ -76,24 +63,16 @@ export function parseChord(symbol: string): Chord {
   return { symbol, root: (root + shift + 12) % 12, intervals };
 }
 
-/** Pitch classes of a chord in a key whose tonic has pitch class `tonicPc`. */
 export function chordPcs(chord: Chord, tonicPc: number): number[] {
   return chord.intervals.map((i) => pc(tonicPc + chord.root + i));
 }
 
-/** All MIDI notes in [lo, hi] whose pitch class is in `pcs`, ascending. */
 export function notesInRange(pcs: readonly number[], lo: number, hi: number): number[] {
   const out: number[] = [];
   for (let m = lo; m <= hi; m++) if (pcs.includes(pc(m))) out.push(m);
   return out;
 }
 
-/**
- * Choose a voicing of `n` notes for the chord inside [lo, hi] that moves as
- * little as possible from `prev` (smooth voice leading). Every chord tone is
- * present when n allows; with more tones than voices, the fifth is dropped
- * first. Brute force over ascending combinations: the ranges are small.
- */
 export function voiceChord(
   chordTones: readonly number[],
   prev: readonly number[] | null,
@@ -102,11 +81,9 @@ export function voiceChord(
   n = 4,
 ): number[] {
   const rootPc = chordTones[0]!;
-  // Which pitch classes must appear: all when they fit, else drop the fifth.
   let required = [...chordTones];
   if (required.length > n) required = required.filter((_, i) => i !== 2).slice(0, n);
   let pool = notesInRange(chordTones, lo, hi);
-  // A narrow range may not hold enough distinct chord tones; widen upward.
   while (pool.length < n + 1 && hi - lo < 36) {
     hi += 2;
     pool = notesInRange(chordTones, lo, hi);
@@ -126,7 +103,6 @@ export function voiceChord(
         const mean = pick.reduce((a, b) => a + b, 0) / n;
         cost += Math.abs(mean - center) * 2;
       }
-      // Muddy close intervals low down, and doubled thirds, sound worse.
       for (let i = 1; i < n; i++) {
         const gap = pick[i]! - pick[i - 1]!;
         if (gap < 3 && pick[i - 1]! < 60) cost += 4;
@@ -149,7 +125,6 @@ export function voiceChord(
   return best;
 }
 
-/** The MIDI note with pitch class `p` closest to `target` (ties go down). */
 export function nearestWithPc(p: number, target: number): number {
   const base = target - pc(target) + pc(p);
   const cands = [base - 12, base, base + 12];
@@ -158,17 +133,9 @@ export function nearestWithPc(p: number, target: number): number {
   return best;
 }
 
-/**
- * Scale tones usable over a chord: the key's scale with chord tones added and
- * scale tones that clash with the chord removed (a semitone above any chord
- * tone, or a semitone either side of its third). This lets melodies pass over
- * borrowed chords such as bVI in a major key without sour notes.
- */
 export function localScale(scalePcs: readonly number[], chordPcsList: readonly number[]): number[] {
   const third = chordPcsList[1]!;
   const set = new Set<number>(chordPcsList);
-  // Over a borrowed chord the key's scale is unreliable: keep only tones that
-  // sit at least a whole step from every chord tone.
   const borrowed = chordPcsList.some((c) => !scalePcs.includes(c));
   for (const s of scalePcs) {
     if (set.has(s)) continue;

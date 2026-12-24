@@ -8,7 +8,6 @@ import { buildWorld } from "@gen/worldgen";
 import { decideChoices } from "./deciding";
 import { decidingFix } from "../stages/repair";
 
-/** Pearls in the Snow as it shipped (study 2026-12-14, hotel-heron-01): three accusations, every one wins. */
 function hotelHeron(): GameSpec {
   const file = path.join(__dirname, "../../../../docs/study/2026-12-14/bundles/hotel-heron.json");
   return parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
@@ -22,7 +21,6 @@ describe("deciding choice (#36)", () => {
     expect(choiceCodes(spec)).toContain("choice.decides_nothing");
     const changes = decideChoices(spec);
     expect(changes).toHaveLength(2);
-    // The creator's line (Job.changes).
     expect(changes[1]).toBe('The final choice now decides the ending: choosing anything but "Accuse Mr. Finch" loses.');
     const [finch, vane, bram] = pick(spec).choices;
     expect(finch!.text).toBe("Accuse Mr. Finch");
@@ -40,7 +38,6 @@ describe("deciding choice (#36)", () => {
   it("in the simulation, the right accusation wins and each wrong one loses", () => {
     const before = hotelHeron();
     const world = buildWorld(before, before.meta.seed);
-    // Old behaviour: every accusation wins.
     expect(probeChoices(before, world, before.meta.seed).outcomes[0]!.outcomes.map((o) => o.mode)).toEqual(["won", "won", "won"]);
     const after = decidingFix.apply(before).spec;
     const { issues, outcomes } = probeChoices(after, world, after.meta.seed);
@@ -67,7 +64,6 @@ describe("deciding choice (#36)", () => {
     expect(again).toEqual(spec);
   });
 
-  /** A choice of two options with different outcome flags nothing reads, at the end of the hotel's main quest. */
   function flavour(labels: [string, string], flags: [string, string], lines: [string, string]): GameSpec {
     const spec = hotelHeron();
     const d = spec.dialogues.find((x) => x.id === "mr_bram_talk")!;
@@ -76,7 +72,6 @@ describe("deciding choice (#36)", () => {
     p.choices.forEach((c, i) => { c.text = labels[i]!; c.do[0]!.ref = flags[i]!; c.next = i ? "wrong" : "right"; });
     d.nodes.find((n) => n.id === "right")!.text = lines[0];
     d.nodes.find((n) => n.id === "wrong")!.text = lines[1];
-    // The win names nobody either option picks.
     spec.win.text = "The night is over and the hotel sleeps.";
     spec.rules.find((r) => r.id === "finch_caught")!.do.forEach((a) => { if (a.text) a.text = "Dawn comes to the hotel."; });
     return spec;

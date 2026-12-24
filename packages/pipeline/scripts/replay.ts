@@ -1,18 +1,3 @@
-/**
- * Replays verification on the specs stored in smoke results (failed runs
- * included) or bundles, with no model calls.
- *
- *   tsx scripts/replay.ts <result.json | bundle.json | results dir>... [--seeds 1234,9153] [--ladder] [--genre ID] [--budget MS] [--sim N]
- *
- * Default: full verification per seed, printing the verdict, the playtests and
- * every blocking issue. --ladder runs the pipeline's whole repair ladder
- * (`verifyAndRepair`) on each spec instead, with a model that always fails (so
- * only code rungs fire) and `--budget` ms left on the deadline (default 100 s,
- * about what a real run has left when it reaches verification), and prints
- * the path, the steps taken, the regions kept and the time. With --dump DIR
- * the final spec of each ladder is written there (for scripts/open-playtest.ts
- * in @gen/verify).
- */
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseSpec, type GameSpec } from "@gen/spec";
@@ -34,13 +19,10 @@ const opt = (name: string) => {
 };
 const seeds = opt("seeds")?.split(",").map(Number) ?? [];
 const ladderMode = args.includes("--ladder");
-// --genre ID: the genre the ladder reads the core of the request from (stages/core.ts), for a spec stored without its axes.
 const genreArg = args.includes("--genre") ? args[args.indexOf("--genre") + 1] : undefined;
 const budget = Number(opt("budget") ?? 100_000);
 const simOverride = opt("sim") ? Number(opt("sim")) : undefined;
-// --dump DIR: write each ladder's final spec (passed or failed) to DIR/<result name>.spec.json, for open-playtest.ts.
 const dumpDir = opt("dump");
-// --wide: print each ladder run's whole line (every failing mission), not its first 260 characters.
 const width = args.includes("--wide") ? 4000 : 260;
 let current = "";
 const files: string[] = [];
@@ -61,9 +43,6 @@ const noModels = {
 } as unknown as Models;
 
 async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?: unknown) {
-  // The authored sections when the result stored them (smoke results since open-world run B); else the spec decompiled.
-  // Stored sections carry no axes: the result's own axes are used then.
-  // Sections stored without axes (a build record: spec and sections only) take the axes decompiled from the spec.
   const d = { ...(sections ?? decompile(spec)), ...(sections ? { axes: axes ?? (sections as { axes?: unknown }).axes ?? decompile(spec).axes } : {}) } as ReturnType<typeof decompile>;
   if (genreArg) d.axes = { ...d.axes, genre: genreArg as typeof d.axes.genre };
   const notes: string[] = [];
@@ -106,7 +85,6 @@ for (const f of files) {
   const raw = j.spec ?? j.bundle?.spec ?? j;
   if (!raw?.meta) continue;
   const spec: GameSpec = parseSpec(raw);
-  // --sim N: play the stored game by simulation version N (spec.meta.sim), to compare versions on stored games.
   if (simOverride !== undefined) spec.meta.sim = simOverride;
   console.log(`\n### ${path.basename(f)} (${spec.meta.view}, ${spec.regions.map((r) => r.layout).join(" ")}, seed ${spec.meta.seed}, stored ok ${j.ok})`);
   current = path.basename(f, ".json");
@@ -125,11 +103,9 @@ for (const f of files) {
 }
 if (summary.length) {
   console.log("\n== summary");
-  // unkept: checklist entries of the request the shipped game does not meet; fights: what a game that promised no fighting still has.
   for (const s of summary) console.log(`${s.path.padEnd(12)} ${s.seconds.toFixed(1).padStart(6)} s  kept regions ${s.kept ? "yes" : "no "}  changes ${s.changes}  unkept ${s.unkept}  fights ${s.fights}  [${s.steps.join(" > ")}]  ${s.file}`);
 }
 
-/** "K/N": injection checks the wall-clock budget left unrun, of all it would have run (the inject checklist note). */
 function injectSkipped(report: { checklist: { id: string; note?: string }[] }): string {
   const note = report.checklist.find((c) => c.id === "inject")?.note ?? "";
   const m = /(\d+) of (\d+) injection checks were not run/.exec(note);

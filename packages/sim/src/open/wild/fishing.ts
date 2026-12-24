@@ -1,13 +1,3 @@
-/**
- * Fishing (tool kind `rod`, creatures of kind `fish`, POI kind `fishing`).
- *
- * With a rod in the inventory, interact facing water within NEEDS.castReach casts the
- * line. A bite comes NEEDS.biteMin..biteMax seconds later (sooner with a better rod and
- * near a fishing spot) and must be answered with interact within NEEDS.biteWindow; the
- * catch is a fish of the district (by abundance) and gives its drops. Answering before
- * the bite, waiting too long, walking off or swinging reels the line in empty. Every step
- * emits the `fish` event.
- */
 import { NEEDS, Tile, districtAt, type Creature } from "@gen/spec";
 import type { Game } from "../../game";
 import { bestTool } from "../survival/tools";
@@ -16,15 +6,10 @@ import { giveDrops } from "./creatures";
 import { say, wd, wildSpec } from "./data";
 import { skyAt } from "../../world/sky";
 
-/** The best rod held (item id "" and tier 0 for none). */
 export function rodHeld(g: Game): { item: string; tier: number } {
   return wildSpec(g.spec).rod ? bestTool(g, "rod") : { item: "", tier: 0 };
 }
 
-/**
- * The water tile in front of the player within NEEDS.castReach, as the bobber point; null when none.
- * Open sky (an airy islands channel, Water for collision) is not water: nothing is cast into it.
- */
 export function waterAhead(g: Game): { x: number; y: number } | null {
   const a = g.area;
   if (!a.open) return null;
@@ -39,7 +24,6 @@ export function waterAhead(g: Game): { x: number; y: number } | null {
   return null;
 }
 
-/** Fish that live where the bobber is: those named for its district, else every fish named for no region. */
 export function fishHere(g: Game, x: number, y: number): Creature[] {
   const fish = wildSpec(g.spec).fish;
   const region = g.area.open ? districtAt(g.area, x, y) : "";
@@ -47,7 +31,6 @@ export function fishHere(g: Game, x: number, y: number): Creature[] {
   return named.length ? named : fish.filter((c) => !c.regions.length);
 }
 
-/** Near a fishing spot (POI kind fishing)? */
 function nearSpot(g: Game, x: number, y: number): boolean {
   for (const poi of g.area.open?.pois ?? []) {
     if (poi.kind !== "fishing") continue;
@@ -56,7 +39,6 @@ function nearSpot(g: Game, x: number, y: number): boolean {
   return false;
 }
 
-/** Cast the line onto water ahead. Returns "" or why not. */
 export function cast(g: Game): string {
   const rod = rodHeld(g);
   if (!rod.item) return "You need a fishing rod.";
@@ -69,11 +51,10 @@ export function cast(g: Game): string {
   const p = g.player;
   d.line = { state: "wait", x: w.x, y: w.y, px: p.x, py: p.y, biteAt: g.d.playTime + wait, endAt: g.d.playTime + wait + NEEDS.biteWindow };
   g.emit({ t: "fish", state: "cast", item: rod.item });
-  g.hint("fishing", "Wait for a bite, then press {interact} at once to reel it in.");
+  g.hint("fishing", "Press {interact} when it bites.");
   return "";
 }
 
-/** Interact while the line is out: catch on a bite, else reel in empty. */
 export function reel(g: Game): "catch" | "miss" | "none" {
   const d = wd(g);
   const line = d.line;
@@ -112,7 +93,6 @@ function pick(g: Game, pool: Creature[]): Creature | undefined {
   return pool[pool.length - 1];
 }
 
-/** World hook: the bite comes and goes; walking off or attacking reels in. */
 export function tickFishing(g: Game): void {
   const d = wd(g);
   const line = d.line;

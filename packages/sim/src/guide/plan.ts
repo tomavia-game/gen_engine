@@ -1,16 +1,3 @@
-/**
- * The planner behind quest instructions and the guide.
- *
- * Every function turns a want (talk to someone, get an item, set a flag, pass a
- * gate) into a Plan: one plain imperative sentence and the spot to go to. In
- * instruction mode (`guiding` false) a plan describes the stage itself. In guide
- * mode the planner also works back through whatever stands in the way: a closed
- * exit, a locked door between the player and the spot, a gated chest or altar,
- * an item the stage needs first. The innermost reason wins, so the guide says why
- * its step comes next.
- *
- * Sentences use only names from the spec and positions from the built world.
- */
 import { placeInSentence, type Cond, type Objective, type Rule } from "@gen/spec";
 import type { QuestData } from "../data";
 import { Team, type Entity } from "../entity";
@@ -38,26 +25,15 @@ export interface Plan {
   text: string;
   reason: string;
   spot: Spot | null;
-  /** Open worlds: how to do this step (control tokens), when the step knows it. */
   how?: string;
-  /** The HOW_GUIDES key `how` was written from, so the guide can check it fits the step's text (guide/how.ts). */
   howKey?: string;
-  /** Open worlds: a live count for this step (2 of 5), when it has one. */
   progress?: { n: number; of: number };
 }
 
-/**
- * How many requirements deep the planner works back. Long story chains do not count
- * against it: the guide starts from the first unfinished mission of the chain (see
- * `chainFront` in guide/index.ts), so this only bounds nested needs (a key behind a door
- * behind a gate). The visiting set already stops cycles; this caps the cost.
- */
 const MAX_DEPTH = 8;
 
-/** "1 is" / "4 are", to say how many of something lie in a place. */
 const thereAre = (n: number) => `${n} ${n === 1 ? "is" : "are"}`;
 
-/** Verbs for using an object of each type. */
 const USE_VERB: Record<string, string> = {
   chest: "Open", door: "Open", switch: "Use", pressure_plate: "Stand on", torch: "Light", altar: "Use", portal: "Step into",
   sign: "Read", campfire: "Rest at", checkpoint: "Touch", breakable: "Break", pylon: "Destroy", push_block: "Push",
@@ -66,7 +42,6 @@ const USE_VERB: Record<string, string> = {
 export class Planner {
   private depth = 0;
   private visiting = new Set<string>();
-  /** Quests whose current stage is being planned (see `within`). */
   private planning = new Set<string>();
 
   constructor(readonly c: Ctx, readonly guiding: boolean, readonly fetching = false) {}
@@ -78,9 +53,6 @@ export class Planner {
     return this.c.g;
   }
 
-  /* --------------------------------------------------------------- helpers */
-
-  /** The `how` line for a step from the registry (open worlds only; "" elsewhere). */
   howFor(key: string, name = "", extra: Partial<HowCtx> = {}): string {
     const g = this.g;
     if (!g.spec.open) return "";
@@ -88,7 +60,6 @@ export class Planner {
     return fn ? fn({ g, name, driving: !!g.d.state.open?.vehicle, ...extra }) : "";
   }
 
-  /** Attach a `how` line to a plan before it goes through `go` (a blocker found there has its own). */
   withHow(plan: Plan, key: string, name = "", extra: Partial<HowCtx> = {}): Plan {
     if (this.g.spec.open && plan.how === undefined) (plan.how = this.howFor(key, name, extra)), (plan.howKey = key);
     return plan;
@@ -104,22 +75,14 @@ export class Planner {
     return this.k.placements(ref, kind).filter((p) => this.c.alive(p));
   }
 
-  /**
-   * "at the Post Office in Lowmarsh Village" when an NPC stands at a named landmark, else "in Lowmarsh Village".
-   * Worded from where the NPC stands now: one an escort took across the map (issue #74) is named at the landmark
-   * beside them there, not at their home, which the guide once sent the player back to.
-   */
   npcWhere(p: Placement): string {
     const near = (lm: { area: string; x: number; y: number } | undefined, x: number, y: number) => !!lm && lm.area === p.area && Math.abs(lm.x - x) < 8 && Math.abs(lm.y - y) < 8;
     const at = this.k.npcs.get(p.spawn.ref)?.at;
     const e = this.c.entity(p);
-    // Moved off their spawn (an escort, a walk): the landmark nearest where they stand, if one is close.
     const moved = !!e && !near({ area: p.area, x: p.spawn.x, y: p.spawn.y }, e.x, e.y);
     let lm: { area: string; x: number; y: number } | undefined;
     let id = "";
     if (moved) {
-      // The landmark's point in the NPC's own area: a building's landmark also has an anchor inside it, which
-      // `landmarkAt` may hold instead of the door on the open map.
       const anchors = this.g.world.areas[p.area]?.anchors ?? {};
       let best = Infinity;
       for (const lid of this.k.landmarks.keys()) {
@@ -132,13 +95,11 @@ export class Planner {
     if (lm) {
       const name = landmarkName(this.k, id);
       const where = this.c.where(p.area, lm);
-      // Inside the landmark's own building the place already names it ("in Vance Garage in Lamp Row").
       return where.toLowerCase().includes(name.toLowerCase()) ? where : `at ${name} ${where}`;
     }
     return this.c.where(p.area, this.c.pos(p));
   }
 
-  /** Conditions as the player would meet them now; chance never consumes the game's random numbers. */
   holds(conds: readonly Cond[]): boolean {
     for (const c of conds) {
       if (c.test === "chance") {
@@ -151,7 +112,6 @@ export class Planner {
     return true;
   }
 
-  /** Can talking to this dialogue's owner now reach the node or choice that runs `act`? */
   private dialogueGives(act: Act): boolean {
     if (act.home.type !== "dialogue") return false;
     const home = act.home;
@@ -181,17 +141,12 @@ export class Planner {
     return false;
   }
 
-  /** The choice text that runs an act, when it is a dialogue choice. */
   private choiceText(act: Act): string {
     if (act.home.type !== "dialogue" || act.home.choice < 0) return "";
     const h = act.home;
     return this.k.dialogues.get(h.dialogue)?.nodes.find((n) => n.id === h.node)?.choices[h.choice]?.text ?? "";
   }
 
-  /**
-   * Whether another answer to the question a choice belongs to ends the game as lost. A question of more than
-   * four answers is asked in pages ("accuse", "accuse_2", ...: compile pages it), so the pages count as one.
-   */
   private otherAnswerLoses(h: { dialogue: string; node: string; choice: number }): boolean {
     const stem = (id: string) => id.replace(/_\d+$/, "").slice(0, 36);
     const nodes = this.k.dialogues.get(h.dialogue)?.nodes ?? [];
@@ -205,7 +160,6 @@ export class Planner {
     return this.holds(r.if) ? r : null;
   }
 
-  /** Wrap a requirement: guard depth and cycles, and give its plan a reason when it has none. */
   sub(key: string, reason: () => string, fn: () => Plan | null): Plan | null {
     if (this.depth >= MAX_DEPTH || this.visiting.has(key)) return null;
     this.depth++;
@@ -220,13 +174,6 @@ export class Planner {
     }
   }
 
-  /* ----------------------------------------------------------- blockers */
-
-  /**
-   * Make sure the way to a plan's spot is open; otherwise plan what opens it.
-   * Null when something shut stands in the way and nothing can be found that opens it:
-   * the caller then tries another source, and the guide falls back to the stage.
-   */
   go(plan: Plan): Plan | null {
     if (!this.guiding || !plan.spot) return plan;
     const c = this.c;
@@ -250,14 +197,12 @@ export class Planner {
         }
         return plan;
       }
-      // Doors along an open route: here to the first exit, through each area, to the spot.
       let area = c.area;
       let at = { x: c.px, y: c.py };
       let fix: Plan | null | undefined;
       let lock: GateSpec | null = null;
       for (const ex of open) {
         const to = { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 };
-        // A locked door standing in the exit itself (the flood stops on the door, short of the exit).
         lock ??= this.exitDoorLock(area, ex);
         fix = this.doorFix(area, at, to);
         if (fix !== undefined) { lock = c.doorBetween(area, at, to).gate; break; }
@@ -269,10 +214,6 @@ export class Planner {
         if (fix !== undefined) lock = c.doorBetween(area, at, s).gate;
       }
       if (fix === undefined && !lock) return plan;
-      // A locked door that needs an item the player does not hold, while a shorter way is shut by
-      // something else (a dark passage the lantern opens): open that way instead. Otherwise the
-      // guide can send the player to a door that needs the very key it is fetching (the smoke
-      // detective's Guest Wing doors, its Brass Room Key behind them in the Wine Cellar).
       if (lock && (lock.kind === "key" || lock.kind === "items") && !gateOpen(this.g, lock)) {
         const any = c.route(c.area, s.area);
         if (any) {
@@ -293,7 +234,6 @@ export class Planner {
     return r === undefined ? plan : r;
   }
 
-  /** The gate of a shut, gated door that stands in an exit (within a tile of its rectangle), if any. */
   private exitDoorLock(area: string, ex: { rect: { x: number; y: number; w: number; h: number } }): GateSpec | null {
     const a = this.g.world.areas[area];
     if (!a || a.open) return null;
@@ -310,7 +250,6 @@ export class Planner {
     return null;
   }
 
-  /** undefined: no locked door on the way. Otherwise the plan that opens the first one (null if none is known). */
   private doorFix(area: string, from: { x: number; y: number }, to: { x: number; y: number }): Plan | null | undefined {
     const r = this.c.doorBetween(area, from, to);
     if (!r.door || !r.gate) return undefined;
@@ -319,7 +258,6 @@ export class Planner {
     return this.need(r.gate, what);
   }
 
-  /** What opens a gate. `what` names the shut thing: "the way to the Frozen Stair", "the Summit Gate". */
   need(gate: GateSpec, what: string, why = ""): Plan | null {
     const plan = this.needInner(gate, what, why);
     if (plan && this.g.spec.open && !plan.how) (plan.how = this.howFor(`gate:${gate.kind}`, what, { gate })), (plan.howKey = `gate:${gate.kind}`);
@@ -355,8 +293,6 @@ export class Planner {
     return flagOpens(this.k, flag);
   }
 
-  /* -------------------------------------------------------------- wants */
-
   talk(npc: string, purpose = ""): Plan | null {
     const p = this.c.nearest(this.alive(npc, "npc"));
     if (!p) return null;
@@ -372,16 +308,8 @@ export class Planner {
     return this.go(this.withHow({ text: sentence(`Defeat ${name} ${this.c.where(p.area, this.c.pos(p))}${purpose}`), reason: "", spot: this.spot(p, name) }, "step:fight", name));
   }
 
-  /**
-   * Defeat n enemies of these kinds (any hostile when `refs` is empty), the nearest first.
-   * `say` words the step from where the foe is ("Defeat 2 Tusk Boars in Fernwood"); it is
-   * applied before the way there is checked, so a detour found on the way (a seal to break,
-   * the tool for it) keeps its own words, reason and how line rather than the fight's.
-   */
   hunt(refs: string[], n: number, region = "", purpose = "", say?: (where: string) => string, skip?: ReadonlySet<number>): Plan | null {
     const c = this.c;
-    // The foes near the player, nearest first. In an open world one across a shut district crossing (a thug in
-    // a sealed district) is not the one to send them after while another, live or not yet streamed in, is in reach.
     const near: { d: number; id: number; x: number; y: number; ref: string }[] = [];
     if (!region || region === c.region) {
       for (const e of this.g.d.state.entities as Entity[]) {
@@ -392,14 +320,6 @@ export class Planner {
       }
       near.sort((a, b) => a.d - b.d || a.id - b.id);
     }
-    // A door that stays shut until the enemies by it are down (a `clear` gate), held shut by enemies none of
-    // whom is one of those asked for: the step is to defeat them, and the reason says the door opens then.
-    // Without it the guide pointed through the wall at a foe in the next room and the player (and the bot: a
-    // stored game softlocked there) could not tell why the door was shut.
-    // Only when none of those asked for can be walked to now (world/reach.ts: a flood over the live grid, where
-    // shut doors are solid): with one in reach (the player's own room, or another through an open door, while a
-    // sealed room holds other foes behind its shut door) the step stays the foe asked for. Planning for another
-    // area than the loaded one keeps the old test: sharing the player's room (without rooms: standing near).
     const loaded = c.area === this.g.area.id;
     const proom = loaded ? "" : this.g.roomOf(c.px, this.g.side ? c.py - 0.1 : c.py);
     const mask = walkMask(this.g.player.mask);
@@ -434,8 +354,6 @@ export class Planner {
     const liveStep = (e: { id: number; x: number; y: number; ref: string }) => () =>
       step(c.area, { area: c.area, x: e.x, y: e.y, entity: e.id, label: indefinite(enemyName(this.k, e.ref)) }, e.ref);
     const placedStep = (p: Placement) => () => step(p.area, this.spot(p, indefinite(enemyName(this.k, p.spawn.ref))), p.spawn.ref);
-    // Candidates, best first: the nearest live foe in reach now; else the nearest placed one in reach, then the
-    // nearest live foe at all; then (guiding) the nearest placement in each region, at most four.
     const cands: (() => Plan)[] = [];
     const live = near.find((x) => reach(x));
     if (live) cands.push(liveStep(live));
@@ -446,7 +364,6 @@ export class Planner {
     if (!live && near[0]) cands.push(liveStep(near[0]));
     const best = c.nearest(list);
     if (best) {
-      // One placement per region (the nearest there), at most four, keeps the cost of the check bounded.
       const order = [best];
       const seen = new Set([c.regionOfPlacement(best)]);
       if (this.guiding) for (const p of [...list].sort((x, y) => c.distance(x) - c.distance(y))) {
@@ -457,9 +374,6 @@ export class Planner {
       }
       for (const p of order) if (p !== inReach) cands.push(placedStep(p));
     }
-    // Guiding: a foe the player can walk to now beats a nearer one past a shut crossing (the seal of the
-    // next district): the fight is the step, not breaking a seal for it. Only when every foe is shut away
-    // is the way to the nearest worked back through, and then that detour keeps its own words.
     let first: Plan | null | undefined;
     for (const make of cands) {
       const own = make();
@@ -470,13 +384,11 @@ export class Planner {
     return first ?? null;
   }
 
-  /** No route guide (a shut district crossing of an open world) stands between the player and this spot. */
   reachableNow(s: Spot): boolean {
     for (const route of ROUTE_GUIDES) if (route(this, s) !== undefined) return false;
     return true;
   }
 
-  /** Use the nearest usable object with this id or type. */
   useObject(ref: string, n = 1, verbText = ""): Plan | null {
     const list = this.alive(ref, "object");
     const p = this.c.nearest(list);
@@ -502,7 +414,6 @@ export class Planner {
     return this.go(this.withHow({ text: sentence(`${verb} ${what} ${this.c.where(p.area, this.c.pos(p))}`), reason: "", spot: this.spot(p, label) }, key, label));
   }
 
-  /** Go to a region. `say` replaces "Reach <name>" for the step itself (a detour on the way keeps its own words). */
   reachRegion(region: string, say = ""): Plan | null {
     const c = this.c;
     const district = districtSpot(this.g, region, c.px, c.py);
@@ -537,7 +448,6 @@ export class Planner {
     const a = this.g.world.areas[lm.area]!;
     const name = landmarkName(this.k, id);
     if (a.open) {
-      // Points of interest carry their names on the map: the district is enough to say where.
       return this.go(this.withHow({ text: sentence(`Reach ${name} ${this.c.where(lm.area, lm)}`), reason: "", spot: { area: lm.area, x: lm.x, y: lm.y, label: name } }, "step:reach", name));
     }
     const region = this.k.regionName(a.regionId);
@@ -606,13 +516,11 @@ export class Planner {
     return { loose: [], spots: [] };
   }
 
-  /** Get n of an item (counting what is held): pickups and containers first, then people, shops, quests, foes and rules. */
   acquire(item: string, n: number): Plan | null {
     const k = this.k;
     const c = this.c;
     const need = Math.max(1, n - c.inv(item));
     const one = itemOne(k, item);
-    // Loose copies lying here (drops included).
     let loose: { id: number; x: number; y: number } | undefined;
     let ld = Infinity;
     const { loose: lying, spots } = this.copies(item);
@@ -637,7 +545,6 @@ export class Planner {
       const area = loose ? c.area : p!.area;
       const at = loose ?? c.pos(p!);
       const region = c.regionAt(area, at);
-      // Copies in the same region: live ones here (drops included), spawns in its other areas.
       let sameRegion = spots.filter((q) => q.area !== c.area && c.regionOfPlacement(q) === region).length;
       if (region === c.region) for (const e of lying) if (c.regionAt(c.area, e) === region) sameRegion++;
       const there = c.where(area, at);
@@ -749,11 +656,7 @@ export class Planner {
     for (const act of acts) {
       let plan: Plan | null = null;
       if (act.home.type === "dialogue" && this.dialogueGives(act)) {
-        // When more than one answer at the same point sets the flag, the decision is the
-        // player's: say there is a choice to make, never which answer to give.
         const h = act.home;
-        // The same when another answer to the question loses the game (a mystery's accusation, #272): naming
-        // the right answer in the guide would give the game's one decision away.
         const open = h.choice >= 0 && (acts.some((b) => b.home.type === "dialogue" && b.home.dialogue === h.dialogue && b.home.node === h.node && b.home.choice >= 0 && b.home.choice !== h.choice)
           || this.otherAnswerLoses(h));
         const choice = open ? "" : this.choiceText(act);
@@ -783,22 +686,14 @@ export class Planner {
     return this.go(this.withHow({ text, reason: "", spot: this.spot(block, what) }, "step:push", what));
   }
 
-  /** Finish a quest: its current stage when active, else whatever starts it. */
   questDone(qid: string): Plan | null {
     const q = this.g.d.quests.find((x) => x.id === qid);
     if (!q || q.state === "done") return null;
     if (q.state !== "active") return this.startQuest(qid);
-    // Its stage is being planned already: finishing it is no way to what that stage needs.
     if (this.planning.has(qid)) return null;
     return this.within(qid, () => this.stage(qid, q));
   }
 
-  /**
-   * Plan with a quest marked as the one being worked on. While its stage is planned the quest is no source
-   * for what that stage needs: "First Drop pays Creds" is no way to the coin First Drop asks the player to
-   * hand over, and neither is a later mission that opens once First Drop is done.
-   */
-  /** Is this quest's current stage what is being planned right now? */
   isPlanning(qid: string): boolean {
     return this.planning.has(qid);
   }
@@ -839,7 +734,6 @@ export class Planner {
     return null;
   }
 
-  /** What makes a not-yet-fired rule fire. */
   private byRule(i: number): Plan | null {
     const r = this.ruleLive(i);
     if (!r) return null;
@@ -872,9 +766,6 @@ export class Planner {
     });
   }
 
-  /* ------------------------------------------------------------ stages */
-
-  /** The plan for a quest's current stage. */
   stage(qid: string, q: QuestData): Plan | null {
     const st = this.k.quests.get(qid)?.stages[q.stage];
     if (!st) return null;
@@ -909,15 +800,12 @@ export class Planner {
         return this.useObject(o.to, 1, `Place ${what} on`);
       }
       case "collect": {
-        // Copies already gained and used up on the spot (armour worn, GameData.gained) and copies already
-        // handed in for a later deliver stage of this quest count toward the stage, so they are not asked for again.
         const had = (this.g.d.gained?.[o.ref] ?? 0) + (q ? handedInLater(this.g, q, o.ref) : 0);
         if (this.guiding || o.n === 1) return this.acquire(o.ref, Math.max(1, o.n - had));
         return this.collectMany(o, progress);
       }
       case "defeat": {
         if (k.bosses.has(o.ref)) return this.fight(o.ref);
-        // The count words the step itself; a detour on the way (a seal, the tool to break it) keeps its own words and how line.
         return this.hunt([o.ref], o.n, "", "", o.n > 1 ? (where) => `Defeat ${enemyCount(k, o.ref, o.n)} ${where}${progressOf(progress, o.n)}` : undefined);
       }
       case "activate": {
@@ -928,11 +816,9 @@ export class Planner {
       case "reach":
         return k.regions.has(o.ref) ? this.reachRegion(o.ref) : this.reachLandmark(o.ref);
       case "survive": {
-        // In a game with waves, survive counts waves cleared (logic/quests.ts), and the waves start in the wave room.
         const waves = waveRegions(this.g.spec);
         if (!waves.length) return { text: sentence(`Survive for ${o.n} ${o.n === 1 ? "second" : "seconds"}`), reason: "", spot: null };
         const what = `Survive ${o.n} ${o.n === 1 ? "wave" : "waves"}`;
-        // The arena here while it still has waves to come; once it is done, a wave region that still has some.
         const here = waves.find((x) => x.id === c.region && this.waveAreasLeft(x.id)) ?? (waves.some((x) => this.waveAreasLeft(x.id)) ? undefined : waves.find((x) => x.id === c.region));
         if (here) {
           const at = this.g.d.wave ? undefined : this.g.area.anchors.waves;
@@ -948,13 +834,10 @@ export class Planner {
         const p = c.nearest(this.alive(o.ref, "object"));
         if (!p) return null;
         const name = definite(k.objectName(p));
-        // Time counts only while enemies attack it (logic/defend.ts), so the count shows once it has begun.
         return this.go({ text: sentence(`Protect ${name} ${c.where(p.area, c.pos(p))} for ${o.n} ${o.n === 1 ? "second" : "seconds"}${progress > 0 ? progressOf(progress, o.n) : ""}`), reason: "", spot: this.spot(p, name) });
       }
       case "clear": {
         const foes = k.regions.get(o.ref)?.enemies.map((e) => e.enemy) ?? [];
-        // A boss a later stage of the mission fights, and what he summons, are not part of this clear
-        // (logic/quests.ts clearSpares): neither counted nor pointed at, so the step does not flip to him.
         const spare = clearSpares(this.g, q);
         const skip = new Set<number>();
         let left = 0;
@@ -968,8 +851,6 @@ export class Planner {
         const text = `Defeat every enemy ${inPlace(k.regionName(o.ref))}${left ? ` (${left} left)` : ""}`;
         const plan = this.hunt(foes, 0, o.ref, "", () => text, skip);
         if (plan) return plan;
-        // Otherwise a region is clear only once its boss is down too. With the others gone the boss is
-        // the step, said by name: "every enemy" with nobody left to point at tells the player nothing.
         const boss = k.regions.get(o.ref)?.boss;
         const last = boss && !spare.includes(boss) ? this.fight(boss) : null;
         if (last) return last;
@@ -981,13 +862,11 @@ export class Planner {
     }
   }
 
-  /** Does an area of this region still have its waves to come? */
   private waveAreasLeft(region: string): boolean {
     for (const id in this.g.world.areas) if (this.g.world.areas[id]!.regionId === region && !this.g.d.areas[id]?.objs.waves?.done) return true;
     return false;
   }
 
-  /** "Collect 5 Ember Shards in the Pinewood (2 of 5)." and where more come from when none lie around. */
   private collectMany(o: Objective, progress: number): Plan | null {
     const k = this.k;
     const c = this.c;

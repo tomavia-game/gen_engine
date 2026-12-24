@@ -1,24 +1,3 @@
-// #126: in a boss fight the HUD must not cover the player. Opens the real player (dev/player.html)
-// on a boss fight and, at a desktop size and a phone held sideways (touch), checks from DOM rects
-// and the player's projected collider (`__genPlayer.project`) that:
-//   player-clear   no visible HUD box (boss bar, bark caption, tracker, hint, banners, status,
-//                  ability slots) covers the player at any of --samples moments of the fight,
-//                  with the bark caption up the whole time;
-//   no-collisions  with the boss bar, a bark, the region banner, a hint, the wave counter and a
-//                  timer up at once, no two of them, the tracker, the status column or the pause
-//                  and help buttons (the touch top row) intersect.
-// Games: `clockwork` is Tick Tock Climb from the 2026-12-14 study (side view; spec, assets and
-// balance in scripts/fixtures/study/clockwork-mouse.bundle.json, the fight loaded from the
-// study's saved state states/boss-brass_owl.json, copied beside it); `lanternfox` is the
-// top_lanternfox fixture, put at its boss the way the verification bot met it
-// (packages/verify/scripts/boss-start.ts). Touch controls themselves are left out of the
-// cover test: they are translucent and sit where the thumbs are, by design.
-//
-// Usage (one browser at a time on the build machine):
-//   scripts/heavy.sh --browser node packages/runtime/scripts/boss-hud-check.mjs --out DIR
-// Options: --games clockwork,lanternfox  --sizes desktop,phone  --samples 8
-// Prints one PASS or FAIL line per step and exits non-zero on a FAIL. Screenshots at
-// deviceScaleFactor 1 in --out. Software WebGL runs far below real time: waits are on sim ticks.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -42,7 +21,6 @@ const port = Number(arg("port", "5191"));
 const SIZES = {
   desktop: { width: 1280, height: 800, touch: false },
   phone: { width: 844, height: 390, touch: true },
-  // Windows tall or narrow for their text size (review A1: the top-centre column fell to a few pixels there).
   tall: { width: 960, height: 1080, touch: false },
   small: { width: 800, height: 600, touch: false },
   xga: { width: 1024, height: 768, touch: false },
@@ -51,11 +29,9 @@ const SIZES = {
 await mkdir(out, { recursive: true });
 await mkdir(join(here, "../dev/dist/games"), { recursive: true });
 
-/** Each game: the page query, and how to put the player in the fight once the game is playing. */
 async function setup(game) {
   if (game === "clockwork") {
     const bundle = JSON.parse(await readFile(join(here, "fixtures/study/clockwork-mouse.bundle.json"), "utf8"));
-    // Library art from the repo's library/ (98 of its 100 assets are there); the rest are placeholders.
     bundle.assets.base = "/library/";
     await writeFile(join(here, "../dev/dist/games/study_clockwork.json"), JSON.stringify(bundle));
     const st = JSON.parse(await readFile(join(here, "fixtures/study/clockwork-mouse.boss-brass_owl.json"), "utf8"));
@@ -86,7 +62,6 @@ const say = (ok, step, detail) => {
   console.log(l);
 };
 
-/** The boxes the player could be hidden behind, and those that must not meet each other. */
 const COVER = [".gx-boss", ".gx-bark", ".gx-tc>*", ".gx-bc>*", ".gx-center>*", ".gx-tl>*", ".gx-tr>*", ".gx-br>*"];
 const MEET = [".gx-boss", ".gx-bark", ".gx-wave", ".gx-timer", ".gx-hint", ".gx-center>*", ".gx-quests", ".gx-trbtns", ".gx-tl>*", ".gx-interact"];
 
@@ -98,7 +73,7 @@ async function run(game, sizeName) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route(/^https:\/\//, (r) => r.abort());
-  await page.goto(`http://localhost:${port}/player.html?${g.query}&renderer=2d`);
+  await page.goto(`http://localhost:${port}/player.html?${g.query}&renderer=2d&hud=classic`);
   await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 600000 });
   const ctl = (fn, a) => page.evaluate(fn, a);
   const S = () => ctl(() => {
@@ -115,7 +90,7 @@ async function run(game, sizeName) {
     await page.keyboard.press(s.mode === "intro" ? "Escape" : "Enter");
     await page.waitForTimeout(500);
   }
-  await page.keyboard.press("Enter"); // the goal card
+  await page.keyboard.press("Enter");
   await ctl((load) => {
     const p = document.querySelector("[data-gen-player]").__genPlayer;
     if (load.sim) {
@@ -126,11 +101,9 @@ async function run(game, sizeName) {
     p.sim.inject({ godMode: true });
   }, g.load);
   await page.waitForFunction(() => !!document.querySelector("[data-gen-player]").__genPlayer.state.boss, null, { timeout: 600000, polling: 200 });
-  // A phone is played by touch: one tap on the play field switches the HUD to its touch layout.
   if (sz.touch) await page.touchscreen.tap(sz.width * 0.5, sz.height * 0.3);
   await waitTicks(90);
   const kind = await ctl(() => document.querySelector(".gx-ui")?.getAttribute("data-kind"));
-  // The phone run must be reading the touch layout, or its boxes say nothing about a phone.
   if (sz.touch) {
     const touchUp = await ctl(() => !!document.querySelector(".gx-touch"));
     say(kind === "touch" && touchUp, `${tag} touch-layout`, kind === "touch" && touchUp ? "the HUD is in its touch layout and the touch controls are present" : `data-kind is ${kind}, touch controls ${touchUp ? "present" : "absent"}`);
@@ -142,9 +115,6 @@ async function run(game, sizeName) {
     p.store.publish(p.sim.state, ev, false);
   }, events);
   const bark = { t: "boss", ref: g.boss, state: "phase", phase: 1, bark: "Then my shield falls and you can hit me!" };
-  // The HUD's notices (caption, banner, hint) expire on wall time, and a software-rendered frame
-  // can take seconds: the HUD's clock is held still while the check measures, so what it put up
-  // stays up. The sim steps on animation-frame time, which this does not touch.
   const freeze = (on) => ctl((f) => {
     const perf = window.performance;
     if (f && !perf.__now) {
@@ -158,9 +128,6 @@ async function run(game, sizeName) {
   }, on);
   await freeze(true);
 
-  // ---- player-clear: the player stands at SAMPLES places across the boss room (the camera's
-  // bounds), on its floor in side view (dropped from where it stands now) and along its lower
-  // half in top view, with the caption up.
   const spots = await ctl((n) => {
     const p = document.querySelector("[data-gen-player]").__genPlayer;
     const s = p.state;
@@ -174,7 +141,6 @@ async function run(game, sizeName) {
       const ys = side ? [pe.y - 0.6] : [b.y + b.h * 0.8, b.y + b.h * 0.65, b.y + b.h * 0.5];
       const y = ys.find((yy) => !p.sim.solidAt(x, yy) && !p.sim.solidAt(x, yy - 0.5));
       if (y !== undefined) out.push({ x, y });
-      // Top view (review A8): also the lowest row the player can stand on, where the bottom stack is nearest.
       if (!side) {
         for (let yy = b.y + b.h - 0.5; yy > b.y + b.h * 0.8; yy -= 0.5) {
           if (!p.sim.solidAt(x, yy) && !p.sim.solidAt(x, yy - 0.5)) {
@@ -191,7 +157,6 @@ async function run(game, sizeName) {
     await ctl((pos) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject({ pos }), spots[i]);
     await waitTicks(45);
     await publish([bark]);
-    // The caption is drawn on the HUD's next frame, which software rendering can delay: wait for it, then assert it below.
     await page.waitForSelector(".gx-bark", { timeout: 20000 }).catch(() => null);
     await page.waitForTimeout(150);
     const r = await ctl((sel) => {
@@ -235,7 +200,6 @@ async function run(game, sizeName) {
     ? `${covered.length} of ${spots.length} places: ${covered.slice(0, 3).join("; ")}`
     : `the player is clear of every HUD box at ${spots.length} places across the ${bossName} room${spots.some((p) => p.lowest) ? ` (${spots.filter((p) => p.lowest).length} on the lowest walkable row)` : ""}`);
 
-  // ---- no-collisions: everything the fight can show at once, the sim held still.
   await ctl(() => {
     const p = document.querySelector("[data-gen-player]").__genPlayer;
     const real = p.sim;
@@ -285,7 +249,6 @@ async function run(game, sizeName) {
     const shown = ["gx-boss", "gx-bark", "gx-wave", "gx-hint", "gx-banner"].filter((c) => !els.some((x) => x.e.classList.contains(c)));
     return { out, missing: shown, n: els.length };
   }, MEET);
-  // ---- column: the top-centre column and the boss bar in it keep a readable width at every size.
   const col = await ctl(() => {
     const em = parseFloat(getComputedStyle(document.querySelector(".gx-ui")).fontSize);
     const root = document.querySelector(".gx-root").getBoundingClientRect();

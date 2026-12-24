@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { guideGoal } from "./director";
 import type { OpenBot } from "./bot";
 
-/** Just what guideGoal reads: the guide's line and target, and the entity it points at. */
 const botAt = (instruction: string, variant: string, gate?: { kind: string; ref: string; n: number }): OpenBot =>
   ({
     spec: { objects: [{ id: "thing", type: variant, ...(gate ? { gate } : {}) }] },

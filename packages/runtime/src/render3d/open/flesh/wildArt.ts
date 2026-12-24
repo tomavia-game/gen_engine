@@ -1,9 +1,3 @@
-/**
- * Code-drawn art for V1's layer (wild.ts): an animal silhouette in the colour its look
- * names, crop stalks per growth stage, and the heart over tame animals. Used until (or
- * instead of) library art; drawn once per key and cached by the texture bridge.
- */
-
 const COLORS: [RegExp, string][] = [
   [/\bwhite|snow|pale|cream\b/, "#ece6da"],
   [/\bblack|dark|raven\b/, "#2e2a2a"],
@@ -16,7 +10,6 @@ const COLORS: [RegExp, string][] = [
   [/\bblue\b/, "#4b6c9a"],
 ];
 
-/** The colour a look's tags name ("orange fox pup" is orange), else a warm brown. */
 export function lookColor(tags: string): string {
   const s = tags.toLowerCase();
   for (const [re, c] of COLORS) if (re.test(s)) return c;
@@ -36,12 +29,10 @@ function shade(hex: string, k: number): string {
   return `rgb(${f((n >> 16) & 255)},${f((n >> 8) & 255)},${f(n & 255)})`;
 }
 
-/** A four-legged animal facing right (a bird for nothing else; every land kind is a quadruped here). */
 export function drawAnimal(kind: string, color: string): HTMLCanvasElement {
   const [c, g] = canvas(128, 102);
   const dark = shade(color, 0.6);
   g.lineCap = "round";
-  // Legs.
   g.strokeStyle = dark;
   g.lineWidth = 9;
   for (const x of [34, 48, 78, 92]) {
@@ -50,12 +41,10 @@ export function drawAnimal(kind: string, color: string): HTMLCanvasElement {
     g.lineTo(x, 98);
     g.stroke();
   }
-  // Body.
   g.fillStyle = color;
   g.beginPath();
   g.ellipse(62, 54, 40, 21, 0, 0, Math.PI * 2);
   g.fill();
-  // Neck and head; a steed's neck is longer.
   const tall = kind === "steed" ? 1.3 : 1;
   g.beginPath();
   g.moveTo(90, 50);
@@ -67,7 +56,6 @@ export function drawAnimal(kind: string, color: string): HTMLCanvasElement {
   g.beginPath();
   g.ellipse(112, 50 - 26 * tall, 13, 9, 0.3, 0, Math.PI * 2);
   g.fill();
-  // Ear and eye.
   g.fillStyle = dark;
   g.beginPath();
   g.moveTo(104, 40 - 26 * tall);
@@ -78,7 +66,6 @@ export function drawAnimal(kind: string, color: string): HTMLCanvasElement {
   g.beginPath();
   g.arc(115, 47 - 26 * tall, 2.4, 0, Math.PI * 2);
   g.fill();
-  // Tail.
   g.strokeStyle = dark;
   g.lineWidth = kind === "pet" ? 10 : 6;
   g.beginPath();
@@ -88,7 +75,6 @@ export function drawAnimal(kind: string, color: string): HTMLCanvasElement {
   return c;
 }
 
-/** Crop stalks: short green shoots at the first stage, tall gold heads when grown. */
 export function drawCrop(stage: number, stages: number): HTMLCanvasElement {
   const [c, g] = canvas(64, 64);
   const f = Math.max(0, Math.min(1, stage / Math.max(1, stages)));

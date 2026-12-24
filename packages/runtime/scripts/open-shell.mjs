@@ -1,19 +1,3 @@
-// Play an open-world game in the real player shell (<GamePlayer>: the real world from buildWorld,
-// the real sim, the real HUD, keyboard input) in headless Chromium, and screenshot it: the start,
-// a minute of walking toward the guide's target (steering by turning the camera, so every step is
-// camera-relative), dusk, night, driving (city), an interior (city), a turned camera. Also checks
-// that "up" walks away from the camera at several camera headings, and records the renderer's
-// counters at each shot.
-//
-// Usage (one browser at a time on the build machine):
-//   scripts/heavy.sh --browser node packages/runtime/scripts/open-shell.mjs --game open_saltmarrow --seed 1 --out DIR
-// Options: --size 1280x720, --renderer 3d|auto|2d (default 3d: no slow-frame fallback), --quality low|high,
-//   --only start,walk,...  (step names), --minute <ticks of walking> (default 3600),
-//   --beats (play the first ten minutes beat by beat instead: open-beats.mjs; then night, barriers, interior),
-//   --touch (a phone: touch emulated, the HUD in its touch layout; use with --size 390x844 or 844x390),
-//   --camera overhead|chase|first (F1: the camera mode, set as the player's remembered choice; the
-//   shot names get the mode; survival games add a "mine" shot facing a block).
-// Headless software WebGL runs far below real time: every wait is on sim ticks or renderer counters.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -39,7 +23,6 @@ const quality = arg("quality", "");
 const only = arg("only", "");
 const minute = Number(arg("minute", "3600"));
 const port = Number(arg("port", "5187"));
-// Generated games (build-open3d.ts --spec <file> <name>) play the city or the survival beats by their family.
 const bundleFile = join(root, `dev/dist/open3d/${game}.json`);
 const city = game === "open_saltmarrow" || (existsSync(bundleFile) && JSON.parse(readFileSync(bundleFile, "utf8")).spec?.open?.family === "city");
 const beats = process.argv.includes("--beats");
@@ -71,13 +54,10 @@ try {
     Node.prototype.appendChild = function (n) { if (n.tagName === "CANVAS") window.__ins.push("app " + new Error().stack.split("\n").slice(2, 5).join(" | ")); return ac.call(this, n); };
     Element.prototype.remove = function () { if (this.tagName === "CANVAS") window.__ins.push("rm " + new Error().stack.split("\n").slice(2, 4).join(" | ")); return rm.call(this); };
   });
-  // The camera choice is the remembered one a player makes in the pause menu, kept per game
-  // (player/camera.ts): answer every game's key with the mode asked for.
   if (camera) await page.addInitScript((m) => { const g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return String(k).startsWith("gx.camera:") ? m : g.call(this, k); }; }, camera);
   const q = `bundle=../open3d/${game}&seed=${seed}&renderer=${renderer}${quality ? `&quality=${quality}` : ""}`;
   await page.goto(`http://localhost:${port}/player.html?${q}`);
 
-  // Everything below reads the shell through the DOM hook GamePlayer leaves for tests.
   const ctl = (fn, a) => page.evaluate(fn, a);
   const S = () => ctl(() => {
     const c = document.querySelector("[data-gen-player]").__genPlayer;
@@ -102,11 +82,9 @@ try {
     }
   };
   const settle = async () => {
-    // Streaming has caught up around the camera and the open world's art has loaded.
     await page.waitForFunction(() => {
       const r = document.querySelector("[data-gen-player]")?.__genPlayer?.renderer;
       const o = r?.open;
-      // Back from an interior the open world is rebuilt: wait for it, not for the room's renderer.
       const c = document.querySelector("[data-gen-player]").__genPlayer;
       const wantOpen = !!c.builtWorld?.areas[c.state?.areaId]?.open;
       if (wantOpen && !o) return false;
@@ -115,8 +93,6 @@ try {
     await ctl(() => document.querySelector("[data-gen-player]").__genPlayer.renderer?.open?.artReady);
     await waitTicks(20);
   };
-  // On a phone the keys the script plays with switch the HUD to keyboard; a touch on an empty spot of
-  // the world before each shot brings back the touch layout a player would see.
   const touchBack = async () => {
     if (!touch) return;
     await page.touchscreen.tap(W * 0.5, H * 0.32);
@@ -136,7 +112,6 @@ try {
   const down = (k) => page.keyboard.down(k);
   const up = (k) => page.keyboard.up(k);
 
-  // Title, intro and briefing: confirm until the game is playing and no dialogue is open.
   await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 300000 });
   const raw = async (name) => {
     await touchBack();
@@ -147,7 +122,6 @@ try {
     console.log(file, JSON.stringify({ tick: s.tick, mode: s.mode, menu: s.menu }));
   };
   if (beats) {
-    // The title card and the intro as the player first sees them.
     await page.waitForFunction(() => !!document.querySelector("[data-gen-player]")?.__genPlayer?.renderer, null, { timeout: 600000, polling: 500 });
     await page.waitForTimeout(1500);
     await raw("title");
@@ -164,22 +138,17 @@ try {
     await page.keyboard.press(s.dlg ? "KeyE" : "Enter");
     await page.waitForTimeout(700);
   }
-  // On a phone the input switches to touch with the first touch on the game.
   if (touch) await page.touchscreen.tap(W / 2, H * 0.45);
   await page.focus("[data-gen-player]", { timeout: 300000 });
   console.log("playing:", JSON.stringify(await S()));
   await shot("start");
   if (only === "start") throw new Error("probe done");
   if (renderer === "auto") {
-    // Software GL is always slow: the shell must fall back to 2D by itself, keep the game, say so once
-    // and offer the way back; then the pause menu setting switches again.
     const before = await S();
     await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.kind === "2d", null, { timeout: 600000, polling: 500 });
     await page.waitForSelector("[data-gen-fallback]", { timeout: 60000 });
-    // The notice stays 15 s of real time; headless software rendering is slow, so read it at once.
     const notice = await page.textContent("[data-gen-fallback]");
     await page.screenshot({ path: join(out, `${tag}_fallback_2d.png`) });
-    // Keep the notice for the Back to 3D click below (it would time out while the slow page answers).
     const back = await ctl(() => !!document.querySelector("[data-gen-fallback] button"));
     const after = await S();
     report.checks.fallback = {
@@ -187,7 +156,6 @@ try {
       moved: Math.hypot(after.x - before.x, after.y - before.y), canvases: await ctl(() => document.querySelectorAll("[data-gen-player] > canvas").length),
     };
     console.log("fallback:", JSON.stringify(report.checks.fallback), "button still shown:", back);
-    // Back to 3D through the pause menu's setting, which keeps the same choice as the notice's button.
     await page.keyboard.press("Escape");
     await page.waitForSelector("[data-gx-graphics]", { timeout: 120000 });
     await page.click("[data-gx-graphics]");
@@ -196,7 +164,6 @@ try {
     await settle();
     report.checks.backTo3d = { kind: (await S()).kind, notice: !!(await page.$("[data-gen-fallback]")) };
     await page.screenshot({ path: join(out, `${tag}_back_3d.png`) });
-    // The pause menu's Graphics setting again, to 2D.
     await page.keyboard.press("Escape");
     await page.waitForSelector("[data-gx-graphics]", { timeout: 60000 });
     await page.screenshot({ path: join(out, `${tag}_pause_graphics.png`) });
@@ -234,9 +201,7 @@ try {
       return !!b;
     }, item);
     const h = { page, ctl, S, shot, raw, inject, waitTicks, down, up, steer: (t, target) => steer(t, target), aimAt, selectBuild, report, city };
-    // --after-play: only what follows the play (night, barriers, the interior), for a quick look.
     if (!process.argv.includes("--after-play")) await playBeats(h);
-    // Night where the player stands, then (city) in the towers of the centre.
     await inject({ hour: city ? 21.5 : 22.5 });
     await waitTicks(20);
     await shot("night_here");
@@ -265,13 +230,10 @@ try {
         await shot(`night_${k}`);
       }
       await inject({ hour: 10 });
-      // A cut-away building by day: walk along a street with buildings between camera and player.
     }
     await inject({ hour: city ? 11 : 10 });
     await barriers(h);
   }
-  // "Up" walks away from the camera at any heading: turn, walk, compare. In the open (the middle of the
-  // widest road near the start, or the start in the wilds), so no wall deflects the walk.
   const home = await S();
   const open = beats ? null : await ctl(([sx, sy]) => {
     const a = document.querySelector("[data-gen-player]").__genPlayer.builtWorld.areas.open;
@@ -303,8 +265,6 @@ try {
     const b = await S();
     const dx = b.x - a.x, dy = b.y - a.y;
     const moved = Math.hypot(dx, dy);
-    // Camera forward on the ground for the heading held when the walk began (clockwise from north,
-    // y down): (sin yaw, -cos yaw). A wall in the way deflects the walk, so the start is in the open.
     const fx = Math.sin(a.yaw), fy = -Math.cos(a.yaw);
     const err = moved > 0.3 ? (Math.acos(Math.max(-1, Math.min(1, (dx * fx + dy * fy) / moved))) * 180) / Math.PI : null;
     dirs.push({ yawDeg: +((b.yaw * 180) / Math.PI).toFixed(1), moved: +moved.toFixed(2), errDeg: err === null ? null : +err.toFixed(1) });
@@ -314,7 +274,6 @@ try {
   if (!beats) await shot("turned");
   if (open) await inject({ pos: { x: home.x, y: home.y } });
 
-  // A minute of play toward the guide's target, steering by turning the camera (X and Z) and holding W.
   async function steer(ticks, target = null, stopArea = null) {
     let left = ticks;
     await down("KeyW");
@@ -344,7 +303,6 @@ try {
     await shot("walk");
   }
 
-  // Dusk and night where the player stands.
   if (!beats) {
     await inject({ hour: city ? 19.2 : 19.4 });
     await shot("dusk");
@@ -354,7 +312,6 @@ try {
   }
 
   if (!city && !beats && camera) {
-    // Survival: face the nearest block and mine it (first person shows the tool swing).
     const blk = await ctl(() => {
       const c = document.querySelector("[data-gen-player]").__genPlayer;
       const s = c.state, pe = s.entities.find((e) => e.id === s.player.entity);
@@ -381,10 +338,8 @@ try {
   }
 
   if (city) {
-    // Driving: a car of the game's own, owned, then accelerate and steer along the street.
     const veh = await ctl(() => document.querySelector("[data-gen-player]").__genPlayer.spec.vehicles?.find((v) => v.kind === "car")?.id);
     if (veh && open) {
-      // From one end of that road toward the other, steering by "where I want to go" as a pad player does.
       await inject({ pos: open.a });
       await inject({ vehicle: veh });
       await waitTicks(10);
@@ -402,7 +357,6 @@ try {
       await up("KeyW");
       await inject({ hour: 10 });
     }
-    // An interior entered on foot through its door, as a player does.
     const door = await ctl(() => {
       const w = document.querySelector("[data-gen-player]").__genPlayer.builtWorld;
       const a = w.areas.open;
@@ -415,7 +369,6 @@ try {
       await inject({ pos: door.door });
       await waitTicks(30);
       await steer(600, door.exit, "open");
-      // A parked vehicle or a passer-by can block the door: then go in by injection, as a test would.
       if ((await S()).area === "open") await inject({ area: door.to });
       await waitTicks(90);
       await shot("interior");

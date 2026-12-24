@@ -1,8 +1,3 @@
-/**
- * GameSpec -> open-world authoring sections: the inverse of the open-world
- * part of compile() for well-formed specs (round trips over the reference
- * games, the fake model layer, repair-prompt context).
- */
 import type { GameSpec } from "@gen/spec";
 import type { BriefOpenOut, CraftingOut, MissionsOut, OpenSections, SandboxOut } from "../../authoring/open";
 import type { StoryOut } from "../../authoring/story";
@@ -94,10 +89,6 @@ export function decompileOpen(spec: GameSpec): OpenSections | null {
   return { family: open.family, briefOpen, sandbox, crafting, missions, ...(open.story ? { story: decompileStory(spec) } : {}), streets: flesh.streets, wild: flesh.wild, settings: flesh.settings };
 }
 
-/**
- * The bible as far as the spec keeps it: acts with their missions, endings, the rival. The
- * cast's wants and relations live on the NPCs' bibles; premise and choices are not kept.
- */
 export function decompileStory(spec: GameSpec): StoryOut {
   const story = spec.open?.story ?? { acts: [], endings: [], rival: "" };
   const npc = (id: string) => spec.npcs.find((n) => n.id === id);

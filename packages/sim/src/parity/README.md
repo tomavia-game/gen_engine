@@ -15,7 +15,7 @@ One file per mechanic family. Each test drives the real simulation with scripted
 
 ## Where the numbers come from
 
-The research is `docs/feedback/research/mechanics-reference.md`. Every range names the numbered behaviour it comes from and that behaviour's tag:
+Each range's threshold is in an exported table at the top of its file, with the numbered behaviour it comes from in the archived research note `docs/feedback/research/mechanics-reference.md` and that behaviour's tag:
 
 - **[M] measured**: a source measured it (source code, frame data, timed tests). These are reference values. Almost all of them are in side-view movement (one platformer's published player code) and reaction-time floors for telegraphs.
 - **[D] a developer said it**: a talk, a post or shipped configuration states it. Reference values, less exact.

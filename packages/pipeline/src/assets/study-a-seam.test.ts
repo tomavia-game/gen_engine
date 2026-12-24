@@ -1,10 +1,3 @@
-/**
- * Issues #59 and #60 through a seam that existed before the fixes: `resolveAssetsOffline(spec, manifest, cdn)`,
- * the resolver's old entry point, on the stored study bundles (`docs/study/2026-12-14/bundles/<slug>.json`).
- * This file imports nothing the fixes added, so it can be copied onto the round's base commit and run there,
- * where every case fails: that is the proof that the old code had the fault. (The fuller checks are in
- * `study-a-world.test.ts`, which imports modules the fixes added.)
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";

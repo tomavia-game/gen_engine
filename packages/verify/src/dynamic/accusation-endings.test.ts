@@ -1,8 +1,3 @@
-/**
- * Both endings of a mystery, played by the bot (#272). The game is round D's "Pearls in the Snow" compiled
- * from its authored sections (fixtures/hotel-heron.spec.json; packages/pipeline/src/compile/hotel-heron.test.ts
- * checks the file is current): the quest ends on the accusation, the right name wins, a wrong name loses.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type SimEvent } from "@gen/spec";
@@ -20,7 +15,6 @@ function play(wrongFirst: boolean) {
   const sim = createSim({ spec, world: buildWorld(spec, seed), seed });
   const bot = new Bot(sim, spec, { seed, skill: "mid", maxSeconds: 1800, hints: planHints({ static: runStatic(spec) }), onEvents: (ev) => { for (const e of ev) if (e.t === "end") ends.push(e); } });
   if (wrongFirst) {
-    // A player who names the first guest offered instead of the culprit.
     bot.brain.choose = (_d, choices) => {
       const i = choices.findIndex((c) => c.enabled && c.text.startsWith("Accuse "));
       return i >= 0 ? i : choices.findIndex((c) => c.enabled);

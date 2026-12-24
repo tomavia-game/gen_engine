@@ -1,16 +1,3 @@
-/**
- * Open-world static verification (V1, docs/OPENWORLD.md "Static checks" and
- * "Progression solver").
- *
- * Three passes join static.ts's list:
- * - `checkOpen` (before the search): open data outside an open world, districts and
- *   seals, missions, survival (recipes, stations, the tool ladder), the supply estimate,
- *   and the wanted system's ranks. Games without `open` only get the outside check.
- * - `checkContentLimits` (every game): the four content limits in all text.
- * - `checkOpenProgress` (after progress.ts): missions never offered, purchases the
- *   story cannot pay for, guns that can never be loaded (arsenal.ts), and the mission
- *   plan for V2 (ctx.notes "open").
- */
 import type { Ctx } from "../context";
 import type { ProgressNotes } from "../progress";
 import { Explainer, formatWhy } from "../solver/explain";
@@ -100,7 +87,7 @@ function checkWanted(ctx: Ctx): void {
   if (!w.faction) return;
   const fi = (spec.factions ?? []).findIndex((f) => f.id === w.faction);
   const f = spec.factions?.[fi];
-  if (!f) return; // ref.missing
+  if (!f) return;
   if (f.kind !== "law") {
     ctx.add("open.wanted_ranks", "open.wanted.faction", `The wanted system's faction ${f.id} is a ${f.kind}, not a law faction, so nobody answers a crime.`,
       `Point open.wanted.faction at a faction of kind "law", or set its kind to "law".`);
@@ -122,7 +109,6 @@ function checkWanted(ctx: Ctx): void {
   });
 }
 
-/** Open-world vocabulary ids in the shared tables (the engine runs them only in open worlds). */
 export const OPEN_IDS = {
   objectives: new Set(["escape", "chase", "race", "escort", "steal", "destroy", "gather", "craft", "build", "drive", "tame", "discover", "tail"]),
   gates: new Set(["tool", "rep", "vehicle"]),
@@ -132,7 +118,6 @@ export const OPEN_IDS = {
   triggers: new Set(["vehicle_entered", "vehicle_wrecked", "wanted_changed", "crime", "time_of_day", "night_began", "day_began", "crafted", "block_mined", "block_placed", "mission_failed", "rep_reached", "tamed", "discovered", "entered_building", "act_began"]),
 };
 
-/** Open-world data in a game without `open`: the engine runs none of it there. */
 function checkOutside(ctx: Ctx): void {
   const spec = ctx.spec;
   const flag = (path: string, what: string) => ctx.add("open.outside_open", path, `${what} only works in an open world, and this game has no open settings.`,
@@ -160,7 +145,6 @@ function checkOutside(ctx: Ctx): void {
   });
 }
 
-/** After the search: missions never offered, unaffordable purchases, and the plan. */
 export function checkOpenProgress(ctx: Ctx): void {
   const spec = ctx.spec;
   const notes = ctx.notes.get("progress") as ProgressNotes | undefined;
@@ -174,9 +158,8 @@ export function checkOpenProgress(ctx: Ctx): void {
     if (u.quests.has(info.quest) || notes.paced?.union.quests.has(info.quest)) continue;
     const q = spec.quests[info.index]!;
     const m = info.mission;
-    if (!m.giver && !m.at) continue; // open.mission_place
+    if (!m.giver && !m.at) continue;
     const locked = m.requires.map((g) => ({ g, why: ex.requirement(g) })).find((x) => x.why);
-    // Waiting on another quest that never completes: that quest's own finding names the cause.
     if (locked && locked.g.kind === "quest" && model.ix.quests.has(locked.g.ref)) continue;
     if (locked) {
       ctx.add("open.mission_locked", `quests[${info.index}].mission.requires`,

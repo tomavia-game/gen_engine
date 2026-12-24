@@ -1,14 +1,3 @@
-/**
- * G2: city depth in the free-roam list (OpenView.todo, tutorial/todo.ts):
- *
- *   job       "Start Cab Fares at Gull Cabs in Harbor Row. Pays 120 for the first fare."
- *             side jobs with a place that could start now (no run, no mission in the way),
- *             the nearest two
- *   property  "Buy Harbor Loft in Harbor Row for 900 cash. It becomes a safehouse."
- *             places for sale the player can afford now, the nearest
- *
- * Nothing in a game without jobs or properties. Engine-written from spec names.
- */
 import type { TodoView } from "@gen/spec";
 import type { Game } from "../../game";
 import { knowledge } from "../../guide";

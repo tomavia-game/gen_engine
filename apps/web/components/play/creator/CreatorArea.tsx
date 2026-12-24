@@ -1,23 +1,5 @@
 "use client";
 
-/**
- * The creator area of the play page: one drawer, opened from the bar's "Edit game" button,
- * that only the browser holding the game's edit token sees. Players who are not the
- * creator get nothing from here: no button, no drawer, no banner, and no request for the
- * game's `revisions`.
- *
- * The drawer hosts sections, listed in CREATOR_SECTIONS. To add one (stream D's controls):
- *   1. write a component that takes the CreatorContext (or the parts it needs);
- *   2. add `{ id: "controls", title: "Controls", render: (ctx) => <ControlsPanel ... /> }`
- *      to CREATOR_SECTIONS below.
- * With more than one section the drawer shows them as tabs; with one, as a heading. If the
- * section needs state that outlives the drawer (like a running revision), give it a hook
- * and call it in useCreatorArea next to useRevision, then pass it through CreatorContext.
- *
- * PlayClient uses it as:
- *   const creator = useCreatorArea({ game, editToken, onNewVersion: setGame });
- *   ...{creator.button} in the bar's tools, {creator.overlay} at the end of the page.
- */
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { GameRecord } from "@gen/spec";
 import { editsLeftText, editsTag, unchangedLine } from "../../../lib/revise";
@@ -27,14 +9,11 @@ import { useRevision, type RevisionState } from "./useRevision";
 import playStyles from "../play.module.css";
 import styles from "./creator.module.css";
 
-/** What every section is given. */
 export interface CreatorContext {
   game: GameRecord;
   editToken: string;
   revision: RevisionState;
-  /** Close the drawer (the game keeps running underneath). */
   close(): void;
-  /** Load another version of the game in place. */
   onNewVersion(game: GameRecord): void;
 }
 
@@ -44,7 +23,6 @@ export interface CreatorSection {
   render(ctx: CreatorContext): ReactNode;
 }
 
-/** The drawer's sections, in tab order. */
 export const CREATOR_SECTIONS: CreatorSection[] = [{ id: "revise", title: "Revise", render: (ctx) => <RevisePanel revision={ctx.revision} /> }];
 
 export function useCreatorArea(opts: { game: GameRecord; editToken: string | undefined; onNewVersion(game: GameRecord): void }): {
@@ -56,7 +34,6 @@ export function useCreatorArea(opts: { game: GameRecord; editToken: string | und
   const revision = useRevision({ game, editToken, drawerOpen: open, onNewVersion });
   const close = useCallback(() => setOpen(false), []);
 
-  // No token, or the server offers no editing for it (no `revisions` in the creator's record): nothing renders.
   if (!editToken || !revision.available) return { button: null, overlay: null };
   const ctx: CreatorContext = { game, editToken, revision, close, onNewVersion };
   const running = !!revision.running;
@@ -99,16 +76,12 @@ function CreatorDrawer({ open, onClose, ctx }: { open: boolean; onClose(): void;
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
-      // Modal: focus stays inside and Escape closes it, so typing never reaches the game.
       d.showModal();
       const first = d.querySelector<HTMLElement>("[data-autofocus]:not(:disabled)") ?? d.querySelector<HTMLElement>("h2");
       first?.focus();
     } else if (!open && d.open) d.close();
   }, [open]);
 
-  // While open, no key reaches the game. If focus fell out of the drawer to the page (a button
-  // that disappeared, a field that was disabled), the game's input would take it as its own,
-  // so a key then puts focus back in the drawer instead, and Escape still closes it.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -130,7 +103,6 @@ function CreatorDrawer({ open, onClose, ctx }: { open: boolean; onClose(): void;
       aria-labelledby={`${base}-h`}
       onClose={() => {
         onClose();
-        // Hand the keyboard back to the game: its input listens while focus is on nothing in particular.
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       }}
       onClick={(e) => {
@@ -167,7 +139,6 @@ function CreatorDrawer({ open, onClose, ctx }: { open: boolean; onClose(): void;
         ) : (
           <h3 className={styles.sectionTitle}>{current.title}</h3>
         )}
-        {/* Every section stays mounted so a draft or a running job survives switching tabs. */}
         {sections.map((s) => (
           <div
             key={s.id}
@@ -184,7 +155,6 @@ function CreatorDrawer({ open, onClose, ctx }: { open: boolean; onClose(): void;
   );
 }
 
-/** On the page, outside the drawer, so it is seen while playing. */
 function RevisionBanner({ revision, onOpen }: { revision: RevisionState; onOpen(): void }) {
   const ended = revision.ended;
   if (!revision.banner || !ended) return null;
@@ -198,7 +168,6 @@ function RevisionBanner({ revision, onOpen }: { revision: RevisionState; onOpen(
             {n.changes.slice(0, 3).map((c, i) => (
               <li key={i}>{c}</li>
             ))}
-            {/* Never drop a line without saying so (study issue #203): the rest are in the edit history. */}
             {n.changes.length > 3 ? <li data-testid="revise-banner-more">{`And ${n.changes.length - 3} more ${n.changes.length - 3 === 1 ? "change" : "changes"}: see Your edits.`}</li> : null}
           </ul>
         ) : null

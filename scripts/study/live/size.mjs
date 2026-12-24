@@ -1,14 +1,3 @@
-// Two viewport sizes for play-live.mjs (--play-size): the page plays at a small viewport, because software
-// WebGL draws few frames a second and the player advances at most a few sim steps per drawn frame, and is
-// resized to the normal shot size only while a screenshot and its DOM pass are taken, so pictures and HUD
-// findings stay comparable with runs at the normal size. The Sizer also keeps the clock: wall time, sim
-// ticks and drawn frames are attributed to the size the page had while they passed, so the report can say
-// how fast each size played.
-//
-// Everything that touches the page goes through `page.setViewportSize`, `page.evaluate` and the injected
-// `sample`, so the plumbing runs in Node against a fake page (size-check.mjs).
-
-/** "640x360" -> { w: 640, h: 360 }; empty -> null. Throws on a malformed size. */
 export function parseSize(text) {
   if (!text) return null;
   const m = /^(\d{2,5})x(\d{2,5})$/.exec(String(text).trim());
@@ -18,12 +7,6 @@ export function parseSize(text) {
 
 const label = (z) => `${z.w}x${z.h}`;
 
-/**
- * In the page: resolve once at least `frames` animation frames were drawn AND the layout has stopped moving
- * (the player's host box, its canvas's pixel size and the HUD's element boxes equal on two frames in a row),
- * or after `maxFrames` frames or `timeoutMs`. The player resizes its renderer from a ResizeObserver on its
- * host, and the HUD re-lays out on the same frame or the next, so two frames is the floor.
- */
 export function waitDrawn(o) {
   const sig = () => {
     const host = document.querySelector("[data-gen-player]");
@@ -61,20 +44,12 @@ export function waitDrawn(o) {
   });
 }
 
-/** In the page: the sim tick and the count of frames drawn since the study's init script ran. */
 export function pageClock() {
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
   return { tick: c?.state?.tick ?? null, frames: window.__study?.frames ?? null };
 }
 
 export class Sizer {
-  /**
-   * @param page   a Playwright page (or a fake with setViewportSize and evaluate)
-   * @param o.shot the size screenshots and the DOM pass use ({w,h})
-   * @param o.play the size the page plays at, or null to play at the shot size
-   * @param o.now  wall clock in ms (injected for tests)
-   * @param o.log  log sink for resize records
-   */
   constructor(page, { shot, play = null, now = () => Date.now(), log = () => {}, wait = {} }) {
     this.page = page;
     this.shot = shot;
@@ -90,7 +65,6 @@ export class Sizer {
     this.stats = { play: { wallMs: 0, ticks: 0, frames: 0 }, shot: { wallMs: 0, ticks: 0, frames: 0 } };
   }
 
-  /** The size the browser context should open at. */
   get initial() {
     const z = this.play ?? this.shot;
     return { width: z.w, height: z.h };
@@ -100,14 +74,10 @@ export class Sizer {
     try {
       return await this.page.evaluate(pageClock);
     } catch {
-      return null; // navigating or closed
+      return null;
     }
   }
 
-  /**
-   * Attribute what passed since the last mark to the current size. `ticks: false` after something that moved
-   * the sim's clock without play (a loaded state, a reload): wall time and frames still count, ticks do not.
-   */
   async mark({ ticks = true } = {}) {
     const c = await this.sample();
     const t = this.now();
@@ -116,7 +86,6 @@ export class Sizer {
     if (!prev) return;
     const st = this.stats[this.cur];
     st.wallMs += t - prev.wall;
-    // A tick that went backwards (a reload, Sim.load) or is unknown adds nothing.
     if (ticks && c?.tick != null && prev.tick != null && c.tick > prev.tick) st.ticks += c.tick - prev.tick;
     if (c?.frames != null && prev.frames != null && c.frames > prev.frames) st.frames += c.frames - prev.frames;
   }
@@ -134,15 +103,9 @@ export class Sizer {
     return r;
   }
 
-  /**
-   * Run `fn` (take a screenshot, run the DOM pass) with the page at the shot size, then put it back at the
-   * play size. Without a play size this is just `fn()`. Nested calls stay at the shot size.
-   */
   async atShot(fn) {
     if (this.inShot) return fn();
     if (!this.play) {
-      // One size only: still mark at every shot, so the run's sim time is counted (the first mark comes
-      // before the game has a clock, and without this the next would be the last).
       await this.mark();
       return fn();
     }
@@ -154,8 +117,6 @@ export class Sizer {
     } finally {
       try {
         await this.mark();
-        // One frame is enough on the way back: nothing is shot at the play size, but the controller's box
-        // (used by project() and the mouse aim) must have caught up before the player acts again.
         await this.resize("play", 1);
       } finally {
         this.inShot--;
@@ -163,7 +124,6 @@ export class Sizer {
     }
   }
 
-  /** Per size: its label, wall minutes, sim seconds, frames per second, sim seconds per wall minute. */
   summary() {
     const one = (k) => {
       const st = this.stats[k];
@@ -181,7 +141,6 @@ export class Sizer {
   }
 }
 
-/** The report header lines for the two sizes. */
 export function sizeLines(sum) {
   if (!sum) return [];
   const row = (what, x) =>

@@ -1,10 +1,3 @@
-// Holds play-live's key translation (live/keys.mjs) to the engine: its default tables equal
-// @gen/spec's CONTROL_DEFAULTS, its resolution equals resolveControls, and for every kind of game
-// and the presets a creator can pick (the defaults, "arrows", "left_handed") plus a single rebind,
-// the keys the script presses, fed to the runtime's own InputCore with the game's bindings, walk up
-// and right, attack and talk. No browser needed.
-//
-//   node_modules/.bin/tsx scripts/study/live/keys-check.ts
 import { Button, CONTROL_DEFAULTS, presetControls, resolveControls, type ControlKind, type ControlsSpec } from "../../../packages/spec/src/index.ts";
 import { InputCore } from "../../../packages/runtime/src/input/core.ts";
 import { KEY_DEFAULTS, makeTranslator, resolveKeyboard } from "./keys.mjs";
@@ -52,7 +45,6 @@ for (const kind of ["side", "top", "open"] as ControlKind[]) {
     }
   }
 }
-// The Get out key: the exit row where the game binds one, else interact.
 {
   const open = makeTranslator("open", resolveControls("open", { keyboard: { exit: ["KeyX"], camera_right: ["Period"] } }).keyboard);
   check(open("@exit") === "KeyX", `an open world with Get out on X gets off with ${open("@exit")}`);

@@ -1,18 +1,3 @@
-/**
- * X1 exploration as an OpenSystem (order 15, after vehicles, before crime):
- *
- * - `modes`: while the player is up on a roof or mid-move, Interact is kept from the
- *   systems that run before this one (no getting into a car parked below a roof).
- * - `prePlayer`: moves in progress, the jump button's moves (climb, vault, jump, zip,
- *   drop) and walking on roofs; returns true whenever it moved the player itself, so the
- *   street controller and its interact pass stay out. Interact searches a stash or reads
- *   a note within reach.
- * - `world`: collectibles walked into, the `discovered` trigger for places the core
- *   discovered this tick, and `entered_building` after going through a door.
- * - `sync`: state.open.explore and the player's `level`, `z` and Raised flag.
- *
- * Runs only when spec.open.explore is set.
- */
 import { Button, DT, EXPLORE, Flag, type ExploreView, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -35,7 +20,6 @@ function sc(g: Game): Scratch {
   return s;
 }
 
-/** Is another interactable thing nearer than `d`? Then interact is theirs. */
 function otherNearer(g: Game, d: number): boolean {
   const p = g.player;
   const near = g.spatial.query(p.x - d, p.y - d, p.x + d, p.y + d, g.q3);
@@ -55,7 +39,6 @@ export const exploreSystem: OpenSystem = {
     const d = ed(g);
     const c = cache(g);
     if (!fromSave && d.lastArea !== g.area.id) {
-      // Through a door: a fresh area puts the player on the ground.
       d.act = null;
       d.level = 0;
       d.roof = -1;
@@ -75,7 +58,6 @@ export const exploreSystem: OpenSystem = {
   },
 
   inject(g, inj) {
-    // A position on a walkable roof puts the player up there (state injection, bots).
     if (!exploring(g) || !inj.pos) return;
     const d = ed(g);
     const c = cache(g);
@@ -158,7 +140,6 @@ export const exploreSystem: OpenSystem = {
   },
 };
 
-/** What the buttons would do here, and what on. */
 function promptFor(g: Game, v: ExploreView): void {
   const d = ed(g);
   const c = cache(g);

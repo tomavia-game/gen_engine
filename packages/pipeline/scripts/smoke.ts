@@ -1,31 +1,3 @@
-/**
- * CI smoke run (see .github/workflows/pipeline-smoke.yml): runs the whole
- * pipeline for every prompt in a request file with the configured models
- * (Claude by default when ANTHROPIC_API_KEY is set) and writes one compact
- * JSON result per prompt.
- *
- *   tsx scripts/smoke.ts <request file> <results dir> [concurrency]
- *
- * Request file: one prompt per line; blank lines and lines starting with #
- * are ignored; a line starting with "[images]" turns image generation on for
- * that prompt (otherwise images are off); "[example] <dir name>: <prompt>"
- * also turns images on and writes the bundle and its generated assets to
- * examples/<dir name>/. A line "@env KEY=VALUE" sets an env
- * override for the prompts after it (e.g. "@env MODEL_TOP=anthropic:claude-opus-5-5"),
- * and "@out <name>" writes the results of the prompts after it to <results dir>/<name>/.
- * "[answers camera=first size=large features=a,b] <prompt>" answers the design sheet (keys are what
- * a question decides: camera, size, features, difficulty, length, ...); it may follow "[mature]".
- * "[mature] <prompt>" runs the prompt as if the creator ticked the 18+ box (it
- * counts only when intake finds mature themes) and records meta.mature and themes.
- * "[review] <prompt>" takes the path the web app takes with "review the plan first": the plan phase
- * (`runPlan`), then the build from the approved plan. "[review: make the rival a woman] <prompt>" also
- * asks for that change before approving. The plan shown to the creator is recorded as `plan`.
- * "[bundle <name>] <prompt>" also writes the finished bundle to <results dir>/<name>.bundle.json, for the player.
- *
- * Every prompt also emits a GitHub annotation (notice or error) with its
- * headline numbers, so a run can be read from the check-run annotations.
- * Secrets are never printed: only model ids, usage and outputs are written.
- */
 import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { mkdtempSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -41,23 +13,16 @@ import { slug } from "../src/util/text";
 interface Job {
   prompt: string;
   images: boolean;
-  /** examples/<dir> to write the finished bundle and generated assets into. */
   example?: string;
-  /** Run intake only (genre and axis inference checks). */
   intakeOnly?: boolean;
-  /** "[mature]": the creator ticked the 18+ box. */
   mature?: boolean;
-  /** "[answers camera=first size=large features=a,b]": design-sheet answers by what they decide (camera, size, features, difficulty, length, ...). */
   answers?: Record<string, string>;
-  /** "[review]" or "[review: change request]": plan first, an optional change, then the build from the plan. */
   review?: { change?: string };
   bundle?: string;
   env: Record<string, string>;
-  /** Sub-folder of the results dir ("@out <name>" line), so before-and-after batches do not overwrite each other. */
   out?: string;
 }
 
-/** Design-sheet answers keyed by what they decide become answers keyed by the intake's question ids. */
 function answersById(state: unknown, byTarget: Record<string, string> | undefined): Record<string, string> {
   const axis = (state as { questionAxis?: Record<string, string> } | null)?.questionAxis ?? {};
   const out: Record<string, string> = {};
@@ -65,7 +30,6 @@ function answersById(state: unknown, byTarget: Record<string, string> | undefine
   return out;
 }
 
-/** Which open-world systems a generated game has, in a few numbers, so a result file can be judged at a glance. */
 function systemsOf(s: GameSpec): Record<string, unknown> {
   const o = s.open!;
   const missions = s.quests.filter((q) => q.mission);
@@ -88,9 +52,6 @@ function parseRequest(text: string): Job[] {
   let out: string | undefined;
   for (const raw of text.split("\n")) {
     const line = raw.trim();
-    // "@probe [model]" is handled by the workflow's schema-probe step.
-    // "@concurrency N" is read by the workflow and passed as this script's third argument.
-    // "@branch <name>" is read by the workflow: a request runs only on the branch it names.
     if (!line || line.startsWith("#") || line.startsWith("@probe") || line.startsWith("@concurrency") || line.startsWith("@branch")) continue;
     if (line.startsWith("@out ")) {
       out = line.slice(5).trim().replace(/[^a-z0-9_-]/gi, "") || undefined;
@@ -107,7 +68,6 @@ function parseRequest(text: string): Job[] {
       continue;
     }
     if (line.startsWith("[mature]") || line.startsWith("[answers ") || line.startsWith("[review") || line.startsWith("[bundle ")) {
-      // Prefixes in any order: "[mature]", "[answers k=v k=v]" and "[review]" or "[review: change]".
       let rest = line;
       let mature = false;
       let answers: Record<string, string> | undefined;
@@ -195,7 +155,6 @@ async function runOne(job: Job, outDir: string) {
       result.error = `refused: ${intake.refusal}`;
     } else {
       const input: PipelineInput = { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: answersById(intake.state, job.answers), intake: intake.state, seed: 1234, ...(job.mature && intake.mature?.length ? { mature: true } : {}) };
-      // The reviewed path, as the server's job runner takes it: plan, an optional change request, then build from the plan's state.
       let planState: unknown;
       if (job.review) {
         const tp = Date.now();
@@ -241,7 +200,6 @@ async function runOne(job: Job, outDir: string) {
       result.text = debug.text;
       result.cost = output.cost;
       result.spec = s;
-      // The authoring sections (before the ladder changed anything), for scripts/replay.ts.
       result.sections = debug.sections;
       if (job.bundle) {
         const dir = job.out ? path.join(outDir, job.out) : outDir;
@@ -264,7 +222,6 @@ async function runOne(job: Job, outDir: string) {
   } catch (err) {
     result.ok = false;
     result.error = String((err as Error)?.stack ?? err).slice(0, 3000);
-    // A game that failed verification still has text worth reading.
     const detail = (err as { detail?: { spec?: unknown; notes?: string[]; text?: unknown; ladder?: unknown; issues?: string[]; sections?: unknown } }).detail;
     if (detail?.spec) result.spec = detail.spec;
     if (detail?.sections) result.sections = detail.sections;

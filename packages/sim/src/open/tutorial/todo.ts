@@ -1,13 +1,3 @@
-/**
- * The free-roam list (OpenView.todo): what there is to do right now besides the tracked
- * step, nearest first. Entries come from sources in TODO_SOURCES; this file registers the
- * two the core knows (missions on offer, by kind, and shops that sell something the player
- * lacks and can afford). Later systems add theirs with `registerTodoSource` (side jobs,
- * properties, street events, secrets) from their own register.ts.
- *
- * Every text is engine-written from spec names and the real world, like the guide's.
- * Sources run at most every TODO_EVERY ticks, so they may do a little planning work.
- */
 import type { TodoView } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -21,27 +11,21 @@ import { offerable } from "../missions/offers";
 import { landmarkPoint } from "../missions/places";
 import { trackedQuest } from "./data";
 
-/** Ticks between rebuilds of the list. */
 export const TODO_EVERY = 30;
-/** At most this many entries reach the view. */
 export const TODO_MAX = 8;
 
-/** A source of entries. `here` is the player's position in the current area. Return [] when it has nothing. */
 export type TodoSource = (g: Game, here: { area: string; x: number; y: number }) => TodoView[];
 
 export const TODO_SOURCES: TodoSource[] = [];
 
-/** Add a source (idempotent for the same function). */
 export function registerTodoSource(src: TodoSource): void {
   if (!TODO_SOURCES.includes(src)) TODO_SOURCES.push(src);
 }
 
-/** Straight-line distance in tiles in the current area; far away when the point is in another area. */
 export function todoDist(here: { area: string; x: number; y: number }, area: string, x: number, y: number): number {
   return area === here.area ? Math.round(Math.hypot(x - here.x, y - here.y)) : 100000;
 }
 
-/** Where an NPC stands: live in this area, else their spawn anywhere. */
 function npcPoint(g: Game, npc: string): { area: string; x: number; y: number } | null {
   const e = (g.d.state.entities as Entity[]).find((x) => x.kind === "npc" && x.ref === npc && !x.gone);
   if (e) return { area: g.area.id, x: e.x, y: e.y };
@@ -52,7 +36,6 @@ function npcPoint(g: Game, npc: string): { area: string; x: number; y: number } 
   return null;
 }
 
-/** Missions on offer at their givers or places. While a mission runs they are listed but cannot be tracked. */
 const missionSource: TodoSource = (g, here) => {
   const out: TodoView[] = [];
   const k = knowledge(g);
@@ -82,7 +65,6 @@ const missionSource: TodoSource = (g, here) => {
   return out;
 };
 
-/** Shops that sell something the player does not have yet and can afford now (weapons and tools first), at most two. */
 const shopSource: TodoSource = (g, here) => {
   const cur = g.spec.progression.currency;
   if (!cur) return [];
@@ -123,7 +105,6 @@ export function registerCoreTodo(): void {
   registerTodoSource(shopSource);
 }
 
-/** The list now: every source, nearest first (story before others at equal distance), capped. */
 export function buildTodo(g: Game): TodoView[] {
   const p = g.player;
   const here = { area: g.area.id, x: p.x, y: p.y };

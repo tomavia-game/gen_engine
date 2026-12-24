@@ -1,16 +1,3 @@
-/**
- * `telemetry/calibration.json`: people against the bot, for stream G's human model. Built
- * from people's play in every game's latest content epoch; automated sessions never reach it.
- *
- * Robust by construction, because the input is an anonymous channel: every number is a
- * per-game value first (a median over the game's stages, a share of its fights) and then the
- * median across games, never a pooled mean over sessions, so one game with many sessions (or one
- * sender flooding it) moves a number at most to the next game's value. Ratios are clamped to
- * [RATIO_MIN, RATIO_MAX] and shares to [0, 1]. A row is "ok" only from
- * TELEMETRY_LIMITS.minSessionsForConfidence sessions in minGamesForConfidence distinct games;
- * the blocks G acts on (`pace`, `paceByDifficulty`, `bossesByDifficulty`, `fallsByDifficulty`)
- * leave a key out below those floors.
- */
 import { Calibration, type TelemetryKind } from "@gen/spec";
 import { ATTEMPT_SLOTS, type GameAcc, type VerAcc } from "./acc";
 import { baselineKey, type Baseline, type Baselines } from "./baseline";
@@ -21,7 +8,6 @@ import {
 } from "./summary";
 import { countQuartiles, getOwn, isoDay, listQuantile, listQuartiles, ratio, sig3 } from "./util";
 
-/** People's time over the bot's is clamped to this range before any median. */
 export const RATIO_MIN = 0.25;
 export const RATIO_MAX = 8;
 export const clampRatio = (x: number) => Math.min(RATIO_MAX, Math.max(RATIO_MIN, x));
@@ -29,26 +15,15 @@ const clampShare = (x: number) => Math.min(1, Math.max(0, x));
 
 export interface PlayedGame {
   game: string;
-  /** Newest version with people's data in the epoch, the epoch's first version, and its versions with data (descending). */
   version: number;
   epoch: number;
   versions: number[];
   kind: TelemetryKind;
   difficulty: Difficulty;
-  /** People's play merged over the epoch. */
   v: VerAcc;
-  /** The baseline of the newest version in the epoch that has one. */
   base: Baseline | null;
 }
 
-/**
- * Every game's people's play in its latest content epoch, with its baseline; sorted by game id.
- *
- * The one place that decides which games count across games: lessons, the calibration's rows
- * and the blocks G acts on all read this list. A game is in it only when its own confidence is
- * "ok" (`humanOk`: TELEMETRY_LIMITS.minSessionsForConfidence sessions AND minPeopleForConfidence
- * people), so one sender's sessions, or a game few people played, never move a cross-game number.
- */
 export function playedGames(accs: readonly GameAcc[], baselines: Baselines = {}, epochs: EpochMap = {}): PlayedGame[] {
   const out: PlayedGame[] = [];
   for (const acc of accs) {
@@ -74,15 +49,11 @@ const medSig = (xs: readonly number[]) => {
 const push = <K, V>(m: Map<K, V[]>, k: K, v: V) => (m.get(k) ?? m.set(k, []).get(k)!).push(v);
 
 export interface CalibrationOptions {
-  /** Maps an objective type to stream G's step kind (go, talk, use, collect, defeat, boss, drive, craft, build); without it `pace` is empty. */
   stepKind?: (objective: string) => string | null;
-  /** What the bot side of every ratio is (default "profile": the human profile that proved each game). */
   baseline?: "profile" | "bot";
-  /** Versions that begin a content epoch, per game (default: one epoch). */
   epochs?: EpochMap;
 }
 
-/** One game's numbers for one objective type. */
 interface StepGame {
   humanS: number | null;
   bot: number | null;
@@ -91,7 +62,6 @@ interface StepGame {
   helpPer: number;
   stuckPer: number;
   drop: number;
-  /** Median reading time over the game's finishes of such stages, null without readings. */
   readS: number | null;
 }
 
@@ -104,13 +74,11 @@ interface StepGroup {
   games: StepGame[];
 }
 
-/** One game's boss fights, as per-game values. */
 interface BossGame {
   fights: number;
   maxFights: number;
   winRate: number;
   wonBy: number[];
-  /** Share won at attempt 1..8 (not cumulative) and share never won. */
   at: number[];
   quit: number;
   attemptsToWin: number | null;
@@ -160,7 +128,6 @@ function bossGame(p: PlayedGame): BossGame | null {
   };
 }
 
-/** Element-wise medians of per-game distributions, scaled so the shares and `quit` sum to 1. */
 function medianDistribution(games: BossGame[]): { wonByAttempt: number[]; quit: number } {
   const at = Array.from({ length: 8 }, (_, i) => med(games.map((g) => g.at[i]!)) ?? 0);
   const quit = med(games.map((g) => g.quit)) ?? 0;
@@ -177,9 +144,7 @@ export function buildCalibration(
 ): Calibration {
   const games = playedGames(accs, baselines, options.epochs);
 
-  /* steps: per game, then across games */
   const steps = new Map<string, StepGroup>();
-  /** step kind to per-game ratios, pooled and per difficulty, with the stages and sessions behind them. */
   interface PaceAcc { ratios: number[]; stages: number; sessions: number }
   const pace = new Map<string, PaceAcc>();
   const paceDiff = new Map<string, PaceAcc>();
@@ -189,7 +154,6 @@ export function buildCalibration(
     x.stages += stages;
     x.sessions += sessions;
   };
-  /** Per difficulty: each game's median reading time, the readings behind them, and the sessions. */
   interface ReadAcc { medians: number[]; n: number; sessions: number }
   const reading = new Map<Difficulty, ReadAcc>();
   for (const p of games) {
@@ -286,7 +250,6 @@ export function buildCalibration(
     (paceByDifficulty[d] ??= {})[step] = { ratio: sig3(clampRatio(med(x.ratios)!)), n: x.stages };
   }
 
-  /* bosses, per difficulty and kind, and per difficulty */
   const bossGroups = new Map<string, { difficulty: Difficulty; kind: TelemetryKind; games: BossGame[] }>();
   const bossDiff = new Map<Difficulty, BossGame[]>();
   for (const p of games) {
@@ -326,7 +289,6 @@ export function buildCalibration(
     bossesByDifficulty[d] = { ...medianDistribution(gs), n: fights };
   }
 
-  /* falls outside boss fights: per game per ten minutes, then the median */
   interface FallGroup { sessions: number; minutes: number; per10: number[]; bot: number[] }
   const newFall = (): FallGroup => ({ sessions: 0, minutes: 0, per10: [], bot: [] });
   const fallGroups = new Map<string, { difficulty: Difficulty; kind: TelemetryKind; g: FallGroup }>();

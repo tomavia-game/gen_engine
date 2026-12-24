@@ -1,8 +1,3 @@
-/**
- * bomb_lob in side view: every bomb comes down on a mark. A mark the arc could not reach under the speed cap
- * used to be shown where no bomb landed (the bomb fell short, on ground nobody was warned about); seen on a
- * boss drawn at twice the size, whose second bomb burst next to a player standing between the two marks.
- */
 import { describe, expect, it } from "vitest";
 import { NO_INPUT } from "@gen/spec";
 import type { Entity } from "../entity";

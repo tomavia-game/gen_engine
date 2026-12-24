@@ -1,15 +1,3 @@
-// G2: screenshot the open-world HUD of the dev variants with every fleshing-out system on
-// (player.html?game=...&flesh=1, dev/flesh.ts) on a desktop and a phone (portrait and
-// landscape), in the states that show the new parts: the start, the status column (needs,
-// companions, sneaking, the street event card), the prompt stack at a property door and a
-// side job (city) or by an animal (survival), the map with its legend, and "What now?".
-// Also checks that no two HUD boxes overlap in each shot and prints any it finds.
-//
-// Usage (one browser at a time on the build machine):
-//   scripts/heavy.sh --browser node packages/runtime/scripts/flesh-hud.mjs --out DIR
-// Options: --games open_saltmarrow,open_sundered_vale  --sizes desktop,portrait,landscape
-//   --renderer 3d|2d (default 3d)  --seed 1  --only start,status,...
-// Headless software WebGL runs far below real time: every wait is on sim ticks.
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -40,7 +28,6 @@ const server = await serve(port);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const report = [];
 
-/** HUD boxes that must not overlap: every visible element of these classes, by bounding box. */
 const BOXES = [
   ".gx-stack", ".gx-fl-col > *", ".gx-ow-mini", ".gx-ow-right", ".gx-ow-mbtns", ".gx-tbtn", ".gx-next", ".gx-city",
   ".gx-ow-actbanner", ".gx-cl-todo-wrap", ".gx-helpbtn", ".gx-pausebtn", ".gx-cl-lesson", ".gx-stick-base",
@@ -53,7 +40,7 @@ async function run(game, sizeName) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.stack || e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.goto(`http://localhost:${port}/player.html?game=${game}&flesh=1&seed=${seed}&renderer=${renderer}&quality=low`);
+  await page.goto(`http://localhost:${port}/player.html?game=${game}&flesh=1&seed=${seed}&renderer=${renderer}&quality=low&hud=classic`);
   const ctl = (fn, a) => page.evaluate(fn, a);
   const S = () => ctl(() => {
     const c = document.querySelector("[data-gen-player]")?.__genPlayer;
@@ -80,7 +67,6 @@ async function run(game, sizeName) {
   };
   const overlaps = () => ctl((sel) => {
     const els = [];
-    // Faded out itself or through an ancestor (the status column steps aside for the act banner).
     const faded = (e) => {
       for (let n = e; n && n.nodeType === 1; n = n.parentElement) if (Number(getComputedStyle(n).opacity) < 0.05) return true;
       return false;
@@ -104,7 +90,6 @@ async function run(game, sizeName) {
   }, BOXES);
   const shot = async (name, opts = {}) => {
     if (only && !only.split(",").includes(name)) return;
-    // A menu or "What now?" pauses the sim: no ticks to wait for then.
     if (opts.keepKind) await page.waitForTimeout(1200);
     else await settle();
     if (!opts.keepKind) await touchBack();
@@ -129,13 +114,11 @@ async function run(game, sizeName) {
     await page.waitForTimeout(700);
   }
   await page.focus("[data-gen-player]");
-  // A portrait phone is asked to turn sideways first; a player can play on anyway.
   await ctl(() => [...document.querySelectorAll("button")].find((b) => /play anyway/i.test(b.textContent || ""))?.click());
   await inject({ godMode: true });
   await shot("start");
 
   const city = game === "open_saltmarrow";
-  // The status column, the event card and (city) the companion: what the new systems show at once.
   if (city) {
     await inject({ companions: ["benny_quill"], worldEvent: "mugging", abilities: ["sneak"] });
     await page.keyboard.press("KeyQ");
@@ -146,7 +129,6 @@ async function run(game, sizeName) {
   await shot("status");
   if (city) await page.keyboard.press("KeyQ");
 
-  // The prompt stack at a place: the property and a side job (city), an animal (survival).
   const spots = await ctl((isCity) => {
     const c = document.querySelector("[data-gen-player]").__genPlayer;
     const a = c.builtWorld.areas.open;
@@ -162,7 +144,6 @@ async function run(game, sizeName) {
     await shot(`prompt_${s.id}`);
   }
 
-  // The map with its legend, and "What now?" with the controls list.
   if (sz.touch) await click('.gx-ow-mbtn[aria-label="Map"]');
   else await page.keyboard.press("KeyM");
   await waitTicks(10);

@@ -1,128 +1,336 @@
-/**
- * Sends telemetry batches, fire and forget.
- *
- * While the page is hiding or closing, `navigator.sendBeacon` (the browser delivers it after
- * unload); otherwise `fetch` with `keepalive` and `credentials: "omit"`. A beacon is a
- * same-origin request and the browser attaches the site's cookies to it like to any other; the
- * site sets none for players, and the server never reads a cookie on this route. No retry
- * queue: a lost batch is acceptable, a retry storm is not. The endpoint is same-origin
- * (`/api/telemetry` through the site's rewrite), so neither needs a CORS preflight.
- *
- * Stops for the rest of the session after three failures in a row (a network error or a
- * status that is not 2xx), and at once on 404 or 410 (no such route) or 429 (the server
- * asked us to slow down). Nothing here is awaited by the caller.
- *
- * An older server: the site and the API deploy separately, and the API's schema is strict, so a
- * server one release behind answers 400 to a batch that carries a field it does not know yet
- * (docs/TELEMETRY.md, "Release order"). A 400 to a batch that has such a field is therefore not
- * counted as a failure: the same batch is sent once more without the newer optional fields, and
- * if that is accepted every later batch of the session (beacons too) goes without them. One extra
- * request, once per session, only against an older server; nothing is asked of the server first.
- */
-import { TELEMETRY_LIMITS, type TelemetryBatch } from "@gen/spec";
+import {
+  TELEMETRY_LIMITS, TELEMETRY_NEWER_BATCH_FIELDS, TELEMETRY_NEWER_EVENTS, TELEMETRY_REFUSALS, type TelemetryBatch, type TelemetryEvent,
+  type TelemetryRefusal,
+} from "@gen/spec";
+import type { TelemetryStatus } from "../contracts";
+import { QueueStore, type QueueStorage } from "./queueStore";
 
-type FetchLike = (url: string, init: RequestInit) => Promise<{ status: number; ok: boolean }>;
+type FetchLike = (url: string, init: RequestInit) => Promise<{ status: number; ok: boolean; json?(): Promise<unknown> }>;
 
 export interface TransportEnv {
   fetch?: FetchLike | null;
-  navigator?: { sendBeacon?(url: string, data?: BodyInit | null): boolean } | null;
+  navigator?: { sendBeacon?(url: string, data?: BodyInit | null): boolean; onLine?: boolean } | null;
+  storage?: () => QueueStorage | null | undefined;
+  window?: EventTarget | null;
+  now?: () => number;
+  setTimeout?: (fn: () => void, ms: number) => unknown;
+  clearTimeout?: (id: unknown) => void;
+}
+
+export interface TransportOptions {
+  session: string;
+  onLost?: (n: number) => void;
+  onStorageFailed?: () => void;
 }
 
 export interface Transport {
-  /** Queue one batch. `hiding`: the page is being hidden or closed (use the beacon). */
   send(endpoint: string, batch: TelemetryBatch, hiding: boolean): void;
-  /** True once a stop rule fired; later sends do nothing. */
+  hide(): void;
+  show(): void;
+  clear(): void;
+  close(): void;
+  status(): TelemetryStatus;
+  subscribe(fn: (s: TelemetryStatus) => void): () => void;
   readonly stopped: boolean;
 }
 
-export const MAX_FAILURES = 3;
+export const RETRY_SECONDS = [2, 5, 15, 30, 60] as const;
+export const ANSWER_TIMEOUT_MS = 20_000;
 
-/**
- * The batch without the optional fields added to the contract after its first release (today:
- * `read` on `stage_done`), or null when it carries none. Every such field must be optional in
- * `@gen/spec`, and a new one is added here in the release that adds it there.
- */
+type Answer = "stored" | "invalid" | "gone" | "later" | { refused: TelemetryRefusal | "" };
+
+interface Entry {
+  batch: TelemetryBatch;
+  bytes: number;
+  beaconed: boolean;
+}
+
+interface Lane {
+  session: string;
+  endpoint: string;
+  since: number | null;
+  entries: Entry[];
+}
+
+const NEWER_FIELDS = new Set<string>(TELEMETRY_NEWER_BATCH_FIELDS);
+const NEWER_EVENTS = new Set<string>(TELEMETRY_NEWER_EVENTS);
+
+function olderEvent(e: TelemetryEvent): TelemetryEvent {
+  switch (e.e) {
+    case "stage_done": {
+      if (e.read === undefined) return e;
+      const { read: _read, ...rest } = e;
+      return rest;
+    }
+    case "quit": {
+      if (e.x === undefined && e.y === undefined && e.how === undefined) return e;
+      const { x: _x, y: _y, how: _how, ...rest } = e;
+      return rest;
+    }
+    case "stuck": {
+      if (e.mv === undefined && e.p === undefined && e.ga === undefined && e.how !== "pushing") return e;
+      const { mv: _mv, p: _p, ga, gx, gy, ...rest } = e;
+      const guide = ga === undefined && gx !== undefined && gy !== undefined ? { gx, gy } : {};
+      return { ...rest, ...guide, how: e.how === "pushing" ? "idle" : e.how };
+    }
+    default:
+      return e;
+  }
+}
+
 export function withoutNewerFields(batch: TelemetryBatch): TelemetryBatch | null {
-  let changed = false;
-  const ev = batch.ev.map((e) => {
-    if (e.e !== "stage_done" || e.read === undefined) return e;
-    changed = true;
-    const { read: _read, ...rest } = e;
-    return rest;
-  });
-  return changed ? { ...batch, ev } : null;
+  const ev = batch.ev.filter((e) => !NEWER_EVENTS.has(e.e)).map(olderEvent);
+  const fields = Object.entries(batch).filter(([k]) => !NEWER_FIELDS.has(k));
+  const same = fields.length === Object.keys(batch).length && ev.length === batch.ev.length && ev.every((e, i) => e === batch.ev[i]);
+  return same ? null : ({ ...Object.fromEntries(fields), ev } as TelemetryBatch);
 }
 
 function browserEnv(): TransportEnv {
-  const g = globalThis as { fetch?: FetchLike; navigator?: TransportEnv["navigator"] };
-  return { fetch: typeof g.fetch === "function" ? g.fetch.bind(globalThis) : null, navigator: g.navigator ?? null };
+  const g = globalThis as { fetch?: FetchLike; navigator?: TransportEnv["navigator"]; window?: EventTarget; localStorage?: QueueStorage };
+  return {
+    fetch: typeof g.fetch === "function" ? g.fetch.bind(globalThis) : null, navigator: g.navigator ?? null, window: g.window ?? null,
+    storage: () => g.localStorage,
+  };
 }
 
-export function createTransport(env: TransportEnv = browserEnv()): Transport {
-  let failures = 0;
-  let stopped = false;
-  /** The server refused a newer field and took the batch without it: send the older form from now on. */
+function refusalOf(body: unknown): Answer {
+  const b = body as { stored?: unknown; why?: unknown } | null;
+  if (!b || typeof b !== "object" || b.stored !== false) return "stored";
+  if (b.why === "duplicate") return "stored";
+  return { refused: TELEMETRY_REFUSALS.find((w) => w === b.why) ?? "" };
+}
+
+async function readAnswer(r: Awaited<ReturnType<FetchLike>>): Promise<Answer> {
+  if (r.status === 400 || r.status === 413) return "invalid";
+  if (r.status === 404 || r.status === 410) return "gone";
+  if (!r.ok) return "later";
+  if (r.status === 204 || !r.json) return "stored";
+  return refusalOf(await r.json().catch(() => null));
+}
+
+export function createTransport(options: TransportOptions, env: TransportEnv = browserEnv()): Transport {
+  const now = env.now ?? (() => Date.now());
+  const startTimer = env.setTimeout ?? ((fn: () => void, ms: number) => setTimeout(fn, ms));
+  const stopTimer = env.clearTimeout ?? ((id: unknown) => clearTimeout(id as ReturnType<typeof setTimeout>));
+  const store = new QueueStore(env.storage ?? (() => null), () => options.onStorageFailed?.());
+  const own: Lane = { session: options.session, endpoint: "", since: null, entries: [] };
+  const lanes: Lane[] = [own];
+  const watchers = new Set<(s: TelemetryStatus) => void>();
+
+  let ended: { state: "refused" | "stopped"; why?: string } | null = null;
   let older = false;
+  let hidden = false;
+  let closed = false;
+  let waiting = false;
+  let failures = 0;
+  let sent = 0;
+  let lost = 0;
+  let timer: unknown = null;
+  let flying: Entry | null = null;
 
-  const fail = () => {
-    if (++failures >= MAX_FAILURES) stopped = true;
+  const status = (): TelemetryStatus => ({
+    state: ended?.state ?? (waiting && own.entries.length > 0 ? "waiting" : "sending"),
+    sent, queued: own.entries.length, lost, ...(ended?.why ? { why: ended.why } : {}),
+  });
+  const tell = () => {
+    const s = status();
+    for (const fn of watchers) {
+      try {
+        fn(s);
+      } catch {
+        watchers.delete(fn);
+      }
+    }
   };
-  const answered = (status: number, ok: boolean) => {
-    if (status === 404 || status === 410 || status === 429) stopped = true;
-    else if (ok) failures = 0;
-    else fail();
+  const lose = (lane: Lane) => {
+    if (lane !== own) return;
+    lost++;
+    options.onLost?.(1);
   };
 
-  const post = (endpoint: string, body: string, olderForm: TelemetryBatch | null) => {
-    const f = env.fetch;
-    if (!f) return fail();
-    const request = (text: string) => f(endpoint, { method: "POST", body: text, keepalive: true, headers: { "content-type": "application/json" }, credentials: "omit" });
-    try {
-      request(body).then((r) => {
-        if (r.status !== 400 || !olderForm || stopped) return answered(r.status, r.ok);
-        // Refused with a newer field in it: once more without, and remember what the server takes.
-        return request(JSON.stringify(olderForm)).then((again) => {
-          if (again.ok) older = true;
-          answered(again.status, again.ok);
-        });
-      }).catch(fail);
-    } catch {
-      fail();
+  const save = (lane: Lane) => {
+    if (!lane.entries.length) {
+      if (lane.since !== null) store.remove(lane.session);
+      lane.since = null;
+      return;
+    }
+    lane.since ??= now();
+    store.write(lane.session, { at: lane.since, endpoint: lane.endpoint, batches: lane.entries.map((e) => e.batch), ...(lane === own ? {} : { claim: now() }) });
+  };
+  const empty = (lane: Lane) => {
+    lane.entries = [];
+    save(lane);
+  };
+  const stopRetry = () => {
+    if (timer !== null) stopTimer(timer);
+    timer = null;
+  };
+
+  const ask = (endpoint: string, batch: TelemetryBatch): Promise<Answer> =>
+    new Promise((resolve) => {
+      const abort = typeof AbortController === "function" ? new AbortController() : null;
+      const limit = startTimer(() => {
+        resolve("later");
+        abort?.abort();
+      }, ANSWER_TIMEOUT_MS);
+      const answer = (a: Answer) => {
+        stopTimer(limit);
+        resolve(a);
+      };
+      try {
+        if (!env.fetch) return answer("later");
+        env.fetch(endpoint, {
+          method: "POST", body: JSON.stringify(batch), keepalive: true, headers: { "content-type": "application/json" }, credentials: "omit",
+          ...(abort ? { signal: abort.signal } : {}),
+        }).then(readAnswer).then(answer, () => answer("later"));
+      } catch {
+        answer("later");
+      }
+    });
+
+  const deliver = async (endpoint: string, batch: TelemetryBatch): Promise<Answer> => {
+    const olderForm = withoutNewerFields(batch);
+    if (older && olderForm) return ask(endpoint, olderForm);
+    const first = await ask(endpoint, batch);
+    if (first !== "invalid" || !olderForm) return first;
+    const again = await ask(endpoint, olderForm);
+    if (again === "stored") older = true;
+    return again;
+  };
+
+  const settle = (lane: Lane, entry: Entry, answer: Exclude<Answer, "later">) => {
+    const i = lane.entries.indexOf(entry);
+    if (i < 0) return;
+    if (answer === "stored" || answer === "invalid") {
+      lane.entries.splice(i, 1);
+      if (answer === "invalid") lose(lane);
+      else if (lane === own) sent++;
+      if (lane.since !== null) save(lane);
+    } else {
+      if (lane === own) ended = answer === "gone" ? { state: "stopped", why: "unknown_game" } : { state: "refused", why: answer.refused || undefined };
+      empty(lane);
     }
   };
 
+  const retryLater = () => {
+    const seconds = RETRY_SECONDS[Math.min(failures, RETRY_SECONDS.length - 1)]!;
+    failures++;
+    waiting = true;
+    if (hidden || closed) return;
+    timer = startTimer(() => {
+      timer = null;
+      pump();
+    }, seconds * 1000);
+  };
+
+  const pump = () => {
+    if (closed || hidden || flying || timer !== null) return;
+    const lane = lanes.find((l) => l.entries.length > 0);
+    if (!lane) return;
+    if (env.navigator?.onLine === false) {
+      waiting = true;
+      return tell();
+    }
+    const entry = lane.entries[0]!;
+    flying = entry;
+    void deliver(lane.endpoint, entry.batch).then((answer) => {
+      flying = null;
+      if (answer === "later") retryLater();
+      else {
+        failures = 0;
+        waiting = false;
+        settle(lane, entry, answer);
+      }
+      tell();
+      pump();
+    });
+  };
+
+  const trim = () => {
+    let bytes = own.entries.reduce((n, e) => n + e.bytes, 0);
+    while (own.entries.length > TELEMETRY_LIMITS.queueBatches || bytes > TELEMETRY_LIMITS.queueBytes) {
+      const i = own.entries.findIndex((e) => e.batch.seq !== 0 && e !== flying);
+      if (i < 0) return;
+      bytes -= own.entries[i]!.bytes;
+      own.entries.splice(i, 1);
+      lose(own);
+    }
+  };
+
+  const beacon = (entry: Entry) => {
+    entry.beaconed = true;
+    const batch = (older && withoutNewerFields(entry.batch)) || entry.batch;
+    try {
+      if (env.navigator?.sendBeacon?.(own.endpoint, new Blob([JSON.stringify(batch)], { type: "application/json" }))) return;
+    } catch {
+    }
+    void deliver(own.endpoint, entry.batch).then((answer) => {
+      if (answer === "later") return;
+      settle(own, entry, answer);
+      tell();
+    });
+  };
+
+  const hide = () => {
+    if (closed) return;
+    hidden = true;
+    stopRetry();
+    for (const e of [...own.entries]) if (!e.beaconed) beacon(e);
+    save(own);
+  };
+
+  const online = () => {
+    stopRetry();
+    failures = 0;
+    pump();
+  };
+  env.window?.addEventListener("online", online);
+
+  for (const left of store.claimOrphans(own.session, now())) {
+    lanes.push({ session: left.session, endpoint: left.endpoint, since: left.at, entries: left.batches.map((batch) => ({ batch, bytes: 0, beaconed: false })) });
+  }
+  pump();
+
   return {
     get stopped() {
-      return stopped;
+      return ended !== null || closed;
+    },
+    status,
+    subscribe(fn) {
+      watchers.add(fn);
+      fn(status());
+      return () => watchers.delete(fn);
     },
     send(endpoint, batch, hiding) {
-      if (stopped) return;
-      let body: string;
-      let olderForm: TelemetryBatch | null = null;
-      try {
-        olderForm = withoutNewerFields(batch);
-        if (older && olderForm) {
-          batch = olderForm;
-          olderForm = null;
-        }
-        body = JSON.stringify(batch);
-      } catch {
-        return;
-      }
-      // The recorder keeps batches inside the limit; one that is not would be refused anyway.
-      if (body.length > TELEMETRY_LIMITS.batchBytes) return;
-      const beacon = env.navigator?.sendBeacon;
-      if (hiding && typeof beacon === "function") {
-        let queued = false;
-        try {
-          queued = beacon.call(env.navigator, endpoint, new Blob([body], { type: "application/json" }));
-        } catch {
-          queued = false;
-        }
-        // The browser refused to queue it (too much in flight): try keepalive fetch, which also outlives the page.
-        if (queued) return;
-      }
-      post(endpoint, body, olderForm);
+      if (ended || closed) return;
+      own.endpoint = endpoint;
+      const bytes = JSON.stringify(batch).length;
+      if (bytes > TELEMETRY_LIMITS.batchBytes) lose(own);
+      else own.entries.push({ batch, bytes, beaconed: false });
+      trim();
+      if (hiding) hide();
+      else pump();
+      tell();
+    },
+    hide,
+    show() {
+      if (closed) return;
+      hidden = false;
+      for (const e of own.entries) e.beaconed = false;
+      pump();
+    },
+    clear() {
+      ended = { state: "stopped", why: "switched_off" };
+      stopRetry();
+      for (const lane of lanes) empty(lane);
+      store.remove(own.session);
+      tell();
+    },
+    close() {
+      hide();
+      closed = true;
+      env.window?.removeEventListener("online", online);
+      watchers.clear();
     },
   };
 }

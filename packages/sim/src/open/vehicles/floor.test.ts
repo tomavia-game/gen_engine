@@ -1,8 +1,3 @@
-/**
- * #131: every vehicle a player drives on land is clearly faster than sprinting (VEHICLE.minOverSprint), and
- * gets there in a few seconds, without heavy vehicles turning into sports cars. In "Fog and Rye" a speed
- * tier 2 heavy (the Beer Truck) topped out at 9.75 tiles/s against an 8.7 tiles/s sprint.
- */
 import { describe, expect, it } from "vitest";
 import { Button, SIM_DRIVE_FLOOR, TOP, VEHICLE, VEHICLE_KINDS, type GameSpec, type Vehicle } from "@gen/spec";
 import { forwardSpeed, statsOf, vehicleStats } from "./index";
@@ -11,8 +6,6 @@ import { derive } from "./stats";
 import { kindRow, sprintSpeed, vehicleTop } from "./top";
 import { vehicleSpeed } from "../missions/deps";
 
-// The floor is a rule of simulation version 3 (SIM_DRIVE_FLOOR): the specs here are games of that version, and one
-// test holds that a game stored before it has no floor.
 const SIM3 = { sim: SIM_DRIVE_FLOOR } as GameSpec["meta"];
 
 const KINDS = Object.keys(VEHICLE_KINDS);
@@ -40,10 +33,8 @@ describe("the drive floor over the whole VEHICLE table", () => {
           const st = derive(def(kind, t), 0);
           const floored = vehicleStats({ ...specWith(p), vehicles: [def(kind, t)] } as GameSpec, "v", true)!;
           expect(floored.top, `${kind} tier ${t}, player tier ${p}`).toBeGreaterThanOrEqual(VEHICLE.minOverSprint * sprint - 1e-9);
-          // Above the floor nothing changes; acceleration keeps the kind's seconds to top speed.
           expect(floored.top).toBe(Math.max(st.top, VEHICLE.minOverSprint * sprint));
           expect(floored.top / floored.acc).toBeCloseTo(st.top / st.acc, 9);
-          // The turn rate scales with the top speed: the same lines at each share of top speed, only quicker.
           expect(floored.turn).toBeCloseTo(st.turn * (floored.top / st.top), 9);
         }
     }
@@ -76,7 +67,6 @@ describe("the drive floor over the whole VEHICLE table", () => {
   });
 });
 
-/** Distance covered from a standstill in `secs` with the stick held east, and the time to half the floor. */
 function drive(spec: GameSpec, ref: string, secs: number) {
   const g = vehicleGame(spec);
   const v = rideAt(g, ref, 40, ROAD_Y + 1, 0);
@@ -99,7 +89,6 @@ function sprint(spec: GameSpec, secs: number): number {
 }
 
 describe("on the road: the slowest vehicles against a sprint", () => {
-  // The fixture's courier van is the Beer Truck's twin (heavy, speed tier 2; player speed tier 3).
   const cases: [string, (s: GameSpec) => void][] = [
     ["courier_van (heavy tier 2, player tier 3)", () => {}],
     ["courier_van (heavy tier 1, player tier 5)", (s) => {

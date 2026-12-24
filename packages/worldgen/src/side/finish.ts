@@ -1,10 +1,3 @@
-/**
- * Side-view finishing passes: ceilings for enclosed biomes and the
- * decoration pass. Decoration is placed with intent: clusters rather than
- * scatter, tall things framing the start of each beat, lights at checkpoints
- * and doors, hanging growth under ceilings and platforms, wall pieces on
- * interior back walls, glowing pieces through dark regions.
- */
 import { Tile, sideEnvelope, slot, type Area, type DecorCategory } from "@gen/spec";
 import { sideReach, sideTouch } from "../check/side";
 import { jumper } from "../physics";
@@ -17,7 +10,6 @@ const LIGHT_COLOR: Record<string, string> = {
 };
 export const lightColor = (biome: string) => LIGHT_COLOR[biome] ?? "#ffc874";
 
-/** A stone or earth ceiling that follows the route at a comfortable height. */
 export function finishSide(kit: SideKit): void {
   if (!kit.ceiling) return;
   const b = kit.b;
@@ -31,7 +23,6 @@ export function finishSide(kit: SideKit): void {
     for (const p of s.props?.path ?? []) mark(p.x, p.y);
   }
   const wob = kit.rng.fork("ceiling");
-  // Headroom for the biggest jump the player will have here, so ceilings never eat a required arc.
   const gained = kit.plan.region.beats.map((x) => kit.spec.items.find((i) => i.id === x.ref && i.kind === "ability")?.ref ?? "");
   const env = sideEnvelope(kit.spec.player, [...new Set([...kit.plan.abilities, ...gained, ...kit.plan.paid.map((p) => p.ability)])].filter(Boolean));
   const clearance = Math.max(5, Math.ceil(env.maxClimb) + 2);
@@ -41,7 +32,6 @@ export function finishSide(kit: SideKit): void {
     for (let d = -4; d <= 4; d++) m = Math.min(m, need[Math.max(0, Math.min(b.w - 1, x + d))]);
     ceil[x] = m - clearance - (wob.chance(0.3) ? 1 : 0);
   }
-  // Limit the slope so the ceiling reads as rock, not noise.
   for (let x = 1; x < b.w; x++) ceil[x] = Math.min(ceil[x], ceil[x - 1] + 2);
   for (let x = b.w - 2; x >= 0; x--) ceil[x] = Math.min(ceil[x], ceil[x + 1] + 2);
   for (let x = 0; x < b.w; x++) for (let y = 0; y <= ceil[x]; y++) if (b.get(x, y) === Tile.Empty) b.set(x, y, Tile.Solid);
@@ -57,7 +47,6 @@ export function landmarkSetPiece(kit: SideKit, id: string, x: number, gy: number
   b.deco("sign", x - 3.6, gy, "mid", { scale: 0.8 });
 }
 
-/** Top surfaces of ground runs (column, surface row), left to right. */
 function surfaces(kit: SideKit): { x: number; gy: number; kind: number }[] {
   const b = kit.b;
   const out: { x: number; gy: number; kind: number }[] = [];
@@ -69,10 +58,6 @@ function surfaces(kit: SideKit): { x: number; gy: number; kind: number }[] {
   return out;
 }
 
-/**
- * Safety net after all geometry: anything standing inside terrain (a host
- * dropped onto a step, a boss onto a dais) is lifted onto the surface above.
- */
 export function settleSpawns(kit: SideKit): void {
   const b = kit.b;
   const blocked = (x: number, y: number) => { const t = b.get(x, y); return t === Tile.Solid || t === Tile.Breakable; };
@@ -82,17 +67,12 @@ export function settleSpawns(kit: SideKit): void {
     if (!blocked(x, y - 1)) return;
     for (let k = 0; k < 6 && blocked(x, y - 1); k++) y--;
     if (!blocked(x, y - 1) && !blocked(x, y - 2)) { p.y = y; return; }
-    // Nothing above: try below (a hovering spawn inside a hanging block).
     for (let yy = Math.round(p.y) + 1; yy < Math.round(p.y) + 8; yy++) if (!blocked(x, yy - 1) && !blocked(x, yy - 2)) { p.y = yy; return; }
   };
   for (const s of b.spawns) if (!s.props?.path && s.kind !== "boss" || s.kind === "boss") lift(s);
   for (const k of Object.keys(b.anchors)) lift(b.anchors[k]!);
 }
 
-/**
- * Optional content (pickup trails, upper-route foes) must never be a lie: drop
- * any the finished stage cannot reach, using every ability the region grants.
- */
 export function pruneOptional(kit: SideKit): void {
   const b = kit.b;
   const gained = kit.plan.region.beats.map((x) => kit.spec.items.find((i) => i.id === x.ref && i.kind === "ability")?.ref ?? "");
@@ -107,7 +87,6 @@ export function pruneOptional(kit: SideKit): void {
     const flyer = s.kind === "enemy" && kit.content.enemies.some((e) => e.id === s.ref && isFlying(e));
     if (sideTouch(reach, s.x, s.y, j.H, flyer)) continue;
     if (kit.optional.has(s.uid)) { b.spawns.splice(i, 1); continue; }
-    // A required foe stranded on an unreachable perch walks down to the nearest ground the player can reach.
     if (s.kind === "enemy" && !s.props) {
       let best = -1, bd = Infinity;
       for (const k of reach.stand) {
@@ -142,7 +121,6 @@ export function decorateSide(kit: SideKit): void {
   const spawnNear = (x: number, gy: number) => b.spawns.some((s) => Math.abs(s.x - x) < 1.2 && Math.abs(s.y - gy) < 1.5);
   const zoneAt = (x: number): Zone | undefined => kit.zones.find((z) => x >= z.x0 && x < z.x1);
 
-  // Ground clusters.
   const surf = surfaces(kit).filter((s) => s.kind === Tile.Solid);
   let nextCluster = 2;
   for (const s of surf) {
@@ -166,7 +144,6 @@ export function decorateSide(kit: SideKit): void {
     if (z?.mood === "calm" && rng.chance(0.12)) put("container", x + 2.2, s.gy, "mid", { scale: 0.9 });
   }
 
-  // Tall pieces frame the start of each beat; calm zones get furniture or a lamp.
   for (const z of kit.zones) {
     const s = surf.find((p) => p.x >= z.x0 && p.x < z.x0 + 3);
     if (s && !spawnNear(s.x + 0.5, s.gy)) put("tall", s.x + 0.2, s.gy, "back", { sway: organic, scale: rng.range(1.2, 1.7) });
@@ -187,7 +164,6 @@ export function decorateSide(kit: SideKit): void {
     }
   }
 
-  // Glowing pieces along the way in dark regions.
   if (dark) {
     let next = 4;
     for (const s of surf) {
@@ -198,7 +174,6 @@ export function decorateSide(kit: SideKit): void {
     }
   }
 
-  // Hanging growth under ceilings, overhangs and floating platforms.
   let nextHang = 0;
   for (let x = 1; x < b.w - 1; x++) {
     if (x < nextHang) continue;
@@ -217,14 +192,12 @@ export function decorateSide(kit: SideKit): void {
     }
   }
 
-  // Interior back walls: windows, shelves, banners at head height in calm stretches.
   if (indoor) {
     let next = 3;
     for (const s of surf) {
       if (s.x < next) continue;
       const z = zoneAt(s.x);
       if (z?.mood === "tense" && rng.chance(0.6)) continue;
-      // Needs open space above to show the wall.
       if ([3, 4, 5].every((d) => b.get(s.x, s.gy - d) === Tile.Empty)) {
         b.deco("wall", s.x + 0.5, s.gy - 2.5, "far", { scale: rng.range(0.9, 1.2), flip: rng.chance(0.5) });
         next = s.x + rng.int(12, 18);
@@ -232,7 +205,6 @@ export function decorateSide(kit: SideKit): void {
     }
   }
 
-  // Water edges.
   for (let x = 1; x < b.w - 1; x++)
     for (let y = 1; y < b.h; y++)
       if (b.get(x, y) === Tile.Water && b.get(x, y - 1) === Tile.Empty && (b.get(x - 1, y) !== Tile.Water || b.get(x + 1, y) !== Tile.Water) && rng.chance(0.35)) {
@@ -240,7 +212,6 @@ export function decorateSide(kit: SideKit): void {
         break;
       }
 
-  // Large background structures in set-piece-free outdoor stretches.
   if (!indoor) {
     let next = 20;
     for (const s of surf) {

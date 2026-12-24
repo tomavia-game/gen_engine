@@ -1,9 +1,3 @@
-/**
- * Seeded randomness for the generators. Worldgen never reads the platform RNG:
- * the same spec and seed must always produce the same world.
- */
-
-/** FNV-1a over a string, mixed with a number. Used to derive sub-seeds. */
 export function hashSeed(seed: number, ...parts: (string | number)[]): number {
   let h = (2166136261 ^ (seed >>> 0)) >>> 0;
   for (const p of parts) {
@@ -24,12 +18,10 @@ export class Rng {
     this.s = seed >>> 0 || 0x6d2b79f5;
   }
 
-  /** Independent stream for a named purpose, so adding draws in one place does not reshuffle another. */
   fork(...parts: (string | number)[]): Rng {
     return new Rng(hashSeed(this.s, ...parts));
   }
 
-  /** mulberry32: [0, 1). */
   next(): number {
     let t = (this.s = (this.s + 0x6d2b79f5) >>> 0);
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -37,7 +29,6 @@ export class Rng {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
-  /** Integer in [lo, hi] inclusive. */
   int(lo: number, hi: number): number {
     if (hi < lo) return lo;
     return lo + Math.floor(this.next() * (hi - lo + 1));
@@ -55,7 +46,6 @@ export class Rng {
     return arr[Math.floor(this.next() * arr.length)]!;
   }
 
-  /** Weighted pick; weights must be non-negative and not all zero. */
   weighted<T>(items: readonly T[], weight: (t: T) => number): T {
     let total = 0;
     for (const it of items) total += Math.max(0, weight(it));

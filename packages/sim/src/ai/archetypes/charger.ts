@@ -1,11 +1,3 @@
-/**
- * charger: notices the player, plants its feet and shows a line telegraph
- * along its charge path (tracking for the first half of the tell, then
- * locked), then dashes in a straight line. Hitting a wall stuns it (the
- * kernel's stun: no AI, vulnerable); running out of path or reaching a ledge
- * ends in a skid recovery. Side-view walkers charge horizontally; flyers and
- * top view charge straight at where the player was.
- */
 import { setAnim } from "../../entity";
 import type { Archetype } from "../registry";
 import { canSee, centerY, endTell, halt, holdArmed, startTell, tellReady, WALK_LEDGE, WALK_WALL, walkSide } from "../helpers";
@@ -107,7 +99,6 @@ export const charger: Archetype = {
       startTell(e, g, "charge", "line", e.x, centerY(g, e), len, g.side ? e.h : e.w, e.ai.aim, e.tellTime);
       return;
     }
-    // Waiting for the next charge: edge closer slowly.
     if (e.ai.pdist > 3) approach(e, g, g.player.x, g.side ? g.player.y - g.player.h / 2 : g.player.y, e.ai.speed * 0.5, false);
     else {
       halt(e, g);

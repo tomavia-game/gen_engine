@@ -1,8 +1,3 @@
-/**
- * The revision pipeline on the fixture games with a fake model layer (revise/run.ts).
- * Regional games are verified for real (playtests included); one open world is played
- * for real, the other uses an injected verification to keep the file fast.
- */
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -15,7 +10,6 @@ import { ENGINE_FAULT, ENGINE_FAULT_REASON } from "../stages/engine-fault";
 
 vi.setConfig({ testTimeout: 240_000 });
 
-// As published games are: built once (only a game that rebuilds to itself takes the section path).
 const ember = settle(FIXTURES.side_emberwake!);
 const fox = settle(FIXTURES.top_lanternfox!);
 const salt = settle(FIXTURES.open_saltmarrow!);
@@ -29,7 +23,6 @@ async function revise(spec: GameSpec, prompt: string, tri: Parameters<typeof rev
   return { ...r, ...s, frozen, ms: Math.round(performance.now() - t0) };
 }
 
-/** Verification that only compiles (no playtests): for paths whose playtests another test covers. */
 const staticVerify = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
   const spec = build(run, sections).spec;
   return {
@@ -45,21 +38,18 @@ describe("runRevision on the fixture games", () => {
   it("renames a character in a structural request: names follow everywhere, look tags stay (the text guard)", async () => {
     const r = await revise(ember, "Rename Old Tamsin to Granny Wren and give the boar a new look", triageOut({ areas: ["text", "enemies"], rename: true }), {
       revise_skeleton_people_text: (cur) => ({ npcs: (cur.npcs as { id: string; name: string }[]).filter((n) => n.id === "old_tamsin").map((n) => ({ ...n, name: "Granny Wren", lookTags: "a tall knight" })) }),
-      // A text-guarded reply that tries to add a quest stage: ignored.
       revise_skeleton_quests_text: () => ({ quests: [] }),
     });
     expect(r.output.outcome).toBe("published");
     expect(r.debug.path).toBe("sections");
     const spec = r.output.bundle!.spec;
     expect(spec.npcs.find((n) => n.id === "old_tamsin")!.name).toBe("Granny Wren");
-    // Look tags are not text: the guard kept them.
     expect(spec.npcs.find((n) => n.id === "old_tamsin")!.look.tags).toBe(ember.npcs.find((n) => n.id === "old_tamsin")!.look.tags);
     expect(JSON.stringify(spec)).not.toMatch(/Old Tamsin/);
     expect(spec.bosses.map((b) => b.id)).toEqual(ember.bosses.map((b) => b.id));
     expect(spec.quests.map((q) => q.stages.length)).toEqual(ember.quests.map((q) => q.stages.length));
     expect(reviseLabels(r.models.calls)).toContain("revise_skeleton_people_text");
     expect(r.output.changes.length).toBeGreaterThan(0);
-    // Progress reads as a revision.
     expect(r.h.progress.map((p) => p.note).filter(Boolean)).toEqual(expect.arrayContaining(["Reading your change", "Rewriting the parts you asked about", "Playtesting the new version"]));
     console.log(`rename + enemies (side_emberwake): ${r.ms} ms`);
   });
@@ -89,7 +79,6 @@ describe("runRevision on the fixture games", () => {
     expect(spec.enemies.map((e) => e.id)).toContain("frost_wolf");
     expect(spec.enemies).toHaveLength(ember.enemies.length + 1);
     expect(spec.regions.find((x) => x.id === "pinewood")!.enemies.map((e) => e.enemy)).toContain("frost_wolf");
-    // Everything the request did not touch is kept.
     expect(spec.npcs).toEqual(ember.npcs);
     expect(spec.quests.map((q) => q.id)).toEqual(ember.quests.map((q) => q.id));
     console.log(`enemy added (side_emberwake): ${r.ms} ms`);
@@ -129,7 +118,6 @@ describe("runRevision on the fixture games", () => {
     expect(r.output.stats!.editCalls).toBe(0);
     expect(r.output.worked).toBe(false);
     expect(r.output.bundle).toBeUndefined();
-    // When the reading call fails, keywords still answer.
     const k = await revise(ember, "Add online multiplayer", null);
     expect(k.output.outcome).toBe("unsupported");
     expect(k.debug.triage!.by).toBe("keywords");
@@ -137,7 +125,6 @@ describe("runRevision on the fixture games", () => {
   });
 
   it("leaves the game untouched when the change cannot be proved playable", async () => {
-    // A rewrite the bot then cannot finish: verification reports the game lost (the ladder could not save it).
     const lost = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]) => {
       const v = await staticVerify(run, sections);
       return { ...v, report: { ...v.report, ok: false, playtests: [{ seed: 1, outcome: "lost" } as never] } };
@@ -148,7 +135,6 @@ describe("runRevision on the fixture games", () => {
     expect(r.output.suggestions!.length).toBeGreaterThan(0);
     expect(r.output.bundle).toBeUndefined();
     expect(JSON.stringify(r.input.bundle)).toBe(r.frozen);
-    // The ladder failing outright (a PipelineError from verification) is the same outcome, not a throw.
     const x = await revise(ember, "Add a frost wolf", triageOut({ areas: ["enemies"] }), { revise_skeleton_fighters: () => ({ enemies: [{ ...ember.enemies[0]!, id: "frost_wolf", lookTags: "" }] }) }, { verify: async () => { throw new PipelineError("no"); } });
     expect(x.output.outcome).toBe("unproven");
     expect(JSON.stringify(x.input.bundle)).toBe(x.frozen);
@@ -185,10 +171,8 @@ describe("runRevision on the fixture games", () => {
     const bias = { "the_unread.hp": 1.1, "bias.the_unread.hp": 0.8, "bias.the_unread.damage": 0.75 };
     const r = await revise(fox, "Reword the goal", triageOut({ areas: ["text"] }), { revise_text: () => ({ rewrites: [{ key: "text.goal", text: "Deliver every letter on the Lantern Route and defeat The Unread." }], renames: [] }) }, { balance: bias, earlier: ["Make The Unread easier"] });
     expect(r.output.outcome).toBe("published");
-    // A text revision keeps the balance the game shipped with, the bias included.
     expect(r.output.bundle!.balance).toEqual(bias);
     expect(r.output.bundle!.spec.text.goal).toMatch(/^Deliver every letter/);
-    // Earlier requests reach the rewrite so it does not undo them.
     expect(r.models.requests.find((q) => q.label === "revise_text")!.user).toMatch(/Make The Unread easier/);
   });
 
@@ -199,7 +183,6 @@ describe("runRevision on the fixture games", () => {
     expect(r.output.outcome).toBe("published");
     const spec = r.output.bundle!.spec;
     expect(spec.quests.find((q) => q.id === "m1_wheels")!.title).toBe("Keys to the City");
-    // The other missions are kept, acts included (side missions without an act compile into act 1: a round-trip drift of decompile).
     expect(spec.quests.map((q) => q.id)).toEqual(salt.quests.map((q) => q.id));
     expect(spec.quests.filter((q) => q.mission?.act).map((q) => [q.id, q.mission!.act])).toEqual(expect.arrayContaining(salt.quests.filter((q) => q.mission?.act).map((q) => [q.id, q.mission!.act])));
     expect(spec.quests.filter((q) => q.id !== "m1_wheels").map((q) => [q.title, q.desc, q.stages.length])).toEqual(salt.quests.filter((q) => q.id !== "m1_wheels").map((q) => [q.title, q.desc, q.stages.length]));
@@ -218,7 +201,6 @@ describe("runRevision on the fixture games", () => {
     expect(e.output.outcome).toBe("published");
     expect(e.output.stats!.editCalls).toBe(0);
     expect(e.output.bundle!.spec.meta.difficulty).toBe("relaxed");
-    // The whole game is its difficulty setting, proved by verifying again: no boss gets a bias of its own.
     expect(Object.keys(e.output.bundle!.balance).filter((k) => k.startsWith("bias."))).toEqual([]);
   });
 });

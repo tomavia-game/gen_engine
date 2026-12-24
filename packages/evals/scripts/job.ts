@@ -1,16 +1,3 @@
-/**
- * The fixed jobs of the evals workflow's request file ("@job <name>", src/request.ts JOBS). Each is a set
- * sequence of commands with nothing taken from the request but its name, so a pushed file cannot put
- * anything on a command line. They exist for measurements that are not one suite run:
- *
- *   gold-second   the match gold set's second labeller on the slots the newest list in evals/gold-relabel/
- *                 names (gold-second.ts --slots); rewrites gold/<game>.second.json and gold/agreement.json.
- *   refs-all      stream F's references measurement on today's code: a library pass (references off, the
- *                 OpenAI line-up, the side and top prompts, once each) that leaves its cards, then the `all`
- *                 arm (twice each) on that library. The `all` arm runs only when a card carries an ok human
- *                 verdict: without one it would measure art reuse only, as the first measurement did.
- *                 Results go to docs/feedback/streams/a-refs-measurement/<date>/.
- */
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -38,7 +25,6 @@ function goldSecond(): boolean {
   return run(["--filter", "@gen/evals", "exec", "tsx", "scripts/gold-second.ts", "--slots", path.join(dir, newest)]);
 }
 
-/** The run file a games run left under an EVALS_DIR, copied to `to`; false when there is none. */
 function keep(evalsDir: string, to: string): boolean {
   const dir = path.join(evalsDir, "runs/games");
   const f = existsSync(dir) ? readdirSync(dir).filter((x) => x.endsWith(".json")).sort().pop() : undefined;
@@ -54,7 +40,6 @@ function refsAll(): boolean {
   const date = new Date().toISOString().slice(0, 10);
   const out = path.join(REPO, "docs/feedback/streams/a-refs-measurement", date);
   mkdirSync(out, { recursive: true });
-  // EVALS_JOB_DRY=1 walks the same steps with the suite's dry run (no model call), to try the job itself.
   const dry = process.env.EVALS_JOB_DRY === "1" ? ["--dry"] : [];
   const games = (reps: string) => ["--filter", "@gen/evals", "eval", "games", "--lineup", "openai", "--items", "side,top", "--reps", reps, ...dry];
 

@@ -9,16 +9,13 @@ import { FIXTURE_REQUESTS, fakeAssets, fakeReport, fixtureCard } from "./testkit
 
 const VOCAB = allVocab();
 
-/** Keys of spec fields that hold story text (names, lines, descriptions, the bible). */
 const TEXT_KEYS = new Set([
   "title", "tagline", "synopsis", "tone", "name", "role", "desc", "text", "intro", "bark", "defeat", "goal", "loop", "fantasy", "twist",
   "personality", "voice", "wants", "lines",
 ]);
 
-/** Tables whose ids name logic, not things (rules, behaviour states, dialogue nodes, checklist entries). */
 const LOGIC_TABLES = new Set(["rules", "behaviors", "states", "nodes", "checklist"]);
 
-/** Every story string of a spec and every entity id longer than three characters. */
 function storyStrings(spec: GameSpec): string[] {
   const out = new Set<string>();
   const walk = (v: unknown, key: string, table: string) => {
@@ -28,12 +25,10 @@ function storyStrings(spec: GameSpec): string[] {
     else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, k, table);
   };
   walk(spec, "", "");
-  // A story string that is itself a vocabulary id ("chest", "tense") is not story; it may rightly appear.
   return [...out].filter((s) => s.trim().length >= 4 && !VOCAB.has(s.toLowerCase()));
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** Whole-word, case-insensitive containment. */
 const holds = (value: string, s: string) => new RegExp(`(^|[^a-z0-9])${escape(s.toLowerCase())}($|[^a-z0-9])`).test(value.toLowerCase());
 
 const nameTokens = (spec: GameSpec) =>
@@ -46,16 +41,14 @@ describe("reference cards carry no story text", () => {
       const card = fixtureCard(id);
       const story = storyStrings(spec);
       const names = properNames(spec);
-      // Every string, `taken` included, so the exemption below is the only one (ruling 21: names kept only to be avoided).
       const strings = cardStrings(card, { withTaken: true });
       expect(strings.some((s) => s.path.startsWith("taken."))).toBe(true);
       for (const { path, value } of strings) {
         const v = value.toLowerCase();
         if (/^taken(\.|$)/.test(path)) continue;
-        if (/\.(url|file)$/.test(path)) continue; // sprite URLs are storage keys (REFERENCE_TEXT_FIELDS)
-        if (path === "gameId") continue; // set by the test to the fixture's id; a real one is the server's random id
+        if (/\.(url|file)$/.test(path)) continue;
+        if (path === "gameId") continue;
         if (/\.look$|\.name$|\.desc$|\.tags\[\d+\]$/.test(path)) {
-          // Look tags may share an ordinary word with an enemy's or item's name; never a proper name.
           for (const n of names) expect(holds(v, n), `${path} = "${value}" holds the name "${n}"`).toBe(false);
           continue;
         }
@@ -189,11 +182,9 @@ describe("where a card's subject comes from (so a republished game can be a refe
     expect(card.what.subject).toBe("text");
     const brief = (spec as { brief?: { fantasy?: string; twist?: string } }).brief;
     const text = `${brief?.fantasy ?? ""} ${spec.meta.tagline} ${spec.meta.synopsis ?? ""} ${brief?.twist ?? ""}`.toLowerCase();
-    // Every keyword is a word of the game's text.
     for (const k of card.what.keywords) expect(text, `keyword ${k}`).toContain(k);
     const names = nameTokens(spec);
     for (const k of card.what.keywords) expect(names.has(stem(k)), `keyword ${k} is not a name`).toBe(false);
-    // And it is close to a request about the same game, which the look-tag form never was.
     const asked = keywordsOf(FIXTURE_REQUESTS.side_emberwake!.prompt);
     expect(asked.filter((k) => card.what.keywords.map(stem).includes(stem(k))).length).toBeGreaterThan(0);
   });
@@ -207,7 +198,6 @@ describe("where a card's subject comes from (so a republished game can be a refe
     const written = { ...buildReferenceCard({ bundle: bundleOf(spec), prompt: "a lantern fox crossing a frozen marsh at night" }), gameId: "g", version: 1, at: 1 };
     const kept = buildReferenceCard({ bundle: bundleOf(spec), previous: written });
     expect(kept.what).toEqual({ ...written.what, subject: "request" });
-    // A card written before the field existed, by the job that made the game: still the request's.
     const { subject: _s, ...old } = written.what;
     expect(buildReferenceCard({ bundle: bundleOf(spec), previous: { ...written, what: old } }).what.keywords).toEqual(written.what.keywords);
   });
@@ -219,7 +209,6 @@ describe("where a card's subject comes from (so a republished game can be a refe
     const rebuilt = buildReferenceCard({ bundle: bundleOf(spec), previous: { ...look, what: old, gameId: "g", version: 1, at: 1 } });
     expect(rebuilt.what.subject).toBe("text");
     expect(rebuilt.what.keywords).not.toEqual(look.what.keywords);
-    // The same for a card that says it is look-derived.
     expect(buildReferenceCard({ bundle: bundleOf(spec), previous: { ...look, gameId: "g", version: 1, at: 1 } }).what.subject).toBe("text");
   });
 });

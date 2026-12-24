@@ -1,14 +1,3 @@
-// Walks the creator's flow against a running web app with the fixture pipeline and checks that a
-// finished game lands in the gallery without a publish step:
-// home page -> prompt -> design sheet (build straight away) -> progress -> play page -> gallery.
-//
-//   PIPELINE=fake pnpm dev                                    # from the repo root, or next dev -p <port>
-//   (or pnpm --filter @gen/web dev:mock, with --prompt "... [reuse]" to see the reuse lines)
-//   scripts/heavy.sh --browser node apps/web/scripts/auto-gallery-check.mjs --base http://localhost:3000 --out /tmp/gen-gallery
-//
-// Playwright is not a repo dependency: it resolves from the machine's global NODE_PATH.
-// Exits non-zero when a step fails; writes progress.png (when the build changed something), play.png
-// and gallery.png into --out.
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -37,8 +26,6 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, dev
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 
-// Types the prompt and submits it. On a cold dev server the form can be clicked before the page's script has
-// started, which reloads the page instead of making a job; so it tries again until the design sheet opens.
 async function submitPrompt() {
   for (let attempt = 0; attempt < 6; attempt++) {
     await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
@@ -54,8 +41,6 @@ async function submitPrompt() {
   throw new Error("the prompt was never accepted: the design sheet did not open");
 }
 
-// A person on a slow connection: the form is on screen before its script has loaded. What they type must not be
-// lost and a press on Begin must not reload the page. The page's scripts are held back for a few seconds here.
 async function slowScriptCheck() {
   const slow = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   const typed = "A clockmaker's apprentice winds the town back to life";
@@ -180,14 +165,12 @@ try {
   await submitPrompt();
   step("prompt accepted, design sheet open", true, page.url());
 
-  // Build straight away: untick "Show me the plan first", then Generate.
   const review = page.locator('input[name="review"]');
   await review.waitFor({ timeout: 60_000 });
   if (await review.isChecked()) await review.uncheck();
   await page.getByRole("button", { name: /^Generate/ }).click();
   step("sheet answered with the defaults, build started", true);
 
-  // A build that changed nothing opens the game by itself; otherwise press Play now.
   const playNow = page.getByRole("link", { name: /Play now/ });
   await Promise.race([page.waitForURL(/\/g\//, { timeout: 300_000 }), playNow.waitFor({ timeout: 300_000 })]);
   if (!/\/g\//.test(page.url())) {
@@ -215,7 +198,6 @@ try {
   const noteText = (await note.count()) ? await note.innerText() : "";
   step("creator's note says the game is in the gallery and anyone with the link can play", /in the gallery/i.test(noteText) && /anyone with the link/i.test(noteText), noteText.replace(/\s+/g, " "));
   step("no Private tag", (await page.getByText("Private", { exact: true }).count()) === 0);
-  // The mock (NEXT_PUBLIC_MOCK_API=1) reports reuse for "[reuse]" prompts; elsewhere only a game that reused something shows it.
   const reuse = page.getByTestId("build-reuse");
   await reuse.waitFor({ timeout: 10_000 }).catch(() => undefined);
   const reuseText = (await reuse.count()) ? await reuse.innerText() : "";
@@ -235,8 +217,6 @@ try {
   await page.waitForTimeout(800);
   await page.screenshot({ path: join(out, "gallery.png") });
 
-  // The reference library: with the server's fixture pipeline, a second game of the same kind is told what it
-  // built on from the first (docs/REFERENCES.md). Skipped against the mock API and a real pipeline.
   const health = await page.evaluate(async () => (await fetch("/api/health")).json()).catch(() => ({}));
   if (health?.pipeline === "fake" && health?.storage) {
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });

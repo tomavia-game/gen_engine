@@ -14,6 +14,11 @@
   font-size: 1.05rem;
 }
 
+.variants a {
+  color: var(--brass-300);
+  font-weight: 650;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
@@ -42,7 +47,6 @@
   color: var(--sepia-700);
 }
 
-/* Older and newest: the gallery is read a page at a time. */
 .pages {
   display: flex;
   flex-wrap: wrap;

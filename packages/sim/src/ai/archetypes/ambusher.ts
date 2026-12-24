@@ -1,10 +1,3 @@
-/**
- * ambusher: waits hidden (`Flag.Hidden`: invisible, harmless, unhittable)
- * until the player comes near. Then it bursts out and shows a line telegraph
- * of its lunge (tracking for 60% of the tell), lunges (a leap in side view, a
- * dash in top view), recovers in the open, walks back to its hiding place and
- * hides again after a pause.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
@@ -77,7 +70,6 @@ export const ambusher: Archetype = {
         e.dmg = Math.round(e.ai.contact * 1.3);
         const sp = lungeSpeed(e);
         if (g.side && e.gravity) {
-          // A low leap covering the telegraphed distance.
           const air = 0.4;
           e.vy = -g.env.gravity * air * 0.5;
           e.vx = Math.cos(e.ai.aim) * Math.min(sp, e.ai.len / air);
@@ -109,7 +101,6 @@ export const ambusher: Archetype = {
         return;
       }
       default: {
-        // "back" (and "idle" after a stagger): return to the hiding place, then hide.
         e.ai.backT += dt;
         const dx = e.ai.homeX - e.x;
         const dy = e.ai.homeY - e.y;
@@ -119,7 +110,6 @@ export const ambusher: Archetype = {
           return;
         }
         if (!near) {
-          // Could not get home: hide where it stands.
           e.ai.homeX = e.x;
           e.ai.homeY = e.y;
         }

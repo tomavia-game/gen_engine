@@ -1,16 +1,3 @@
-/**
- * The lines of the creator's change list (stages/changes.ts) about open-world missions, named from the
- * before and after objective, never only "made simpler" (stream K, round A finding 9):
- *
- * - `The chase in "Spire Gate Run" became a drive to the Spire Gate: the playtest could not catch the Interceptor.`
- * - `The stealth step in "Smoke at the Depot" was removed.`
- * - `"Night Run" lost its time limit.`
- * - `You now need 2 Relay Masts, not 4, in "Signal Jam".`
- * - `Tools are no longer needed to mine Thin Ice and Loose Stone.`
- *
- * Stages are matched by an order-keeping alignment that knows the ladder's simpler forms, so a dropped
- * stage is not mistaken for a changed one. Names come from the spec, never ids. Deterministic.
- */
 import { bossInSentence, personInSentence, placeInSentence, plural, type GameSpec, type Objective, type QuestStage } from "@gen/spec";
 
 type Quest = GameSpec["quests"][number];
@@ -19,7 +6,6 @@ const list = (xs: string[], and = "and") => (xs.length <= 1 ? xs.join("") : `${x
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const quoted = (q: Quest) => `"${q.title}"`;
 
-/** A thing's name with "the" unless it has its own determiner or reads as a person's name ("the Interceptor", "Doc Ilsa", "Juno's Loft"). */
 function the(name: string): string {
   const n = name.trim();
   if (/^the\s/i.test(n)) return `the${n.slice(3)}`;
@@ -27,7 +13,6 @@ function the(name: string): string {
   return `the ${n}`;
 }
 
-/** Spec-only names: what a stage or gate names, as a player reads it. */
 class Names {
   constructor(private readonly s: GameSpec, private readonly t: GameSpec) {}
   private find<T extends { id: string; name: string }>(pick: (g: GameSpec) => readonly T[] | undefined, id: string): string {
@@ -59,14 +44,11 @@ class Names {
     const n = this.find((g) => g.factions, id);
     return n ? the(n) : "";
   }
-  /** A thing counted or named by an objective: item, object, enemy, block, creature, vehicle, person, boss, place. */
   thing(id: string): string {
-    // A destroy objective may name a family of objects by their shared prefix ("relay_box" for relay_box_a, relay_box_b).
     const family = (g: GameSpec) => g.objects.filter((o) => o.id.startsWith(`${id}_`));
     return this.find((g) => g.items, id) || this.find((g) => g.objects, id) || this.find(family, `${family(this.t)[0]?.id ?? family(this.s)[0]?.id ?? "-"}`) || this.find((g) => g.enemies, id) || this.find((g) => g.blocks, id)
       || this.find((g) => g.creatures, id) || this.find((g) => g.vehicles, id) || this.find((g) => g.npcs, id) || this.find((g) => g.bosses, id);
   }
-  /** The thing with "the", or a place or person in sentence form. */
   named(id: string): string {
     if (!id) return "";
     const p = this.person(id) || this.boss(id);
@@ -76,9 +58,6 @@ class Names {
   }
 }
 
-/* ------------------------------------------------------------ stage alignment */
-
-/** The simpler objective the ladder leaves for a stage (open-ladder.ts `simplify`): same place, plainer verb. */
 function becameOf(spec: GameSpec, b: Objective, a: Objective): boolean {
   switch (b.type) {
     case "chase":
@@ -95,14 +74,12 @@ function becameOf(spec: GameSpec, b: Objective, a: Objective): boolean {
     case "deliver":
       return a.type === "talk" && a.ref === b.to;
     case "gather":
-      // Compile's sources (compile/open/sources.ts): nothing mined gives the item, so the stage puts it down to pick up.
       return a.type === "collect" && a.ref === b.ref;
     default:
       return false;
   }
 }
 
-/** How well an after-stage stands for a before-stage: 3 the same objective, 2 a simpler form of it, 0 none. */
 function match(spec: GameSpec, b: QuestStage, a: QuestStage): number {
   const x = b.objective;
   const y = a.objective;
@@ -110,7 +87,6 @@ function match(spec: GameSpec, b: QuestStage, a: QuestStage): number {
   return becameOf(spec, x, y) ? 2 : 0;
 }
 
-/** Pairs [before index, after index] of the best order-keeping alignment of two stage lists. */
 function align(spec: GameSpec, before: QuestStage[], after: QuestStage[]): [number, number][] {
   const m = before.length;
   const n = after.length;
@@ -150,9 +126,6 @@ function sameStep(spec: GameSpec, b: QuestStage, a: QuestStage): boolean {
   return shared >= 3 && shared >= 0.6 * Math.min(was.size, is.size);
 }
 
-/* ---------------------------------------------------------------- sentences */
-
-/** What the playtest could not do, for a stage that became a simpler one. */
 function couldNot(nm: Names, o: Objective): string {
   switch (o.type) {
     case "chase": {
@@ -176,7 +149,6 @@ function couldNot(nm: Names, o: Objective): string {
   }
 }
 
-/** A stage kind as a noun phrase, for a changed or removed stage of mission `q`. */
 function stepNoun(nm: Names, st: QuestStage): string {
   const o = st.objective;
   if ((st.fail ?? []).some((f) => f.kind === "spotted") || o.type === "tail") return "the stealth step";
@@ -204,7 +176,6 @@ function stepNoun(nm: Names, st: QuestStage): string {
   }
 }
 
-/** The simpler stage as a phrase: "a drive to the Spire Gate", "a talk with Doc Ilsa". */
 function becamePhrase(nm: Names, b: Objective, a: Objective): string {
   if (a.type === "drive") return `a drive to ${nm.place(a.to) || "its place"}`;
   if (a.type === "reach") return `a ${b.type === "tail" ? "walk" : "visit"} to ${nm.place(a.ref) || "its place"}`;
@@ -212,7 +183,6 @@ function becamePhrase(nm: Names, b: Objective, a: Objective): string {
   return `a ${a.type} step`;
 }
 
-/** A fail condition as the end of "no longer fails ...". */
 function failPhrase(nm: Names, f: NonNullable<QuestStage["fail"]>[number], o: Objective): string {
   switch (f.kind) {
     case "npc_dies":
@@ -238,17 +208,14 @@ function failPhrase(nm: Names, f: NonNullable<QuestStage["fail"]>[number], o: Ob
   }
 }
 
-/** Counts that the player must reach and the ladder halves. */
 const COUNTED = new Set(["collect", "deliver", "gather", "craft", "build", "destroy", "defeat", "tame", "discover"]);
 
-/** A count as "2 Relay Masts", "1 Med Crate". */
 function counted(nm: Names, ref: string, n: number): string {
   const name = nm.thing(ref) || nm.place(ref);
   if (!name) return `${n}`;
   return `${n} ${n === 1 ? name : plural(name)}`;
 }
 
-/** Lines by weight: changed and removed steps, then tools and recipes, lost limits, smaller counts. */
 export interface MissionLines {
   steps: string[];
   ways: string[];
@@ -256,10 +223,7 @@ export interface MissionLines {
   counts: string[];
 }
 
-/** What changed inside one quest present in both games. */
 function questLines(authored: GameSpec, spec: GameSpec, nm: Names, before: Quest, after: Quest, out: MissionLines): void {
-  // A mission whose only stage passed the moment it began is kept as a talk with its giver (open-ladder.ts
-  // dropUnplayed): converted, not removed.
   const only = before.stages.length === 1 && after.stages.length === 1 ? after.stages[0]!.objective : undefined;
   if (only && only.type === "talk" && only.ref === after.mission?.giver && before.stages[0]!.objective.type !== "talk") {
     out.steps.push(`${cap(stepNoun(nm, before.stages[0]!))} in ${quoted(after)} became a talk with ${nm.person(only.ref) || "the person who gives the mission"}: it was already done the moment the mission began.`);
@@ -280,7 +244,6 @@ function questLines(authored: GameSpec, spec: GameSpec, nm: Names, before: Quest
     const x = b.objective;
     const y = a.objective;
     if (x.type === "gather" && y.type === "collect") {
-      // Converted, not removed: say what the player does now and why (nothing in the world gives the item to gather).
       const t = nm.thing(y.ref);
       const what = t ? plural(t) : "the items";
       const put = (a.begin ?? []).some((d) => d.do === "spawn_item" && d.ref === y.ref);
@@ -291,7 +254,6 @@ function questLines(authored: GameSpec, spec: GameSpec, nm: Names, before: Quest
       out.steps.push(`${cap(stepNoun(nm, b))} in ${title} became ${becamePhrase(nm, x, y)}: ${couldNot(nm, x)}.`);
       continue;
     }
-    // Handed over at the stage's start (compile/open/sources.ts handOverClosed): nothing could give it there yet.
     for (const g of (a.begin ?? []).filter((d) => d.do === "give_item" && !(b.begin ?? []).some((e) => e.do === "give_item" && e.ref === d.ref && e.n >= d.n))) {
       const t = nm.thing(g.ref);
       if (!t) continue;
@@ -304,7 +266,6 @@ function questLines(authored: GameSpec, spec: GameSpec, nm: Names, before: Quest
       const t = nm.thing(y.ref);
       out.steps.push(`In ${title}, ${t ? the(t) : "what you need"} ${t && /s$/.test(t) ? "are" : "is"} now found on the spot instead of caught or grown.`);
     }
-    // Lost: a time limit, fail conditions (the time-out goes with the time limit).
     const lostTimer = !!b.timer && !a.timer;
     const now = new Set((a.fail ?? []).map((f) => `${f.kind}:${f.ref}`));
     const lost = (b.fail ?? []).filter((f) => f.kind !== "time_out" && !now.has(`${f.kind}:${f.ref}`));
@@ -312,15 +273,11 @@ function questLines(authored: GameSpec, spec: GameSpec, nm: Names, before: Quest
     const parts: string[] = [];
     if (lostTimer) parts.push("lost its time limit");
     if (lostFails.length) parts.push(`no longer fails ${list([...new Set(lostFails)], "or")}`);
-    // Said of the whole mission only when it is true of the whole mission (issue #48, round C: "no longer fails if
-    // you are seen" was told of a mission whose next step still fails when you are seen). When another step of the
-    // shipped mission keeps the same limit or the same way to fail, the line names the step that lost it.
     const others = after.stages.filter((_, k) => k !== j);
     const stillSomewhere = (lostTimer && others.some((s) => !!s.timer)) || lost.some((f) => others.some((s) => (s.fail ?? []).some((g) => g.kind === f.kind)));
     const who = stillSomewhere && a.text ? `The step "${a.text}" in ${title}` : title;
     const tail = !(stillSomewhere && a.text) ? "" : lostTimer && lostFails.length ? "; other steps of the mission keep theirs" : lostTimer ? "; another step of the mission still has one" : "; another step of the mission still does";
     const soft = `${who} ${parts.join(" and ")}${tail}.`;
-    // Two steps of a mission that lost the same thing make one line, not the same line twice.
     if (parts.length && !out.soft.includes(soft)) out.soft.push(soft);
     if (COUNTED.has(x.type) && y.n < x.n && x.n > 1) out.counts.push(`You now need ${counted(nm, y.ref, Math.max(1, y.n))}, not ${x.n}, in ${title}.`);
   }
@@ -330,7 +287,6 @@ function questLines(authored: GameSpec, spec: GameSpec, nm: Names, before: Quest
   }
 }
 
-/** Tool tiers lowered (stripStatic: one tier at a time, or by hand) and recipe inputs dropped. A block that also grows in more places loses nothing. */
 function toolLines(authored: GameSpec, spec: GameSpec, nm: Names, out: MissionLines): void {
   const free: string[] = [];
   const weaker: string[] = [];
@@ -350,10 +306,6 @@ function toolLines(authored: GameSpec, spec: GameSpec, nm: Names, out: MissionLi
   }
 }
 
-/**
- * What changed inside each open-world mission that ships (the finale first), and the tool tiers and recipe
- * inputs the ladder lowered. Locks, bosses and plain quests are changes-lost.ts's.
- */
 export function missionLines(authored: GameSpec, spec: GameSpec): MissionLines {
   const nm = new Names(authored, spec);
   const out: MissionLines = { steps: [], ways: [], soft: [], counts: [] };

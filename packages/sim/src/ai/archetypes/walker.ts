@@ -1,7 +1,3 @@
-/**
- * walker: patrols back and forth, turning at walls and ledges (side) or at
- * walls and on a timer (top). Hurts on contact only, so it has no telegraph.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";

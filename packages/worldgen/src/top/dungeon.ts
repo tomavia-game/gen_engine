@@ -1,11 +1,3 @@
-/**
- * top_dungeon: a room graph on a grid. A self-avoiding walk gives the main
- * path (entrance to boss); side rooms hang off it for keys, treasure and
- * secrets. Rooms take varied shapes and interiors. Doors: combat rooms seal
- * (their doors belong to the room), key doors take the key placed in a side
- * room (or an earlier room) before them, puzzle rooms open their way out by a
- * switch or plate inside, and the boss room is last, doubled in size.
- */
 import { Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { opensSecrets } from "../breaking";
@@ -57,7 +49,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
   const at = (i: number, j: number) => (i >= 0 && j >= 0 && i < gx && j < gy ? cells[j * gx + i] : undefined);
   const nbrs = (c: Cell) => [at(c.i + 1, c.j), at(c.i - 1, c.j), at(c.i, c.j + 1), at(c.i, c.j - 1)].filter((x): x is Cell => !!x);
 
-  /* --------------------------------------------------------------- path */
   const beats = region.beats.map((beat, index) => ({ beat, index })).filter((x) => x.beat.beat !== "exit");
   const offPath = (bt: BeatRef) => (bt.beat === "secret" || (bt.beat === "treasure" && !isKeyOrAbility(spec, bt.ref)));
   const mainBeats = beats.filter((x) => !offPath(x.beat));
@@ -72,7 +63,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
       const cur = p[p.length - 1]!;
       const free = nbrs(cur).filter((n) => !seen.has(n.id) && nbrs(n).some((m) => !seen.has(m.id) || m === cur));
       if (!free.length) break;
-      // Prefer moving up and sideways so the dungeon reads as a descent into depth.
       const n = r.weighted(free, (x) => (x.j < cur.j ? 2 : x.j === cur.j ? 2 : 0.6));
       p.push(n);
       seen.add(n.id);
@@ -95,7 +85,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
   };
   const mainRooms = path.map((c, k) => mkRoom([c], true, k));
   for (let k = 1; k < mainRooms.length; k++) links.push({ a: mainRooms[k - 1]!, b: mainRooms[k]! });
-  // The final room doubles up when a neighbour is free: bosses need space.
   const last = mainRooms[mainRooms.length - 1]!;
   const lastBig = beats.some((x) => x.beat.beat === "boss" || x.beat.beat === "waves");
   if (lastBig) {
@@ -113,7 +102,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
     }
   }
 
-  /* -------------------------------------------------------------- beats */
   const sideRooms: Room[] = [];
   const addSide = (host: Room): Room | undefined => {
     const opts = host.cells.flatMap((c) => nbrs(c)).filter((n) => !n.room);
@@ -127,7 +115,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
     const room = mainRooms[Math.min(mainRooms.length - 1, Math.floor((k * mainRooms.length) / Math.max(1, mainBeats.length)))]!;
     room.beats.push({ ...m, hosts: hostPlan.byBeat[m.index]! });
   });
-  // Bosses and waves take the last room.
   for (const r of mainRooms) {
     const bi = r.beats.findIndex((x) => x.beat.beat === "boss");
     if (bi >= 0 && r !== mainRooms[mainRooms.length - 1]) { const [m] = r.beats.splice(bi, 1); mainRooms[mainRooms.length - 1]!.beats.push(m!); }
@@ -145,7 +132,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
     room.beats.push({ beat: { beat: e.kind === "door" ? "key_door" : e.kind === "npc" ? "npc" : "landmark", ref: e.ref ?? "" }, index: e.before, hosts: e.hosts });
   }
 
-  /* -------------------------------------------------------------- gates */
   const usedKeys = new Set<string>();
   const placedDoors: GateSpec[] = [];
   for (const room of mainRooms) {
@@ -176,10 +162,7 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
     room.seal = room.beats.some((m) => SEALED.has(m.beat.beat));
   }
 
-  /* ----------------------------------------------------------- geometry */
   const shapes: Shape[] = ["rect", "cut", "round", "cross", "ell"];
-  // Room sizes follow purpose: calm rooms and side rooms are small chambers,
-  // fights get the full hall.
   const purposeOf = (r: Room): Purpose => {
     const bs = r.beats.map((m) => m.beat.beat);
     if (bs.includes("boss")) return "boss";
@@ -209,7 +192,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
     fillPockets(kit, r.rect, c.x, c.y);
   }
 
-  // Arrival in the first room; back exits through its south wall.
   const first = mainRooms[0]!;
   const fc = centre(first.rect);
   const arrive = { x: fc.x + 0.5, y: first.rect.y + first.rect.h - 2 + 0.5 };
@@ -226,7 +208,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
     b.anchor(`to:${e.to}`, x + 1, H - 2.5);
   });
 
-  // Forward exits: stairs set into the far wall of the last room.
   const lastRoom = mainRooms[mainRooms.length - 1]!;
   const forward = plan.exits.filter((e) => !e.back);
   const stairs: number[] = [];
@@ -246,7 +227,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
   for (const from of plan.incoming) if (!b.anchors[`from:${from}`]) b.anchor(`from:${from}`, centre(lastRoom.rect).x + 0.5, lastRoom.rect.y + 1.5);
   if (!forward.length) b.anchor("goal", centre(lastRoom.rect).x + 0.5, centre(lastRoom.rect).y + 0.5);
 
-  /* --------------------------------------------------------- contents */
   for (const r of rooms) {
     const room = r.seal ? r.id : undefined;
     b.room(r.id, r.rect, r.beats[0]?.beat.beat ?? (r.nook ? "key" : "room"), true, r.seal);
@@ -261,10 +241,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
       if (rng.chance(0.5)) {
         kit.object("switch", p.x, p.y, { flag: r.nook.flag });
       } else {
-        // A plate with a block to push onto it. The plate needs a side a block
-        // can come in from (two floor cells in a line: the block's and the
-        // player's behind it); the block's cell is then checked for a way to
-        // the plate when the area is finished (settlePushBlocks).
         const pp = plateSpot(kit, r.rect, p);
         kit.object("pressure_plate", pp.x, pp.y, { flag: r.nook.flag });
         const q = kit.freeNear(centre(r.rect).x + 2, centre(r.rect).y + 1, [pp]);
@@ -278,7 +254,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
     }
     kit.zone({ ...r.rect, beat: r.beats[0]?.beat.beat ?? "room", mood: r.seal ? "tense" : r.beats.some((m) => ["rest", "npc", "shop", "landmark", "intro"].includes(m.beat.beat)) ? "calm" : "tense" });
   }
-  // Doors last so they can take the room ids.
   for (const l of links) placeDoors(kit, l, r2r(l));
   for (const r of mainRooms) { const c = centre(r.rect); b.waypoint(c.x + 0.5, c.y + 0.5); }
   decorateTop(kit);
@@ -286,11 +261,6 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
   return b.finish();
 }
 
-/**
- * The cell nearest `p` inside the room that a block can be pushed onto: some
- * side has two clear floor cells in a line, for the block and for the player
- * behind it. Falls back to `p`.
- */
 function plateSpot(kit: TopKit, r: Rect, p: { x: number; y: number }): { x: number; y: number } {
   const clear = (x: number, y: number) => kit.isFloor(x, y) && !kit.b.spawns.some((s) => Math.floor(s.x) === x && Math.floor(s.y) === y);
   const fed = (x: number, y: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => clear(x + dx!, y + dy!) && clear(x + 2 * dx!, y + 2 * dy!));
@@ -310,10 +280,8 @@ function isKeyOrAbility(spec: LayoutCtx["spec"], ref: string): boolean {
   return !!it && (it.kind === "key" || it.kind === "ability");
 }
 
-/** Corridor geometry between two rooms: which sides face, and the 2-wide path cells. */
 export interface Corr {
   horiz: boolean;
-  /** First room (left or top) and second room (right or bottom) of the corridor. */
   first: Room;
   second: Room;
   ax: number; ay: number; bx: number; by: number; mid: number;
@@ -346,7 +314,6 @@ export function corridorBetween(kit: TopKit, l: Link, c: Corr) {
     for (let x = x0; x <= x1 + 1; x++) { keep(x, c.mid); keep(x, c.mid + 1); }
     for (let y = c.mid; y <= c.by; y++) { keep(c.bx, y); keep(c.bx + 1, y); }
   }
-  // Torches at the bend, and a widened landing on long runs.
   const bx = c.horiz ? c.mid : Math.min(c.ax, c.bx), by = c.horiz ? Math.min(c.ay, c.by) : c.mid;
   kit.b.deco("light", bx + (c.horiz ? 2.6 : -0.6), by + (c.horiz ? -0.4 : 2.6), "back", { light: { r: 3.5, color: "#ffb35c" }, scale: 0.8 });
   const long = c.horiz ? c.bx - c.ax : c.by - c.ay;
@@ -354,7 +321,6 @@ export function corridorBetween(kit: TopKit, l: Link, c: Corr) {
     for (let d = -1; d <= 2; d++) for (let e = -1; e <= 2; e++) kit.carve(c.horiz ? c.mid + d : c.ax + d, c.horiz ? c.by + e : c.mid + e);
     kit.b.deco("rock", (c.horiz ? c.mid : c.ax) - 0.4, (c.horiz ? c.by : c.mid) - 0.5, "mid", { scale: 0.8 });
   }
-  // Secret side rooms hide behind a cracked wall in the corridor.
   if (l.secret && opensSecrets(kit.spec)) {
     const [x, y] = c.horiz ? [c.mid, c.by] : [c.bx, c.mid];
     for (const dx of [0.5, 1.5]) kit.b.deco("hanging", x + dx, y + 1.5, "mid", { sway: true });
@@ -364,11 +330,6 @@ export function corridorBetween(kit: TopKit, l: Link, c: Corr) {
   }
 }
 
-/**
- * Doors where a corridor meets a sealed room (owned by that room), and a gated
- * door just outside the room the link leads into, one cell further out when a
- * room door already stands there.
- */
 export function placeDoors(kit: TopKit, l: Link, c: Corr) {
   const outside = (r: Room, step: number) => {
     const R = r.rect;

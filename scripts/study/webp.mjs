@@ -1,8 +1,3 @@
-// Convert every PNG in a folder to WebP at most 960 px wide, into another folder, for committed
-// evidence (docs/study/<date>/data/<slug>/web/). Uses sharp from the workspace's node_modules/.pnpm
-// when it is there, else `cwebp`; with neither it converts nothing and says so (exit 3).
-//
-//   node scripts/study/webp.mjs <from-dir> <to-dir> [--width 960] [--quality 70]
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -21,10 +16,10 @@ function findSharp() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
   const pnpm = join(root, "node_modules/.pnpm");
   const req = createRequire(join(root, "package.json"));
-  try { return req("sharp"); } catch { /* not hoisted */ }
+  try { return req("sharp"); } catch { }
   if (!existsSync(pnpm)) return null;
   for (const d of readdirSync(pnpm).filter((d) => /^sharp@/.test(d)).sort().reverse()) {
-    try { return req(join(pnpm, d, "node_modules/sharp")); } catch { /* try the next */ }
+    try { return req(join(pnpm, d, "node_modules/sharp")); } catch { }
   }
   return null;
 }

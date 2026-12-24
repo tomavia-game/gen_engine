@@ -1,7 +1,3 @@
-/**
- * The per-session guard (session.ts): one accepted session that repeats its first finishes in
- * every batch is one finish of six, not most of them, and the session id never reaches a file.
- */
 import { describe, expect, it } from "vitest";
 import { GameSummary, TELEMETRY_LIMITS, type TelemetryBatch, type TelemetryEvent } from "@gen/spec";
 import { foldBatch, newGameAcc, type GameAcc } from "./acc";
@@ -82,7 +78,6 @@ describe("the per-session guard", () => {
     for (const s of sum.stages) {
       expect(s.reached).toBe(6);
       expect(s.finished).toBe(6);
-      // The hostile value is one sample of six: the median is an honest one (around 60 s).
       expect(s.medianS!).toBeLessThan(100);
     }
     const acc = sum.acc as GameAcc;
@@ -91,7 +86,6 @@ describe("the per-session guard", () => {
     expect(v.stuck).toBeLessThanOrEqual(honestBatches.flatMap((b) => b.ev).filter((e) => e.e === "stuck").length + SESSION_CAPS.stuck);
     expect(v.bosses.boss_wyrm!.won[0]).toBe(6);
     expect(Object.values(v.bosses.boss_wyrm!.winDt).reduce((a, n) => a + n, 0)).toBe(6);
-    // The grid: the hostile session adds at most its own session cap (it sent 300 x 10,800 x cells).
     expect(gridTotal(v)).toBeLessThanOrEqual(honestGrid + TELEMETRY_LIMITS.maxSessionSeconds);
     expect(v.played10).toBeLessThanOrEqual(10 * (honestBatches.reduce((t, b) => t + b.played, 0) + TELEMETRY_LIMITS.maxSessionSeconds) + 1);
     expect(report.dropped).toBeGreaterThan(299 * 8);
@@ -103,7 +97,6 @@ describe("the per-session guard", () => {
     await run(rs.slice(0, rs.length - 150), fs);
     expect(fs.files.get(`${DIR}/pending/sessions.json`)).toContain(HOSTILE);
     await run(rs, fs);
-    // Released plus held play is the same however the batches are split across runs.
     expect(totalPlay(fs.files, DIR)).toEqual(totalPlay(one.fs.files, DIR));
   });
 
@@ -135,7 +128,6 @@ describe("the per-session guard", () => {
     const fit = fitSessionState(state, 1_000);
     expect(fit.kept).toBeLessThan(6);
     expect(JSON.stringify(fit.state).length).toBeLessThanOrEqual(1_000);
-    // The newest (the hostile session, last to arrive) is kept first.
     if (fit.kept > 0) expect(JSON.stringify(fit.state)).toContain(HOSTILE);
   });
 });

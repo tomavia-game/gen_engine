@@ -1,11 +1,3 @@
-/**
- * Chunk render textures for the 2D open world (docs/OPENWORLD.md, "Streaming in
- * the renderers"): each 32 x 32 tile chunk is painted once into a render texture
- * and drawn as one sprite. Only chunks near the view exist; they are built nearest
- * first within a small time budget per frame (all visible ones at once on the first
- * frame), rebuilt when an edit touches them, and the least recently seen beyond the
- * cap are freed.
- */
 import { Container, Sprite, type RenderTexture } from "pixi.js";
 import { T, type ViewRect } from "../context";
 import { chunksFor } from "./classify";
@@ -21,7 +13,6 @@ interface ChunkEntry {
 export interface ChunkStats {
   resident: number;
   built: number;
-  /** Chunks visible but not built yet (should be 0 after the first frame). */
   missing: number;
 }
 
@@ -34,7 +25,6 @@ export class ChunkCache {
 
   constructor(private env: PaintEnv, private cap: number, private budgetMs: number) {}
 
-  /** Keep chunks around the view, building what is missing. `first` builds every visible chunk now. */
   update(view: ViewRect, first: boolean): void {
     this.frame++;
     const { grid } = this.env;
@@ -48,7 +38,6 @@ export class ChunkCache {
       if (e) e.seen = this.frame;
       const need = !e || e.dirty;
       if (!need) continue;
-      // Visible chunks first: all at once on the first frame, else at least one a frame.
       const mustNow = first && visible.has(ci);
       const inBudget = built === 0 || now() - t0 < this.budgetMs;
       if (!mustNow && !inBudget) {
@@ -62,7 +51,6 @@ export class ChunkCache {
     this.evict();
   }
 
-  /** Mark chunks for a rebuild (edits). */
   invalidate(chunks: Iterable<number>): void {
     for (const ci of chunks) {
       const e = this.entries.get(ci);

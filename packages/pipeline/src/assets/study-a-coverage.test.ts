@@ -1,11 +1,3 @@
-/**
- * Issue #58 (playthrough study of 2026-12-14, round A): the library had no art for kinds the study's prompts
- * asked for (a goat to ride, a scarecrow hero, crows, a hotel's desk, safe and fireplace, a small brass owl).
- * For each such slot of the study's own specs this checks two things: on the library as it was before the
- * feedback round's art (every asset whose batch starts with `fb_` left out) the pick is flagged poor, and on
- * today's library the pick is the named kind and is not poor. So the check fails on the old library and would
- * fail again if the art were removed.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -18,7 +10,6 @@ const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"
 const before: AssetManifest = { ...manifest, assets: manifest.assets.filter((a) => !a.source.batch.startsWith("fb_")) };
 const byId = new Map(manifest.assets.map((a) => [a.id, a]));
 
-/** slot key, then a word the picked asset's name, tags or roles must carry. */
 const GAPS: Record<string, [key: string, kind: RegExp][]> = {
   "sky-shepherd": [["vehicle:bramble", /goat/], ["vehicle:cloudhorn", /goat/], ["npc:barley", /goat/], ["vehicle:breeze_skiff", /sail|skimmer/]],
   "pumpkin-watch": [["player", /scarecrow/], ["enemy:night_crow", /crow/]],
@@ -45,11 +36,6 @@ describe("#58: the library covers the kinds the study's prompts asked for", () =
   }
 });
 
-/**
- * Issue #129: Fog and Rye's Doyle Flat, a two-storey brick flat, was drawn by a fire hydrant, which the open world
- * then stood up at landmark size beside the start. A landmark whose words name a building is drawn by building-scale
- * art (three tiles or taller), never by street furniture.
- */
 describe("#129: a landmark that is a building is drawn by a building", () => {
   const needs = allNeeds(parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14/data/cannery-row/bundle.json"), "utf8")).spec)).needs;
   const BUILDING = /\b(flat|bar|shop|station|warehouse|tower|depot|boathouse)\b/;
@@ -65,11 +51,6 @@ describe("#129: a landmark that is a building is drawn by a building", () => {
   });
 });
 
-/**
- * Round B's job records (2026-12-14): kinds several live games asked for and were given something else (a reindeer
- * to ride was a grey horse, a fishing rod a grappling hook, the parka heroine a space cadet). With the art drawn,
- * the stored round B specs pick it; on the library without this round's art each of these slots is another asset.
- */
 describe("round B: the recurring kinds its games asked for are in the library and are picked", () => {
   const WANT: Record<string, [key: string, asset: string][]> = {
     "ice-shelf": [["player", "chr_fb_parka_heroine"], ["vehicle:wild_reindeer_mount", "veh_fb_riding_reindeer"], ["item:fish_rod", "itm_fishing_rod"], ["item:snow_block", "itm_snow_block"], ["item:copper_ore", "itm_copper_ore"]],
@@ -91,9 +72,6 @@ describe("round B: the recurring kinds its games asked for are in the library an
 });
 
 describe("round B: a wild district with named places has walls and roofs of its own biome", () => {
-  // Last Light Ice in the real player: the sled shop and the cabins were suburban houses and the radio mast's
-  // building a concrete tower, because districts of style shore, wilds, highlands and wasteland asked for no facade
-  // and the renderer drew its procedural city block.
   it("Last Light Ice: the snow and mountain districts resolve a facade and a roof from their own sets", () => {
     const needs = allNeeds(parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14-b/bundles/ice-shelf.json"), "utf8")).spec)).needs;
     const now = resolveNeeds(manifest, needs);
@@ -106,9 +84,6 @@ describe("round B: a wild district with named places has walls and roofs of its 
 });
 
 describe("#195, #194: gathering blocks of a cold place are cold-place things", () => {
-  // Last Light Ice, round B in the real player: the Frost Moss block was the Tall Pale Grass (warm grass tufts all
-  // over an ice shelf, one filling the first-person view) and the Driftwood Pile a grove of bare dead trees. The
-  // cause was missing art: the library's only plant blocks were grass, a berry bush and crops.
   const needs = allNeeds(parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14-b/bundles/ice-shelf.json"), "utf8")).spec)).needs;
 
   it("Frost Moss is moss, Driftwood Pile a pile of driftwood, Snow Berry a snowy shrub", () => {

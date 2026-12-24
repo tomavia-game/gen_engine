@@ -1,6 +1,3 @@
-// Screenshot the dev harness in headless Chromium (WebGL through SwiftShader).
-// Usage: node scripts/shots.mjs [--out DIR] [--only substring] [--dpr 2] [--size 1280x720]
-// Builds the harness first. Prints one line per shot with its path.
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -42,7 +39,6 @@ export const SHOTS = [
   ["weather_rain", "scene=pinewood&t=3&weather=rain&lighting=dusk&palette=storm_teal"],
   ["weather_bubbles", "scene=crypt&t=3&weather=bubbles&palette=coral_reef&lighting=day"],
   ["weather_spores", "scene=town&t=3&weather=spores&palette=alien_bloom&lighting=night"],
-  // Worlds from @gen/worldgen for the fixtures (needs buildWorld).
   ["real_pinewood", "sim=real&game=side_emberwake&t=5"],
   ["real_stair", "sim=real&game=side_emberwake&area=frozen_stair&t=4"],
   ["real_summit", "sim=real&game=side_emberwake&area=summit&t=6"],
@@ -81,7 +77,6 @@ export async function shoot(list = SHOTS) {
   server.close();
 }
 
-// Ad-hoc shots: --q name:query (repeatable) replaces the default list.
 const custom = [];
 process.argv.forEach((a, i) => {
   if (a === "--q") {

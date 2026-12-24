@@ -116,7 +116,6 @@ describe("collect", () => {
     const told = ["A place was cut to make the game playable: Pearfold.", "The game is shorter than asked: about 5 minutes for a first play, against the 14 minutes you chose."];
     const out = collect(okRaw({ changes: told, notes: ["changed: something the notes say"] }), {});
     expect(out.metrics.changesTold).toBe(2);
-    // The excerpt is as before (from the notes); the run file carries the count, not the lines.
     expect(out.tallies?.changes).toBeUndefined();
     expect(collect(okRaw({ changes: [] }), {}).metrics.changesTold).toBe(0);
   });
@@ -153,7 +152,6 @@ describe("collect", () => {
     expect(out.metrics.storyMissionsKept).toBeGreaterThan(5);
     expect(out.metrics.calls).toBeGreaterThan(10);
     expect(out.metrics.decorCount).toBeGreaterThan(0);
-    // A smoke result keeps no bundle slots: no distinct assets, so no complexity score.
     expect(out.metrics.worldComplexity).toBeUndefined();
   });
 });

@@ -1,11 +1,3 @@
-/**
- * Two live edits of 2026-12-16.
- * "Give me one more life per run." (a one-life game): the reader answered that the game has no setting for lives and
- * wrote "make the whole game easier" in its place; that was made, published and counted. A substitute is offered,
- * never made unasked.
- * "Make sandstorms come more often and last longer." was rightly turned away, and offered "Change a name or a line of
- * dialogue": the nearest change the engine can make is offered, or nothing.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -24,7 +16,6 @@ const oasis = load("oasis-keepers");
 const oasisSpec: GameSpec = parseSpec(oasis.spec);
 const LIFE = "Give me one more life per run.";
 const STORMS = "Make sandstorms come more often and last longer.";
-/** The live reader's answer: the missing setting named, and a whole-game easing written in its place. */
 const lifeAnswer = () => triageOut({ areas: ["balance"], missing: ["number of lives per run"], balance: [{ target: "game", ref: "", direction: "easier", amount: "a_little" }] } as never);
 
 describe("a substitute for what the game cannot do is offered, not made", () => {
@@ -44,7 +35,6 @@ describe("a substitute for what the game cannot do is offered, not made", () => 
     expect(r.output.bundle).toBeUndefined();
     expect(r.output.reason).toMatch(/^This game has no setting for .*lives/);
     expect(r.output.suggestions).toEqual(["Make the whole game a little easier."]);
-    // Nothing was built or played for it.
     expect(r.output.worked).toBe(false);
   });
 
@@ -74,14 +64,11 @@ describe("a request that is turned away is offered the nearest change, or nothin
 });
 
 describe("a gate of the published game is never cut by an edit that did not ask for it", () => {
-  // The live edit: "Add a friendly paper crane merchant between rooms who sells healing." was read as a change to
-  // items and places; the repair ladder then opened the first room's gate, and the request's "places" let it through.
   const from = foxSpec.regions.find((r) => r.connections.some((c) => c.gate))!;
   const way = from.connections.find((c) => c.gate)!;
   const gated = foxSpec.regions.find((r) => r.id === way.to)!;
   const gatePath = `regions{${from.id}}.connections{${way.to}}.gate`;
   const MERCHANT = "Add a friendly paper crane merchant between rooms who sells healing.";
-  /** Verification replaced: the rebuilt game passes after the ladder opened the gate of `gated`. */
   const opens = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
     const out = build(run, sections).spec;
     delete (out.regions.find((r) => r.id === from.id)!.connections.find((c) => c.to === way.to) as { gate?: unknown }).gate;
@@ -91,7 +78,6 @@ describe("a gate of the published game is never cut by an edit that did not ask 
       ladder: { path: "simplified", fullRuns: 2, seeds: [], fixes: [], codes: new Set(), runs: ["first: the playtest got stuck"], steps: ["open"], cut: [`gate opened in ${gated.id}`], authoredRegions: out.regions.length },
     } as unknown as RepairResult;
   };
-  // The rewrite adds one thing, so there is an edit to publish.
   const adds = { revise_skeleton_fighters: () => ({ enemies: [{ id: "paper_moth", name: "Paper Moth", archetype: "charger", lookTags: "small folded moth", toughness: 1, speed: 2, power: 1, aggression: 2, element: "none", flying: true, minion: "", drops: [] }] }) };
   const go = (prompt: string) => {
     const s = reviseSetup(foxSpec, prompt, triageOut({ areas: ["enemies", "items", "places"], adds: true }), adds as never, { balance: fox.balance ?? {} });
@@ -124,7 +110,6 @@ describe("how a place looks is a look edit", () => {
     expect(t.areas).toEqual(["look"]);
     expect(t.adds).toBe(false);
     expect(isDirect(t)).toBe(true);
-    // A request that also adds something to the place is still a change to the place.
     expect(normalise(triageOut({ areas: ["places", "look"], adds: true, concerns: ["echo_caves"] }), tide, "Make the caves darker and add a hidden room.").areas).toContain("places");
   });
 });

@@ -1,4 +1,3 @@
-/** L1 life static checks (open/life.ts). */
 import { describe, expect, it } from "vitest";
 import type { GameSpec, Issue } from "@gen/spec";
 import { staticCheck } from "../static";

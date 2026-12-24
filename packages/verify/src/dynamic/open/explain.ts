@@ -1,7 +1,3 @@
-/**
- * Plain-words reasons for a stuck open-world bot, for repair: which district the
- * target is in, and which gated crossing into it is still shut.
- */
 import { districtAt, type Area, type GameSpec, type SimState } from "@gen/spec";
 
 interface GateInfo {
@@ -20,7 +16,6 @@ function gateOpen(g: GateInfo, st: SimState): boolean {
   }
 }
 
-/** Why a point of the open area may be out of reach: a shut crossing into its district, in words. */
 export function crossingNote(spec: GameSpec, area: Area, st: SimState, fromX: number, fromY: number, x: number, y: number): string {
   if (!area.open) return "";
   const to = districtAt(area, x, y);

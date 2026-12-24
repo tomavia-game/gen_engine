@@ -1,12 +1,3 @@
-/**
- * Pure editing for Pause, Controls (`screens/Controls.tsx`; docs/feedback/streams/d-controls.md).
- *
- * The editing helpers in `@gen/spec` work on one sparse set on top of the engine's
- * defaults; `ControlsChoice.set` takes the player's layer on top of the game's own. So the
- * screen edits the merged set (`mergeControls(game, player)`) and hands `set` the layer
- * that reproduces it on top of the game (`playerLayer`). Everything here is pure and
- * tested in `controlsEdit.test.ts`; the screen only draws and calls.
- */
 import {
   CONTROL_DEFAULTS, CONTROL_DEVICES, CONTROL_MAX_INPUTS, CONTROL_PRESETS, applyPreset, assignInput, clearInput, controlAction, setBinding,
   controlActions, controlIssues, inputLabel, inputLabels, mergeControls, resolveControls,
@@ -15,7 +6,6 @@ import {
 import type { InputKind } from "../contracts";
 import { ACTION_BUTTON, type Action } from "../input/bindings";
 
-/** The tabs of the screen: the two devices that bind, and the touch layout options. */
 export type ControlsTab = ControlDevice | "touch";
 
 export function tabFor(kind: InputKind): ControlsTab {
@@ -27,12 +17,6 @@ export const TAB_NAMES: Record<ControlsTab, string> = { keyboard: "Keyboard and 
 const same = (a: readonly string[] | undefined, b: readonly string[] | undefined) =>
   (a?.length ?? 0) === (b?.length ?? 0) && (a ?? []).every((x, i) => x === b![i]);
 
-/**
- * The player's layer that, on top of the game's own controls, gives `merged` (a sparse set
- * on top of the engine's defaults). An action is in the layer when its inputs in force
- * under `merged` differ from the game's alone; that covers an action the game changed and
- * the player put back to the engine's default. Touch options likewise, field by field.
- */
 export function playerLayer(kind: ControlKind, game: ControlsSpec | null | undefined, merged: ControlsSpec): ControlsSpec {
   const base = resolveControls(kind, game);
   const want = resolveControls(kind, merged);
@@ -49,26 +33,14 @@ export function playerLayer(kind: ControlKind, game: ControlsSpec | null | undef
   return out;
 }
 
-/* -------------------------------------------------------------------- rows */
-
 export interface ControlRow {
-  /** Action id (or "move" for the pad's one stick row). */
   id: string;
   name: string;
-  /** The inputs that do it on this device (the followed action's for a derived row). */
   inputs: string[];
-  /** Cap text for each input (both Shift keys read as one "Shift"). */
   labels: string[];
-  /**
-   * The inputs each cap stands for, in the order of `labels` (an editable row's remove
-   * button takes all of them off): ["ShiftLeft", "ShiftRight"] under "Shift".
-   */
   capInputs?: string[][];
-  /** The player can change it on this device. */
   editable: boolean;
-  /** A derived row: the name of the action it follows ("Move up"). */
   follows?: string;
-  /** Why a read-only row cannot be changed, in plain words. */
   note?: string;
 }
 
@@ -82,7 +54,6 @@ export const GROUP_TITLES: Record<ControlGroupId, string> = {
   move: "Move", actions: "Actions", menus: "Menus", camera: "Camera", driving: "Driving", building: "Building",
 };
 
-/** Pad controls of actions a pad cannot rebind (the stick, Start, Back). */
 function padFixed(kind: ControlKind, id: string): string[] | null {
   switch (id) {
     case "pause": return ["Start"];
@@ -94,13 +65,6 @@ function padFixed(kind: ControlKind, id: string): string[] | null {
   }
 }
 
-/**
- * Which actions of a kind this game can use, where that is cheap to know: classic games
- * hide a button the game has no use for (the HUD's button mask, widened by what the spec
- * could still give the player), open worlds hide driving without vehicles and building
- * without blocks, and the arsenal's keys without an arsenal. A rebindable action the game
- * uses is never hidden.
- */
 export function usedActions(spec: GameSpec, relevant: number): (id: string) => boolean {
   if (spec.open) {
     const vehicles = (spec.vehicles?.length ?? 0) > 0;
@@ -127,10 +91,6 @@ export function usedActions(spec: GameSpec, relevant: number): (id: string) => b
   };
 }
 
-/**
- * The rows the screen lists for a kind and device, grouped as the action table groups them.
- * `inForce` is the bindings in force (`ControlsChoice.resolved()`).
- */
 export function controlRows(
   kind: ControlKind, device: ControlDevice, inForce: { keyboard: Record<string, string[]>; gamepad: Record<string, string[]> },
   used: (id: string) => boolean = () => true,
@@ -153,7 +113,6 @@ export function controlRows(
     if (a.id in defaults) {
       const inputs = [...(binds[a.id] ?? [])];
       const editable = a.rebind.includes(device);
-      // A pad action with no button by default (Bag, Jump in top view) has nothing to show unless the player gave it one.
       if (!editable && !inputs.length) continue;
       if (editable && !inputs.length && !(defaults[a.id]!.length) && device === "gamepad" && kind !== "open") continue;
       const caps = capGroups(device, inputs);
@@ -176,10 +135,6 @@ export function controlRows(
   return order.filter((g) => groups.has(g)).map((g) => ({ id: g, title: GROUP_TITLES[g], rows: groups.get(g)! }));
 }
 
-/**
- * An action's inputs grouped by the cap that shows them, as `inputLabels` labels them: one
- * entry per label, with every input that label stands for.
- */
 export function capGroups(device: ControlDevice, inputs: readonly string[]): { label: string; inputs: string[] }[] {
   const bothShifts = device === "keyboard" && inputs.includes("ShiftLeft") && inputs.includes("ShiftRight");
   const out: { label: string; inputs: string[] }[] = [];
@@ -192,9 +147,6 @@ export function capGroups(device: ControlDevice, inputs: readonly string[]): { l
   return out;
 }
 
-/* ----------------------------------------------------------------- editing */
-
-/** One edit: the player's new layer, what is wrong with it (nothing changes then), and one plain line. */
 export interface ControlsEdit {
   player: ControlsSpec;
   issues: ControlIssue[];
@@ -210,7 +162,6 @@ function edit(kind: ControlKind, game: ControlsSpec | null | undefined, next: Co
   return { player: playerLayer(kind, game, next), issues, message: issues.length ? issues[0]!.message : message };
 }
 
-/** What else changed on a device between two merged sets, one short sentence per action. */
 function moved(kind: ControlKind, device: ControlDevice, before: ControlsSpec, after: ControlsSpec, except: string): string[] {
   const b = resolveControls(kind, before)[device];
   const a = resolveControls(kind, after)[device];
@@ -225,10 +176,6 @@ function moved(kind: ControlKind, device: ControlDevice, before: ControlsSpec, a
   return out;
 }
 
-/**
- * Put a pressed input in slot `slot` of an action (slot = the number of inputs adds one).
- * Another action that held it gets the key this one gave up, or loses it; the message says so.
- */
 export function rebind(
   kind: ControlKind, game: ControlsSpec | null | undefined, player: ControlsSpec | null | undefined,
   device: ControlDevice, action: string, slot: number, input: string,
@@ -244,7 +191,6 @@ export function rebind(
   return edit(kind, game, next, lines.join(" "));
 }
 
-/** Take one input off an action. A needed action's last key stays, and the issue says why. */
 export function unbind(
   kind: ControlKind, game: ControlsSpec | null | undefined, player: ControlsSpec | null | undefined,
   device: ControlDevice, action: string, input: string,
@@ -256,7 +202,6 @@ export function unbind(
   return edit(kind, game, next, `Removed ${keysText(device, [input])} from ${nameOf(action)}. ${rest}`);
 }
 
-/** Take several inputs off an action at once (the inputs under one cap). */
 export function unbindAll(
   kind: ControlKind, game: ControlsSpec | null | undefined, player: ControlsSpec | null | undefined,
   device: ControlDevice, action: string, inputs: readonly string[],
@@ -269,7 +214,6 @@ export function unbindAll(
   return edit(kind, game, next, `Removed ${keysText(device, inputs)} from ${nameOf(action)}. ${rest}`);
 }
 
-/** Use a preset for its device; the other device and the touch options stay. */
 export function presetEdit(kind: ControlKind, game: ControlsSpec | null | undefined, player: ControlsSpec | null | undefined, presetId: string): ControlsEdit {
   const merged = mergeControls(game, player);
   const p = CONTROL_PRESETS.find((x) => x.id === presetId);
@@ -277,7 +221,6 @@ export function presetEdit(kind: ControlKind, game: ControlsSpec | null | undefi
   return edit(kind, game, next, p ? `Using the ${p.name} layout.` : "Nothing changed.");
 }
 
-/** Change a touch option (stick side, button size). */
 export function setTouch(kind: ControlKind, game: ControlsSpec | null | undefined, player: ControlsSpec | null | undefined, patch: TouchOptions): ControlsEdit {
   const merged = mergeControls(game, player);
   const next: ControlsSpec = { ...merged, touch: { ...(merged.touch ?? {}), ...patch } };
@@ -286,18 +229,10 @@ export function setTouch(kind: ControlKind, game: ControlsSpec | null | undefine
   return edit(kind, game, next, msg);
 }
 
-/* -------------------------------------------------------------------- undo */
-
-/**
- * What Undo puts back after one change (a rebind, a removed key, a preset): the player's
- * layer as it was before that change. The screen offers it in the status line until the next
- * change; Undo itself offers nothing (no redo).
- */
 export interface ControlsUndo {
   player: ControlsSpec;
 }
 
-/** The Undo an applied edit offers: the layer before it, or null when the edit changed nothing in force. */
 export function undoFor(kind: ControlKind, game: ControlsSpec | null | undefined, before: ControlsSpec, edit: ControlsEdit): ControlsUndo | null {
   if (edit.issues.length) return null;
   const was = resolveControls(kind, game, before);
@@ -305,29 +240,21 @@ export function undoFor(kind: ControlKind, game: ControlsSpec | null | undefined
   return JSON.stringify(was) === JSON.stringify(now) ? null : { player: before };
 }
 
-/** The edit that restores the player's controls to what they were before the undone change. */
 export function undoEdit(kind: ControlKind, game: ControlsSpec | null | undefined, undo: ControlsUndo): ControlsEdit {
   const issues = controlIssues(kind, mergeControls(game, undo.player));
   return { player: undo.player, issues, message: issues.length ? issues[0]!.message : "Undone. Your controls are as they were before that change." };
 }
 
-/** Whether an action can take another input on a device. */
 export function canAdd(inputs: readonly string[]): boolean {
   return inputs.length < CONTROL_MAX_INPUTS;
 }
 
-/** The capture line: what to press, and how to stop. */
 export function capturePrompt(device: ControlDevice, action: string): string {
   return device === "keyboard"
     ? `Press the new key or mouse button for ${nameOf(action)}. Press Escape to stop.`
     : `Press the new button for ${nameOf(action)}. Press Start to stop.`;
 }
 
-/**
- * Where the keyboard focus goes after an edit of a row: the button that started a capture
- * (Change for slot 0, else "+"), then the row's Change, then its first remove button. The
- * first that exists wins (a full row has no "+"; a row being captured has no buttons yet).
- */
 export function focusAfterEdit(action: string, slot: number): string[] {
   const change = `[data-gx-ctl-change="${action}"]`;
   return [...(slot > 0 ? [`[data-gx-ctl-add="${action}"]`] : []), change, `[data-gx-ctl-row="${action}"] [data-gx-ctl-remove]`];

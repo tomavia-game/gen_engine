@@ -1,7 +1,3 @@
-/**
- * Plain-data SimState and spec builders for audio tests and the dev bench.
- * No Web Audio, no sim: just enough state to drive the pure audio logic.
- */
 import { Flag, type EntityView, type GameSpec, type SimState } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 

@@ -1,8 +1,3 @@
-/**
- * A hidden pickup stays hidden until a reveal (the detective case of 2026-12-14: the First Draft, a clue Kit's
- * conversation reveals, lay in plain sight from the start, so a player could skip the questioning and hold the
- * item that turned Kit's conversation to its "found" line for good).
- */
 import { describe, expect, it } from "vitest";
 import type { Spawn } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -20,7 +15,6 @@ const ROOM = `
 describe("hidden pickups", () => {
   function setup(revealedBySomething = true) {
     const spec = bareSpec("top");
-    // A conversation or rule that reveals it (here a rule on a flag nobody sets; the test reveals by hand).
     if (revealedBySomething) spec.rules.push({ id: "show_draft", on: "flag_set", ref: "never", n: 0, if: [], once: true, do: [{ do: "reveal", ref: "draft_pickup", n: 0, at: "", text: "" }] });
     const item = spec.items[0]!.id;
     spec.objects.push({ id: "draft_pickup", type: "pickup", name: "Draft", region: "marsh_road", at: "", item, flag: "", text: "", hidden: true });

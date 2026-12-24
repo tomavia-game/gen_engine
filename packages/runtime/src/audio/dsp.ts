@@ -1,14 +1,7 @@
-/**
- * Shared Web Audio building blocks: noise buffers, an algorithmic reverb, a
- * ping-pong delay, the master bus with compressor and soft clipper, and
- * envelope helpers. Everything takes a BaseAudioContext so the same graph
- * renders in an OfflineAudioContext for measurement.
- */
 import { Rng } from "./rng";
 
 export interface NoiseBank {
   white: AudioBuffer;
-  /** Short periodic noise, like a 1-bit LFSR: the chiptune kit's noise. */
   chip: AudioBuffer;
 }
 
@@ -32,12 +25,6 @@ export function makeNoise(ctx: BaseAudioContext, seed = 1): NoiseBank {
   return { white, chip };
 }
 
-/**
- * Stereo impulse response built from decaying noise whose high frequencies die
- * faster than its lows (a one-pole low-pass that closes over time), with early
- * reflections and pre-delay. Cheaper than a feedback network in Web Audio and
- * smoother than a raw noise burst.
- */
 export function makeReverbIR(ctx: BaseAudioContext, seconds: number, seed = 7, brightness = 0.6): AudioBuffer {
   const sr = ctx.sampleRate;
   const len = Math.floor(sr * seconds);
@@ -50,12 +37,10 @@ export function makeReverbIR(ctx: BaseAudioContext, seconds: number, seed = 7, b
     for (let i = pre; i < len; i++) {
       const t = (i - pre) / (len - pre);
       const amp = Math.pow(1 - t, 2) * Math.exp(-t * 4);
-      // Coefficient falls from bright to dark across the tail.
       const k = brightness * (1 - t) * 0.9 + 0.05;
       lp += k * (rng.next() * 2 - 1 - lp);
       d[i] = lp * amp;
     }
-    // A few early reflections.
     for (let r = 0; r < 6; r++) {
       const at = pre + Math.floor(sr * (0.008 + rng.next() * 0.05));
       if (at < len) d[at] = (d[at] ?? 0) + (rng.next() * 2 - 1) * 0.5 * (1 - r / 6);
@@ -118,10 +103,6 @@ export function makePingPong(ctx: BaseAudioContext, seconds: number, feedback = 
   };
 }
 
-/**
- * Transparent below `knee`, then bends smoothly toward `ceiling`: the final
- * safety so a pile-up can never hard-clip the output.
- */
 export function softClipCurve(knee = 0.6, ceiling = 0.97, n = 4096): Float32Array<ArrayBuffer> {
   const curve = new Float32Array(new ArrayBuffer(n * 4));
   const room = ceiling - knee;
@@ -134,7 +115,6 @@ export function softClipCurve(knee = 0.6, ceiling = 0.97, n = 4096): Float32Arra
   return curve;
 }
 
-/** Waveshaper curve for kit saturation. */
 export function driveCurve(amount: number, n = 2048): Float32Array<ArrayBuffer> {
   const k = 1 + amount * 5;
   const norm = Math.tanh(k);
@@ -151,14 +131,6 @@ export interface MasterBus {
   compressor: DynamicsCompressorNode;
 }
 
-/**
- * input -> glue compressor -> limiter -> soft clip -> destination.
- *
- * DynamicsCompressorNode adds automatic makeup gain derived from its
- * threshold and ratio (about +3.5 dB for the glue stage and +2 dB for the
- * limiter here). The trims around them cancel it so the bus is close to
- * unity below threshold and the limiter only catches pile-ups.
- */
 export function makeMaster(ctx: BaseAudioContext): MasterBus {
   const input = ctx.createGain();
   const comp = ctx.createDynamicsCompressor();
@@ -184,7 +156,6 @@ export function makeMaster(ctx: BaseAudioContext): MasterBus {
   return { input, compressor: comp };
 }
 
-/** Attack-hold-decay envelope on a gain param, starting and ending at silence. */
 export function envelope(p: AudioParam, t: number, peak: number, a: number, h: number, d: number) {
   p.setValueAtTime(0, t);
   p.linearRampToValueAtTime(peak, t + a);
@@ -192,7 +163,6 @@ export function envelope(p: AudioParam, t: number, peak: number, a: number, h: n
   p.setTargetAtTime(0, t + a + h, d / 5);
 }
 
-/** ADSR-ish envelope for sustained musical notes. */
 export function noteEnvelope(p: AudioParam, t: number, peak: number, a: number, sustain: number, len: number, r: number) {
   const aa = Math.min(a, len * 0.9);
   p.setValueAtTime(0, t);

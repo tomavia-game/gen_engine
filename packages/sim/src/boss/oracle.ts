@@ -1,22 +1,3 @@
-/**
- * Test-only "oracle" dodge bot. It sees what a player sees: telegraphs (and
- * how fast they fill), projectiles in flight, damaging zones and hostile
- * bodies. It does not see the future of the world. To pick a move it plays
- * candidate input plans on a ghost copy of the game that holds only the
- * player (so its own movement, jumps and dashes are exact physics), and
- * checks each path against the danger predicted from what is visible now.
- *
- * How it reads telegraphs: a telegraph lands when its fill reaches 1 (the
- * fill rate is measured while watching); one that is still moving is
- * tracking the player and is ignored until it settles; a thin line is a
- * shot's path (danger arrives at up to the FAIR speed cap); a wide line is a
- * body's dash path (danger sweeps along it); a huge cone is a sweep area
- * (only discouraged). In side view it looks one step further for the best
- * safe plans so it does not jump into a bad landing.
- *
- * Used by the boss dodge tests: a pattern the oracle cannot dodge is a
- * pattern that is not readable or not avoidable.
- */
 import { Button, FAIR, Flag, type InputFrame } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
 import { Team } from "../entity";
@@ -29,7 +10,6 @@ import { harmBand, harmHalfWidth } from "./helpers";
 interface Seen {
   tick: number;
   t: number;
-  /** Last tick its position, size or direction changed (it is tracking while this is recent). */
   moved: number;
   key: string;
 }
@@ -42,7 +22,6 @@ interface Remembered {
   w: number;
   dir: number;
   until: number;
-  /** Tick the telegraph ended (memory only). */
   end?: number;
 }
 
@@ -60,16 +39,9 @@ type Plan = (k: number) => Partial<InputFrame>;
 const MARGIN = 0.12;
 
 export interface OracleOpts {
-  /** Ticks simulated per candidate. */
   horizon?: number;
-  /** Ticks between decisions. */
   every?: number;
-  /** Preferred distance from the boss (or nearest hostile). */
   keep?: number;
-  /**
-   * Among plans hit at the same moment, prefer the one that leaves the danger soonest (default on). Off gives
-   * the oracle as it was before the tall-boss proof; oracle-tiebreak.test.ts runs the old suite both ways.
-   */
   tieBreak?: boolean;
 }
 
@@ -86,7 +58,6 @@ export class Oracle {
   readonly every: number;
   readonly keep: number;
   readonly tieBreak: boolean;
-  /** Last decision's verdict, for debugging. */
   lastHitAt = Infinity;
 
   constructor(private g: Game, o: OracleOpts = {}) {
@@ -97,7 +68,6 @@ export class Oracle {
     this.ghost = new Game({ spec: g.spec, world: g.world, seed: 7, autostart: true });
   }
 
-  /** Call once per tick before `decide`: tracks telegraph progress and remembers ones that just ended. */
   observe(): void {
     const g = this.g;
     this.tick++;
@@ -120,7 +90,6 @@ export class Oracle {
       if (now.has(tg)) continue;
       const m = this.geo.get(tg);
       if (m && !(m.shape === "cone" && m.r > 12)) {
-        // Thin lines usually carry a stream of shots: treat them as live a little longer.
         m.until = this.tick + (m.shape === "line" && m.w < 1 ? 60 : 26);
         m.end = this.tick;
         this.memory.push(m);
@@ -131,7 +100,6 @@ export class Oracle {
     this.memory = this.memory.filter((m) => m.until > this.tick);
   }
 
-  /** The input for this tick. */
   decide(): InputFrame {
     const k = this.tick - this.planAt;
     if (k >= this.every || this.tick === 1) {
@@ -217,10 +185,7 @@ export class Oracle {
     }
     let soft = 0;
     for (let k = 0; k < boxes.length; k += 3) soft += danger.soft(boxes[k]!, (k + 1) / 60);
-    // Among plans hit at the same moment, prefer the one that leaves the danger soonest: the prediction of
-    // when an attack lands can be early, and walking out is then the dodge.
     if (hit !== Infinity && this.tieBreak) for (let k = hit; k < boxes.length && !boxes[k]!.safe && danger(boxes[k]!, (k + 1) / 60); k++) soft += 0.5;
-    // A dash is a scarce escape: only spend it when it buys real time over walking.
     if (hit !== Infinity && effort >= 0.4) hit -= 8;
     return { hit, cost: this.cost(boxes[boxes.length - 1]!) + soft + effort };
   }
@@ -233,8 +198,6 @@ export class Oracle {
     const better = (a: { hit: number; cost: number }, b: { hit: number; cost: number }) => a.hit > b.hit || (a.hit === b.hit && a.cost < b.cost);
     let best = scored[0]!;
     for (const s of scored) if (better(s, best)) best = s;
-    // Side view: look one step further for the most promising safe plans, so a jump
-    // that is safe now but lands somewhere bad later loses to one that lands well.
     if (this.g.side) {
       const safe = scored.filter((s) => s.hit === Infinity).sort((a, b) => a.cost - b.cost).slice(0, 6);
       if (safe.length > 1) {
@@ -254,7 +217,6 @@ export class Oracle {
     this.planAt = this.tick;
   }
 
-  /** Where it would like to stand: some distance from the nearest hostile body, off the walls, not dashing for nothing. */
   private cost(b: Box): number {
     const g = this.g;
     let c = 0;
@@ -267,7 +229,6 @@ export class Oracle {
       const ey = g.side ? e.y - e.h / 2 : e.y;
       const d = Math.hypot(e.x - b.x, ey - b.cy);
       if (fast(e) || e.telegraphs.some((t) => t.shape === "line" && t.w > 1)) rush = true;
-      // Side view: ending up ahead of a body rushing along the floor means meeting it on landing.
       if (g.side && fast(e) && (b.x - e.x) * e.vx > 0) c += 3;
       if (d < nd) {
         nd = d;
@@ -276,7 +237,6 @@ export class Oracle {
       }
     }
     if (nd < Infinity) c += g.side ? Math.abs(Math.abs(nx - b.x) - this.keep) : Math.abs(nd - this.keep);
-    // Side view: still in the air when a body is rushing (or about to rush) along the floor means landing blind.
     if (g.side && b.air && rush) c += 2;
     void ny;
     const a = g.d.bossId ? g.get(g.d.bossId)?.boss?.arena : null;
@@ -286,7 +246,6 @@ export class Oracle {
     return c;
   }
 
-  /** Freeze what is visible now into a danger test over future time. */
   private snapshot(): ((b: Box, t: number) => boolean) & { soft: (b: Box, t: number) => number } {
     const g = this.g;
     const side = g.side;
@@ -320,11 +279,7 @@ export class Oracle {
         let rem: number;
         if (s && tick > s.tick && tg.t > s.t) rem = ((1 - tg.t) * (tick - s.tick)) / (tg.t - s.t) / 60;
         else rem = (1 - tg.t) * FAIR.minTell;
-        // A very long cone marks the area a sweep will travel through, not an instant hit:
-        // it only discourages standing there; the moving beam itself is a visible danger.
         const sweep = tg.shape === "cone" && tg.r > 12;
-        // A telegraph still following the player will follow it anywhere: its current
-        // geometry means nothing yet, so it only counts once it has settled.
         const tracking = !!s && tick - s.moved < 4 && tg.t < 0.9;
         tells.push({ m: { shape: tg.shape, x: tg.x, y: tg.y, r: tg.r, w: tg.w, dir: tg.dir, until: 0 }, from: rem - 0.12, to: sweep || tracking ? -9 : rem + 0.36, tracking });
       }
@@ -332,11 +287,9 @@ export class Oracle {
     for (const m of this.memory) tells.push({ m, from: ((m.end ?? tick) - tick) / 60, to: (m.until - tick) / 60, mem: true });
 
     const soft = (b: Box, t: number) => {
-      // Standing inside any telegraph that has not landed yet is discouraged early, not just at impact.
       const pr = Math.max(b.hw, b.hh) * 0.8 + MARGIN;
       let c = 0;
       for (const { m, from } of tells) if (t <= from + 0.12 && inShape(m, b.x, b.cy, pr)) c += 0.15;
-      // In side view, hanging in the air while an attack is about to land leaves no way out.
       if (b.air) for (const { from, tracking } of tells) if (t <= from + 0.12) {
         c += tracking ? 0.4 : 0.1;
         break;
@@ -364,13 +317,10 @@ export class Oracle {
         if (Math.hypot(b.x - z.x, b.cy - z.y) <= z.r + ar) return true;
       }
       for (const o of bodies) {
-        // A moving body may stop anywhere along its way (a dash ending): test the whole swept path.
         const tt = Math.min(t, 0.4);
         const u = Math.min(1.2, o.agile * t);
         const ex = b.hw * 0.8 + o.hw + MARGIN + u;
         const ey = b.hh * 0.8 + o.hh + MARGIN + u;
-        // A tall grounded boss harms only near the ground and its middle (FAIR.sideBodyClear, sideBodyCross):
-        // feet above that band pass over it, and `hw` is the harmful half-width.
         if (b.cy + b.hh < o.top - MARGIN) continue;
         for (let k = 0; k <= 4; k++) {
           const f = (k / 4) * tt;
@@ -379,8 +329,6 @@ export class Oracle {
       }
       for (const { m, from, to, mem, tracking } of tells) {
         if (m.shape === "line" && m.w < 1) {
-          // A thin line is a shot's path: danger arrives with the shots, at most at the
-          // FAIR speed cap from the line's start, and keeps coming for a burst.
           if (tracking) continue;
           const along = (b.x - m.x) * Math.cos(m.dir) + (b.cy - m.y) * Math.sin(m.dir);
           const arrive = from + (mem ? 0.12 : 0.12) + Math.max(0, along - 1) / vcap;
@@ -389,7 +337,6 @@ export class Oracle {
           continue;
         }
         if (m.shape === "line") {
-          // A wide line is a body's dash path: it sweeps past each point quickly, sooner near its start.
           const along = (b.x - m.x) * Math.cos(m.dir) + (b.cy - m.y) * Math.sin(m.dir);
           const d = Math.max(0, along);
           if (t < from + 0.1 + d / 22 - 0.08 || t > from + 0.12 + d / 9 + 0.3) continue;
@@ -405,7 +352,6 @@ export class Oracle {
   }
 }
 
-/** Second-stage plans: hold, walk either way, or hop. */
 const CONTINUATIONS: Plan[] = [
   () => ({}),
   () => ({ moveX: -1 }),

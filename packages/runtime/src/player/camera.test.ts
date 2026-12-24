@@ -1,4 +1,3 @@
-/** #23: the camera choice is remembered per game, never across games. */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -27,7 +26,6 @@ describe("per-game camera choice", () => {
     saveCameraPref("overhead", city, "cnfgameaaaa");
     expect(initialCamera(city, loadCameraPref(city, "cnfgameaaaa"))).toBe("overhead");
     expect(initialCamera(vale, loadCameraPref(vale, "xaegamebbbb"))).toBe("first");
-    // The same spec published under another id keeps its creator's camera too.
     expect(initialCamera(city, loadCameraPref(city, "othergame"))).toBe("chase");
   });
 

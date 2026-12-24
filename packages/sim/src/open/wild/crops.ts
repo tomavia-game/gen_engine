@@ -1,14 +1,3 @@
-/**
- * Crops (block kind `crop`, item kind `seed`, Block.grow).
- *
- * Planting a seed (interact with seeds held, facing open natural ground or soil) places
- * its crop block at stage one. The stage is never ticked: it is computed from the clock
- * time the crop was planted (WildData.crops), so crops grow whether or not the player is
- * near, and overnight while the player sleeps. A crop takes NEEDS.grow[Block.grow] seconds
- * of game clock and shows NEEDS.growStages stages. Harvested grown (interact) it gives its
- * drops (food and seeds), which count as gathered; harvested early it gives the seed back.
- * A crop taken down in build mode also gives the seed back until it is grown.
- */
 import { NEEDS, Tile, type Block, type Item } from "@gen/spec";
 import type { Game } from "../../game";
 import { giveItem, takeItem } from "../../logic/items";
@@ -19,35 +8,29 @@ import { wd } from "./data";
 
 const t5 = (arr: readonly number[], tier: number) => arr[Math.max(0, Math.min(arr.length - 1, Math.round(tier) - 1))]!;
 
-/** Seconds of game clock since the start (sleeping adds the hours slept). */
 export function clockSeconds(g: Game): number {
   const c = core(g);
   return ((c.day - 1) * 24 + c.hour) * (dayLength(g) / 24);
 }
 
-/** Seconds a crop block takes to grow. */
 export function growSeconds(b: Block): number {
   return t5(NEEDS.grow, b.grow ?? 3);
 }
 
-/** The seed item that plants a crop block, if any. */
 export function seedOf(g: Game, block: string): Item | undefined {
   return g.spec.items.find((i) => i.kind === "seed" && i.ref === block);
 }
 
-/** The crop block a seed item plants. */
 export function cropOf(g: Game, seed: Item): Block | undefined {
   const b = g.spec.blocks?.find((x) => x.id === seed.ref);
   return b?.kind === "crop" ? b : undefined;
 }
 
-/** The crop at a cell, if one is planted there. */
 export function cropAt(g: Game, cell: number): Block | undefined {
   const b = blockDef(g, blockIdxAt(g, cell));
   return b?.kind === "crop" ? b : undefined;
 }
 
-/** Stage 1..NEEDS.growStages of the crop at a cell (0 when none). */
 export function cropStage(g: Game, cell: number): number {
   const b = cropAt(g, cell);
   const at = wd(g).crops[cell];
@@ -59,7 +42,6 @@ export function cropStage(g: Game, cell: number): number {
 
 export const isGrown = (g: Game, cell: number) => cropStage(g, cell) >= NEEDS.growStages;
 
-/** Why a seed cannot be planted at a cell ("" when it can). */
 export function plantCheck(g: Game, seed: Item, cell: number): string {
   const a = g.area;
   if (!a.open || cell < 0) return "You can only plant outdoors.";
@@ -71,7 +53,6 @@ export function plantCheck(g: Game, seed: Item, cell: number): string {
   return "";
 }
 
-/** The cell in front of the player where a seed would go: the tile ahead, else the one under them. */
 export function plantCell(g: Game, seed: Item): number {
   const p = g.player;
   const cands = [
@@ -82,7 +63,6 @@ export function plantCell(g: Game, seed: Item): number {
   return -1;
 }
 
-/** Plant one seed at a cell. Returns "" or why not. */
 export function plant(g: Game, seedId: string, cell: number): string {
   const seed = g.spec.items.find((i) => i.id === seedId);
   if (!seed || seed.kind !== "seed") return "That is not a seed.";
@@ -98,15 +78,10 @@ export function plant(g: Game, seedId: string, cell: number): string {
   d.crops[cell] = clockSeconds(g);
   d.grown = d.grown.filter((c) => c !== cell);
   g.emit({ t: "block", state: "placed", block: crop.id, x: cellX(g, cell), y: cellY(g, cell), progress: 1 / NEEDS.growStages });
-  g.hint("crop", `${crop.name} grows on its own, even while you are away. Harvest it with {interact} once it is grown.`);
+  g.hint("crop", `${crop.name} grows while you are away. Harvest it with {interact}.`);
   return "";
 }
 
-/**
- * The drops of a crop at a cell, and forget it: its own drops once grown (counted as
- * harvested and gathered), else its seed back. Used by harvest and by build mode taking
- * the block down (BLOCK_KIND_IMPLS.crop.drops).
- */
 export function cropDrops(g: Game, cell: number, b: Block): { item: string; n: number }[] {
   const d = wd(g);
   const at = d.crops[cell];
@@ -122,7 +97,6 @@ export function cropDrops(g: Game, cell: number, b: Block): { item: string; n: n
   return seed ? [{ item: seed.id, n: 1 }] : [];
 }
 
-/** Harvest the crop at a cell by hand. Returns "grown", "early" or "none". */
 export function harvest(g: Game, cell: number): "grown" | "early" | "none" {
   const b = cropAt(g, cell);
   if (!b) return "none";
@@ -141,7 +115,6 @@ export function harvest(g: Game, cell: number): "grown" | "early" | "none" {
   return grown ? "grown" : "early";
 }
 
-/** World hook (every 30 ticks): forget crops no longer there, announce crops that just grew. */
 export function tickCrops(g: Game): void {
   if (!g.area.open || g.d.state.tick % 30 !== 0) return;
   const d = wd(g);
@@ -160,7 +133,6 @@ export function tickCrops(g: Game): void {
   }
 }
 
-/** Crops near the player for the view: flat [x, y, stage, stages]. */
 export function cropsView(g: Game, out: number[], r = 48): number[] {
   out.length = 0;
   if (!g.area.open) return out;
@@ -176,7 +148,6 @@ export function cropsView(g: Game, out: number[], r = 48): number[] {
   return out;
 }
 
-/** Planted crops of a block id (cells), for bots and tests. */
 export function cropCells(g: Game, block = ""): number[] {
   const out: number[] = [];
   for (const key of Object.keys(wd(g).crops)) {

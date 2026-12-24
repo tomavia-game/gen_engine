@@ -1,6 +1,3 @@
-/**
- * Coherence of the win and lose conditions that the search cannot judge.
- */
 import type { Ctx } from "./context";
 
 export const SURVIVE_WIN_MIN = 30;

@@ -1,8 +1,3 @@
-/**
- * Side jobs: the offer at the job's place, the taxi and courier loops with their pay,
- * streak and clocks, the ways a run ends, the hunt kinds and the rampage, missions and
- * jobs never running together, and every fare and target appearing out of sight.
- */
 import { describe, expect, it } from "vitest";
 import { JOBS, NO_INPUT, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -24,7 +19,6 @@ const ui = (g: Game, cmd: Parameters<Game["step"]>[0]["ui"]) => {
 };
 const jobEvents = (ev: SimEvent[]) => ev.filter((e): e is Extract<SimEvent, { t: "job" }> => e.t === "job");
 
-/** Start a job at its place and, for a driving job, board its vehicle. */
 function startAt(g: Game, job: string, at: string): void {
   const d = door(g, at);
   place(g, d.x, d.y);
@@ -41,7 +35,6 @@ function startAt(g: Game, job: string, at: string): void {
   }
 }
 
-/** Run ticks until the step has a target (fares and targets are placed out of sight, maybe a few ticks later). */
 function waitTarget(g: Game, max = 600): void {
   for (let i = 0; i < max && !city(g).run?.step.has; i++) run(g, 1);
   expect(city(g).run?.step.has).toBe(true);
@@ -58,7 +51,6 @@ describe("side jobs: taxi", () => {
     expect(r.step.phase).toBe("pickup");
     expect(g.state.open!.job).toMatchObject({ state: "running", job: "cab_fares", timeLeft: -1 });
     expect(g.state.open!.job!.instruction).toMatch(/^Pick up the fare/);
-    // The fare stands at the kerb, out of sight.
     const fare = g.get(r.step.ent) as Entity;
     expect(fare.kind).toBe("ped");
     let paid = 0;
@@ -150,7 +142,6 @@ describe("side jobs: courier", () => {
     }
     expect(city(g).total.parcels).toBe(JOBS.courierLoad);
     expect(money(g)).toBeGreaterThan(before);
-    // Empty: back to the depot.
     expect(city(g).run!.step.phase).toBe("load");
     expect(g.state.open!.job!.instruction).toMatch(/Go back to/);
   });
@@ -171,7 +162,6 @@ describe("side jobs: vigilante, bounty, rampage", () => {
     expect(e.team).toBe(Team.Hostile);
     const before = money(g);
     damage(g, e, 9999, { source: g.player.id, element: "physical", kb: 0, dirX: 0, dirY: 0 });
-    // A kill holds the world for its hitstop first.
     const ev = run(g, 30);
     expect(jobEvents(ev).find((x) => x.state === "step")?.pay).toBe(payFor(g.spec.jobs![2]!, 0));
     expect(money(g)).toBeGreaterThan(before);
@@ -239,7 +229,6 @@ describe("side jobs and missions", () => {
 
 describe("side jobs: determinism and saves", () => {
   function script(g: Game): number[] {
-    // A fixed command stream: start the cab job, then drive fares by teleporting.
     const d = door(g, "cab_rank");
     place(g, d.x, d.y);
     run(g, 2);

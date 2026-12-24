@@ -1,8 +1,3 @@
-/**
- * G2 HUD completeness: map markers for doors, found secrets, companions and owned places;
- * the busted banner and the street event result; the ending's title; the 2D fallback's
- * marks for doors, secrets and job places.
- */
 import { describe, expect, it } from "vitest";
 import { Container } from "pixi.js";
 import type { EntityView, GameSpec, MapMarker, SimState } from "@gen/spec";
@@ -54,7 +49,6 @@ describe("notices", () => {
   it("shows a busted banner and the result of a street event", () => {
     const n = new Notices(() => 0);
     handleOpenEvents(n, [{ t: "busted", cost: 40 }, { t: "world_event", kind: "mugging", state: "done", text: "You stopped the thief.", x: 0, y: 0 }], spec, 0);
-    // #134: the arrest card says what happened and what it cost.
     const card = n.visible("major").find((x) => x.key === "busted");
     expect(card?.title).toBe("You were arrested");
     expect(card?.body).toMatch(/^It cost you 40 \S+\./);

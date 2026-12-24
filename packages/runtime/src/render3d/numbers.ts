@@ -1,8 +1,3 @@
-/**
- * Damage numbers: digits from a small canvas atlas, drawn as camera-facing
- * glyph quads over everything in one instanced draw. Each number pops, rises
- * and fades like the 2D renderer's.
- */
 import * as THREE from "three";
 import { makeCanvas } from "../assets/procedural";
 import type { SharedUniforms } from "./billboard";
@@ -23,7 +18,7 @@ function digitAtlas(): HTMLCanvasElement {
   return c;
 }
 
-const VERT = /* glsl */ `
+const VERT = `
 attribute vec4 aPos;   // x, height, y, glyph size
 attribute vec2 aGlyph; // digit, offset in glyph widths
 attribute vec4 aCol;
@@ -38,7 +33,7 @@ void main() {
   vCol = aCol;
 }`;
 
-const FRAG = /* glsl */ `
+const FRAG = `
 uniform sampler2D uTex;
 varying vec2 vUv;
 varying vec4 vCol;

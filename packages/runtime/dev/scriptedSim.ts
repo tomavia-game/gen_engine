@@ -1,8 +1,3 @@
-/**
- * A scripted stand-in for the simulation: deterministic EntityViews and
- * SimEvents as functions of time, so every renderer feature can be seen and
- * screenshotted before @gen/sim lands. It is not a game; nothing collides.
- */
 import { Flag, Tile, type Anim, type Area, type EntityKind, type EntityView, type SimEvent, type SimState, type Telegraph } from "@gen/spec";
 
 const DT = 1 / 60;
@@ -47,7 +42,6 @@ export class ScriptedSim {
     this.populate();
   }
 
-  /** Topmost standing surface in a column, scanning down from `fromY`. */
   surface(x: number, fromY = 0): number {
     const cx = Math.max(0, Math.min(this.area.w - 1, Math.floor(x)));
     for (let y = Math.max(0, Math.floor(fromY)); y < this.area.h; y++) {
@@ -70,7 +64,6 @@ export class ScriptedSim {
       const p = near(dx, dy);
       return this.add(ent(this.nextId++, "enemy", ref, p.x, p.y, { flags: Flag.Hostile | Flag.Grounded, hp: 30, maxHp: 30, ...o }));
     };
-    // Generator-placed objects, NPCs and pickups appear as they would in the sim.
     let oid = 200;
     for (const sp of this.area.spawns) {
       if (sp.kind === "enemy" || sp.kind === "boss" || sp.dormant) continue;
@@ -111,7 +104,6 @@ export class ScriptedSim {
     const t = this.t;
     const p = this.ents.get(1)!;
     const prevX = p.x, prevY = p.y;
-    // Player path.
     if (this.side) {
       const span = Math.min(this.area.w - 10, 40);
       const phase = (t * 4.5) % (span * 2);
@@ -147,7 +139,6 @@ export class ScriptedSim {
       this.lastStep = t;
       this.events.push({ t: "move_fx", fx: "step", id: 1, x: p.x, y: p.y });
     }
-    // Attacks.
     const at = t % 1.4;
     if (at < DT) {
       const combo = Math.floor(t / 1.4) % 3;
@@ -169,7 +160,6 @@ export class ScriptedSim {
       }
     }
     if (at > 0.25 && at < 0.25 + DT && Math.floor(t / 1.4) % 2 === 1) {
-      // Player fires an ember.
       const dir = this.side ? (p.facing > 0 ? 0 : Math.PI) : p.dir;
       this.shoot(1, p.x, p.y - 0.8, dir, "fire", false);
     }
@@ -181,7 +171,6 @@ export class ScriptedSim {
     }
     this.respawn = this.respawn.filter((r) => r.at > t);
 
-    // Enemies.
     let k = 0;
     for (const e of this.ents.values()) {
       e.animT++;
@@ -215,7 +204,6 @@ export class ScriptedSim {
         e.flags = Math.hypot(e.x - p.x, e.y - p.y) < 4 ? Flag.Interactable | Flag.Grounded : Flag.Grounded;
       }
     }
-    // Projectiles.
     for (const s of this.shots) {
       s.e.x += s.e.vx * DT;
       s.e.y += s.e.vy * DT;
@@ -225,7 +213,6 @@ export class ScriptedSim {
       }
     }
     this.shots = this.shots.filter((s) => t <= s.until);
-    // Periodic explosion and a player hurt now and then.
     if (t % 4.2 < DT && t > 1) {
       const ex = p.x + (this.side ? 6 : 4), ey = this.side ? this.surface(p.x + 6, 4) - 0.5 : p.y + 2;
       this.events.push({ t: "explosion", x: ex, y: ey, r: 2, element: "fire" });
@@ -313,7 +300,6 @@ export class ScriptedSim {
     return e;
   }
 
-  /** Fast-forward without rendering (events are discarded). */
   advance(seconds: number): void {
     const n = Math.round(seconds * 60);
     for (let i = 0; i < n; i++) this.step();

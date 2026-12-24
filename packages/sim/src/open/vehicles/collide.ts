@@ -1,22 +1,3 @@
-/**
- * Vehicle contact: crashes into walls and other vehicles, running into walkers,
- * player shots hitting vehicles and pedestrians, damage, wrecks and explosions.
- *
- * Fairness (docs/OPENWORLD.md, Vehicles "Fairness"):
- * - An AI vehicle hurts the player, on foot or in a vehicle, only inside the delivery
- *   window of a completed ram telegraph (e.armedT > 0, set by ai.ts after at least
- *   OPEN_FAIR.ramTell). Traffic and unarmed pursuers only shove.
- * - Mounts never hurt anyone; NPCs (mission givers) are shoved, never hurt.
- * - A wreck burns VEHICLE.wreckDelay seconds with a circle telegraph of the blast
- *   before it explodes, and the player can always get out meanwhile.
- *
- * Destruction (packages/spec/src/destruction.ts): hit points take a vehicle through
- * intact, dented and smoking (slower); at 0 it burns for the fuse, then the blast
- * (damage falling off toward the rim, a push on vehicles around, a chain reaction with
- * a shorter fuse on a vehicle it finishes off) leaves a burnt husk: the same entity
- * with Flag.Wrecked, solid and pushable, removed later when the player cannot see it.
- * Every change of stage fires one `destruct` event (syncStage).
- */
 import { DAMAGE_STAGES, Flag, OPEN_FAIR, VEHICLE, damageStage, stageIndex, type DestructCause } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { setAnim, setFlag, Team } from "../../entity";
@@ -38,12 +19,8 @@ import { hurtPed } from "./peds";
 import { dropDyn } from "./dyn";
 import { unloadCrew } from "./crew";
 
-/** Seconds before the same vehicle can hurt the same walker again. */
 const REHIT = 0.5;
 
-/* ------------------------------------------------------------------ damage */
-
-/** Damage a vehicle; at 0 hp it starts to burn. Returns true when damage was applied. `cause` is what the `destruct` event reports. */
 export function damageVehicle(g: Game, v: Entity, amount: number, source: number, cause: DestructCause = "world"): boolean {
   if (!v.alive || v.gone || wrecking(v) || amount <= 0) return false;
   const dmg = Math.max(1, Math.round(amount));
@@ -55,24 +32,16 @@ export function damageVehicle(g: Game, v: Entity, amount: number, source: number
   g.emit({ t: "hit", target: v.id, source, dmg, x: v.x, y: v.y, crit: false, element: "none", killed: v.hp <= 0 });
   notify("damaged", g, v, dmg, source);
   if (mount) {
-    // An animal never smokes, burns, explodes or leaves a wreck: hurt too badly, it throws its rider and runs off.
     if (v.hp <= 0) mountDown(g, v, source, cause);
     return true;
   }
-  // A vehicle the player is in always gets the long fuse, also when a blast finished it off.
   if (v.hp <= 0) wreck(g, v, source, cause === "blast" && vdata(g).drive !== v.id ? VEHICLE.chainDelay : VEHICLE.wreckDelay);
   else syncStage(g, v);
   return true;
 }
 
-/** Mounts are animals (VEHICLE_KINDS "mount"): no damage stages, no fire, no blast, no wreck. */
 export const isMount = (v: Entity) => v.ai.vk === "mount";
 
-/**
- * A mount at 0 hit points: the rider is put down beside it unhurt, a crew gets off, and the animal leaves the
- * world. Missions see it as a wrecked vehicle (the listener and the `vehicle_wrecked` signal); renderers get one
- * `destruct` event with stage "gone" (fade it out) and no burning stage, no explosion and no wreck.
- */
 function mountDown(g: Game, v: Entity, source: number, cause: DestructCause): void {
   v.hp = 0;
   const mine = vdata(g).drive === v.id;
@@ -87,10 +56,6 @@ function mountDown(g: Game, v: Entity, source: number, cause: DestructCause): vo
   removeVehicle(g, v);
 }
 
-/**
- * Announce a change of damage stage. `ai.stg` is the stage last announced; it is set the first time a
- * vehicle is damaged (to the stage it had, silently), so one that starts damaged announces nothing.
- */
 export function syncStage(g: Game, v: Entity): void {
   const now = stageIndex(damageStage(v));
   const was = v.ai.stg as number | undefined;
@@ -103,7 +68,6 @@ export function syncStage(g: Game, v: Entity): void {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-/** Set a vehicle burning: crew out, a circle telegraph of the blast, the player warned. `fuse` is the seconds until the blast. */
 export function wreck(g: Game, v: Entity, source: number, fuse: number = VEHICLE.wreckDelay): void {
   if (wrecking(v)) return;
   if (isMount(v)) {
@@ -128,19 +92,14 @@ export function wreck(g: Game, v: Entity, source: number, fuse: number = VEHICLE
   }
   if (vdata(g).drive === v.id) {
     const w = rideWords(g, v.ref);
-    g.hint("vehicle_burning", `Your ${w.noun} is on fire! Press {interact} to ${w.getOut} before it blows.`);
+    g.hint("vehicle_burning", `Your ${w.noun} is on fire. {interact} to ${w.getOut}.`);
   }
   notify("wrecked", g, v, source);
   g.signal("vehicle_wrecked", v.ref, 0);
 }
 
-/**
- * Per tick for every vehicle: announce stage changes (repairs included), burn down a burning vehicle's
- * fuse and explode at zero, and age a burnt wreck until it can be taken away.
- */
 export function tickWreck(g: Game, v: Entity): void {
   if (!wrecking(v)) {
-    // `stg` exists only once a vehicle was damaged, so an untouched world's state is what it always was.
     if (v.ai.stg !== undefined && v.ai.stg !== stageIndex(damageStage(v))) syncStage(g, v);
     return;
   }
@@ -155,7 +114,6 @@ export function tickWreck(g: Game, v: Entity): void {
   explode(g, v);
 }
 
-/** Blast strength at distance `d` from the centre: 1 inside the core, falling to VEHICLE.explodeEdge at the rim `r`. */
 export function blastShare(d: number, r: number): number {
   const core = r * VEHICLE.explodeCore;
   if (d <= core) return 1;
@@ -185,7 +143,6 @@ function explode(g: Game, v: Entity): void {
     const m = Math.sqrt(d2) || 1;
     const edge = Math.max(o.w, o.h) / 2;
     if (o.kind === "vehicle" && m <= PR + edge) {
-      // Thrown outward, lighter vehicles further; a wreck is thrown too.
       const push = (VEHICLE.explodePush * (1 - Math.min(1, m / (PR + edge)) * 0.6)) / bodyMass(g, o);
       o.vx += ((o.x - x) / m) * push;
       o.vy += ((o.y - y) / m) * push;
@@ -199,17 +156,11 @@ function explode(g: Game, v: Entity): void {
   husk(g, v);
 }
 
-/** Mass in collisions and blasts: a burnt wreck is lighter than the vehicle it was. */
 export function bodyMass(g: Game, v: Entity): number {
   const m = statsOf(g, v).mass;
   return wrecked(v) ? m * VEHICLE.wreckMass : m;
 }
 
-/**
- * Turn an exploded vehicle into its burnt wreck. It leaves the game's books as before (a world spawn is
- * marked gone, a dynamic record dropped, so it never comes back after streaming out or a reload of the
- * area), but the entity stays where it is as a body until tickHusk removes it.
- */
 function husk(g: Game, v: Entity): void {
   if (vdata(g).drive === v.id) exitVehicle(g, true);
   retire(g, v);
@@ -228,7 +179,6 @@ function husk(g: Game, v: Entity): void {
   setAnim(v, "dead");
   v.ai.cause = "fire";
   syncStage(g, v);
-  // Keep the number of wrecks bounded: the oldest goes at once (out of sight first).
   const husks = (g.d.state.entities as Entity[]).filter((e) => e.kind === "vehicle" && !e.gone && wrecked(e));
   if (husks.length > VEHICLE.wreckCap) {
     husks.sort((a, b) => Number(seen(g, a)) - Number(seen(g, b)) || (b.ai.huskT as number) - (a.ai.huskT as number) || a.id - b.id);
@@ -236,7 +186,6 @@ function husk(g: Game, v: Entity): void {
   }
 }
 
-/** Can the player see this point (inside the view the fairness floors protect)? */
 function seen(g: Game, v: Entity): boolean {
   const p = g.player;
   const r = p.flags & Flag.Driving ? OPEN_FAIR.view.drive : OPEN_FAIR.view.foot;
@@ -250,13 +199,11 @@ function tickHusk(g: Game, v: Entity): void {
   if (t >= VEHICLE.wreckLingerMax || (t >= VEHICLE.wreckLinger && !seen(g, v))) clearHusk(g, v);
 }
 
-/** Take a burnt wreck out of the world; renderers fade it on the event. */
 function clearHusk(g: Game, v: Entity): void {
   g.emit({ t: "destruct", id: v.id, kind: v.kind, ref: v.ref, stage: "gone", from: "wreck", x: round2(v.x), y: round2(v.y), dir: v.dir, cause: "world" });
   g.remove(v);
 }
 
-/** A world spawn is marked gone and a dynamic record dropped: the vehicle will not be streamed in again. */
 function retire(g: Game, v: Entity): void {
   if (v.uid) {
     const mem = memory(g, g.area.id);
@@ -270,19 +217,12 @@ function retire(g: Game, v: Entity): void {
   }
 }
 
-/** Take a vehicle out of the world for good: a world spawn is marked gone, a dynamic record dropped. */
 export function removeVehicle(g: Game, v: Entity): void {
   if (vdata(g).drive === v.id) exitVehicle(g, true);
   retire(g, v);
   g.remove(v);
 }
 
-/* ------------------------------------------------------------------ impacts */
-
-/**
- * A vehicle hit a wall (other null) or another vehicle at `speed` (the closing speed
- * along the contact normal). Damages it above VEHICLE.crashSpeed.
- */
 export function onImpact(g: Game, v: Entity, other: Entity | null, speed: number, hurt = true, nx?: number, ny?: number): void {
   if (speed <= VEHICLE.crashSpeed * 0.5) return;
   const mine = vdata(g).drive === v.id;
@@ -295,15 +235,8 @@ export function onImpact(g: Game, v: Entity, other: Entity | null, speed: number
   }
 }
 
-/* --------------------------------------------------------------- contacts */
-
 const WALKERS = new Set(["player", "enemy", "ped", "npc"]);
 
-/**
- * Resolve every vehicle's contacts after all entities moved this tick: vehicle pairs
- * push apart and exchange momentum by mass; walkers are shoved out and, above
- * VEHICLE.ramSpeed, hurt where fairness allows.
- */
 export function resolveContacts(g: Game, vehicles: readonly Entity[]): void {
   for (const v of vehicles) {
     if (!v.alive || v.gone) continue;
@@ -316,7 +249,6 @@ export function resolveContacts(g: Game, vehicles: readonly Entity[]): void {
         if (o.id > v.id) vehiclePair(g, v, o);
       } else if (WALKERS.has(o.kind)) walkerContact(g, v, o);
     }
-    // Forget old hits.
     const hits = v.ai.hits as number[];
     if (hits?.length) {
       for (let i = hits.length - 2; i >= 0; i -= 2) {
@@ -327,7 +259,6 @@ export function resolveContacts(g: Game, vehicles: readonly Entity[]): void {
   }
 }
 
-/** Overlap of two squares: penetration and the push axis from a to b, or null. */
 function penetration(a: Entity, b: Entity): { nx: number; ny: number; depth: number } | null {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -344,12 +275,10 @@ function vehiclePair(g: Game, a: Entity, b: Entity): void {
   const ma = bodyMass(g, a);
   const mb = bodyMass(g, b);
   const inv = 1 / ma + 1 / mb;
-  // Separate, heavier moves less; moving through the vehicle mover keeps both out of walls.
   const ka = (1 / ma / inv) * (pen.depth + 0.01);
   const kb = (1 / mb / inv) * (pen.depth + 0.01);
   shove(g, a, -pen.nx * ka, -pen.ny * ka);
   shove(g, b, pen.nx * kb, pen.ny * kb);
-  // Closing speed along the normal.
   const va = a.vx * pen.nx + a.vy * pen.ny;
   const vb = -(b.vx * pen.nx + b.vy * pen.ny);
   const vn = va + vb;
@@ -359,8 +288,6 @@ function vehiclePair(g: Game, a: Entity, b: Entity): void {
   a.vy -= (j / ma) * pen.ny;
   b.vx += (j / mb) * pen.nx;
   b.vy += (j / mb) * pen.ny;
-  // Damage: each takes the crash in proportion to the other's mass. An unarmed AI (or a parked vehicle) cannot
-  // hurt the player's vehicle: the player's car takes only the part of the closing speed its own motion brought.
   const drive = vdata(g).drive;
   const fa = (2 * mb) / (ma + mb);
   const fb = (2 * ma) / (ma + mb);
@@ -368,7 +295,6 @@ function vehiclePair(g: Game, a: Entity, b: Entity): void {
   const ownB = clamp(vb, 0, vn) / vn;
   const shareA = a.id === drive && aiCannotHurt(b) ? ownA : 1;
   const shareB = b.id === drive && aiCannotHurt(a) ? ownB : 1;
-  // Spin: the impulse at the contact point turns each vehicle by its lever about the centre.
   const c = contactPoint(a, b, pen);
   spinFrom(g, a, c, -pen.nx * j * shareA, -pen.ny * j * shareA);
   spinFrom(g, b, c, pen.nx * j * shareB, pen.ny * j * shareB);
@@ -376,14 +302,12 @@ function vehiclePair(g: Game, a: Entity, b: Entity): void {
   impactShare(g, b, a, vn * fb, shareB, -pen.nx, -pen.ny);
 }
 
-/** Crash damage for `share` of the impact speed: a share below 1 means the rest of the impact may not hurt `v`. */
 function impactShare(g: Game, v: Entity, other: Entity, speed: number, share: number, nx: number, ny: number): void {
   if (share >= 1) onImpact(g, v, other, speed, true, nx, ny);
   else if (speed * share > VEHICLE.crashSpeed) onImpact(g, v, other, speed * share, true, nx, ny);
   else onImpact(g, v, other, speed, false, nx, ny);
 }
 
-/** Where two overlapping squares touch: between their faces along the normal, mid-overlap across it. */
 function contactPoint(a: Entity, b: Entity, pen: { nx: number; ny: number }): { x: number; y: number } {
   if (pen.nx !== 0) {
     const y0 = Math.max(a.y - a.h / 2, b.y - b.h / 2);
@@ -395,12 +319,6 @@ function contactPoint(a: Entity, b: Entity, pen: { nx: number; ny: number }): { 
   return { x: (x0 + x1) / 2, y: (a.y + (pen.ny * a.h) / 2 + b.y - (pen.ny * b.h) / 2) / 2 };
 }
 
-/**
- * Add the spin of impulse (jx, jy) applied at point c to vehicle v: the lever is the contact's offset from the
- * centre, measured along the vehicle's drawn length and width (so a hit near the tail of a long car turns it
- * more than one near its middle), over the moment of inertia of its drawn box. Kept on `v.ai.spin` (rad/s,
- * saved), turned and damped in steer().
- */
 function spinFrom(g: Game, v: Entity, c: { x: number; y: number }, jx: number, jy: number): void {
   if (jx === 0 && jy === 0) return;
   const st = statsOf(g, v);
@@ -414,17 +332,14 @@ function spinFrom(g: Game, v: Entity, c: { x: number; y: number }, jx: number, j
   const ly = ra * hy + rc * hx;
   const torque = lx * jy - ly * jx;
   const inertia = (st.mass * (st.len * st.len + st.wid * st.wid)) / 12;
-  // The vehicle the player drives is turned less: a tap should spin the other car, not cost the player the road.
   const gain = VEHICLE.spinGain * (vdata(g).drive === v.id ? VEHICLE.spinPlayer : 1);
   const w = ((v.ai.spin as number | undefined) ?? 0) + (gain * torque) / inertia;
   if (Math.abs(w) < 0.05) return;
   v.ai.spin = clamp(w, -VEHICLE.spinMax, VEHICLE.spinMax);
 }
 
-/** An AI vehicle outside a ram window (or any traffic) may not hurt the player or their vehicle. */
 const aiCannotHurt = (o: Entity) => o.ai.drv !== "player" && !(o.armedT > 0);
 
-/** Move a vehicle by (dx, dy) without entering walls; the player rides along in their own vehicle. */
 function shove(g: Game, v: Entity, dx: number, dy: number): void {
   const ox = v.x;
   const oy = v.y;
@@ -438,7 +353,6 @@ function shove(g: Game, v: Entity, dx: number, dy: number): void {
 function walkerContact(g: Game, v: Entity, w: Entity): void {
   if (w.kind === "player" && (w.flags & Flag.Driving || vdata(g).lock > 0)) return;
   if (w.flags & Flag.Hidden) return;
-  // Walkers are boxes; treat their larger side as a square.
   const ws = Math.max(w.w, w.h) * 0.8;
   const dx = w.x - v.x;
   const dy = w.y - v.y;
@@ -450,9 +364,7 @@ function walkerContact(g: Game, v: Entity, w: Entity): void {
   let depth: number;
   if (ox < oy) (nx = dx < 0 ? -1 : 1), (ny = 0), (depth = ox);
   else (nx = 0), (ny = dy < 0 ? -1 : 1), (depth = oy);
-  // Closing speed of the vehicle into the walker.
   const vn = (v.vx - w.vx) * nx + (v.vy - w.vy) * ny;
-  // Shove the walker out (it cannot be pushed into a wall); if it is wedged, the vehicle stops instead.
   const bx = w.x;
   const by = w.y;
   moveBody(g.grid, null, w, nx * (depth + 0.02), ny * (depth + 0.02));
@@ -467,14 +379,12 @@ function walkerContact(g: Game, v: Entity, w: Entity): void {
   if (!st.impl.rams || w.kind === "npc") return;
   const by2 = v.ai.drv as string;
   if (w.kind === "player" && !(v.ai.drv === "ai" && v.armedT > 0)) return;
-  // No fighting was asked for: the player's vehicle shoves whoever it meets and hurts nobody (core/peace.ts).
   if (v.ai.drv === "player" && w.kind !== "player" && peacefulWorld(g.spec)) return;
   const hits = (v.ai.hits ??= []) as number[];
   for (let i = 0; i < hits.length; i += 2) if (hits[i] === w.id) return;
   hits.push(w.id, REHIT);
   const dmg = VEHICLE.ramDamage * vn;
   const src = v.ai.drv === "player" ? g.player.id : v.id;
-  // Knock the walker along and slow the vehicle a little.
   if (w.kind === "player") hurtPlayer(g, dmg, { source: v.id, element: "none", kb: Math.min(14, vn), dirX: nx, dirY: ny, kind: "contact" });
   else if (w.kind === "enemy") damage(g, w, dmg, { source: src, element: "none", kb: Math.min(14, vn), dirX: nx, dirY: ny, kind: "contact" });
   else if (w.kind === "ped") hurtPed(g, w, dmg, src, nx, ny, vn);
@@ -483,15 +393,6 @@ function walkerContact(g: Game, v: Entity, w: Entity): void {
   notify("ran", g, v, w, vn, by2);
 }
 
-/* ----------------------------------------------------------------- shots */
-
-/**
- * Hostile shots at a driving player hit the vehicle they are in, not the player: the
- * vehicle's box is the target and the damage is the vehicle's (a long enough chase wrecks
- * it, and the burning wreck still lets the player out). Telegraphs and the projectile speed
- * cap belong to the shooter and are untouched. Bombs fall through to the core (they burst
- * on their own).
- */
 export function shotAtDriver(g: Game, s: Entity, p: NonNullable<Entity["proj"]>): boolean {
   if (p.kind === "bomb") return false;
   const v = g.get(vdata(g).drive);
@@ -505,7 +406,6 @@ export function shotAtDriver(g: Game, s: Entity, p: NonNullable<Entity["proj"]>)
   return true;
 }
 
-/** Player shots hit vehicles (not the one the player is in) and pedestrians. */
 export function shotsHitVehicles(g: Game): void {
   const list = g.d.state.entities as Entity[];
   const drive = vdata(g).drive;

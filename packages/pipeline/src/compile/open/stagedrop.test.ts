@@ -7,7 +7,6 @@ const stage = (type: string, ref: string, extra: Partial<QuestStage> = {}): Ques
 const quest = (stages: QuestStage[]): Quest => ({ id: "m", title: "M", desc: "", main: true, auto: false, stages, rewards: [], next: "" } as unknown as Quest);
 const rule = (id: string, n: number): Rule => ({ id, on: "quest_stage", ref: "m", n, if: [], do: [act("toast")], once: true });
 
-// Code review 5, e9: a rule on a stage number was left pointing at the wrong stage (or none) after a drop.
 describe("rules on a quest's stage numbers follow its stages", () => {
   it("a removed stage moves later rules down; its own rule fires with the stage before, or when the quest starts", () => {
     const rules = [rule("one", 1), rule("two", 2), rule("three", 3), { ...rule("other", 3), ref: "x" }];
@@ -16,7 +15,6 @@ describe("rules on a quest's stage numbers follow its stages", () => {
     const first = [rule("one", 1), rule("two", 2)];
     stageRemoved(first, "m", 0, "before");
     expect(first.map((r) => [r.on, r.n])).toEqual([["quest_started", 0], ["quest_stage", 1]]);
-    // Merged into the stage after it: its rule waits for the merged stage.
     const merged = [rule("one", 1), rule("two", 2), rule("three", 3)];
     stageRemoved(merged, "m", 0, "with_next");
     expect(merged.map((r) => r.n)).toEqual([1, 1, 2]);
@@ -37,7 +35,6 @@ describe("rules on a quest's stage numbers follow its stages", () => {
   });
 });
 
-// Code review 5, e10: at most two begin actions were carried and the rest lost silently; all of them were lost with a last stage.
 describe("dropStage keeps what the stage did", () => {
   it("carries every begin action to the stage after it, and its completion actions to the stage before", () => {
     const q = quest([stage("talk", "a"), stage("reach", "b", { begin: [act("spawn_enemy", "thug", "x"), act("spawn_vehicle", "van", "x"), act("add_wanted"), act("call", "a")], then: [act("set_flag", "f")] }), stage("defeat", "thug")]);
@@ -64,7 +61,6 @@ describe("dropStage keeps what the stage did", () => {
   });
 });
 
-// Code review 5, e11: each talk in a mission is a conversation of its own.
 describe("talkAddsNothing", () => {
   it("a second plain talk adds nothing; one that asks something new, acts or can fail does", () => {
     const a = stage("talk", "dix", { text: "Talk to Dix at the armory" });

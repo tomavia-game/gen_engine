@@ -1,14 +1,3 @@
-/**
- * Vehicle destruction effects in the 2D open-world fallback (docs/feedback/streams/b-visuals.md,
- * Design 2 to 4): the blast (flash, fireball or the `fx:explosion` flipbook, shock ring, sparks,
- * debris that flies out and stops, a smoke column, a light, shake, a scorch mark), the one-shot
- * puffs of a stage change, sparks and dust at a crash, tyre smoke and skid marks on a skid.
- *
- * `vehEvent` and `vehicleBlast` are plain code over the narrow `VehSink` (the presentation probes
- * record it); `VehFxLayer` is the sink's Pixi side: pooled decals on the ground (scorch and skid
- * marks), pooled debris pieces, flipbook sprites and the smoke columns that run on time. The
- * particle emitters are render2d/fx.ts's (Fx satisfies `VehEmitters`).
- */
 import { Container, Sprite, Texture } from "pixi.js";
 import type { SimEvent } from "@gen/spec";
 import { VEHICLE } from "@gen/spec";
@@ -19,7 +8,6 @@ import { T } from "../context";
 import { flameWobble, loopFrame, seqFrame, smokeArtTint } from "../../render3d/open/wreckPlan";
 import { BLAST2D, BlastClaims, DECALS, DecalPool, MIN_FLIP, SMOKE_DARK, SMOKE_LIGHT, crashFx, debrisAlpha, debrisAt, debrisCount, emitOnTime, flipFrame, rearWheels } from "./wreck2d";
 
-/** The emitters of render2d/fx.ts this module uses. */
 export interface VehEmitters {
   dust(x: number, y: number, n: number, spread: number, up: number, dirX?: number, size?: number): void;
   sparks(x: number, y: number, color: number, n: number, speed?: number, dir?: number, cone?: number): void;
@@ -32,41 +20,28 @@ export interface VehEmitters {
   readonly lights: { x: number; y: number; r: number; color: number; life: number; max: number }[];
 }
 
-/** Everything a vehicle effect can do: the emitters plus the layer's pooled pieces. */
 export interface VehSink extends VehEmitters {
-  /** Play the `fx:explosion` flipbook; false when the bundle has none (the procedural fireball draws instead). */
   flipbook(x: number, y: number, size: number): boolean;
-  /** One thrown piece: out along (vx, vy) tiles, hopping `up`, `size` tiles; metal art when the bundle has it. */
   piece(x: number, y: number, vx: number, vy: number, up: number, size: number): void;
-  /** A smoke column rising over the next seconds. */
   column(x: number, y: number, r: number): void;
   scorch(x: number, y: number, r: number): void;
   skid(x0: number, y0: number, x1: number, y1: number, dir: number, len: number): void;
-  /**
-   * One painted flame (`fx:fire`) standing this frame with its foot at (x, y), `h` tiles tall,
-   * loop phase 0..1; false when the bundle has none (the procedural flames draw instead).
-   */
   flameArt?(x: number, y: number, h: number, phase: number, alpha: number): boolean;
-  /** One painted smoke puff (`fx:smoke`), the arguments of `puff`; false when the bundle has none. */
   puffArt?(x: number, y: number, color: number, size: number, size1: number, life: number, alpha: number, vx?: number, vy?: number): boolean;
 }
 
-/** What the vehicle layer knows about a vehicle (its own record, so a blast keeps the heading). */
 export interface VehInfo {
   x: number;
   y: number;
   dir: number;
-  /** Length and width, tiles. */
   len: number;
   wid: number;
   speed: number;
-  /** A mount: an animal gets no smoke puff, sparks, flames or blast. */
   animal?: boolean;
 }
 
 const r = rng(4242);
 
-/** Draw a vehicle's blast at (x, y), radius `R`, the body heading `dir`. Returns how many effect calls it made. */
 export function vehicleBlast(s: VehSink, x: number, y: number, R: number, dir: number, quality: "low" | "high"): number {
   let n = 0;
   const call = (f: () => void) => {
@@ -77,7 +52,6 @@ export function vehicleBlast(s: VehSink, x: number, y: number, R: number, dir: n
   call(() => s.flash(0xffffff, BLAST2D.flash, BLAST2D.flashDecay));
   call(() => s.glow(x, y, 0xfff0c0, R * 1.2, 0.18, 1));
   if (!s.flipbook(x, y, R * BLAST2D.flipSize)) {
-    // Layered fireball: a white-hot core, an orange body that rolls out, a dark edge.
     const puffs = Math.round(BLAST2D.fireballPuffs * q);
     for (let i = 0; i < puffs; i++) {
       const a = r() * Math.PI * 2, d = r() * R * 0.45, hot = i < puffs * 0.3;
@@ -89,7 +63,6 @@ export function vehicleBlast(s: VehSink, x: number, y: number, R: number, dir: n
   call(() => s.ring(x, y, 0xffd8a0, R * 0.3, R * BLAST2D.ringTo, BLAST2D.ringLife, true, 0.9));
   call(() => s.ring(x, y, 0xffffff, R * 0.2, R * 0.9, 0.22, true, 0.8));
   call(() => s.sparks(x, y, 0xffb050, Math.round(BLAST2D.sparks * q), 11 + R * 2));
-  // Debris: 6 to 10 pieces thrown away from the body, more along its length.
   const pieces = debrisCount(r());
   const fx = Math.cos(dir), fy = Math.sin(dir);
   for (let i = 0; i < pieces; i++) {
@@ -105,13 +78,6 @@ export function vehicleBlast(s: VehSink, x: number, y: number, R: number, dir: n
   return n;
 }
 
-/**
- * The effects of one event for vehicles: `destruct` (a puff at dented and smoking, the blast at
- * wreck unless the explosion drew it), `explosion` from a vehicle, `crash`, a `vehicle` skid.
- * `info` is the layer's record of a vehicle by id (with no id: the burning vehicle nearest the
- * place, as an explosion without `source` from an older sim). Returns how many effect calls it
- * made, or -1 for an explosion whose blast was already drawn.
- */
 export function vehEvent(s: VehSink, ev: SimEvent, info: (id: number | undefined, x?: number, y?: number) => VehInfo | null, claims: BlastClaims, quality: "low" | "high"): number {
   let n = 0;
   const call = (f: () => void) => {
@@ -120,9 +86,7 @@ export function vehEvent(s: VehSink, ev: SimEvent, info: (id: number | undefined
   };
   switch (ev.t) {
     case "destruct":
-      // An animal is hurt, then gone: none of a machine's stage effects.
       if (info(ev.id)?.animal) {
-        // The sim's one event for a mount: it is hurt and runs off. A scuff of dust where it stood, nothing else.
         if (ev.stage === "gone") call(() => s.dust(ev.x, ev.y, 6, 1.2, 0.3, 0, 0.5));
         break;
       }
@@ -133,7 +97,6 @@ export function vehEvent(s: VehSink, ev: SimEvent, info: (id: number | undefined
         call(() => s.puff(ev.x, ev.y, SMOKE_DARK, 0.7, 1.6, 1.4, 0.75, 0, -0.8));
         call(() => s.sparks(ev.x, ev.y, 0xffb050, 10, 5));
       } else if (ev.stage === "burning") {
-        // The body catches: a burst of flame over it and a pop of light.
         for (let i = 0; i < 5; i++) call(() => s.flame(ev.x + (r() - 0.5) * 1.2, ev.y + (r() - 0.5) * 0.6, 0.9));
         call(() => s.glow(ev.x, ev.y, 0xffa040, 1.4, 0.3, 0.9));
       } else if (ev.stage === "wreck" && !claims.claimed(ev.x, ev.y, ev.id)) {
@@ -148,7 +111,6 @@ export function vehEvent(s: VehSink, ev: SimEvent, info: (id: number | undefined
       if (claims.claimed(ev.x, ev.y, ev.source)) return -1;
       const v = info(ev.source, ev.x, ev.y);
       if (!v) break;
-      // An animal does not explode: nothing is drawn, the generic burst included.
       if (v.animal) return -1;
       claims.remember(ev.x, ev.y, ev.source);
       n += vehicleBlast(s, ev.x, ev.y, ev.r, v.dir, quality);
@@ -158,7 +120,6 @@ export function vehEvent(s: VehSink, ev: SimEvent, info: (id: number | undefined
       const c = crashFx(ev.speed);
       const nx = ev.nx ?? 0, ny = ev.ny ?? 0;
       const has = nx !== 0 || ny !== 0;
-      // Sparks fly back off the surface hit (along the normal), dust settles at the impact.
       call(() => s.sparks(ev.x, ev.y, 0xffd890, c.sparks, c.sparkSpeed, has ? Math.atan2(ny, nx) : -1, has ? 1.8 : Math.PI * 2));
       call(() => s.dust(ev.x, ev.y, c.dust, c.spread, 0.6, nx, 0.4));
       if (c.shake > 0) call(() => s.handle({ t: "shake", amount: c.shake }));
@@ -177,8 +138,6 @@ export function vehEvent(s: VehSink, ev: SimEvent, info: (id: number | undefined
   }
   return n;
 }
-
-/* ------------------------------------------------------------ Pixi side */
 
 interface Piece {
   s: Sprite;
@@ -212,7 +171,6 @@ interface Puff2 {
   alpha: number;
 }
 
-/** Painted smoke puffs alive at once (oldest reused). */
 const PUFF_CAP = { high: 160, low: 72 } as const;
 
 interface Column {
@@ -224,18 +182,10 @@ interface Column {
   acc: number;
 }
 
-/** Debris pieces in flight or lying at once (oldest reused). */
 const PIECE_CAP = { high: 40, low: 20 } as const;
 
-/**
- * The 2D layer of vehicle effects: decals (scorch and skid marks) and resting debris on the
- * ground under the entities, flipbook fireballs over them, smoke columns that emit on time.
- * Everything is pooled: sprites are made once up to their caps and reused.
- */
 export class VehFxLayer implements VehSink {
-  /** On the ground, under every entity: scorch and skid marks, then debris. */
   readonly ground = new Container();
-  /** Over the entities: flipbook fireballs. */
   readonly over = new Container();
   readonly claims = new BlastClaims();
   private scorches: DecalPool;
@@ -249,7 +199,6 @@ export class VehFxLayer implements VehSink {
   private books: Book[] = [];
   private columns: Column[] = [];
   private art: { explosion: VisualFrame[] | null; debris: VisualFrame[] | null; scorch: VisualFrame[] | null; fire: VisualFrame[] | null; smoke: VisualFrame[] | null } | null = null;
-  /** Painted smoke under the flames, both over the entities. */
   private smokeRoot = new Container();
   private flameRoot = new Container();
   private puffs: Puff2[] = [];
@@ -272,7 +221,6 @@ export class VehFxLayer implements VehSink {
     this.over.zIndex = 1e9;
   }
 
-  /* --- emitters: Fx's own */
   dust(x: number, y: number, n: number, spread: number, up: number, dirX?: number, size?: number): void { this.fx.dust(x, y, n, spread, up, dirX, size); }
   sparks(x: number, y: number, color: number, n: number, speed?: number, dir?: number, cone?: number): void { this.fx.sparks(x, y, color, n, speed, dir, cone); }
   ring(x: number, y: number, color: number, r0: number, r1: number, life?: number, add?: boolean, alpha?: number): void { this.fx.ring(x, y, color, r0, r1, life, add, alpha); }
@@ -283,7 +231,6 @@ export class VehFxLayer implements VehSink {
   handle(ev: SimEvent): void { this.fx.handle(ev); }
   get lights() { return this.fx.lights; }
 
-  /** The bundle's effect art, looked up until it has loaded (or for a while when the slots are absent). */
   private fxArt(dt: number): NonNullable<VehFxLayer["art"]> {
     if (this.art && this.artCheck > 0) {
       this.artCheck -= dt;
@@ -396,7 +343,6 @@ export class VehFxLayer implements VehSink {
     const f = art ? art[i % art.length]! : null;
     s.texture = f ? f.tex : this.scorchTex;
     s.anchor.set(0.5);
-    // Painted marks are drawn at their diameter; the code-made one is a little larger for its soft edge.
     const d = this.scorches.slots[i]!.len * (f ? 1 : 1.15);
     s.scale.set((d * T) / Math.max(1, s.texture.width));
     s.rotation = this.scorches.slots[i]!.rot;
@@ -417,14 +363,12 @@ export class VehFxLayer implements VehSink {
 
   private decal(list: Sprite[]): Sprite {
     const s = new Sprite(Texture.EMPTY);
-    // Skid marks under scorch marks: they are added first and stay first.
     if (list === this.skidSprites) this.decalRoot.addChildAt(s, 0);
     else this.decalRoot.addChild(s);
     list.push(s);
     return s;
   }
 
-  /** The painted flames asked for this frame (pooled sprites, hidden when unused) and the live painted puffs. */
   private paint(dt: number): void {
     this.time += dt;
     const fire = this.art?.fire;
@@ -466,13 +410,11 @@ export class VehFxLayer implements VehSink {
       const sc = (sz * T) / Math.max(1, fr.tex.width);
       p.s.scale.set(Math.sign(p.s.scale.x || 1) * sc, sc);
       p.s.position.set(p.x * T, p.y * T);
-      // The painted puff is denser than the procedural one, and puffs pile up seen from above.
       p.s.alpha = 0.5 * p.alpha * Math.min(1, u * 8) * (u < 0.5 ? 1 : 1 - (u - 0.5) * 2);
       p.s.visible = true;
     }
   }
 
-  /** Advance pooled pieces, flipbooks, columns and decal fades. */
   update(dt: number): void {
     this.fxArt(dt);
     this.paint(dt);
@@ -557,7 +499,6 @@ export class VehFxLayer implements VehSink {
   }
 }
 
-/** A pooled painted flame: bright-blended so it glows over the body. */
 function newFlame(root: Container, tex: Texture): Sprite {
   const s = new Sprite(tex);
   s.blendMode = "add";
@@ -570,7 +511,6 @@ function emptyArt() {
   return { canvas: c, frames: { idle: [{ x: 0, y: 0, w: 2, h: 2, px: 1, py: 1 }] }, tiles: 1, facing: "none" as const };
 }
 
-/** A burn mark seen from above, made in code: a dark centre, a brown ragged edge, a few streaks. */
 export function scorchCanvas(px: number): HTMLCanvasElement {
   const [c, g] = makeCanvas(px, px);
   const h = px / 2;
@@ -581,7 +521,6 @@ export function scorchCanvas(px: number): HTMLCanvasElement {
   rg.addColorStop(1, "rgba(60,44,30,0)");
   g.fillStyle = rg;
   g.beginPath();
-  // A ragged edge: radius wobbles around the circle.
   const rr = rng(77);
   for (let i = 0; i <= 24; i++) {
     const a = (i / 24) * Math.PI * 2, k = h * (0.8 + rr() * 0.2);
@@ -602,7 +541,6 @@ export function scorchCanvas(px: number): HTMLCanvasElement {
   return c;
 }
 
-/** One tyre mark: a dark strip that fades in at its start and out at its end. */
 function skidCanvas(): HTMLCanvasElement {
   const [c, g] = makeCanvas(64, 8);
   const lg = g.createLinearGradient(0, 0, 64, 0);

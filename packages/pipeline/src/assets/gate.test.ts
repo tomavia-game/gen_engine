@@ -10,7 +10,6 @@ import type { ImageRequest } from "../providers/types";
 
 const side = FIXTURES.side_emberwake!;
 
-/** A job on an empty library (every slot wants a picture), whose image calls each stay open until the next tick. */
 async function job(env: Record<string, string>) {
   const clock = new VirtualClock();
   const meter = new CostMeter();

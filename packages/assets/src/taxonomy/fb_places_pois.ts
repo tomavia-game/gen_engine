@@ -1,16 +1,3 @@
-/**
- * Point-of-interest set pieces for open worlds outside the modern city, and the modern city's
- * gaps (docs/feedback/streams/i-art.md, package 2). Drawn two per image like `POIS` in openworld.ts.
- *
- * Each piece names its POI kinds and the biomes it belongs to: `openNeeds` looks a set piece up by
- * roles `poi` + kind in the district's biome first, so the biome list decides which districts get it.
- * Themes map onto existing biomes only (no new vocabulary): medieval = castle + village, frontier =
- * desert (+ farm), wasteland = desert + ruins + volcano, snowbound = snow + mountain, tropical =
- * beach + jungle, far future = space_station + lab + alien, haunted = haunted + swamp + crypt.
- * Medieval pieces stay off `city` on purpose: every `city` district in the audit is a modern old town.
- */
-
-/** [name: description, POI kinds and extra roles, biomes (comma separated), tiles when not 5]. */
 export type Piece = [entry: string, roles: string, biomes: string, tiles?: number];
 
 export interface PoiTheme {
@@ -19,7 +6,6 @@ export interface PoiTheme {
 }
 
 const MODERN: Piece[] = [
-  // Most asked-for modern gaps first (audit: safehouse in city, dock in harbor, station in downtown).
   ["brick row house: a narrow terraced red brick house with steps up to a green front door and a basement stair behind railings", "safehouse,home", "city,downtown"],
   ["warehouse loft: a converted brick warehouse loft with a steel door, tall factory windows and an outside iron stair", "safehouse,home,industrial", "harbor,factory,downtown"],
   ["precinct house: a wide concrete police precinct with blue lamps either side of the steps and a row of square windows", "station,law,police", "downtown,city"],
@@ -99,7 +85,6 @@ const FRONTIER: Piece[] = [
 ];
 
 const WILDS: Piece[] = [
-  // Mountain districts are the most common open-world district (audit: tower 19, cave 15, ruin 8, workshop 6).
   ["stone beacon tower: a round stone signal tower with a beacon brazier glowing on top", "tower,beacon", "mountain"],
   ["timber lookout: a tall timber lookout tower with a ladder and a roofed platform", "tower,lookout", "forest,autumn_woods,swamp,meadow"],
   ["granite cave mouth: a wide cave mouth in a grey granite cliff with boulders around it", "cave", "mountain,cave"],

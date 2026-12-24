@@ -1,9 +1,3 @@
-/**
- * The city system's ids in the core tables: objectives job and buy, triggers job_done and
- * property_bought, condition owns, action give_property, item kind armor, and the
- * property and job place kinds. Games without spec.open have no jobs or property: the
- * objectives never progress there and the action does nothing.
- */
 import type { Action, Cond } from "@gen/spec";
 import type { Game } from "../../game";
 import type { TriggerImpl } from "../../logic";
@@ -14,7 +8,6 @@ import { ARMOR_ITEM } from "./armor";
 import { city, propertyDef } from "./data";
 import { grantProperty, owns } from "./property";
 
-/** Fares, deliveries or targets finished of one job (or of every job for ref ""). */
 function jobCount(g: Game, ref: string): number {
   if (!g.spec.open) return 0;
   const t = city(g).total;
@@ -25,12 +18,10 @@ function jobCount(g: Game, ref: string): number {
 }
 
 export const CITY_OBJECTIVES: Record<string, ObjectiveImpl> = {
-  /** n fares, deliveries or targets of job ref done since the stage began. */
   job: {
     base: (g, o) => jobCount(g, o.ref),
     progress: (g, o, q) => jobCount(g, o.ref) - q.base,
   },
-  /** Own property ref (bought now or before). */
   buy: {
     progress: (g, o) => (g.spec.open && owns(g, o.ref) ? 1 : 0),
     goal: () => 1,
@@ -59,7 +50,6 @@ export const CITY_ACTIONS: Record<string, (g: Game, a: Action) => void> = {
 
 export const CITY_ITEM_KINDS: Record<string, ItemKindImpl> = { armor: ARMOR_ITEM };
 
-/** Places: a property for sale (a safehouse once owned, handled by the city system) and a job's start. */
 export function cityPoiKinds(): Record<string, PoiKindImpl> {
   return {
     property: { ...poiKind("landmark"), services: ["for sale", "safehouse once bought"] },

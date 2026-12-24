@@ -1,10 +1,3 @@
-/**
- * flyer: always airborne (ignores gravity and pits whatever its spec flag
- * says). Unaware, it drifts around its home in a slow wave. Aware, it cruises
- * in a wave above (side) or around (top) the player, then shows a line
- * telegraph of its swoop path (tracking for 70% of the tell, then locked) and
- * dives along it. After the swoop it hangs, open, before climbing back.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
@@ -76,7 +69,6 @@ export const flyer: Archetype = {
       e.vy = Math.sin(e.ai.aim) * sp;
       e.ai.dist += sp * dt;
       if (e.ai.dist >= e.ai.len || (e.hits && e.ai.dist > 0.3)) {
-        // Hang open, then climb back to cruising height before the next swoop.
         e.ai.cd = Math.max(e.ai.cd, e.ai.cooldown + 0.8);
         recover(e, g, 0.6);
       }

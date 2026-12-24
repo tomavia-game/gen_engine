@@ -1,4 +1,3 @@
-/** Rebuilds evals/index.json from the run files:  pnpm --filter @gen/evals index [--dry] */
 import { loadAllSuites } from "../src/suites/index";
 import { roots, writeIndex } from "../src/store";
 

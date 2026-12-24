@@ -1,8 +1,3 @@
-/**
- * The one builder for stored data in prompts (ruling 12): order, the total cap, and nothing at
- * all when every source is empty. The stage-level byte-identity checks are in
- * reference/stages.test.ts, reference/names.test.ts and elements/identity.test.ts.
- */
 import { afterEach, describe, expect, it } from "vitest";
 import type { Run } from "../stages/context";
 import { referenceBlock } from "../reference/block";

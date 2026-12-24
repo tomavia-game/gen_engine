@@ -1,15 +1,3 @@
-/**
- * Survival checks (docs/OPENWORLD.md, "Static checks"): the recipe graph is closed
- * (every input has a source), stations are blocks the player can obtain and place,
- * and every tool gate's tier is reached by the tool ladder: a tool of that kind and
- * tier can be made from what the tiers below it mine.
- *
- * The ladder is a fixpoint over items, ignoring where things are (the search judges
- * reachability): start with every item some non-crafting, non-mining source gives,
- * then add the drops of every natural block the tools held can mine and the output of
- * every recipe whose inputs and station are held. For a gate needing a tier-n tool of
- * kind k, tools of kind k count only below tier n while mining.
- */
 import { openTables, type Gate, type Recipe } from "@gen/spec";
 import type { Ctx } from "../context";
 import { buildModel, type Model } from "../solver/model";
@@ -32,7 +20,7 @@ export function checkSurvival(ctx: Ctx): void {
   t.recipes.forEach((r, ri) => {
     if (!r.station) return;
     const b = t.blocks.find((x) => x.id === r.station);
-    if (!b) return; // ref.missing
+    if (!b) return;
     const path = `recipes[${ri}].station`;
     if (b.kind !== "station") {
       ctx.add("open.station_invalid", path, `Recipe ${r.id} needs station ${b.id}, which is a ${b.kind} block, not a station.`,
@@ -63,10 +51,6 @@ function toolGates(ctx: Ctx): { gate: Gate; path: string }[] {
   return out;
 }
 
-/**
- * Items obtainable without location limits when tools of `capKind` count only below `capTier`. Items in `minedOnly`
- * are had only by mining or crafting, not from their other sources (an enemy's drop, a chest).
- */
 export function ladderItems(model: Model, capKind = "", capTier = Infinity, minedOnly?: ReadonlySet<string>): Set<string> {
   const o = model.open;
   const have = new Set<string>();
@@ -119,7 +103,6 @@ function checkToolLadder(ctx: Ctx, model: Model): void {
   }
 }
 
-/** The first missing link for an item the ladder never reaches. */
 function whyNot(model: Model, item: string, have: Set<string>, kind: string, tier: number, depth = 0, seen = new Set<string>()): string {
   const o = model.open!;
   if (seen.has(item)) return `${item} is needed to make itself (circular)`;
@@ -142,35 +125,17 @@ function whyNot(model: Model, item: string, have: Set<string>, kind: string, tie
   return miss ? `${item} needs ${miss.item}; ${whyNot(model, miss.item, have, kind, tier, depth + 1, seen)}` : `recipe ${r.id} is never learned`;
 }
 
-/** A tool that is made without the rung below it (issue #196): see `skippedTiers`. */
 export interface SkippedTier {
-  /** The tool id and its index in `spec.items`. */
   tool: string;
   index: number;
   kind: string;
-  /** The tier the tool counts for (its own, capped at the highest block or gate of its kind). */
   tier: number;
-  /** The highest tier of mined block of its kind below it: the rung the tool's recipes skip. */
   below: number;
-  /** The blocks of that tier. */
   blocks: string[];
-  /** Materials only blocks of kind k from tier `below` up to under `tier` drop: what the tool should cost. */
   materials: string[];
-  /** What the ladder makes when no tool of kind k mines tier `below` (the tool among it). */
   reach: Set<string>;
 }
 
-/**
- * Tools made without the rung below them (issue #196): a crafted tool of kind k that counts for tier n (its own
- * tier, capped at the highest block or tool gate of kind k), while blocks of kind k are mined at a lower tier L
- * (1 <= L < n), and that the ladder still makes when no tool of kind k mines tier L. The tool then mines and opens
- * tier n from the first minute: a tier is skipped and the seal it keys is not a step of the story. A material a
- * block of kind k at tier L or above drops counts as that tier's material even when an enemy also drops it (the
- * reference game's stone beetles drop stone: the stone pick is still made of tier 1 stone). A rung whose blocks
- * drop nothing of their own (every drop of tiers L to n-1 is also mined below L) has no material to cost, and is
- * not judged. Only the tool's recipes are judged: a story reward of the same tool does not hide a recipe that skips the tier (the ice shelf's Salvage
- * Pick was also a reward of the mission that crafts it), and a tool the player starts with is the author's choice.
- */
 export function skippedTiers(model: Model): SkippedTier[] {
   const o = model.open;
   if (!o) return [];

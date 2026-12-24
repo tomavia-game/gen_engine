@@ -1,9 +1,3 @@
-/**
- * Decor of the open area, emitted once with a priority; `thinDecor` then keeps
- * at most 60 per chunk. Street lights every 8 tiles along streets and avenues,
- * street furniture by style, lamps along paths near points of interest, trees
- * along forest edges of the world, ground cover and reeds in the wilds.
- */
 import { Tile, slot } from "@gen/spec";
 import { valueNoise } from "./noise";
 import { S, dist, type OpenGen } from "./gen";
@@ -13,7 +7,6 @@ const LAMP = "#ffd27a";
 export function decorate(g: OpenGen): void {
   const { N } = g;
   const rng = g.rng.fork("decor");
-  // Street lights and furniture along paved roads.
   for (const s of g.segs) {
     if (s.kind !== "street" && s.kind !== "avenue") continue;
     const len = dist(s.ax, s.ay, s.bx, s.by);
@@ -36,13 +29,11 @@ export function decorate(g: OpenGen): void {
       }
     }
   }
-  // Lamps along paths close to points of interest, so places glow at night.
   for (const site of g.sites) {
     const d = g.districts[site.d]!;
     if (d.urban) continue;
     g.deco(slot.prop(d.region.biome, "light"), site.door.x + 1.5, site.door.y, 5, { light: { r: 5, color: LAMP }, scale: 0.9 });
   }
-  // Natural scatter.
   const seed = rng.int(1, 1 << 30);
   for (let y = 4; y < N - 4; y += 2)
     for (let x = 4; x < N - 4; x += 2) {

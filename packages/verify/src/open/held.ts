@@ -1,30 +1,6 @@
-/**
- * What the player holds at a point of an open world's story, and the story stages whose item has every source
- * closed at that point (issue #216, Last Ferry Out: the first mission asked for Scrap, Scrap came from a Wrecked
- * Car that needs a pick, the pick is made at a Workbench and the Workbench costs Scrap; an act-2 activity's
- * reward of 4 Scrap was counted as held from the start, so neither compile nor verify saw the circle, and seven
- * playtests found it instead).
- *
- * "Given" at a point is what the story has handed over by then: start items, shop stock, and the item hand-outs
- * (give_item, spawn_item) of the missions the point's mission requires (its `mission.requires` quest gates, the
- * one mission that sets a flag it requires, a quest whose `next` it is; transitively), plus its own stages before
- * the point and the point's own begin actions. A side mission or activity the stage's mission does not require
- * does not count, nor does a later mission's reward. Quests without mission metadata have no order to read and
- * count everywhere; a game with no missions at all counts every quest (the regional reading, unchanged).
- *
- * "Reach" plays mining and crafting forward from what is given, district by district (a block growing only
- * behind a seal that is still shut there is not in reach), together with the sources that wait on nothing
- * the story orders: chests and pickups, treasure beats, the loot of searched buildings, dialogue hand-outs and
- * animals. An enemy's drop is a matter of luck (a quarter of the Runners at night) and is not a source the
- * story can lean on here; the playtest bot still hunts for it (dynamic/open/survival.ts).
- *
- * Pure and deterministic; used by verify's `open.source_loop` and by compile (pipeline compile/open/closure.ts,
- * tiers.ts) and the open ladder's source rung (pipeline compile/open/sources.ts), so all three read "held" alike.
- */
 import type { Action, Block, GameSpec, Quest, Recipe } from "@gen/spec";
 import type { Ctx } from "../context";
 
-/** The parts of a spec the reading needs; compile calls it on a spec still being built. */
 export type HeldSpec = Pick<GameSpec, "quests" | "player" | "npcs" | "items" | "start"> & {
   regions?: GameSpec["regions"];
   blocks?: Block[];
@@ -36,7 +12,6 @@ export type HeldSpec = Pick<GameSpec, "quests" | "player" | "npcs" | "items" | "
   open?: GameSpec["open"];
 };
 
-/** A stage of a mission: what has been handed over by the time it begins. */
 export interface StoryPoint {
   quest: string;
   stage: number;
@@ -47,7 +22,6 @@ const handsOut = (a: Action) => a.do === "give_item" || a.do === "spawn_item";
 const actsOf = (q: Quest): Action[] => [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])];
 const story = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "finale";
 
-/** The quests that must be done before `quest` is offered, transitively (see the file comment). */
 export function questsBefore(s: Pick<GameSpec, "quests">, quest: string): Set<string> {
   const out = new Set<string>();
   const work = [quest];
@@ -69,11 +43,6 @@ export function questsBefore(s: Pick<GameSpec, "quests">, quest: string): Set<st
   return out;
 }
 
-/**
- * What the story has handed the player at a point: a stage of a mission, or "story" (every story mission and the
- * finale, and what they require: the gifts the story itself makes, without the side missions'). With `rules`, the
- * hand-outs of rules count too (they fire on conditions, with no place in the story to read).
- */
 export function givenAt(s: HeldSpec, at: StoryPoint | "story" = "story", opts: { rules?: boolean } = {}): Set<string> {
   const given = new Set<string>([...s.player.items.map((i) => i.item), ...s.npcs.flatMap((n) => n.shop.map((x) => x.item))]);
   const add = (acts: readonly Action[]) => { for (const a of acts) if (handsOut(a)) given.add(a.ref); };
@@ -103,7 +72,6 @@ export function givenAt(s: HeldSpec, at: StoryPoint | "story" = "story", opts: {
   return given;
 }
 
-/** Sources that wait on nothing the story orders (see the file comment). */
 function freeSources(s: HeldSpec): Set<string> {
   const out = new Set<string>();
   for (const o of s.objects ?? []) if (o.item) out.add(o.item);
@@ -116,12 +84,6 @@ function freeSources(s: HeldSpec): Set<string> {
 
 const tierOf = (n: number | undefined) => Math.max(1, Math.round(n || 1));
 
-/**
- * Mining and crafting played forward from `given` at a point: the districts open there (an ungated way, a quest
- * gate on a mission done before, a flag one of them sets or nothing in the story sets, a tool or key held; other
- * gates count as open, their own checks prove them), the natural blocks growing in them that the tools held
- * mine, the recipes known or learnable whose inputs and station are held.
- */
 export function reachAt(s: HeldSpec, given: ReadonlySet<string>, done?: ReadonlySet<string>): Set<string> {
   const have = new Set<string>([...given, ...freeSources(s)]);
   const blocks = s.blocks ?? [];
@@ -165,40 +127,28 @@ export function reachAt(s: HeldSpec, given: ReadonlySet<string>, done?: Readonly
   return have;
 }
 
-/** A story stage whose item every source leaves closed at that point, and what the stage can be handed instead. */
 export interface SourceLoop {
   qi: number;
   si: number;
   quest: string;
-  /** The item the stage needs (its objective's item; a build stage's placing item). */
   item: string;
-  /** The item to hand over at the stage's begin so the stage can be done, and how many copies. */
   hand: string;
   copies: number;
-  /** Plain explanation of the closed sources (ids), for the message and the fix line. */
   why: string;
 }
 
-/** Most copies one stage is handed. */
 export const MAX_HANDED = 8;
 
-/** The item a stage needs from the survival loop, or "" (not an item, or not something mined or made). */
 function stageItem(s: HeldSpec, q: Quest, si: number): string {
   const o = q.stages[si]!.objective;
   let item = "";
   if (o.type === "collect" || o.type === "deliver" || o.type === "gather" || o.type === "craft") item = o.ref;
   else if (o.type === "build") item = (s.blocks ?? []).find((b) => b.id === o.ref)?.item ?? "";
   if (!item || !s.items.some((i) => i.id === item)) return "";
-  // An item an earlier stage of the same mission was about is held by then (collect, then deliver).
   if (q.stages.slice(0, si).some((x) => x.objective.ref === o.ref && ["collect", "gather", "craft", "build"].includes(x.objective.type))) return "";
   return item;
 }
 
-/**
- * Story stages (story missions and the finale) whose item is mined or made in this game but out of reach at
- * that point of the story: every block that drops it, every recipe that makes it, needs it (or what only a
- * later mission gives, or what grows behind a seal still shut) first. In spec order.
- */
 export function sourceLoops(s: HeldSpec): SourceLoop[] {
   const out: SourceLoop[] = [];
   const blocks = s.blocks ?? [];
@@ -222,17 +172,11 @@ export function sourceLoops(s: HeldSpec): SourceLoop[] {
   return out;
 }
 
-/**
- * What to hand over so a stage needing `item` can be done: for a collect or a delivery, the item itself (as many
- * as asked, plus what opening its own source costs: the Workbench's 2 Scrap beside the 1 asked); for a craft, a
- * gather or a build, the cheapest missing input or station on the way to it.
- */
 function handOver(s: HeldSpec, given: ReadonlySet<string>, done: ReadonlySet<string>, have: ReadonlySet<string>, item: string, asked: number, itself: boolean, n: number): { item: string; copies: number } | null {
   const recipes = (s.recipes ?? []).filter((r) => r.known || (s.quests.some((q) => actsOf(q).some((a) => a.do === "unlock_recipe" && a.ref === r.id))));
   const blocks = s.blocks ?? [];
   const stationItem = (r: Recipe) => (r.station ? blocks.find((b) => b.id === r.station)?.item ?? "" : "");
   const tools = s.items.filter((i) => i.kind === "tool");
-  // Copies of `x` making `k` of `target` costs when `x` is the only thing handed.
   const cost = (x: string, target: string, k: number, seen = new Set<string>()): number => {
     if (target === x) return k;
     if (have.has(target)) return 0;
@@ -253,7 +197,6 @@ function handOver(s: HeldSpec, given: ReadonlySet<string>, done: ReadonlySet<str
     }
     return best;
   };
-  // Once `x` is renewable: the cheapest tool or station whose holding alone opens a source of `x`.
   const opener = (x: string): number => {
     let best = Infinity;
     const keys = new Set([...tools.map((t) => t.id), ...blocks.filter((b) => b.kind === "station" && b.item).map((b) => b.item)]);
@@ -269,7 +212,6 @@ function handOver(s: HeldSpec, given: ReadonlySet<string>, done: ReadonlySet<str
     const op = opener(item);
     return { item, copies: fit(asked + (Number.isFinite(op) ? op : 0)) };
   }
-  // The missing inputs and stations on the way to the item, nearest first.
   const chain: string[] = [];
   const walk = (it: string, seen: Set<string>) => {
     if (have.has(it) || seen.has(it)) return;
@@ -296,7 +238,6 @@ function handOver(s: HeldSpec, given: ReadonlySet<string>, done: ReadonlySet<str
   return best;
 }
 
-/** Why every source of `item` is closed at the point: what its blocks and recipes still need, and who gives it later. */
 function whyClosed(s: HeldSpec, item: string, have: ReadonlySet<string>, done: ReadonlySet<string>, quest: string): string {
   const parts: string[] = [];
   for (const b of (s.blocks ?? []).filter((x) => NATURAL.has(x.kind) && x.abundance > 0 && x.drops.some((d) => d.item === item))) {
@@ -312,7 +253,6 @@ function whyClosed(s: HeldSpec, item: string, have: ReadonlySet<string>, done: R
   return `${parts.join("; ")}${loops}${later.length ? `; only ${later.slice(0, 3).join(", ")} hand${later.length === 1 ? "s" : ""} it out, later` : ""}`;
 }
 
-/** Does making or mining `item` need `item` itself on the way (inputs, stations, tools; not held)? */
 function loopsBack(s: HeldSpec, item: string, have: ReadonlySet<string>): boolean {
   const blocks = s.blocks ?? [];
   const tools = s.items.filter((i) => i.kind === "tool");
@@ -342,10 +282,6 @@ function loopsBack(s: HeldSpec, item: string, have: ReadonlySet<string>): boolea
   return false;
 }
 
-/**
- * `open.source_loop`: a story stage asks for an item whose every source is closed at that point of the story (see
- * `sourceLoops`). An error: no playtest can finish the stage, and seven full runs found that out in Last Ferry Out.
- */
 export function checkSourceLoops(ctx: Ctx): void {
   for (const l of sourceLoops(ctx.spec)) {
     const q = ctx.spec.quests[l.qi]!;

@@ -1,11 +1,3 @@
-/**
- * Second-generation side chunks: pieces with vertical structure. Each keeps
- * the required route simple and on the ground or on sized jumps, and puts the
- * richness above it: roof routes over tunnels, upper tiers of platforms that
- * rejoin, floating islands, and ability nooks for the abilities the player
- * actually has. Everything on an optional route is registered with
- * `kit.optional` and pruned later if the finished stage cannot reach it.
- */
 import { Tile } from "@gen/spec";
 import { canJump, fullJumper, maxGapAt, maxRise } from "../physics";
 import { climb, flyers, secret, sz, zone, type Chunk, type ChunkCtx } from "./chunks";
@@ -20,12 +12,6 @@ function optionalFoe(c: ChunkCtx, x0: number, x1: number, y0: number, y1: number
   for (const s of list) L.kit.optional.add(s.uid);
 }
 
-/* ------------------------------------------------------------- tunnels */
-
-/**
- * A rock shelf the path runs under: a low tunnel with stalactites, and a roof
- * you can climb onto by one-way steps for a coin trail and a better view.
- */
 export const tunnel: Chunk = (c) => {
   const { L } = c;
   const rng = L.rng;
@@ -36,7 +22,6 @@ export const tunnel: Chunk = (c) => {
   if (roof < 5 || r < 1) { twoTier(c); return; }
   const x0 = L.x;
   L.run(2);
-  // Steps up to the roof, ending one column short of the mouth.
   const sx = L.x;
   const n = Math.max(1, Math.ceil((L.gy - roof) / r) - 1);
   L.run(n * 2 + 2);
@@ -47,18 +32,14 @@ export const tunnel: Chunk = (c) => {
     const x = L.x++;
     L.kit.column(x, L.gy);
     L.kit.block(x, roof, 1, thick, Tile.Solid);
-    // A ragged underside: stalactites, never lower than three rows of headroom.
     if (i > 1 && i < len - 2 && rng.chance(0.22) && th >= 4) L.b.set(x, roof + thick, Tile.Solid);
-    // A ragged top: the odd boulder on the roof path.
     if (i > 2 && i < len - 3 && rng.chance(0.1)) L.b.set(x, roof - 1, Tile.Solid);
   }
   L.b.waypoint(mx + 0.5, L.gy);
   L.b.waypoint(L.x - 0.5, L.gy);
-  // Inside: dim, close, a foe to deal with at close quarters.
   for (let x = mx + 2; x < L.x - 2; x += rng.int(5, 7)) L.b.deco("wall", x + 0.5, L.gy - 2, "far", { scale: 0.9 });
   L.b.deco("light", mx + Math.floor(len / 2) + 0.5, L.gy - 1, "back", { light: { r: 4, color: "#ffc874" }, scale: 0.8 });
   L.kit.enemies(L.kit.content.count(1.2), mx + 3, L.x - 2, { pick: (e) => !e.flying && e.archetype !== "turret", y0: L.gy - 1, y1: L.gy + 1 });
-  // On top: a coin trail and maybe a lookout.
   const pts: { x: number; y: number }[] = [];
   for (let x = mx + 1; x < L.x - 1; x += 3) if (L.b.get(x, roof - 1) === Tile.Empty) pts.push({ x: x + 0.5, y: roof });
   L.kit.trail(pts);
@@ -68,12 +49,6 @@ export const tunnel: Chunk = (c) => {
   zone(c, x0, "set");
 };
 
-/* ------------------------------------------------------------- tiers */
-
-/**
- * Two routes that rejoin: below, a spiked run broken by stepping stones;
- * above, a line of one-way platforms reached by a short stair, with the coins.
- */
 export const twoTier: Chunk = (c) => {
   const { L } = c;
   const rng = L.rng;
@@ -85,7 +60,6 @@ export const twoTier: Chunk = (c) => {
   const ex = L.x;
   L.kit.platform(ex, base - r, 3);
   L.run(3);
-  // The lower route: flat with gaps at take-off height.
   const lx0 = L.x;
   const segs = rng.int(2, 3) + (L.diff >= 6 ? 1 : 0);
   for (let k = 0; k < segs; k++) {
@@ -93,7 +67,6 @@ export const twoTier: Chunk = (c) => {
     L.run(rng.int(3, 5));
   }
   const lx1 = L.x;
-  // The upper route sits two hops above the lowest ground of the section.
   let low = base;
   for (let x = lx0; x < lx1; x++) { const s = L.kit.surfaceBelow(x); if (s > 0) low = Math.min(low, s); }
   const uy = Math.min(base, low) - 2 * r;
@@ -115,9 +88,6 @@ export const twoTier: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/* ------------------------------------------------------------ islands */
-
-/** Chunky floating islands over a spiked pit, each worth a coin, flyers in the gaps. */
 export const islands: Chunk = (c) => {
   const { L } = c;
   const rng = L.rng;
@@ -144,7 +114,6 @@ export const islands: Chunk = (c) => {
   for (let xx = sx; xx < x; xx++) L.kit.pit(xx);
   const pts: { x: number; y: number }[] = [];
   for (const p of isl) {
-    // Two or three rows of rock with a ragged belly.
     const th = rng.int(2, 3);
     L.kit.block(p.x, p.y, p.w, th, Tile.Solid);
     for (let k = 1; k < p.w - 1; k++) if (rng.chance(0.5)) L.b.set(p.x + k, p.y + th, Tile.Solid);
@@ -160,12 +129,6 @@ export const islands: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/* ---------------------------------------------------- ability secrets */
-
-/**
- * Wall jump: a chimney hanging over the path, open at the bottom; kick up it
- * to a hidden shelf with a reward.
- */
 export const chimneySecret: Chunk = (c) => {
   const { L } = c;
   const top = L.gy - 13;
@@ -174,8 +137,6 @@ export const chimneySecret: Chunk = (c) => {
   L.run(4);
   const cx = L.x;
   L.run(9);
-  // A great hanging rock over the path with a three-wide chimney through it,
-  // open below; kick up it to a hidden shelf on top.
   const rb = L.gy - 4;
   for (let x = cx; x < cx + 9; x++) {
     const inset = x === cx || x === cx + 8 ? 2 : x === cx + 1 || x === cx + 7 ? 1 : 0;
@@ -194,7 +155,6 @@ export const chimneySecret: Chunk = (c) => {
   zone(c, x0, "calm");
 };
 
-/** Dash: a shelf two hops up, and a stone slab across a gap only a dash covers. */
 export const dashSecret: Chunk = (c) => {
   const { L } = c;
   const r = L.rise;
@@ -218,9 +178,6 @@ export const dashSecret: Chunk = (c) => {
   zone(c, x0, "calm");
 };
 
-/* -------------------------------------------------------- climbs */
-
-/** A required wall-jump shaft up a cliff, for players who start with wall jump. */
 export const shaftClimb: Chunk = (c) => {
   const { L } = c;
   const without = L.abilities.filter((a) => a !== "wall_jump");
@@ -228,8 +185,6 @@ export const shaftClimb: Chunk = (c) => {
   if (!L.abilities.includes("wall_jump") || L.gy - h - 7 < 3) { climb(c); return; }
   const x0 = L.x;
   L.run(3);
-  // A rock buttress hangs in front of the cliff, joined to it by an arch over
-  // the shaft's top: walk in under the buttress, kick up between it and the cliff.
   const wallX = L.x;
   const top = L.gy - h;
   L.kit.column(L.x, L.gy);
@@ -243,7 +198,6 @@ export const shaftClimb: Chunk = (c) => {
   L.gy = top;
   const topX = L.x;
   L.run(L.rng.int(6, 9));
-  // The arch: over the shaft mouth, three rows above the plateau.
   L.kit.block(sx, top - 5, 3, 2, Tile.Solid);
   L.kit.block(topX, top - 5, 2, 1, Tile.Solid);
   L.wp();
@@ -252,12 +206,6 @@ export const shaftClimb: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/* --------------------------------------------------------- gauntlets */
-
-/**
- * A gauntlet with terraces: a long flat for chargers, a raised ledge for
- * shooters, a dip, and an upper shelf with coins as the alternative line.
- */
 export const terraces: Chunk = (c) => {
   const { L } = c;
   const rng = L.rng;
@@ -265,16 +213,13 @@ export const terraces: Chunk = (c) => {
   const x0 = L.x;
   L.run(2);
   L.wp();
-  // Long flat.
   const fx = L.x;
   L.run(sz(L, rng.int(9, 12)));
   L.kit.enemies(Math.max(1, L.kit.content.count(1.5)), fx + 2, L.x, { pick: (e) => ["charger", "brute", "walker", "chaser", "guard"].includes(e.archetype), y0: L.gy - 1, y1: L.gy + 1 });
-  // A terrace up, with a shooter on its lip.
   L.step(-r);
   const tx = L.x;
   L.run(sz(L, rng.int(6, 8)));
   L.kit.enemies(L.kit.content.count(1), tx, L.x, { pick: (e) => ["shooter", "turret", "lobber", "sniper"].includes(e.archetype), y0: L.gy - 1, y1: L.gy + 1 });
-  // A dip back down with an upper shelf spanning it.
   const dx = L.x;
   const shelfY = L.gy - r;
   L.step(r + Math.min(2, L.maxGy - L.gy - r));

@@ -1,8 +1,3 @@
-/**
- * The city layer's prompt key and the shop's Sell list: the key buys here when the money
- * is there, else starts the job offered, else stops the running job; the Sell list uses
- * the sim's own offers.
- */
 import { describe, expect, it } from "vitest";
 import type { JobView, PropertyView } from "@gen/spec";
 import { sellOffers } from "@gen/sim/open/city/sell";
@@ -17,7 +12,6 @@ describe("city prompt key", () => {
     expect(cityCommand(null, loft(false), 500)).toEqual({ type: "buy_property", property: "quay_loft" });
     expect(cityCommand(job("offer"), loft(false), 100)).toEqual({ type: "job", job: "cab_fares" });
     expect(cityCommand(job("running"), undefined, 0)).toEqual({ type: "job", job: "cab_fares" });
-    // At a place for sale, the key never stops the job by surprise.
     expect(cityCommand(job("running"), loft(false), 100)).toBeNull();
     expect(cityCommand(null, loft(true), 1000)).toBeNull();
   });

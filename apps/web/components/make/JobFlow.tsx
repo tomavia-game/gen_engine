@@ -21,7 +21,6 @@ import styles from "./jobflow.module.css";
 
 const REDIRECT_MS = 1800;
 
-/** Onboarding, progress and failure for one job, chosen by the job's status. */
 export function JobFlow({ id }: { id: string }) {
   const router = useRouter();
   const { job, reveal, error, notFound, setJob } = useJob(id);
@@ -35,12 +34,10 @@ export function JobFlow({ id }: { id: string }) {
 
   useEffect(() => setEntry(getJobEntry(id)), [id]);
 
-  // Keep the edit token: the first response that carries it wins.
   useEffect(() => {
     if (job?.editToken && !getJobEntry(id)?.editToken) setEntry(saveJobEntry({ id, prompt: job.prompt, editToken: job.editToken }));
   }, [id, job?.editToken, job?.prompt]);
 
-  // Remember a non-default model with the job, so the creator's play page can name it too.
   const model = jobModel(job);
   useEffect(() => {
     if (model !== "default" && getJobEntry(id)?.model !== model) setEntry(saveJobEntry({ id, model }));
@@ -58,7 +55,6 @@ export function JobFlow({ id }: { id: string }) {
       if (token) rememberGame(gameId, token);
       saveJobEntry({ id, gameId });
       setActiveJob(null);
-      // A build that cut or simplified something keeps the creator here to read what changed (Progress lists it).
       if (!opens) return;
       const t = setTimeout(() => router.replace(`/g/${encodeURIComponent(gameId)}`), delay);
       return () => clearTimeout(t);
@@ -81,7 +77,6 @@ export function JobFlow({ id }: { id: string }) {
     }
   }
 
-  /** Answers the plan: build it (no changes) or revise it. A refused change keeps the plan and shows why. */
   async function answerPlan(changes?: string) {
     const token = getJobEntry(id)?.editToken ?? job?.editToken;
     if (!token) {
@@ -92,7 +87,6 @@ export function JobFlow({ id }: { id: string }) {
     setAnswerError(undefined);
     try {
       const next = await api.approveJob(id, token, changes);
-      // The build's clock starts when the plan is approved.
       if (!changes) setEntry(saveJobEntry({ id, startedAt: Date.now() }));
       setJob(next);
     } catch (err) {
@@ -107,17 +101,13 @@ export function JobFlow({ id }: { id: string }) {
     setRetrying(true);
     setRetryError(undefined);
     try {
-      // A retry runs on the same model as the job it replaces (if the server still offers it).
       const fresh = await api.createJob(job.prompt, undefined, model);
       const ran = jobModel(fresh);
       saveJobEntry({ id: fresh.id, prompt: job.prompt, editToken: fresh.editToken, createdAt: Date.now(), model: ran === "default" ? undefined : ran });
       if (fresh.status === "questions") {
         const answers = carryAnswers(fresh.questions ?? [], job.answers ?? entry?.answers ?? {});
         const notes = job.notes ?? entry?.notes;
-        // The sheet's controls are not on the public job; this browser kept them. Fitted to the new sheet's kind.
         const controls = carryControls(fresh, answers, entry?.controls);
-        // A retry of the same idea keeps the creator's earlier 18+ confirmation (the server checks the new job's themes)
-        // and their note, and builds straight away: they have seen the questions (and any plan) already.
         await api.startJob(fresh.id, answers, job.mature?.confirmed === true, { notes, controls });
         saveJobEntry({ id: fresh.id, startedAt: Date.now(), answers, notes, controls });
       }
@@ -161,7 +151,6 @@ export function JobFlow({ id }: { id: string }) {
     return (
       <Failure
         refusal={refused}
-        // A refusal keeps the server's own reason; other failures get a plain sentence for their kind.
         message={refused ? job.error : failureLine(job)}
         prompt={job.prompt}
         retrying={retrying}

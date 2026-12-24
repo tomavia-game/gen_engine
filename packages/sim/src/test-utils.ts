@@ -1,10 +1,8 @@
-/** Shared helpers for this package's tests (not part of the public API). */
 import type { BuiltWorld, GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { Game } from "./game";
 import { asciiWorld, type AsciiAreaDef } from "./testing";
 
-/** A copy of a fixture with logic (rules, quests, hints, intro) stripped, then `mut` applied. */
 export function bareSpec(view: "side" | "top", mut?: (s: GameSpec) => void): GameSpec {
   const s = structuredClone(view === "side" ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!);
   s.rules = [];
@@ -28,7 +26,6 @@ export const spawnOf = (kind: "enemy" | "boss" | "npc" | "object" | "pickup", re
   spawn: { kind, ref, ...extra },
 });
 
-/** A flat side-view room, 30 wide. */
 export const FLAT_SIDE = `
   ##############################
   #............................#

@@ -1,6 +1,3 @@
-// Build and screenshot the 3D harness in headless Chromium (WebGL through SwiftShader).
-// Usage: node scripts/shots3d.mjs [--out DIR] [--only a,b] [--size 1280x720] [--q name:query ...]
-// Needs the game bundles: npx tsx scripts/build-games3d.ts
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { join, dirname } from "node:path";

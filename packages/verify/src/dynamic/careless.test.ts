@@ -21,14 +21,11 @@ describe("careless pushes (#2)", () => {
       resets += r.resets;
     }
     expect(blocks).toBeGreaterThan(0);
-    // The fuzz really pushes blocks about.
     expect(moved).toBeGreaterThan(blocks);
-    // Some of those pushes cornered a block, and the sim sent it back.
     expect(resets).toBeGreaterThan(0);
   });
 
   it("reports a block that no push can bring onto its plate", () => {
-    // A block boxed into a dead end, the plate across the room.
     const map = `
   ##########
   #........#

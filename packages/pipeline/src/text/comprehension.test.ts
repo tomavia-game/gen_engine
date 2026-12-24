@@ -1,8 +1,3 @@
-/**
- * K1: the honest comprehension check for open worlds. The opening no longer hands the
- * tester the engine's guide line, and each story mission is asked about from what a
- * player sees when it comes up (marker, offer card, the giver's words), in one bounded call.
- */
 import { describe, expect, it } from "vitest";
 import type { GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -16,7 +11,6 @@ const city = (): GameSpec => structuredClone(OPEN_FIXTURES.open_saltmarrow!);
 const vale = (): GameSpec => structuredClone(OPEN_FIXTURES.open_sundered_vale!);
 const quest = (s: GameSpec, id: string) => s.quests.find((q) => q.id === id)!;
 
-/** A tester who read every mission right. */
 function understood(spec: GameSpec): MissionsAnswer {
   return {
     missions: missionLooks(spec).map((l) => {
@@ -40,7 +34,6 @@ describe("what the player sees for each story mission", () => {
   it("lists story missions in the order they come up, with their offer card", () => {
     const s = city();
     const looks = missionLooks(s);
-    // Nine story missions and the finale, in the order they come up: the whole story fits one call.
     expect(looks.map((l) => l.quest)).toEqual(["m1_wheels", "m2_hot_cargo", "m2b_loft", "m3_runner", "m3b_bagman", "m3c_file", "m4_witness", "m5_relays", "m5b_ledger", "m6_finale"]);
     expect(looks.length).toBeLessThanOrEqual(MISSION_LOOK_MAX);
     expect(looks[0]).toMatchObject({ key: "M1", giver: "Rook", title: "Wheels of Your Own", paths: ["quests[0].desc"] });
@@ -48,7 +41,6 @@ describe("what the player sees for each story mission", () => {
     const text = renderMissionLooks(looks);
     expect(text).toContain('M1. Map marker: "Rook: Wheels of Your Own"');
     expect(text).toContain("Offer card:");
-    // Never the engine's own instruction for the step.
     expect(text).not.toContain(missionTruth(s, quest(s, "m1_wheels")).step);
   });
 
@@ -56,7 +48,6 @@ describe("what the player sees for each story mission", () => {
     const looks = missionLooks(vale());
     expect(looks[0]!.lines.join(" ")).toContain("trees first");
     expect(looks[1]!.lines.join(" ")).toContain("Wood, then stone, then iron");
-    // Bramble's everyday line, the one that stands once the first mission is done.
     expect(looks[1]!.paths).toEqual(["quests[1].desc", "dialogues[0].nodes[4].text"]);
     expect(vale().dialogues[0]!.nodes[4]!.text).toContain("Wood, then stone, then iron");
   });
@@ -73,7 +64,6 @@ describe("what the player sees for each story mission", () => {
     expect(missionTruth(s, quest(s, "m1_wheels"))).toMatchObject({ target: "Courier Van", place: "Pier Four" });
     expect(missionTruth(s, quest(s, "m3_runner"))).toMatchObject({ target: "Syndicate Runner", place: "Glass Plaza" });
     expect(missionTruth(s, quest(s, "m4_witness"))).toMatchObject({ target: "Ines Larkspur" });
-    // A side job and a tail have their places too.
     expect(missionTruth(s, quest(s, "m2b_loft"))).toMatchObject({ target: "Gull Cabs", place: "Gull Cabs", district: "Old Quarter" });
     const tail = structuredClone(quest(s, "m5b_ledger"));
     tail.stages.shift();
@@ -94,7 +84,7 @@ describe("judging the answers", () => {
     expect(judgeMissions(s, looks, understood(s)).every((j) => j.pass)).toBe(true);
     const confused = understood(s);
     confused.missions[0] = { key: "M1", firstStep: "unknown", where: "unknown", confusing: "What van?" };
-    confused.missions.splice(2, 1); // the tester skipped M3 (A Place of Your Own)
+    confused.missions.splice(2, 1);
     const js = judgeMissions(s, looks, confused);
     expect(js.filter((j) => !j.pass).map((j) => j.quest)).toEqual(["m1_wheels", "m2b_loft"]);
     expect(js[0]).toMatchObject({ step: false, place: false });
@@ -114,14 +104,13 @@ describe("judging the answers", () => {
     const answer = understood(s);
     answer.missions[1] = { key: "M2", firstStep: "unknown", where: "unknown", confusing: "" };
     const js = judgeMissions(s, looks, answer);
-    // M2's offer card and its giver's line; the line is already a candidate with a problem of its own.
     const line = looks[1]!.paths[1]!;
     const existing = [{ path: line, text: "x", problems: ["already wrong"] }];
     const cands = withMissionCandidates(s, existing, looks, js);
     expect(cands.map((c) => c.path).sort()).toEqual([line, "quests[1].desc"].sort());
     expect(cands.find((c) => c.path === "quests[1].desc")!.problems[0]).toMatch(/could not tell what "Shelter Before Dark" asks first.*Place 10 Plank Walls|could not tell what .* asks first/);
     expect(cands.find((c) => c.path === line)!.problems).toEqual(["already wrong"]);
-    expect(existing[0]!.problems).toEqual(["already wrong"]); // not mutated
+    expect(existing[0]!.problems).toEqual(["already wrong"]);
   });
 
   it("falls back to the engine's step at the front of the offer card", () => {

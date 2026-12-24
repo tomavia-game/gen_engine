@@ -1,13 +1,3 @@
-/**
- * A tiny builder for authoring schemas that satisfy both providers' strict
- * structured-output modes: every property required, additionalProperties
- * false, no recursion, no unions, no numeric or length constraints. Sentinels
- * ("", 0, []) stand in for "not set"; compile() validates and clamps in code.
- *
- * Each builder carries its TypeScript type, so authoring types are inferred
- * from the same definition that is sent to the model.
- */
-
 export type JsonSchema = {
   type: "object" | "array" | "string" | "integer" | "number" | "boolean";
   description?: string;
@@ -20,7 +10,6 @@ export type JsonSchema = {
 
 export interface Sch<T> {
   json: JsonSchema;
-  /** Phantom field carrying the inferred type. */
   readonly __t?: T;
 }
 
@@ -33,7 +22,6 @@ export const S = {
   int: (description?: string): Sch<number> => ({ json: d({ type: "integer" }, description) }),
   num: (description?: string): Sch<number> => ({ json: d({ type: "number" }, description) }),
   bool: (description?: string): Sch<boolean> => ({ json: d({ type: "boolean" }, description) }),
-  /** String enum. Values are typed as string because vocab tables are filtered per view at runtime. */
   en: <E extends string>(values: readonly E[], description?: string): Sch<E> => ({
     json: d({ type: "string", enum: [...new Set(values)] }, description),
   }),
@@ -51,7 +39,6 @@ export const S = {
   }),
 };
 
-/** A schema with only some top-level properties of an object schema (for section repairs). */
 export function pick(schema: JsonSchema, keys: string[]): JsonSchema {
   const props = schema.properties ?? {};
   const kept = keys.filter((k) => k in props);
@@ -67,12 +54,6 @@ export function join(a: JsonSchema, b: JsonSchema): JsonSchema {
   return { type: "object", properties: { ...a.properties, ...b.properties }, required: [...(a.required ?? []), ...(b.required ?? [])], additionalProperties: false };
 }
 
-/**
- * Light structural validation used for the instructed-JSON fallback (where the
- * provider does not enforce the schema). Returns human-readable problems; an
- * empty list means the value has the right shape. Enum mismatches are
- * reported but compile() also tolerates them.
- */
 export function validate(value: unknown, schema: JsonSchema, path = "$", out: string[] = [], limit = 20): string[] {
   if (out.length >= limit) return out;
   switch (schema.type) {
@@ -106,12 +87,6 @@ export function validate(value: unknown, schema: JsonSchema, path = "$", out: st
   }
 }
 
-/**
- * The same schema with every enum of at least `minSize` values turned into a
- * plain string that lists the allowed values in its description. Shrinks the
- * grammar a provider compiles for strict decoding while keeping the structure
- * strict; compile() validates the values anyway.
- */
 export function loosen(schema: JsonSchema, minSize: number): JsonSchema {
   if (schema.enum && schema.enum.length >= minSize) {
     const { enum: values, ...rest } = schema;
@@ -124,19 +99,12 @@ export function loosen(schema: JsonSchema, minSize: number): JsonSchema {
   return schema;
 }
 
-/** Count of distinct property paths, a rough size measure for provider schema limits. */
 export function schemaSize(schema: JsonSchema): number {
   if (schema.type === "object") return 1 + Object.values(schema.properties ?? {}).reduce((n, s) => n + schemaSize(s), 0);
   if (schema.type === "array") return 1 + schemaSize(schema.items!);
   return 1;
 }
 
-/**
- * Generate an arbitrary value that conforms to the schema. Used by property
- * tests: compile() must turn any in-schema authoring output into a valid spec.
- * `strings` supplies the pool free strings are drawn from, so references can
- * collide with real ids, near-miss them, or be junk.
- */
 export function arbitrary(schema: JsonSchema, rand: () => number, strings: string[], depth = 0): unknown {
   const pickOne = <T>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)]!;
   switch (schema.type) {

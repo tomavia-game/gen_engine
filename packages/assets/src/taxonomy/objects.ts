@@ -1,7 +1,3 @@
-/**
- * World objects for every OBJECT_TYPES entry in three material families.
- * Stateful objects list both states; the first state is also the idle frame.
- */
 import type { AnimName, ObjectType } from "@gen/spec";
 
 export type Family = "wood" | "tech" | "crypt";
@@ -14,7 +10,6 @@ export const FAMILIES: Record<Family, { label: string; tags: string[]; biomes: s
 
 export interface ObjectDef {
   type: ObjectType;
-  /** Two states for stateful objects. */
   states?: [AnimName, AnimName];
   solid?: { w: number; h: number };
   tiles: number;

@@ -1,15 +1,3 @@
-/**
- * The story stages of an open world (docs/FLESHOUT.md, P1).
- *
- * - The story bible (top model) runs right after the brief, alongside the open
- *   world's settings. Its cast joins the brief's, so the skeleton writes every named
- *   character as an NPC, and every later stage reads it.
- * - The missions are then written one call per act (mid model, in parallel), from the
- *   bible's mission plan, so each act's missions agree with the others' ids and a
- *   repair can rewrite one act without touching the rest.
- * Each is optional: without a bible the single missions call of stages/open.ts runs;
- * a failed act leaves the others (compile reconnects the chain).
- */
 import { missionsSchema, type MissionOut, type MissionsOut } from "../authoring/open";
 import type { BriefOut } from "../authoring/schemas";
 import { storySchema, type StoryOut } from "../authoring/story";
@@ -21,9 +9,7 @@ import { slug } from "../util/text";
 import { timed, type Run } from "./context";
 import { writeTimeout } from "./design";
 
-/** The bible. Null on failure: the game is built without acts, as before. */
 export async function stageStory(run: Run, brief: BriefOut): Promise<StoryOut | null> {
-  // Stored context (context/stored.ts: names published games close to this one took); no context part when there is none.
   const stored = storedContext(run, "story");
   try {
     const out = await timed(run, "story", () =>
@@ -40,7 +26,6 @@ export async function stageStory(run: Run, brief: BriefOut): Promise<StoryOut | 
   }
 }
 
-/** The bible within its documented sizes: at most twelve characters, five acts, three endings. */
 export function tidyStory(s: StoryOut): StoryOut {
   return {
     ...s,
@@ -51,10 +36,6 @@ export function tidyStory(s: StoryOut): StoryOut {
   };
 }
 
-/**
- * The brief with the bible's cast added (same names kept once), so the id plan and the
- * skeleton's people part name every character of the story. The brief's own cast comes first.
- */
 export function withStoryCast(brief: BriefOut, story: StoryOut | null): BriefOut {
   if (!story) return brief;
   const cast = [...(brief.cast ?? [])];
@@ -69,10 +50,6 @@ export function withStoryCast(brief: BriefOut, story: StoryOut | null): BriefOut
   return { ...brief, cast };
 }
 
-/**
- * The missions, one call per act, in parallel. Missions come back in act order with
- * `act` set; null when every act failed (compile then has no missions section).
- */
 export async function stageActMissions(run: Run, brief: BriefOut, plans: string, story: StoryOut): Promise<MissionsOut | null> {
   const plan = missionPlan(story);
   const acts = plan.acts.length;
@@ -91,7 +68,6 @@ export async function stageActMissions(run: Run, brief: BriefOut, plans: string,
 }
 
 async function actMissions(run: Run, brief: BriefOut, plans: string, story: StoryOut, act: number, acts: number, plan: ReturnType<typeof missionPlan>): Promise<MissionOut[]> {
-  // Stored context (context/stored.ts: proven open-world set-ups from close published games); no context part when there is none.
   const refs = storedContext(run, "open");
   const out = await timed(run, `missions_act${act}`, () =>
     run.models.json<MissionsOut>({
@@ -100,14 +76,12 @@ async function actMissions(run: Run, brief: BriefOut, plans: string, story: Stor
       schema: missionsSchema({ act, acts }).json, schemaName: "missions", effort: "low", maxTokens: 20000, timeoutMs: writeTimeout(run, budgetOf(run).actMissionsMs),
     }),
   );
-  // Only the last act may hold the finale; an act that wrote another act's planned mission keeps it out.
   const others = new Set(plan.acts.filter((a) => a.act !== act).flatMap((a) => a.missions.map((m) => m.id)));
   return (out.missions ?? [])
     .filter((m) => !others.has(slug(m.id || m.title, "")))
     .map((m) => ({ ...m, kind: m.kind === "finale" && act !== acts ? "story" : m.kind, act }));
 }
 
-/** Story missions and the finale in act order (the finale last), each act's side content after its story missions. */
 export function orderMissions(missions: MissionOut[]): MissionOut[] {
   const act = (m: MissionOut) => m.act ?? 1;
   const rank = (m: MissionOut) => (m.kind === "finale" ? 2 : m.kind === "story" ? 0 : 1);

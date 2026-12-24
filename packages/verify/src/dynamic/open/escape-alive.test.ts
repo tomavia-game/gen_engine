@@ -1,8 +1,3 @@
-/**
- * The escape rule (#211, SIM_ESCAPE_ALIVE): in a game played under it, a knockout or an arrest fails an escape stage
- * instead of passing it, and its Retry puts the stars back. The bot must still win the escape by escaping, also when
- * the stage is failed on purpose and retried (the drill), and a game without the field is drilled as before.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, SIM_ESCAPE_ALIVE, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -32,7 +27,6 @@ describe("the bot under the escape rule", () => {
     const { run, sim } = playMission(spec, buildWorld(spec, seed), seed, start, { drill: true, maxRetries: 2 });
     expect(run.outcome, run.stuck?.note).toBe("done");
     expect(run.deaths).toBe(0);
-    // The escape is the mission's only failable stage under the rule: it was failed once and retried.
     expect(run.drills).toBe(1);
     expect(sim.state.open?.wanted?.level ?? 0).toBe(0);
   });

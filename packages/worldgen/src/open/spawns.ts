@@ -1,13 +1,3 @@
-/**
- * Spawns of the open area: NPCs at their landmarks, authored objects, bosses
- * and treasure of district regions, parked vehicles along streets (half of
- * AMBIENT.cars per district), the start vehicle at home (owned), boats at
- * piers, and faction camps in turf districts (raider camps in the wilds).
- * Ambient enemies, traffic and pedestrians are not spawns: the sim makes them.
- *
- * Every position is a reachable walkable tile (`reach`, all gates open), never a
- * road junction cell of a crossing gate, and never on another spawn.
- */
 import { AMBIENT, OPEN_FAIR, Tile, slot, type Spawn, type Vehicle } from "@gen/spec";
 import { objectProps } from "../hosts";
 import { S, dist, ring, type District, type OpenGen, type Site } from "./gen";
@@ -41,7 +31,6 @@ export function placeSpawns(g: OpenGen, reach: Uint8Array): void {
   const offRoad = (i: number) => g.surf[i] !== S.Road;
   const siteOf = new Map(g.sites.map((s) => [s.id, s]));
 
-  // NPCs at their landmarks (inside, when the landmark has an interior).
   const people: { x: number; y: number }[] = [];
   for (const n of spec.npcs) {
     const d = g.byId.get(n.region);
@@ -55,13 +44,11 @@ export function placeSpawns(g: OpenGen, reach: Uint8Array): void {
       b.spawn("npc", n.id, p.x, p.y);
     }
   }
-  // An object beside a person would take the E press meant for them: keep it more than GIVER_GAP tiles away when there is room.
   const away = (i: number) => {
     const x = i % N, y = (i - x) / N;
     return people.every((s) => Math.max(Math.abs(Math.floor(s.x) - x), Math.abs(Math.floor(s.y) - y)) > GIVER_GAP);
   };
   const awayOffRoad = (i: number) => offRoad(i) && away(i);
-  // Authored objects.
   for (const o of spec.objects) {
     const d = g.byId.get(o.region);
     if (!d) continue;
@@ -76,7 +63,6 @@ export function placeSpawns(g: OpenGen, reach: Uint8Array): void {
     const props = objectProps(o);
     b.spawn("object", o.id, p.x, p.y, props ? { props } : {});
   }
-  // Bosses and treasure written on districts.
   for (const d of g.districts) {
     const r = d.region;
     const rng = g.rng.fork("beats", d.id);
@@ -96,7 +82,6 @@ export function placeSpawns(g: OpenGen, reach: Uint8Array): void {
   camps(g, near);
 }
 
-/** Parked cars along straight streets, boats at piers, the start vehicle at home. */
 function parkVehicles(g: OpenGen, reach: Uint8Array, used: Set<number>): void {
   const { N, spec } = g;
   const vehicles = spec.vehicles ?? [];
@@ -124,10 +109,8 @@ function parkVehicles(g: OpenGen, reach: Uint8Array, used: Set<number>): void {
     b.spawn("vehicle", v.id, x, y, { props });
   };
 
-  // The start vehicle beside home.
   const startV = vehicles.find((v) => v.id === spec.open?.startVehicle);
   const home = g.sites.find((s) => s.id === spec.open?.home);
-  // Beside a pier, far enough out that the boat's whole collider (up to 3 tiles) sits on open water.
   const moor = (v: Vehicle, piers: typeof g.piers, owned = false): boolean => {
     for (const p of piers) {
       for (let off = 2; off <= 4; off++) {
@@ -143,7 +126,6 @@ function parkVehicles(g: OpenGen, reach: Uint8Array, used: Set<number>): void {
   };
   if (startV && home) {
     if (startV.kind === "boat") {
-      // A boat waits at the pier nearest home, never on the street outside its door.
       const piers = [...g.piers].sort((a, b) => dist(a.rx, a.ry, home.door.x, home.door.y) - dist(b.rx, b.ry, home.door.x, home.door.y));
       moor(startV, piers, true);
     } else {
@@ -166,7 +148,6 @@ function parkVehicles(g: OpenGen, reach: Uint8Array, used: Set<number>): void {
         const horiz = Math.abs(s.ay - s.by) < 0.01;
         const side = rng.sign();
         const off = s.w / 2 - 0.8;
-        // Heading with the curb on the right (y grows south).
         const x = horiz ? cx : cx + side * off, y = horiz ? cy + side * off : cy;
         const dir = horiz ? (side > 0 ? 0 : Math.PI) : side > 0 ? -HALF_PI : HALF_PI;
         if (!free(x, y, "road")) continue;
@@ -174,13 +155,11 @@ function parkVehicles(g: OpenGen, reach: Uint8Array, used: Set<number>): void {
         k++;
       }
     }
-    // Boats moored beside the piers of their districts.
     const boats = vehicles.filter((v) => v.kind === "boat" && (!v.regions.length || v.regions.includes(d.id)));
     for (const v of boats) moor(v, g.piers.filter((x) => x.d === d.idx));
   }
 }
 
-/** A curb spot on a straight street near a point, with its heading. */
 function curbNear(g: OpenGen, x: number, y: number, r: number, free: (x: number, y: number) => boolean): { x: number; y: number; dir: number } | undefined {
   let best: { x: number; y: number; dir: number } | undefined, bd = Infinity;
   for (const s of g.segs) {
@@ -206,7 +185,6 @@ function curbNear(g: OpenGen, x: number, y: number, r: number, free: (x: number,
   return best;
 }
 
-/** Groups of faction members in their turf districts; raider camps in the wilds. */
 function camps(g: OpenGen, near: (x: number, y: number, r0?: number, pred?: (i: number) => boolean) => { x: number; y: number } | undefined): void {
   const { spec, N } = g;
   const factions = spec.factions ?? [];

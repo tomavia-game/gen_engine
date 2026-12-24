@@ -1,7 +1,3 @@
-/**
- * Round D of the playthrough study (2026-12-17, the confirming round), on the specs as stored
- * (`docs/study/2026-12-17/bundles/<slug>.json`). Issue #273: three of four heroes were drawn against their looks.
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -66,7 +62,6 @@ describe("#273: a look's trade is read from all of it, and from a title", () => 
     expect(of("chr_line_cook")).toContain("cook");
     expect(of("chr_ranger_girl")).toEqual(["archer"]);
     expect(of("chr_m_bartender")).not.toContain("archer");
-    // People of no trade stand in for any.
     for (const id of ["chr_candy_kid", "chr_fb_parka_heroine", "chr_desert_nomad", "chr_m_neighbour"]) expect(of(id), id).toEqual([]);
   });
 
@@ -101,7 +96,6 @@ describe("#273: Inspector Wren is the Detective (Pearls in the Snow, hotel-heron
     expect(stored("hotel-heron").slots["npc:odile_crane"]!.asset).toBe("chr_fb_washerwoman");
     expect(p.get("npc:odile_crane")!.slot.asset).not.toBe("chr_fb_washerwoman");
     expect(assetCrafts(lib(p.get("npc:odile_crane")!.slot.asset)).map((c) => c.word)).not.toContain("washerwoman");
-    // The doctor with a doctor's bag is the Doctor.
     expect(p.get("npc:dr_ormond")!.slot.asset).toBe("chr_m_doctor");
   });
 });
@@ -116,9 +110,7 @@ describe("#273: a hero whose trade the library lacks is a flagged stand-in, firs
     expect(p.poor).toBe(true);
     expect(offlineFit(p)).toBe("wrong_kind");
     expect(assetCrafts(lib(p.slot.asset))).toEqual([]);
-    // Every candidate offered to the matching model is free of another trade too, so its choice cannot bring one back.
     for (const c of p.candidates) expect(otherTrade(c.asset, kindOf(need(spec, "player"))!.crafts!), c.asset.id).toBeUndefined();
-    // The plan asks for a new picture, and asks for the hero's first.
     const all = picks(slug);
     const queue = spendQueue(spec, entityNeeds(spec), (k) => (all.get(k) ? { asset: all.get(k)!.slot.asset, fit: offlineFit(all.get(k)!) } : undefined), manifest);
     expect(queue[0]!.need.key).toBe("player");

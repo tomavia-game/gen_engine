@@ -32,7 +32,6 @@ export default async function ModelPage({ params }: Props) {
   const { index } = loadEvals();
   const mine = index.runs.filter((r) => r.subject.id === subject.id);
   const suiteOrder = index.suites.map((s) => s.id as string);
-  // In the suites' own order, the same as the overview and the sub-navigation.
   const latestMine = mine.filter((r) => r.latest).sort((a, b) => suiteOrder.indexOf(a.suite) - suiteOrder.indexOf(b.suite));
   const suiteById = new Map<string, SuiteInfo>(index.suites.map((s) => [s.id, s]));
   const lineups = lineupsWith(subject, allSubjects());
@@ -116,7 +115,6 @@ export default async function ModelPage({ params }: Props) {
   );
 }
 
-/** One suite's headline numbers for one run, each with its place among the suite's other latest runs. */
 function SuiteResults({ suite, entry, peers, showSamples, asLineup }: { suite: SuiteInfo; entry: IndexEntry; peers: IndexEntry[]; showSamples?: boolean; asLineup?: boolean }) {
   const metrics = reportedMetrics(suite, [entry]);
   const run = loadRun(entry);

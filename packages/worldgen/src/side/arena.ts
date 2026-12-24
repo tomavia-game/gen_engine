@@ -1,9 +1,3 @@
-/**
- * side_arena: one contained arena for a boss or waves, with a short
- * antechamber before it (arrival, rest, NPCs, treasure) and a short stretch
- * after it (rewards, set pieces, the way on). Beats before the first combat
- * beat dress the antechamber; beats after it dress the far stretch.
- */
 import { Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { INDOOR, SIZE_MUL } from "../content";
@@ -72,7 +66,6 @@ function buildArenaOnce(ctx: LayoutCtx, scale: number, attempt: number): { area:
     placeHosted: (x, gy) => placeHosts(b, spec, hosts, { x, y: gy }, (k) => ({ x: x + (k % 2 ? -3.5 : 3.5) * Math.ceil(k / 2), y: gy }), (id, lx, ly) => landmarkSetPiece(kit, id, lx, ly)),
   });
   const runBeat = (beat: BeatRef, index: number) => {
-    // Last resort for very long beat lists: traversal beats give way to the arena.
     if (attempt >= 6 && ["platforming", "vertical", "moving_platforms", "hazards", "maze"].includes(beat.beat)) return;
     L.setAbilities(abilitiesAt(spec, plan, index));
     const c = mkCtx(beat, index, hostsFor(index));
@@ -81,7 +74,6 @@ function buildArenaOnce(ctx: LayoutCtx, scale: number, attempt: number): { area:
       c.doorGate = dp.gate; c.doorRef = dp.doorRef; placedDoors.push(dp.gate);
       if (dp.nook) { if (dp.nook.item) kit.chest(L.x - 3, L.gy, dp.nook.item); else kit.object("switch", L.x - 3, L.gy, { flag: dp.nook.flag! }); L.run(3); }
     }
-    // Around an arena the other beats stay compact: the arena is the set piece.
     const v = COMPACT[beat.beat] ?? SIDE_CHUNKS[beat.beat] ?? SIDE_CHUNKS.landmark!;
     rng.pick(v)(c);
     L.run(2);
@@ -89,14 +81,12 @@ function buildArenaOnce(ctx: LayoutCtx, scale: number, attempt: number): { area:
   for (const e of hostPlan.extras) if (e.before <= ci) SIDE_CHUNKS[e.kind === "npc" ? "npc" : e.kind === "door" ? "key_door" : "landmark"]![0]!({ ...mkCtx({ beat: e.kind === "npc" ? "npc" : "landmark", ref: "" }, e.before, e.hosts), doorRef: e.ref, doorGate: e.kind === "door" ? gateSpec(spec.objects.find((o) => o.id === e.ref)?.gate) : undefined });
   for (let i = 0; i < ci; i++) if (beats[i]!.beat !== "exit") runBeat(beats[i]!, i);
 
-  /* ------------------------------------------------------------ the arena */
   L.setAbilities(abilitiesAt(spec, plan, ci));
   arena(kit, L, fightBeat, ci, hostsFor(ci), region.boss);
 
   for (let i = ci + 1; i < beats.length; i++) if (beats[i]!.beat !== "exit") runBeat(beats[i]!, i);
   for (const e of hostPlan.extras) if (e.before > ci) SIDE_CHUNKS[e.kind === "npc" ? "npc" : "landmark"]![0]!(mkCtx({ beat: e.kind === "npc" ? "npc" : "landmark", ref: "" }, e.before, e.hosts));
 
-  /* -------------------------------------------------------------- the exit */
   L.setAbilities(abilitiesAt(spec, plan, beats.length));
   const forward = plan.exits.filter((e) => !e.back);
   for (const e of forward) {
@@ -128,11 +118,6 @@ function buildArenaOnce(ctx: LayoutCtx, scale: number, attempt: number): { area:
   return { area: b.finish(), w: fullW };
 }
 
-/**
- * The arena: tall walls with sealing doors at both ends, a flat floor and one
- * of a few platform patterns so the fight has verticality, the boss across
- * from the entrance, and a roof when the biome is enclosed.
- */
 function arena(kit: SideKit, L: Lin, beat: BeatRef, index: number, hosts: HostSet, bossId: string) {
   const b = kit.b;
   const rng = kit.rng;
@@ -155,19 +140,15 @@ function arena(kit: SideKit, L: Lin, beat: BeatRef, index: number, hosts: HostSe
   const cx = rx + Math.floor(w / 2);
   const pattern = rng.int(0, 2);
   if (pattern === 0) {
-    // Twin ledges and a high centre perch.
-    // Twin ledges and a long high bridge between them, each one hop up.
     L.kit.platform(rx + 4, L.gy - r, 5);
     L.kit.platform(rx + w - 9, L.gy - r, 5);
     L.kit.platform(rx + 10, L.gy - 2 * r, w - 20);
   } else if (pattern === 1) {
-    // A low central dais flanked by ledges.
     b.fill(cx - 5, L.gy - 1, 10, 1, Tile.Solid);
     L.kit.platform(rx + 3, L.gy - r, 4);
     L.kit.platform(rx + w - 7, L.gy - r, 4);
     L.kit.platform(cx - 3, L.gy - 1 - r, 6);
   } else {
-    // Two stubby pillars bridged high.
     b.fill(rx + 8, L.gy - r, 2, r, Tile.Solid);
     b.fill(rx + w - 10, L.gy - r, 2, r, Tile.Solid);
     L.kit.platform(rx + 10, L.gy - 2 * r, w - 20, Tile.OneWay);
@@ -183,7 +164,6 @@ function arena(kit: SideKit, L: Lin, beat: BeatRef, index: number, hosts: HostSe
   } else {
     kit.enemies(Math.max(2, kit.content.count(5)), rx + 4, rx + w - 2, { room, dormant: beat.beat === "ambush" });
   }
-  // Set pieces hosted by the fight beat stand at the back of the arena.
   placeHosts(b, kit.spec, hosts, { x: cx + 0.5, y: L.gy }, (k) => ({ x: cx + 0.5 + (k % 2 ? -4 : 4) * Math.ceil(k / 2), y: L.gy }), (id, lx, ly) => landmarkSetPiece(kit, id, lx, ly));
   b.waypoint(d2 + 0.5, L.gy);
   L.run(2);

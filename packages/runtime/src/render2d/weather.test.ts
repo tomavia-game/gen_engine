@@ -1,7 +1,3 @@
-/**
- * MJ2 of the visuals review: #143's faint fog banks are for open worlds only. A regional 2D game (top
- * or side view) has no distance haze and keeps the fog it had before #143: count, size, alpha, band.
- */
 import { describe, expect, it } from "vitest";
 import { PALETTES } from "@gen/design";
 import { biomeLook } from "../assets/biomes";

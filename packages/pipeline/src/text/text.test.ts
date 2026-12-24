@@ -45,7 +45,6 @@ describe("templates", () => {
   it("leave no plain-text issue on the fixtures, and keep them valid", () => {
     for (const name of Object.keys(FIXTURES)) {
       const s = copy(name);
-      // The open-world reference games were written clean; the regional ones keep a few issues on purpose.
       if (name in OPEN_FIXTURES) {
         expect(plainTextIssues(s).map((i) => `${i.code} ${i.path}`)).toEqual([]);
         continue;
@@ -55,9 +54,7 @@ describe("templates", () => {
       expect(rewrites.length).toBeGreaterThan(0);
       expect(plainTextIssues(s).map((i) => `${i.code} ${i.path}`)).toEqual([]);
       expect(() => parseSpec(s)).not.toThrow();
-      // The fixtures state their own goal; a goal that names what winning needs is kept as written.
       expect(s.text.goal).toBe(FIXTURES[name]!.text.goal);
-      // Idempotent once clean.
       expect(enforcePlainText(s).rewrites).toEqual([]);
     }
   });

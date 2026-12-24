@@ -1,10 +1,3 @@
-/**
- * spawner: a stationary nest. While the player is near it marks a spot beside
- * itself with a circle telegraph, then its minion enemy (spec `minion`)
- * appears there (with the normal spawn grace). It keeps at most
- * `spawnerCap` of its own minions alive (2 to 4 by power). A spawner with no
- * valid minion just sits there, warning once.
- */
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { Archetype } from "../registry";
@@ -24,7 +17,6 @@ function minionRef(g: Game, e: Entity): string {
   return m;
 }
 
-/** A free spot next to the nest for a minion of the given kind. */
 function spot(g: Game, e: Entity, ref: string): { x: number; y: number } | null {
   const md = g.spec.enemies.find((x) => x.id === ref)!;
   const flying = md.flying || md.archetype === "flyer" || md.archetype === "orbiter";

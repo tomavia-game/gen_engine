@@ -1,7 +1,3 @@
-/**
- * Issue #61: custom sprites go to the most central slots whose pick is poor OR the wrong kind of thing, and the
- * whole allowance is spent down that ranking (the hero, the final boss, other bosses, signature enemies).
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -37,7 +33,6 @@ async function sprites(spec: GameSpec, cap: number, modelPicks: { slot: string; 
 describe("custom sprites by how central and how wrong (#61)", () => {
   it("a straw scarecrow hero the library can only draw as a person is generated first", async () => {
     const spec: GameSpec = { ...side, player: { ...side.player, look: { tags: "straw scarecrow with a pumpkin head, patched blue overalls, farm hat" } } };
-    // The offline pick is a person with a decent text score: not "poor" by score.
     const pick = resolveNeeds(noScarecrow, entitySlots(spec)).get("player")!;
     expect(pick.slot.asset).not.toMatch(/scarecrow/);
     const { images, fin } = await sprites(spec, 1);
@@ -52,8 +47,6 @@ describe("custom sprites by how central and how wrong (#61)", () => {
     const golem = cands.find((c) => c.asset.roles.includes("construct") || c.asset.roles.includes("beast") || /golem|beast|dragon|monster/.test(c.asset.tags.join(" ")));
     expect(golem, cands.map((c) => c.asset.id).join(",")).toBeDefined();
     const { images, fin } = await sprites(spec, 6, [{ slot: `boss:${boss.id}`, asset: golem!.asset.id, fit: "ok", hue: 0 }]);
-    // Two guards meet here. The matcher refuses a wrong-kind choice while the offline pick is the right kind (#56),
-    // so the boss is then a person from the library and needs no image; when the golem does stand, it is replaced (#61).
     const got = fin.resolved.slots[`boss:${boss.id}`]!.asset;
     expect(got).not.toBe(golem!.asset.id);
     if (images.includes(`sprite:boss:${boss.id}`)) expect(got).toBe(`gen:boss:${boss.id}`);

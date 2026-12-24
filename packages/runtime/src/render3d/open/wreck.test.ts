@@ -1,4 +1,3 @@
-/** Vehicle destruction in the 3D open world: stages, the burnt body's art, effects per stage, scorch marks, the blast. */
 import { describe, expect, it } from "vitest";
 import { NO_INPUT, type SimEvent } from "@gen/spec";
 import { damageVehicle } from "@gen/sim/open/vehicles/index";
@@ -22,7 +21,6 @@ describe("vehicle stages", () => {
     expect(vehicleStage(view(20))).toBe("smoking");
     expect(vehicleStage(view(0, Flag.Wrecking))).toBe("burning");
     expect(vehicleStage(view(0, Flag.Wrecked, "dead"))).toBe("wreck");
-    // A husk from a save before Flag.Wrecked.
     expect(vehicleStage(view(0, 0, "dead"))).toBe("wreck");
   });
 
@@ -63,7 +61,6 @@ describe("effects per stage", () => {
   it("lets a wreck's smoke die away over WRECK_SMOKE_S to the smoulder's wisp and keeps it charred and crumpled", () => {
     const w0 = stageFx("wreck", 0, 0, "high"), w1 = stageFx("wreck", 0, WRECK_SMOKE_S / 2, "high"), w2 = stageFx("wreck", 0, WRECK_SMOKE_S + 1, "high");
     expect(w0.smoke).toBeGreaterThan(w1.smoke);
-    // What stays is the thin pale smoulder (wreckPlan.smoulder), well under the fresh wreck's smoke.
     expect(w2.smoke).toBe(smoulder(WRECK_SMOKE_S + 1).wisp);
     expect(w2.smoke).toBeLessThan(w0.smoke / 2);
     expect(w2.charred && w2.crumpled && !w2.lamps).toBe(true);
@@ -101,18 +98,15 @@ describe("the burnt body's art", () => {
   it("prefers the vehicle's own directional wreck, then the class's", () => {
     expect(wreckArt("sedan", "car", true, probe({ "vehicle:sedan#wreck": "dir", "vehicle:_wreck_car": "dir" }))).toEqual({ source: "own", key: "vehicle:sedan#wreck" });
     expect(wreckArt("sedan", "car", true, probe({ "vehicle:_wreck_car": "dir" }))).toEqual({ source: "class", key: "vehicle:_wreck_car" });
-    // A boat falls back to the older heavy class's art when that is directional.
     expect(wreckArt("skiff", "boat", true, probe({ "vehicle:_wreck_heavy": "dir" }))).toEqual({ source: "class", key: "vehicle:_wreck_heavy" });
   });
 
   it("never swaps directional art for a single view: it chars the vehicle's own frames", () => {
-    // Heat Run's bundle as published: single-view class wrecks, directional vehicles.
     expect(wreckArt("street_sedan", "car", true, probe({ "vehicle:_wreck_car": "single" })).source).toBe("derived");
   });
 
   it("uses a single view only for a vehicle that is itself one picture; a model-drawn vehicle gets the charred model", () => {
     expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "single" }), true)).toEqual({ source: "single", key: "vehicle:_wreck_car" });
-    // Drawn as the low-poly model in a bundle that carries the legacy single-view wreck: never the fixed picture.
     expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "single" })).source).toBe("model");
     expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "dir" }))).toEqual({ source: "class", key: "vehicle:_wreck_car" });
     expect(wreckArt("cart", "car", false, probe({})).source).toBe("model");
@@ -126,7 +120,6 @@ describe("scorch marks", () => {
     for (let i = 0; i < 40; i++) p.add(i * 3, 0, 1);
     expect(p.items.filter((s) => !s.fading).length).toBeLessThanOrEqual(SCORCH_CAP.high);
     expect(p.items.length).toBeLessThanOrEqual(SCORCH_CAP.high + 4);
-    // The newest are the ones kept.
     expect(p.items.some((s) => s.x === 39 * 3 && !s.fading)).toBe(true);
     p.update(SCORCH_FADE_S + 0.1);
     expect(p.items.length).toBeLessThanOrEqual(SCORCH_CAP.high);
@@ -142,7 +135,6 @@ describe("scorch marks", () => {
     for (let i = 0; i < 20; i++) p.hold(7, 5.5, 5, 1.2, 0.6, 0.5);
     expect(s.cur).toBeCloseTo(0.6);
     expect(s.x).toBe(5.5);
-    // A held mark is never evicted.
     for (let i = 0; i < 10; i++) p.add(i, 9, 1);
     expect(s.fading).toBe(false);
     p.release(7);
@@ -166,7 +158,6 @@ describe("flipbooks", () => {
   });
 });
 
-/** Particles that only record what was emitted. */
 function recorder(): { ps: Particles; out: P[] } {
   const out: P[] = [];
   const ps = { make: () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, max: 0.5, size: 0.3, size1: 0.3, color: 0xffffff, alpha: 1, alpha1: 0, rot: 0, vr: 0, drag: 0, gravity: 0, cell: 0, add: true, flat: false }), emit: (p: P) => out.push({ ...p }) } as unknown as Particles;
@@ -184,7 +175,6 @@ describe("the blast", () => {
     fx.onScorch = (x, y, r) => scorch.push([x, y, r]);
     fx.vehicleAt = (x, y) => ({ kind: "car", dir: 0, len: 1.9, wid: 1, x, y });
     fx.view = "chase";
-    // Today's sim: the explosion alone; stream C's: a destruct "wreck" in the same tick, either order.
     fx.handle({ t: "destruct", id: 3, stage: "wreck", x: 10, y: 10 } as never);
     fx.handle({ t: "explosion", x: 10, y: 10, r: 2.5, element: "fire" });
     expect(scorch.length).toBe(1);
@@ -193,11 +183,9 @@ describe("the blast", () => {
     const chunks = out.filter((p) => p.bounces === 1);
     expect(chunks.length).toBeGreaterThanOrEqual(BLAST.debrisMin);
     expect(chunks.length).toBeLessThanOrEqual(Math.round(BLAST.debrisMax * 1.25));
-    // The smoke column follows a few frames later.
     const before = out.length;
     fx.update(0.1);
     expect(out.length).toBeGreaterThan(before);
-    // The flash lasts a frame or two.
     fx.update(1 / 60);
     fx.update(1 / 60);
     expect(fx.flashAmt).toBeLessThan(0.1);
@@ -248,13 +236,11 @@ describe("a mount is an animal: hurt, then gone (code review 5, f1)", () => {
       vehEvent(sink, { t: "destruct", id: 9, kind: "vehicle", ref: "pony", stage, from: "intact", x: 5, y: 5, dir: 0, cause: "shot" }, animal, claims, "high");
     expect(vehEvent(sink, { t: "explosion", x: 5, y: 5, r: 2.5, element: "fire", source: 9 }, animal, claims, "high")).toBe(-1);
     expect(calls).toBe(0);
-    // The sim's one event for a mount (stream C): gone from intact. Dust where it stood, no blast.
     expect(vehEvent(sink, { t: "destruct", id: 9, kind: "vehicle", ref: "pony", stage: "gone", from: "intact", x: 5, y: 5, dir: 0, cause: "shot" }, animal, claims, "high")).toBe(1);
   });
 });
 
 describe("a mount at zero health, with the sim's real events (stream C's sim on the merged tree)", () => {
-  // The sim's own test world: a rider on a horse, shot until it has nothing left (packages/sim parity test, same set-up).
   function ride() {
     const g = vehicleGame(cityVehicleSpec(), { god: false });
     const horse = rideAt(g, "test_horse", 60, ROAD_Y + 1);
@@ -263,7 +249,6 @@ describe("a mount at zero health, with the sim's real events (stream C's sim on 
     const views: { hp: number; maxHp: number; flags: number; anim: string }[] = [];
     const see = () => {
       events.push(...g.drainEvents());
-      // The entity as the sim holds it, for as long as it is in the world (what its view would carry).
       if (!horse.gone) views.push({ hp: horse.hp, maxHp: horse.maxHp, flags: horse.flags, anim: horse.anim });
     };
     damageVehicle(g, horse, horse.maxHp * 0.8, 0, "shot");
@@ -280,7 +265,6 @@ describe("a mount at zero health, with the sim's real events (stream C's sim on 
     const own = r.events.filter((e) => e.t === "destruct" && e.id === r.id);
     expect(own.map((e) => (e.t === "destruct" ? `${e.from}>${e.stage}` : ""))).toEqual(["intact>gone"]);
     expect(r.events.some((e) => e.t === "explosion" || (e.t === "vehicle" && e.state === "wreck"))).toBe(false);
-    // While it lived, hurt to a fifth of its health: both renderers still draw it as itself, with no effects.
     expect(r.views.length).toBeGreaterThan(10);
     for (const v of r.views) {
       expect(stageOf("mount", v as never)).toBe("intact");
@@ -319,7 +303,6 @@ describe("a mount at zero health, with the sim's real events (stream C's sim on 
   });
 });
 
-
 describe("the burnt body held across frames (review 5 f8)", () => {
   it("is dropped when the texture bridge disposed its textures since it was chosen (a sweep, destroy)", () => {
     const held = { epoch: 3, ver: 10, wait: false, check: Infinity };
@@ -349,14 +332,12 @@ describe("the husk at rest: night rim and debris", () => {
     expect(rimStrength(groundLight(0, 1))).toBe(0);
     expect(rimStrength(groundLight(1, 0))).toBe(1);
     expect(rimStrength(groundLight(1, 1))).toBe(0);
-    // Darker ground, stronger rim, all the way.
     let prev = -1;
     for (let lamp = 1; lamp >= 0; lamp -= 0.1) {
       const s = rimStrength(groundLight(1, lamp));
       expect(s).toBeGreaterThanOrEqual(prev);
       prev = s;
     }
-    // Dusk (half night): no rim yet; deeper into the night, part of one.
     expect(rimStrength(groundLight(0.5, 0))).toBe(0);
     expect(rimStrength(groundLight(0.7, 0))).toBeGreaterThan(0);
     expect(rimStrength(groundLight(0.7, 0))).toBeLessThan(1);
@@ -382,11 +363,9 @@ describe("the husk at rest: night rim and debris", () => {
     for (const d of a) {
       expect(Math.abs(d.along)).toBeLessThanOrEqual(R + 1e-9);
       expect(Math.abs(d.across)).toBeLessThanOrEqual(R + 1e-9);
-      // Outside the body's footprint (half length by half width).
       expect(Math.abs(d.along) > L / 2 || Math.abs(d.across) > W / 2).toBe(true);
       expect(d.size).toBeGreaterThanOrEqual(WRECK_DEBRIS.min);
       expect(d.size).toBeLessThanOrEqual(WRECK_DEBRIS.max);
-      // A piece of the side view's middle: never its ends or its wheel band.
       expect(d.u).toBeGreaterThanOrEqual(0.2);
       expect(d.u + d.du).toBeLessThanOrEqual(0.9);
       expect(d.v + d.dv).toBeLessThanOrEqual(0.8);
@@ -398,7 +377,6 @@ describe("the husk at rest: night rim and debris", () => {
     expect(huskTint(1, 30, 3)).toBeCloseTo(3);
     expect(huskTint(0, 30)).toBe(1);
     expect(huskTint(1, 0)).toBe(1);
-    // A derived husk's darker bare metal takes more lift by night than painted wreck art.
     expect(NIGHT_READ.huskLiftDerived).toBeGreaterThan(NIGHT_READ.huskLift);
   });
 });

@@ -1,8 +1,3 @@
-/**
- * An ending that fires while a conversation is open waits until the player closes it (#155), so the
- * verdict line and the banner of the same event are read before the end card; a hard cap ends it
- * anyway, and an ending with no conversation open is immediate as before. Regional games only.
- */
 import { describe, expect, it } from "vitest";
 import type { Action, Dialogue, GameSpec, Quest, Rule } from "@gen/spec";
 import type { Game } from "../game";
@@ -15,7 +10,6 @@ import { runActions } from "./index";
 
 const act = (d: string, ref = "", text = ""): Action => ({ do: d, ref, text, n: 0 } as Action);
 
-/** Ode asks for a verdict: choosing sets "accused"; the verdict line follows, then the conversation ends. */
 const verdict: Dialogue = {
   id: "ode_talk",
   starts: [{ node: "ask", if: [] }],

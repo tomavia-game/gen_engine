@@ -1,4 +1,3 @@
-/** Defining behaviour of the close-range archetypes, in both views. */
 import { describe, expect, it } from "vitest";
 import { Flag, FAIR } from "@gen/spec";
 import { damage } from "../combat/damage";
@@ -37,7 +36,6 @@ describe("charger", () => {
       });
       expect(path.length).toBeGreaterThan(5);
       expect(maxV).toBeGreaterThan(e.ai.speed * 1.8);
-      // Straight: every point lies on the line through the first and last points.
       const [x0, y0] = path[0]!;
       const [x1, y1] = path[path.length - 1]!;
       const L = Math.hypot(x1 - x0, y1 - y0);
@@ -45,7 +43,6 @@ describe("charger", () => {
       expect(x1).toBeLessThan(x0);
       expect(stunned).toBe(true);
       expect(e.anim === "stun" || e.stunT > 0).toBe(true);
-      // Vulnerable while stunned.
       expect(hit(g, e, -1)).toBe(true);
     });
   }
@@ -120,7 +117,6 @@ describe("shielded", () => {
       const g = arena(view, room(view), [def("s", "shielded", { aggression: 1 })]);
       const e = spawnEnemy(g, "s", g.player.x + 6, g.player.y, false)!;
       run(g, 60);
-      // Facing the player (to its left): a hit from the player pushes it right (+x), i.e. from the front.
       e.facing = -1;
       e.dir = Math.PI;
       const hp = e.hp;
@@ -129,10 +125,8 @@ describe("shielded", () => {
       e.staggerT = 0;
       expect(hit(g, e, -1)).toBe(true);
       expect(e.hp).toBeLessThan(hp);
-      // Arcane ignores the shield.
       e.staggerT = 0;
       expect(hit(g, e, 1, 0, "arcane")).toBe(true);
-      // Its own bash lowers the shield for a while.
       e.ai.openT = 0.5;
       e.ai.shieldDown = true;
       e.facing = -1;
@@ -216,7 +210,6 @@ describe("exploder", () => {
           return exploded;
         }, {});
         if (flee) {
-          // Re-run with the player walking away as soon as the flash starts.
           const g2 = arena(view, room(view), [def("x", "exploder", { aggression: 4, speed: 4 })]);
           mortal(g2);
           g2.player.x = 8;
@@ -252,7 +245,6 @@ describe("ambusher", () => {
       run(g, 30);
       expect(hasFlag(e, Flag.Hidden)).toBe(true);
       expect(hit(g, e, 1)).toBe(false);
-      // Walk up to it.
       let revealed = -1;
       let lunged = false;
       for (let i = 0; i < 300 && !lunged; i++) {
@@ -262,7 +254,6 @@ describe("ambusher", () => {
       }
       expect(revealed).toBeGreaterThanOrEqual(0);
       expect(lunged).toBe(true);
-      // Walk away and let it go home.
       g.player.x = 2;
       let rehid = false;
       steps(g, 600, () => {
@@ -313,7 +304,6 @@ describe("guard", () => {
       const e = spawnEnemy(g, "g", 16, g.player.y, false)!;
       run(g, 120);
       expect(e.x).toBeCloseTo(16, 3);
-      // Step into the zone.
       g.player.x = 13;
       let swung = false;
       steps(g, 240, (_i, ev) => {
@@ -321,7 +311,6 @@ describe("guard", () => {
       });
       expect(swung).toBe(true);
       expect(e.x).toBeLessThan(15.5);
-      // Leave.
       g.player.x = 2;
       run(g, 360);
       expect(e.x).toBeCloseTo(16, 0);

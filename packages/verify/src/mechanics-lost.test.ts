@@ -1,8 +1,3 @@
-/**
- * "The game is lost when X falls" in a game where nothing can end on X (round B: the third version of
- * Straw Sentinel, an edit that wrote the rule into the text and gave the game only a defend stage). The
- * bundle is the published one, docs/study/2026-12-14-b/data/pumpkin-watch/bundle-v3.json.
- */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,7 +45,6 @@ describe("a game said to be lost on something nothing can end it on", () => {
     expect(say("You do not lose if a pumpkin is smashed.")).toEqual([]);
     expect(say("Guard the Garden Pumpkins and keep the beetles off them.")).toEqual([]);
     expect(say("You lose a heart when a beetle bursts.")).toEqual([]);
-    // The promise itself, in other words.
     expect(say("Game over if the Garden Pumpkins fall.")).toEqual(["Game over if the Garden Pumpkins fall."]);
   });
 

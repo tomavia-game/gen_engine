@@ -1,12 +1,3 @@
-/**
- * What a model-free repair changed in a stored open world, one sentence per change, in the game's own names
- * (the republish check's `repaired` list). Read off the two specs, so every difference a fix made is named whether
- * or not the revision diff has a sentence for it: the win, locks on ways and objects, who a companion joins
- * after, which fighters a group lost, where a story key can no longer be had, a district whose buildings no
- * longer start wave fights. The lead's finding on the four
- * published open worlds (2026-12-14): the list said "nothing a player sees changed" while groups lost every
- * member, companions joined later and a tower was shut.
- */
 import type { GameSpec, Gate } from "@gen/spec";
 import { choiceNodes, finalChoices } from "@gen/verify";
 
@@ -22,33 +13,27 @@ export function storedRepairLines(before: GameSpec, after: GameSpec): string[] {
   const how = (g: Gate): string => {
     if (g.kind === "quest") return `it opens when you finish "${quest(g.ref)}"`;
     if (g.kind === "key" || g.kind === "items") return `you need ${item(g.ref)} to get in`;
-    // A flag: the mission that sets it, when one does.
     const setter = after.quests.find((q) => [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])].some((a) => a.do === "set_flag" && a.ref === g.ref));
     return setter ? `the story opens it in "${setter.title}"` : "the story opens it";
   };
   const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-  // The win.
   if (!same({ k: before.win.kind, r: before.win.ref }, { k: after.win.kind, r: after.win.ref }) && after.win.kind === "quest") out.push(`The game is now won by finishing "${quest(after.win.ref)}".`);
 
-  // Ways between places.
   for (const r of after.regions) {
     const was = before.regions.find((x) => x.id === r.id);
     for (const c of r.connections) {
       const old = was?.connections.find((x) => x.to === c.to)?.gate;
       if (same(old, c.gate)) continue;
-      // A way that was locked and opens with something else now (#290: sooner, with the mission that takes you there).
       if (c.gate && old) out.push(`The way into ${region(c.to)} has changed: ${how(c.gate)}${old.kind === "quest" && c.gate.kind === "quest" ? `, not "${quest(old.ref)}"` : ""}.`);
       else if (c.gate) out.push(`The way into ${region(c.to)} is locked now: ${how(c.gate)}.`);
       else out.push(`The way into ${region(c.to)} is open from the start now.`);
     }
     for (const c of was?.connections ?? []) if (c.gate && !r.connections.some((x) => x.to === c.to)) out.push(`The way into ${region(c.to)} is gone.`);
-    // A district's waves dropped (compile/open/waves.ts, #212): they started a wave fight in every building of it.
     const waves = (x: typeof r | undefined) => !!x && (!!x.waves || x.beats.some((bt) => bt.beat === "waves"));
     if (waves(was) && !waves(r)) out.push(`Going indoors in ${region(r.id)} no longer starts a wave fight: its buildings are quiet now.`);
   }
 
-  // Objects: a lock, what they are.
   for (const o of after.objects) {
     const was = before.objects.find((x) => x.id === o.id);
     if (!was) continue;
@@ -62,7 +47,6 @@ export function storedRepairLines(before: GameSpec, after: GameSpec): string[] {
     if (was.item && !o.item) out.push(`${name} no longer holds ${item(was.item)}.`);
   }
 
-  // Companions: when they join.
   const comp = (s: GameSpec) => s.open?.life?.companions ?? [];
   for (const c of comp(after)) {
     const was = comp(before).find((x) => x.npc === c.npc);
@@ -70,7 +54,6 @@ export function storedRepairLines(before: GameSpec, after: GameSpec): string[] {
     out.push(`${npc(c.npc)} can now join you after "${quest(c.after)}"${was.after ? `, not after "${quest(was.after)}"` : ""}: that is the mission in which you meet them.`);
   }
 
-  // Groups: fighters that two groups shared.
   for (const f of after.factions ?? []) {
     const was = (before.factions ?? []).find((x) => x.id === f.id);
     const gone = (was?.members ?? []).filter((m) => !f.members.includes(m));
@@ -80,7 +63,6 @@ export function storedRepairLines(before: GameSpec, after: GameSpec): string[] {
     if (!f.members.length) out.push(`${f.name} has no fighters left${f.turf.length ? `, and still holds ${f.turf.map(region).join(" and ")}` : ""}.`);
   }
 
-  // A story key's other sources.
   for (const n of after.npcs) {
     const was = before.npcs.find((x) => x.id === n.id);
     for (const s of was?.shop ?? []) if (!n.shop.some((x) => x.item === s.item)) out.push(`${n.name || n.id} no longer sells ${item(s.item)}: the story hands it out.`);
@@ -89,7 +71,6 @@ export function storedRepairLines(before: GameSpec, after: GameSpec): string[] {
     const was = [...before.enemies, ...before.bosses].find((x) => x.id === e.id);
     for (const d of was?.drops ?? []) if (!(e.drops ?? []).some((x) => x.item === d.item)) out.push(`${plural(e.name || e.id)} no longer drop ${item(d.item)}: the story hands it out.`);
   }
-  // A block mined by hand now (compile/open/rundry.ts: what it drops came only from sources that run out).
   for (const b of after.blocks ?? []) {
     const was = (before.blocks ?? []).find((x) => x.id === b.id);
     if (!was || (was.tool === b.tool && was.tier === b.tier)) continue;
@@ -116,7 +97,6 @@ function endingLines(before: GameSpec, after: GameSpec): string[] {
   return out;
 }
 
-/** How many top-level parts of two specs differ (regions, quests, objects ...), counted by id where the part is a list. */
 export function changedPlaces(before: GameSpec, after: GameSpec): number {
   let n = 0;
   const a = before as unknown as Record<string, unknown>;

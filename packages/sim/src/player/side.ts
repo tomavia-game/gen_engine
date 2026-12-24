@@ -1,9 +1,3 @@
-/**
- * Side-view player controller. Every number comes from tuning.ts SIDE (or the
- * sideEnvelope derived from it), so the world generator's envelope holds:
- * gravity and jump speed are exactly the envelope's, integrated exactly for
- * constant acceleration within a tick.
- */
 import { Button, SIDE, Tile } from "@gen/spec";
 import type { Game } from "../game";
 import { setAnim } from "../entity";
@@ -33,7 +27,6 @@ export function updateSidePlayer(g: Game): void {
   P.hurtLock -= dt;
   e.dropT -= dt;
 
-  // Water
   const wasWater = P.inWater;
   P.inWater = grid.atf(e.x, e.y - e.h * 0.5) === Tile.Water;
   if (P.inWater !== wasWater) emitMove(g, "splash");
@@ -45,9 +38,7 @@ export function updateSidePlayer(g: Game): void {
     P.airDash = 1;
   } else P.coyote -= dt;
 
-  // Walls
   e.wall = touchingWall(grid, e, -1) ? -1 : touchingWall(grid, e, 1) ? 1 : 0;
-  // A wall jump reaches a little further than the slide: a press just off the wall still counts.
   const nearWall = e.grounded || !g.has("wall_jump") ? 0
     : e.wall !== 0 ? e.wall
     : touchingWall(grid, e, -1, SIDE.wallJumpReach) ? -1 : touchingWall(grid, e, 1, SIDE.wallJumpReach) ? 1 : 0;
@@ -56,7 +47,6 @@ export function updateSidePlayer(g: Game): void {
     P.wallDir = nearWall;
   } else P.wallT -= dt;
 
-  // Ladders
   const col = Math.floor(e.x);
   const onLadder = grid.at(col, Math.floor(e.y - e.h * 0.5)) === Tile.Ladder || grid.at(col, Math.floor(e.y - 0.05)) === Tile.Ladder;
   const ladderBelow = grid.at(col, Math.floor(e.y + 0.05)) === Tile.Ladder;
@@ -84,7 +74,6 @@ export function updateSidePlayer(g: Game): void {
       if (my > 0) e.dropT = 0.05;
       const hits = moveBody(grid, g.platforms, e, e.vx * dt, e.vy * dt, 0);
       e.hits = hits;
-      // Climbed out of the top: stand on the ladder's top.
       const r = Math.floor(e.y - 0.01);
       if (my < 0 && grid.at(col, Math.floor(e.y - e.h * 0.5)) !== Tile.Ladder && grid.at(col, r) === Tile.Ladder && grid.at(col, r - 1) !== Tile.Ladder) {
         e.y = r;
@@ -100,7 +89,6 @@ export function updateSidePlayer(g: Game): void {
     }
   }
 
-  // Ground pound
   if (P.pound === 0 && !e.grounded && g.has("ground_pound") && my > 0.5 && g.d.slots[0]!.buf > 0 && P.dashT <= 0 && !locked) {
     g.d.slots[0]!.buf = 0;
     P.pound = 1;
@@ -134,7 +122,6 @@ export function updateSidePlayer(g: Game): void {
     return;
   }
 
-  // Dash
   if (P.dashBuf > 0 && P.dashCd <= 0 && P.dashT <= 0 && g.has("dash") && !locked && (e.grounded || P.airDash > 0)) {
     P.dashBuf = 0;
     P.dashT = SIDE.dashTime;
@@ -148,7 +135,6 @@ export function updateSidePlayer(g: Game): void {
     emitMove(g, "dash");
   }
   if (P.dashT > 0) {
-    // Dash-jump: a grounded jump cancels the dash and keeps its momentum briefly.
     if (P.jumpBuf > 0 && (e.grounded || P.coyote > 0)) {
       P.dashT = 0;
     } else {
@@ -157,7 +143,6 @@ export function updateSidePlayer(g: Game): void {
       e.vy = 0;
       P.dashT -= dt;
       let hits = moveBody(grid, g.platforms, e, e.vx * dt * f, 0, 0);
-      // Dash corner correction: clipping the lip of a ledge pops up onto it and keeps dashing.
       if (hits & (P.dashDirX > 0 ? HIT_R : HIT_L) && snapOntoLedge(grid, e, P.dashDirX, SIDE.dashLedgeSnap)) {
         hits &= ~(HIT_L | HIT_R);
         e.vx = P.dashDirX * SIDE.dashSpeed;
@@ -171,7 +156,6 @@ export function updateSidePlayer(g: Game): void {
     }
   }
 
-  // Jumps
   if (P.jumpBuf > 0 && !locked) {
     if (P.inWater && g.has("swim")) {
       e.vy = -v0 * 0.6;
@@ -215,18 +199,15 @@ export function updateSidePlayer(g: Game): void {
     P.cut = true;
   }
 
-  // Horizontal
   if (P.wallLock <= 0) {
     const target = mx * run;
     const accel = (run / SIDE.accelTime) * (e.grounded ? 1 : SIDE.airControl);
     const decel = (run / SIDE.decelTime) * (e.grounded ? 1 : SIDE.airControl);
     const speeding = target !== 0 && (e.vx === 0 || sign(target) === sign(e.vx)) && Math.abs(target) >= Math.abs(e.vx);
-    // Knockback and dash carry-over decay at the normal deceleration.
     e.vx = approach(e.vx, target, (speeding ? accel : decel) * dt);
   }
   if (mx !== 0 && !P.swing && P.wallLock <= 0) e.facing = sign(mx);
 
-  // Gravity
   let acc = e.vy < 0 ? G : G * SIDE.fallGravityMul;
   if (P.jumping && g.held(Button.Jump) && Math.abs(e.vy) < SIDE.apexHangSpeed) acc *= SIDE.apexHangMul;
   let maxFall: number = SIDE.maxFallSpeed;
@@ -255,7 +236,6 @@ export function updateSidePlayer(g: Game): void {
   const fallSpeed = e.vy;
   const vx = e.vx;
   let hits = moveBody(grid, g.platforms, e, e.vx * dt, dy, SIDE.cornerCorrection);
-  // Ledge forgiveness: falling into a wall just below its top while pressing toward it lands on it.
   const into = mx > 0 ? HIT_R : mx < 0 ? HIT_L : 0;
   if (into && hits & into && !(hits & HIT_D) && fallSpeed > 0 && !P.inWater && snapOntoLedge(grid, e, sign(mx), SIDE.ledgeSnap)) {
     hits = (hits & ~(HIT_L | HIT_R)) | HIT_D;
@@ -270,7 +250,6 @@ export function updateSidePlayer(g: Game): void {
   }
   if (e.grounded && e.vy > 0) e.vy = 0;
 
-  // Animation
   if (P.swing) setAnim(e, "attack");
   else if (e.hurtT < 12) setAnim(e, "hurt");
   else if (wallSliding) setAnim(e, "wall");

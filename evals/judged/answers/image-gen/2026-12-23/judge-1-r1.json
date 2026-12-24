@@ -1,0 +1,336 @@
+{
+  "scores": {
+    "backdrop-r1": {
+      "A": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "C": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "D": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "E": {
+        "style": 3,
+        "readability": 3,
+        "faithfulness": 2
+      }
+    },
+    "boss-r1": {
+      "A": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "C": {
+        "style": 3,
+        "readability": 3,
+        "faithfulness": 4
+      },
+      "D": {
+        "style": 2,
+        "readability": 3,
+        "faithfulness": 3
+      },
+      "E": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      }
+    },
+    "character-r1": {
+      "A": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "C": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "D": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "E": {
+        "style": 3,
+        "readability": 3,
+        "faithfulness": 3
+      }
+    },
+    "edit-hero-hurt-r1": {
+      "A": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 3
+      },
+      "B": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 3
+      }
+    },
+    "edit-hero-tell-r1": {
+      "A": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      }
+    },
+    "edit-jar-hurt-r1": {
+      "A": {
+        "style": 5,
+        "readability": 3,
+        "faithfulness": 3
+      },
+      "B": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 3
+      }
+    },
+    "edit-jar-tell-r1": {
+      "A": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 3
+      }
+    },
+    "edit-wolf-hurt-r1": {
+      "A": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "B": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      }
+    },
+    "edit-wolf-tell-r1": {
+      "A": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 3
+      }
+    },
+    "effects-r1": {
+      "A": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "C": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "D": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "E": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      }
+    },
+    "enemy-r1": {
+      "A": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 5
+      },
+      "C": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "D": {
+        "style": 2,
+        "readability": 3,
+        "faithfulness": 3
+      },
+      "E": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 4
+      }
+    },
+    "items-r1": {
+      "A": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 3
+      },
+      "C": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "D": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "E": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 3
+      }
+    },
+    "props-r1": {
+      "A": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "C": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 3
+      },
+      "D": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 5
+      },
+      "E": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      }
+    },
+    "texture-r1": {
+      "A": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 5
+      },
+      "B": {
+        "style": 4,
+        "readability": 3,
+        "faithfulness": 2
+      },
+      "C": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "D": {
+        "style": 4,
+        "readability": 4,
+        "faithfulness": 4
+      },
+      "E": {
+        "style": 5,
+        "readability": 4,
+        "faithfulness": 5
+      }
+    },
+    "vehicle-r1": {
+      "A": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "B": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "C": {
+        "style": 4,
+        "readability": 5,
+        "faithfulness": 5
+      },
+      "D": {
+        "style": 5,
+        "readability": 5,
+        "faithfulness": 4
+      },
+      "E": {
+        "style": 3,
+        "readability": 4,
+        "faithfulness": 3
+      }
+    }
+  },
+  "notes": {
+    "backdrop-r1": "A to D are painted tea terraces with huts and cypresses on real transparency; E has a checkerboard painted in instead of transparency and pines instead of cypresses.",
+    "boss-r1": "B and E have the ink outline and storybook shading, A and C are rendered more realistically without it, and D is a realistic render on a painted-in checkerboard with an intact tower.",
+    "character-r1": "A and D match the library hand best with all six poses clear; E is on a painted-in checkerboard, and B to E turn the lighting pole into a lantern on a stick.",
+    "edit-hero-hurt-r1": "Both keep the knight's look and show a clear recoil with eyes shut, but both lose the sword.",
+    "edit-hero-tell-r1": "Both keep the knight exactly and draw the sword back in a crouched wind-up.",
+    "edit-jar-hurt-r1": "Both keep the painting style but give the armless inkpot arms and longer legs; A reads as running more than recoiling.",
+    "edit-jar-tell-r1": "A leans back with the ink rising and adds no limbs; B grows ink arms and legs the character does not have.",
+    "edit-wolf-hurt-r1": "Both rear back with eyes shut; A's wolf is visibly slimmer and smaller than the input, B keeps the ruff and bulk better.",
+    "edit-wolf-tell-r1": "A is a low coiled crouch with weight back; B is already lunging forward with a paw out, which reads as the attack and not the wind-up.",
+    "effects-r1": "All nine effects are present and clear in every sheet; B is on a painted-in checkerboard, and C, D and E drift on the ember ring or the smoke curls.",
+    "enemy-r1": "E has the library's outline and clear eyes but adds a wind-up key, B shows the clearest warning pose, and D is a realistic render on a painted-in checkerboard with pincers on one side only.",
+    "items-r1": "C has all sixteen items as asked; A lacks the crack on the compass lid, D has two coins, B has a painted-in checkerboard and E an opaque shaded background.",
+    "props-r1": "B and E match the storybook hand and show the trap broken; A's trap looks whole, D is a little busier, and C is more realistic on a painted-in checkerboard.",
+    "texture-r1": "A and E are calm tiles with cracks and grass tufts; B is cracked mud with no tiles and no grass, and C is oversaturated.",
+    "vehicle-r1": "B and C show all six views consistently in mint and cream; D's green is darker and its box strapped, A's headlamp moves between views, and E is on a painted-in checkerboard."
+  }
+}

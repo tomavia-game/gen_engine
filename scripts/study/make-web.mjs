@@ -1,38 +1,3 @@
-// Make one game the way a person does: through the site's own pages in a headless browser.
-// The home page's form, the design sheet, the plan review, the progress screen (which renders
-// the draft and uploads the screenshots the build's visual check needs), then the play link.
-//
-//   scripts/heavy.sh --browser node scripts/study/make-web.mjs <config.json> [--out DIR] [--site URL] [--api URL] [--budget 25]
-//
-// The config is make.mjs's: { slug, prompt, answers?, mature?, notes?, review?, changes?, model? },
-// and for round B also:
-//   controls?: { preset?: "wasd" | "arrows" | "left_handed",      keyboard layout (sheet preset)
-//                gamepadPreset?: "pad_standard" | "pad_swapped",   controller layout
-//                rebind?: { "<actionId>": "KeyK" | { key: "KeyK", slot?: 0 } },  keyboard, applied
-//                         after the preset: click the action's slot, press the key, as a person does
-//                         ("Mouse0" / "Mouse2" press that mouse button instead)
-//                touch?: { stick?: "left" | "right", size?: "small" | "medium" | "large" } }
-//   revisions?: ["edit prompt", ...]   1 to 3, applied later by revise.mjs, not here
-// `answers.difficulty` (relaxed | standard | tough) is found wherever the sheet puts it (up front,
-// under "More options", or under another question id whose legend is about difficulty).
-// Unlike the API script, `review` follows the page's default (on) unless the config says false.
-// Writes into DIR (default study-runs/<slug>): the same files as make.mjs (state.json, intake.json,
-// plan-N.json, timeline.jsonl, job.json, game.json, bundle.json, assets.json, the title card,
-// secret.json with the edit token and the creator's localStorage entries: never commit it), a copy
-// of the config (config.json, which revise.mjs reads), web/NN-<step>.png, a screenshot of every
-// page of the flow (the controls section, the play page's title screen), and web/log.jsonl
-// (console errors, failed requests, whether the screenshots for the visual check were uploaded in
-// time). state.json also records the controls section's summary, status and issues, the body the
-// page sent to /start (no access code), whether the game is published and its version, and the
-// creator panels the play page shows.
-//
-// One POST /api/jobs spends one of the site's eight games per IP per day. The script refuses to
-// run when DIR/state.json already has a job: finish that one with `make.mjs --resume`.
-// Exit codes: 0 done, 1 failed, 2 usage or refused to run, 3 no Savant switch, 4 the site said 429
-// (this IP's games for today are spent), 5 the site said 503 (the day's budget is spent), 6 the
-// site's security checkpoint (a 403/429 page or a challenge instead of the app): stop, never retry.
-// The browser says what it is: the user agent ends with "gen-study-harness" (and the automation
-// header of the telemetry stream is sent by play-live.mjs once that exists).
 import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -53,8 +18,6 @@ if (!cfgFile) {
 }
 const cfg = JSON.parse(await readFile(cfgFile, "utf8"));
 const site = opt("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app").replace(/\/$/, "");
-// The script's own reads (the game record after the flow) go to the API's own address; the
-// pages keep calling the site, as the product does (scripts/study/site.mjs).
 const api0 = apiBase(site, opt("api"));
 const out = opt("out", join("study-runs", cfg.slug));
 const budgetMs = Number(opt("budget", "25")) * 60_000;
@@ -88,16 +51,12 @@ page.on("pageerror", (e) => webLog({ kind: "pageerror", text: e.message }));
 page.on("console", (m) => m.type() === "error" && webLog({ kind: "console", text: m.text().slice(0, 500) }));
 page.on("requestfailed", (r) => webLog({ kind: "requestfailed", url: r.url().slice(0, 200), error: r.failure()?.errorText }));
 
-// Every job record the page receives is the timeline (the page polls for us), and tells us about the shots.
 let job = null;
 let lastSig = "";
 const shots = { asked: 0, uploaded: 0, status: [] };
-// What the page sends to /start: the answers, the controls, the flags. Never the access code
-// (intake carries it; this body should not, but it is dropped here whatever the page sends).
 page.on("request", (req) => {
   if (req.method() === "POST" && /\/api\/jobs\/?$/.test(req.url())) {
-    // Intake: only which model the page asked for (the body also holds the access code).
-    try { state.modelSent = JSON.parse(req.postData() ?? "{}").model ?? "default"; } catch { /* not JSON */ }
+    try { state.modelSent = JSON.parse(req.postData() ?? "{}").model ?? "default"; } catch { }
     return;
   }
   if (req.method() !== "POST" || !/\/api\/jobs\/[^/]+\/start$/.test(req.url())) return;
@@ -113,10 +72,9 @@ page.on("response", async (res) => {
   if (!/\/api\/jobs/.test(url)) return;
   if (res.request().method() === "POST" && /\/api\/jobs\/?$/.test(url)) {
     state.intakeStatus = res.status();
-    if (!res.ok()) { try { state.intakeError = (await res.json()).error ?? null; } catch { /* not JSON */ } }
+    if (!res.ok()) { try { state.intakeError = (await res.json()).error ?? null; } catch { } }
   }
   if (/\/shots\/started$/.test(url)) {
-    // The "I have loaded the draft" mark that stretches the server's wait (docs/ARCHITECTURE.md, Screenshots).
     shots.started = { status: res.status(), afterAskMs: shots.askedAt ? Date.now() - shots.askedAt : null };
     await webLog({ kind: "shots-started", ...shots.started });
     return;
@@ -148,7 +106,6 @@ page.on("response", async (res) => {
 let n = 0;
 const snap = async (name) => {
   const f = `${String(++n).padStart(2, "0")}-${name}.png`;
-  // What a person sees: the window as it is, then, on a taller page, the rest scrolled into view.
   await page.screenshot({ path: join(out, "web", f) }).catch(() => {});
   const tall = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 40).catch(() => false);
   if (tall) {
@@ -159,10 +116,6 @@ const snap = async (name) => {
   }
   return f;
 };
-// The design sheet's Controls section (apps/web/components/make/ControlsSection.tsx), used as a
-// person does: open it, pick layouts, click a key's slot and press the new key, set touch options.
-// What the section then says is recorded (state.controls); anything it does not offer goes to
-// notOffered (declared with the answers below) and is not fatal.
 async function applyControls(want) {
   const rec = { asked: want, steps: [] };
   state.controls = rec;
@@ -201,7 +154,6 @@ async function applyControls(want) {
       await btn.click();
       const m = /^Mouse([0-2])$/.exec(key);
       if (m) {
-        // Press the mouse button somewhere neutral in the section: a click on the capturing slot cancels.
         const box = await page.locator('[data-testid="controls-status"]').boundingBox();
         await page.mouse.click(box.x + 5, box.y + 5, { button: ["left", "middle", "right"][Number(m[1])] });
       } else await page.keyboard.press(key);
@@ -221,7 +173,6 @@ async function applyControls(want) {
   rec.issues = await text("controls-issues");
   await sec.screenshot({ path: join(out, "web", `${String(++n).padStart(2, "0")}-controls.png`) }).catch(() => {});
   log(`controls: ${rec.summary ?? "(no summary)"}${rec.issues ? `; ISSUES: ${rec.issues.replace(/\s+/g, " ")}` : ""}`);
-  // The page will not start with controls it calls broken; a person would put them back, so do that.
   if (rec.issues) {
     await page.locator('[data-testid="controls-reset"]').click();
     rec.resetBecauseOfIssues = true;
@@ -233,18 +184,15 @@ const finish = async (code) => {
   state.finishedAt = Date.now();
   state.shots = shots;
   if (job) Object.assign(state, { status: job.status, gameId: job.gameId, cost: job.cost, changes: job.changes, error: job.error, stages: job.stages });
-  // The model the job ran on, as the server recorded it (absent means the default models).
   if (job) state.jobModel = job.model ?? "default";
   state.buildMs = state.finishedAt - (state.buildStartedAt ?? state.startedAt);
   await save();
-  // Leave the page the way a closing tab does, so the player's telemetry batches are sent.
   await page.goto("about:blank").catch(() => {});
   await page.waitForTimeout(1000);
   await browser.close();
   process.exit(code);
 };
 
-// 1. The home page: the prompt, the access code, the model switch.
 const stopIfFilesBlocked = watchBlockedFiles(page);
 const stopAtCheckpoint = async (e) => {
   state.error = e.message;
@@ -261,9 +209,6 @@ try {
   await stopAtCheckpoint(e);
 }
 await page.locator("textarea").first().waitFor({ timeout: 30_000 });
-// A fill before React hydrates stays in the box but never reaches the form's state (seen on a cold
-// dev server: the text shows, the counter says 0/600 and Begin says the idea is too short). So fill
-// until the box keeps the text and, where the page shows a "n/max" counter, the counter counts it.
 const fillKept = async (loc, value, counted) => {
   for (let i = 0; i < 20; i++) {
     await loc.fill("");
@@ -297,7 +242,6 @@ await snap("home");
 const tIntake = Date.now();
 await page.locator('button[type="submit"]').first().click();
 try {
-  // On to the design sheet, or stop as soon as intake answered with an error (429, 503, 422...).
   for (let t = Date.now(); !/\/make\/[a-z0-9]+/i.test(page.url()); await page.waitForTimeout(250)) {
     if (state.intakeStatus >= 400 || Date.now() - t > 60_000) throw new Error("no job");
   }
@@ -314,7 +258,6 @@ state.intakeMs = Date.now() - tIntake;
 await save();
 log(`job ${state.jobId}, intake ${state.intakeMs} ms`);
 
-// 2. The design sheet.
 await page.locator('form button[type="submit"], [aria-labelledby="fail-h"]').first().waitFor({ timeout: 60_000 });
 if (await page.locator('[aria-labelledby="fail-h"]').count()) {
   state.error = (await page.locator('[aria-labelledby="fail-h"]').innerText()).slice(0, 400);
@@ -328,10 +271,7 @@ if (await more.count()) await more.evaluate((d) => (d.open = true));
 state.notice = (await page.locator('[data-testid="unsupported-notice"]').count()) ? await page.locator('[data-testid="unsupported-notice"]').innerText() : null;
 await snap("sheet-as-offered");
 const notOffered = [];
-// The sheet's own questions (each a fieldset with data-kind); the controls section has radio groups of its own.
 const SHEET_Q = "form fieldset[data-kind]";
-// Difficulty is always on the sheet once stream G ships; its id has been `difficulty` throughout,
-// but a question whose legend is about difficulty is taken under whatever id it has.
 const difficultyId = async () => {
   if (await page.locator(`${SHEET_Q} input[name="difficulty"]`).count()) return "difficulty";
   return page.evaluate((sel) => {
@@ -353,16 +293,12 @@ for (let [id, v] of Object.entries(cfg.answers ?? {})) {
   if (type === "radio") {
     const r = page.locator(`input[type="radio"][name="${id}"][value="${v}"]`);
     if (!(await r.count())) { notOffered.push(`question "${id}" has no option ${v}`); continue; }
-    // The sheet re-renders while answers load, and Playwright's check() can then throw "Clicking the
-    // checkbox did not change its state" (round C, redline-canyon, tone=intense). A person just clicks
-    // again: wait, retry on the input and then on its label, and fail only after that.
     let ok = false;
     for (let k = 0; k < 6 && !ok; k++) {
       try {
         if (k < 3) await r.check({ force: true, timeout: 5000 });
         else await page.locator(`label:has(input[type="radio"][name="${id}"][value="${v}"])`).first().click({ timeout: 5000 });
       } catch {
-        /* retried below */
       }
       await page.waitForTimeout(400 * (k + 1));
       ok = await r.isChecked().catch(() => false);
@@ -370,7 +306,6 @@ for (let [id, v] of Object.entries(cfg.answers ?? {})) {
     if (!ok) throw new Error(`could not select ${id}=${v} on the sheet after 6 tries`);
   } else {
     const want = new Set(String(v).split(",").filter(Boolean));
-    // Untick first so a "pick up to N" limit never blocks a wanted tick.
     for (const pass of ["off", "on"]) {
       for (const box of await inputs.all()) {
         const val = await box.getAttribute("value");
@@ -396,10 +331,8 @@ if (cfg.mature) {
 const reviewBox = page.locator('input[name="review"]');
 const review = cfg.review !== false;
 if (await reviewBox.count()) await (review ? reviewBox.check({ force: true }) : reviewBox.uncheck({ force: true }));
-// The controls section, after the answers: the kind of game (and so its actions) follows them.
 if (cfg.controls) await applyControls(cfg.controls);
 if (notOffered.length) { log(`answers the sheet does not offer:\n  ${notOffered.join("\n  ")}`); state.answersNotOffered = notOffered; }
-// What the form now holds is what gets sent.
 state.answers = await page.evaluate(() => {
   const o = {};
   for (const el of document.querySelectorAll("form fieldset[data-kind] input")) {
@@ -414,13 +347,11 @@ await save();
 await page.locator('form button[type="submit"]').first().click();
 log(`sheet sent${review ? " (plan review on)" : ""}`);
 
-// 3. The plan review and the progress screen, to the end.
 let round = 0;
 let shotSnap = false;
 for (;;) {
   if (left() <= 0) { log("budget ended while the job was still running; finish with make.mjs --resume"); state.budgetEnded = true; await snap("budget-ended"); break; }
   await page.waitForTimeout(2000);
-  // The token appears in the page's storage once the job starts; keep it at once.
   if (!existsSync(join(out, "secret.json"))) {
     const token = await page.evaluate((id) => { try { return JSON.parse(localStorage.getItem("gen.jobs.v1") || "{}")[id]?.editToken; } catch { return null; } }, state.jobId);
     if (token) await writeFile(join(out, "secret.json"), JSON.stringify({ editToken: token }));
@@ -440,7 +371,6 @@ for (;;) {
     }
     round++;
     state.changesSent = round;
-    // Wait for the page to leave this plan before looking again.
     await page.waitForFunction((r) => !document.querySelector('textarea[name="changes"]') || document.querySelector('p[role="alert"]'), null, { timeout: 60_000 }).catch(() => {});
     const alert = (await page.locator('p[role="alert"]').count()) ? await page.locator('p[role="alert"]').first().textContent() : null;
     if (alert) { state.planAlert = alert; log(`plan alert: ${alert}`); }
@@ -459,7 +389,6 @@ if (job?.status === "done") {
 log(`${job?.status} in ${Math.round((Date.now() - state.buildStartedAt) / 1000)} s, $${job?.cost?.usd?.toFixed(3)}; visual check screenshots: asked ${shots.asked}, uploaded ${shots.uploaded}${job?.error ? `; ${job.error}` : ""}`);
 if (job?.changes?.length) log(`the build changed:\n  - ${job.changes.join("\n  - ")}`);
 
-// 4. The game record and the bundle, as make.mjs keeps them.
 if (job?.status === "done" && job.gameId) {
   const get = async (url) => { const r = await ctx.request.get(url); return r.ok() ? r : null; };
   const g = await get(`${api0}/api/games/${job.gameId}`);
@@ -483,15 +412,11 @@ if (job?.status === "done" && job.gameId) {
 }
 await finish(state.checkpoint ? 6 : job?.status === "done" ? 0 : 1);
 
-// 5. "Play now", as a person clicks it: the play page's title screen, whether the game was published
-// (milestone 1 publishes every finished game), and which creator panels the page offers.
 async function playPage(gameId) {
   const play = (state.play = {});
   const link = page.getByRole("link", { name: /Play now/ });
   play.playNowShown = (await link.count()) > 0;
-  // A person reads the "ready" line before clicking.
   await pace();
-  // "Play now" is a client-side link: its page data comes as a fetch, so watch every answer for /g/.
   let blocked = null;
   const watch = (r) => { if (/\/g\//.test(r.url()) && (r.status() === 403 || r.status() === 429)) blocked ??= r; };
   page.on("response", watch);
@@ -503,7 +428,6 @@ async function playPage(gameId) {
   if (blocked) await checkpoint(page, blocked);
   await checkpoint(page, null);
   const t = Date.now();
-  // The regional title (.gx-title) and the open-world title share the class; software WebGL is slow.
   play.titleShown = await page.locator(".gx-title").first().waitFor({ timeout: 180_000 }).then(() => true, () => false);
   play.titleMs = Date.now() - t;
   await page.waitForTimeout(1000);
@@ -529,8 +453,6 @@ async function playPage(gameId) {
   log(`play page: title ${play.titleShown ? `in ${Math.round(play.titleMs / 1000)} s` : "NOT shown"}; published ${play.published} v${play.version}; creator panels ${Object.entries(play.creator).filter(([, v]) => v).map(([k]) => k).join(", ") || "none"}`);
 }
 
-// The creator's localStorage entries for this game (lib/creator.ts: the job entry and the game's
-// edit token), so revise.mjs can open the play page later as the same creator. secret.json only.
 async function keepStorage(gameId) {
   const ls = await page.evaluate(({ jobId, gameId }) => {
     const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch { return {}; } };

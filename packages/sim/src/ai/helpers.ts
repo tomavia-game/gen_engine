@@ -1,11 +1,3 @@
-/**
- * Shared AI helpers: sensing, side and top movement, telegraphs and attacks.
- *
- * Fairness is enforced here, not by convention: `startTell` never warns for
- * less than FAIR.minTell (nor, for enemies, less than their ENEMY_TELL_TIME),
- * and the attack helpers (`enemyShot`, `strike`) refuse to fire unless a tell
- * completed within its delivery window (`armedT`).
- */
 import { FAIR, Tile, type Telegraph } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
 import { setAnim, Team } from "../entity";
@@ -16,12 +8,6 @@ import { spawnShot, type ShotOpts } from "../combat/projectiles";
 import { hurtPlayer } from "../combat/damage";
 import { angDiff } from "../math";
 
-/* ----------------------------------------------------------------- sensing */
-
-/**
- * Refresh e.ai.pdx / pdy / pdist (to the player's centre) every tick and
- * e.ai.see (line of sight) every few ticks.
- */
 export function sense(e: Entity, g: Game): void {
   const p = g.player;
   const ex = e.x;
@@ -39,24 +25,16 @@ export function sense(e: Entity, g: Game): void {
   }
 }
 
-/** Player within range and visible. */
 export const canSee = (e: Entity, range: number) => !!e.ai.see && e.ai.pdist <= range;
 
-/** Angle from the entity's centre to the player's centre. */
 export const aimAtPlayer = (e: Entity) => Math.atan2(e.ai.pdy ?? 0, e.ai.pdx ?? 1);
 
 export const centerY = (g: Game, e: Entity) => (g.side ? e.y - e.h / 2 : e.y);
-
-/* ---------------------------------------------------------------- movement */
 
 export const WALK_OK = 0;
 export const WALK_WALL = 1;
 export const WALK_LEDGE = 2;
 
-/**
- * Side view: walk in `dir` (-1, 0, 1) unless a wall or (for walkers on the
- * ground) a ledge or floor hazard is ahead. Returns WALK_* and sets vx.
- */
 export function walkSide(e: Entity, g: Game, dir: number, speed: number): number {
   if (dir === 0) {
     e.vx = 0;
@@ -93,7 +71,6 @@ export function walkSide(e: Entity, g: Game, dir: number, speed: number): number
   return WALK_OK;
 }
 
-/** Side view: hop over a one-tile step. */
 export function hop(e: Entity, g: Game, height = 1.4): void {
   if (!e.grounded || !e.gravity) return;
   e.vy = -Math.sqrt(2 * g.env.gravity * height);
@@ -102,16 +79,10 @@ export function hop(e: Entity, g: Game, height = 1.4): void {
 
 const PATH_REPLAN = 0.6;
 
-/**
- * Top view (and side-view flyers): steer toward a point. Goes straight when
- * the way is clear, otherwise follows a budgeted grid A* path (replanned at
- * most every PATH_REPLAN seconds).
- */
 export function steer(e: Entity, g: Game, tx: number, ty: number, speed: number): void {
   const ey = centerY(g, e);
   let gx = tx;
   let gy = ty;
-  // The straight-line check is the costly part; refresh it every few ticks.
   if ((g.d.state.tick + e.id) % 4 === 0 || e.ai.clear === undefined) e.ai.clear = clearPath(g, e, e.x, ey, tx, ty);
   if (!e.ai.clear) {
     e.ai.pathT = (e.ai.pathT ?? 0) - g.dt;
@@ -149,7 +120,6 @@ export function steer(e: Entity, g: Game, tx: number, ty: number, speed: number)
   e.dir = Math.atan2(dy, dx);
 }
 
-/** Straight-line passability for this body (centre plus both shoulders). */
 function clearPath(g: Game, e: Entity, x0: number, y0: number, x1: number, y1: number): boolean {
   const grid = g.grid;
   if (!grid.los(x0, y0, x1, y1, e.mask)) return false;
@@ -161,7 +131,6 @@ function clearPath(g: Game, e: Entity, x0: number, y0: number, x1: number, y1: n
   return grid.los(x0 + ox, y0 + oy, x1 + ox, y1 + oy, e.mask) && grid.los(x0 - ox, y0 - oy, x1 - ox, y1 - oy, e.mask);
 }
 
-/** Top view idle wander: short walks in random directions with pauses. */
 export function wander(e: Entity, g: Game, speed: number): void {
   e.ai.wT = (e.ai.wT ?? 0) - g.dt;
   if (e.ai.wT <= 0 || e.hits) {
@@ -182,12 +151,6 @@ export function halt(e: Entity, g: Game): void {
   if (!g.side || !e.gravity) e.vy = 0;
 }
 
-/* ------------------------------------------------------------- telegraphs */
-
-/**
- * Start a telegraph on the entity. Duration is raised to FAIR.minTell, and for
- * enemies to their aggression's ENEMY_TELL_TIME. Emits a "tell" event.
- */
 export function startTell(
   e: Entity, g: Game, pattern: string, shape: Telegraph["shape"], x: number, y: number, r: number, w: number, dir: number, dur: number,
 ): Tell {
@@ -209,7 +172,6 @@ export function advanceTells(e: Entity, dt: number): void {
 
 export const tellReady = (tg: Tell) => tg.el >= tg.dur;
 
-/** Finish a telegraph and open a delivery window during which attacks may land. */
 export function endTell(e: Entity, tg: Tell, window = 0.3): void {
   const i = e.telegraphs.indexOf(tg);
   if (i >= 0) e.telegraphs.splice(i, 1);
@@ -221,14 +183,12 @@ export function clearTells(e: Entity): void {
   e.armedT = 0;
 }
 
-/** Keep the delivery window open (sustained attacks such as a charge). */
 export function holdArmed(e: Entity, seconds: number): void {
   if (e.armedT > 0) e.armedT = Math.max(e.armedT, seconds);
 }
 
 const warnedUntold = new Set<string>();
 
-/** Gate for attacks: only inside a delivery window opened by a completed tell. */
 export function armed(e: Entity, what: string): boolean {
   if (e.armedT > 0) return true;
   const key = `${e.kind}:${e.arch}:${what}`;
@@ -239,9 +199,6 @@ export function armed(e: Entity, what: string): boolean {
   return false;
 }
 
-/* ----------------------------------------------------------------- attacks */
-
-/** Fire a hostile projectile (speed capped by FAIR via e.shotSpeed). Requires an armed window. */
 export function enemyShot(e: Entity, g: Game, dir: number, o: Partial<ShotOpts> = {}): Entity | null {
   if (!armed(e, "shoot")) return null;
   const speed = Math.min(o.speed ?? e.shotSpeed, e.shotSpeed);
@@ -251,10 +208,6 @@ export function enemyShot(e: Entity, g: Game, dir: number, o: Partial<ShotOpts> 
   });
 }
 
-/**
- * Instant melee strike in a shape around a point. Requires an armed window.
- * Returns true if the player was hit.
- */
 export function strike(e: Entity, g: Game, shape: "circle" | "cone" | "line", x: number, y: number, r: number, w: number, dir: number, dmg: number): boolean {
   if (!armed(e, "strike")) return false;
   const p = g.player;
@@ -278,7 +231,6 @@ export function strike(e: Entity, g: Game, shape: "circle" | "cone" | "line", x:
   return hurtPlayer(g, dmg, { source: e.id, element: e.atkElement, kb: 7, dirX: dx / m, dirY: dy / m, kind: "melee" });
 }
 
-/** Knockback friction while staggered or stunned. */
 export function friction(e: Entity, g: Game): void {
   const k = 22 * g.dt;
   e.vx = Math.abs(e.vx) <= k ? 0 : e.vx - Math.sign(e.vx) * k;

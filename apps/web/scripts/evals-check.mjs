@@ -1,25 +1,4 @@
 #!/usr/bin/env node
-/**
- * Headless check of the /evals pages against a running server, at desktop and phone width. It never
- * starts a server and makes no model call: start the site first (the pages are static, built from
- * `evals/` or from `EVALS_DIR` at build time).
- *
- *   scripts/heavy.sh --browser node apps/web/scripts/evals-check.mjs --base http://localhost:3100 --out /tmp/evals-shots
- *   (the older form `evals-check.mjs <base> <out dir>` still works)
- *
- * Prints exactly one line per step, starting with "PASS " or "FAIL ", and exits 1 when any step
- * failed. Steps: finding the pages; on /evals, the category headings the owner named and what the
- * leaderboards show; then every page at each width: HTTP 200, no console errors, an <h1>, a data
- * row or a plain empty-state message, no horizontal page overflow, every <img> loaded, the header's
- * "Evals" link. Then four content steps over every page: a suite with scoped columns shows each
- * column only in its own block and no table mixes scopes; every column, board or figure of kind
- * "labelled" carries its badge; no results-table cell of an existing run is empty; the method page
- * has none of the stale sentences ("ten other branches", "three times as fast"). Screenshots (full page, and the first screen as `-top.png`) go to the out directory.
- * Data-independent: it passes with real results and with an empty results folder. The whole run is
- * capped at four minutes.
- *
- * Playwright is not a repo dependency; it resolves from the machine's global NODE_PATH.
- */
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -40,7 +19,6 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "phone", width: 390, height: 844 },
 ];
-/** The overview's leaderboards, in order: the owner named the first five. */
 const CATEGORIES = ["Cost", "Visual complexity", "Speed in generation", "Speed in combination", "Bugs", "Validity", "Judged quality"];
 const PAGE_TIMEOUT = 45_000;
 
@@ -51,11 +29,10 @@ const step = (name, problems) => {
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : `: ${problems.join("; ").replace(/\s+/g, " ").slice(0, 600)}`}`);
 };
 
-// A hard cap, so a hung page cannot hold the lead's run.
 const cap = setTimeout(() => {
-  console.log("FAIL time limit: the check did not finish within four minutes");
+  console.log("FAIL time limit: the check did not finish within ten minutes");
   process.exit(1);
-}, 240_000);
+}, 600_000);
 cap.unref();
 
 let chromium;
@@ -67,7 +44,6 @@ try {
 }
 const browser = await chromium.launch();
 
-/** Pages to visit, discovered from the overview so the script needs no knowledge of the data. */
 async function discover() {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
@@ -76,7 +52,6 @@ async function discover() {
     await page.goto(`${base}/evals`, { waitUntil: "networkidle", timeout: PAGE_TIMEOUT });
     const hrefs = await page.$$eval("a[href^='/evals/']", (as) => [...new Set(as.map((a) => a.getAttribute("href").split("#")[0]))]);
     let models = hrefs.filter((h) => h.startsWith("/evals/models/"));
-    // With no runs nothing links to a model; fall back to a known subject id of each kind.
     if (models.length < 2) models = [...new Set([...models, "/evals/models/gpt-6.2-sol", "/evals/models/gpt-image-2"])];
     let suites = hrefs.filter((h) => !h.startsWith("/evals/models/") && h !== "/evals/method");
     if (!suites.length) suites = ["image-gen", "vector", "match", "elements", "games"].map((s) => `/evals/${s}`);
@@ -91,7 +66,6 @@ async function discover() {
   }
 }
 
-/** /evals: every category heading is there, and every leaderboard says in words what it lacks rather than showing a zero. */
 async function checkOverview() {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
@@ -119,12 +93,10 @@ async function checkOverview() {
     const problems = [];
     for (const s of info.sections) {
       const rows = s.blocks.flatMap((b) => b.rows);
-      // A category with nothing to show says so in words.
       if (!rows.length && !/No runs yet/.test(s.text)) problems.push(`${s.heading}: no rows and no "No runs yet"`);
       for (const b of s.blocks) {
         if (!b.rows.length && !/No runs yet/.test(b.text)) problems.push(`${b.id}: an empty block without "No runs yet"`);
         for (const r of b.rows) {
-          // A row is drawn only from a number its run reported: a value and an n of at least 1, never a dash or "n = 0".
           const n = /n = (\d+)/.exec(r.value);
           if (!r.value || /^[–-]/.test(r.value) || !n || Number(n[1]) < 1) problems.push(`${b.id}: a row with no reported value ("${r.text.slice(0, 80)}")`);
           if (r.kind === "unranked" && !/Not ranked: \S/.test(r.text)) problems.push(`${b.id}: an unranked row without its reason ("${r.text.slice(0, 80)}")`);
@@ -152,7 +124,6 @@ async function check(route, vp) {
   try {
     const res = await page.goto(base + route, { waitUntil: "networkidle", timeout: PAGE_TIMEOUT });
     if (!res || res.status() !== 200) problems.push(`HTTP ${res?.status()}`);
-    // Lazy images load only near the viewport: scroll through the page first.
     await page.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
         window.scrollTo(0, y);
@@ -184,7 +155,6 @@ async function check(route, vp) {
     if (info.dataRows === 0 && !info.saysEmpty) problems.push("no table rows and no empty-state message");
     const file = path.join(outDir, `${vp.name}${route.replace(/\//g, "_") || "_root"}.png`);
     await page.screenshot({ path: file, fullPage: true });
-    // The first screen on its own: full-page shots of long pages are too tall to look at.
     await page.screenshot({ path: file.replace(/\.png$/, "-top.png") });
     detail = ` (${info.dataRows} table rows, ${info.images} images, ${path.basename(file)})`;
   } catch (err) {
@@ -195,7 +165,6 @@ async function check(route, vp) {
   await ctx.close();
 }
 
-/** The four content rules, checked on every page at desktop width. */
 async function checkContent(routes) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();

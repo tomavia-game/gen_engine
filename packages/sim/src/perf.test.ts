@@ -4,12 +4,6 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 describe("performance", () => {
-  // Measured in plain Node (scripts/perf.ts): vitest's module transform slows
-  // cross-module calls several fold, so an in-process timing would mislead.
-  // Best of up to three runs, since other test files compete for the CPU.
-  // About 5,600 ticks per second on an idle machine (the target is 3,000). The floor here is far
-  // lower so a busy CI runner or a loaded developer machine does not fail the suite; run
-  // `pnpm --filter @gen/sim perf` for the real number.
   const FLOOR = 600;
 
   it("stays fast with 200 active entities", () => {

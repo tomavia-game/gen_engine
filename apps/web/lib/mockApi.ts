@@ -1,44 +1,3 @@
-/**
- * In-memory mock of the @gen/server API, used when NEXT_PUBLIC_MOCK_API=1.
- *
- * It implements the same routes and shapes as `handleApi` (see @gen/spec
- * api.ts) using the fixture games, and simulates the pipeline over about 20
- * seconds, including the `needs_shots` hand-off. Job state is derived from
- * timestamps on every read, so it behaves sensibly across reloads and polls.
- *
- * Also serves a tiny fake CDN under /api/mock-cdn/ for bundles and title cards.
- *
- * Prompt hooks for testing: "[refuse]" makes intake refuse, "[fail]" makes the
- * playtest fail, "[repair]" adds a repair round, "[reuse]" reports what the game reused from
- * similar published games (`job.reuse`), and "[draft]" leaves the finished game as an old
- * unpublished draft (version 0), as games made before automatic publishing are. Every other
- * finished game is published at once (version 1, listed), as the server does. Obvious words for mature themes
- * (guns, police, crime, drugs, gore, swearing) are reported as `job.mature`, and
- * starting with `mature: true` makes a game marked mature.
- *
- * The design sheet and plan review (docs/FLESHOUT.md, O1) as the server does them: the
- * questions have kinds, groups and help; `notes` and change requests containing "refuse"
- * are refused with a 422; with `review: true` the plan appears after a few seconds and
- * POST /approve revises it (at most PLAN_LIMITS.rounds times) or starts the build.
- *
- * GET /health offers the model choices in MOCK_API_MODELS (comma-separated, default
- * "savant"; set it empty to offer none). A job created with an offered `model` reports
- * it as `job.model`; an unoffered one runs on the default, as the server does. With
- * MOCK_API_ACCESS_CODE set, health asks for an access code and POST /jobs checks it.
- *
- * Revising a finished game (revision.ts) as the server does it: POST /games/:id/revise with
- * the edit token starts a revision job of a few simulated stages (about 12 seconds at
- * speed 1; MOCK_API_REVISE_SECONDS changes it). Request hooks, as the fixture pipeline's:
- * "refuse" -> 422 at once; "impossible" -> unsupported with suggestions; "unproven";
- * "nothing" -> unchanged; "explode" -> failed; "latelimit" -> refused after the rewrite and the
- * playtest; anything else publishes the next version (a history entry, `used` + 1). As on the server,
- * only a published edit uses one of the REVISION_LIMITS.perGame edits (409 `revision_limit`); every
- * other ending uses none and is not listed (an ended job says which in `revision.counted`). At most
- * REVISION_LIMITS.jobsPerGame attempts of any outcome (409 `revision_broken`; GET reports
- * `attempts` and `attemptLimit`), one running at a time
- * (409 `revision_running`), REVISION_LIMITS.attemptsPerDay requests a day (429). GET /games/:id
- * returns `revisions` only with the edit token in `x-edit-token`.
- */
 import { PLAN_LIMITS, PROFILE_FOR, REVISION_LIMITS, TEST_PLAYER, TEST_PLAYER_NOTE, revisionCounts, type ApiHealth, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type ModelChoice, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type RevisionEntry, type RevisionInfo, type StageId, type StageStatus, controlIssues, controlKind, fitControls, sparseControls, controlsEmpty, type ControlsSpec, type Difficulty } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -54,7 +13,6 @@ interface MockJob {
   editToken: string;
   createdAt: number;
   summary: string;
-  /** #8: a kind of game the engine cannot make yet (mock: "tower defense" in the prompt). */
   notice?: string;
   questions: OnboardingQuestion[];
   refused?: string;
@@ -64,21 +22,16 @@ interface MockJob {
   shots?: Shot[];
   failAtVerify: boolean;
   repair: boolean;
-  /** "[reuse]": the job reports what it reused from similar published games. */
   reuse: boolean;
-  /** "[draft]": the game stays an unpublished draft, like one made before automatic publishing. */
   draft: boolean;
   gameId?: string;
   mature?: MatureInfo;
   notes?: string;
-  /** Plan review: when the current plan is (or was) ready, the revisions asked for and the count. */
   review?: boolean;
   planReadyAt?: number;
   planChanges?: string[];
   planRound?: number;
-  /** Set only when the job runs on an offered model other than the default. */
   model?: ModelChoice;
-  /** The design sheet's controls, as the server stores them. */
   controls?: ControlsSpec;
 }
 
@@ -88,32 +41,24 @@ interface MockGame {
   editToken: string;
   title: string;
   tagline: string;
-  /** Counted edits, oldest first; the running one; requests made (for the daily cap). */
   history?: RevisionEntry[];
   activeRevision?: string;
   attempts?: number[];
-  /** Revision jobs started for this game, any outcome (the server's `revjobs#<gameId>`). */
   jobs?: number;
-  /** The game's own controls (POST /games/:id/controls); the fake CDN serves them in the bundle. */
   controls?: ControlsSpec;
 }
 
-/** A revision job of a game: derived from timestamps on every read, like a build job. */
 interface MockRevision {
   id: string;
   gameId: string;
   n: number;
   prompt: string;
   startedAt: number;
-  /** "refused" here is the late kind: the whole-game limits check after the rewrite and the playtest, which uses an edit (code review 5, finding 1). */
   ends: "published" | "unsupported" | "unproven" | "unchanged" | "failed" | "refused";
-  /** Set once its result was applied to the game (published) or the game was released. */
   settled?: boolean;
   version?: number;
   changes?: string[];
-  /** It took one of the game's edits when it ended (published, and no other edit counted first). */
   counted?: boolean;
-  /** A published result dropped because another edit was counted first. */
   superseded?: boolean;
 }
 
@@ -123,7 +68,6 @@ interface MockDb {
   revisions: Map<string, MockRevision>;
 }
 
-/** Scales the whole simulated timeline (tests use a large value). */
 const SPEED = Number(process.env.MOCK_API_SPEED ?? "1") || 1;
 
 const STAGE_LABELS: Record<StageId, string> = {
@@ -137,7 +81,6 @@ const STAGE_LABELS: Record<StageId, string> = {
   publish: "Binding the book",
 };
 
-/** Seconds after start. Verify pauses at `shotsWait` until the client uploads shots. */
 const T = {
   brief: [0, 3.5],
   skeleton: [3.5, 8],
@@ -151,7 +94,6 @@ const T = {
   reveals: { title: 2.6, cast: 5.5, regions: 7, card: 11, notes: [4, 8.5, 12, 15] },
 } as const;
 
-/** Read per request so tests can change them. */
 function mockModels(): ModelChoice[] {
   const raw = process.env.MOCK_API_MODELS ?? "savant";
   return raw.split(",").map((m) => m.trim()).filter((m): m is ModelChoice => m === "savant");
@@ -163,15 +105,12 @@ const WEIGHTS: Record<StageId, number> = { intake: 5, brief: 15, skeleton: 20, f
 function db(): MockDb {
   const g = globalThis as unknown as { __genMockDb?: MockDb };
   if (!g.__genMockDb) g.__genMockDb = seed();
-  // A db kept across a hot reload from before revisions existed.
   g.__genMockDb.revisions ??= new Map();
   return g.__genMockDb;
 }
 
 const rid = (n = 10) =>
   Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
-
-/* -------------------------------------------------------------- seed data */
 
 const SEED_GAMES: { id: string; fixture: FixtureKey; art: string; title: string; tagline: string; synopsis?: string; hoursAgo: number; themes?: MatureTheme[] }[] = [
   { id: "emberwake", fixture: "side_emberwake", art: "ember", title: "", tagline: "", hoursAgo: 1 },
@@ -202,7 +141,6 @@ function seed(): MockDb {
 }
 
 function makeRecord(id: string, spec: GameSpec, fixture: FixtureKey, art: string, title: string, tagline: string, published: boolean, createdAt: number, mature?: MatureInfo, difficulty: Difficulty = spec.meta.difficulty): GameRecord {
-  // As the server: a published game has version 1 or more; an old draft has version 0.
   return {
     ...(mature?.confirmed ? { mature: true, themes: mature.themes } : {}),
     difficulty,
@@ -220,8 +158,6 @@ function makeRecord(id: string, spec: GameSpec, fixture: FixtureKey, art: string
     createdAt,
   };
 }
-
-/* ----------------------------------------------------------------- intake */
 
 const TOP_WORDS = /\b(top[- ]?down|dungeon|crawl|arena|surviv|waves?|town|village|garden|maze|library|letters?|deliver|farm|island)/i;
 
@@ -276,10 +212,8 @@ const MOCK_HARD = /\b(hard|brutal|punishing|challenging)\b/i;
 const MOCK_EASY = /\b(easy|relaxing|cosy|cozy|for (a |my )?(kid|child))\b/i;
 const DIFFICULTIES: readonly Difficulty[] = ["relaxed", "standard", "tough"];
 
-/** What the human stage of verification would say, as the server's fixture pipeline words it. */
 export function mockPlaytestLine(difficulty: Difficulty, boss: string | undefined): string {
   const level = { relaxed: "relaxed", standard: "balanced", tough: "tough" }[difficulty];
-  // The engine's own words for who played (TEST_PLAYER in @gen/spec), with what a test player is said once.
   const who = `our ${TEST_PLAYER[PROFILE_FOR[difficulty]]}, ${TEST_PLAYER_NOTE},`;
   const tries = { relaxed: "first", standard: "second", tough: "third" }[difficulty];
   return boss ? `Playtested for a ${level} game: ${who} beat ${boss} on the ${tries} try.` : `Playtested for a ${level} game: ${who} finished it.`;
@@ -325,7 +259,6 @@ function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
     },
     { ...feel, kind: "one", group: "Play", help: "Decides how it feels in your hands." },
     {
-      // Always asked, up front, as on the real sheet.
       id: "difficulty",
       kind: "one",
       group: "Play",
@@ -385,8 +318,6 @@ function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
   ];
 }
 
-/* ------------------------------------------------------------ plan review */
-
 const PLAN_SECONDS = 3;
 
 function planFor(m: MockJob): GamePlan {
@@ -408,13 +339,10 @@ function planFor(m: MockJob): GamePlan {
 
 const REFUSED_TEXT = /\brefuse\b/i;
 
-/* ------------------------------------------------------------- simulation */
-
 function stage(id: StageId, status: StageStatus["status"], ms?: number, note?: string): StageStatus {
   return { id, label: STAGE_LABELS[id], status, ms, note };
 }
 
-/** Span [a, b] seconds after start at elapsed t: status, fraction done, duration ms. */
 function span(t: number, a: number, b: number): { status: StageStatus["status"]; frac: number; ms?: number } {
   if (t < a) return { status: "pending", frac: 0 };
   if (t >= b) return { status: "done", frac: 1, ms: Math.round((b - a) * 1000) };
@@ -445,7 +373,6 @@ function revealFor(m: MockJob, t: number): Reveal {
   return r;
 }
 
-/** Derive the public Job for a mock job at time `now`. Exported for tests. */
 export function computeJob(m: MockJob, now: number, games: Map<string, MockGame> = db().games): Job {
   const base = {
     id: m.id,
@@ -488,7 +415,6 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
   const fill = span(t, T.fill[0], T.fill[1]);
   const assets = span(t, T.assets[0], T.assets[1]);
 
-  // Verify runs until the shots pause, then resumes once shots arrive.
   const afterShots = m.shotsAt !== undefined ? ((now - m.shotsAt) / 1000) * SPEED : -1;
   let verify: ReturnType<typeof span>;
   let needsShots = false;
@@ -547,9 +473,7 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     if (!m.gameId) {
       m.gameId = `${(reveal.title ?? "game").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${rid(5)}`;
       const spec = FIXTURES[m.fixture];
-      // As the pipeline: the sheet's controls fitted to the kind of game made.
       const controls = m.controls ? fitControls(controlKind(spec), m.controls) : {};
-      // Every finished game is published when its job finishes, unless the "[draft]" hook asks for an old-style draft.
       const record = makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, !m.draft, now, m.mature, chosenDifficulty(m));
       games.set(m.gameId, {
         fixture: m.fixture,
@@ -572,11 +496,8 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     pct: Math.min(status === "done" ? 100 : 99, pct),
     reveal,
     gameId: status === "done" ? m.gameId : undefined,
-    // Once done: what the playtests found for the chosen difficulty, as the server's job.playtest.
     ...(status === "done" ? { playtest: { difficulty: chosenDifficulty(m), line: mockPlaytestLine(chosenDifficulty(m), FIXTURES[m.fixture].bosses.at(-1)?.name) } } : {}),
-    // "[repair]" builds show what the repair cut, as a real job's `changes` does (#3).
     ...(status === "done" && m.repair ? { changes: ["A place was cut to make the game playable: the second region.", "Cut to make the game playable: a side quest the bots could not finish."] } : {}),
-    // "[reuse]" builds say what they reused from similar published games, as a real job's `reuse` does.
     ...(status === "done" && m.reuse ? { reuse: { lines: MOCK_REUSE, games: 2, art: 5, sprites: 1, combinations: 1 } } : {}),
     draftBundleUrl: needsShots ? `/api/mock-cdn/bundles/${m.fixture}.json` : undefined,
     cost: { usd: Number((0.02 * Math.min(t, 20)).toFixed(3)), tokensIn: Math.round(t * 4200), tokensOut: Math.round(t * 900), images: t >= T.reveals.card ? 1 : 0 },
@@ -593,8 +514,6 @@ const MOCK_REUSE = [
   "Reused 1 sprite made for a similar game instead of drawing a new one.",
   "Started from an enemy mix that bots finished in a similar game.",
 ];
-
-/* ----------------------------------------------------------------- routes */
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -613,11 +532,9 @@ function bundleFor(fixture: FixtureKey, controls?: ControlsSpec): GameBundle {
   return { spec, assets: { base: "/api/mock-cdn/library", slots: {}, assets: {} }, balance: {} };
 }
 
-/** A game with its own controls gets its own bundle URL; the version keeps each save's URL new. */
 const controlsUrl = (fixture: FixtureKey, gameId: string, version: number | string) =>
   `/api/mock-cdn/bundles/${fixture}.json?game=${encodeURIComponent(gameId)}&v=${version}`;
 
-/** Same signature as `handleApi` from @gen/server. */
 export async function handleMockApi(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
@@ -625,7 +542,6 @@ export async function handleMockApi(req: Request): Promise<Response> {
   const method = req.method.toUpperCase();
   const now = Date.now();
 
-  // Fake CDN.
   if (parts[0] === "mock-cdn") {
     if (parts[1] === "bundles" && parts[2]) {
       const key = parts[2].replace(/\.json$/, "") as FixtureKey;
@@ -645,6 +561,8 @@ export async function handleMockApi(req: Request): Promise<Response> {
     const health: ApiHealth = { ok: true, storage: "memory", pipeline: "mock", ...(mockAccessCode() ? { accessCode: true } : {}), ...(models.length ? { models } : {}) };
     return json(health);
   }
+
+  if (parts[0] === "variants" && parts.length === 1 && method === "GET") return json({ sets: [] });
 
   if (parts[0] === "jobs") {
     if (parts.length === 1 && method === "POST") {
@@ -682,7 +600,6 @@ export async function handleMockApi(req: Request): Promise<Response> {
           m.planRound = 0;
           m.planReadyAt = now + (PLAN_SECONDS * 1000) / SPEED;
         } else m.startedAt = now;
-        // As the server: the confirmation counts only when themes were found.
         if (m.mature && mature === true) m.mature = { ...m.mature, confirmed: true, confirmedAt: now };
       }
       return json({ job: computeJob(m, now, games) });
@@ -702,7 +619,6 @@ export async function handleMockApi(req: Request): Promise<Response> {
       } else m.startedAt = now;
       return json({ job: computeJob(m, now, games) });
     }
-    // The started mark only stretches the real server's wait; the mock never stops waiting.
     if (parts[2] === "shots" && parts[3] === "started" && method === "POST") return json({ job: computeJob(m, now, games) });
     if (parts[2] === "shots" && method === "POST") {
       const { shots } = await body<{ shots: Shot[] }>(req);
@@ -725,7 +641,6 @@ export async function handleMockApi(req: Request): Promise<Response> {
         .filter((r) => r.published && (!before || r.createdAt < before))
         .sort((a, b) => b.createdAt - a.createdAt);
       const list = all.slice(0, limit);
-      // As the server: `next` is the `before` of the older page, present only when there is one.
       return json({ games: list, ...(all.length > limit && list.length ? { next: list[list.length - 1]!.createdAt } : {}) });
     }
     const g = parts[1] ? games.get(parts[1]) : undefined;
@@ -736,7 +651,6 @@ export async function handleMockApi(req: Request): Promise<Response> {
       return json({ game: token && token === g.editToken ? { ...g.record, revisions: revisionInfo(g) } : g.record });
     }
     if (parts[2] === "revise" && method === "POST") return revise(g, await body<{ editToken: string; prompt: string }>(req), now, games);
-    // Kept for drafts made before automatic publishing; a finished game is already published.
     if (parts[2] === "publish" && method === "POST") {
       const { editToken } = await body<{ editToken: string }>(req);
       if (editToken !== g.editToken) return json({ error: "Only the game's creator can publish it." }, 403);
@@ -744,7 +658,6 @@ export async function handleMockApi(req: Request): Promise<Response> {
       return json({ game: g.record });
     }
     if (parts[2] === "controls" && method === "POST") {
-      // As the server: the token in the x-edit-token header only; a body value is ignored.
       const { controls } = await body<{ controls: ControlsSpec }>(req);
       const editToken = req.headers.get("x-edit-token");
       if (!editToken) return json({ error: "Saving the game's controls needs the edit token in the x-edit-token header.", code: "unauthorized" }, 401);
@@ -755,7 +668,6 @@ export async function handleMockApi(req: Request): Promise<Response> {
       if (issue) return json({ error: issue.message, code: "bad_request" }, 400);
       const sparse = sparseControls(kind, controls);
       g.controls = controlsEmpty(sparse) ? undefined : sparse;
-      // A published game gets a new version; a draft stays a draft, as on the server.
       const version = g.record.published ? g.record.version + 1 : g.record.version;
       g.record = { ...g.record, version, specUrl: controlsUrl(g.fixture, g.record.id, g.record.published ? version : `draft-${now}`) };
       return json({ game: g.record });
@@ -766,11 +678,8 @@ export async function handleMockApi(req: Request): Promise<Response> {
   return notFound("route");
 }
 
-/* -------------------------------------------------------------- revisions */
-
 const revSeconds = () => Number(process.env.MOCK_API_REVISE_SECONDS ?? "12") || 12;
 
-/** Fractions of the revision's run: [start, end] per stage. */
 const REV_STAGES: { id: StageId; label: string; span: [number, number]; note: string }[] = [
   { id: "intake", label: "Reading your change", span: [0, 0.15], note: "Working out what the request touches" },
   { id: "fill", label: "Rewriting", span: [0.15, 0.55], note: "Rewriting only the parts you asked about" },
@@ -780,7 +689,6 @@ const REV_STAGES: { id: StageId; label: string; span: [number, number]; note: st
 
 function revisionInfo(g: MockGame): RevisionInfo {
   const history = g.history ?? [];
-  // As the server: the running edit is counted from the moment it starts (and given back if it ends in a way that does not count).
   return {
     used: history.length + (g.activeRevision ? 1 : 0), limit: REVISION_LIMITS.perGame, history,
     attempts: g.jobs ?? 0, attemptLimit: REVISION_LIMITS.jobsPerGame,
@@ -788,7 +696,6 @@ function revisionInfo(g: MockGame): RevisionInfo {
   };
 }
 
-/** Apply ended revisions of a game (publish, or release the lock) before anyone reads it. */
 function settleRevisions(g: MockGame, now: number, games: Map<string, MockGame>): void {
   const id = g.activeRevision;
   const r = id ? db().revisions.get(id) : undefined;
@@ -800,13 +707,10 @@ function mockChanges(prompt: string): string[] {
   return [`Changed as you asked: ${asked.length > 140 ? asked.slice(0, 137) + "…" : asked}.`, "Names, places and the story are as they were."];
 }
 
-/** Derive the public Job of a revision at time `now`, publishing it once when it ends. Exported for tests. */
 export function computeRevision(r: MockRevision, now: number, games: Map<string, MockGame> = db().games): Job {
   const g = games.get(r.gameId);
   const frac = Math.max(0, ((now - r.startedAt) / 1000) * SPEED) / revSeconds();
-  // An unsupported request stops after reading it; an unproven one at the playtest.
   const stopAt = r.ends === "unsupported" ? REV_STAGES[0].span[1] : r.ends === "unchanged" ? REV_STAGES[1].span[1] : r.ends === "published" ? Infinity : REV_STAGES[2].span[1];
-  // As the server: what the job says about the count once it has ended (JobRevision.counted).
   const uses = revisionCounts(r.ends);
   const ended = frac >= Math.min(1, stopAt);
   const stages: StageStatus[] = REV_STAGES.map((st) => {
@@ -832,7 +736,6 @@ export function computeRevision(r: MockRevision, now: number, games: Map<string,
   if (!r.settled && g) {
     r.settled = true;
     if (g.activeRevision === r.id) delete g.activeRevision;
-    // As the server: count (and publish) only when no other edit was counted first.
     if (uses && (g.history?.length ?? 0) === r.n - 1) {
       r.counted = true;
       const version = g.record.version + 1;

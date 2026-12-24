@@ -1,12 +1,3 @@
-/**
- * How often the human stage's verdict is each kind over stored regional games, at three difficulties (stream G).
- *   pnpm --filter @gen/verify exec tsx scripts/verdict-table.ts --list               candidate games after dedupe
- *   pnpm --filter @gen/verify exec tsx scripts/verdict-table.ts [--every=k] [--offset=o] [--limit=n]
- *   pnpm --filter @gen/verify exec tsx scripts/verdict-table.ts --summarize out.jsonl   summary from earlier lines
- * Games: smoke results (every folder), study bundles, verify's dynamic fixtures and the two regional spec fixtures;
- * open worlds are skipped and identical specs (ignoring meta.difficulty) are measured once. Prints one JSON line per
- * (game, difficulty), games one at a time, then a summary.
- */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative } from "node:path";
@@ -41,7 +32,6 @@ function candidates(): { name: string; spec: GameSpec }[] {
   const out: { name: string; spec: GameSpec }[] = [];
   const add = (name: string, spec: GameSpec) => {
     if (spec.open) return;
-    // Compared without the difficulty: the same game made at another difficulty is one game here.
     const c = { ...structuredClone(spec), meta: { ...spec.meta, difficulty: undefined } };
     const h = createHash("sha1").update(JSON.stringify(c)).digest("hex");
     if (seen.has(h)) return;
@@ -56,7 +46,6 @@ function candidates(): { name: string; spec: GameSpec }[] {
       if (!s || typeof s !== "object" || !s.meta) continue;
       add(f, parseSpec(s));
     } catch {
-      // Not a spec (summaries, probes) or a spec that no longer parses: skipped.
     }
   }
   return out;
@@ -132,8 +121,6 @@ if (sumFile) {
     console.log(`${all.length} regional games after dedupe`);
   } else {
     const every = Number(arg("every") ?? 1), offset = Number(arg("offset") ?? 0), limit = Number(arg("limit") ?? Infinity);
-    // --stride=k orders every game as offsets 0, k, 2k, ..., then 1, k+1, ...: a run stopped early has still measured a
-    // deterministic every-k-th sample of the sorted list.
     const stride = Number(arg("stride") ?? 0);
     const order = stride > 1 ? Array.from({ length: stride }, (_, o) => all.filter((_, i) => i % stride === o)).flat() : all;
     const only = arg("only")?.split(",");

@@ -1,9 +1,3 @@
-/**
- * ambush: LIFE.ambushSize hostiles of the district close in on the player from out of
- * sight. The card announces them the moment they appear, at least LIFE.eventMin tiles
- * away, so the player has time to fight or leave. Done when every one is down (reward),
- * missed when the player gets well away or time runs out.
- */
 import { LIFE } from "@gen/spec";
 import { setAnim } from "../../../entity";
 import { steer } from "../../../ai/helpers";
@@ -13,9 +7,7 @@ import { eventHostile, hostilePool, part, pick, pointNear, reward, specHasHostil
 import { hostileSpawnOk } from "../../core";
 import { enemyPlural, sentence, whereFrom } from "../texts";
 
-/** Beyond this distance they walk in themselves; inside it their own AI fights. */
 const CLOSE = 18;
-/** Aggro range given to ambushers, so their own AI takes over once they see the player. */
 const AGGRO = 22;
 
 export const AMBUSH: EventImpl = {
@@ -47,7 +39,6 @@ export const AMBUSH: EventImpl = {
       left++;
       const d = Math.hypot(p.x - e.x, p.y - e.y);
       if (d < 70) far = false;
-      // Closing in: walk toward the player until near enough for their own AI.
       if (d > CLOSE && !e.telegraphs.length) {
         steer(e, g, p.x, p.y, e.ai.speed ?? 3);
         moveBody(g.grid, null, e, e.vx * g.dt, e.vy * g.dt);

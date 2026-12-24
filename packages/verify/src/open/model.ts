@@ -1,31 +1,3 @@
-/**
- * The open-world part of the progression model (docs/OPENWORLD.md, "Progression solver").
- *
- * Built once per spec with `open`; `buildModel` hangs it on `Model.open`. It turns the
- * open tables into what the search needs: tool items and their tiers, natural mining
- * sources, recipes by output, mission metadata with where each mission is offered, the
- * vehicles the player can come by, and the factions whose reputation matters.
- *
- * Modelling assumptions (the search and the explainer rely on them):
- * - Districts are regions as before; their beats never block (an open area has no order),
- *   so everything in a reached district is reachable.
- * - A natural block is a source of its drops in every reached district it grows in (no
- *   regions means every district) once the player holds a tool of its kind at its tier
- *   (tier 0 needs no tool). Natural resources are renewable: abundance is checked
- *   separately by the supply estimate, so the search never counts them.
- * - A crafted item is renewable when all its inputs are; otherwise crafting consumes the
- *   inputs and is a choice. A station is usable when its block's placing item is held
- *   (the player can place it at home) or the block grows in a reached district.
- * - Missions are offered while their requirements hold, at a giver or place the player
- *   has reached. Play keeps one mission active at a time, but abandoning is always
- *   possible, so every order of missions is playable; the search lets accepted missions
- *   run side by side instead of modelling abandon (the same orders, far fewer states).
- * - Finishing a gather stage leaves the item in hand (renewable), finishing a craft stage
- *   the crafted item.
- * - Money from missions is the reward tier in ECONOMY; a repeatable activity with a
- *   reward makes money renewable once done.
- * - Reputation is tracked only for factions some gate, condition or trigger reads.
- */
 import {
   ECONOMY, FACTION, type Block, type GameSpec, type Gate, type Mission, type Recipe, type Vehicle,
 } from "@gen/spec";
@@ -34,7 +6,6 @@ import { wildMines } from "./wild";
 export interface MineSource {
   block: string;
   index: number;
-  /** Districts it grows in. */
   regions: string[];
   tool: string;
   tier: number;
@@ -45,48 +16,35 @@ export interface MissionInfo {
   quest: string;
   index: number;
   mission: Mission;
-  /** Region where the mission is offered ("" when the giver or place is unknown). */
   region: string;
 }
 
 export interface OpenModel {
   districts: Set<string>;
   currency: string;
-  /** Value of one currency item, to turn money into item counts. */
   currencyValue: number;
-  /** Tool item id to its kind and tier. */
   tools: Map<string, { kind: string; tier: number }>;
-  /** Vehicle-ownership item id to vehicle id. */
   vehicleItems: Map<string, string>;
-  /** Blueprint item id to recipe id. */
   blueprints: Map<string, string>;
   blocks: Map<string, Block>;
   mines: MineSource[];
   recipes: Map<string, Recipe>;
-  /** Item id to the recipes that make it. */
   recipesFor: Map<string, Recipe[]>;
   missions: Map<string, MissionInfo>;
   vehicles: Map<string, Vehicle>;
-  /** Vehicles that stand parked or drive in traffic, by district. */
   ambientVehicles: Map<string, string[]>;
   startVehicle: string;
-  /** A law faction answers crimes (escape objectives and wanted triggers make sense). */
   wanted: boolean;
-  /** Starting reputation of tracked factions. */
   repStart: Map<string, number>;
-  /** Enemies met in a district besides its mix: faction members on their turf. */
   districtFoes: Map<string, string[]>;
-  /** Enemies the law sends when wanted. */
   lawFoes: string[];
 }
 
 const ATTITUDE = { hostile: -50, neutral: 0, friendly: 50 } as const;
 
-/** Reputation points of a tier -3..3. */
 export const repPoints = (tier: number): number =>
   tier === 0 ? 0 : Math.sign(tier) * FACTION.repTier[Math.min(3, Math.abs(tier)) - 1]!;
 
-/** Money of a reward tier 0..5. */
 export const rewardMoney = (tier: number): number => ECONOMY.reward[Math.max(0, Math.min(5, Math.abs(tier)))]! * Math.sign(tier || 1);
 
 export const isDistrict = (r: { layout: string }) => r.layout === "top_open";

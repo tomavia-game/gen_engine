@@ -59,7 +59,6 @@ function leadsToChoice(d: Dialogue, from: string): boolean {
   return false;
 }
 
-/** Give a flag that a rule, a condition or the win reads and nothing sets to the one option that means it. */
 export function joinChoiceFlags(spec: GameSpec, fix: (msg: string) => void): void {
   if (spec.open) return;
   const uses = flagUses(spec);
@@ -140,7 +139,6 @@ function closingText(spec: GameSpec, d: Dialogue, c: Choice, flags: string[]): s
   return clip(text, ACTION_TEXT_MAX);
 }
 
-/** Open a boss's own choice, written in a conversation nothing opens, after that boss falls, and make the win wait for it. */
 export function settleBossChoice(spec: GameSpec, fix: (msg: string) => void): void {
   if (spec.open || !spec.bosses.length) return;
   for (const r of spec.rules) if (r.on === "timer" && r.do.length === 1 && r.do[0]!.do === "start_dialogue" && r.id === `open_${r.do[0]!.ref}`.slice(0, ID_MAX) && r.if.some((c) => spec.bosses.some((b) => c.ref === `${b.id}${FALLEN}`.slice(0, ID_MAX)))) r.n = OPEN_AFTER;

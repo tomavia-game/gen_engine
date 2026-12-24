@@ -1,8 +1,3 @@
-/**
- * Player weapons, keyed by WEAPON_KINDS id. Three slots map to the Attack,
- * Secondary and Special buttons. Presses are buffered (FEEL.inputBuffer) so an
- * attack pressed slightly early still fires; melee combos queue the next hit.
- */
 import { ARSENAL, Button, WEAPON_DAMAGE, t5, type Weapon } from "@gen/spec";
 import type { Swing, WeaponSlot } from "../data";
 import type { Entity } from "../entity";
@@ -18,30 +13,20 @@ import { areaDamage, breakTile, spawnZone } from "./zones";
 import { hitObject } from "../objects";
 import { Tile } from "@gen/spec";
 import { MASK } from "../world/grid";
+import { feltShot, slotReady, tickArms } from "../handling/arms";
 
 export interface WeaponImpl {
-  /** Passive weapons act on their own; their button does nothing. */
   passive?: boolean;
   leaves?: "tiles" | "all";
-  /** Extra readiness check (boomerang must be back). */
   ready?(g: Game, slot: WeaponSlot): boolean;
-  /** Buffered press with the cooldown ready. */
   fire?(g: Game, slot: WeaponSlot, ws: WeaponStats, i: number, w: Weapon): void;
-  /** Every world tick while equipped. */
   update?(g: Game, slot: WeaponSlot, ws: WeaponStats, i: number, w: Weapon): void;
   equip?(g: Game, slot: WeaponSlot, ws: WeaponStats, w: Weapon): void;
   unequip?(g: Game, slot: WeaponSlot): void;
 }
 
-/**
- * Ammunition (S3 arsenal, open/crime/arsenal.ts). While no hook is set, or the hook
- * says a weapon has no magazine, weapons never run dry: games without spec.open play
- * exactly as before.
- */
 export interface AmmoHook {
-  /** May slot i fire weapon w now? Called only for a buffered press with the cooldown ready. */
   canFire(g: Game, i: number, w: Weapon): boolean;
-  /** Slot i fired weapon w once: take a round. */
   spent(g: Game, i: number, w: Weapon): void;
 }
 let ammoHook: AmmoHook | null = null;
@@ -49,12 +34,6 @@ export function setAmmoHook(h: AmmoHook | null): void {
   ammoHook = h;
 }
 
-/**
- * Bare hands (open/survival/mining.ts). A player whose Attack weapon does not swing (a bow, a gun) could
- * never work a block: mining watches melee swings. With a hook set, an Attack press that the hook says goes
- * to a block in front becomes a bare-handed swing instead of the shot. The swing has no reach against
- * bodies, so it hurts nobody; it is there for the mining hook to see.
- */
 export type HandHook = (g: Game, dir: number) => boolean;
 let handHook: HandHook | null = null;
 export function setHandHook(h: HandHook | null): void {
@@ -62,24 +41,16 @@ export function setHandHook(h: HandHook | null): void {
 }
 const MELEE_KINDS = new Set(["melee_swing", "melee_thrust", "melee_spin"]);
 
-/** The swing of an empty hand at a block: short, without damage or reach. */
 function handSwing(g: Game, slot: WeaponSlot, i: number, w: Weapon, dir: number): void {
   faceDir(g, dir);
   const dur = FEEL.swingMin;
   g.d.pl.swing = { slot: i, t: 0, dur, dir, combo: 1, final: false, shape: "cone", reach: 0, w: deg(FEEL.topArcDeg) / 2, dmg: 0, kb: 0, element: "none", hits: [], weapon: w.id };
   slot.cd = slot.cdMax = dur;
-  // The weapon id stays a real one for whoever looks it up; the kind says it is a swing, not a shot.
   g.emit({ t: "attack", id: g.player.id, weapon: w.id, kind: "melee_swing", x: g.player.x, y: chest(g), dir, combo: 1 });
 }
 
 const BUTTONS = [Button.Attack, Button.Secondary, Button.Special];
 const HOLD_REPEAT = new Set(["ranged_shot", "thrown_bomb", "boomerang", "ranged_auto", "ranged_spray"]);
-/**
- * Melee kinds that also repeat while held in an open world, at the weapon's own rate (the
- * same swings fast tapping gives). Chopping trees and mining rock with held swings is
- * most of a survival game; regional games keep tap-only melee, whose combo timing and
- * bot balance were tuned for presses.
- */
 const OPEN_HOLD_REPEAT = new Set(["melee_swing", "melee_thrust", "melee_spin"]);
 const q: Entity[] = [];
 
@@ -100,8 +71,6 @@ function faceDir(g: Game, dir: number): void {
   g.d.pl.aimDir = dir;
 }
 
-/* ------------------------------------------------------------------ melee */
-
 function melee(shape: Swing["shape"]): WeaponImpl {
   return {
     fire(g, slot, ws, i, w) {
@@ -110,7 +79,8 @@ function melee(shape: Swing["shape"]): WeaponImpl {
       const max = Math.max(1, Math.min(3, w.count));
       const combo = slot.comboT > 0 && slot.combo > 0 && slot.combo < max ? slot.combo + 1 : 1;
       const final = max > 1 && combo === max;
-      const dur = clamp(ws.cd * FEEL.swingFrac, FEEL.swingMin, FEEL.swingMax);
+      const heft = g.handling ? g.handling.weapons.melee : null;
+      const dur = clamp(ws.cd * FEEL.swingFrac, FEEL.swingMin, FEEL.swingMax) * (heft ? heft.swing : 1);
       const dir = aimDir(g, ws.reach + 2);
       faceDir(g, dir);
       const reach = shape === "line" ? ws.reach * FEEL.thrustReachMul : shape === "cone" ? ws.reach + 0.4 : ws.reach;
@@ -122,13 +92,13 @@ function melee(shape: Swing["shape"]): WeaponImpl {
       };
       slot.combo = final || max === 1 ? 0 : combo;
       slot.comboT = dur + FEEL.comboWindow;
-      slot.cd = slot.cdMax = final || max === 1 ? ws.cd : dur * 0.75;
-      // A small lunge sells the swing.
+      slot.cd = slot.cdMax = final || max === 1 ? ws.cd * (heft ? heft.swing : 1) : dur * 0.75;
       if (g.side) {
         if (p.grounded && Math.abs(Math.cos(dir)) > 0.5) p.vx += Math.sign(Math.cos(dir)) * FEEL.lungeSide;
       } else {
-        p.vx += Math.cos(dir) * FEEL.lungeTop;
-        p.vy += Math.sin(dir) * FEEL.lungeTop;
+        const lunge = FEEL.lungeTop * (heft ? heft.lunge : 1);
+        p.vx += Math.cos(dir) * lunge;
+        p.vy += Math.sin(dir) * lunge;
       }
       emitAttack(g, w, dir, combo);
     },
@@ -191,7 +161,6 @@ function meleeHits(g: Game, sw: Swing): void {
       if (g.side && sw.dir > 1.2 && sw.dir < 1.95) pogo = true;
     }
   }
-  // Breakable tiles inside the swing.
   const r = Math.ceil(sw.reach);
   for (let cy = Math.floor(oy) - r; cy <= Math.floor(oy) + r; cy++)
     for (let cx = Math.floor(ox) - r; cx <= Math.floor(ox) + r; cx++) {
@@ -199,7 +168,6 @@ function meleeHits(g: Game, sw: Swing): void {
       if (inShape(sw, cx + 0.5 - ox, cy + 0.5 - oy, 0.5)) breakTile(g, cx, cy);
     }
   if (pogo) {
-    // Downward strike in the air bounces off what it hits.
     p.vy = -g.env.jumpSpeed * FEEL.stompBounceMul;
     g.d.pl.jumping = true;
     g.d.pl.cut = false;
@@ -208,10 +176,9 @@ function meleeHits(g: Game, sw: Swing): void {
   }
 }
 
-/* ----------------------------------------------------------------- ranged */
-
 function shoot(g: Game, ws: WeaponStats, w: Weapon, dir: number, dmgMul = 1, rMul = 1, extraPierce = 0, speedMul = 1): void {
   const p = g.player;
+  if (g.handling && w.kind !== "auto_shot") dir = feltShot(g, g.handling, dir);
   const n = Math.max(1, ws.count);
   const spread = ws.spread > 0 ? ws.spread : n > 1 ? 10 * (n - 1) : 0;
   const ox = p.x + Math.cos(dir) * 0.4;
@@ -241,10 +208,8 @@ const rangedShot: WeaponImpl = {
   },
 };
 
-/** Shots per second of a hold-to-fire weapon (ranged_auto, and the pulses of ranged_spray). */
 const autoCd = (w: Weapon) => 1 / t5(ARSENAL.autoRate, w.speed);
 
-/** ranged_auto: fires while held at ARSENAL.autoRate[speed]; each shot wanders within the weapon's spread. */
 const rangedAuto: WeaponImpl = {
   fire(g, slot, ws, _i, w) {
     const base = aimDir(g, ws.range);
@@ -256,13 +221,8 @@ const rangedAuto: WeaponImpl = {
   },
 };
 
-/** Half-angle of a spray cone when the weapon gives no spread. */
 const SPRAY_HALF_DEG = 22;
 
-/**
- * ranged_spray: a short cone in front of the player that hurts everything in it, one
- * pulse per auto-fire period while held. Walls stop it (line of sight from the nozzle).
- */
 const rangedSpray: WeaponImpl = {
   leaves: "all",
   fire(g, slot, ws, _i, w) {
@@ -481,7 +441,6 @@ export function playerBreaks(g: Game, what: "tiles" | "crates"): boolean {
   });
 }
 
-/** Sync slots with state.player.weapons; (re)equip passive weapons. Called from recalcPlayer. */
 export function equipSlots(g: Game): void {
   const wv = g.d.state.player.weapons;
   const ids = [wv.primary, wv.secondary, wv.special];
@@ -504,7 +463,6 @@ export function equipSlots(g: Game): void {
       const impl = WEAPON_IMPLS[w.kind];
       if (impl?.equip) {
         const fake = statsFor(g, w);
-        // Re-equip passive weapons when their orb count changes or nothing is out.
         const want = w.kind === "orbit" ? Math.max(1, fake.count) : 1;
         if (slot.orbs.length !== want || slot.orbs.some((o) => !g.get(o))) impl.equip(g, slot, fake, w);
       }
@@ -523,10 +481,11 @@ function statsFor(g: Game, w: Weapon): WeaponStats {
 export function updateWeapons(g: Game): void {
   const P = g.d.pl;
   const p = g.player;
+  const H = g.handling;
+  if (H) tickArms(g, H);
   if (!p.alive) return;
   const dt = g.dt;
   if (P.swing) updateSwing(g);
-  // Open-world build mode (S4): Attack and Secondary place and take down blocks; nothing fires.
   const building = !!g.d.state.open?.build;
   const canAct = !building && P.dashT <= 0 && P.pound === 0 && !P.climbing && P.hurtLock <= 0 && p.stunT <= 0;
   for (let i = 0; i < 3; i++) {
@@ -545,13 +504,13 @@ export function updateWeapons(g: Game): void {
       slot.buf = 0;
       continue;
     }
-    // Holding the button keeps firing shots (friendlier on touch); regional melee needs presses for combos.
     if (building) {
       slot.buf = 0;
       continue;
     }
     const repeat = HOLD_REPEAT.has(slot.kind) || (!!g.spec.open && OPEN_HOLD_REPEAT.has(slot.kind));
     if (repeat && g.held(BUTTONS[i]!)) slot.buf = Math.max(slot.buf, dt);
+    if (H && !slotReady(g, i)) continue;
     if (slot.buf > 0 && slot.cd <= 0 && canAct && (!P.swing || P.swing.slot === i) && (impl.ready?.(g, slot) ?? true)) {
       slot.buf = 0;
       if (i === 0 && handHook && !MELEE_KINDS.has(slot.kind) && !g.side) {

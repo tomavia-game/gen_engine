@@ -1,8 +1,3 @@
-/**
- * Round C, #50: an item whose text promises a reward for collecting a set of it, in a game where nothing reads
- * the item (the quest that counted it was cut; the chests and the text stayed). The bundles are the published
- * ones under docs/study/2026-12-16/data/.
- */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,7 +29,6 @@ describe("a reward promised for a set of an item nothing reads", () => {
   });
 });
 
-/** The independent reading of the certain hits (2026-12-16) found three gifts and one cook line called unkept that are kept. */
 describe("gifts and cooking the reader found true", () => {
   const smoke = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "pipeline", "smoke-results");
   const find = (dir: string, start: string): GameSpec => {

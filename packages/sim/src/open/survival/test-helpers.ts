@@ -1,4 +1,3 @@
-/** Shared helpers for survival's tests (not part of the public API). */
 import { Button, Tile, type BuiltWorld, type GameSpec, type SimEvent } from "@gen/spec";
 import { Game } from "../../game";
 import { run } from "../../testing";
@@ -8,7 +7,6 @@ import { withBlocks, type LayerOptions } from "./testlayer";
 
 export const VALE = "open_sundered_vale";
 
-/** The survival fixture without its quests, rules and intro (missions are S5's) and without the fleshing-out systems (wild/ adds its own copy). */
 export function valeSpec(mut?: (s: GameSpec) => void): GameSpec {
   return openSpec(VALE, true, (s) => {
     plain(s);
@@ -24,11 +22,6 @@ export function valeGame(spec = valeSpec(), seed = 1, layer: LayerOptions = {}):
   return new Game({ spec, world: valeWorld(spec, seed, layer), seed, autostart: true });
 }
 
-/**
- * A game whose player stands in the middle of a cleared 17 x 17 square of open ground off
- * the roads near home, with the given blocks around: [block id, dx, dy] from the centre
- * cell. Returns the game and the centre cell.
- */
 export function arenaGame(blocks: [string, number, number][], items: Record<string, number> = {}, spec = valeSpec()): { g: Game; cx: number; cy: number } {
   const world = valeWorld(spec);
   const area = world.areas.open!;
@@ -55,7 +48,6 @@ export function arenaGame(blocks: [string, number, number][], items: Record<stri
   return { g, cx, cy };
 }
 
-/** Face a cell and swing once (the primary weapon), then wait until the next swing is ready. */
 export function swing(g: Game, x: number, y: number): SimEvent[] {
   const p = g.player;
   p.dir = Math.atan2(y + 0.5 - p.y, x + 0.5 - p.x);
@@ -63,7 +55,6 @@ export function swing(g: Game, x: number, y: number): SimEvent[] {
   return ev.concat(run(g, 24));
 }
 
-/** Swing at a cell until its block is gone (or `max` swings). Returns the swings used, or -1. */
 export function mineOut(g: Game, x: number, y: number, max = 40): number {
   for (let i = 1; i <= max; i++) {
     const ev = swing(g, x, y);

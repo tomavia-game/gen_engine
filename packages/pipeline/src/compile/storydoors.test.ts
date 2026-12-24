@@ -1,7 +1,3 @@
-/**
- * Doors the story opens get a gate (#66), on the shipped Pearls in the Snow (hotel-heron):
- * Lady Vane's and Mr. Finch's doors are opened by rules on story stages but had no gate.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -34,10 +30,8 @@ describe("story doors (#66)", () => {
       expect(rule.do.some((a) => a.do === "set_flag" && a.ref === door.gate!.ref)).toBe(true);
     }
     expect(log.filter((l) => l.startsWith("door ")).length).toBe(2);
-    // The creator reads it (Job.changes, the same path as compile/deciding.ts).
     expect(log).toContain(`${STORY_DOOR_LINE}: ${out.objects.find((o) => o.id === "vane_room_door")!.name}.`);
     expect(codes(out)).not.toContain("object.story_door_ungated");
-    // No new error (the progression solver opens the doors through the rules' set_flag).
     expect(codes(out, "error").filter((c) => !before.includes(c))).toEqual([]);
   });
 
@@ -65,7 +59,6 @@ describe("a door opened by its own use stays usable (review d6)", () => {
       s.quests.push({ ...s.quests[0]!, id: "open_the_cellar", main: false, title: "Open the cellar", stages: [stage(activate, [])], rewards: [], next: "" } as GameSpec["quests"][number]);
       rule("quest_done", "open_the_cellar", 0);
     } else {
-      // A reach of the landmark the door stands at: the stage passes only beyond the door.
       const at = s.objects.find((o) => o.id === "cellar_door")!.at;
       s.quests[0]!.stages.splice(1, 0, stage({ type: "reach", ref: at, to: "", n: 1 } as typeof activate, [open]));
     }
@@ -85,7 +78,6 @@ describe("a door opened by its own use stays usable (review d6)", () => {
       expect(shows(s, "cellar_door")).toEqual([]);
       gateStoryDoors(s, () => {});
       expect(s.objects.find((o) => o.id === "cellar_door")!.gate).toBeUndefined();
-      // The hotel's story doors are still gated.
       for (const id of ["vane_room_door", "finch_room_door"]) expect(s.objects.find((o) => o.id === id)!.gate?.kind).toBe("flag");
     });
   }

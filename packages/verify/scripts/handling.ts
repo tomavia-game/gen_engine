@@ -1,16 +1,3 @@
-/**
- * How a game's vehicles handle, measured headless with scripted input.
- *
- *   pnpm --filter @gen/verify exec tsx scripts/handling.ts <fixture name | bundle.json> [seed] [--json]
- *
- * Builds the game's own world (the bundle's seed unless one is given), finds its
- * longest straight road, and for every land vehicle of the spec drives it there:
- * time to half and to nine tenths of top speed, coasting and braking distances, a
- * right-angle corner at full speed, a head-on crash into a wall and into a parked
- * twin, and the sequence from fatal damage to the blast and what is left afterwards.
- * Ambient traffic and pedestrians are switched off so the numbers are the vehicle's.
- * The table is the before and after record of docs/feedback/streams/c-mechanics.md.
- */
 import { readFileSync } from "node:fs";
 import { Button, Flag, NO_INPUT, parseSpec, type BuiltWorld, type GameSpec, type SimEvent } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -35,7 +22,6 @@ function quietWorld(): BuiltWorld {
   return w;
 }
 
-/** The longest axis-aligned street or avenue: start point, unit direction, length. */
 function straight(w: BuiltWorld): { x: number; y: number; dx: number; dy: number; len: number } {
   const r = w.areas.open!.open!.roads;
   let best = { x: 0, y: 0, dx: 1, dy: 0, len: 0 };
@@ -87,29 +73,22 @@ interface Row {
   coastTime: number;
   brakeDist: number;
   handbrakeDist: number;
-  /** Right-angle corner from top speed: seconds until the heading is within 10 degrees, lowest speed on the way, how far it ran wide. */
   cornerTime: number;
   cornerMinSpeed: number;
   cornerWide: number;
-  /** Steady turning circle radius holding the stick 60 degrees off the nose at full throttle. */
   circleR: number;
-  /** Head-on into a wall at top speed: share of hit points lost, speed just after. */
   wallDmgPct: number;
   wallSpeedAfter: number;
-  /** A 30 degree glance along a wall at top speed with the stick held: share of speed kept a third of a second after the contact, hit points lost, heading change in degrees. */
   glanceKept: number;
   glanceDmgPct: number;
   glanceTurn: number;
-  /** Head-on into a parked twin at top speed. */
   twinDmgPct: number;
   twinPushed: number;
-  /** Seconds from fatal damage to the blast; what remains two seconds later. */
   fuse: number;
   after: string;
   events: string;
 }
 
-/** At top speed along the road at once: a street is too short to measure a stop after a real run-up. */
 function upToSpeed(g: Game, v: Entity, top: number): void {
   v.vx = road.dx * top;
   v.vy = road.dy * top;
@@ -122,7 +101,6 @@ function measure(ref: string): Row | null {
   const st = statsOf(g, v);
   if (st.impl.blocks === undefined || boxBlocked(g, st, v.x, v.y)) return null;
   const top = st.top;
-  // Acceleration.
   let t50 = -1;
   let t90 = -1;
   let t99 = -1;
@@ -133,7 +111,6 @@ function measure(ref: string): Row | null {
     if (t90 < 0 && s >= top * 0.9) t90 = (i + 1) / 60;
     if (t99 < 0 && s >= top * 0.99) t99 = (i + 1) / 60;
   }
-  // Stopping: coast, footbrake (stick straight back), handbrake.
   const stop = (mx: number, my: number, b: number) => {
     g = game();
     v = ride(g, ref, 3);
@@ -147,7 +124,6 @@ function measure(ref: string): Row | null {
   const coast = stop(0, 0, 0);
   const brake = stop(-road.dx, -road.dy, 0);
   const hand = stop(0, 0, Button.Dash);
-  // Corner: at top speed push the stick 90 degrees to the right of travel, on an open stretch (collisions with the kerb included, as a player meets them).
   g = game();
   v = ride(g, ref, 6);
   upToSpeed(g, v, top);
@@ -166,7 +142,6 @@ function measure(ref: string): Row | null {
     if (cornerTime < 0 && dd < (10 * Math.PI) / 180) cornerTime = (i + 1) / 60;
     wide = Math.max(wide, (v.x - cx) * road.dx + (v.y - cy) * road.dy);
   }
-  // Turning circle: free of walls is not guaranteed on a street, so integrate the model's own yaw rate at full throttle instead.
   g = game();
   v = ride(g, ref, 6);
   upToSpeed(g, v, top);
@@ -185,23 +160,18 @@ function measure(ref: string): Row | null {
     }
   }
   const circleR = n ? sp / n / Math.max(1e-6, yaw / n) : -1;
-  // Head-on into a wall: find the first blocking tile to the side of the road and drive straight at it.
   const wall = (angleDeg: number) => {
     g = game();
     g.inject({ godMode: true });
     v = ride(g, ref, Math.min(60, road.len / 2));
-    // Walk sideways from the road until blocked.
     let d = 0;
     while (d < 40 && !boxBlocked(g, st, v.x + px * d, v.y + py * d)) d += 0.25;
     if (d >= 40) return null;
-    // Start far enough back along the approach line to be at speed: put the vehicle on the road and aim at the wall point.
     const hitX = v.x + px * d;
     const hitY = v.y + py * d;
     const a = (angleDeg * Math.PI) / 180;
-    // Approach direction: toward the wall, rotated so the contact angle with the wall is `angleDeg` (90 = square on).
     const ax = px * Math.sin(a) + road.dx * Math.cos(a);
     const ay = py * Math.sin(a) + road.dy * Math.cos(a);
-    // Teleport to speed just short of the wall: set the velocity directly (a street is too narrow to build top speed across it).
     const back = 1.2;
     v.x = hitX - px * (0.3 + back * Math.sin(a)) - road.dx * back * Math.cos(a);
     v.y = hitY - py * (0.3 + back * Math.sin(a)) - road.dy * back * Math.cos(a);
@@ -217,7 +187,6 @@ function measure(ref: string): Row | null {
     let kept = -1;
     let turn = 0;
     let since = -1;
-    // The glance is read a third of a second after the first contact: later the car may meet the next building along the kerb.
     for (let i = 0; i < 90 && kept < 0; i++) {
       step(g, ax, ay);
       if (after < 0 && v.hits) (after = speedOf(v)), (since = 0);
@@ -230,7 +199,6 @@ function measure(ref: string): Row | null {
   };
   const head = wall(90);
   const glance = wall(30);
-  // Head-on into a parked twin.
   g = game();
   v = ride(g, ref, 6);
   const twin = spawnVehicle(g, ref, v.x + road.dx * 10, v.y + road.dy * 10, { dir: DIR })!;
@@ -247,7 +215,6 @@ function measure(ref: string): Row | null {
   }
   const twinDmg = ((hp0 - v.hp) / v.maxHp) * 100;
   const twinPushed = Math.abs(twin.x - tx0) + Math.abs(twin.y - ty0);
-  // Fatal damage to blast.
   g = game();
   g.inject({ godMode: true });
   v = ride(g, ref, 6);

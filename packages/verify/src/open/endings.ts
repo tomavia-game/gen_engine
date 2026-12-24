@@ -1,31 +1,9 @@
-/**
- * Endings a player can reach (issue #40).
- *
- * An open world's endings read flags (`open.story.endings[].if`). When such a flag is set
- * only by a dialogue choice, the player must be made to meet that choice before the story
- * ends: round A shipped a choice gated on a mission that finished before anyone could talk
- * (Rain Courier), one in the finale's offer while the mission that promised it had none
- * (Fog and Rye), and one in a conversation that opens only after the finale is won
- * (Woolwind). Every game then ended the same way.
- *
- * A choice is met when it is one of:
- * - the dialogue choice a `choice` stage of a story mission waits on (any stage of a story
- *   mission, or a stage of the finale before its last one);
- * - the choice node a `talk` stage of such a mission reaches: the first start of the
- *   person's dialogue that applies while that mission runs leads, through nodes without
- *   choices, to it (a node with choices cannot be closed without choosing).
- *
- * A mission's offer conversation is not a meeting: it plays only on the first visit and
- * only before the card. A flag also set by something other than a dialogue choice (a
- * reward, a stage's actions, a rule) counts as settable; this check is about choices.
- */
 import type { Cond, Dialogue, GameSpec, Quest } from "@gen/spec";
 import type { Ctx } from "../context";
 import { fromMission } from "./keys";
 import { forEachActionList } from "../view";
 
 const storyKind = (k: string | undefined) => k === "story" || k === "finale";
-/** How far a conversation is followed through nodes without choices. */
 const FOLLOW = 12;
 
 export interface ChoiceSite {
@@ -35,7 +13,6 @@ export interface ChoiceSite {
   nodeIndex: number;
 }
 
-/** Each flag a dialogue choice sets, with where. */
 export function choiceSetters(spec: GameSpec): Map<string, ChoiceSite[]> {
   const out = new Map<string, ChoiceSite[]>();
   spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => n.choices.forEach((c) => c.do.forEach((a) => {
@@ -46,7 +23,6 @@ export function choiceSetters(spec: GameSpec): Map<string, ChoiceSite[]> {
   return out;
 }
 
-/** Flags set by something other than a dialogue choice. */
 function otherSetters(spec: GameSpec): Set<string> {
   const out = new Set<string>();
   forEachActionList(spec, (list, path) => {
@@ -56,7 +32,6 @@ function otherSetters(spec: GameSpec): Set<string> {
   return out;
 }
 
-/** Missions done before `q` is offered: what it requires, transitively. */
 function before(spec: GameSpec, q: Quest): Set<string> {
   const byId = new Map(spec.quests.map((x) => [x.id, x]));
   const out = new Set<string>();
@@ -70,31 +45,17 @@ function before(spec: GameSpec, q: Quest): Set<string> {
   return out;
 }
 
-/**
- * Whether a start's condition holds while mission `q` runs and the missions it requires are done: yes, no, or
- * "maybe" for what this cannot judge from the story's order alone (a flag something other than a choice sets, the
- * act, an item, a place). A start that may hold neither hides the starts after it for certain nor is hidden.
- */
 function holdsDuring(c: Cond, q: Quest, done: Set<string>, loose: Set<string>, later: Set<string>): boolean | "maybe" {
   if (c.test === "quest") {
     if (c.ref === q.id) return c.op === "active";
     if (done.has(c.ref)) return c.op === "done";
-    // A mission that waits for this one has not begun.
     if (later.has(c.ref)) return c.op === "inactive" || c.op === "not";
-    // A mission this one does not require may or may not be done by now.
     return "maybe";
   }
-  // A flag only a dialogue choice sets is not set before the choice is met; any other flag may be either way.
   if (c.test === "flag") return loose.has(c.ref) ? "maybe" : c.op === "not";
   return "maybe";
 }
 
-/**
- * The choice nodes a talk with this dialogue can open on while `q` runs. The sim opens on the first start whose
- * conditions hold: starts that surely do not hold are skipped, the first that surely holds ends the search, and
- * every start in between that may hold counts (a choice gated on a flag an earlier mission sets, or on the act,
- * is met: the check must not fail a sound game on what it cannot judge).
- */
 export function talkReaches(d: Dialogue, q: Quest, done: Set<string>, loose: Set<string> = new Set(), later: Set<string> = new Set()): number[] {
   const out: number[] = [];
   for (const s of d.starts) {
@@ -116,7 +77,6 @@ export function talkReaches(d: Dialogue, q: Quest, done: Set<string>, loose: Set
   return out;
 }
 
-/** Choice nodes ("dialogueIndex:nodeIndex") the player is made to meet before the story's last stage. */
 export function metChoiceNodes(spec: GameSpec): Set<string> {
   const setters = choiceSetters(spec);
   const loose = otherSetters(spec);
@@ -144,13 +104,10 @@ export function metChoiceNodes(spec: GameSpec): Set<string> {
 export interface EndingReach {
   ending: string;
   index: number;
-  /** The flags the ending waits on that no met choice and nothing else sets. */
   unmet: string[];
-  /** Where those flags are set (choices the player is never made to meet). */
   sites: ChoiceSite[];
 }
 
-/** Each ending whose flag only a choice the player never has to meet can set. */
 export function unreachableEndings(spec: GameSpec): EndingReach[] {
   const endings = spec.open?.story?.endings ?? [];
   if (!endings.length) return [];

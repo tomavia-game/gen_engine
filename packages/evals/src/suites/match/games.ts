@@ -1,10 +1,3 @@
-/**
- * The six games of the match suite and the library they are matched against.
- *
- * Four are the hand-written fixtures; two are generated specs copied from stored smoke results
- * into `games/` (dialogues removed: the asset job never reads them), so a later smoke run cannot
- * change what this suite measures.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,17 +42,10 @@ export function libraryManifest(): AssetManifest {
 
 export interface AskedSlot {
   need: SlotNeed;
-  /** The offline shortlist, best first; the model is shown the first six. */
   candidates: Candidate[];
 }
 
-/**
- * The slots the asset job sends to the model, with their shortlists: entity slots that are not world
- * slots or portraits and have more than one candidate (AssetJob.matchEntities; with images off no title
- * card hero is pinned). Used to label the gold set and to check it covers every slot.
- */
 export function askedSlots(spec: GameSpec, m: AssetManifest = libraryManifest()): AskedSlot[] {
-  // The needs the asset job matches (offline.ts `entityNeeds`: the bare entity slots with the open world's and the theme's refinements).
   const needs = entityNeeds(spec);
   const offline = resolveNeeds(m, needs);
   return needs

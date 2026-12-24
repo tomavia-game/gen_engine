@@ -1,24 +1,3 @@
-/**
- * Fog harness (scripts/fog-check.mjs, issue #143): an open-world bundle on the real sim and renderer,
- * the sim stepped a little and then held, so the same view can be drawn with and without fog. The
- * weather and lighting the renderer sees are overridden on the state handed to it (never in the sim),
- * which is how the sim's own `ambience` changes reach the renderer.
- *
- *   bundle=<path under dev/>   camera=overhead|chase|first   quality=low|high   hour=<0..24>   r2d=1
- *
- * window.__fog = {
- *   set(weather, lighting)   what the renderer is told (null: the sim's own)
- *   settle(frames, dt)       draw that many frames, dt apart (default 1/60 s), the sim held
- *   grab(w)                  the canvas scaled to w wide, RGBA as base64, right after a frame
- *   shot(w)                  the same as a webp data url
- *   project(x, y, h)         a world point (h tiles above the ground) to canvas pixels, null off screen
- *   player()                 the player's position
- *   facing()                 the direction the camera was turned to (the longest clear stretch from the
- *                            player: up the screen overhead, ahead in chase and first person) and how far it is clear
- *   cover()                  the largest share of the view one weather particle covers (3D)
- *   fogColor()               the haze colour the 3D renderer clears to (hex)
- * }
- */
 import * as THREE from "three";
 import { NO_INPUT, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimState } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
@@ -65,14 +44,11 @@ async function main(): Promise<void> {
 
   let weather: string | null = null, lighting: string | null = null;
   const view = (): SimState => ({ ...sim.state, weather: weather ?? sim.state.weather, lighting: lighting ?? sim.state.lighting });
-  // The world comes to rest: a second of sim with frames, then the sim is held.
   for (let i = 0; i < 60; i++) {
     sim.step(NO_INPUT);
     r.frame(view(), sim.drainEvents(), 1, 1 / 60);
   }
   for (let i = 0; i < 400 && r3?.open && r3.open.pending(r3.open.cam.fx, r3.open.cam.fy) > 0; i++) r.frame(view(), [], 1, 1 / 60);
-  // The camera looks down the longest clear stretch from the player (a wall a tile ahead shows no
-  // distance at all). Forward for a yaw is (sin yaw, -cos yaw), as dev/wreck.ts (rig.ts `forward`).
   let facing: { dx: number; dy: number; clear: number } | null = null;
   if (r3?.open && (camera === "chase" || camera === "first" || camera === "overhead")) {
     const p0 = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;

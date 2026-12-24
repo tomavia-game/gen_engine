@@ -39,10 +39,8 @@ describe("text from the final stages", () => {
     expect(q.stages[1]!.text).not.toMatch(/seen/i);
     expect(q.stages[1]!.text).toMatch(/^Find the Bribe File/i);
     expect(q.desc).not.toMatch(/seen/i);
-    // The rest of the sentence stays: only the condition is cut.
     expect(q.desc).toMatch(/Take it and bring it to Rook\./);
     expect(unkeptConditions(s)).toEqual([]);
-    // Idempotent.
     expect(reconcileQuests(s, authored)).toEqual([]);
   });
 
@@ -68,7 +66,6 @@ describe("text from the final stages", () => {
     const authored = vale();
     const q1 = quest(authored, "q1_first_light");
     q1.stages[4]!.objective.ref = "stone_pick";
-    // The consistency pass drops the second "make the Stone Pick" (stages/consistency.ts).
     const d = dropRepeatedCrafts(authored);
     expect(d.changes).toEqual([expect.stringMatching(/stone_pick again dropped \(mission q1_first_light/), "quests[3].desc: no longer asks to make Stone Pick"]);
     const s = d.spec;
@@ -100,7 +97,6 @@ describe("text from the final stages", () => {
     const q4 = quest(s, "q4_iron");
     q4.stages = q4.stages.filter((st) => st.objective.ref !== "coal");
     for (const r of s.recipes ?? []) r.inputs = r.inputs.filter((i) => i.item !== "coal");
-    // Ottoline's "you'll want coal from the hills" goes too.
     expect(dropUnusedAsks(s, authored)).toContainEqual(`dialogues[${di}].nodes[0].text: dropped an ask for Coal, which nothing uses now`);
     expect(s.dialogues[di]!.nodes[0]!.text).toBe("The forge waits.");
   });

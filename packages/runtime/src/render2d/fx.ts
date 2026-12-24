@@ -1,8 +1,3 @@
-/**
- * Feedback driven by sim events: dust, sparks, bursts, explosions, damage
- * numbers, screen shake and flashes, plus short-lived lights. Everything is
- * pooled; nothing here allocates per frame in steady state.
- */
 import { BitmapFont, BitmapText, Container } from "pixi.js";
 import type { SimEvent } from "@gen/spec";
 import type { Palette } from "@gen/design";
@@ -54,14 +49,8 @@ export class Fx {
   flashColor = 0xffffff;
   flashAmt = 0;
   private flashDecay = 4;
-  /** Called with the world position of a broken object so terrain can update. */
   onBreak: ((x: number, y: number) => void) | null = null;
-  /**
-   * Asked first on every `explosion`: true when a scene layer drew it itself (the 2D open world's
-   * vehicle blast, render2d/open/vehfx.ts), so the generic burst is not drawn over it.
-   */
   claimExplosion: ((ev: Extract<SimEvent, { t: "explosion" }>) => boolean) | null = null;
-  /** Where water is not drawn although the sim says water (open sky between islands): no splash there. */
   noWater: ((x: number, y: number) => boolean) | null = null;
 
   constructor(private ps: Particles, private tex: SharedTextures, private palette: Palette, private look: BiomeLook, private cam: Camera, private view: "side" | "top") {
@@ -77,8 +66,6 @@ export class Fx {
   private get dustColor(): number {
     return mix(lighten(this.look.ground, 0.35), hex(this.palette.haze), 0.4);
   }
-
-  /* ------------------------------------------------------------ emitters */
 
   dust(x: number, y: number, n: number, spread: number, up: number, dirX = 0, size = 0.32): void {
     const o = this.ps.reset();
@@ -227,7 +214,6 @@ export class Fx {
     }
   }
 
-  /** A trail puff behind a projectile or dashing body. */
   trail(x: number, y: number, color: number, size: number, life = 0.25, add = true): void {
     const o = this.ps.reset();
     o.tex = this.tex.particle.dot;
@@ -260,7 +246,6 @@ export class Fx {
     this.ps.emit(o);
   }
 
-  /** A soft puff of smoke in any colour (normal blending), growing from `size` to `size1` as it drifts. */
   puff(x: number, y: number, color: number, size: number, size1: number, life: number, alpha: number, vx = 0, vy = 0): void {
     const o = this.ps.reset();
     o.tex = this.tex.particle.smoke;
@@ -331,8 +316,6 @@ export class Fx {
     n.big = big;
     n.t.visible = true;
   }
-
-  /* ------------------------------------------------------------- events */
 
   handle(ev: SimEvent): void {
     switch (ev.t) {

@@ -1,7 +1,3 @@
-/**
- * mendDecidingChoices: the deciding-choice repair as a pure function a republish can apply to a
- * stored game (round A's Pearls in the Snow, docs/study/2026-12-14/bundles/hotel-heron.json).
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";
@@ -30,7 +26,6 @@ describe("mendDecidingChoices on the stored hotel-heron", () => {
       } else {
         expect(lose, c.text).toBeTruthy();
         expect(c.do.some((a) => a.do === "set_flag" && a.ref === "accused"), c.text).toBe(false);
-        // The game's own wrong-ending line, where the option led to one.
         const node = before.dialogues.flatMap((d) => d.nodes).find((n) => n.id === before0.choices.find((x) => x.text.startsWith(c.text))?.next);
         if (node && /wrong|innocent|escapes|walks free|slips/i.test(node.text)) expect(lose!.text.startsWith(node.text.trim().slice(0, 30))).toBe(true);
       }

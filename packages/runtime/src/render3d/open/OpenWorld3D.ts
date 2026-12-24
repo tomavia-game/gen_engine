@@ -1,29 +1,5 @@
-/**
- * The open-world part of the 3D renderer (R1, docs/OPENWORLD.md "3D renderer").
- * Renderer3D hands an area with `open` to this class, which owns:
- *
- * - terrain streaming: chunk meshes within the draw radius (96 tiles on high
- *   quality, 64 on low), nearest first, at most one build per frame inside a
- *   3 ms slice, released beyond the radius plus a chunk (ChunkStreamer);
- * - every surface in one texture array (LayerSet), procedural until art loads;
- * - buildings, roads, water, cliffs and the block layer (chunk.ts), trees,
- *   plants, props and decor as card batches per chunk, block edits rebuilding
- *   only their chunk when `state.open.edits.rev` moves;
- * - day and night from `state.open.clock` (sky, sun and moon, fog, windows,
- *   street lamps, headlights);
- * - vehicles (vehicles.ts), the camera rig (rig.ts: the overhead orbit camera
- *   of orbitCam.ts, chase and first person, F1), the build ghost and mining
- *   cracks (build.ts);
- * - for the chase and first-person cameras (docs/FLESHOUT.md F1): fog matched
- *   to the draw radius, no cutaway, the player's own vehicle hidden in first
- *   person, and the fade band that brings moving things in at the edge of
- *   OPEN_FAIR.view (`fadeRing`).
- *
- * The renderer never changes simulation state; everything here reads
- * `SimState` and the built world.
- */
 import * as THREE from "three";
-import { CAMERA, DRAWN_FX, Flag, OPEN_FAIR, PAINTED_ROAD_STYLES, slot, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
+import { CAMERA, DRAWN_FX, Flag, OPEN_FAIR, PAINTED_ROAD_STYLES, slot, topWalkSpeed, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { paletteById, type Palette } from "@gen/design";
 import type { AssetLibrary } from "../../assets/library";
 import { hashStr } from "../../assets/hash";
@@ -48,6 +24,7 @@ import { GlowBatch } from "./glows";
 import { OpenHeights } from "./heights";
 import { LayerSet, type LayerSpec } from "./layers";
 import { CameraRig } from "./rig";
+import { handlingFor } from "../../feel";
 import { TC } from "./heights";
 import { OPEN_EXTRAS, type OpenExtra } from "./extras";
 import { OpenSky } from "./sky";
@@ -82,60 +59,37 @@ interface ChunkEntry {
   group: THREE.Group;
   meshes: THREE.Mesh[];
   lamps: { x: number; y: number; h: number; r: number; color: number }[];
-  /** Upright cards of this chunk by texture; drawn by the shared batches. */
   cards: Map<THREE.Texture, CardSpec[]>;
   tris: number;
 }
 
-/**
- * Library facades are square, one storey per tile; a storey is FLOOR_H (about 2) tiles tall, so
- * each copy spans two tiles of wall to keep windows in proportion.
- */
 const FACADE_REPEAT = FACADE_W / 2;
 
-/** Tallest a landmark card in the open is drawn, tiles (about two storeys). */
 const LANDMARK_MAX_H = 4.2;
 
-/** Draw radius in tiles by quality (docs/OPENWORLD.md "Streaming in the renderers"). */
 export const DRAW_RADIUS = { high: 96, low: 64 } as const;
-/** Time slice for chunk building per frame, ms. */
 const BUILD_SLICE_MS = 3;
 
 export class OpenWorld3D {
   readonly group = new THREE.Group();
   readonly cam = new CameraRig();
-  /**
-   * F1: the fade band this frame (player position, inner and outer radius in tiles), or
-   * null with the overhead camera. Moving things fade in across it (principle 7).
-   */
   fadeRing: { x: number; y: number; inner: number; outer: number } | null = null;
-  /** Building index per tile (-1 for none), for the chase camera's collision. */
   private buildingAt: Int32Array;
   readonly heights: OpenHeights;
-  /** Open sky between islands (skyVoid.ts), null for every other world. */
   readonly skyVoid: SkyVoid | null;
-  /** The cloud deck below floating islands (skyClouds.ts), only with open sky. */
   private clouds: SkyClouds | null = null;
   readonly vehicles: Vehicles3;
   readonly glows: GlowBatch;
-  /** Scorch marks (decals.ts): one draw, cleared with the area. */
   readonly scorch: Decals3;
-  /** Skid marks (the decal layer with a tyre streak): one draw while any show, fading after a few seconds. */
   readonly skids: Decals3;
-  /** The vehicle the player drives this frame (-1 on foot), for the crash shake. */
   private pvId = -1;
-  /** Felled trees tipping over (feedback.treeFall): their card, drawn with the pedestrians' dynamic cards until gone. */
   private falling: { tex: THREE.Texture; card: DynCard; t: number; side: number; dusted: boolean }[] = [];
-  /** Painted explosion flipbooks and debris when the bundle has them (fxArt.ts). */
   private fxArt: FxArt3;
   private fxArtSet = false;
-  /** Barriers with one crossing: raised bridges, padlock beacons over locked crossings (gates.ts). */
   private gates: Gates3;
   private gatesSeen = false;
-  /** Pedestrians as batched cards (crowd.ts): one draw per look. */
   private pedCards: DynCards;
   private peds: Peds3;
-  /** Set pieces on the door walls of POI buildings (poiFronts.ts), and the landmark cards they replace. */
   private fronts: PoiFronts;
   private frontDecor: Set<string>;
   private layers: LayerSet;
@@ -149,7 +103,6 @@ export class OpenWorld3D {
   private build: BuildFx;
   private decals = new Map<number, Decal[]>();
   private buildingsBy = new Map<number, Building[]>();
-  /** Building indices by the chunk of their centre, for the cutaway's occlusion test. */
   private buildingIdx = new Map<number, number[]>();
   private cutBoxes = new Map<number, CutBox>();
   private cutaway = new Cutaway();
@@ -164,7 +117,6 @@ export class OpenWorld3D {
   private time = 0;
   private lastHour = -1;
   private fog: THREE.Fog;
-  /** #143: how thick the weather's fog is now, 0..1, rolling toward the sim's weather (fogHaze.ts); -1 before the first frame. */
   private fogAmt = -1;
   private cardArt = new Set<string>();
   private cardBatches: THREE.InstancedMesh[] = [];
@@ -172,11 +124,8 @@ export class OpenWorld3D {
   private cardsDirty = false;
   private cardAge = 0;
   readonly radius: number;
-  /** Presentation layers of the docs/FLESHOUT.md systems (./extras.ts); empty when the game uses none. */
   private extras: OpenExtra[] = [];
-  /** Resolves when the art for surfaces, vehicles, peds and blocks has loaded (or failed). */
   readonly artReady: Promise<void>;
-  /** Counters for the perf readout. */
   stats = { chunks: 0, built: 0, buildMs: 0, chunkTris: 0, layers: 0, layerArt: 0, texBytes: 0, cardBatches: 0, cut: 0, crowdDraws: 0 };
 
   constructor(private o: OpenInit) {
@@ -211,14 +160,10 @@ export class OpenWorld3D {
       blockAt: (i) => this.blockOv.get(i) ?? area.open!.block[i] ?? 0,
       blockDef: (b) => this.blockDefs[b],
       biomeAt: (x, y) => this.districtOf(x, y)?.biome ?? area.biome,
-      // A station, or a built block that places an object (a bed, a chest), stands as its upright
-      // prop art once that has loaded; until then, and without such art, it is a cube with its art painted on.
       asCube: (def) => (propBlock(def) ? !this.propArtLoaded(def) : CUBE_KINDS.has(def.kind)),
     };
-    // Lane paint and buildings by chunk.
     const C = area.open!.chunk, cols = Math.ceil(area.w / C);
     const ci = (x: number, y: number) => Math.min(this.streamer.rows - 1, Math.max(0, Math.floor(y / C))) * cols + Math.min(cols - 1, Math.max(0, Math.floor(x / C)));
-    // Lane paint only where the district is a modern one: a village's dirt road stays bare.
     const paintedRoad = (e: { a: number; b: number }) => {
       const na = area.open!.roads.nodes[e.a]!, nb = area.open!.roads.nodes[e.b]!;
       const d = this.districtOf((na.x + nb.x) / 2, (na.y + nb.y) / 2);
@@ -239,7 +184,6 @@ export class OpenWorld3D {
     this.chunkEnv.gap = (i) => this.gates.gapTiles().has(i);
     this.scorch = new Decals3(o.tex, (x, y) => this.heights.at(x, y), o.quality);
     this.fxArt = new FxArt3(o.lib, o.tex, o.shared, (x, y) => this.heights.at(x, y), o.quality);
-    // The shared effects draw a vehicle's blast when an explosion is one (vehicles.ts knows which) and leave scorch marks here.
     o.fx.vehicleAt = (x, y, id) => this.vehicles.blastAt(x, y, id);
     o.fx.vehicleKind = (id) => this.vehicles.kindOf(id);
     o.fx.onScorch = (x, y, r) => this.scorch.blast(x, y, r);
@@ -266,17 +210,15 @@ export class OpenWorld3D {
         for (let x = Math.max(0, b.rect.x); x < Math.min(area.w, b.rect.x + b.rect.w); x++) this.buildingAt[y * area.w + x] = bi;
     });
     this.cam.blocked = (x, h, z) => this.solidAt(x, h, z);
+    this.cam.setFeel(handlingFor(spec), topWalkSpeed(spec));
     this.fog = new THREE.Fog(0xc4d6e6, this.radius * 0.35, this.radius * 0.92);
     this.fronts = new PoiFronts(planFronts(area, (p) => area.open!.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome), o.lib, o.tex, (x, y) => this.heights.at(x, y), area, o.shared);
     this.frontDecor = this.fronts.replaced;
     this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group, this.scorch.mesh, this.skids.mesh, this.fxArt.group);
     this.buildSkirt();
-    // Art for surfaces, vehicles and blocks starts loading now; layers and cards switch when it lands.
     this.artReady = o.lib.preload([...this.layers.slots(), ...this.fronts.plans.flatMap((p) => p.keys), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`),
-      // D2: animals (resolved `creature:<id>` art) and every item, which can turn up anywhere in an open world (drops, catches, crafts, stashes).
       ...(spec.creatures ?? []).filter((c) => c.kind !== "fish").map((c) => `creature:${c.id}`), ...spec.items.map((i) => `item:${i.id}`),
       "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike",
-      // State art (docs/feedback/streams/b-visuals.md): each vehicle's own wreck, the newer wreck classes and the effects.
       ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}#wreck`), "vehicle:_wreck_boat", "vehicle:_wreck_cart", "vehicle:_wreck_hover",
       ...DRAWN_FX.open.map((f) => slot.fx(f))].filter((k) => o.lib.has(k)));
     this.light = dayLight(spec.open?.clock.startHour ?? 12, this.paletteAt(area.anchors.start?.x ?? 0, area.anchors.start?.y ?? 0));
@@ -299,23 +241,16 @@ export class OpenWorld3D {
     return this.fog;
   }
 
-  /** F1: the camera mode (overhead, chase, first). */
   setCameraMode(mode: CameraMode): void {
     this.cam.setMode(mode);
   }
 
-  /**
-   * Whether a point (three's axes: x, height, z = sim y) is inside something the chase
-   * camera must not look through: under the ground, inside a building's box, inside a
-   * solid block or a cliff.
-   */
   solidAt(x: number, h: number, z: number): boolean {
     const a = this.o.area;
     if (x < 0 || z < 0 || x >= a.w || z >= a.h) return false;
     if (h < this.heights.at(x, z) + 0.2) return true;
     const i = Math.floor(z) * a.w + Math.floor(x);
     const bi = this.buildingAt[i]!;
-    // A walkable roof is open above its deck (D2: the chase camera stands over it behind a player up there).
     if (bi >= 0) return h < (this.deckOf(bi) ?? this.cutBox(bi).top - 0.35) + 0.35;
     const c = this.heights.cls[i];
     if (c === TC.Block) {
@@ -332,7 +267,6 @@ export class OpenWorld3D {
 
   private decks = new Map<number, number>();
 
-  /** D2: the deck height of building bi's roof when it is walkable (chunk.ts draws it at the top of the storeys plus 0.12), else null. */
   private deckOf(bi: number): number | null {
     const b = this.o.area.open!.buildings[bi];
     if (!b?.walkRoof) return null;
@@ -344,7 +278,6 @@ export class OpenWorld3D {
     return d;
   }
 
-  /** D2: the walkable roof deck over a point, or null (entities.ts stands raised entities on it). */
   deckAt(x: number, y: number): number | null {
     const a = this.o.area;
     const ix = Math.floor(x), iy = Math.floor(y);
@@ -353,7 +286,6 @@ export class OpenWorld3D {
     return bi >= 0 ? this.deckOf(bi) : null;
   }
 
-  /** D2: the building whose walkable roof is under a point, or -1. */
   private roofUnder(x: number, y: number): number {
     const a = this.o.area;
     const ix = Math.floor(x), iy = Math.floor(y);
@@ -382,7 +314,6 @@ export class OpenWorld3D {
 
   private lamps = new Map<string, string | undefined>();
 
-  /** The lamp in a light slot's pool (a street lamp, lamp post, gas or harbour lamp), if it has one. */
   private lampOf(key: string): string | undefined {
     if (this.lamps.has(key)) return this.lamps.get(key);
     const pool = this.o.lib.pool(key);
@@ -395,19 +326,16 @@ export class OpenWorld3D {
     return pick?.id;
   }
 
-  /** A station or object-placing built block whose card art has loaded (drawn upright, not as a cube). */
   private propArtLoaded(def: Block): boolean {
     return this.cardArtFor(def) && !!this.o.lib.texture(`block:${def.id}`);
   }
 
-  /** Whether a station or plant has card art of its own. */
   private cardArtFor(def: Block): boolean {
     const key = `block:${def.id}`;
     const a = this.o.lib.choose(key)?.asset;
     return !!a && a.kind === "prop";
   }
 
-  /** Every layer the world can need, from its materials, buildings and blocks. */
   private layerSpecs(): LayerSpec[] {
     const { area, spec, world } = this.o;
     const specs: LayerSpec[] = [];
@@ -419,7 +347,6 @@ export class OpenWorld3D {
     };
     const part = (key: string) => key.split(":")[2] ?? "floor";
     const biome = (key: string) => key.split(":")[1] ?? area.biome;
-    // Layer 0 is the neutral fallback for unknown ids.
     add({ id: "default", make: (n) => groundCanvas("floor", area.biome, n) });
     for (const m of area.materials.slice(1)) {
       if (!m.key) continue;
@@ -428,7 +355,6 @@ export class OpenWorld3D {
     }
     for (const d of area.open!.districts) add({ id: `terrain:${d.biome}:wall`, slot: `terrain:${d.biome}:wall`, roles: ["wall"], make: (n) => groundCanvas("wall", d.biome, n) });
     add({ id: "trim", make: (n) => trimCanvas(n) });
-    // Lane dashes: the first district biome with a marking strip in the library, else painted here.
     const markSlot = area.open!.districts.map((d) => `terrain:${d.biome}:marking`).find((k) => this.o.lib.has(k));
     add({ id: "marking:white", ...(markSlot ? { slot: markSlot, roles: ["marking"] } : {}), make: (n) => markingCanvas(n, 0xf0eee4, true) });
     add({ id: "marking:yellow", make: (n) => markingCanvas(n, 0xe8c23a, false) });
@@ -447,12 +373,9 @@ export class OpenWorld3D {
     return specs;
   }
 
-  /** A ring of sea (or land) around the area so the horizon never shows the void. */
   private buildSkirt(): void {
     const a = this.o.area;
     if (this.skyVoid) {
-      // Floating islands: no sea and no land past the edge, only the void (the dome's haze) and a
-      // cloud deck well below the lowest island.
       this.clouds = new SkyClouds(a.w, a.h, this.skyVoid.low - CLOUD_DROP);
       this.group.add(this.clouds.mesh);
       return;
@@ -464,7 +387,6 @@ export class OpenWorld3D {
     const E = 900;
     const rects: [number, number, number, number][] = [[-E, -E, a.w + 2 * E, E], [-E, a.h, a.w + 2 * E, E], [-E, 0, E, a.h], [a.w, 0, E, a.h]];
     const look = openLook(this.o.area.biome);
-    // One mesh for the four strips: one draw call, not four.
     const pos: number[] = [], nrm: number[] = [];
     for (const [x, y, w, h] of rects) {
       const q = [[x, y], [x, y + h], [x + w, y + h], [x, y], [x + w, y + h], [x + w, y]];
@@ -473,7 +395,6 @@ export class OpenWorld3D {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3));
-    // The open sea beyond the edge is deep water (the water shader reads the shore distance from aUvw.x).
     g.setAttribute("aUvw", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2).fill(1), 2));
     const m = sea ? new THREE.Mesh(g, this.waterMat) : new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: mix(look.floor, 0x3a3a30, 0.2) }));
     m.position.y = sea ? this.heights.waterAt(0, 0) : this.heights.at(1, 1) - 0.3;
@@ -483,7 +404,6 @@ export class OpenWorld3D {
     this.group.add(m);
   }
 
-  /** Recompute overrides from the sim's edit list; mark touched chunks dirty. */
   private applyEdits(state: SimState): void {
     const ed = state.open?.edits;
     if (!ed || ed.rev === this.editsRev) return;
@@ -502,7 +422,6 @@ export class OpenWorld3D {
     const touched = new Set<number>();
     for (const i of before) {
       const x = i % area.w, y = Math.floor(i / area.w);
-      // A changed tile can change its neighbours' faces too.
       for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
         const nx = x + dx, ny = y + dy;
         if (nx < 0 || ny < 0 || nx >= area.w || ny >= area.h) continue;
@@ -512,7 +431,6 @@ export class OpenWorld3D {
     for (const c of touched) this.streamer.markDirty(c);
   }
 
-  /** Card batches (decor, trees, plants, props) for one chunk, plus its lamps. */
   private chunkCards(ci: number, cards: ReturnType<typeof buildChunk>["cards"], lamps: ChunkEntry["lamps"]): Map<THREE.Texture, CardSpec[]> {
     const { lib, tex, area } = this.o;
     const by = new Map<THREE.Texture, CardSpec[]>();
@@ -525,15 +443,11 @@ export class OpenWorld3D {
       const biome = district?.biome ?? area.biome;
       const look = openLook(biome);
       const cat = categoryOf(d.key);
-      // Low quality draws one look per decor slot (no positional alternates): fewer textures, fewer draw calls.
       const hx = this.o.quality === "high" ? d.x : undefined, hy = this.o.quality === "high" ? d.y : undefined;
-      // Street lights are lamps: a light slot's pool also holds signs, clocks and vending machines, which
-      // stand in for one light in seven at most, as decor.
       const lamp = cat === "light" && hashStr(`${d.x},${d.y}`) % 7 !== 0 ? this.lampOf(d.key) : undefined;
       const v = lib.visual(d.key, `prop:${biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), hx, hy, lamp);
       const f = tex.frames(v, d.key, hx, hy).idle?.[0];
       if (!f) return;
-      // A landmark in the open stands out but never towers over its clearing (or the player at its door).
       const h = Math.min(v.tiles * v.scale * (d.scale || 1), d.key.startsWith("landmark:") ? LANDMARK_MAX_H : Infinity);
       const z = this.heights.at(d.x, d.y);
       coll.add(f.tex, { x: d.x, y: d.y, z, w: (h * f.w) / f.h, h, uv: f.uv, ax: f.ax, ay: f.ay, flip: d.flip, sway: d.sway || cat === "tall" || cat === "bush" ? (cat === "tall" ? 0.012 : 0.03) : 0, color: col(v.tint, white), near: "scenery" });
@@ -628,11 +542,6 @@ export class OpenWorld3D {
     this.cardsDirty = true;
   }
 
-  /**
-   * Cards of every built chunk share one instanced batch per texture, so a forest
-   * costs a handful of draw calls however many chunks it spans. Rebuilt a few
-   * times a second at most while streaming.
-   */
   private rebuildCards(dt: number): void {
     this.cardAge += dt;
     if (!this.cardsDirty || (this.cardBatches.length && this.cardAge < 0.25)) return;
@@ -645,7 +554,6 @@ export class OpenWorld3D {
       b.customDepthMaterial?.dispose();
       b.dispose();
     }
-    // One batch per texture and lens-fade band (decor and blocks can share a texture).
     const all = new Map<THREE.Texture, Map<NearKind, CardSpec[]>>();
     for (const c of this.chunks.values()) for (const [t, l] of c.cards) {
       const byNear = all.get(t) ?? all.set(t, new Map()).get(t)!;
@@ -657,8 +565,6 @@ export class OpenWorld3D {
     this.cardBatches = [];
     for (const [t, byNear] of all)
       for (const [near, l] of byNear) {
-        // Cards thin out at the lens (#194): decor over SCENERY_NEAR_FADE, blocks over CARD_NEAR_FADE.
-        // Items, people, animals and signs are drawn by other layers and never do.
         const m = buildBatch(t, l, this.o.shared, { lean: 0.35, castShadow: this.o.quality === "high", seeThru: true, nearFade: CARD_NEAR.on ? near : undefined });
         this.cardBatches.push(m);
         this.group.add(m);
@@ -666,16 +572,13 @@ export class OpenWorld3D {
     this.stats.cardBatches = this.cardBatches.length;
   }
 
-  /** Build everything within the radius now (first frame, teleports, screenshots). */
   flush(x: number, y: number): void {
     for (const i of this.streamer.within(x, y, this.radius)) if (!this.streamer.isHeld(i)) this.buildOne(i);
   }
 
-  /** Stream chunks around the focus: nearest first, inside the time slice. */
   stream(x: number, y: number): void {
     const t0 = performance.now();
     let budget = 1;
-    // When nothing near the focus exists yet (start, teleport), fill the inner ring at once.
     if (!this.streamer.isHeld(this.streamer.within(x, y, 0)[0] ?? -1)) budget = 9;
     for (;;) {
       const plan = this.streamer.plan(x, y, budget);
@@ -686,7 +589,6 @@ export class OpenWorld3D {
       if (!plan.build.length) break;
       for (const i of plan.build) this.buildOne(i);
       if (budget > 1 || performance.now() - t0 > BUILD_SLICE_MS) break;
-      // Cheap chunks (open fields) leave time for another within the slice.
       if (this.stats.buildMs > BUILD_SLICE_MS / 2) break;
     }
     this.stats.chunks = this.chunks.size;
@@ -695,7 +597,6 @@ export class OpenWorld3D {
     this.stats.chunkTris = tris;
   }
 
-  /** Clock to sky, fog, lights and the shader's night uniforms. */
   private applyDay(state: SimState, fx: number, fy: number): void {
     const clock = state.open?.clock;
     const hour = clock?.hour ?? this.o.spec.open?.clock.startHour ?? 12;
@@ -711,10 +612,8 @@ export class OpenWorld3D {
     L.key.color.set(l.keyColor);
     L.key.intensity = l.keyI;
     L.keyDir.set(...l.key);
-    // The player carries no lantern in a lit city; the wilds at night get a small one so the player always reads.
     const wild = !this.o.area.open!.roads.edges.some((e) => e.kind === "street" || e.kind === "avenue");
     L.preset = { ...L.preset, lantern: wild && l.night > 0.5 ? 5 : 0, lanternI: 0.6 * l.night, props: 0.9 + l.lamps * 0.6, night: l.night > 0.5 };
-    // #143: fog weather is haze: a grey for the hour, closing in while the player's surroundings stay clear.
     const fogC = hazeColor(l.fog, l.night, this.fogAmt);
     L.fogColor.set(fogC);
     this.fog.color.set(fogC);
@@ -723,8 +622,6 @@ export class OpenWorld3D {
       this.fog.near = this.cam.dist + this.radius * (0.18 + 0.12 * (1 - l.night));
       this.fog.far = this.cam.dist + this.radius * (0.86 - 0.08 * l.night);
     } else {
-      // A horizon camera sees to the draw radius: the haze closes just inside it, so streamed
-      // chunks never show an edge, and starts far enough out that the street stays clear.
       this.fog.near = this.cam.boomLength + this.radius * (0.3 + 0.1 * (1 - l.night));
       this.fog.far = this.cam.boomLength + this.radius * (0.9 - 0.12 * l.night);
     }
@@ -737,7 +634,6 @@ export class OpenWorld3D {
     this.water.uSky.value.set(mix(l.skyHorizon, fogC, 0.4));
     this.water.uLight.value = Math.min(1.2, l.hemiI * 0.45 + l.keyI * 0.25);
     this.water.uSun.value.set(...(l.night > 0.5 ? l.moon : l.sun));
-    // In fog the sky goes to the haze too (the horizon wholly, the zenith mostly), and so do the clouds.
     const sl = this.fogAmt > 0 ? { ...l, fog: fogC, skyHorizon: mix(l.skyHorizon, fogC, this.fogAmt), skyTop: mix(l.skyTop, fogC, 0.7 * this.fogAmt), stars: l.stars * (1 - this.fogAmt) } : l;
     this.sky.set(sl);
     this.clouds?.set(sl);
@@ -745,15 +641,6 @@ export class OpenWorld3D {
     this.vehicles.night = l.night;
   }
 
-  /**
-   * D2: the far plane. The overhead camera keeps R1's (1200 tiles; it looks down, so the
-   * frustum is short anyway). A chase or first-person camera looks along the ground to the
-   * horizon: everything past the fog's far distance is drawn the fog's colour on a fog-coloured
-   * sky, so the far plane sits just beyond it (`horizonFar`) and whole chunks behind it are
-   * culled by their bounds. The sky dome shrinks to fit inside it (it follows the camera, so
-   * its size never shows), and the markers that must show from anywhere (the mission beacon,
-   * a street event) come in along the line of sight when they lie beyond it (flesh/view3.ts).
-   */
   private applyFar(): void {
     const far = this.cam.mode === "overhead" ? 1200 : horizonFar(this.fog.far);
     const c = this.cam.cam;
@@ -768,27 +655,19 @@ export class OpenWorld3D {
     return this.light;
   }
 
-  /** Sim events the open world reacts to (mining cracks, placements). */
   handle(ev: SimEvent): void {
     if (ev.t === "block") {
       if (ev.state === "hit") {
         this.build.hit(ev.x, ev.y, ev.block, ev.progress);
-        // Chips fly from every hit, so a swing that lands always shows.
         this.o.fx.dust(ev.x + 0.5, ev.y + 0.5, 4, 0.4, 1.4, 0.22);
       }
       else {
         this.build.clearAt(ev.x, ev.y);
-        // A felled tree tips over first; its dust comes where it lands (updateFalling).
         if (!(ev.state === "mined" && this.fell(ev.x, ev.y, ev.block))) this.o.fx.dust(ev.x + 0.5, ev.y + 0.5, ev.state === "mined" ? 12 : 6, 0.6, 1.2);
       }
     }
   }
 
-  /**
-   * A mined tree: its card (still in its chunk's batch this frame) is copied to a falling card,
-   * and the batch is rebuilt at once so the standing one goes. False when it is not a tree or
-   * its card is not built (the dust then shows as for any block).
-   */
   private fell(x: number, y: number, block: string): boolean {
     const def = this.o.spec.blocks?.find((b) => b.id === block);
     if (def?.kind !== "tree" || this.falling.length >= 6) return false;
@@ -805,7 +684,6 @@ export class OpenWorld3D {
     return false;
   }
 
-  /** Felled trees: tip over, burst into dust where the crown lands, sink away (feedback.treeFall). Between the dynamic cards' begin and end. */
   private updateFalling(dt: number): void {
     for (let i = this.falling.length - 1; i >= 0; i--) {
       const f = this.falling[i]!;
@@ -827,13 +705,11 @@ export class OpenWorld3D {
     }
   }
 
-  /** The entity list Entities3 should draw: no vehicles or pedestrians (batched here) and no walker while driving. */
   filterEntities(list: readonly EntityView[], playerId: number): EntityView[] {
     return list.filter((e) => e.kind !== "vehicle" && e.kind !== "ped" && !(e.id === playerId && e.flags & Flag.Driving) && !this.gates.covers(e)
       && !this.extras.some((x) => x.claims?.(e)));
   }
 
-  /** The vehicle the player is in, if any. */
   playerVehicle(state: SimState): number {
     const v = state.open?.vehicle?.entity;
     if (v !== undefined) return v;
@@ -847,19 +723,16 @@ export class OpenWorld3D {
     return best;
   }
 
-  /** Per frame, before the camera: day and night, edits, vehicles. */
   prepare(state: SimState, events: readonly SimEvent[], alpha: number, dt: number): void {
     this.time += dt;
     this.water.uTime.value = this.time;
     this.clouds?.update(this.time);
     for (const ev of events) this.handle(ev);
     this.applyEdits(state);
-    // The first frame starts at the weather's strength (a game that opens in fog); changes roll in.
     const fogTo = fogTarget(state.weather, state.lighting);
     this.fogAmt = this.fogAmt < 0 ? fogTo : easeFog(this.fogAmt, fogTo, dt);
     this.applyDay(state, this.cam.fx, this.cam.fy);
     if (this.layers.refresh(dt)) this.stats.layerArt = this.layers.artCount;
-    // Stations draw as cubes until their art loads, then as props: rebuild once when that flips.
     const sig = (this.o.spec.blocks ?? []).filter((b) => propBlock(b) && this.propArtLoaded(b)).map((b) => b.id).join();
     if (sig !== this.stationSig) {
       this.stationSig = sig;
@@ -868,11 +741,9 @@ export class OpenWorld3D {
     this.glows.begin();
     this.o.fx.view = this.cam.mode;
     if (!this.fxArtSet) {
-      // Painted effects take over from the stand-ins once their art has loaded.
       const lib = this.o.lib;
       const scorch = this.fxArt.slot("scorch");
       if (scorch) this.scorch.setArt(scorch);
-      // Each painted effect the sink plays is asked of it by name, so one art set is enough to hand it over.
       const names = ["explosion", "debris", "fire", "smoke"] as const;
       const boom = names.some((n) => this.fxArt.has(n));
       if (boom) this.o.fx.art = this.fxArt;
@@ -891,7 +762,6 @@ export class OpenWorld3D {
     this.pedCards.end();
     this.stats.crowdDraws = this.pedCards.draws + this.vehicles.cards.draws;
     this.pvId = this.playerVehicle(state);
-    // A reload in the overhead and chase cameras: a brief glint at the player's hands (first person shows the hands dip).
     if (this.cam.mode !== "first") for (const ev of events) if (ev.t === "weapon" && (ev.state === "reload" || ev.state === "reloaded")) this.reloadCue(state, ev.state === "reloaded");
     const pv = this.vehicles.pose(this.playerVehicle(state));
     this.cam.drive = pv ? { heading: pv.dir, speed: pv.speed } : null;
@@ -899,7 +769,6 @@ export class OpenWorld3D {
     for (const x of this.extras) x.prepare?.(state, events, alpha, dt);
   }
 
-  /** A reload's small cue at the player: a dull glint as the weapon lowers, a bright one with a few sparks when it is ready. */
   private reloadCue(state: SimState, done: boolean): void {
     const pe = state.entities.find((e) => e.id === state.player.entity);
     if (!pe || pe.flags & Flag.Driving) return;
@@ -909,12 +778,6 @@ export class OpenWorld3D {
     if (done) this.o.fx.stars(hx, hy, z, 0xfff2c0, 3, 0.3, 1);
   }
 
-  /**
-   * F1 fade band (docs/FLESHOUT.md principle 7): with a horizon camera, moving things are
-   * whole inside OPEN_FAIR.view less CAMERA.fadeBand, dither out across the band and are
-   * not drawn beyond it, so nothing pops into a view that sees further than the overhead
-   * camera did. The sim's spawn rules do not change.
-   */
   private updateFade(state: SimState, pv: { x: number; y: number } | null): void {
     const shared = this.o.shared.uFade.value;
     if (this.cam.mode === "overhead") {
@@ -932,14 +795,11 @@ export class OpenWorld3D {
     shared.set(x, y, inner, outer);
   }
 
-  /** Per frame, after the camera moved: streaming, cutaway, lamps, build ghost, sky. `px, py` is the player (or the vehicle driven). */
   finish(state: SimState, dt: number, px = this.cam.fx, py = this.cam.fy): void {
     const fx = this.cam.fx, fy = this.cam.fy;
-    // #193: vehicles and passers-by draw after the city's signs (flesh/labelFit.ts BODY_GROUP_ORDER).
     orderBodies(this.vehicles.group);
     orderBodies(this.pedCards.group);
     this.updateCutaway(dt, px, py);
-    // Gates: a bridge that opened or closed rebuilds the chunks around its gap.
     const W = this.o.area.w, C = this.o.area.open!.chunk, cols = this.streamer.cols;
     const changed = this.gates.update(dt, state.entities, state.flags ?? {}, (i) => this.blockDefs[this.chunkEnv.blockAt(i)]?.kind === "seal", W, this.light.night, !this.gatesSeen);
     this.gatesSeen = true;
@@ -954,7 +814,6 @@ export class OpenWorld3D {
     this.rebuildCards(dt);
     const l = this.light;
     const L = this.o.lighting;
-    // Lamps: halos for the ones in view range, the pool's point lights for the nearest.
     const R2 = 70 * 70;
     for (const c of this.chunks.values())
       for (const lp of c.lamps) {
@@ -962,7 +821,6 @@ export class OpenWorld3D {
         if (d2 > R2) continue;
         if (l.lamps > 0.02) {
           this.glows.add(lp.x, lp.h, lp.y, 1.6, lp.color, 0.55 * l.lamps);
-          // A soft pool of light on the ground under the lamp.
           this.glows.pool(lp.x - lp.r * 0.45, this.heights.at(lp.x, lp.y) + 0.05, lp.y, lp.r * 0.9, lp.r * 0.9, 0, lp.color, 0.14 * l.lamps);
           L.add({ x: lp.x, y: lp.y, h: lp.h, r: lp.r, color: lp.color, i: l.lamps * 1.1, prio: 1, flicker: 0.2 });
         }
@@ -978,21 +836,18 @@ export class OpenWorld3D {
     for (const x of this.extras) x.finish?.(state, dt, px, py);
   }
 
-  /** The box a building occupies, cornice and roof boxes included. */
   private cutBox(bi: number): CutBox {
     let b = this.cutBoxes.get(bi);
     if (!b) {
       const bd = this.o.area.open!.buildings[bi]!;
       const { x, y, w, h } = bd.rect;
       const r = this.heights.range(x, y, w, h);
-      // A walkable roof has no roof boxes (chunk.ts): its box ends at the parapet.
       const top = r.hi + Math.max(1, bd.floors) * FLOOR_H + (bd.walkRoof ? 0.45 : Math.max(bd.floors >= 3 ? 2.2 : 0.5, roofRise(bd)));
       this.cutBoxes.set(bi, (b = { x0: x - 0.15, z0: y - 0.15, x1: x + w + 0.15, z1: y + h + 0.15, lo: r.lo - 0.6, top }));
     }
     return b;
   }
 
-  /** Buildings whose centre chunk is within one chunk of the box spanned by two points. */
   private buildingsNear(ax: number, ay: number, bx: number, by: number): { id: number; box: CutBox }[] {
     const C = this.o.area.open!.chunk, cols = this.streamer.cols;
     const c0 = Math.max(0, Math.floor(Math.min(ax, bx) / C) - 1), c1 = Math.min(cols - 1, Math.floor(Math.max(ax, bx) / C) + 1);
@@ -1009,10 +864,7 @@ export class OpenWorld3D {
     return out;
   }
 
-  /** Cut down the buildings between the camera and the player (cutaway.ts). */
   private updateCutaway(dt: number, px: number, py: number): void {
-    // Chase and first person never look through a building (the chase boom stops short of
-    // walls), so nothing is cut; buildings already cut grow back.
     if (this.cam.mode !== "overhead") {
       this.cutaway.update(dt, []);
       const cuts = this.cutaway.cuts(MAX_CUT);
@@ -1028,7 +880,6 @@ export class OpenWorld3D {
     }
     const p = this.cam.cam.position;
     const cam: P3 = [p.x, p.y, p.z];
-    // D2: on a roof the samples are at the player's height, and the roof underfoot is never cut.
     const lift = this.cam.drive ? 0 : this.cam.lift;
     const g = this.heights.stand(px, py) + lift;
     const own = lift > 0.5 ? this.roofUnder(px, py) : -1;
@@ -1047,11 +898,6 @@ export class OpenWorld3D {
     this.stats.cut = cuts.length;
   }
 
-  /**
-   * Starting heading on foot: of eight, the one that hides the player behind the fewest
-   * buildings, then the one that looks at the building the player starts beside (the
-   * safehouse door at the start of a city game), then north-up.
-   */
   bestYaw(x: number, y: number): number {
     const z = this.heights.stand(x, y);
     const o = this.o.area.open!;
@@ -1076,25 +922,16 @@ export class OpenWorld3D {
     return best;
   }
 
-  /** Mean colour per texture-array layer, for debugging uploads and art swaps. */
   layerReport(): string[] {
     return this.layers.report();
   }
 
-  /** Chunks within the radius that are not built yet (0 once streaming has caught up). */
   pending(x: number, y: number): number {
     return this.streamer.within(x, y, this.radius).filter((i) => !this.streamer.isHeld(i)).length;
   }
 
-  /** The effect hooks this world put on the shared Fx3 while it is parked (null when it is not). */
   private parkedHooks: Pick<Fx3, (typeof FX_HOOKS)[number]> | null = null;
 
-  /**
-   * Issue #132: the player went into one of this world's buildings. The world is kept (chunks, art,
-   * vehicles, everything built) but leaves the scene and lets go of the shared effects, so a blast
-   * indoors neither scorches the street nor asks this world's vehicles; `resume` undoes both and
-   * leaving the building shows the street on the next frame, with nothing to rebuild or reload.
-   */
   park(): void {
     if (this.parkedHooks) return;
     const fx = this.o.fx;
@@ -1105,7 +942,6 @@ export class OpenWorld3D {
     this.group.removeFromParent();
   }
 
-  /** Issue #132: back from a building: the effect hooks come back (the caller puts the group in the scene). */
   resume(): void {
     const h = this.parkedHooks;
     if (!h) return;
@@ -1157,15 +993,12 @@ export class OpenWorld3D {
   }
 }
 
-/** The hooks on the shared effects (fx.ts) an open world sets for itself, taken back while it is parked. */
 const FX_HOOKS = ["vehicleAt", "vehicleKind", "onScorch", "noWater", "onSkid", "vehicleShape", "ownVehicle", "art"] as const;
 
-/** D2: the far plane of a horizon camera for a fog that is fully opaque at `fogFar` tiles: just beyond it, in whole tiles. */
 export function horizonFar(fogFar: number): number {
   return Math.ceil(fogFar + 6);
 }
 
-/** Blocks that stand as upright prop art when it has loaded: stations, and built blocks that place an object (a bed, a chest). */
 export function propBlock(def: Pick<Block, "kind" | "object">): boolean {
   return def.kind === "station" || (def.kind === "built" && !!def.object);
 }

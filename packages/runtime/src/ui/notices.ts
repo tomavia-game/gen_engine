@@ -1,52 +1,21 @@
-/**
- * Transient HUD messages: banners, toasts, hints, quest notes and boss barks.
- *
- * Each kind has its own lane with a fixed number of visible slots and a
- * bounded queue, so a burst of events never stacks into an unreadable pile:
- * repeats merge (x3), a backlog shortens what is showing to a readable
- * minimum, and the oldest queued entries are dropped first. Display time
- * grows with text length. Pure logic with an injected clock, so it is tested
- * without React.
- *
- * Cards (banners, objective changes, the opening briefing) share the "major"
- * lane, so they queue one after another instead of stacking in the middle of
- * the screen. The lane is held while a dialogue, shop or level-up panel covers
- * play: a card that arrives during a conversation waits until it closes.
- *
- * Open worlds (#29) add one rule for a calm first minute: one teaching or
- * announcement overlay at a time, most important first. The act banner is a card
- * in the major lane (kind "act"), so it queues behind the goal card, and the hint
- * lane is held while a card is up (`cardsHoldHints`); the opening lesson waits for
- * both (`teachingBusy`).
- */
 import { ABILITIES, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 
 export type Lane = "major" | "minor" | "hint" | "quest" | "bark";
 
 export interface NoticeInput {
-  /** Merge key: a new notice with the key of a visible or queued one bumps its count instead. */
   key?: string;
   title: string;
   sub?: string;
   body?: string;
   tone?: "boss" | "ability" | "wave" | "good" | "default";
-  /** Hints: what the hint teaches (an action or ability), for the button glyph. */
   about?: string;
-  /** "pickup" renders as "+N title". */
   format?: "pickup";
-  /** Amount to add on merge (pickups). Defaults to 1. */
   n?: number;
-  /** Item id whose icon to show. */
   item?: string;
-  /** Card layout: an objective change, the opening briefing or an open world's act banner. Plain banners leave it unset. */
   kind?: "objective" | "briefing" | "act";
-  /** Quest the card is about. */
   quest?: string;
-  /** Display time override in ms. */
   ms?: number;
-  /** Shortest time this notice stays up even with a backlog (defaults to the lane's). */
   minMs?: number;
-  /** A queued notice with the same key takes this one's content instead of counting up. */
   replace?: boolean;
 }
 
@@ -59,23 +28,15 @@ export interface Notice extends NoticeInput {
   until: number;
 }
 
-interface LaneRule {
+export interface LaneRule {
   visible: number;
   queue: number;
   base: number;
   perChar: number;
   max: number;
-  /** Shortest time a notice stays up once something is waiting behind it. */
   min: number;
 }
 
-/**
- * Whether the card lane waits: while a dialogue, shop or level-up panel covers play, and (#140)
- * while an open world's phone call is on screen. The call card and the cards share the top
- * centre, so a card that comes during a call queues behind it, its clock stopped, and shows
- * when the call ends or is hung up, instead of the two stacking on each other. The call is
- * not held back instead: the sim times it, so it would lose its seconds under a card.
- */
 export function cardsWait(state: Pick<SimState, "mode" | "open">): boolean {
   return state.mode === "dialogue" || state.mode === "shop" || state.mode === "levelup" || !!state.open?.call;
 }
@@ -90,19 +51,11 @@ export const LANES: Record<Lane, LaneRule> = {
 
 const LANE_IDS = Object.keys(LANES) as Lane[];
 
-/** How long the opening briefing stays up unless dismissed. */
 export const BRIEFING_MS = 9000;
-/** Quest starts this soon after the briefing are covered by it. */
 const BRIEFING_COVERS_MS = 2000;
 
 export const humanize = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-/**
- * How much a waiting card matters when the queue is full (review of the HUD hand-in: the oldest card was
- * dropped, which could be "Mission passed" with its reward). 3: a result the player earned (a passed or
- * failed mission, a boss defeated). 2: what to do or what changed (an objective, the briefing, an act, a new
- * ability, a boss's entrance). 1: where you are and what is coming (a region banner, a wave).
- */
 export function cardRank(n: Pick<Notice, "key" | "kind" | "tone">): number {
   if (n.key.startsWith("mission:") || n.tone === "good") return 3;
   if (n.kind || n.tone === "ability" || n.tone === "boss") return 2;
@@ -115,21 +68,19 @@ export class Notices {
   private seq = 0;
   private fns = new Set<() => void>();
   private pausedAt: number | null = null;
-  /** Lane to the time it was held (major: behind a panel; hint: behind a card in an open world). */
   private holds: Partial<Record<Lane, number>> = {};
-  /** Open worlds: hints wait while a card is up, so only one overlay teaches at a time. */
   cardsHoldHints = false;
+  rules: Record<Lane, LaneRule> = LANES;
+  gate: ((lane: Lane, input: NoticeInput) => NoticeInput | null) | null = null;
+  briefing = true;
+  settleOnHold = false;
   private lastMode: SimState["mode"] | null = null;
   private briefedAt = -Infinity;
-  /** Bumped on every change; React reads it as the snapshot. */
   version = 0;
-  /** Quest id to the time it last changed (tracker highlight). */
   questFlash: Record<string, number> = {};
-  /** Item id to the time its counter last went up. */
   bump: Record<string, number> = {};
   hurtAt = 0;
   endText = "";
-  /** The ending's title, when the story chose one (the `end` event's `title`). */
   endTitle = "";
 
   constructor(private now: () => number) {}
@@ -153,7 +104,7 @@ export class Notices {
 
   private duration(lane: Lane, n: NoticeInput): number {
     if (n.ms) return n.ms;
-    const r = LANES[lane];
+    const r = this.rules[lane];
     const chars = (n.title?.length ?? 0) + (n.sub?.length ?? 0) + (n.body?.length ?? 0);
     return Math.min(r.max, r.base + chars * r.perChar);
   }
@@ -166,12 +117,12 @@ export class Notices {
     if (lane === "major") this.syncHintHold();
   }
 
-  /** Hold or release a lane: new notices queue, visible ones stop their clocks, and all resume on release. */
   private hold(lane: Lane, held: boolean): void {
     const t = this.now();
     const at = this.holds[lane];
     if (held && at === undefined) {
       this.holds[lane] = t;
+      if (this.settleOnHold) this.settle(lane, t);
     } else if (!held && at !== undefined) {
       const d = t - at;
       delete this.holds[lane];
@@ -184,35 +135,43 @@ export class Notices {
     }
   }
 
-  /** In an open world the hint lane waits while a card is up. */
+  private settle(lane: Lane, t: number): void {
+    const rule = this.rules[lane];
+    const stay: Notice[] = [];
+    const back: Notice[] = [];
+    for (const n of this.shown[lane]) {
+      if (n.kind === "briefing") stay.push(n);
+      else if (t - n.shownAt < (n.minMs ?? rule.min)) back.push(n);
+    }
+    if (stay.length === this.shown[lane].length) return;
+    this.shown[lane] = stay;
+    this.queued[lane].unshift(...back);
+    this.changed();
+  }
+
   private syncHintHold(): void {
     if (this.cardsHoldHints) this.hold("hint", this.shown.major.length > 0);
   }
 
-  /** Whether a lane is waiting (the HUD hides a held lane's visible notice). */
   laneHeld(lane: Lane): boolean {
     return this.isHeld(lane);
   }
 
-  /**
-   * #29: something that teaches or announces is on screen (a card, the act banner, a hint),
-   * so the opening lesson waits its turn.
-   */
   get teachingBusy(): boolean {
     return (this.shown.major.length > 0 && !this.isHeld("major")) || (this.shown.hint.length > 0 && !this.isHeld("hint"));
   }
 
-  push(lane: Lane, input: NoticeInput): void {
-    if (!input.title) return;
+  push(lane: Lane, offered: NoticeInput): void {
+    if (!offered.title) return;
+    const input = this.gate ? this.gate(lane, offered) : offered;
+    if (!input || !input.title) return;
     const key = input.key ?? `${lane}:${input.title}:${input.sub ?? ""}`;
     const add = input.n ?? 1;
-    const rule = LANES[lane];
+    const rule = this.rules[lane];
     const t = this.now();
-    // A replacing notice never merges into the visible one: its new content shows next.
     const live = input.replace ? undefined : this.shown[lane].find((x) => x.key === key);
     if (live) {
       live.count += add;
-      // Keep a merged notice up long enough to read the new count.
       live.until = Math.max(live.until, t + Math.min(rule.base, 1800));
       this.changed();
       return;
@@ -226,7 +185,6 @@ export class Notices {
     }
     const notice: Notice = { ...input, id: ++this.seq, lane, key, count: add, shownAt: 0, until: 0 };
     if (lane === "bark") {
-      // Barks replace each other: only the newest line matters.
       this.shown.bark = [];
       this.show(lane, notice);
     } else if (this.shown[lane].length < rule.visible && this.queued[lane].length === 0 && !this.isHeld(lane)) {
@@ -234,7 +192,6 @@ export class Notices {
     } else {
       this.queued[lane].push(notice);
       if (this.queued[lane].length > rule.queue) {
-        // A full card queue loses its least important card, the oldest of those; the other lanes lose their oldest.
         const q = this.queued[lane];
         const low = lane === "major" ? Math.min(...q.map(cardRank)) : 0;
         q.splice(lane === "major" ? q.findIndex((n) => cardRank(n) === low) : 0, 1);
@@ -244,7 +201,6 @@ export class Notices {
     this.changed();
   }
 
-  /** Remove a visible notice early (e.g. a hint the player acted on). */
   dismiss(id: number): void {
     for (const lane of LANE_IDS) {
       const i = this.shown[lane].findIndex((x) => x.id === id);
@@ -258,11 +214,19 @@ export class Notices {
     }
   }
 
-  /**
-   * Put the opening briefing away on the player's key. Only a briefing on screen takes the key: while the
-   * card lane is held behind a panel the card is not drawn, and a card the player cannot see must not be
-   * dismissed by a press meant for the panel.
-   */
+  withdraw(lane: Lane, key: string): void {
+    const live = this.shown[lane].find((x) => x.key === key);
+    if (live) {
+      this.dismiss(live.id);
+      return;
+    }
+    const i = this.queued[lane].findIndex((x) => x.key === key);
+    if (i >= 0) {
+      this.queued[lane].splice(i, 1);
+      this.changed();
+    }
+  }
+
   dismissSeenBriefing(): boolean {
     if (this.held) return false;
     const brief = this.shown.major.find((n) => n.kind === "briefing");
@@ -274,12 +238,12 @@ export class Notices {
   private promote(lane: Lane): boolean {
     if (this.isHeld(lane)) return false;
     let moved = false;
-    while (this.shown[lane].length < LANES[lane].visible && this.queued[lane].length > 0) {
+    while (this.shown[lane].length < this.rules[lane].visible && this.queued[lane].length > 0) {
       this.show(lane, this.queued[lane].shift()!);
       moved = true;
     }
     if (moved && this.queued[lane].length > 0) {
-      for (const s of this.shown[lane]) s.until = Math.min(s.until, s.shownAt + (s.minMs ?? LANES[lane].min));
+      for (const s of this.shown[lane]) s.until = Math.min(s.until, s.shownAt + (s.minMs ?? this.rules[lane].min));
     }
     return moved;
   }
@@ -288,10 +252,6 @@ export class Notices {
     return this.holds[lane] !== undefined;
   }
 
-  /**
-   * Hold the card lane while a panel covers play (dialogue, shop, level-up): new
-   * cards queue, a visible card's clock stops, and everything resumes when released.
-   */
   setHeld(held: boolean): void {
     this.hold("major", held);
   }
@@ -300,7 +260,6 @@ export class Notices {
     return this.isHeld("major");
   }
 
-  /** Expire and promote. Returns true if anything changed. */
   tick(): boolean {
     if (this.pausedAt !== null) return false;
     const t = this.now();
@@ -317,7 +276,6 @@ export class Notices {
     return dirty;
   }
 
-  /** Earliest time something expires, or null when nothing is showing. */
   nextDeadline(): number | null {
     if (this.pausedAt !== null) return null;
     let next: number | null = null;
@@ -325,7 +283,6 @@ export class Notices {
     return next;
   }
 
-  /** Freeze timers while the game is paused so nothing is missed behind the menu. */
   setPaused(paused: boolean): void {
     const t = this.now();
     if (paused && this.pausedAt === null) {
@@ -348,26 +305,19 @@ export class Notices {
     this.changed();
   }
 
-  /**
-   * Follow the game's mode: hold cards behind panels, and show the briefing card
-   * when play starts from the title or intro. Call before `handle` with the same
-   * state, so the briefing comes ahead of the opening quest event it covers.
-   */
   observe(state: Pick<SimState, "mode" | "open">): void {
     const prev = this.lastMode;
     const mode = state.mode;
     this.lastMode = mode;
     this.setHeld(cardsWait(state));
     if (mode === "title") this.briefedAt = -Infinity;
-    if (mode === "playing" && (prev === "title" || prev === "intro")) this.brief();
+    if (mode === "playing" && (prev === "title" || prev === "intro") && this.briefing) this.brief();
   }
 
-  /** The "Your goal / First" card. Its content is read live from the state when drawn. */
   brief(): void {
     this.briefedAt = this.now();
     const live = this.shown.major.find((x) => x.kind === "briefing") ?? this.queued.major.find((x) => x.kind === "briefing");
     if (live) return;
-    // Ahead of anything already waiting: it is the first thing a new player needs.
     const n: Notice = {
       title: "Your goal", kind: "briefing", ms: BRIEFING_MS, minMs: BRIEFING_MS * 0.6,
       id: ++this.seq, lane: "major", key: "briefing", count: 1, shownAt: 0, until: 0,
@@ -377,7 +327,6 @@ export class Notices {
     this.changed();
   }
 
-  /** Turn sim events into notices. Unknown events are ignored. */
   handle(events: readonly SimEvent[], spec: GameSpec): void {
     const t = this.now();
     for (const e of events) {
@@ -395,7 +344,6 @@ export class Notices {
           const q = spec.quests.find((x) => x.id === e.quest);
           const title = q?.title ?? humanize(e.quest);
           this.questFlash[e.quest] = t;
-          // The briefing already says what to do first.
           if (e.state === "started" && t - this.briefedAt < BRIEFING_COVERS_MS && (q?.main ?? true)) break;
           const done = e.state === "done";
           const text = (e.text || "").trim();
@@ -423,8 +371,6 @@ export class Notices {
           const name = b?.name ?? humanize(e.ref);
           if (e.state === "intro") {
             this.push("major", { title: name, sub: b?.title || "Boss", body: b?.intro || undefined, tone: "boss" });
-            // #208: the first phase's line was written and never shown (the sim sends a phase event only on a
-            // phase change). It opens the fight as the boss's first line, unless it only repeats the intro.
             const first = b?.phases[0]?.bark;
             if (first && first !== b?.intro) this.push("bark", { title: first });
           } else if (e.state === "phase") {
@@ -445,7 +391,6 @@ export class Notices {
         case "pickup": {
           const item = spec.items.find((x) => x.id === e.item);
           this.bump[e.item] = t;
-          // Currency and collectibles have their own counters; abilities get a banner.
           if (item && (item.kind === "currency" || item.kind === "collectible" || item.kind === "ability")) break;
           this.push("minor", { key: `pickup:${e.item}`, title: item?.name ?? humanize(e.item), format: "pickup", n: Math.max(1, e.n), item: e.item });
           break;

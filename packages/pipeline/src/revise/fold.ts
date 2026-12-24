@@ -1,22 +1,13 @@
-/**
- * The never-folded lines of a change list are few by construction (second review of round C, item 4): each kind is
- * folded beyond its bound in REVISION_NEVER_CUT (@gen/spec) into one line that names a few and counts the rest, so
- * the longest list the pipeline can produce is REVISION_LIMITS.changeLinesMax and the server and the web, which keep
- * lists up to that bound, never cut one. Lines are told apart by their own wording (answer.ts, already.ts, truth.ts,
- * run.ts retunedLines, cover.ts, asked.ts).
- */
 import { REVISION_NEVER_CUT as B } from "@gen/spec";
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
-/** A count in words: "six", "21". */
 export const countWord = (n: number) => WORDS[n] ?? String(n);
 const capFirst = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 
 interface Kind {
   test: RegExp;
   max: number;
-  /** The one line for all of them, when there are more than `max`. */
   fold(lines: string[]): string;
 }
 
@@ -25,7 +16,6 @@ const firstThree = (names: string[]) => `${names.slice(0, 3).join(", ")} and ${c
 
 const KINDS: Kind[] = [
   {
-    // asked.ts: a part of the request the built change does not answer.
     test: /^Not done: /,
     max: B.notDone,
     fold: (ls) => {
@@ -58,17 +48,12 @@ const KINDS: Kind[] = [
   },
 ];
 
-/** cover.ts's lines for balance that moved: "<Name>: damage higher." */
 const BALANCE: Kind = {
   test: /^.+?: .*\b(higher|lower|changed)\.$/,
   max: B.balance,
   fold: (ls) => `How hard ${firstThree(ls.map(nameOf(/^(.+?): /)))} are also changed.`,
 };
 
-/**
- * The never-folded lines with each kind folded beyond its bound, in the order they came. `balance` are cover.ts's
- * balance lines (told apart by the caller, not by their words).
- */
 export function foldNeverCut(lines: readonly string[], balance: readonly string[] = []): string[] {
   const out: string[] = [];
   const groups = new Map<Kind, string[]>();
@@ -87,7 +72,6 @@ export function foldNeverCut(lines: readonly string[], balance: readonly string[
     else out.push(l);
   }
   for (const l of balance) put(BALANCE, l);
-  // Each kind's lines stand where its first line stood: all of them, or the one line that folds them.
   const result: string[] = [];
   for (let i = 0; i < out.length; i++) {
     const k = [...slot].find(([, at]) => at === i)?.[0];
@@ -102,7 +86,6 @@ export function foldNeverCut(lines: readonly string[], balance: readonly string[
   return result;
 }
 
-/** "The Brass Owl was kept ...", "A, B and C were kept ...", "Nine enemies and bosses were kept ...: A, B, C and six more." */
 export function keptLine(names: readonly string[]): string[] {
   if (!names.length) return [];
   if (names.length === 1) return [`${capFirst(names[0]!)} was kept at its earlier strength.`];

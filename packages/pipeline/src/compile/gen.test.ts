@@ -1,4 +1,3 @@
-/** The generator version compile writes: 2 for a defended pylon in a top arena (#69 d), 3 for a new regional top view with people (#316, #318), none otherwise. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

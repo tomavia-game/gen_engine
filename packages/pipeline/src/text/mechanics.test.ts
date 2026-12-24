@@ -1,10 +1,3 @@
-/**
- * #50: the text pass makes mechanic promises true or drops them (text/mechanics.ts, run by refreshText),
- * for certain hits of the detectors switched on only. Spec in, spec out, no model: the six shipped specs of
- * the 2026-12-14 playthrough study (../testing/study/<slug>.spec.json, the `spec` of
- * docs/study/2026-12-14/data/<slug>/bundle.json on the study branch), the four fixtures, and the
- * review's sentences (findings 1 to 12) on the Saltmarrow fixture.
- */
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readdirSync, readFileSync } from "node:fs";
@@ -20,7 +13,6 @@ const hits = (s: GameSpec) => mechanicPromiseHits(s, shippedWorld(s));
 const texts = (s: GameSpec) => Object.fromEntries(readableText(s).map((t) => [t.path, t.text]));
 const ALL: ReadonlySet<MechanicKind> = new Set(MECHANIC_KINDS);
 
-/** The text pass as finishResult runs it: the shipped spec against itself as authored. */
 function passOn(s: GameSpec) {
   const before = hits(s);
   const res = refreshText(s, structuredClone(s));
@@ -59,15 +51,11 @@ describe("the repair acts only for the detectors switched on", () => {
       MECHANIC_REPAIR.kinds = ALL;
       try { refreshText(all, structuredClone(s)); } finally { MECHANIC_REPAIR.kinds = DEFAULT(); }
       const key = (h: MechanicHit) => `${h.kind}|${h.path}|${h.sentence}`;
-      // With nothing on, this file's repair removes no hit; the one kind another pass mends is a pickup said to give
-      // experience (`text.xp_promise` in templates.ts, stream L's).
       const leftNone = new Set(hits(none).map(key));
       expect(hits(s).filter((h) => !leftNone.has(key(h))).map((h) => h.kind).filter((k) => k !== "effect"), slug).toEqual([]);
-      // By default the only hits that go beyond those are of the three detectors switched on, and only certain ones.
       const leftDflt = new Set(hits(dflt).map(key));
       const gone = hits(none).filter((h) => !leftDflt.has(key(h)));
       expect(gone.filter((h) => !on.has(h.kind) || !h.certain).map(key), slug).toEqual([]);
-      // Every string that differs between the default pass and the pass with nothing on is at the path of such a hit.
       const paths = new Set(hits(s).filter((h) => on.has(h.kind) && h.certain).map((h) => h.path));
       const a = texts(dflt), b = texts(none);
       expect(Object.keys(a).filter((k) => a[k] !== b[k] && !paths.has(k)), slug).toEqual([]);
@@ -97,7 +85,6 @@ describe("the text pass keeps mechanic promises (#50), every detector switched o
     expect(enemies(before).length).toBeGreaterThan(0);
     expect(enemies(after).length).toBe(enemies(before).length);
     expect(s.regions[1]!.intro).toBe(was["regions[1].intro"]);
-    // The Snow Globes' promised "bonus line at the end" (nothing reads them) is a certain effect hit and goes.
     const others = (hs: MechanicHit[]) => hs.filter((h) => h.kind !== "gate");
     expect(others(before).length - others(after).length).toBe(1);
     expect(others(before).find((h) => !after.some((a) => a.path === h.path && a.sentence === h.sentence))!.sentence).toMatch(/Snow Globes/);
@@ -107,27 +94,22 @@ describe("the text pass keeps mechanic promises (#50), every detector switched o
     const { s: da, res } = pass("drowned-archive");
     expect(da.items.find((i) => i.id === "book_shield")!.desc).toBe("Lets you block Ink Shots. Find it in a chest in Upper Stacks.");
     expect(da.items.find((i) => i.id === "vault_key")!.desc).toBe("Find it in a chest in Ink Vault.");
-    // Pell's gift goes, with the sentence that spoke of the shield; the step stays. Finding 10: the second drop is in the log.
     expect(da.dialogues[2]!.nodes[0]!.text).toBe("Thank you, Miss Ada! Now talk to Ivo at Ivo's Raft in the Drowned Stacks.");
     expect(res.rewrites).toContain(`dialogues[2].nodes[0].text: dropped "It blocks Ink Shots and opens the way down." with the sentence before it`);
-    // Ivo's "Take this Cork Vest so you can swim there" is not certain: it stays.
     expect(da.dialogues[3]!.nodes[0]!.text).toMatch(/Take this Cork Vest so you can swim there\./);
     const rc = pass("ringside-couriers").s;
-    // Doc Ilsa's mission does give a Dart Pistol: her line stays.
     expect(rc.items.find((i) => i.id === "dart_pistol")!.desc).toMatch(/Doc Ilsa gives it to you/);
   });
 
   it("cuts the false clause and keeps the rest: the sneak skill, Lou Gatto once he is no faction's; leaves the uncertain buy and climb", () => {
     const was = study("cannery-row");
     const cr = pass("cannery-row").s;
-    // Lou Gatto belongs to a faction of an open world: a fight with him may be real, so the line stays.
     expect(cr.quests[10]!.desc).toBe(was.quests[10]!.desc);
     const lone = study("cannery-row");
     delete lone.npcs.find((n) => n.id === "lou_gatto")!.faction;
     expect(passOn(lone).s.quests[10]!.desc).toBe("Climb the Smokestack Ladder in the Tar Yards to take the Cannery Key. The key opens the Krall Cannery.");
     expect(cr.quests[8]!.desc).not.toMatch(/sneak skill/);
     expect(cr.quests[8]!.desc).toMatch(/^Sneak past the Yard Watchmen/);
-    // The Drum Machine Gun is also sold: "buy" may be true, so the mission text stays.
     expect(cr.quests[2]!.desc).toBe(was.quests[2]!.desc);
     const sky = pass("sky-shepherd").s;
     expect(sky.quests[9]!.desc).toBe(study("sky-shepherd").quests[9]!.desc);
@@ -139,7 +121,6 @@ describe("the text pass keeps mechanic promises (#50), every detector switched o
     expect(loseLead(s)).toBe("You fell in Pumpkin Field.");
     expect(s.lose.text).toBe("You fell in Pumpkin Field. Stay near the pumpkins and dodge the Stag's charges inside the crowd.");
     expect(s.text.goal).toBe("Defeat the Thiadoth Vetreir Stag in Pumpkin Field.");
-    // A loss told as a story ("If the Lantern Pumpkins go out, the field goes dark") is not certain: it stays.
     expect(s.text.intro.some((l) => /Lantern Pumpkins go out/.test(l))).toBe(true);
     expect(s.items.find((i) => i.id === "moon_seed")!.desc).not.toMatch(/level bar/);
   });
@@ -159,7 +140,6 @@ describe("the text pass keeps mechanic promises (#50), every detector switched o
       MECHANIC_REPAIR.kinds = new Set();
       try { refreshText(off, parseSpec(raw)); } finally { MECHANIC_REPAIR.kinds = ALL; }
       expect(texts(on), name).toEqual(texts(off));
-      // The repair alone, on the fixture as stored: no rewrite, every string as it was.
       const alone = parseSpec(raw);
       expect(repairMechanicPromises(alone, fallback, shippedWorld(alone), ALL).rewrites, name).toEqual([]);
       expect(texts(alone), name).toEqual(texts(parseSpec(raw)));
@@ -200,12 +180,10 @@ describe("the review's sentences through the repair (findings 1, 2, 5, 9, 10; co
 
   it("d: a change the text check rejects is taken back, and the hit stays a warning", () => {
     const s = salt((x) => { addItem(x, "moon_key", "Moon Key", "key"); marrowNode(x).text = "Take this Moon Key."; });
-    // A rebuild that trails off: the plain-text check calls it filler.
     const { rewrites, actions } = repairMechanicPromises(s, () => "Well...", undefined, ALL);
     expect(rewrites).toEqual([]);
     expect(s.dialogues.find((d) => d.id === "marrow_talk")!.nodes[0]!.text).toBe("Take this Moon Key.");
     expect(actions).toEqual([expect.objectContaining({ kind: "gift", action: "keep", detail: "taken back: the change raised text.filler_line" })]);
-    // With the real rebuild the line goes and Marrow says what he is for.
     const ok = salt((x) => { addItem(x, "moon_key", "Moon Key", "key"); marrowNode(x).text = "Take this Moon Key."; });
     repairMechanicPromises(ok, fallback, undefined, ALL);
     expect(ok.dialogues.find((d) => d.id === "marrow_talk")!.nodes[0]!.text).not.toMatch(/Moon Key/);

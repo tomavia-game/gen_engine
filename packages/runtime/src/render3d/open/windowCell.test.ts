@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { glassFacade, writeGlassAlpha } from "./glass";
 import { FACADE_TEX_PER_U, litCell } from "./windowCell";
 
-/** A window of a facade image, in image fractions (u across, v down from the top); `round` draws an ellipse. */
 interface Win {
   u0: number;
   u1: number;
@@ -13,7 +12,6 @@ interface Win {
 
 const S = 256;
 
-/** RGBA facade art: noisy brick, blue glass in the windows (wrapping across the image's left and right edges), pale sills. */
 function art(wins: Win[]): Uint8ClampedArray {
   const px = new Uint8ClampedArray(S * S * 4);
   let seed = 11;
@@ -29,7 +27,6 @@ function art(wins: Win[]): Uint8ClampedArray {
   return px;
 }
 
-/** Index of the window holding image point (u, v) (u in [0, 1)), or -1. */
 function inside(wins: Win[], u: number, v: number): number {
   return wins.findIndex((w) => [u, u + 1, u - 1].some((uu) => {
     if (uu < w.u0 || uu > w.u1 || v < w.v0 || v > w.v1) return false;
@@ -39,7 +36,6 @@ function inside(wins: Win[], u: number, v: number): number {
   }));
 }
 
-/** The layer as the shader holds it: art with its glass written into alpha by glass.ts. */
 function layer(wins: Win[]): (tu: number, tv: number) => number {
   const px = art(wins);
   const g = glassFacade(px, S);
@@ -49,10 +45,6 @@ function layer(wins: Win[]): (tu: number, tv: number) => number {
   return (tu, tv) => px[(Math.floor(fr(tv) * S) * S + Math.floor(fr(tu) * S)) * 4 + 3]!;
 }
 
-/**
- * Walk a wall of `copies` copies of the art and `storeys` storeys at every texel well inside a window (two texels
- * in from its edge, where the light must be whole), and group the lit cells by the window each pixel truly belongs to.
- */
 function cellsByWindow(wins: Win[], copies: number, storeys: number): Map<string, Set<string>> {
   const alphaAt = layer(wins);
   const by = new Map<string, Set<string>>();
@@ -65,10 +57,8 @@ function cellsByWindow(wins: Win[], copies: number, storeys: number): Map<string
         const k = inside(wins, fu, tv);
         if (k < 0) continue;
         if ([[in2, 0], [-in2, 0], [0, in2], [0, -in2]].some(([du, dv]) => inside(wins, fu + du!, tv + dv!) !== k)) continue;
-        // The copy a window belongs to is the one its left edge is in.
         const w = wins[k]!;
         const copy = Math.floor(tu) - (fu < w.u0 ? 1 : 0);
-        // Geometry coordinates: v runs from 0 at the ground down to minus the storeys at the top (chunk.ts).
         const u = tu / FACADE_TEX_PER_U, v = -s - (1 - tv);
         const truth = `${copy}/${k}/${s}`;
         const set = by.get(truth) ?? new Set<string>();
@@ -78,7 +68,6 @@ function cellsByWindow(wins: Win[], copies: number, storeys: number): Map<string
   return by;
 }
 
-/** Every window lights as one, and no two windows share a decision. */
 function expectWhole(by: Map<string, Set<string>>): void {
   const split = [...by].filter(([, cells]) => cells.size > 1).map(([w, cells]) => `${w} -> ${[...cells].join(" ")}`);
   expect(split, "windows lit in pieces").toEqual([]);

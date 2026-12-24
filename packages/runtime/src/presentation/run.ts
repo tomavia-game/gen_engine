@@ -1,7 +1,3 @@
-/**
- * Runs the coverage table: every probe against its real handler, every source check against
- * its file. Node only (reads files). Shared by coverage.test.ts and scripts/presentation-report.ts.
- */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { coverageTable, PRESENTERS, type Presenter, type Row } from "./coverage";
@@ -19,7 +15,6 @@ export interface CellResult {
 }
 
 const sources = new Map<string, string>();
-/** A file under packages/runtime/src with comments stripped, so a comment never counts as a handling site. */
 export function codeOf(file: string): string {
   let s = sources.get(file);
   if (s === undefined) {
@@ -29,7 +24,6 @@ export function codeOf(file: string): string {
   return s;
 }
 
-/** Run one probe or source cell; waivers and gaps pass through as ok with their text. */
 export function runCell(row: Row, p: Presenter): CellResult {
   const c = row.cells[p];
   const base = { row: row.id, presenter: p };
@@ -63,12 +57,10 @@ export function runCell(row: Row, p: Presenter): CellResult {
 export interface Evaluation {
   contract: SimContract;
   check: ContractCheck;
-  /** The rows that apply to the contract now: planned rows whose kind or flag has not landed are left out. */
   rows: Row[];
   results: CellResult[];
 }
 
-/** The text of sim.ts with union members that live in other spec files written out in place. */
 export function readSimText(): string {
   return inlineImported(readFileSync(SIM_TS, "utf8"), (mod) => readFileSync(fileURLToPath(new URL(`${mod}.ts`, new URL("../../../spec/src/", import.meta.url))), "utf8"));
 }

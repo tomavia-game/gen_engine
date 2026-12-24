@@ -1,10 +1,3 @@
-/**
- * The accusation cannot be reached before its stages are done (review of c453617a, finding 4), on the
- * detective evidence record: (a) the accusation's start is the conversation's last start, which the sim
- * takes when no start's conditions hold; (b) the accusation is reached through another node, not a start;
- * (c) the ladder's logic rung keeps the gate. What the sim does with these specs is played in
- * packages/verify/src/accusation-gate.test.ts on the specs `gateVariant` writes.
- */
 import { describe, expect, it } from "vitest";
 import { logicFix } from "../stages/logic";
 import { gateVariant, readyFlag } from "./gate-variants";

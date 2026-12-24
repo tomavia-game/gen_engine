@@ -1,6 +1,4 @@
-/* The design sheet's Controls section; folded like "More options" (onboarding.module.css). */
 .controls {
-  /* The site's top bar is sticky: a jump or a focus scroll to this section must stop below it. */
   scroll-margin-top: calc(var(--header-h, 64px) + 16px);
   margin-top: 22px;
   border-top: 1px dashed rgba(92, 72, 50, 0.35);
@@ -163,7 +161,6 @@
   color: var(--sepia-400);
 }
 .clear {
-  /* A finger-sized target for the small cross. */
   min-width: 44px;
   min-height: 44px;
   border: 0;
@@ -194,7 +191,6 @@
 .issues ul {
   padding-left: 18px;
 }
-/* On the paper sheet the quiet button's pale text (made for the dark page) read as switched off. */
 .reset {
   min-height: 44px;
   margin-top: 10px;

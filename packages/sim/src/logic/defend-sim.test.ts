@@ -1,7 +1,3 @@
-/**
- * The defend rules of #69 switch on with the game's simulation version (SIM_DEFEND); a game at an older version
- * (every stored game) plays as before.
- */
 import { describe, expect, it } from "vitest";
 import { DEFEND_TARGET_HP, GEN_SIEGE, SIM_DEFEND, t5, type GameSpec, type Quest } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -61,10 +57,8 @@ describe("defend rules by simulation version (#69, SIM_DEFEND)", () => {
       run(g, 2);
       const p = pylon(g);
       g.player.x = p.x + 2;
-      // Across the field: farther from the player than the target is not, out of sight.
       const foe = { x: p.x + 20, y: p.y, ai: { wave: true, see: false, pdist: 18, aggro: 30 } } as unknown as Entity;
       expect(siegeTarget(g, foe) === p, String(sim)).toBe(want);
-      // Once it sees the player within DEFEND.threat, it fights the player as before.
       const near = { x: p.x + 6, y: p.y, ai: { wave: true, see: true, pdist: 4, aggro: 30 } } as unknown as Entity;
       expect(siegeTarget(g, near), String(sim)).toBeUndefined();
       void DEFEND;
@@ -81,7 +75,6 @@ describe("defend rules by simulation version (#69, SIM_DEFEND)", () => {
     checking.d.pl.godMode = true;
     expect(defendFalls(checking, pylon(checking))).toBe(true);
     expect(checking.state.mode).toBe("playing");
-    // Under the old rules an invulnerable player's check still signals the fall, as it was verified.
     const old = defendGame(undefined);
     run(old, 2);
     old.d.pl.godMode = true;

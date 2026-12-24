@@ -8,9 +8,7 @@ describe("text that promises a district opens (#22)", () => {
     const s = structuredClone(parseSpec(OPEN_FIXTURES.open_saltmarrow!));
     const qi = s.quests.findIndex((q) => q.id === "m4_witness");
     s.quests[qi]!.desc = "Walk Ines to Gull Hall in Harbor Row. She is safe, and the gate to the Cinder Yards opens.";
-    // Sealed: kept.
     expect(dropUnkeptPromises(s)).toEqual([]);
-    // A repair rung opened the way (or the model never gated it): the sentence goes.
     s.regions.find((r) => r.id === "harbor_row")!.connections.find((c) => c.to === "cinder_yards")!.gate = undefined;
     const authored = structuredClone(s);
     const res = refreshText(s, authored);

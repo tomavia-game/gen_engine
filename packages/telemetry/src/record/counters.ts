@@ -1,22 +1,21 @@
-/**
- * Per-batch counters that need no events: presses per action (rising edges of the input
- * buttons) and seconds spent per frame-rate bucket.
- */
 import { Button, FPS_BUCKETS, TELEMETRY_LIMITS } from "@gen/spec";
-import { count } from "./ids";
+import { RECORD } from "./constants";
+import { count, safeId } from "./ids";
 
-/** Action names by bit: the `Button` keys in lower case ("jump", "attack", "interact", ...). */
 const NAMES: string[] = [];
 for (const [k, bit] of Object.entries(Button)) NAMES[31 - Math.clz32(bit)] = k.toLowerCase();
 export const ACTION_NAMES: readonly string[] = NAMES;
 
+const actionName = (bit: number): string => NAMES[bit] ?? `b${bit}`;
+
 export class ActionCounts {
   private prev = 0;
   private readonly n = new Int32Array(32);
+  private readonly inSpell = new Int32Array(32);
   private any = false;
+  private anyInSpell = false;
 
-  /** One input frame: counts the buttons pressed this step that were not held the step before, and returns them as a mask. */
-  input(buttons: number): number {
+  input(buttons: number, playing = true): number {
     const edges = buttons & ~this.prev;
     let rise = edges;
     this.prev = buttons;
@@ -25,11 +24,29 @@ export class ActionCounts {
       rise &= ~(1 << bit);
       this.n[bit]!++;
       this.any = true;
+      if (playing) {
+        this.inSpell[bit]!++;
+        this.anyInSpell = true;
+      }
     }
     return edges;
   }
 
-  /** After a restart the new sim starts with nothing held. */
+  newSpell(): void {
+    if (!this.anyInSpell) return;
+    this.inSpell.fill(0);
+    this.anyInSpell = false;
+  }
+
+  mostPressed(): string[] {
+    if (!this.anyInSpell) return [];
+    return [...this.inSpell.keys()]
+      .filter((b) => this.inSpell[b]! > 0)
+      .sort((a, b) => this.inSpell[b]! - this.inSpell[a]! || a - b)
+      .slice(0, RECORD.spellActions)
+      .map(actionName);
+  }
+
   release(): void {
     this.prev = 0;
   }
@@ -41,7 +58,7 @@ export class ActionCounts {
     for (let b = 0; b < 32 && k < TELEMETRY_LIMITS.actions; b++) {
       const v = this.n[b]!;
       if (!v) continue;
-      out[NAMES[b] ?? `b${b}`] = count(v);
+      out[actionName(b)] = count(v);
       k++;
     }
     this.n.fill(0);
@@ -50,7 +67,27 @@ export class ActionCounts {
   }
 }
 
-/** Index into the fps array for a frame of `ms` milliseconds: under 20, 20-29, 30-44, 45-57, 58+. */
+export class UseTotals {
+  private totals = new Map<string, number>();
+
+  add(id: string, n: number): void {
+    if (!id || !(n > 0)) return;
+    const key = safeId(id);
+    this.totals.set(key, (this.totals.get(key) ?? 0) + n);
+  }
+
+  drain(round: (n: number) => number): Record<string, number> | undefined {
+    if (!this.totals.size) return undefined;
+    const top = [...this.totals]
+      .map(([id, n]): [string, number] => [id, round(n)])
+      .filter(([, n]) => n > 0)
+      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+      .slice(0, TELEMETRY_LIMITS.useKeys);
+    this.totals = new Map();
+    return top.length ? Object.fromEntries(top) : undefined;
+  }
+}
+
 export function fpsBucket(ms: number): number {
   const fps = 1000 / ms + 1e-9;
   for (let i = 0; i < FPS_BUCKETS.length; i++) if (fps < FPS_BUCKETS[i]!) return i;
@@ -58,7 +95,6 @@ export function fpsBucket(ms: number): number {
 }
 
 export class FpsBuckets {
-  /** Milliseconds per bucket; whole seconds go out with a batch and the remainder carries over. */
   private readonly ms = new Float64Array(FPS_BUCKETS.length + 1);
 
   add(frameMs: number): void {

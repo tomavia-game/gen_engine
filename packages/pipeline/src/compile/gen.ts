@@ -1,21 +1,11 @@
-/**
- * The generator version a new game is built with (spec.meta.gen). Worldgen features that would move
- * things in a stored game are switched on by it; compile writes it only when such a feature applies,
- * so every other compiled spec (and the identity hashes) stays as it was.
- */
 import { GEN_ARENA_PYLONS, GEN_CLEAR_WALKS, GEN_FIGHT_PLACES, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PAID_MOVES, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_ROOM_PEOPLE, GEN_SECRET_HOLLOW, GEN_SIEGE, GEN_ONE_COPY, GEN_PATH_WIDTH, type GameSpec } from "@gen/spec";
 import { fightPlaces, mayDouble, oneCopySince, paidMoves, planWorld, screensSecrets } from "@gen/worldgen";
 
-/** Whether a top arena has a pylon a defend stage names (#69 d: worldgen places it in the arena). */
 export function hasDefendedArenaPylon(spec: GameSpec): boolean {
   const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((st) => st.objective.type === "defend").map((st) => st.objective.ref));
   return spec.objects.some((o) => o.type === "pylon" && defended.has(o.id) && spec.regions.some((r) => r.id === o.region && r.layout === "top_arena"));
 }
 
-/**
- * Whether a defend stage names an object: the siege (#69 c) applies to any defend target in any area,
- * not only top arenas, so every such game needs version GEN_SIEGE.
- */
 export function hasDefendedObject(spec: GameSpec): boolean {
   const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((st) => st.objective.type === "defend").map((st) => st.objective.ref));
   return spec.objects.some((o) => defended.has(o.id));

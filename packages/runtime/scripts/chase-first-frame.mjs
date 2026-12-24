@@ -1,22 +1,3 @@
-// The chase camera's first frame (#252, src/render3d/open/rig.ts `settledChase`, `startYaw`, `snapRule`):
-// on the round C game the issue names (redline-canyon, "Canyon Heat", chase camera, the start at Dee's
-// Garage) the first frame must show the hero whole, above the HUD's bottom band, framed as the settled
-// camera frames them. Renders frame 1, frame 2 and frame 30 after the start snap at 844x390 (a short
-// landscape phone) and 1280x720, before (`chasesettle=0`, the old start) and after, and frame 1 of the
-// overhead and first-person cameras after. Writes small webp shots and check.json to
-// docs/feedback/streams/b-visuals/wave4/chase-first-frame/.
-//
-// The check projects the hero's feet (the player's position on the ground) and the top of the head
-// (HERO_H = 1.2 tiles over the feet) through the renderer's camera: both inside the view, the feet above
-// the bottom BAND (the HUD's place and route chips, the hint line; the harness draws no HUD), on frame 1;
-// and frame 1 and frame 30 within TOL of each other. The pictures mark the band (red line) and the two
-// projected points (yellow).
-//
-// Needs the study bundle as a harness bundle (no model call, no request to the live site):
-//   pnpm exec tsx scripts/study-bundle.ts <repo>/docs/study/2026-12-16/data/redline-canyon/bundle.json redline_canyon
-//   cp dev/dist/games/redline_canyon.json dev/dist/open3d/
-// Usage: node scripts/chase-first-frame.mjs [--game redline_canyon] [--out DIR] [--port 5198]
-// Run it through scripts/heavy.sh --browser: only one headless browser may run on the machine.
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -54,7 +35,6 @@ const logs = [];
 
 const open = async (v) => {
   const context = await browser.newContext({ viewport: { width: v.w, height: v.h } });
-  // Library art from the repo; anything else on the CDN (a game's own generated art) is not fetched.
   await context.route(/^https:\/\//, async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname.endsWith(".cloudfront.net") && url.pathname.startsWith("/lib/")) {
@@ -75,11 +55,6 @@ const load = async (page, camera, q) => {
   if (err) throw new Error(err);
 };
 
-/**
- * Start again as the game does on its first frame (the renderer's snap at the player, the chunks already
- * streamed), then render `n` frames; returns where the hero's feet and head land on screen after each of
- * the frames asked for in `keep`.
- */
 const firstFrames = (page, keep, at = null, switchFrom = null) =>
   page.evaluate(({ keep, H, at, switchFrom }) => {
     const r = window.__r3, sim = window.__sim;
@@ -99,8 +74,6 @@ const firstFrames = (page, keep, at = null, switchFrom = null) =>
     };
     r.open.cam.manualT = 0;
     if (switchFrom) {
-      // The camera the player chose arrives after the first frame (a saved preference, the pause menu):
-      // the first frames are drawn in `switchFrom`, then the switch blends to chase.
       r.setCamera(switchFrom);
       r.needSnap = true;
       for (let i = 0; i < 10; i++) r.frame(st, [], 1, 1 / 60);
@@ -119,14 +92,12 @@ const firstFrames = (page, keep, at = null, switchFrom = null) =>
     return { player: [pe.x, pe.y, g], frames: res };
   }, { keep, H: HERO_H, at, switchFrom });
 
-/** The doors of the open world's places (where a player starts, comes out, or is sent), nearest the start first. */
 const doors = (page) =>
   page.evaluate(() => {
     const a = window.__r3.open.o.area, s = a.anchors.start;
     return a.open.pois.filter((p) => p.door).map((p) => ({ id: p.id, x: p.door.x, y: p.door.y })).sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y));
   });
 
-/** A small webp of the page with the band and the projected head and feet marked. */
 const shot = async (page, file, m) => {
   const png = await page.screenshot({ timeout: 300000 });
   const webp = await page.evaluate(async ([data, m, band]) => {
@@ -167,7 +138,6 @@ try {
       await load(page, "chase", q);
       const r = await firstFrames(page, [1]);
       await shot(page, `${label}_frame1_${v.name}.webp`, r.frames[1]);
-      // Frames 2 and 30 from the same start (one run per frame asked, so each picture is that frame).
       const r2 = await firstFrames(page, [1, 2, 30]);
       await shot(page, `${label}_frame30_${v.name}.webp`, r2.frames[30]);
       const f1 = r.frames[1], f30 = r2.frames[30];
@@ -177,7 +147,6 @@ try {
       report.runs.push({ view: v.name, variant: label, camera: "chase", player: r.player, frame1: f1, frame2: r2.frames[2], frame30: f30, inside1: inside(f1), steady, pass });
       console.log(`  ${label} ${v.name} chase: frame1 ${JSON.stringify(f1)} frame30 feet ${f30.feetY} head ${f30.headY} -> ${pass ? "PASS" : "FAIL"}`);
     }
-    // The same start where the first frame comes after a switch from overhead (frame 30 of the switch, the blend done).
     for (const [label, q] of [["before", "chasesettle=0"], ["after", ""]]) {
       await load(page, "chase", q);
       const r = await firstFrames(page, [30], null, "overhead");
@@ -188,7 +157,6 @@ try {
       console.log(`  ${label} ${v.name} switch: frame30 ${JSON.stringify(r.frames[30])} -> ${pass ? "PASS" : "FAIL"}`);
     }
     if (v.name === "1280x720") {
-      // The twelve places' doors nearest the start, each as a start: frame 1 before and after; pictures of the first door where before fails.
       const ds = (await doors(page)).slice(0, 12);
       const sweep = { before: [], after: [] };
       let pictured = false;
@@ -218,7 +186,6 @@ try {
         const r = await firstFrames(page, [1, 30]);
         await shot(page, `after_${camera}_frame1_${v.name}.webp`, camera === "overhead" ? r.frames[1] : null);
         const f1 = r.frames[1];
-        // First person: the eye is over the player (nothing of the body to frame); overhead: the hero inside the view.
         const pass = camera === "first" ? Math.hypot(f1.cam[0] - r.player[0], f1.cam[2] - r.player[1]) < 0.05 : inside(f1);
         ok &&= pass;
         report.runs.push({ view: v.name, variant: "after", camera, player: r.player, frame1: f1, frame30: r.frames[30], pass });

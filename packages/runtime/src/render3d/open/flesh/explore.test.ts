@@ -1,8 +1,3 @@
-/**
- * X1 exploration presentation: the solid parts drawn for climbs, zip lines, roofs and
- * doors of a generated city sit on the right walls at the right heights, and the HUD
- * prompt names the control's action for every prompt the sim gives.
- */
 import { describe, expect, it } from "vitest";
 import type { Building, ExploreView, GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";

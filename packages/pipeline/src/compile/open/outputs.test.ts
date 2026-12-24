@@ -1,12 +1,3 @@
-/**
- * Issue #279 (Last Ferry Out): a recipe written for a tool made another item, so the first story stage gathered from
- * blocks no tool the player could make would mine. The published game holds only the compiled spec, and decompiling
- * it cannot recover what the model wrote, so these tests use a reduced authoring of the same shape on the survival
- * reference game: no tier 1 pick in the item list, a recipe `r_wood_pick` whose output names an item that does not
- * exist (or, as the stored game reads after decompile, a plain material), a Rock needing a pick of tier 1, and a
- * first story stage that gathers the Rock's stone. The tier 2 Stone Pick is made of stone: without a tier 1 pick the
- * stage is a circle a person cannot enter.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -32,7 +23,6 @@ function authored(output: string): Authoring {
   if (tabs.items) tabs.items = tabs.items.filter((i) => i.id !== "wood_pick");
   const crafting = a.open!.crafting as unknown as { recipes: Rec[] };
   crafting.recipes.find((r) => r.id === "r_wood_pick")!.item = output;
-  // The first story mission: chop, make planks, set down the workbench, then gather stone from Rocks (pick 1).
   const missions = (a.open!.missions as unknown as { missions: { id: string; stages: Rec[] }[] }).missions;
   const q1 = missions.find((m) => m.id === QUEST)!;
   const i = q1.stages.findIndex((st) => st.ref === "wood_pick");
@@ -50,11 +40,9 @@ const play = (s: GameSpec) => {
 describe("a recipe makes what its words name (#279)", () => {
   it("a wood pick recipe whose output names no item: the old nearest-name output was another item; now it makes a tier 1 pick and the stage is won", () => {
     const { spec, repairs } = compile(authored("wood_pick"));
-    // Before: the output fell back to the nearest item by name, never a pick of tier 1.
     const old = new IdTable("item");
     for (const it of spec.items.filter((x) => x.id !== "wood_pick")) old.add(it.id, it.name);
     const was = old.resolve("wood_pick");
-    // ("wood_pick" was nearest the Wood Axe: the recipe made a second axe and no pick of tier 1 existed.)
     expect(was).toBe("wood_axe");
 
     const pick = spec.items.find((i) => i.id === "wood_pick")!;
@@ -62,7 +50,6 @@ describe("a recipe makes what its words name (#279)", () => {
     expect(pick.desc).toMatch(/^Mines .*Rock/);
     expect(spec.recipes!.find((r) => r.id === "r_wood_pick")!.item).toBe("wood_pick");
     expect(repairs.join("\n")).toMatch(/recipe r_wood_pick: made "wood_pick", which the game does not have; it makes the Wood Pick now \(a pick of tier 1/);
-    // The Rock keeps its tier: the pick is the way in, not bare hands.
     expect(spec.blocks!.find((b) => b.id === "stone_rock")!.tier).toBe(1);
     expect(unmineableStages(spec)).toEqual([]);
     expect(play(spec).outcome).toBe("done");

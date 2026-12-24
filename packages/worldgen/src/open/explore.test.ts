@@ -1,9 +1,3 @@
-/**
- * X1 exploration in the generator: enterable buildings, roofs with ways up, zip lines and
- * hidden things. Built only when spec.open.explore is set (both reference games set it;
- * the golden hashes in open.test.ts pin their worlds), deterministically, and everything
- * placed can be reached.
- */
 import { describe, expect, it } from "vitest";
 import { Tile, type Area, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -11,7 +5,6 @@ import { buildWorld } from "../build";
 import { checkOpenWorld } from "../check/open";
 import { flatRoof } from "./explore-roofs";
 
-/** A fixture with every exploration feature at tier 3, a collectible and a note. */
 function withExplore(spec0: GameSpec): GameSpec {
   const spec = structuredClone(spec0) as GameSpec;
   const look = spec.items[0]!.look;
@@ -23,7 +16,6 @@ function withExplore(spec0: GameSpec): GameSpec {
   return spec;
 }
 
-/** Tiles a walker reaches from (sx, sy): open ground, plus blocks and breakables it can clear. */
 function flood(a: Area, sx: number, sy: number): Uint8Array {
   const N = a.w;
   const seen = new Uint8Array(N * a.h);
@@ -84,12 +76,10 @@ describe.each(Object.entries(OPEN_FIXTURES) as [string, GameSpec][])("%s with ex
       expect(exit, room.id).toBeDefined();
       const front = open.anchors[`door:${key}`]!;
       expect(reach[at(open, front.x, front.y)], `${room.id} door`).toBe(1);
-      // The trigger reaches past the door cell (#16); its centre is the door cell.
       expect(open.tiles[at(open, exit.rect.x + exit.rect.w / 2, exit.rect.y + exit.rect.h / 2)]).toBe(Tile.Empty);
       const b = o.buildings.find((x) => x.interior === room.id)!;
       expect(b.door).toEqual(front);
       expect(b.poi ?? "").toBe("");
-      // Inside: the entry anchor, a way back to the door, and every container reachable.
       const entry = room.anchors["from:open"]!;
       expect(room.exits.some((e) => e.toArea === "open" && e.toAnchor === `door:${key}`)).toBe(true);
       const inside = flood(room, entry.x, entry.y);
@@ -113,7 +103,6 @@ describe.each(Object.entries(OPEN_FIXTURES) as [string, GameSpec][])("%s with ex
       const r = b.rect;
       expect(c.to.x >= r.x && c.to.x < r.x + r.w && c.to.y >= r.y && c.to.y < r.y + r.h).toBe(true);
       if (c.kind === "zipline") {
-        // One way and downhill: from a taller roof to a lower one.
         const from = o.buildings.findIndex((x) => x.walkRoof && c.x >= x.rect.x && c.x < x.rect.x + x.rect.w && c.y >= x.rect.y && c.y < x.rect.y + x.rect.h);
         expect(from).toBeGreaterThanOrEqual(0);
         expect(o.buildings[from]!.floors).toBeGreaterThan(b.floors);
@@ -143,7 +132,6 @@ describe.each(Object.entries(OPEN_FIXTURES) as [string, GameSpec][])("%s with ex
         expect(b, `${s.id} on a walkable roof`).toBeDefined();
       }
     }
-    // The note is placed once; the collectible is counted in the HUD and spread out.
     expect(secrets.filter((s) => s.kind === "note" && s.item === "x1_letter").length).toBe(1);
     if (name === "open_saltmarrow") expect(secrets.filter((s) => s.kind === "collectible").length).toBeGreaterThan(3);
   });

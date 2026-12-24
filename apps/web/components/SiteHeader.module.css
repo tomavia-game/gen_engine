@@ -96,7 +96,6 @@
   .cta {
     padding: 0 12px;
   }
-  /* Three items beside the wordmark at phone width: tighter spacing keeps them on one line. */
   .inner {
     gap: 8px;
   }
@@ -114,7 +113,6 @@
   }
 }
 
-/* Narrower than a common phone: the emblem alone stands for the brand (the link keeps its label). */
 @media (max-width: 370px) {
   .wordmark {
     display: none;

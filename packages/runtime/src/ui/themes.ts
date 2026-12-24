@@ -1,12 +1,3 @@
-/**
- * The six UI themes as CSS custom properties. Components only ever read
- * variables, so a theme is entirely data: panel treatment, type, accent and
- * the colours of hearts and bars.
- *
- * Fonts are system stacks (no downloads). The host app may override the
- * family with `--gx-font-display` and `--gx-font-body` on any ancestor; the
- * theme's own stacks are the fallback (`--gx-t-*`).
- */
 import type { UiThemeId } from "@gen/spec";
 
 const SERIF_BOOK = `"Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", "P052", Georgia, "Times New Roman", serif`;
@@ -267,7 +258,6 @@ export function themeCss(): string {
   return (Object.keys(THEME_VARS) as UiThemeId[])
     .map((id) => {
       const body = Object.entries(THEME_VARS[id]).map(([k, v]) => `${k}:${v};`).join("");
-      // minimal doubles as the fallback for unknown ids.
       const sel = id === "minimal" ? `.gx-root,.gx-root[data-theme="minimal"]` : `.gx-root[data-theme="${id}"]`;
       return `${sel}{${body}}`;
     })

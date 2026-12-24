@@ -1,7 +1,3 @@
-/**
- * A converted step is told as converted, not as removed (independent review of the Milestone 2 tip): a gather
- * that became a pick-up of items the mission puts down, and a mission whose only stage became a talk with its giver.
- */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";

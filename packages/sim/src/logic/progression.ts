@@ -1,15 +1,9 @@
-/**
- * Kills, drops, XP, level-up drafts and upgrades. UPGRADE_STAT_IMPLS documents
- * where each UPGRADE_STATS id takes effect; all of them flow through
- * `computeMods` (stats.ts) into the systems named.
- */
 import { XP } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { pct } from "../stats";
 import { spawnPickup } from "../spawn";
 
-/** Where each upgrade stat is applied. Keys must cover UPGRADE_STATS (tested). */
 export const UPGRADE_STAT_IMPLS: Record<string, { where: string; percent: boolean }> = {
   max_hp: { where: "stats.playerMaxHp", percent: true },
   damage: { where: "stats.weaponStats dmg", percent: true },
@@ -74,7 +68,6 @@ function draftPool(g: Game): string[] {
   });
 }
 
-/** Offer three upgrades (mode "levelup"). */
 export function openDraft(g: Game): void {
   const s = g.d.state;
   const pool = draftPool(g);

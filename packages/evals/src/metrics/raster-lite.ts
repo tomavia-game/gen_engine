@@ -1,19 +1,6 @@
-/**
- * Raster measures of a rendered image, pure functions of its RGBA pixels. Same definitions as the
- * shared image metrics (src/metrics/image.ts, written in parallel); the two are unified on merge.
- *
- * - opaque: alpha above OPAQUE_ALPHA.
- * - edgeDensity: share of opaque pixels whose Sobel gradient of luminance exceeds EDGE_THRESHOLD
- *   (luminance 0..255, so 128 is a step of about an eighth of the range; transparent neighbours
- *   count as luminance 0, so a silhouette's rim is an edge).
- * - colours: distinct colours among opaque pixels after quantising each channel to 5 bits.
- * - entropy: Shannon entropy, in bits, of the 256-bin luminance histogram of opaque pixels.
- */
-
 export interface Rgba {
   width: number;
   height: number;
-  /** width * height * 4 bytes, RGBA. */
   data: Uint8Array;
 }
 
@@ -63,7 +50,6 @@ export function rasterStats(img: Rgba): RasterStats {
   return { opaqueShare: opaque / (w * h), edgeDensity: opaque ? edges / opaque : 0, colours: colours.size, entropy };
 }
 
-/** Share of opaque pixels that lie inside the rectangle [x0, x1) x [y0, y1); 0 when nothing is opaque. */
 export function insideShare(img: Rgba, x0: number, y0: number, x1: number, y1: number): number {
   let all = 0;
   let inside = 0;

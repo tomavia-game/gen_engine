@@ -10,8 +10,6 @@
   align-items: start;
 }
 
-/* ------------------------------------------------------------------ head */
-
 .head {
   grid-area: head;
   display: grid;
@@ -47,8 +45,6 @@
   max-width: 62ch;
   animation: fade-in 0.9s var(--ease-out) both;
 }
-
-/* ----------------------------------------------------------------- frame */
 
 .stage {
   grid-area: stage;
@@ -146,8 +142,6 @@
   100% { opacity: 1; filter: none; transform: none; }
 }
 
-/* --------------------------------------------------------------- reveals */
-
 .reveals {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -239,8 +233,6 @@
   bottom: 2px;
   border-left: 1.5px dotted rgba(216, 177, 105, 0.5);
 }
-
-/* ------------------------------------------------------------------ side */
 
 .side {
   grid-area: side;
@@ -422,8 +414,6 @@
   margin-top: 10px;
 }
 
-/* -------------------------------------------------------------- notebook */
-
 .notebook {
   grid-area: notes;
 }
@@ -470,8 +460,6 @@
   animation: fade-in 0.8s both;
 }
 
-/* ------------------------------------------------------------ responsive */
-
 @media (max-width: 980px) {
   .layout {
     grid-template-columns: 1fr;
@@ -504,7 +492,6 @@
   }
 }
 
-/* The creator's notes on a finished job (JobNotes, lib/notes.ts): one section per group. */
 .jobNotes {
   display: grid;
   gap: 10px;
@@ -513,7 +500,6 @@
 .changes[data-tone="changed"] {
   border-left: 4px solid var(--seal-600);
 }
-/* One note section (what the build changed, what it reused, ...), shown once the game is done. */
 .changes {
   margin-top: 6px;
   padding: 16px 20px 14px;

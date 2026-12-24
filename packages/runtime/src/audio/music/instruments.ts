@@ -1,9 +1,3 @@
-/**
- * Synth voices for the score. Every pitched voice is a filtered or FM
- * oscillator pair with an envelope and gentle detune; nothing is a raw,
- * unfiltered saw or square. Drums are short synthesised hits from noise and
- * pitched sines.
- */
 import { envelope, noteEnvelope, type NoiseBank } from "../dsp";
 import { midiToFreq } from "../theory";
 import type { TimedNote } from "./cursor";
@@ -44,8 +38,6 @@ function vibrato(ctx: BaseAudioContext, targets: OscillatorNode[], t: number, st
   for (const o of targets) g.connect(o.detune);
 }
 
-/* -------------------------------------------------------------------- lead */
-
 export function playLead(i: Inst, n: TimedNote, inst: LeadInst) {
   const { ctx } = i;
   const f = midiToFreq(n.midi);
@@ -67,7 +59,6 @@ export function playLead(i: Inst, n: TimedNote, inst: LeadInst) {
       lp.connect(amp);
       vibrato(ctx, [a, b], t, stop, 5.2, 9, Math.min(0.3, len * 0.5));
       noteEnvelope(amp.gain, t, 0.3 * v, 0.06, 0.8, len, 0.25);
-      // Breath at the onset.
       const nz = ctx.createBufferSource();
       nz.buffer = i.noise.white;
       nz.loop = true;
@@ -134,7 +125,6 @@ function fmBell(ctx: BaseAudioContext, dest: AudioNode, f: number, t: number, le
   mg.gain.setValueAtTime(f * index, t);
   mg.gain.setTargetAtTime(f * 0.15, t, 0.25);
   mod.connect(mg).connect(car.frequency);
-  // A pure partial an octave up gives the bell a clear pitch.
   const oct = osc(ctx, "sine", f * 2, t, stop);
   const og = ctx.createGain();
   og.gain.value = 0.25;
@@ -157,8 +147,6 @@ function marimba(ctx: BaseAudioContext, dest: AudioNode, f: number, t: number, p
   envelope(gb.gain, t, peak * 0.22, 0.002, 0, 0.08);
   b.connect(gb).connect(dest);
 }
-
-/* --------------------------------------------------------------------- pad */
 
 export function playPad(i: Inst, n: TimedNote, inst: PadInst) {
   const { ctx } = i;
@@ -229,8 +217,6 @@ export function playPad(i: Inst, n: TimedNote, inst: PadInst) {
   }
 }
 
-/* -------------------------------------------------------------------- bass */
-
 export function playBass(i: Inst, n: TimedNote, inst: BassInst) {
   const { ctx } = i;
   const f = midiToFreq(n.midi);
@@ -286,7 +272,6 @@ export function playBass(i: Inst, n: TimedNote, inst: BassInst) {
       const lp = lowpass(ctx, 300, 1.2);
       osc(ctx, "sawtooth", f, t, stop, -5).connect(lp);
       osc(ctx, "sine", f, t, stop, 5).connect(lp);
-      // Slow filter drift keeps a held drone alive.
       const lfo = osc(ctx, "sine", 0.13, t, stop);
       const lg = ctx.createGain();
       lg.gain.value = 140;
@@ -297,8 +282,6 @@ export function playBass(i: Inst, n: TimedNote, inst: BassInst) {
     }
   }
 }
-
-/* --------------------------------------------------------------------- arp */
 
 export function playArp(i: Inst, n: TimedNote, inst: ArpInst) {
   const { ctx } = i;
@@ -340,14 +323,11 @@ export function playArp(i: Inst, n: TimedNote, inst: ArpInst) {
   }
 }
 
-/* ------------------------------------------------------------------- drums */
-
 interface KitShape {
   kick: [number, number, number, number];
   snare: [number, number, number];
   level: number;
 }
-/** kick: start Hz, end Hz, decay s, gain. snare: band Hz, decay s, tone mix. */
 const DRUM_KITS: Record<DrumKit, KitShape> = {
   acoustic: { kick: [150, 50, 0.32, 0.9], snare: [1800, 0.17, 0.5], level: 1 },
   soft: { kick: [120, 50, 0.24, 0.7], snare: [2200, 0.12, 0.3], level: 0.75 },

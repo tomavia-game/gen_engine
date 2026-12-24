@@ -1,10 +1,3 @@
-/**
- * An edit is judged only on what it changed (live edits of 2026-12-16 on the Milestone 2b build).
- * Redline Canyon: two edits were refused with 'Your change would make the game say something it does not do:
- * "Watch for Patrol Spotters."', a banner neither edit had touched. Tide Knight: "Add a shop that sells a stronger
- * claw" was refused because the new item's line named the old shopkeeper; a new game would have had that line
- * rebuilt by the text pass.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -18,8 +11,6 @@ const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 describe("a line the edit did not write is never called the creator's change", () => {
   const stored = load("redline-canyon");
   const banner = "regions[4].intro";
-  // What the rewrite of the live edits did to the game: no Patrol Spotter is placed anywhere any more. The banner
-  // that names them is as the published game has it.
   const edited = clone(stored);
   for (const r of edited.regions) r.enemies = r.enemies.filter((e) => e.enemy !== "patrol_spotter");
 
@@ -38,14 +29,12 @@ describe("a line the edit did not write is never called the creator's change", (
       expect(now).not.toMatch(/Patrol Spotter/);
       expect(t.lines.some((l) => /^Rewrote .*which the change had made untrue/.test(l))).toBe(true);
     }
-    // Whatever is left is recorded, and none of it is in a line the edit wrote.
     for (const u of t.untruths) expect(textAt(stored, u.hit.path)).toBe(textAt(edited, u.hit.path));
   });
 });
 
 describe("a fault in the edit's own new text goes through the text pass before the edit is refused", () => {
   const stored = load("tide-knight");
-  // The live edit's result: a new shopkeeper sells a new claw, and the claw's line names the old shopkeeper.
   const edited = clone(stored);
   const pip = edited.npcs.find((n) => n.id === "pip")!;
   edited.npcs.push({ ...clone(pip), id: "clink", name: "Clink", dialogue: "", shop: [{ item: "sharp_claw", price: 20 }] } as never);

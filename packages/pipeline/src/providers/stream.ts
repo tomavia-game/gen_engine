@@ -1,25 +1,11 @@
 import type { Clock } from "../util/clock";
 
-/**
- * How long a streamed call may run (providers/subq.ts). Measured against SubQ on 2026-12-14:
- * Savant streams its reply text steadily (gaps under a second) but not its thinking on long calls:
- * a call that thought for 113 s sent nothing at all in that time, then wrote its answer in 38 s.
- * So silence cannot tell a dead call from a thinking one until text starts, and the rule has two
- * phases:
- *   - thinking (no reply text yet): the call's own cap, `thinkMs()`, read live so a pace measured
- *     meanwhile lengthens it;
- *   - writing (reply text arriving): the cap no longer applies, since finishing is almost always
- *     cheaper than starting again. The call ends only when nothing has arrived for `idleMs`, or at
- *     `ceilingMs()` (what the run's deadline allows).
- * All three are milliseconds since the call started, except `idleMs`, since the last event.
- */
 export interface StreamLimit {
   thinkMs(): number;
   idleMs: number;
   ceilingMs(): number;
 }
 
-/** The events of a Responses stream this reader uses. */
 export interface StreamEvent {
   type: string;
   delta?: string;
@@ -27,7 +13,6 @@ export interface StreamEvent {
   message?: string;
 }
 
-/** Why a streamed call was stopped, or undefined while it may go on. */
 export function streamVerdict(s: { elapsedMs: number; sinceEventMs: number; writing: boolean }, limit: StreamLimit): string | undefined {
   if (!s.writing) return s.elapsedMs > limit.thinkMs() ? `timed out after ${Math.round(s.elapsedMs / 1000)} s with no reply text (still thinking)` : undefined;
   if (s.sinceEventMs > limit.idleMs) return `timed out: the reply stopped for ${Math.round(s.sinceEventMs / 1000)} s while writing`;
@@ -36,19 +21,11 @@ export function streamVerdict(s: { elapsedMs: number; sinceEventMs: number; writ
 }
 
 export interface StreamResult {
-  /** The final response object (response.completed or response.incomplete), when one arrived. */
   response: unknown;
-  /** The reply text, from the deltas. */
   text: string;
-  /** Milliseconds from the call's start to its first reply text, if any. */
   firstTextMs?: number;
 }
 
-/**
- * Read a stream to its end under `limit`. `abort` stops the request (the caller's AbortController);
- * the reader then throws an Error whose message starts with the label and says which rule stopped it
- * ("timed out ..."), so the model layer's failure line reads "timeout".
- */
 export async function readStream(events: AsyncIterable<StreamEvent>, opts: { label: string; limit: StreamLimit; clock: Clock; abort: () => void; tickMs?: number }): Promise<StreamResult> {
   const { clock, limit } = opts;
   const t0 = clock.now();
@@ -60,7 +37,6 @@ export async function readStream(events: AsyncIterable<StreamEvent>, opts: { lab
   let done = false;
   let stopped: string | undefined;
 
-  // The watchdog wakes every tick; the stream may be silent for minutes while the model thinks.
   const watchdog = (async () => {
     while (!done) {
       await clock.sleep(opts.tickMs ?? 1000);

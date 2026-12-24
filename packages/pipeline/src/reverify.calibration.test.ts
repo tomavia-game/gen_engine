@@ -1,8 +1,3 @@
-/**
- * A republish check verifies as a build does (code review 5, h11 and e13): the same play calibration from the host's
- * play data, the same PIPELINE_HUMAN switch, and a bounded clock for the human stage. Without the calibration, every
- * check would report new numbers once the calibration file has data, and applying them would remove it.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EMPTY_CALIBRATION, type Calibration, type GameBundle, type GameSpec } from "@gen/spec";
@@ -13,7 +8,6 @@ const raw = JSON.parse(readFileSync(new URL("../../verify/src/dynamic/human/fixt
 const ASSETS = { base: "https://cdn.example/lib", slots: { "player.idle": "x" }, assets: [] } as unknown as GameBundle["assets"];
 const shipped = (): GameBundle => ({ spec: raw.spec, assets: ASSETS, balance: raw.balance });
 
-/** Non-empty play data of H's shape (as calibration.test.ts): people slower than the profile, beating standard bosses late. */
 const data = {
   ...EMPTY_CALIBRATION, generatedAt: "2026-12-14T00:00:00.000Z", sessions: 120, games: 4,
   pace: { go: { ratio: 1.2, n: 80 } },

@@ -4,7 +4,6 @@ import { checklistStage, createVerify, staticStage, verify, type VerifyStage } f
 import { DYNAMIC_STAGES, registerDynamicStage } from "./dynamic";
 import { fixture } from "./testkit";
 
-/** The default stage list without the registered dynamic stages (tests plug in their own). */
 const staticOnlyStages = () => [staticStage(), checklistStage];
 
 describe("verify", () => {
@@ -22,8 +21,8 @@ describe("verify", () => {
 
   it("is not ok when static errors remain, and returns the fixed spec", async () => {
     const s = fixture("side_emberwake");
-    s.bosses[0]!.phases[1]!.untilHpPct = 10; // fixable
-    s.regions[1]!.connections = []; // not fixable
+    s.bosses[0]!.phases[1]!.untilHpPct = 10;
+    s.regions[1]!.connections = [];
     const { spec, report } = await verify(s, { staticOnly: true });
     expect(report.ok).toBe(false);
     expect(spec.bosses[0]!.phases[1]!.untilHpPct).toBe(0);
@@ -76,7 +75,6 @@ describe("verify", () => {
       name: "playtest", kind: "dynamic",
       run(ctx) { ctx.report.playtests.push({ seed: 3, skill: "mid", outcome: "won", seconds: 90, deaths: 0, kills: 1, damageTaken: 0, questsDone: [], regionsVisited: [], bossFights: {} }); },
     };
-    // A win quest nothing ever starts: the solver's win.unreachable, while the stand-in bot "wins".
     const s = fixture("top_lanternfox");
     s.quests.find((q) => q.id === s.win.ref)!.auto = false;
     const v = createVerify({ stages: [...staticOnlyStages(), won] });
@@ -85,7 +83,6 @@ describe("verify", () => {
     const note = report.issues.find((i) => i.code === "verify.solver_disagrees");
     expect(note).toMatchObject({ severity: "info", path: "win" });
     expect(note!.message).toMatch(/mid-skill bot won \(seed 3\)/);
-    // No note when the solver and the bot agree.
     const agree = await v(FIXTURES.top_lanternfox!);
     expect(agree.report.issues.some((i) => i.code === "verify.solver_disagrees")).toBe(false);
   });

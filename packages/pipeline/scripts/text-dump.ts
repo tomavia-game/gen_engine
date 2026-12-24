@@ -1,14 +1,3 @@
-/**
- * Dump every player-facing string of generated games to readable text files,
- * in roughly the order a player meets them, so a person can read a game's
- * writing as a first-time player would.
- *
- *   tsx scripts/text-dump.ts <smoke results dir> [out dir]
- *
- * Reads every result JSON that carries a spec (smoke.ts writes the spec even
- * when verification failed) and writes <out dir>/<name>.txt (default: the
- * results dir itself).
- */
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { parseSpec, type GameSpec } from "@gen/spec";

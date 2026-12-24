@@ -1,11 +1,3 @@
-/**
- * Which authoring schemas Claude's strict decoding accepts. For each
- * candidate the request streams and is aborted at the first event, so an
- * accepted schema costs only a few input tokens; a rejected one returns 400
- * at once. Writes <out>/_probe.json.
- *
- *   tsx scripts/schema-probe.ts <out dir> [model]
- */
 import Anthropic from "@anthropic-ai/sdk";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -24,7 +16,6 @@ async function probe(name: string, schema: JsonSchema): Promise<{ name: string; 
   const size = schemaSize(schema);
   const chars = JSON.stringify(schema).length;
   try {
-    // A 400 (schema rejected) throws here; an accepted schema starts streaming and is cut off at the first event.
     const stream = await client.messages.create({
       model, max_tokens: 64, stream: true,
       messages: [{ role: "user", content: "Reply with any JSON matching the schema." }],
@@ -68,7 +59,6 @@ const candidates: [string, JsonSchema][] = [
   ["tables", tablesSchema().json],
   ["asset_match", assetMatchSchema().json],
   ["visual", visualSchema().json],
-  // Open worlds (docs/OPENWORLD.md): the new sections and the open variants of existing parts.
   ["open.brief_open", briefOpenSchema().json],
   ["open.sandbox", sandboxSchema().json],
   ["open.crafting", craftingSchema().json],

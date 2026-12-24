@@ -1,8 +1,3 @@
-/**
- * Styles and the prompt key of the city layer (CityHud, CitySell). The key is a HUD key,
- * not a sim button: T is free in both binding profiles (J attacks, E interacts), and
- * pressing it sends the UI command of the prompt on screen.
- */
 export const CITY_KEY = "KeyT";
 export const CITY_KEY_LABEL = "T";
 

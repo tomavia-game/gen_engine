@@ -1,52 +1,3 @@
-/**
- * Feedback round, stream I (docs/feedback/streams/i-art.md): what regional games asked for and the library lacked: bosses, enemies, characters, weapons, projectiles.
- * Jobs are appended after every older job (see jobs_fb.ts), so no existing id changes.
- *
- * The rows are in fb_regional_data.ts. They were chosen by clustering the 903 poor entity matches of the
- * art audit (123 stored games resolved offline against the library, 2026-12-14) into reusable archetypes;
- * colour variety comes from hue rotation, so there are no colour variants. "Fixed" is how many of those
- * poor slots a simulated resolve (the library plus these entries) fills with one of the cluster's entries
- * without the poor flag. Over all clusters the poor entity matches fall from 903 to 424 (regional games
- * 389 to 98); the open-world casts, guns, blocks, vehicles and pedestrians are other packages.
- *
- * | Cluster                                    | Fixed | Entries                                                                   |
- * |--------------------------------------------|-------|---------------------------------------------------------------------------|
- * | Bosses: ghosts of the post, letters        |    10 | ghost postmaster, letter swarm                                            |
- * | Bosses: fog and mist spirits               |     5 | fog wraith, mist serpent                                                  |
- * | Bosses: flame, sun and season spirits      |     8 | living flame, sun spirit, season spirit                                   |
- * | Bosses: tree, root and vine                |    10 | hollow tree spirit, blossom knight                                        |
- * | Bosses: ice royals and giants              |     5 | ice queen, frost giant                                                    |
- * | Bosses: clockwork and brass machines       |    12 | clockwork knight, boiler engine, diving automaton                         |
- * | Bosses: giant animals                      |    12 | crab king, giant squid, owl king, weevil queen                            |
- * | Bosses: greedy and crowned oddities        |    11 | mimic chest, jelly cube king, goblin auditor, lizard treasurer            |
- * | Enemies: toads                             |    12 | mud toad, lava toad                                                       |
- * | Enemies: ink, paper and post               |    19 | ink blob, inkpot, envelope moth, ghost mail carrier                       |
- * | Enemies: moths, aphids, wasps, stink bugs  |    13 | dusty moth, aphid, wasp, stink bug                                        |
- * | Enemies: beetles                           |    11 | horned beetle, wind-up beetle                                             |
- * | Enemies: shore and sea                     |    21 | barnacle crab, giant clam, moray eel, harbor gull, drowned sailor         |
- * | Enemies: pipes, lamps, boilers             |    30 | leaky pipe, lamp spitter, boiler bot, steam giant                         |
- * | Enemies: roots, stumps, pods               |    11 | root snapper, bark sentry, rotten stump, seed pod                         |
- * | Enemies: statues, knights, candles, wisps  |    16 | stone statue, ember knight, candle wisp, flame wisp                       |
- * | Enemies: frost critters                    |    22 | ice troll, frost ram, snowball critter                                    |
- * | Enemies: imps, kobolds, small dragons      |    11 | kobold clerk, winged imp, baby dragon                                     |
- * | Enemies: mimics, snails, burrows           |     9 | strongbox mimic, shell snail, burrow mound                                |
- * | Folk: animal townsfolk                     |    58 | badger postmistress, badger, hedgehog, moth, sparrow, gull, mouse,        |
- * |                                            |       | rabbit and crab shopkeepers                                               |
- * | Folk: goblins, imps, kobolds               |    25 | goblin clerk, goblin merchant, soot imp, kobold steward, goblin hero      |
- * | Folk: fishers, hermits, climbers, trappers |    27 | old fisher, hermit woman, parka climber, expedition woman, fur trapper,   |
- * |                                            |       | old ranger                                                                |
- * | Folk: children and ghosts                  |     9 | village girl, raincoat boy, ghost child, ghost grandmother                |
- * | Folk: others                               |    17 | racer woman, clockwork clerk, scholar dragon, origami bird hero           |
- * | Weapons: thrown coins, gears, bombs        |    17 | coin, gear, fuse bomb, fire pot, powder keg, acorn, seed bomb             |
- * | Weapons: slings and stones                 |     9 | forked slingshot, hunting sling, throwing stones, throwing disc           |
- * | Weapons: orbs, wands, charms, lines        |    16 | spark orb, sun orb, water wand, ward charm, bee pair, harpoon, lasso      |
- * | Weapons: fists                             |    12 | gloved fist, wrapped fist, paw claws                                      |
- * | Projectiles: bombs, sparks, plain shots    |    40 | one sheet of sixteen (fire bombs, spark, sun orb, coin, gear, pebbles...) |
- * | Items: thrown-bomb icons and a few misses  |    47 | one sheet of twelve (bombs, flasks, flare, puck, journal page, coat...)   |
- *
- * Left to others on purpose: wolves, bandits, sea raiders, snow lurkers and the modern city cast
- * (the open-world cast package); pelts, wool, beds and stations (survival); gun icons (the lead).
- */
 import type { AnimName } from "@gen/spec";
 import { BOSS_POSES, ENEMY_POSES, FLYER_POSES, posePrompt, sheetPrompt } from "../style";
 import type { CharacterDef } from "./characters";
@@ -60,7 +11,6 @@ const ANIM_BOSS: AnimName[] = ["idle", "tell", "attack", "hurt"];
 
 const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 const cap = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
-/** Theme fields mix THEME_BIOMES keys, biome ids and search words; the first is the theme named in the prompt. */
 const searchWords = (themes: string[]) => themes.filter((t) => !biomesForThemes([t]).length);
 
 function bossJobs(uid: Uid): Job[] {
@@ -105,7 +55,6 @@ function enemyJobs(uid: Uid): Job[] {
   });
 }
 
-/** Named characters and two heroes, through the library's own character job; only the group and ids are this package's. */
 function folkJobs(uid: Uid): Job[] {
   return FB_FOLK.map((line): Job => {
     const [key, name, subject, th, r] = line.split("|").map((s) => s.trim()) as [string, string, string, string, string];
@@ -117,7 +66,6 @@ function folkJobs(uid: Uid): Job[] {
   });
 }
 
-/** One sheet of held weapons; each row's roles are added to the layout's own. */
 export function heldSheet(uid: Uid, id: string, rows: HeldRow[], vertical: boolean, what: string): Job {
   const cols = rows.length;
   return {
@@ -158,7 +106,6 @@ function projectileJob(uid: Uid): Job {
       return {
         id: uid(`prj_${slug(name)}`), kind: "projectile", name: title(name), desc: `${cap(desc)}.`,
         tags: makeTags([[...words(name)], extra, ["projectile", element === "none" ? "physical" : element], colorsIn(desc), words(desc).slice(0, 5), ["shot", "thrown", "attack"]]),
-        // `thrown`: a thing thrown by hand, which the resolver keeps out of what a creature spits or shoots.
         biomes: [], roles: ["projectile", element, ...(/bomb|flask|pot\b|keg|coin|gear|seed|puck|dart|envelope|pebble/.test(slug(name)) ? ["thrown"] : [])], tiles: 0.5, facing: "right",
         ...(element !== "none" || /glow/.test(desc) ? { light: { r: 1, color: LIGHT[element] ?? "#ffd080" } } : {}),
       };

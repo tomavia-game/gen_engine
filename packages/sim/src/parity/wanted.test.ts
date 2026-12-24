@@ -1,12 +1,3 @@
-/**
- * Parity: the wanted level and police pursuit in open worlds, against the reference behaviours of
- * shipped games (docs/feedback/research/mechanics-reference.md, section 4). One `it` per behaviour,
- * driven on the city reference game; tables are checked whole.
- *
- * Where the engine is deliberately kinder than the reference (a faster escape at low stars, no jump
- * to three stars for hitting an officer, no car at one star), the assertion is "never harsher than
- * the reference" and the reason is in the comment: this round may not make a fight harder.
- */
 import { describe, expect, it } from "vitest";
 import { Button, OPEN_FAIR, PROPERTY, WANTED, type SimEvent } from "@gen/spec";
 import { hurtPlayer } from "../combat/damage";
@@ -22,19 +13,10 @@ import { city as cityData } from "../open/city/data";
 import { bustable } from "../open/city/busted";
 import { enterVehicle, spawnVehicle } from "../open/vehicles";
 
-/** Reference thresholds (research note 4.1 and 4.2; [C] community-timed, [D] developer). */
 export const WANTED_REF = {
-  /**
-   * 4.1 table / 4.2 #6 [C, S24]: seconds out of sight to lose the whole level from n stars
-   * (index 1..5). Ours drops one star per WANTED.escape[stars]; the sum must never exceed these
-   * (a faster escape is kinder, and this round may not make the chase harder).
-   */
   clearSeconds: [0, 30, 45, 60, 75, 90],
-  /** And it is never a formality: at least this long per star out of sight. */
   minSecondsPerStar: 5,
-  /** 4.2 #8 [C]: new units appear past the camera's view (tiles from the player on foot). */
   spawnBeyond: OPEN_FAIR.view.foot + OPEN_FAIR.hostileEdge.foot,
-  /** 4.2 #9-10 [D S26]: an arrest costs less than a fall would. */
   bustCostShareMax: 1,
 };
 
@@ -55,9 +37,6 @@ describe("heat", () => {
     expect(crime(g).heat).toBeGreaterThan(0);
   });
 
-  // 4.2 #3 [C]: shipped games jump straight to three stars for attacking an officer. The engine raises
-  // the level one star per crime and per WANTED.riseGap (wanted.ts riseOne), on purpose: every star's
-  // rank is seen before the next, and a sudden three stars would make the chase harder.
   it.todo("attacking an officer raises the level to at least three stars at once (kept one star at a time, see wanted.ts riseOne)");
 });
 
@@ -72,7 +51,6 @@ describe("who answers", () => {
       expect(WANTED.foot[s]!).toBeGreaterThanOrEqual(WANTED.foot[s - 1]!);
     }
     expect(WANTED.cars.slice(2).some((n) => n > 0)).toBe(true);
-    // The city game's ranks escalate with the stars too.
     const g = city();
     const law = g.spec.factions!.find((f) => f.kind === "law")!;
     const ranks = [1, 2, 3, 4, 5].map((s) => rankFor(law, s)!.stars);
@@ -80,9 +58,6 @@ describe("who answers", () => {
     expect(new Set(ranks).size).toBeGreaterThan(1);
   });
 
-  // 4.2 #4 and #8 [C]: helicopters and roadblocks ahead on the player's road from three stars. The
-  // engine escalates by rank (a heavier unit per star), foot cap and car cap only; roadblocks are a
-  // new tactic for the stream lead to schedule, not a number to tune.
   it.todo("from three stars roadblocks are placed ahead on the player's road (no roadblock tactic exists)");
 
   it("new pursuers appear past every camera's view, never on screen", () => {
@@ -141,7 +116,6 @@ describe("losing them", () => {
       }
       expect(total, `from ${n} stars`).toBeLessThanOrEqual(WANTED_REF.clearSeconds[n]!);
     }
-    // Driven: two stars, out of sight and outside the circle, clear in escape[2] + escape[1].
     const g = city();
     onRoad(g, 60.5);
     g.inject({ wanted: 2 });
@@ -154,8 +128,6 @@ describe("losing them", () => {
     expect(t / 60).toBeCloseTo(WANTED.escape[2]! + WANTED.escape[1]!, 0);
   });
 
-  // 4.2 #7 [C]: switching vehicles while unseen moves the search to the old car. The engine's search
-  // follows the player's last seen position, so a switch unseen changes nothing either way.
   it.todo("changing vehicles while unseen leaves the search on the old car (the search follows the last seen position)");
 
   it("a paid way out: the garage clears the level for its price", () => {

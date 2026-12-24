@@ -1,10 +1,3 @@
-/**
- * Prompts of the fleshed-out open-world parts (docs/FLESHOUT.md): `streets` (bystanders, side
- * jobs, places to buy, armour, companions, notes, the collectible) and `wild` (animals, foods,
- * crops, the rod), and the lines that tell the missions which new objectives this game has.
- * Which fields a part writes is the plan's (authoring/flesh.ts); the schema already leaves out
- * the systems the game does not have. Tiers and ids only, never numbers.
- */
 import type { Axes } from "../authoring/axes";
 import type { FleshPlan } from "../authoring/flesh";
 import { fleshSystems } from "../authoring/flesh";
@@ -65,7 +58,6 @@ const OBJECTIVE_USE: Record<FleshPlan["objectives"][number], string> = {
   buy: "buy: buy a place; ref the landmark id or plain name of the place to buy. Only in a mission after the story has paid enough.",
 };
 
-/** Lines for the missions prompt: the game's systems and the new objectives it may use (and those it may not). */
 export function fleshMissionsText(plan: FleshPlan): string {
   const systems = fleshSystems(plan);
   if (!systems.length) return "";

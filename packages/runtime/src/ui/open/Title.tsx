@@ -1,8 +1,3 @@
-/**
- * The title screen of an open-world game with a save: Continue (with where the save
- * left off and when) and New Game, which asks before the old save is replaced.
- * Without a save it is the ordinary title screen.
- */
 import { useEffect, useInsertionEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
@@ -15,7 +10,6 @@ import { injectOpenStyles } from "./styles";
 
 const navAttr = { [NAV_ATTR]: "" };
 
-/** "just now", "5 minutes ago", "yesterday", "3 days ago". */
 export function agoText(then: number, now: number): string {
   const s = Math.max(0, (now - then) / 1000);
   if (s < 60) return "just now";
@@ -47,7 +41,6 @@ function ContinueMenu({ active, save }: { active: boolean; save: { label: string
     send({ type: "start" });
   };
   useMenu(ref, { active, guardMs: 300, onBack: ask ? () => setAsk(false) : undefined, onMove: () => sound("ui_move") });
-  // The question replaces the buttons: move focus onto its first answer, and back.
   useEffect(() => {
     if (active) ref.current?.querySelector<HTMLElement>("[data-gx-autofocus]")?.focus({ preventScroll: true });
   }, [ask, active]);
@@ -90,7 +83,6 @@ function ContinueMenu({ active, save }: { active: boolean; save: { label: string
 export function OpenTitle({ active }: { active: boolean }): ReactElement {
   const { saves } = useHud();
   useInsertionEffect(() => injectOpenStyles(), []);
-  // Read once: a save can be large, and the title re-renders with every store notification.
   const save = useMemo(() => saves?.peek() ?? null, [saves]);
   if (!save) return <TitleScreen active={active} />;
   return <ContinueMenu active={active} save={save} />;

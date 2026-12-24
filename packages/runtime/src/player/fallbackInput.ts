@@ -1,8 +1,3 @@
-/**
- * Minimal keyboard input used only when `createInput` is unavailable (the
- * input module is still a stub that throws). The real module replaces it with
- * gamepad, touch and remapping; this keeps the shell playable meanwhile.
- */
 import { Button, type InputFrame, type UiCommand } from "@gen/spec";
 import type { InputKind, InputSource } from "../contracts";
 

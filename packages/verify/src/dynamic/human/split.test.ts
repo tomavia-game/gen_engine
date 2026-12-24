@@ -1,6 +1,3 @@
-/**
- * Study issue #52: who dealt the damage in a boss fight, and how steering shares a cut between the boss and its adds.
- */
 import { describe, expect, it } from "vitest";
 import { HUMAN_ADDS, parseSpec, type Sim, type SimEvent } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -8,7 +5,6 @@ import { bossAdds, withAdds } from "./adds";
 import { splitStep } from "./judge";
 import { emptySplit, hurtTally, shareOf, type HurtSplit } from "./split";
 
-/** A stand-in for the sim: an entity table behind get(), as the Game has. */
 function fakeSim(table: Record<number, { kind: string; ref: string; ai?: Record<string, unknown> }>): Sim {
   return { state: { entities: [] }, get: (id: number) => table[id] } as unknown as Sim;
 }
@@ -57,7 +53,6 @@ describe("sharing a damage step between the boss and its adds", () => {
 
   it("a fight the boss decides is steered as before, health included (code review 5, B1)", () => {
     expect(splitStep(split(90, 10), { hpMul: 1, dmgMul: 0.6 }, 1, "hard")).toEqual({ hpMul: 1, dmgMul: 0.6, addsMul: 1 });
-    // Adds that are there but deal little of the damage do not hold the boss's health back.
     expect(splitStep(split(90, 10), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard")).toEqual({ hpMul: 0.4, dmgMul: 0.6, addsMul: 1 });
   });
 
@@ -68,7 +63,6 @@ describe("sharing a damage step between the boss and its adds", () => {
 
   it("the gentler cut in health holds only while the adds can still be softened", () => {
     expect(splitStep(split(20, 80), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard").hpMul).toBe(HUMAN_ADDS.hpStep);
-    // Adds at their floor already: the boss's health takes the whole step.
     const s = splitStep(split(20, 80), { hpMul: 0.4, dmgMul: 0.6 }, HUMAN_ADDS.floor, "hard");
     expect(s.hpMul).toBe(0.4);
     expect(s.addsMul).toBe(1);

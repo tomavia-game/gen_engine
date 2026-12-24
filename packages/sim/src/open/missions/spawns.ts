@@ -1,17 +1,3 @@
-/**
- * Fair placement of the foes a stage sends (`spawn_enemy`) on the open map (issue #75).
- *
- * The core action puts them within a few tiles of the named place whatever the player's position; a
- * model that names the giver's own place as the spawn place had bruisers appear beside the player as
- * the offer closed and fall in a second. On the open map the fairness floor holds for them too: no
- * foe appears within OPEN_FAIR.minSpawnDistance of the player or inside any camera's view
- * (`hostileClear`). When the place itself is that far away nothing changes; otherwise they appear at
- * the walkable tiles nearest the place by walking (a flood from the place, so they can always reach it
- * and be reached) that lie past that edge, at most OPEN_FAIR.missionSpawnReach tiles further out. Safe
- * zones, the respawn grace and lights do not apply: the mission needs its foes. Deterministic: a fixed
- * flood order, no random numbers. Interiors, games without an open world and the target of a chase
- * stage (it is meant to be seen getting away, and flees) keep the core action.
- */
 import { OPEN_FAIR, type Action } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -20,7 +6,6 @@ import { spawnEnemy } from "../../spawn";
 import { hostileClear, walkable } from "../core";
 import { landmarkPoint } from "./places";
 
-/** The point a spawn action names: an anchor of this area, or an entity with that ref or uid (as the core action reads it). */
 function placeOf(g: Game, at: string): { x: number; y: number } | null {
   if (!at) return null;
   const a = g.area.anchors[at];
@@ -29,7 +14,6 @@ function placeOf(g: Game, at: string): { x: number; y: number } | null {
   return e ? { x: e.x, y: e.y } : null;
 }
 
-/** The target a current stage chases: set up where the player sees it get away, and it flees rather than fights. */
 function chaseTarget(g: Game, ref: string): boolean {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;
@@ -39,13 +23,8 @@ function chaseTarget(g: Game, ref: string): boolean {
   return false;
 }
 
-/** How far from the player a hostile may first appear on the open map now. */
 const clearance = (g: Game): number => Math.max(OPEN_FAIR.minSpawnDistance, hostileClear(g));
 
-/**
- * Up to `n` tile centres out of the player's sight, nearest to (cx, cy) by walking, no two on one tile.
- * Empty when the place is cut off or nothing within reach is far enough.
- */
 export function fairSpots(g: Game, cx: number, cy: number, n: number, flying = false): { x: number; y: number }[] {
   const min = clearance(g);
   return spotsClearOf(g, cx, cy, n, g.player, min, min + OPEN_FAIR.missionSpawnReach, flying);
@@ -66,7 +45,6 @@ export function spotsClearOf(g: Game, cx: number, cy: number, n: number, p: { x:
     seen[(y - y0) * w + (x - x0)] = 1;
     queue.push(x, y);
   };
-  // Seed on the place, or the nearest walkable tile beside it (a door anchor can sit on the wall line).
   const sx = Math.floor(cx);
   const sy = Math.floor(cy);
   for (let r = 0; r <= 2 && !queue.length; r++)
@@ -116,7 +94,6 @@ export function startOutOfSight(g: Game, a: Action): { x: number; y: number } | 
 
 const STEPS = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
 
-/** Wrap the core `spawn_enemy` so that on the open map its foes keep to the fairness floor. */
 export function registerFairSpawns(): void {
   const core = ACTION_IMPLS.spawn_enemy!;
   if ((core as { owFair?: boolean }).owFair) return;
@@ -124,7 +101,6 @@ export function registerFairSpawns(): void {
     (g: Game, a: Action) => {
       if (!g.spec.open || !g.area.open || chaseTarget(g, a.ref)) return core(g, a);
       const at = placeOf(g, a.at) ?? { x: g.player.x, y: g.player.y };
-      // Far enough already (the core action keeps them within 2.5 tiles of the place): as before.
       if (a.at && placeIsClear(g, a)) return core(g, a);
       const def = g.spec.enemies.find((e) => e.id === a.ref);
       const n = Math.max(1, Math.min(12, a.n || 1));

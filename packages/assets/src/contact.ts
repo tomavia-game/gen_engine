@@ -1,15 +1,9 @@
-/**
- * Contact sheets: a labelled montage of many sprites on a neutral background,
- * for reviewing a batch by opening one image.
- */
 import sharp, { type OverlayOptions } from "sharp";
 import type { Frame } from "@gen/spec";
 
 export interface ContactItem {
   label: string;
-  /** Encoded image bytes (any format sharp reads). */
   image: Uint8Array;
-  /** Optional sub-rectangle (an atlas frame) to show instead of the whole image. */
   frame?: Pick<Frame, "x" | "y" | "w" | "h">;
 }
 

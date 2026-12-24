@@ -1,7 +1,3 @@
-/**
- * #221: a cleared room is a `room_cleared` signal, once per room in a game, only for regional games played at
- * SIM_ROOM_CLEARED or later. A stored game (no meta.sim, or an older one) plays exactly as before.
- */
 import { describe, expect, it } from "vitest";
 import { Button, SIM_ROOM_CLEARED, type GameSpec } from "@gen/spec";
 import type { Entity } from "./entity";
@@ -42,7 +38,6 @@ function play(sim: number | undefined) {
   };
   clear();
   const first = g.state.vars["cleared"] ?? 0;
-  // The room's foes come back and it shuts again: a second clear is not a second signal.
   spawnEnemy(g, "mill_rat", 22, 2.5, false);
   run(g, 8);
   const resealed = g.d.sealed.includes("r2");

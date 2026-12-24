@@ -1,7 +1,3 @@
-/**
- * The aggregator on real play: a reference game played by the playtest bot through the real
- * recorder (record/botSession.ts), folded, summarised and exported.
- */
 import { describe, expect, it } from "vitest";
 import { GameSummary } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -44,7 +40,6 @@ describe("bot sessions through the recorder", () => {
     expect(sum.stages[0]!.reached).toBe(3);
     expect(sum.fared.sessions).toBe(3);
     expect(sum.fared.minutes).toBeGreaterThan(0);
-    // A bot session ends with the game over or with the page hidden (a quit not taken back).
     expect(v.quits - v.resumes + v.won + v.lost).toBe(3);
 
     const base = baselineFromAcc(acc)!;
@@ -77,7 +72,6 @@ describe("bot sessions through the recorder", () => {
         expect(grid.shape(id), `${name} ${id}`).toEqual(allowedGridShape(z.w, z.h));
       }
     }
-    // And every grid the recorder sent in the bot sessions passes the check unchanged.
     let grids = 0;
     for (const s of sessions) {
       for (const b of s.batches) {

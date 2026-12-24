@@ -1,7 +1,3 @@
-/**
- * The story system (order 42, after missions at 40): calls, acts, endings, stealth and
- * the tail objective. See docs/FLESHOUT.md (M1) and docs/OPENWORLD.md ("Story").
- */
 import type { Injection, UiCommand } from "@gen/spec";
 import type { Game } from "../../game";
 import type { OpenSystem } from "../systems";
@@ -21,7 +17,6 @@ export const storySystem: OpenSystem = {
   },
 
   modes(g) {
-    // A failed stage starts its retry with every watcher calm.
     if (g.d.state.mode === "failed") resetNotice(g);
   },
 

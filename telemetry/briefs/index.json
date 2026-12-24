@@ -1,0 +1,119 @@
+{
+  "v": 1,
+  "generatedAt": "2026-12-24",
+  "games": [
+    {
+      "game": "3vtkf3v6r7q2ia2n",
+      "title": "The Scribe and the Sun",
+      "sessions": 2,
+      "serious": 0,
+      "findings": 3,
+      "worst": {
+        "id": "performance",
+        "kind": "performance",
+        "title": "2 of 2 sessions ran choppy or loaded very slowly",
+        "hurt": 2,
+        "of": 2
+      }
+    },
+    {
+      "game": "g27hhkah6dq2dmqn",
+      "title": "The Lantern Girl",
+      "sessions": 1,
+      "serious": 0,
+      "findings": 5,
+      "worst": {
+        "id": "deaths:main_heist:2",
+        "kind": "deaths",
+        "title": "1 of 1 session were knocked down 3 times or more on 'Find the Red Key Card in the Grand Galleries' (quest main_heist, stage 2)",
+        "hurt": 1,
+        "of": 1
+      }
+    },
+    {
+      "game": "p3ujdcwhd7pjtvrf",
+      "title": "Red Maple Pass",
+      "sessions": 1,
+      "serious": 0,
+      "findings": 7,
+      "worst": {
+        "id": "deaths:free_the_bridges:3",
+        "kind": "deaths",
+        "title": "1 of 1 session were knocked down 3 times or more on 'Reach the Moon Courtyard in Kuroda Castle' (quest free_the_bridges, stage 3)",
+        "hurt": 1,
+        "of": 1
+      }
+    },
+    {
+      "game": "r4zx9szfzm9mz7wx",
+      "title": "Last Ferry Out",
+      "sessions": 1,
+      "serious": 0,
+      "findings": 1,
+      "worst": {
+        "id": "first_minute",
+        "kind": "first_minute",
+        "title": "1 of 1 session ended in the first minute of play, or never began",
+        "hurt": 1,
+        "of": 1
+      }
+    },
+    {
+      "game": "v4j0lshaccfvtpff",
+      "title": "Saltmarrow After Dark",
+      "sessions": 1,
+      "serious": 0,
+      "findings": 2,
+      "worst": {
+        "id": "performance",
+        "kind": "performance",
+        "title": "1 of 1 session ran choppy or loaded very slowly",
+        "hurt": 1,
+        "of": 1
+      }
+    },
+    {
+      "game": "v9aa35oubwmvcgp3",
+      "title": "Emberwake",
+      "sessions": 2,
+      "serious": 0,
+      "findings": 4,
+      "worst": {
+        "id": "stall:wake_the_flame:0",
+        "kind": "stall",
+        "title": "1 of 2 sessions stalled for 90 seconds or more on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0)",
+        "hurt": 1,
+        "of": 2
+      }
+    },
+    {
+      "game": "vvi7mvv0svir2qhu",
+      "title": "Saltmarrow After Dark",
+      "sessions": 1,
+      "serious": 0,
+      "findings": 2,
+      "worst": {
+        "id": "performance",
+        "kind": "performance",
+        "title": "1 of 1 session ran choppy or loaded very slowly",
+        "hurt": 1,
+        "of": 1
+      }
+    },
+    {
+      "game": "vzcnmojqp1l0knjb",
+      "title": "Dust and Iron",
+      "sessions": 1,
+      "serious": 0,
+      "findings": 2,
+      "worst": {
+        "id": "performance",
+        "kind": "performance",
+        "title": "1 of 1 session ran choppy or loaded very slowly",
+        "hurt": 1,
+        "of": 1
+      }
+    }
+  ],
+  "across": []
+}

@@ -1,4 +1,3 @@
-/** Top-left status: health, XP, currency and collectibles. */
 import { useId, type ReactElement } from "react";
 import { useHud } from "../context";
 import { Icon, itemKindIcon } from "../icons";
@@ -7,7 +6,6 @@ import { SpriteImg } from "../SlotImage";
 import { collectibleGoal } from "../labels";
 import { itemIconRef } from "../../assets/stateLook";
 
-/** Health per heart. Tier 3 (100 hp) shows five hearts; tanky heroes get more, never past HEART_LIMIT. */
 export const HP_PER_HEART = 20;
 const HEART_LIMIT = 12;
 
@@ -29,14 +27,10 @@ function Heart({ fill }: { fill: number }): ReactElement {
 }
 
 export function heartFills(hp: number, maxHp: number): number[] {
-  // The row is sized to the maximum, so full health is a full row (round C, #232: a tough game gives 0.9 of the
-  // standard health, 90, which hearts worth 20 each drew as four and a half before any hit). The number of
-  // hearts is the nearest whole count of 20s and each heart is worth an equal share of the maximum.
   const n = Math.max(1, Math.round(maxHp / HP_PER_HEART));
   const per = maxHp > 0 ? maxHp / n : HP_PER_HEART;
   return Array.from({ length: n }, (_, i) => {
     const f = Math.max(0, Math.min(1, (hp - i * per) / per));
-    // Quarter hearts: finer steps are unreadable at HUD size.
     return Math.ceil(f * 4 - 1e-6) / 4 + 0;
   });
 }
@@ -80,7 +74,6 @@ export function XpBar(): ReactElement | null {
   );
 }
 
-/** An item's picture: a block item its block's art and a gun its weapon (as the bag does, assets/stateLook.ts), else its own slot, else an icon by kind. */
 export function ItemIcon({ item }: { item: string }): ReactElement {
   const { assets, spec } = useHud();
   let img: SlotImg | null = null;
@@ -108,13 +101,11 @@ export function Counters(): ReactElement | null {
   const inv = state.player.inventory;
   const list: { item: string; n: number; goal?: number }[] = [];
   const cur = spec.progression.currency;
-  // Open worlds show money in their own counter, beside the minimap.
   if (cur && !state.open) list.push({ item: cur, n: inv[cur] ?? 0 });
   for (const it of spec.items) {
     if (it.kind !== "collectible" || it.id === cur) continue;
     const n = inv[it.id] ?? 0;
     const goal = collectibleGoal(spec, it.id);
-    // Show a collectible once found, or from the start when a quest asks for it.
     if (n > 0 || goal > 0) list.push({ item: it.id, n, goal: goal || undefined });
   }
   if (!list.length) return null;

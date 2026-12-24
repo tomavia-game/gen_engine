@@ -15,7 +15,6 @@ const fromFixture = (spec: GameSpec): Authoring => {
 
 const forView = (view: "side" | "top", pred: (e: BehaviorElement) => boolean = () => true) => BEHAVIOR_ELEMENTS.find((e) => e.views.includes(view) && pred(e))!;
 
-/** A fixture whose first two enemies take the element's first archetype and carry it by id. */
 function withElement(name: "side_emberwake" | "top_lanternfox", el: BehaviorElement, enemies = 1, id = el.id): Authoring {
   const a = fromFixture(FIXTURES[name]!);
   const sk = a.skeleton!.enemies!;
@@ -108,7 +107,6 @@ describe("compiling library behaviours", () => {
   });
 
   it("drops an element that needs a minion when the game has no other enemy", () => {
-    // A nest with no minion is turned into a chaser by compile, so use an element that also goes on something else.
     const plain = (e: BehaviorElement) => e.archetypes.find((x) => x !== "spawner" && x !== "splitter");
     const el = BEHAVIOR_ELEMENTS.find((e) => e.needs.includes("minion") && e.views.includes("side") && plain(e));
     if (!el) return;

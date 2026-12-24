@@ -34,6 +34,8 @@ function altarGame(): GameSpec {
 describe("no repair removes an object the story needs (#346)", () => {
   it("Raft Home keeps the altar and ends at the Raft Dock", () => {
     const s = written();
+    expect(counted(s)).toEqual([]);
+    object(s, "raft_altar")!.gate!.n = 40;
     const short = counted(s);
     expect(short.map((i) => i.path)).toEqual([`objects[${s.objects.findIndex((o) => o.id === "raft_altar")}].gate.n`]);
     const alone = degrade(s, report(short));
@@ -130,6 +132,8 @@ describe("no repair removes an object the story needs (#346)", () => {
     const cut = structuredClone(s);
     cut.quests.find((q) => q.id === cut.win.ref)!.stages.pop();
     const last = cut.quests.find((q) => q.id === cut.win.ref)!.stages.at(-1)!.text;
-    expect(creatorChanges(s, cut)).toContain(`The game now ends with "${last}", not with "Bring the Sail and Raft Parts to the Raft Dock" as first written: that last step was removed to make the game playable.`);
+    const was = s.quests.find((q) => q.id === s.win.ref)!.stages.at(-1)!.text;
+    expect(was).toMatch(/^Bring .*Raft Parts to (the )?Raft Dock$/);
+    expect(creatorChanges(s, cut)).toContain(`The game now ends with "${last}", not with "${was}" as first written: that last step was removed to make the game playable.`);
   });
 });

@@ -27,7 +27,6 @@ describe("open-world tile classes", () => {
     const g = classifyArea(area, world, city);
     const count = (k: number) => g.kind.filter((v) => v === k).length;
     for (const k of [Cell.Road, Cell.Sidewalk, Cell.Building, Cell.Water, Cell.Cliff, Cell.Ground]) expect(count(k), `kind ${k}`).toBeGreaterThan(0);
-    // Every building tile is solid and every solid tile under a footprint is a building.
     for (let i = 0; i < g.kind.length; i++) if (g.kind[i] === Cell.Building) expect(area.tiles[i]).toBe(Tile.Solid);
     expect(g.chunkBuildings.flat().length).toBeGreaterThanOrEqual(area.open!.buildings.length);
     expect(roadMarkings(area).some((m) => m.style === "double")).toBe(true);
@@ -109,7 +108,6 @@ describe("lane paint follows the district's style", () => {
       const area = Object.values(buildWorld(spec!, spec!.meta.seed).areas).find((a) => a.open)!;
       const styleAt = (x: number, y: number) => area.open!.districts.find((d) => d.regionId === districtAt(area, x, y))?.style ?? "";
       const marks = roadMarkings(area);
-      // A road may cross a district border, so a painted stretch only has to touch a modern district.
       for (const m of marks) {
         const touches = [[m.x0, m.y0], [(m.x0 + m.x1) / 2, (m.y0 + m.y1) / 2], [m.x1, m.y1]].some(([x, y]) => PAINTED_ROAD_STYLES.has(styleAt(x!, y!)));
         expect(touches).toBe(true);

@@ -1,18 +1,3 @@
-/**
- * Procedural surfaces for open worlds, used until (or instead of) library art
- * for a slot: asphalt, sidewalk pavers, lane paint and zebra crossings, facades
- * in several building styles with a window grid the night shader lights, flat
- * roofs, cliff rock and block faces (stone, ore, planks, cobble, seal stone,
- * soil, leaves). They are drawn to look deliberate, never like a missing
- * texture, and are seeded so a world always looks the same.
- *
- * Facade layout contract (shared with worldMaterial.ts): one image is one
- * storey tall and FACADE_W tiles wide, with WINDOWS_PER windows across at
- * u in [k/WINDOWS_PER + WIN_U0, k/WINDOWS_PER + WIN_U1] and v (from the bottom)
- * in [WIN_V0, WIN_V1]. Library facades light the windows found in their art
- * instead (glass.ts, windowCell.ts), however many there are and wherever they
- * stand; the shader also weighs lit windows by how dark the pixel is.
- */
 import { makeCanvas, surfaceCanvas } from "../../assets/procedural";
 import { biomeLook, type BiomeLook } from "../../assets/biomes";
 import { css, darken, hex, lighten, mix } from "../../assets/color";
@@ -25,13 +10,11 @@ export const WIN_U1 = 0.38;
 export const WIN_V0 = 0.28;
 export const WIN_V1 = 0.78;
 
-/** Biomes added for open worlds borrow an existing look until they have their own. */
 export function openLook(biome: string): BiomeLook {
   const alias: Record<string, string> = { downtown: "city", harbor: "beach", suburbs: "village" };
   return biomeLook(alias[biome] ?? biome);
 }
 
-/** Colour named in look tags ("mint green city scooter"), or null. */
 export function tagColor(tags: string): number | null {
   const t = ` ${tags.toLowerCase()} `;
   const named: [RegExp, number][] = [
@@ -57,7 +40,6 @@ export function asphaltCanvas(size: number, seed: string, base = 0x3c3d42): HTML
   const r = rng(hashStr(seed));
   g.fillStyle = css(base);
   g.fillRect(0, 0, size, size);
-  // Soft patches, then grit, then a few repaired seams.
   for (let i = 0; i < 14; i++) {
     const x = r() * size, y = r() * size, rad = size * (0.08 + r() * 0.2);
     const gr = g.createRadialGradient(x, y, 0, x, y, rad);
@@ -79,7 +61,6 @@ export function asphaltCanvas(size: number, seed: string, base = 0x3c3d42): HTML
   return c;
 }
 
-/** Pavers: 2 x 2 slabs per image (the image covers 2 tiles). */
 export function sidewalkCanvas(size: number, seed: string, base = 0xa7a39a): HTMLCanvasElement {
   const [c, g] = makeCanvas(size, size);
   const r = rng(hashStr(seed));
@@ -104,7 +85,6 @@ export function sidewalkCanvas(size: number, seed: string, base = 0xa7a39a): HTM
   return c;
 }
 
-/** Lane paint along u: dashes (alpha cut) or a solid line. */
 export function markingCanvas(size: number, color: number, dashed: boolean): HTMLCanvasElement {
   const [c, g] = makeCanvas(size, size);
   const r = rng(hashStr(`mark${color}${dashed}`));
@@ -112,14 +92,12 @@ export function markingCanvas(size: number, color: number, dashed: boolean): HTM
   g.fillStyle = css(color);
   if (dashed) g.fillRect(0, 0, size * 0.5, size);
   else g.fillRect(0, 0, size, size);
-  // Worn paint.
   g.globalCompositeOperation = "destination-out";
   noiseDots(g, size, r, size * 6, ["rgba(0,0,0,0.9)"], size / 64);
   g.globalCompositeOperation = "source-over";
   return c;
 }
 
-/** Zebra crossing: bars along u, image covers the crossing's width. */
 export function zebraCanvas(size: number): HTMLCanvasElement {
   const [c, g] = makeCanvas(size, size);
   g.clearRect(0, 0, size, size);
@@ -130,7 +108,6 @@ export function zebraCanvas(size: number): HTMLCanvasElement {
 
 type FacadeStyle = "brick" | "stucco" | "concrete" | "glass" | "metal" | "timber" | "shopfront" | "stone" | "planks";
 
-/** Building styles by district biome: downtown leans to glass and concrete, the old town to brick and timber. */
 export function facadeStyles(biome: string): FacadeStyle[] {
   switch (biome) {
     case "downtown":
@@ -172,10 +149,6 @@ const WALLS: Record<FacadeStyle, number[]> = {
   planks: [0x7a5a3a, 0x86643f, 0x6e5238],
 };
 
-/**
- * One storey of a facade, FACADE_W tiles wide (image x) by one storey (image y,
- * top to bottom). Windows follow the shared layout above.
- */
 export function facadeCanvas(w: number, h: number, biome: string, variant: number, seed: string): HTMLCanvasElement {
   const styles = facadeStyles(biome);
   const style = styles[variant % styles.length]!;
@@ -226,7 +199,6 @@ export function facadeCanvas(w: number, h: number, biome: string, variant: numbe
   } else {
     noiseDots(g, Math.max(w, h), r, w * h * 0.02, [css(darken(wall, 0.08)), css(lighten(wall, 0.06))], w / 256);
   }
-  // Floor slab line and a ledge under the windows.
   g.fillStyle = css(darken(wall, 0.35));
   g.fillRect(0, h - h * 0.05, w, h * 0.05);
   g.fillStyle = css(lighten(wall, 0.25));
@@ -236,7 +208,6 @@ export function facadeCanvas(w: number, h: number, biome: string, variant: numbe
     const u0 = (k / WINDOWS_PER + WIN_U0) * w, u1 = (k / WINDOWS_PER + WIN_U1) * w;
     const x0 = glass ? (k / WINDOWS_PER) * w + w * 0.02 : u0, x1 = glass ? ((k + 1) / WINDOWS_PER) * w - w * 0.02 : u1;
     const y0 = glass ? h * 0.08 : winTop, y1 = glass ? h * 0.9 : winBot;
-    // Frame, then dark glass with a sky reflection gradient.
     g.fillStyle = css(glass ? 0x2a3440 : lighten(wall, 0.35));
     g.fillRect(x0 - w * 0.012, y0 - h * 0.02, x1 - x0 + w * 0.024, y1 - y0 + h * 0.04);
     const gr = g.createLinearGradient(x0, y0, x1, y1);
@@ -245,11 +216,9 @@ export function facadeCanvas(w: number, h: number, biome: string, variant: numbe
     gr.addColorStop(1, css(glass ? 0x22324a : 0x1c2430));
     g.fillStyle = gr;
     g.fillRect(x0, y0, x1 - x0, y1 - y0);
-    // Mullion.
     g.fillStyle = css(glass ? 0x2a3440 : lighten(wall, 0.35));
     g.fillRect((x0 + x1) / 2 - w * 0.005, y0, w * 0.01, y1 - y0);
     if (!glass && style !== "concrete" && style !== "stone" && r() < 0.6) {
-      // Shutters or an awning stub.
       g.fillStyle = css(mix(0x3a6a4a, wall, 0.3));
       g.fillRect(x0 - w * 0.05, y0, w * 0.035, y1 - y0);
       g.fillRect(x1 + w * 0.015, y0, w * 0.035, y1 - y0);
@@ -258,7 +227,6 @@ export function facadeCanvas(w: number, h: number, biome: string, variant: numbe
   return c;
 }
 
-/** Flat roof: tar or gravel with a few vents and seams. */
 export function roofCanvas(size: number, seed: string, base = 0x5a5856): HTMLCanvasElement {
   const [c, g] = makeCanvas(size, size);
   const r = rng(hashStr(seed));
@@ -276,7 +244,6 @@ export function roofCanvas(size: number, seed: string, base = 0x5a5856): HTMLCan
   return c;
 }
 
-/** Plain trim (cornices, roof boxes, kerbs). */
 export function trimCanvas(size: number, base = 0x9a9186): HTMLCanvasElement {
   const [c, g] = makeCanvas(size, size);
   const r = rng(77);
@@ -286,7 +253,6 @@ export function trimCanvas(size: number, base = 0x9a9186): HTMLCanvasElement {
   return c;
 }
 
-/** Ground surfaces from the biome look (floor, path, ground, wall). */
 export function groundCanvas(part: string, biome: string, size: number): HTMLCanvasElement {
   const look = openLook(biome);
   switch (part) {
@@ -307,7 +273,6 @@ export function groundCanvas(part: string, biome: string, size: number): HTMLCan
   }
 }
 
-/** A block face by block kind and look colour. */
 export function blockCanvas(kind: string, tags: string, size: number, seed: string): HTMLCanvasElement {
   const t = tags.toLowerCase();
   const tc = tagColor(tags);
@@ -347,7 +312,6 @@ export function blockCanvas(kind: string, tags: string, size: number, seed: stri
   if (kind === "soil") {
     return surfaceCanvas("soil", tc ?? 0x7a5536, seed, size);
   }
-  // Stone, ore and seals.
   const base = kind === "seal" ? darken(stoneBase, 0.15) : stoneBase;
   g.drawImage(surfaceCanvas("rock", base, seed, size), 0, 0);
   g.strokeStyle = css(darken(base, 0.45), 0.8);
@@ -384,7 +348,6 @@ export function blockCanvas(kind: string, tags: string, size: number, seed: stri
   return c;
 }
 
-/** Leaf canopy colour for fallback trees by look tags. */
 export const leafColor = (tags: string): number => {
   const t = tags.toLowerCase();
   return /pine|fir|dark/.test(t) ? 0x2f5a3a : /autumn|orange/.test(t) ? 0xc8782a : tagColor(tags) ?? 0x4f8a3a;

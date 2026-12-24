@@ -1,16 +1,8 @@
-/**
- * Mission checks that need no search (docs/OPENWORLD.md, "Static checks"): a giver or
- * place for each mission, requirements without loops, one finale, stage refs that suit
- * the objective type, timers only where there is a route to time, and fail conditions
- * that can happen. Whether a mission is ever offered is reported after the search
- * (progress.ts publishes it; see index.ts).
- */
 import { openTables, type GameSpec, type Quest, type QuestStage, type Severity } from "@gen/spec";
 import type { Ctx } from "../context";
 import { usedEnemies } from "../structure";
 import { forEachActionList } from "../view";
 
-/** Objectives with a route the stage timer is computed from (missionTimer: route length and speed). */
 export const ROUTE_OBJECTIVES = new Set(["race", "drive", "reach", "deliver", "steal", "escort", "chase", "destroy"]);
 
 const sev = (q: Quest): Severity => (q.main || q.mission?.kind === "story" || q.mission?.kind === "finale" ? "error" : "warn");
@@ -75,7 +67,6 @@ function checkCycles(ctx: Ctx): void {
   for (const id of req.keys()) visit(id, []);
 }
 
-/** The player can take vehicles they do not own: the start ability, an ability item or a grant. */
 export function canHotwire(spec: GameSpec): boolean {
   if (spec.player.abilities.includes("hotwire")) return true;
   if (spec.items.some((i) => i.kind === "ability" && i.ref === "hotwire")) return true;
@@ -212,20 +203,12 @@ function checkFails(ctx: Ctx, q: Quest, st: QuestStage, p: string, si: number, s
   });
 }
 
-/**
- * Why an open world's win condition does not agree with its finale, or "" when it does. They agree when
- * finishing the finale is what wins: the win is the finale quest itself, or the boss the finale's last
- * stage defeats, or a flag only the finale's last stage or rewards set. Anything else either leaves the
- * player in a finished story that never ends (a boss the finale does not fight) or lets the game be won
- * around the story (a flag a lever sets, a boss in an open place).
- */
 export function winDisagrees(spec: GameSpec, finale: Quest): string {
   const w = spec.win;
   const last = finale.stages[finale.stages.length - 1];
   switch (w.kind) {
     case "quest":
       if (w.ref && w.ref !== finale.id) return `the win is quest ${w.ref}, not the finale ${finale.id}`;
-      // No ref: the game is won when every main quest is done (sim logic), which ignores a finale that is not main.
       if (!w.ref && !finale.main) return `the win is finishing every main quest, and the finale ${finale.id} is not a main quest`;
       return "";
     case "boss":

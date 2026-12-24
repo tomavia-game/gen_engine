@@ -1,14 +1,3 @@
-/**
- * X1 exploration in the 3D open world (docs/FLESHOUT.md): the ways up (ladders,
- * drainpipes, vines) on the walls of walkable roofs, zip line cables with their posts,
- * roof clutter (vents, water tanks) on walkable roofs so they read as places to go,
- * frames and dark doors on buildings that can be entered, and a glint over every secret
- * not yet found (hidden once `foundIds` lists it).
- *
- * Built once per world from `open.climbs`, `open.secrets` and `open.buildings`; all
- * solid parts are one instanced box mesh (one draw call), the glints are sprites.
- * Returns null when the world has none of it. Placeholders drawn in code: no art.
- */
 import * as THREE from "three";
 import type { Building, SimState } from "@gen/spec";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
@@ -28,7 +17,6 @@ export function exploreExtra(ctx: OpenExtraCtx): OpenExtra | null {
   group.name = "explore";
   ctx.group.add(group);
 
-  // Solid parts: one instanced unit box.
   const box = new THREE.BoxGeometry(1, 1, 1);
   const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
   const mesh = new THREE.InstancedMesh(box, mat, Math.max(1, parts.length));
@@ -50,7 +38,6 @@ export function exploreExtra(ctx: OpenExtraCtx): OpenExtra | null {
   mesh.frustumCulled = false;
   group.add(mesh);
 
-  // Glints over secrets: gold for collectibles, pale blue for notes, white for stashes.
   const glints: { id: string; kind: string; found: boolean; sprite: THREE.Sprite; x: number; y: number; z: number; phase: number }[] = [];
 
   const mats = new Map<string, THREE.SpriteMaterial>();
@@ -66,7 +53,6 @@ export function exploreExtra(ctx: OpenExtraCtx): OpenExtra | null {
   for (const s of secrets) {
     const b = s.level > 0 ? o.buildings.find((v) => v.walkRoof && s.x >= v.rect.x && s.x < v.rect.x + v.rect.w && s.y >= v.rect.y && s.y < v.rect.y + v.rect.h) : undefined;
     const z = (b ? top(b) + 0.12 : ctx.stand(s.x, s.y)) + 0.55;
-    // Its own material: each pulses and fades on its own.
     const sp = new THREE.Sprite(matFor(s.kind).clone());
     sp.position.set(s.x, z, s.y);
     sp.scale.setScalar(s.kind === "collectible" ? 0.9 : 0.6);
@@ -88,9 +74,6 @@ export function exploreExtra(ctx: OpenExtraCtx): OpenExtra | null {
         const found = new Set(ids);
         for (const g of glints) g.found = found.has(g.id);
       }
-      // D2: a glint is a find nearby, not a map: unfogged, it would show across the whole draw
-      // radius from a street-level camera. Each shows within GLINT_NEAR tiles of the player and
-      // fades out by GLINT_FAR (the overhead camera never sees that far from its focus anyway).
       const v = ctx.view();
       for (const g of glints) {
         g.sprite.visible = false;
@@ -113,16 +96,13 @@ export function exploreExtra(ctx: OpenExtraCtx): OpenExtra | null {
   };
 }
 
-/** Glints show in full within this many tiles of the camera's focus and are gone beyond the far one. */
 export const GLINT_NEAR = 22;
 export const GLINT_FAR = 34;
 
-/** How much of a secret's glint shows at a distance from the player (1 near, 0 far). */
 export function glintNear(d: number): number {
   return d <= GLINT_NEAR ? 1 : d >= GLINT_FAR ? 0 : 1 - (d - GLINT_NEAR) / (GLINT_FAR - GLINT_NEAR);
 }
 
-/** Height of a building's flat roof, as chunk.ts draws it: the highest ground corner under it plus its storeys. */
 function roofTop(ctx: OpenExtraCtx, b: Building): number {
   const { x, y, w, h } = b.rect;
   let hi = -Infinity;

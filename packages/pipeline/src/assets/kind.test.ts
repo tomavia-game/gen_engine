@@ -1,6 +1,3 @@
-/**
- * kind.ts: what kind of thing a slot's look names, and whether an asset is that kind (issues #55, #57, #87).
- */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -21,9 +18,7 @@ describe("kindOf: the head noun of the look and the name", () => {
   it("reads an object's name first and its look when the name says nothing", () => {
     expect(kindOf(need("item:liquor_crate", "Liquor Crate wooden crate stamped with a rye label", { name: "Liquor Crate" }))!.groups).toEqual(["crate"]);
     expect(kindOf(need("item:static_grenades", "Static Grenades static grenades box", { name: "Static Grenades" }))!.groups).toEqual(["bomb"]);
-    // "Lantern Oil" is oil, not a lantern: a name's head is its last word.
     expect(kindOf(need("item:lantern_oil", "Lantern Oil small glass flask of amber oil", { name: "Lantern Oil" }))!.groups).toEqual(["bottle"]);
-    // A container of something is that something; a cloud of bees is bees.
     expect(kindOf(need("item:rounds", "Revolver Rounds small cardboard box of brass cartridges", { name: "Revolver Rounds" }))!.groups).toEqual(["ammo"]);
     const bees = kindOf(need("enemy:bumble", "drifting cloud of tiny sleepy bees", { kind: "enemy", name: "Bumble Drift" }))!;
     expect(bees.groups).not.toContain("cloud");
@@ -65,7 +60,6 @@ describe("figure: age, catalogue names and proportions", () => {
   it("reads a creature named anywhere in a catalogue name", () => {
     expect(fitsFigure(A("npc_scholar_dragon"), { species: "human" })).toBe(false);
     expect(fitsFigure(A("npc_hedgehog_shopkeeper"), { species: "human" })).toBe(false);
-    // "Sheep Villager" is a sheep; a sheep farmer in a look is a person.
     expect(fitsFigure(A("npc_sheep_farmer"), { species: "sheep" })).toBe(true);
     expect(figureOf("old sheep farmer with a crook").species).toBe("human");
   });

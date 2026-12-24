@@ -1,10 +1,3 @@
-/**
- * top_chambers: a roguelite run. Combat beats become sealed chambers in a
- * chain; between them sit small rooms for the calm beats (rest, shop, NPCs,
- * treasure). A `choice` beat forks the chain into two side-by-side reward
- * rooms that both lead on, so the player picks one. The chain snakes across a
- * grid of slots, row by row.
- */
 import { Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { SIZE_MUL } from "../content";
@@ -29,7 +22,6 @@ export function buildTopChambers(ctx: LayoutCtx): Area {
   const hostProbe = new TopKit(new AreaBuilder(ctx.info, 1, 1), spec, plan, rng.fork("probe"));
   const hostPlan = planHosts(spec, hostProbe.content, "top");
 
-  // Beats to nodes: combat beats open a chamber, calm beats gather in the room between.
   const nodes: Node[] = [];
   const beats = region.beats.map((beat, index) => ({ beat, index, hosts: hostPlan.byBeat[index]! })).filter((x) => x.beat.beat !== "exit");
   for (const e of hostPlan.extras) beats.push({ beat: { beat: e.kind === "npc" ? "npc" : e.kind === "door" ? "key_door" : "landmark", ref: e.ref ?? "" }, index: e.before - 0.5, hosts: e.hosts });
@@ -41,7 +33,6 @@ export function buildTopChambers(ctx: LayoutCtx): Area {
     if (last && last.kind === "small" && last.beats.length < 2) last.beats.push(m);
     else nodes.push({ kind: "small", beats: [m] });
   }
-  // Size: larger regions add filler chambers so the run has length.
   const extraChambers = Math.max(0, Math.round((mul - 0.8) * 4));
   for (let k = 0; k < extraChambers; k++) nodes.splice(1 + Math.floor(((k + 1) * (nodes.length - 1)) / (extraChambers + 1)), 0, { kind: "chamber", beats: [{ beat: { beat: "combat_room", ref: "" }, index: -1, hosts: { landmarks: [], npcs: [], objects: [] } }] });
   if (!nodes.length || nodes[0]!.kind !== "small") nodes.unshift({ kind: "small", beats: [] });
@@ -54,7 +45,6 @@ export function buildTopChambers(ctx: LayoutCtx): Area {
   const kit = new TopKit(b, spec, plan, rng.fork("kit"));
   const usable = Math.min(nodes.length, cols * fitRows);
   const list = nodes.slice(0, usable);
-  // Overflow beats fold into the last node.
   if (list[list.length - 1]!.kind === "fork") list[list.length - 1]!.kind = "chamber";
   for (const n of nodes.slice(usable)) {
     const into = list[list.length - 1]!;
@@ -62,7 +52,6 @@ export function buildTopChambers(ctx: LayoutCtx): Area {
     if (n.kind === "chamber") into.kind = "chamber";
   }
 
-  // Slots snake bottom-up: left to right, then right to left.
   const slotRect = (k: number) => {
     const row = Math.floor(k / cols);
     const colRaw = k % cols;
@@ -102,7 +91,6 @@ export function buildTopChambers(ctx: LayoutCtx): Area {
   });
   for (let k = 1; k < rooms.length; k++) for (const a of rooms[k - 1]!) for (const z of rooms[k]!) links.push({ a, b: z });
 
-  // Gates: key doors on the link into their room; keys in the room before.
   const usedKeys = new Set<string>();
   const placed: GateSpec[] = [];
   for (const r of all) for (const m of r.beats) {
@@ -129,7 +117,6 @@ export function buildTopChambers(ctx: LayoutCtx): Area {
     fillPockets(kit, r.rect, c.x, c.y);
   }
 
-  // Arrival in the first room, the way out from the last.
   const first = rooms[0]![0]!, last = rooms[rooms.length - 1]!;
   const fc = centre(first.rect);
   const arrive = { x: fc.x + 0.5, y: fc.y + 1.5 };
@@ -149,7 +136,6 @@ export function buildTopChambers(ctx: LayoutCtx): Area {
     for (let y = 0; y <= lr.y; y++) { kit.carve(x, y); kit.carve(x + 1, y); b.set(x, y, Tile.Empty, 0); b.set(x + 1, y, Tile.Empty, 0); kit.keep.add(y * W + x); kit.keep.add(y * W + x + 1); }
     const g = gateSpec(e.gate);
     if (g && !placed.some((p) => sameGate(p, g))) { kit.door(x, lr.y - 1, 2, 1, g); placed.push(g); }
-    // A run's chamber exit waits for the fight to end.
     else if (last[0]!.seal) kit.door(x, lr.y - 1, 2, 1, { kind: "clear", ref: "", n: 1 }, { room: last[0]!.id });
     b.exit(e.to, { x, y: 0, w: 2, h: 1 }, exitGateFor(e.gate));
     b.anchor(`to:${e.to}`, x + 1, lr.y + 1.5);

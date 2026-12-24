@@ -8,12 +8,10 @@ import { goneNames, saysJump } from "@gen/verify";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { clip } from "../util/text";
 
-/** A stored game of the study of 2026-12-14. */
 const study = (slug: string): GameSpec => {
   const url = new URL(`../../../../docs/study/2026-12-14/bundles/${slug}.json`, import.meta.url);
   return parseSpec(JSON.parse(readFileSync(fileURLToPath(url), "utf8")).spec);
 };
-/** Pearls in the Snow (hotel-heron): the game whose lines were cut at "Mr." (#65). */
 const hotel = () => study("hotel-heron");
 
 describe("sentences with titles (#65)", () => {
@@ -46,8 +44,6 @@ describe("sentences with titles (#65)", () => {
 
 describe("clipped model strings (#93)", () => {
   it("clip ends on a sentence or a whole phrase, never a dangling word", () => {
-    // Study strings: the intake summary (200), meta.tone (80), the plan pitch (400) all go through clip.
-    // The study's tones were cut at 80 mid-phrase; with their (unknown) endings restored, clip ends at the clause before.
     const tones: [string, string][] = [
       ["Gritty 1930s harbour noir: foggy, violent, hard-boiled revenge with blunt fists and bad jokes", "Gritty 1930s harbour noir: foggy, violent"],
       ["Quiet, secretive and tense: dim brass rooms, soft ticking, sudden mechanical snaps", "Quiet, secretive and tense: dim brass rooms, soft ticking"],
@@ -57,7 +53,6 @@ describe("clipped model strings (#93)", () => {
     for (const [tone, want] of tones) expect(clip(tone, 80)).toBe(want);
     expect(endsCutOff(clip("Soft ticking, sudden mechanical shocks and a brave little mouse", 30))).toBe(false);
     const pitch = "Hold the ice station through the storm. Find the lost signal while Dag Rusk, the ship's quartermaster, works to be the only one who leaves alive.";
-    // One short sentence is under MIN_SENTENCE_SHARE of 120, so the clip keeps words up to the last clause.
     expect(clip(pitch, 120)).toBe("Hold the ice station through the storm. Find the lost signal while Dag Rusk, the ship's quartermaster");
     expect(clip("Give it to Sal (his crew fights beside you in the Cannery, he takes half the money)", 80, { clause: true })).toBe("Give it to Sal (his crew fights beside you in the Cannery)");
   });
@@ -88,7 +83,6 @@ describe("moves and signs in The Drowned Archive (#122)", () => {
     enforcePlainText(s);
     expect(s.bosses[0]!.phases[2]!.bark).toBe("No more games. Dodge out of the way when I slam, and dodge my bombs!");
     const sign = s.objects.find((o) => o.type === "sign" && o.region === "ink_vault")!;
-    // The sign's second sentence leans on the first, so the banner gives way to the region's name.
     expect(sign.text).toBe("Beat the Archive Golem for the Vault Key. The Warden's door needs it.");
     expect(s.regions.find((r) => r.id === "ink_vault")!.intro).toBe("Ink Vault");
   });
@@ -115,7 +109,7 @@ describe("review fixes (d10)", () => {
     expect(noJump("Jumping Jack sells Jump Boots. Jump out of the way when I slam!", s)).toBe("Jumping Jack sells Jump Boots. Dodge out of the way when I slam!");
     expect(noJump("Jump over the pit.", s)).toBe("Jump over the pit.");
     expect(saysJump(s, "Jumping Jack sells Jump Boots.")).toBe(false);
-    expect(saysJump(s, "Jump over the pit.")).toBe(true); // left as written, and still warned
+    expect(saysJump(s, "Jump over the pit.")).toBe(true);
   });
 
   it("questTitleTemplate cuts only at a place phrase outside the spec's names", () => {

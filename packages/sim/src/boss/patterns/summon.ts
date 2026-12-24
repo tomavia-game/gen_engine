@@ -1,9 +1,3 @@
-/**
- * summon: marks a few spots near the boss with circle telegraphs, then its
- * minion enemy (the attack's `minion`) appears on each, with the normal spawn
- * grace. Never exceeds FAIR.maxMinions live minions (the pattern is skipped
- * at the cap); with no valid minion it never enters the rotation.
- */
 import { FAIR } from "@gen/spec";
 import type { BossPatternModule } from "../registry";
 import { halt, tellReady } from "../../ai/helpers";
@@ -17,7 +11,6 @@ export function validMinion(g: Game, ref: string): boolean {
   return !!ref && g.spec.enemies.some((e) => e.id === ref);
 }
 
-/** Free spots for `n` minions near the boss, inside the arena. */
 export function minionSpots(b: Entity, g: Game, ref: string, n: number): number[][] {
   const md = g.spec.enemies.find((e) => e.id === ref)!;
   const flying = md.flying || md.archetype === "flyer" || md.archetype === "orbiter";

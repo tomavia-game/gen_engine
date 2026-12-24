@@ -1,8 +1,3 @@
-// Holds play-live's side-view planner (live/nav.mjs routeSide, sideReach) to the engine: the envelope
-// equals tuning.ts sideEnvelope (before the planner's 80% margin), and on a side-view game's bundle a
-// route exists from the start to each boss and exit. No browser.
-//
-//   node_modules/.bin/tsx scripts/study/live/side-check.ts [<bundle.json>...]
 import { readFileSync } from "node:fs";
 import { sideEnvelope } from "../../../packages/spec/src/tuning.ts";
 import { buildWorld } from "../../../packages/worldgen/src/index.ts";

@@ -1,7 +1,3 @@
-// End-to-end checks of HUD + input on the dev page in headless Chromium.
-//   node packages/runtime/dev-ui/build.mjs && node packages/runtime/dev-ui/flows.cjs
-// Drives real keyboard events, a faked Gamepad API and touch taps, and asserts
-// on the UI commands and input frames the fake sim received.
 const { chromium } = require("playwright");
 const { resolve } = require("node:path");
 
@@ -12,7 +8,6 @@ const check = (name, ok, detail = "") => {
   if (!ok) failed++;
 };
 
-/** Installs a controllable fake gamepad before the page loads. */
 const FAKE_PAD = () => {
   const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0, touched: false }));
   const pad = { id: "fake", index: 0, connected: true, mapping: "standard", axes: [0, 0, 0, 0], buttons, timestamp: 0 };
@@ -31,7 +26,7 @@ async function open(browser, query, opts = {}) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   if (opts.pad) await page.addInitScript(FAKE_PAD);
-  await page.goto(`${PAGE}?bare=1&${query}`);
+  await page.goto(`${PAGE}?bare=1&hud=classic&${query}`);
   await page.waitForTimeout(400);
   page.errors = errors;
   return page;
@@ -43,7 +38,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
 (async () => {
   const browser = await chromium.launch();
 
-  // Title -> intro -> play, by keyboard.
   {
     const p = await open(browser, "state=title");
     await p.keyboard.press("Enter");
@@ -52,7 +46,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     check("title: now in intro", (await mode(p)) === "intro");
     for (let i = 0; i < 3; i++) { await p.keyboard.press("Space"); await sleep(p, 150); }
     check("intro: lines then start", (await mode(p)) === "playing", await mode(p));
-    // Space that ended the intro must not also jump.
     await p.keyboard.down("Space");
     await sleep(p, 100);
     check("held confirm key is not a jump", ((await p.evaluate(() => window.__dev.sim.lastFrame.buttons)) & 1) === 1, "pressed fresh");
@@ -61,7 +54,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  // Dialogue: first press completes the text, second advances. Choices by arrows.
   {
     const p = await open(browser, "state=dialogue");
     await p.keyboard.press("Enter");
@@ -78,18 +70,16 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  // Disabled choice cannot be chosen.
   {
     const p = await open(browser, "state=choices&game=top");
     await sleep(p, 4000);
-    await p.keyboard.press("ArrowDown"); // skips the disabled one, wraps to the first
+    await p.keyboard.press("ArrowDown");
     await p.keyboard.press("Enter");
     await sleep(p, 200);
     check("disabled choice skipped", (await log(p))[0] === '{"type":"dialogue_choice","index":0}', (await log(p)).join());
     await p.context().close();
   }
 
-  // Level up: confirm guard, then horizontal navigation.
   {
     const p = await open(browser, "state=levelup");
     await sleep(p, 500);
@@ -100,7 +90,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  // Pause by Escape, adjust music, resume by Escape. Interact opens dialogue.
   {
     const p = await open(browser, "state=playing");
     await p.keyboard.press("Escape");
@@ -121,7 +110,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  // Shop: buy then leave with Escape.
   {
     const p = await open(browser, "state=shop&game=top");
     await p.keyboard.press("Enter");
@@ -133,7 +121,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  // Gamepad: kind switches, A starts, menu nav by stick, Start pauses.
   {
     const p = await open(browser, "state=title", { pad: true });
     await p.evaluate(() => window.dispatchEvent(new Event("gamepadconnected")));
@@ -163,7 +150,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  // Touch: jump button and stick feed the same input.
   {
     const p = await open(browser, "state=playing&kind=touch", { touch: true });
     const jump = await p.locator('.gx-tbtn[aria-label="Jump"]').boundingBox();
@@ -188,9 +174,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  /* ------------------------------------------------------------- guidance */
-
-  // Briefing at the start of play: goal and first step, closed by Enter, and the opening quest card is folded into it.
   {
     const p = await open(browser, "state=briefing");
     await sleep(p, 400);
@@ -204,7 +187,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  // Tracker with a blocked step, the edge arrow, and the camera bringing the target into view.
   {
     const p = await open(browser, "state=guide");
     await sleep(p, 300);
@@ -215,7 +197,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.evaluate(() => window.__dev.pan(25, -5));
     await sleep(p, 200);
     check("waypoint: marker once the camera shows the target", (await p.getAttribute(".gx-wp", "data-mode")) === "on");
-    // Keyboard: H and Tab open "What now?", which pauses the game; H closes it.
     await p.keyboard.press("h");
     await sleep(p, 200);
     check("help: H opens What now?", await p.isVisible("text=What now?"));
@@ -239,14 +220,12 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  // Without a renderer projection the waypoint is skipped.
   {
     const p = await open(browser, "state=guide&noproject=1");
     check("waypoint: absent without project", (await p.locator(".gx-wp").count()) === 0 && (await p.locator(".gx-next").count()) === 1);
     await p.context().close();
   }
 
-  // On-screen marker and the interact prompt's words.
   {
     const p = await open(browser, "state=marker");
     await sleep(p, 300);
@@ -257,7 +236,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await q.context().close();
   }
 
-  // An objective changed during a conversation shows after it closes, not behind it.
   {
     const p = await open(browser, "state=dlgquest");
     await sleep(p, 300);
@@ -272,7 +250,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  // Hint tokens follow the device: keys, then pad buttons when the pad is used.
   {
     const p = await open(browser, "state=hints", { pad: true });
     await sleep(p, 200);
@@ -286,7 +263,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await sleep(p, 200);
     const pads = await p.locator(".gx-hint .gx-padb").allTextContents();
     check("hint: tokens switch to pad buttons", pads.includes("A") && pads.includes("B"), pads.join());
-    // Gamepad: the left stick click opens and closes What now?
     await p.evaluate(() => window.__pad.press(10, true));
     await sleep(p, 100);
     await p.evaluate(() => window.__pad.press(10, false));
@@ -302,7 +278,6 @@ const sleep = (page, ms) => page.waitForTimeout(ms);
     await p.context().close();
   }
 
-  // Touch: the ? button opens What now? with touch controls; hint tokens name touch buttons.
   {
     const p = await open(browser, "state=hints&kind=touch", { touch: true });
     await sleep(p, 200);

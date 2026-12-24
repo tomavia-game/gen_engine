@@ -1,6 +1,5 @@
 import type { GameSpec } from "@gen/spec";
 
-/** Region id an id belongs to (region, landmark, npc, boss, enemy, object, item placed by a beat). */
 export function locateRef(spec: GameSpec, ref: string): string | undefined {
   if (!ref) return undefined;
   for (const r of spec.regions) if (r.id === ref) return r.id;

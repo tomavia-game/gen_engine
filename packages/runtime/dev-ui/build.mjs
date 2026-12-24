@@ -1,4 +1,3 @@
-// Bundle the HUD dev page: node packages/runtime/dev-ui/build.mjs [--watch]
 import { build, context } from "esbuild";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -1,11 +1,3 @@
-/**
- * The side-view chunk library: hand-authored, parametric pieces of stage, a
- * few variants per pacing beat. Each chunk advances a `Lin` cursor left to
- * right and registers a zone so the decoration pass can dress it with intent.
- *
- * Variant choice is by seed; sizes and opposition scale with difficulty and
- * region size; every required jump goes through the jump model.
- */
 import { Tile, slot, type BeatRef } from "@gen/spec";
 import { SIZE_MUL } from "../content";
 import type { GateSpec } from "../canvas";
@@ -16,13 +8,10 @@ export interface ChunkCtx {
   L: Lin;
   beat: BeatRef;
   index: number;
-  /** Landmarks, NPCs and spec objects that this chunk should host. */
   hosts: Hosts;
-  /** Set by the assembler for key_door beats. */
   doorGate?: GateSpec;
   doorRef?: string;
   bossId?: string;
-  /** Called by a chunk to drop spec objects, NPCs and landmarks it hosts at a spot. */
   placeHosted: (x: number, gy: number) => void;
 }
 
@@ -40,8 +29,6 @@ export function zone(c: ChunkCtx, x0: number, mood: "calm" | "tense" | "set", y0
   const L = c.L;
   L.kit.zone({ x0, x1: L.x, y0: y0 ?? 0, y1: y1 ?? L.kit.H, beat: c.beat.beat, mood });
 }
-
-/* ------------------------------------------------------------------ calm */
 
 export const intro: Chunk = (c) => {
   const { L } = c;
@@ -102,7 +89,6 @@ export const treasure: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   L.run(3);
-  // A small dais lifts the chest so it reads as a reward.
   L.gy -= 1;
   L.run(1);
   L.run(3);
@@ -115,8 +101,6 @@ export const treasure: Chunk = (c) => {
   if (L.diff >= 3) L.kit.enemies(L.kit.content.count(1), L.x - 3, L.x);
   zone(c, x0, "calm");
 };
-
-/* ------------------------------------------------------------ traversal */
 
 export const stones: Chunk = (c) => {
   const { L } = c;
@@ -135,7 +119,6 @@ export const stones: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/** Floating one-way platforms over a long pit. */
 export const floaters: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
@@ -169,7 +152,6 @@ export const floaters: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/** Stairs up to a lookout, then a leap down. */
 export const stairsLeap: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
@@ -185,10 +167,6 @@ export const stairsLeap: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/**
- * A climb over a cliff: one-way ledges alternate across an alcove to a
- * plateau. Turrets like the plateau's lip.
- */
 export const climb: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
@@ -201,7 +179,6 @@ export const climb: Chunk = (c) => {
   L.run(aw);
   const r = L.rise;
   const top = L.gy - total;
-  // Ledges from the lip down, so the last hop always starts beside the cliff.
   const ys: number[] = [];
   for (let y = top + r; y < L.gy; y += r) ys.push(y);
   ys.forEach((y, k) => {
@@ -216,7 +193,6 @@ export const climb: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/** A drop down a shaft with one-way ledges to break the fall. */
 export const descent: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
@@ -241,7 +217,6 @@ export const movingPlatforms: Chunk = (c) => {
   L.wp();
   const variant = L.rng.int(0, 2);
   if (variant === 0 || variant === 2 && L.gy - 7 < L.minGy) {
-    // A shuttle across a pit no jump can clear.
     const w = L.maxGap(0) + L.rng.int(5, 8);
     const sx = L.x;
     for (let i = 0; i < w; i++) L.kit.pit(L.x++);
@@ -252,7 +227,6 @@ export const movingPlatforms: Chunk = (c) => {
     L.b.waypoint(from.x, from.y);
     L.b.waypoint(to.x, to.y);
   } else if (variant === 1) {
-    // Falling platforms: keep moving.
     const n = L.rng.int(3, 4);
     const sx = L.x;
     let x = L.x;
@@ -263,7 +237,6 @@ export const movingPlatforms: Chunk = (c) => {
     for (const px of plats) { L.kit.object("falling_platform", px + 1, L.gy, { w: 2, h: 1 }); L.b.waypoint(px + 1, L.gy); }
     L.x = x;
   } else {
-    // A lift up a sheer cliff.
     const rise = L.rng.int(6, 8);
     const lx = L.x;
     L.run(3);
@@ -279,8 +252,6 @@ export const movingPlatforms: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/* --------------------------------------------------------------- danger */
-
 export const hazards: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
@@ -289,7 +260,6 @@ export const hazards: Chunk = (c) => {
   const indoor = L.kit.b.info.biome && hasCeiling(L);
   const variant = L.rng.int(0, indoor ? 3 : 2);
   if (variant === 0) {
-    // Spike strips to hop, the second wider with a ledge above as an option.
     for (let k = 0; k < 2; k++) {
       const w = Math.max(2, Math.min(L.maxGap(0), L.gapFor(0) + k));
       for (let i = 0; i < w; i++) { L.kit.column(L.x, L.gy); L.b.set(L.x, L.gy, Tile.Hazard); L.x++; }
@@ -297,7 +267,6 @@ export const hazards: Chunk = (c) => {
       L.wp();
     }
   } else if (variant === 1) {
-    // Saws shuttle along the floor: jump them on the beat.
     const len = sz(L, 14);
     const sx = L.x;
     L.run(len);
@@ -308,7 +277,6 @@ export const hazards: Chunk = (c) => {
       L.kit.object("saw", a, L.gy, { path: [{ x: a, y: L.gy }, { x: b, y: L.gy }], period: Math.max(1.6, 3.2 - L.diff * 0.15), w: 1, h: 1 });
     }
   } else if (variant === 2) {
-    // Flame jets in the floor, with gaps between them that fit a body.
     const n = L.rng.int(3, 4);
     for (let i = 0; i < n; i++) {
       L.run(3);
@@ -317,14 +285,12 @@ export const hazards: Chunk = (c) => {
     }
     L.run(3);
   } else {
-    // Crushers under a low ceiling.
     const n = L.rng.int(2, 3);
     for (let i = 0; i < n; i++) {
       L.run(3);
       const cx = L.x;
       L.run(2);
       L.kit.block(cx - 1, 0, 4, L.gy - 6, Tile.Solid);
-      // Positioned where it lands: it hangs h tiles above and slams down to here.
       L.kit.object("crusher", cx + 0.5, L.gy, { w: 2, h: 5, dir: Math.PI / 2, period: 2.6 });
     }
     L.run(3);
@@ -346,7 +312,6 @@ export const gauntlet: Chunk = (c) => {
     else if (roll < 0.5) L.step(-L.lean() * L.rng.int(1, 2));
     else if (roll < 0.62 && L.diff >= 3) L.gap(Math.min(2, L.maxGap(0)), 0);
     else if (roll < 0.75) {
-      // A short raised ledge a shooter can hold.
       const lx = L.x;
       L.run(1);
       L.kit.platform(lx, L.gy - 2, 3);
@@ -391,7 +356,6 @@ export const waves: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const g = gatedRoom(c, sz(L, 30), "waves", (rx, rw) => {
-    // Low ledges either side and a bridge above them, each one hop up.
     const r = Math.min(2, L.rise);
     L.kit.platform(rx + 4, L.gy - r, 4);
     L.kit.platform(rx + rw - 8, L.gy - r, 4);
@@ -401,7 +365,6 @@ export const waves: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/** Dormant enemies per wave in the room, uid-prefixed `w<n>_` so the sim can release them by wave. */
 export function waveSpawns(c: ChunkCtx, g: { x0: number; x1: number; room: string }) {
   const { L } = c;
   const w = L.kit.plan.region.waves ?? { count: 3, seconds: 30 };
@@ -416,10 +379,6 @@ export function waveSpawns(c: ChunkCtx, g: { x0: number; x1: number; room: strin
   }
 }
 
-/**
- * A room closed by gatehouses at both ends: doors belong to the room so the
- * sim can seal them while enemies live. Returns the inner column range.
- */
 export function gatedRoom(c: ChunkCtx, w: number, beat: string, furnish: (x: number, w: number) => void, exitGate?: GateSpec): { x0: number; x1: number; room: string } {
   const { L } = c;
   L.run(2);
@@ -440,14 +399,11 @@ export function gatedRoom(c: ChunkCtx, w: number, beat: string, furnish: (x: num
   return { x0: rx, x1: rx + rw, room };
 }
 
-/* ---------------------------------------------------------------- gates */
-
 export const puzzle: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const flag = `${L.kit.plan.region.id}_lever_${c.index}`;
   L.run(3);
-  // The lever sits on a ledge you must climb to; the door ahead waits for it.
   const variant = L.rng.int(0, 1);
   if (variant === 0) {
     const lx = L.x;
@@ -461,7 +417,6 @@ export const puzzle: Chunk = (c) => {
     L.run(4);
     void lx;
   } else {
-    // A switch down in a dip beside the path.
     L.run(2);
     const depth = Math.min(L.rise, 2);
     const dx = L.x;
@@ -477,7 +432,6 @@ export const puzzle: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/** A tall gate with a door in it. Uses the spec object when the beat names one. */
 export const keyDoor: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
@@ -491,14 +445,12 @@ export const keyDoor: Chunk = (c) => {
   zone(c, x0, "set");
 };
 
-/** An alcove on a high shelf holding a key, guarded. Inserted before key doors. */
 export const keyNook = (c: ChunkCtx, item: string) => {
   const { L } = c;
   const x0 = L.x;
   L.run(3);
   const base = L.gy;
   const lift = Math.min(L.gy - L.minGy, L.rise * 2);
-  // Two one-way steps up to a shelf that hangs over the path.
   L.run(6);
   const sx = L.x - 6;
   L.kit.platform(sx, base - L.rise, 3);
@@ -530,7 +482,6 @@ export const teach: Chunk = (c) => {
 function teachFallback(c: ChunkCtx, ability: string) {
   const { L } = c;
   if (ability === "stomp") {
-    // A walker in a dip you can only leave by bouncing or fighting.
     const dx = L.x;
     for (let i = 0; i < 5; i++) L.kit.column(L.x++, L.gy + 1);
     const e = L.kit.content.pickEnemy((e) => e.archetype === "walker" || e.archetype === "chaser" || e.archetype === "hopper");
@@ -541,7 +492,6 @@ function teachFallback(c: ChunkCtx, ability: string) {
     for (let i = 0; i < 3; i++) { L.run(4); L.kit.object("torch", L.x - 0.5, L.gy); }
     return;
   }
-  // No geometric form: a short calm stretch with a single easy foe to practise on.
   L.run(8);
   if (ability === "shield_block") L.kit.enemies(1, L.x - 6, L.x, { pick: (e) => e.archetype === "shooter" || e.archetype === "turret" });
 }
@@ -552,9 +502,7 @@ export const secret: Chunk = (c) => {
   const item = L.kit.content.secretItem();
   const variant = L.rng.int(0, 1);
   L.run(3);
-  // The hollow needs a two-step mound so its breakable face sits at path level.
   if (variant === 0 && L.gy - 5 > L.minGy && L.rise >= 2) {
-    // A mound with a hollow behind a breakable face near path level.
     const r = L.rise;
     const mx = L.x;
     const h = r >= 2 ? 4 : 3;
@@ -564,9 +512,6 @@ export const secret: Chunk = (c) => {
     for (let i = 0; i < mw; i++) heights.push(Math.min(h, r * (i + 1), r * (mw - i)));
     for (let i = 0; i < mw; i++) L.kit.column(L.x++, y - heights[i]!);
     const ent = heights[0]! >= 2 ? 0 : 1;
-    // When the face is the mound's first step, smashing it would leave a climb
-    // of h (beyond the envelope when h > r): a one-way ledge in front keeps a
-    // step of r up onto the mound either way.
     if (ent === 0 && h > r) L.kit.platform(mx - 2, y - r, 2);
     for (let yy = y - 2; yy < y; yy++) L.b.set(mx + ent, yy, Tile.Breakable);
     for (let x = mx + ent + 1; x < mx + ent + 5; x++) for (let yy = y - 2; yy < y; yy++) L.b.set(x, yy, Tile.Empty);
@@ -577,7 +522,6 @@ export const secret: Chunk = (c) => {
     L.b.deco("light", px - 1.2, y, "back", { light: { r: 2.5, color: "#ffe9a8" }, scale: 0.6 });
     L.b.waypoint(mx + 4.5, y - h);
   } else {
-    // A ledge above the path, screened by foreground foliage.
     L.run(2);
     const sx = L.x;
     L.run(8);
@@ -593,8 +537,6 @@ export const secret: Chunk = (c) => {
   L.run(3);
   zone(c, x0, "calm");
 };
-
-/* ----------------------------------------------------------------- boss */
 
 export const boss: Chunk = (c) => {
   const { L } = c;
@@ -614,15 +556,11 @@ export const boss: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-/* ----------------------------------------------------------------- table */
-
-/** Calm connector between chunks: a few columns and the odd step, so beats breathe. */
 export function connector(L: Lin, tense: boolean) {
   const n = Math.max(1, Math.round((tense ? L.rng.int(3, 5) : L.rng.int(2, 3)) * Math.min(1, L.scale + 0.2)));
   L.run(n);
   if (L.rng.chance(0.5)) L.step(L.lean() * L.rng.int(1, Math.min(2, L.rise)));
 }
-
 
 export function flyers(c: ChunkCtx, x0: number, base: number) {
   const { L } = c;

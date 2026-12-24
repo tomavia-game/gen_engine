@@ -1,10 +1,3 @@
-/**
- * Event-condition-action rules. Every TRIGGERS, CONDITIONS and ACTIONS id has
- * an entry in the tables below. Event triggers arrive through `signal`;
- * polled triggers (timer, at_time, player_hp_below, var_reached) are checked
- * in `logicTick`, which also runs exits, landmarks, quests, waves, drafts and
- * the win and lose conditions.
- */
 import { MASK } from "../world/grid";
 import { Button, Flag, type Action, type Cond, type Rule, type TRIGGERS } from "@gen/spec";
 import type { Entity } from "../entity";
@@ -29,12 +22,8 @@ import { timeUpLine } from "../guide/death";
 
 export type Trigger = keyof typeof TRIGGERS;
 
-/* -------------------------------------------------------------- triggers */
-
 export interface TriggerImpl {
-  /** Event trigger: does this signal fire the rule? Default: ref matches or the rule's ref is empty. */
   match?(rule: Rule, ref: string, n: number): boolean;
-  /** Polled trigger: checked every tick. */
   poll?(g: Game, rule: Rule): boolean;
 }
 
@@ -54,9 +43,7 @@ export const TRIGGER_IMPLS: Record<string, TriggerImpl> = {
   quest_stage: { match: (r, ref, n) => refMatch(r, ref) && nMatch(r, n) },
   quest_done: {},
   interact: {},
-  /** #69: signalled by objectBroken and by defendFalls (objects/index.ts, logic/defend.ts). */
   object_destroyed: {},
-  /** #221: signalled by rooms.ts when a sealed room is cleared, only from SIM_ROOM_CLEARED on (regional games). */
   room_cleared: {},
   timer: {
     poll(g, rule) {
@@ -92,8 +79,6 @@ export const TRIGGER_IMPLS: Record<string, TriggerImpl> = {
   },
   dialogue_ended: {},
 };
-
-/* ------------------------------------------------------------ conditions */
 
 export function compare(a: number, op: string, n: number): boolean {
   switch (op) {
@@ -149,14 +134,10 @@ export function conditionsHold(g: Game, conds: readonly Cond[]): boolean {
   return true;
 }
 
-/* --------------------------------------------------------------- actions */
-
-/** Objects in the current area matching a spec object id (or spawn uid). */
 function objectsByRef(g: Game, ref: string): Entity[] {
   return (g.d.state.entities as Entity[]).filter((e) => e.kind === "object" && (e.ref === ref || e.uid === ref) && !e.gone);
 }
 
-/** Persist an object change for spawns in areas that are not loaded. */
 function rememberElsewhere(g: Game, ref: string, key: string, value: unknown): void {
   for (const id in g.world.areas) {
     if (id === g.area.id) continue;
@@ -166,7 +147,6 @@ function rememberElsewhere(g: Game, ref: string, key: string, value: unknown): v
   }
 }
 
-/** A point named by an anchor or an object id, or null. */
 function pointOf(g: Game, at: string): { x: number; y: number } | null {
   if (!at) return null;
   const a = g.area.anchors[at];
@@ -175,7 +155,6 @@ function pointOf(g: Game, at: string): { x: number; y: number } | null {
   return e ? { x: e.x, y: e.y } : null;
 }
 
-/** An open spot near (cx, cy), at least minR away from the player, standing on ground in side view. */
 export function findSpot(g: Game, cx: number, cy: number, minR: number, maxR: number, flying = false): { x: number; y: number } {
   const p = g.player;
   for (let i = 0; i < 24; i++) {
@@ -243,9 +222,6 @@ export const ACTION_IMPLS: Record<string, (g: Game, a: Action) => void> = {
     const p = g.player;
     let x = at ? at.x : p.x + p.facing * 1.5;
     let y = at ? at.y : p.y;
-    // Open worlds: an item dropped in front of a player who faces a wall would land inside it, out of reach
-    // (the city fixture's ledger did, once #139 shifted where a chase ended); it lands at their feet instead.
-    // Regional games keep the old spot, so their recorded runs do not move.
     if (!at && g.spec.open && g.grid.blocked(Math.floor(x), Math.floor(y), MASK.player)) (x = p.x), (y = p.y);
     const e = spawnPickup(g, a.ref, x, y, Math.max(1, a.n));
     if (e && e.obj) e.obj.delay = 0.4;
@@ -286,7 +262,6 @@ export const ACTION_IMPLS: Record<string, (g: Game, a: Action) => void> = {
   },
   grant_ability: (g, a) => grantAbility(g, a.ref),
   grant_upgrade: (g, a) => applyUpgrade(g, a.ref),
-  // One more pending choice of three; the tick opens it once play is back (logicTick), and an empty pool clears it.
   offer_upgrade: (g) => { g.d.drafts++; },
   set_checkpoint: (g) => setCheckpoint(g, g.player.x, g.player.y, false),
   slow_time: (g, a) => g.slowMo(0.4, Math.max(0.2, a.n || 1)),
@@ -302,7 +277,6 @@ export const ACTION_IMPLS: Record<string, (g: Game, a: Action) => void> = {
 let depth = 0;
 let firing: Rule | null = null;
 
-/** Run actions in order. Re-entrant (actions may fire triggers) up to a fixed depth. */
 export function runActions(g: Game, actions: readonly Action[]): void {
   if (depth > 8) {
     g.warnOnce("rules:depth", "rule chain too deep; stopping");
@@ -319,8 +293,6 @@ export function runActions(g: Game, actions: readonly Action[]): void {
     depth--;
   }
 }
-
-/* ---------------------------------------------------------------- state */
 
 export function setFlagValue(g: Game, flag: string, on: boolean): void {
   if (!flag) return;
@@ -346,7 +318,6 @@ function fireRule(g: Game, rule: Rule): void {
   }
 }
 
-/** Route an event to quests and rules. */
 export function signal(g: Game, type: Trigger, ref: string, n: number): void {
   const s = g.d.state.mode;
   if (s === "won" || s === "lost") return;
@@ -360,8 +331,6 @@ export function signal(g: Game, type: Trigger, ref: string, n: number): void {
     fireRule(g, rule);
   }
 }
-
-/* ------------------------------------------------------------- the tick */
 
 export function logicTick(g: Game): void {
   const d = g.d;
@@ -381,7 +350,6 @@ export function logicTick(g: Game): void {
   if (d.drafts > 0 && s.mode === "playing") openDraft(g);
   checkWinLose(g);
   syncQuestViews(g);
-  // The player can use something right now: keep the hint flag honest after mode changes.
   if (s.mode !== "playing") g.player.flags &= ~Flag.Interactable;
 }
 
@@ -399,8 +367,6 @@ function checkExits(g: Game): void {
     }
   }
   const riding = (p.flags & Flag.Driving) !== 0;
-  // Got off or out on a doorway: the player is put down beside the vehicle, which stands on the door and is a
-  // body they cannot walk through. The hint said "get off to go in", so getting off there goes in.
   if (!riding && d.exitRide) {
     const id = d.exitRide;
     d.exitRide = "";
@@ -411,8 +377,6 @@ function checkExits(g: Game): void {
     return;
   }
   if (!inside) return;
-  // Doors are for walkers: a player driving or riding over a doorway stays outside and in the seat (a race
-  // past a shop's door, a mount on a doorstep), and is told once per crossing.
   if (riding) {
     if (d.exitRide !== inside.id) {
       const w = rideWords(g);
@@ -436,10 +400,8 @@ function checkExits(g: Game): void {
   requestTransition(g, inside.toArea, inside.toAnchor);
 }
 
-/** Half the side of the square round a landmark's anchor in which the player is at it. */
 export const LANDMARK_NEAR = 3;
 
-/** Is the player at a landmark of the current area now (the test that marks a landmark seen)? */
 export function atLandmark(g: Game, name: string): boolean {
   const a = g.area.anchors[name];
   if (!a || !g.spec.regions.some((r) => r.landmarks.some((l) => l.id === name))) return false;

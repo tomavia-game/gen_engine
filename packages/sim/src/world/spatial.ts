@@ -1,7 +1,3 @@
-/**
- * Uniform-grid spatial hash over live, active entities, rebuilt once per tick
- * with no allocation (linked lists in typed arrays).
- */
 import type { Entity } from "../entity";
 
 const CELL = 4;
@@ -16,8 +12,6 @@ export class Spatial {
   constructor(w: number, h: number) {
     this.cw = Math.max(1, Math.ceil(w / CELL));
     this.ch = Math.max(1, Math.ceil(h / CELL));
-    // Empty until the first rebuild: a query before it (during an area load) finds nothing
-    // instead of following the zero-filled lists forever.
     this.head = new Int32Array(this.cw * this.ch).fill(-1);
     this.next = new Int32Array(256);
   }
@@ -43,7 +37,6 @@ export class Spatial {
     }
   }
 
-  /** Entities whose position lies within the box expanded by one cell. Writes into `out`. */
   query(x0: number, y0: number, x1: number, y1: number, out: Entity[]): Entity[] {
     out.length = 0;
     const a = Math.max(0, Math.floor((x0 - 2) / CELL));

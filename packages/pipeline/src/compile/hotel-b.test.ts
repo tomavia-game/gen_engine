@@ -1,7 +1,3 @@
-/**
- * Round B's detective hotel (job 8spgc25rcdqj69pp), compiled from its authored sections: the faults
- * that made it fail on the live build, one test each.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -30,14 +26,12 @@ describe("round B's detective hotel: the accusation", () => {
     const q = r.spec.quests.find((x) => x.id === "find_pearls")!;
     expect(q.stages[q.stages.length - 1]!.objective).toMatchObject({ type: "choice", ref: "accusation_made" });
     const ada = r.spec.dialogues.find((d) => d.id === "ada_finch_talk")!;
-    // Five guests, so two pages: every guest can be named (#36), one name passes and every other name loses.
     const pages = ada.nodes.filter((n) => /^accuse(_\d+)?$/.test(n.id));
     expect(pages.length).toBe(2);
     const names = pages.flatMap((n) => n.choices).filter((c) => c.text.startsWith("Name "));
     expect(names.map((c) => c.text).sort()).toEqual(["Name Colonel Bray", "Name Dr. Moss", "Name Lucy Crane", "Name Tomas Reed", "Name Vera Lind"]);
     expect(names.filter((c) => c.do.some((a) => a.ref === "accusation_made")).map((c) => c.text)).toEqual(["Name Vera Lind"]);
     expect(names.filter((c) => c.do.some((a) => a.do === "lose")).length).toBe(names.length - 1);
-    // "Someone else" turns the page and from the last page comes back to the first.
     expect(pages.map((n) => n.choices.find((c) => c.text === "Someone else")?.next)).toEqual(["accuse_2", "accuse"]);
     expect(errors(r.spec).map((i) => i.code)).toEqual([]);
   });
@@ -50,7 +44,6 @@ describe("round B's detective hotel: the core is the story, not hazards", () => 
     expect(core.beats).toEqual([]);
     expect(core.story?.choice).toBe(true);
     expect(core.story?.minPeople).toBeGreaterThanOrEqual(3);
-    // A result that only lost its hazards has not lost the core (the live build refused the spine for "no hazards are left").
     const s = structuredClone(r.spec);
     for (const reg of s.regions) reg.beats = reg.beats.filter((b) => b.beat !== "hazards");
     expect(coreLost(core, s)).toEqual([]);
@@ -60,7 +53,6 @@ describe("round B's detective hotel: the core is the story, not hazards", () => 
 describe("round B's detective hotel: never a quiet talk", () => {
   it("with nobody to hold it, the accusation is not attached, compile says why, and the choice stage stays a choice", () => {
     const a = authored();
-    // No conversation anywhere but the giver's: no person in the Dining Room, no suspects to name.
     const sk = a.skeleton as unknown as { npcs: { id: string; region: string }[] };
     const keep = new Set(["mrs_gray"]);
     sk.npcs = sk.npcs.filter((n) => keep.has(n.id));
@@ -78,8 +70,6 @@ describe("round B's detective hotel: never a quiet talk", () => {
 
 describe("round B's detective hotel: the bots on the world it failed on (#170)", () => {
   it("the Guest Wing has two block-and-plate puzzles, and the bot solves each with its own block: every playtest wins on the recorded seed", async () => {
-    // The live job failed after its first full run softlocked at "blocked by flag guest_wing_seal_9": for any plate
-    // the bot took the first push block of the place, which here stands in the other puzzle's room.
     const r = compile(authored());
     const { report } = await verify(r.spec, { seeds: [r.spec.meta.seed], noBalance: true });
     expect(report.playtests.length).toBeGreaterThan(0);

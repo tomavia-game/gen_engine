@@ -1,8 +1,3 @@
-/**
- * The second attempt (again.ts, run.ts; GitHub #192): when the playtest could not finish the first rewrite, the
- * same rewrite calls run once more on the first rewrite's sections, told what the playtest found, and the result is
- * proved like a first one. Fake models and a fake verification: the first build "needs the ladder", the second not.
- */
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { JsonRequest } from "../providers/types";
@@ -19,7 +14,6 @@ const FOUND = "What the playtest found";
 const RUN_LINE = "first: 12.4s, playtests lost/lost, fail: nav.unreachable the Frozen Stair cannot be reached";
 
 const wolf = (toughness: number) => ({ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf", toughness, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] });
-/** The first rewrite adds a wolf; a rewrite told the playtest's finding answers with a weaker one. */
 const edits: Record<string, EditAnswer> = {
   revise_skeleton_fighters: (_cur, req) => ({ enemies: [wolf(req.user.includes(FOUND) ? 1 : 3)] }),
 };
@@ -31,7 +25,6 @@ const clean = (run: Build[0], sections: Build[1]): RepairResult => {
   const out = build(run, sections).spec;
   return { spec: out, sections, rounds: 0, degraded: [], compileRepairs: [], changes: [], report: won(out), ladder: { path: "first", fullRuns: 1, seeds: [], fixes: [], codes: [], runs: [], steps: [], cut: [], authoredRegions: out.regions.length } } as unknown as RepairResult;
 };
-/** The ladder had to simplify the game and the side quest "Old Flames" asks for more shards, which the request never named. */
 const strays = (run: Build[0], sections: Build[1]): RepairResult => {
   const r = clean(run, sections);
   const st = r.spec.quests.find((q) => q.id === "old_flames")!.stages[0]!;
@@ -57,7 +50,6 @@ describe("a second attempt when the playtest could not finish the edit", () => {
     expect(t.verifies()).toBe(2);
     const calls = t.rewrites().filter((x) => x.label === "revise_skeleton_fighters");
     expect(calls).toHaveLength(2);
-    // The first call is a first attempt's prompt; the second carries the playtest's own lines, without the times.
     expect(calls[0]!.user).not.toContain(FOUND);
     expect(calls[1]!.user).toContain(FOUND);
     expect(calls[1]!.user).toContain("nav.unreachable the Frozen Stair cannot be reached");
@@ -65,7 +57,6 @@ describe("a second attempt when the playtest could not finish the edit", () => {
     expect(r.output.bundle!.spec.quests.find((q) => q.id === "old_flames")!.stages[0]!.objective.n).toBe(ember.quests.find((q) => q.id === "old_flames")!.stages[0]!.objective.n);
     expect(calls[1]!.user).toContain("Change only what this request added");
     expect(calls[1]!.user).not.toMatch(/12\.4s/);
-    // The second rewrite started from the first rewrite's sections: its wolf is already there.
     expect(calls[1]!.user).toContain("frost_wolf");
     expect(r.output.bundle!.spec.enemies.find((e) => e.id === "frost_wolf")).toBeDefined();
     expect(r.debug.second).toMatchObject({ ran: true, outcome: "published" });
@@ -112,7 +103,6 @@ describe("a second attempt when the playtest could not finish the edit", () => {
       r.ladder = { ...r.ladder, path: "simplified", runs: [RUN_LINE], steps: ["trim"], cut: ["side quest old_flames (Old Flames)"] };
       return r;
     };
-    // Both builds lose the quest: nothing is published and the creator reads the playtest sentence.
     const twice = setup((_n, run, sec) => cutsQuest(run, sec));
     const r = await twice.go();
     expect(r.output.outcome).toBe("unproven");
@@ -120,7 +110,6 @@ describe("a second attempt when the playtest could not finish the edit", () => {
     expect(r.output.bundle).toBeUndefined();
     expect(r.output.uncounted).toBe(true);
     expect(twice.verifies()).toBe(2);
-    // The second build keeps it: published with the quest.
     const once = setup((n, run, sec) => (n === 1 ? cutsQuest(run, sec) : clean(run, sec)));
     const ok = await once.go();
     expect(ok.output.outcome).toBe("published");
@@ -142,7 +131,6 @@ describe("a second attempt when the playtest could not finish the edit", () => {
   });
 
   it("no time left for another rewrite and a full verification: no second attempt", async () => {
-    // The first verification takes most of the job's time: what is left holds no rewrite and full verification.
     const t = setup(async (_n, run, sec) => {
       await (run as unknown as { clock: { sleep(ms: number): Promise<void> } }).clock.sleep(70_000);
       const r = clean(run, sec);
@@ -176,7 +164,6 @@ describe("the finding", () => {
   it("is the engine's own lines without times or decimal measurements, and the paragraph asks to change only what was added", () => {
     const lines = playtestFinding({ error: Object.assign(new PipelineError("x"), { detail: { ladder: { runs: ["first: 3.5s, playtests lost, fail: geo.jump gap of 6.25 tiles"], steps: [], cut: [] }, issues: [] } }) });
     expect(lines).toEqual(["Playtest run first: playtests lost, fail: geo.jump gap of tiles"]);
-    // A playtest's timeout line, as the real Tick Tock Climb run wrote it: no seed, place figures or seconds.
     const t = playtestFinding({ error: Object.assign(new PipelineError("x"), { detail: { ladder: { runs: ["first: 120.4s, playtests timeout, fail: playtest.timeout Playtest (seed 651536832) ran out of time after 720.3s of play, at region gear_works at x 41.5, y 12, while working on: climb_the_clock"], steps: [], cut: [] }, issues: [] } }) });
     expect(t).toEqual(["Playtest run first: playtests timeout, fail: playtest.timeout Playtest ran out of time, at region gear_works, while working on: climb_the_clock"]);
     const p = feedbackParagraph(lines);

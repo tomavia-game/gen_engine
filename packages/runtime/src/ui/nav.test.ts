@@ -1,4 +1,3 @@
-/** Menus: hover moves the focus only when the mouse really moves (a list scrolled by the keyboard under a resting cursor keeps its focus). */
 import { describe, expect, it } from "vitest";
 import { HoverGate } from "./nav";
 

@@ -44,8 +44,8 @@ describe("outline metrics (husk at rest)", () => {
   it("keeps the largest part of a mask and fills its holes", () => {
     const w = 20;
     const m = square(w, 4, 14);
-    m[8 * w + 8] = 0; // a hole
-    m[1 * w + 18] = 1; // a speck
+    m[8 * w + 8] = 0;
+    m[1 * w + 18] = 1;
     const s = solidShape(m, w, w);
     expect(s[8 * w + 8]).toBe(1);
     expect(s[1 * w + 18]).toBe(0);
@@ -75,8 +75,8 @@ describe("solidShape with a seed point", () => {
   it("keeps the part nearest the seed, not the largest (a van parked beside the husk)", () => {
     const w = 30;
     const m = new Uint8Array(w * w);
-    for (let y = 2; y < 6; y++) for (let x = 2; x < 6; x++) m[y * w + x] = 1; // the husk, small
-    for (let y = 10; y < 28; y++) for (let x = 10; x < 28; x++) m[y * w + x] = 1; // the van, large
+    for (let y = 2; y < 6; y++) for (let x = 2; x < 6; x++) m[y * w + x] = 1;
+    for (let y = 10; y < 28; y++) for (let x = 10; x < 28; x++) m[y * w + x] = 1;
     const big = solidShape(m, w, w);
     expect(big[20 * w + 20]).toBe(1);
     expect(big[3 * w + 3]).toBe(0);
@@ -84,15 +84,12 @@ describe("solidShape with a seed point", () => {
     expect(near[3 * w + 3]).toBe(1);
     expect(near[20 * w + 20]).toBe(0);
     expect(near.reduce((t, v) => t + v, 0)).toBe(16);
-    // A seed outside both parts: the nearer one.
     expect(solidShape(m, w, w, { x: 7, y: 7 })[3 * w + 3]).toBe(1);
-    // A speck of the husk's edge nearer the point than its body: the larger part within reach wins.
     m[7 * w + 4] = 1;
     expect(solidShape(m, w, w, { x: 4, y: 8 }).reduce((t, v) => t + v, 0)).toBe(1);
     const reach = solidShape(m, w, w, { x: 4, y: 8, r: 4 });
     expect(reach[3 * w + 3]).toBe(1);
     expect(reach[20 * w + 20]).toBe(0);
-    // Reach wide enough to take the van in: the van is larger.
     expect(solidShape(m, w, w, { x: 4, y: 8, r: 7 })[20 * w + 20]).toBe(1);
   });
 });

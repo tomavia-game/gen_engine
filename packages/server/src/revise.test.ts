@@ -1,8 +1,3 @@
-/**
- * Revising a finished game (docs/feedback/streams/e-revise.md) on the fixture pipeline:
- * the route's checks, the per-game limit under concurrency, the lock, the publish-time
- * re-check, and that every outcome but "published" leaves the game exactly as it was.
- */
 import { describe, expect, it } from "vitest";
 import { REVISION_LIMITS, revisionCounts, type GameBundle, type GameRecord, type Job } from "@gen/spec";
 import { makeTestServer, pollJob, req } from "./testing";
@@ -47,7 +42,6 @@ async function reviseAndWait(handler: ApiHandler, gameId: string, token: string,
 const getGame = async (handler: ApiHandler, gameId: string, token?: string) =>
   (await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${gameId}`, undefined, token ? { "x-edit-token": token } : {})))).game;
 
-/** Edits the game has used, as the route and the creator's view read them (revise/end.ts). */
 const usedOf = async (deps: ServerDeps, gameId: string) => editsUsed(deps.storage, (await deps.storage.getGame(gameId))!);
 
 async function storedBundleBytes(deps: ServerDeps, gameId: string): Promise<string> {
@@ -72,7 +66,6 @@ describe("revise a game", () => {
       "Reading your change", "Rewriting", "Choosing the art", "Playtesting the new version", "Fixing what the playtest found", "Publishing the new version",
     ]);
     expect(JSON.stringify(answer.job)).not.toMatch(/revisionLock|editTokenHash|203\.0\.113\.7/);
-    // The edit is counted when the job is created (code-review-1 Major 5).
     expect(answer.game.revisions).toMatchObject({ used: 1, limit: 3 });
 
     const done = await pollJob(handler, answer.job.id, ended);
@@ -97,13 +90,10 @@ describe("revise a game", () => {
     ]);
     const bundle = JSON.parse(await storedBundleBytes(deps, gameId)) as GameBundle;
     expect(bundle.spec.meta.tagline).toBe(after.tagline);
-    // The stored reference card is the revised game's (RevisionOutput.reference), at the new version.
-    // What it is made of is the revision's; what it is about (axes, keywords) stays the original card's (revisedCard).
     const card = (await deps.storage.getReference(gameId))!;
     expect(card).toMatchObject({ gameId, version: after.version, made: { systems: ["edit-1"] } });
     expect(card.what.keywords).not.toContain("edit-1");
 
-    // Anyone else sees the record as before, with no revisions; a wrong token is no token.
     const open = await getGame(handler, gameId);
     expect(Object.keys(open)).not.toContain("revisions");
     expect(open.version).toBe(after.version);
@@ -153,7 +143,6 @@ describe("revise a game", () => {
     await code(await revise(handler, gameId, token, 42), 400, "bad_request");
     await code(await revise(handler, gameId, token, "x".repeat(REVISION_LIMITS.promptChars + 1)), 400, "bad_request");
     await code(await handler(req("GET", `/api/games/${gameId}/revise`)), 405, "method_not_allowed");
-    // The token also works as a header.
     expect((await handler(req("POST", `/api/games/${gameId}/revise`, { prompt: "Add a line." }, { "x-edit-token": token }))).status).toBe(200);
   });
 
@@ -169,8 +158,6 @@ describe("revise a game", () => {
     expect(ok.revision).toMatchObject({ n: 1, outcome: "published" });
   });
 
-  // The one rule (2026-12-14, replacing design-review-1 ruling 17 and code review 5 finding 1): only a published
-  // revision uses an edit. Every other ending gives it back, also after paid work ("latelimit", "unproven").
   for (const [word, outcome, counts] of [
     ["impossible", "unsupported", false], ["unproven", "unproven", false], ["nothing", "unchanged", false], ["explode", "failed", false],
     ["latelimit", "refused", false], ["oldfault", "unsupported", false], ["untrue", "unsupported", false],
@@ -190,7 +177,6 @@ describe("revise a game", () => {
       }
       expect(j.status).toBe("failed");
       expect(j.revision!.outcome).toBe(outcome);
-      // The job says whether it used an edit (JobRevision.counted); the drawer reads it.
       expect(j.revision!.counted).toBe(counts);
       expect(revisionCounts(outcome)).toBe(counts);
       expect(j.error).toBeTruthy();
@@ -199,15 +185,11 @@ describe("revise a game", () => {
         expect(j.revision!.suggestions).toEqual(["Ask for a smaller change."]);
       }
       if (word === "impossible") expect(j.revision!.suggestions!.length).toBeGreaterThan(0);
-      // An edit that would make the game promise what it does not do is turned away in the finding's own words and gives the edit back.
       if (word === "untrue") expect(j.error).toBe("This game has no way for the pumpkins to be smashed, so it cannot be lost that way. Nothing was changed.");
-      // Every revision job leaves an operator's record, as build jobs do: which edit, how it ended, and what the
-      // pipeline recorded (the paths that strayed, for one). It is stored with the jobs, never in public files.
       const kept = JSON.parse((await deps.storage.getBuildRecord(j.id))!) as { gameId: string; revision: { n: number; outcome: string; counted: boolean }; pipeline?: { revision?: { outside?: unknown[] } } };
       expect(kept.gameId).toBe(gameId);
       expect(kept.revision).toMatchObject({ outcome, counted: counts });
       if (word === "oldfault") expect(kept.pipeline!.revision!.outside).toEqual([{ path: "quests{q}.stages" }]);
-      // Only a job that threw (an engine or provider fault) carries a failure record; an ending the pipeline chose does not.
       if (word === "explode") {
         expect(j.failure).toMatchObject({ kind: "internal", error: "Error", seconds: expect.any(Number) });
         expect(JSON.stringify(j.failure)).not.toContain("explod");
@@ -218,10 +200,8 @@ describe("revise a game", () => {
       expect(after.draftKey).toBe(before.draftKey);
       expect(after.revisingJobId).toBeUndefined();
       expect(await storedBundleBytes(deps, gameId)).toBe(bytes);
-      // Using no edit, it is not in the history (the history lists published edits only); it is one attempt.
       expect(after.revisions).toBeUndefined();
       expect((await getGame(handler, gameId, token)).revisions).toMatchObject({ used: 0, limit: 3, history: [], attempts: 1, attemptLimit: 9 });
-      // The lock was given back: the next request runs, as the next counted edit.
       const next = await reviseAndWait(handler, gameId, token, "A plain change.");
       expect(next.revision).toMatchObject({ n: counts ? 2 : 1, outcome: "published" });
     });
@@ -266,14 +246,12 @@ describe("revise a game", () => {
     expect(g.revisions!.activeJobId).toBeUndefined();
   });
 
-  // Code-review-1 Major 3: the record can be overwritten by an older copy, so the count is not kept on it.
   it("an older copy of the record written back cannot give edits back", async () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
     const { gameId, token } = await makeGame(handler);
     const old = (await deps.storage.getGame(gameId))!;
     for (let i = 1; i <= REVISION_LIMITS.perGame; i++) {
       expect((await reviseAndWait(handler, gameId, token, `Change number ${i}.`)).revision).toMatchObject({ n: i, outcome: "published" });
-      // Another writer holding the record from before any revision puts it back at the current version.
       const cur = (await deps.storage.getGame(gameId))!;
       await deps.storage.putGame({ ...old, version: cur.version, specUrl: cur.specUrl, draftKey: cur.draftKey });
     }
@@ -297,13 +275,10 @@ describe("revise a game", () => {
     expect((await getGame(handler, gameId, token)).revisions!.history.map((h) => h.n)).toEqual([1, 2, 3]);
   });
 
-  // Second reading of the tip, MUST 4: the build deployed until 2026-12-14 counted unproven and unchanged edits and
-  // listed them in the history. One rule for those too: an edit that did not publish holds no edit.
   it("a stored game with one published and two unproven edits from the old rule has used one edit, and can publish two more", async () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
     const { gameId, token } = await makeGame(handler);
     const g = (await deps.storage.getGame(gameId))!;
-    // As Straw Sentinel after that day's edits: three jobs, each holding its slot, one of them published.
     await deps.storage.addToCounter(jobsCounter(gameId), 3, 1000);
     for (const slot of [1, 2, 3]) await deps.storage.addToCounter(slotCounter(gameId, slot), 1, 1000);
     await deps.storage.putGame({ ...g, revisions: { used: 0, history: [
@@ -320,13 +295,12 @@ describe("revise a game", () => {
     expect((await revise(handler, gameId, token, "A fourth.")).status).toBe(409);
   });
 
-  // Code review 6, item 6: attempts are bounded apart from edits, and the creator is told so plainly.
   it("nine attempts of which two published: the tenth is refused with the attempts sentence, and GET shows 9 of 9", async () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0", FAKE_PIPELINE_STEP_MS: "1" });
     const { gameId, token } = await makeGame(handler);
     await quietly(async () => {
       for (let i = 0; i < REVISION_LIMITS.jobsPerGame; i++) {
-        await deps.storage.addToCounter(`revtry#${gameId}#${dayKey()}`, -1, 3600); // keep under the daily cap
+        await deps.storage.addToCounter(`revtry#${gameId}#${dayKey()}`, -1, 3600);
         const p = i < 2 ? `A real change ${i}.` : i % 2 ? `make it unproven ${i}` : `change nothing ${i}`;
         const want = i < 2 ? "published" : i % 2 ? "unproven" : "unchanged";
         expect((await reviseAndWait(handler, gameId, token, p)).revision!.outcome).toBe(want);
@@ -358,7 +332,6 @@ describe("revise a game", () => {
         const stored = (await deps.storage.getJob(j.id))!;
         expect(!!stored.revisionRefunded).toBe(refunded);
         if (outcome === "failed") expect(stored.failure).toMatchObject({ kind: "internal" });
-        // Ending it again (a stale check that comes late) changes nothing.
         expect(await endRevisionJob(deps, stored, { status: "failed", outcome: "failed", refund: true })).toBe(false);
         expect(await usedOf(deps, gameId)).toBe(before + (refunded ? 0 : 1));
       }
@@ -367,14 +340,12 @@ describe("revise a game", () => {
     }
   });
 
-  // Design-review-1 ruling 5: two writers must not silently overwrite each other.
   it("two writers: a controls save while the revision runs wins, the revision is dropped and uses no edit", async () => {
     const holder: { deps?: ServerDeps; controlsVersion?: number } = {};
     const pipeline: PipelineImpl = {
       ...fakePipeline,
       runRevision: async (input, host) => {
         const out = await fakeRunRevision(input, host);
-        // The creator saves controls (another writer) before the revision publishes.
         const r = await publishVersion(holder.deps!, { gameId: input.gameId, bundle: input.bundle, reason: "controls", expectedVersion: (await holder.deps!.storage.getGame(input.gameId))!.version });
         holder.controlsVersion = r.version;
         return out;
@@ -392,7 +363,6 @@ describe("revise a game", () => {
     expect(after.history!.at(-1)!.reason).toBe("controls");
     expect(after.tagline).toBe(before.tagline);
     expect(after.revisions).toBeUndefined();
-    // Superseded: the edit taken by the route was given back, once.
     expect(await usedOf(deps, gameId)).toBe(0);
     expect((await deps.storage.getJob(j.id))!.revisionRefunded).toBe(true);
     expect(j.revision!.superseded).toBe(true);
@@ -412,8 +382,6 @@ describe("revise a game", () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" }, { pipeline });
     holder.deps = deps;
     const { gameId, token } = await makeGame(handler);
-    // The first file publishVersion writes for the revision comes after the worker's own
-    // check of the record: another writer publishes right then.
     const putFile = deps.storage.putFile.bind(deps.storage);
     deps.storage.putFile = async (key, bytes, opts) => {
       if (holder.armed) {
@@ -432,7 +400,6 @@ describe("revise a game", () => {
     expect(after.version).toBe(holder.other);
     expect(after.tagline).toBe(before.tagline);
     expect(after.revisions).toBeUndefined();
-    // Superseded: the edit taken by the route was given back, once.
     expect(await usedOf(deps, gameId)).toBe(0);
     expect((await deps.storage.getJob(j.id))!.revisionRefunded).toBe(true);
     expect(j.revision!.superseded).toBe(true);
@@ -441,7 +408,6 @@ describe("revise a game", () => {
   it("revises an old unpublished draft in place and keeps it private", async () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
     const { gameId, token } = await makeGame(handler);
-    // A draft made before automatic publishing.
     const g = (await deps.storage.getGame(gameId))!;
     const draft = { ...g, published: false, version: 0 };
     delete draft.publishedAt;
@@ -478,12 +444,10 @@ describe("revise a game", () => {
     const { handler, deps } = makeTestServer({}, { pipeline });
     const { gameId, token } = await makeGame(handler);
     expect((await revise(handler, gameId, token, "Make the hero's lines funnier.")).status).toBe(500);
-    // No lock was taken, in this bucket or the last, and no job points at the game.
     const bucket = Math.floor(Date.now() / REVISION_LOCK_BUCKET_MS);
     expect(await deps.storage.getCounter(revisionLockName(gameId, bucket))).toBe(0);
     expect((await deps.storage.getGame(gameId))!.revisingJobId).toBeUndefined();
     die = false;
-    // The creator's next request goes through at once.
     expect((await revise(handler, gameId, token, "Make the hero's lines funnier.")).status).toBe(200);
   });
 
@@ -507,7 +471,6 @@ describe("revise a game", () => {
     expect((await body<{ code: string }>(res)).code).toBe("budget_exhausted");
   });
 
-  // Code-review-1 minor 2: a job is ended by exactly one writer.
   it("a slow job declared dead, which then finishes, does not publish, flip to done or give anything back twice", async () => {
     const holder: { deps?: ServerDeps; handler?: ApiHandler; token?: string; stalled?: boolean } = {};
     const pipeline: PipelineImpl = {
@@ -517,7 +480,6 @@ describe("revise a game", () => {
         if (holder.stalled) return out;
         holder.stalled = true;
         const d = holder.deps!;
-        // The worker stalls past the stale rule; the creator's page asks meanwhile.
         const j = (await d.storage.getJob(input.jobId))!;
         await d.storage.putJob({ ...j, updatedAt: Date.now() - STALE_JOB_MS - 1000 });
         await getGame(holder.handler!, input.gameId, holder.token);
@@ -538,7 +500,6 @@ describe("revise a game", () => {
     let done: Job;
     try {
       done = await pollJob(handler, job.id, ended);
-      // Give the worker time to finish after the job read as ended.
       await new Promise((r) => setTimeout(r, 300));
     } finally {
       console.error = orig;
@@ -570,7 +531,6 @@ describe("revise a game", () => {
       expect(job).toMatchObject({ status: "failed", revision: { outcome: "failed" } });
       expect(game.revisions!.activeJobId).toBeUndefined();
       expect(game.revisions!.used).toBe(0);
-      // If the launch went through after all, the worker finds the job ended and does nothing.
       const { runRevisionJob } = await import("./jobs/revise");
       await runRevisionJob((await deps.storage.getJob(job.id))!, deps);
       expect((await deps.storage.getJob(job.id))!.status).toBe("failed");
@@ -591,12 +551,9 @@ describe("the revision lock", () => {
     const a = await takeRevisionLock(s, "game1", t);
     expect(a).toBe(1_000);
     expect(await takeRevisionLock(s, "game1", t + 1)).toBeNull();
-    // The next bucket still sees the lock in the previous one.
     expect(await takeRevisionLock(s, "game1", t + REVISION_LOCK_BUCKET_MS)).toBeNull();
     expect(await s.getCounter(revisionLockName("game1", 1_001))).toBe(0);
-    // Another game is free.
     expect(await takeRevisionLock(s, "game2", t)).toBe(1_000);
-    // Two buckets later a leaked lock no longer matters.
     expect(await takeRevisionLock(s, "game1", t + 2 * REVISION_LOCK_BUCKET_MS)).toBe(1_002);
     await releaseRevisionLock(s, "game1", a!);
     expect(await s.getCounter(revisionLockName("game1", 1_000))).toBe(0);
@@ -676,7 +633,6 @@ describe("activeRevision (revise/active.ts)", () => {
     const res = await revise(handler, gameId, token, "A change.");
     expect(res.status).toBe(409);
     expect((await body<{ code: string }>(res)).code).toBe("revision_running");
-    // The day's attempts were not touched by a request turned away for a running revision.
     expect(await deps.storage.getCounter(`revtry#${gameId}#${dayKey()}`)).toBe(0);
     await deps.storage.putJob({ ...job("liverevision0002", "running"), status: "failed" });
     expect((await reviseAndWait(handler, gameId, token, "A change.")).revision!.outcome).toBe("published");
@@ -714,7 +670,6 @@ describe("what counts (REVISION_COUNTED and refundable)", () => {
     });
   }
 
-  // The one rule is the server's own: the pipeline's flags are kept for the record and change nothing.
   it("only published keeps the edit, whatever worked, preexisting or uncounted say", () => {
     for (const o of [{}, { worked: true }, { worked: true, preexisting: true }, { worked: true, uncounted: true }, { uncounted: false, worked: true }]) {
       for (const outcome of ["refused", "unsupported", "unproven", "unchanged", "failed"] as const) expect(refundable(outcome, o)).toBe(true);
@@ -740,11 +695,6 @@ describe("what counts (REVISION_COUNTED and refundable)", () => {
   });
 });
 
-/**
- * A storage that dies: once `kill()` is called (or the trigger fires after the matching call
- * returns), every call throws, as if the process had died there, until `heal()`. Code review 5,
- * findings 3, 4 and 5: what a death at each step leaves behind.
- */
 function killable(deps: ServerDeps) {
   const s = deps.storage as unknown as Record<string, unknown>;
   const state = { dead: false, trigger: undefined as undefined | ((name: string, args: unknown[], result: unknown) => boolean) };
@@ -760,7 +710,6 @@ function killable(deps: ServerDeps) {
       }
       return result;
     };
-    // The adapter's own synchronous helpers stay synchronous; only the storage's calls die.
     s[name] = (...args: unknown[]) => {
       if (state.dead) return Promise.reject(new Error(`storage is gone (${name})`));
       const result = real(...args);
@@ -768,7 +717,6 @@ function killable(deps: ServerDeps) {
     };
   }
   return {
-    /** Dies right after the first call for which `when` holds has returned. */
     dieAfter(when: (name: string, args: unknown[], result: unknown) => boolean) {
       state.trigger = when;
     },
@@ -818,7 +766,6 @@ describe("a death at each step of the route leaves no lost edit and no extra edi
       let launched = false;
       deps.launcher.launch = async (id, ctx) => {
         if (step.includes("launched")) {
-          // The worker never gets to run: the process dies as the launch goes out.
           launched = true;
           k.dieAfter(() => true);
           await deps.storage.getCounter("anything");
@@ -830,34 +777,27 @@ describe("a death at each step of the route leaves no lost edit and no extra edi
       const res = await quietly(async () => revise(handler, gameId, token, "Make the hero's lines funnier."));
       expect(k.dead).toBe(true);
       expect(launched).toBe(step.includes("launched"));
-      // The answer never arrives in a real death; here the request fails on the dead storage.
       expect(res.status).toBeGreaterThanOrEqual(500);
       k.heal();
       deps.launcher.launch = launch;
 
-      // Time passes: whatever job was written is older than the stale rules.
       const jobId = written[0];
       if (jobId) {
         const j = await deps.storage.getJob(jobId);
         if (j) await deps.storage.putJob({ ...j, updatedAt: Date.now() - STALE_JOB_MS - 1000 });
       }
-      // The sweep: the creator's page reads the game (activeRevision) and the job.
       await quietly(async () => {
         await getGame(handler, gameId, token);
         if (jobId) await handler(req("GET", `/api/jobs/${jobId}`));
       });
-      // No edit was used: the request never ran.
       expect(await usedOf(deps, gameId)).toBe(0);
       const stored = jobId ? await deps.storage.getJob(jobId) : null;
-      // A job written before the game named it is found only by its id (which only the dead request knew); it holds
-      // no edit and is never run. Every job found is ended by the stale rule, its slot back at 0.
       expect(!!stored).toBe(!step.includes("slot is counted"));
       if (stored) {
         expect(stored).toMatchObject({ status: "failed", revision: { outcome: "failed", counted: false } });
         expect(await deps.storage.getCounter(slotCounter(gameId, stored.revisionSlot!))).toBe(0);
       }
       expect((await deps.storage.getGame(gameId))!.revisingJobId).toBeUndefined();
-      // A lock left by a request that died before any job could carry it clears itself with the time bucket; here it is cleared by hand.
       const bucket = Math.floor(Date.now() / REVISION_LOCK_BUCKET_MS);
       for (const b of [bucket, bucket - 1]) {
         const held = await deps.storage.getCounter(revisionLockName(gameId, b));
@@ -866,7 +806,6 @@ describe("a death at each step of the route leaves no lost edit and no extra edi
           await deps.storage.addToCounter(revisionLockName(gameId, b), -held, 60);
         }
       }
-      // The next request runs and is the first counted edit.
       const next = await reviseAndWait(handler, gameId, token, "A plain change.");
       expect(next.revision).toMatchObject({ n: 1, outcome: "published", counted: true });
       expect(await usedOf(deps, gameId)).toBe(1);
@@ -886,7 +825,6 @@ describe("a death at each step of the route leaves no lost edit and no extra edi
     await quietly(() => runRevisionJob(job, deps));
     expect(await deps.storage.getJob(job.id)).toMatchObject({ status: "running", revisionReserved: true });
     expect((await deps.storage.getGame(gameId))!.version).toBe(before.version);
-    // Not reported to anyone, and ended by the stale rule after RESERVED_STALE_MS, not STALE_JOB_MS.
     expect((await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${job.id}`)))).job.status).toBe("running");
     await deps.storage.putJob({ ...job, updatedAt: Date.now() - RESERVED_STALE_MS - 1000 });
     const read = (await body<{ job: Job }>(await quietly(() => handler(req("GET", `/api/jobs/${job.id}`))))).job;
@@ -899,7 +837,6 @@ describe("the game cannot be marked after the job is written (code review 5, fin
   it("ends the job once through endRevisionJob, gives everything back and answers 503 plainly", async () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
     const { gameId, token } = await makeGame(handler);
-    // Every conditional write of the game record loses (another writer always got there first).
     const putGameIf = deps.storage.putGameIf.bind(deps.storage);
     deps.storage.putGameIf = async () => false;
     const written: string[] = [];
@@ -923,15 +860,12 @@ describe("the game cannot be marked after the job is written (code review 5, fin
     expect(job).toMatchObject({ status: "failed", error: REVISION_NOT_STARTED, revision: { outcome: "failed", counted: false } });
     expect(job.revisionLock).toBeUndefined();
     expect(await usedOf(deps, gameId)).toBe(0);
-    // The lock was given back exactly once: its counter is 0, not -1.
     const bucket = Math.floor(Date.now() / REVISION_LOCK_BUCKET_MS);
     expect(await deps.storage.getCounter(revisionLockName(gameId, bucket))).toBe(0);
-    // A late stale check finds the job ended and gives nothing back again.
     await deps.storage.putJob({ ...job, status: "running", updatedAt: Date.now() - STALE_JOB_MS - 1000 });
     await quietly(() => handler(req("GET", `/api/jobs/${job.id}`)));
     expect(await deps.storage.getCounter(revisionLockName(gameId, bucket))).toBe(0);
     await deps.storage.putJob({ ...job });
-    // The creator's next request goes through.
     const next = await reviseAndWait(handler, gameId, token, "Make the hero's lines funnier.");
     expect(next.revision).toMatchObject({ n: 1, outcome: "published" });
     expect(await usedOf(deps, gameId)).toBe(1);
@@ -945,13 +879,11 @@ describe("a worker that dies after publishing (code review 5, finding 5)", () =>
       const { gameId, token } = await makeGame(handler);
       const before = (await deps.storage.getGame(gameId))!;
       const k = killable(deps);
-      // publishVersion's last storage call is the reference card; the history entry is the worker's next game write.
       k.dieAfter((name, args) =>
         when === "right after publishVersion" ? name === "putReference" : name === "putGameIf" && !!(args[0] as { revisions?: { history: { jobId?: string }[] } }).revisions?.history.some((h) => h.jobId));
       const res = await revise(handler, gameId, token, "Make the hero's lines funnier.");
       expect(res.status).toBe(200);
       const { job } = await body<{ job: Job }>(res);
-      // Wait for the worker to die.
       const t0 = Date.now();
       while (!k.dead) {
         expect(Date.now() - t0).toBeLessThan(5000);
@@ -974,11 +906,9 @@ describe("a worker that dies after publishing (code review 5, finding 5)", () =>
       expect(g.revisions!.history).toEqual([
         { n: 1, at: expect.any(Number), prompt: "Make the hero's lines funnier.", version: published.version, changes: when === "after the history entry" ? expect.any(Array) : [], ...(when === "after the history entry" ? { areas: ["text"] } : {}) },
       ]);
-      // A second stale read changes nothing.
       await quietly(() => handler(req("GET", `/api/jobs/${job.id}`)));
       expect(await usedOf(deps, gameId)).toBe(1);
       expect((await getGame(handler, gameId, token)).revisions!.history).toHaveLength(1);
-      // The lock is free: the next edit is the second.
       expect((await reviseAndWait(handler, gameId, token, "Another change.")).revision).toMatchObject({ n: 2, outcome: "published" });
     });
   }
@@ -1009,14 +939,12 @@ describe("the card of a revised game keeps the label of its subject (review of t
   const spec = Object.values(FIXTURES)[0]!;
   const stored: GameBundle = { spec, assets: { version: 1, base: "", slots: {}, assets: [] } as unknown as GameBundle["assets"], balance: {} };
   const written = { ...buildReferenceCard({ bundle: stored, prompt: "a lantern keeper crossing a frozen marsh to relight a beacon" }), gameId: "g", version: 1, at: 1 };
-  // What a revision's finish builds: no request, so its own subject is the game's text.
   const fresh = { ...buildReferenceCard({ bundle: stored }), gameId: "g", version: 2, at: 2 };
 
   it("a request-derived card: the label and the keywords survive the revision and a republish after it", () => {
     expect(fresh.what.subject).toBe("text");
     const revised = revisedCard(fresh, written);
     expect(revised.what).toMatchObject({ subject: "request", keywords: written.what.keywords, concept: written.what.concept });
-    // The republish that follows hands this card to the builder, which keeps a request-derived subject.
     const republished = buildReferenceCard({ bundle: stored, previous: revised });
     expect(republished.what).toMatchObject({ subject: "request", keywords: written.what.keywords });
   });
@@ -1026,7 +954,6 @@ describe("the card of a revised game keeps the label of its subject (review of t
     const revised = revisedCard(fresh, { ...written, what });
     expect(revised.what.subject).toBeUndefined();
     expect(revised.what.keywords).toEqual(written.what.keywords);
-    // Written by the job that made the game: the builder recognises it and keeps it at the republish.
     expect(buildReferenceCard({ bundle: stored, previous: revised }).what).toMatchObject({ subject: "request", keywords: written.what.keywords });
   });
 
@@ -1041,7 +968,6 @@ describe("the card of a revised game keeps the label of its subject (review of t
 
 describe("the server keeps the longest change list the pipeline can make (second review of round C, item 4)", () => {
   it("nothing of a list of changeLinesMax lines, folded by the pipeline's cap, is lost", () => {
-    // The pipeline's own test (packages/pipeline/src/revise/fold.test.ts) proves changeLinesMax is the longest it makes.
     const always = Array.from({ length: REVISION_LIMITS.changeLinesMax - 1 }, (_, i) => `Never folded ${i}.`);
     const list = capChangeLines(Array.from({ length: 30 }, (_, i) => `Ordinary ${i}.`), { always });
     expect(list.length).toBe(REVISION_LIMITS.changeLinesMax);

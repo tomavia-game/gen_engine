@@ -1,12 +1,3 @@
-// Page-side navigation for play-live.mjs: how a person who can see the screen finds a way around walls.
-// Self-contained functions for page.evaluate.
-
-/**
- * A walking route over the current area's tiles (top view and open worlds), A* on the live collision
- * (`sim.solidAt`) and the built tiles (water, pits and low walls block walking; hazards cost more),
- * inside a window around both ends so a big open world stays cheap. Returns waypoints (tile centres,
- * thinned) ending at the goal, or null when there is no way inside the window.
- */
 export function routeTop([from, to, margin, maxCells, opts = {}]) {
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
   const s = c?.state;
@@ -30,8 +21,6 @@ export function routeTop([from, to, margin, maxCells, opts = {}]) {
       cost[y * w + x] = k;
     }
   }
-  // Closed doors are solid in the grid but open when walked into (or with the key in the bag): passable,
-  // at a cost, so the route goes through a door rather than finding no way at all.
   const inv = s.player.inventory || {};
   for (const sp of area.spawns || []) {
     if (sp.kind !== "object") continue;
@@ -48,11 +37,8 @@ export function routeTop([from, to, margin, maxCells, opts = {}]) {
     }
   }
   const idx = (x, y) => (y - y0) * w + (x - x0);
-  // Doorways to other areas that are not the marker: walking over one takes the player inside a building
-  // by mistake (the Rain Courier check walked into int_b58), so routes go round them.
   for (const ex of area.exits || []) {
     const cx = ex.rect.x + ex.rect.w / 2, cy = ex.rect.y + ex.rect.h / 2;
-    // The marker is this doorway (the guide points at the centre of the way out or in): keep it open.
     if (!opts.noExits && Math.hypot(cx - to.x, cy - to.y) < 1.2) continue;
     for (let yy = Math.floor(ex.rect.y); yy < Math.ceil(ex.rect.y + ex.rect.h); yy++) {
       for (let xx = Math.floor(ex.rect.x); xx < Math.ceil(ex.rect.x + ex.rect.w); xx++) {
@@ -60,11 +46,9 @@ export function routeTop([from, to, margin, maxCells, opts = {}]) {
       }
     }
   }
-  // Cells to keep out of (where the walker got blocked last time: a person standing in a doorway).
   for (const [ax, ay] of opts.avoid ?? []) if (ax >= x0 && ax <= x1 && ay >= y0 && ay <= y1 && !(ax === Math.floor(from.x) && ay === Math.floor(from.y))) cost[idx(ax, ay)] = Infinity;
   const sx = Math.floor(from.x), sy = Math.floor(from.y), gx = Math.floor(to.x), gy = Math.floor(to.y);
   if (sx < x0 || sx > x1 || sy < y0 || sy > y1) return null;
-  // The goal itself may be solid (a person behind a counter, a door, a chest): accept any free cell next to it.
   const goalNear = (x, y) => Math.abs(x - gx) <= 1 && Math.abs(y - gy) <= 1;
   const n = w * h;
   const g = new Float32Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), closed = new Uint8Array(n);
@@ -115,9 +99,7 @@ export function routeTop([from, to, margin, maxCells, opts = {}]) {
       if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
       const j = idx(nx, ny);
       if (cost[j] === Infinity && !(nx === gx && ny === gy)) continue;
-      // No cutting corners: both side cells must be free for a diagonal step.
       if (dx && dy && (cost[idx(x + dx, y)] === Infinity || cost[idx(x, y + dy)] === Infinity)) continue;
-      // Keep off walls: a cell beside a wall costs a little more, so the route runs down the middle.
       let wallNear = 0;
       for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const ax = nx + ex, ay = ny + ey;
@@ -134,9 +116,6 @@ export function routeTop([from, to, margin, maxCells, opts = {}]) {
   let partial = false;
   if (end < 0) {
     if (!opts.nearest) return null;
-    // The marker cannot be reached: head for the reachable cell closest to it by the way round, measured
-    // from the marker outward over free cells at 1 and through walls at 8 (so a notch behind a thick wall
-    // loses to a doorway), skipping approach cells that already failed.
     const far = new Float32Array(n).fill(Infinity), q = [];
     const gi = gx >= x0 && gx <= x1 && gy >= y0 && gy <= y1 ? idx(gx, gy) : -1;
     if (gi < 0) return null;
@@ -169,15 +148,12 @@ export function routeTop([from, to, margin, maxCells, opts = {}]) {
   }
   const cells = [];
   for (let i = end; i >= 0; i = prev[i]) cells.unshift({ x: (i % w) + x0 + 0.5, y: Math.floor(i / w) + y0 + 0.5 });
-  // Every cell, so a walker following a point a couple of cells ahead never strays far off the way.
   const pts = cells.slice(1);
-  // A partial route ends at its approach cell, marked so the walker knows the marker is out of reach.
   if (partial) pts.push({ ...cells[cells.length - 1], partial: true });
   else pts.push({ x: to.x, y: to.y });
   return pts;
 }
 
-/** A road route over an open world's road graph (Dijkstra), for driving: points ending at `to`. */
 export function roadRoute([f, t]) {
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
   const a = c?.builtWorld?.areas?.[c.state.areaId];
@@ -215,10 +191,6 @@ export function roadRoute([f, t]) {
   return pts;
 }
 
-/**
- * Side view: what is around the player's feet, for the jump heuristics. Probes the live collision
- * (`sim.solidAt`) and the built tiles (hazards, one-way platforms, ladders) in the facing direction.
- */
 export function sideProbe([dir]) {
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
   const s = c?.state;
@@ -232,10 +204,8 @@ export function sideProbe([dir]) {
   const feet = pe.y, head = pe.y - pe.h, front = pe.x + dir * (pe.w / 2 + 0.35);
   const grounded = standable(pe.x - pe.w / 2 + 0.05, feet + 0.1) || standable(pe.x + pe.w / 2 - 0.05, feet + 0.1);
   const wallAhead = solid(front, feet - 0.3) || solid(front, head + 0.2);
-  // How high the wall ahead is, in tiles (0 when none).
   let wallH = 0;
   if (wallAhead) for (let k = 1; k <= 8 && solid(front, feet - k + 0.5); k++) wallH = k;
-  // A gap ahead: no ground under the next tiles for several rows; hazards below count as a gap.
   let gap = 0;
   for (let k = 1; k <= 6; k++) {
     const gx = pe.x + dir * k;
@@ -256,41 +226,29 @@ export function sideProbe([dir]) {
   return { grounded, wallAhead, wallH, gap, hazardAhead, ladder, x: pe.x, y: pe.y, vx: pe.vx, vy: pe.vy };
 }
 
-/** Screen point of a world point (for aiming with the mouse), from the controller's own projection. */
 export function project([x, y]) {
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
   if (!c) return null;
   const p = c.project ? c.project(x, y) : null;
   if (!p) return null;
-  // HUD coordinates are relative to the player's host element.
   const b = document.querySelector("[data-gen-player]").getBoundingClientRect();
   return { x: b.left + p.x, y: b.top + p.y, visible: p.visible };
 }
 
-/**
- * Node side: where to head next along a route of cell centres (routeTop), from p. Drops the cells
- * already passed and returns the world offset to steer by: toward the next cell, with each axis
- * counted only when it is off by more than a little, so the 8-way keys go diagonal exactly when
- * both axes need it and a walker hugging one side of a corridor recentres before a corner.
- * `blocked` (no movement last time) nudges sideways off the wall.
- */
 export function stepAlong(p, route, blocked = 0) {
   let ni = 0, nd = Infinity;
   for (let i = 0; i < Math.min(route.length, 14); i++) {
     const d = Math.hypot(route[i].x - p.x, route[i].y - p.y);
     if (d < nd) (nd = d), (ni = i);
   }
-  // Head for the cell after the nearest one, so the point steered at is always ahead.
   route.splice(0, nd < 1.2 ? ni + 1 : ni);
   if (!route.length) route.push(p);
   const q = route[0];
   let dx = q.x - p.x, dy = q.y - p.y;
   const far = route[Math.min(route.length - 1, 3)];
-  // On a straight run, look a few cells ahead for the main direction; keep the small correction.
   const mx = Math.abs(dx) > 0.22 ? dx : 0, my = Math.abs(dy) > 0.22 ? dy : 0;
   let ox = mx || (Math.abs(far.x - p.x) > 0.22 ? far.x - p.x : 0), oy = my || (Math.abs(far.y - p.y) > 0.22 ? far.y - p.y : 0);
   if (blocked) {
-    // Slide: try the other axis alone, alternating.
     if (blocked % 2) ox = 0;
     else oy = 0;
     if (!ox && !oy) ox = blocked % 4 < 2 ? 1 : -1;
@@ -298,7 +256,6 @@ export function stepAlong(p, route, blocked = 0) {
   return { dx: ox, dy: oy, q };
 }
 
-/** Keys for a world offset with the overhead view (screen up is -y): an axis counts when non-zero. */
 export function axisKeys(dx, dy) {
   const k = [];
   if (dy < 0) k.push("KeyW");
@@ -308,13 +265,6 @@ export function axisKeys(dx, dy) {
   return k;
 }
 
-/**
- * Side view: a route over standing spots (page side). A spot is a column and a floor row: the tile is
- * standable (solid, one-way, ladder) and the two above it are free. Moves: walk to the next column,
- * step off and fall to the floor below, jump to a spot within the jump envelope (`sideReach`), climb a
- * ladder. Dijkstra from the player's spot to the spot nearest the target. Returns the moves, each
- * `{ x, f, how }` with how "walk" | "fall" | "jump" | "ladder", or null.
- */
 export function routeSide([to, reach]) {
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
   const s = c?.state;
@@ -370,11 +320,9 @@ export function routeSide([to, reach]) {
         if (g > 0) push(x + dx, g, 1 + (g - f) * 0.2, i, "fall");
       }
     }
-    // Ladders: up and down the column.
     if (tile(x, f - 1) === 3 || tile(x, f) === 3) {
       for (let y = f - 1; y > 1 && (tile(x, y) === 3 || tile(x, y - 1) === 3); y--) if (spot(x, y)) push(x, y, (f - y) * 1.2, i, "ladder");
     }
-    // Jumps: needs headroom over the take-off spot, and the columns between free at the higher floor's body rows.
     let head = 0;
     while (head < up + 1 && free(x, f - 3 - head)) head++;
     for (let dx = -gap; dx <= gap; dx++) {
@@ -394,7 +342,6 @@ export function routeSide([to, reach]) {
   return { moves, from: { x: sx, f: sf }, reached: bestD < 2 };
 }
 
-/** The side-view jump envelope a spec allows (tuning.ts sideEnvelope with SIDE's tables), in tiles; side-check.ts holds it to the engine. */
 export function sideReach(player, abilities) {
   const tier = (t, v) => t[Math.max(1, Math.min(5, Math.round(v))) - 1];
   const run = tier([6, 7, 8, 9, 10], player.speed), jh = tier([2.6, 3.1, 3.6, 4.1, 4.6], player.jump);
@@ -404,6 +351,5 @@ export function sideReach(player, abilities) {
   if (abilities.includes("double_jump")) (climb += jh * 0.85), (gap += run * air * 0.8);
   if (abilities.includes("dash")) gap += 24 * 0.17;
   if (abilities.includes("glide")) gap += run * 0.8;
-  // Required jumps stay within about 80% of the envelope (CLAUDE.md); plan inside it too.
   return { climb: climb * 0.85, gap: gap * 0.8 };
 }

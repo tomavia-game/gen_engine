@@ -1,21 +1,3 @@
-/**
- * Optional open-world content and the ladder (docs/PIPELINE.md, "The open-world ladder").
- *
- * Side jobs, properties, animals, companions, street events, needs, exploration extras and
- * the story's acts and endings are optional: a game plays without any of them. A check on
- * them that repair cannot fix must never cost a game its story, so the content goes and
- * the story stays. Every step here is a pure function of the spec and the report.
- *
- * - `optionalCuts`: what blocking life, wild, city, exploration and story-structure errors
- *   point at, removed, with what used it (a side mission that asks for a cut job goes; a
- *   story stage that does is dropped when its mission has others).
- * - `quietWorld`: street events, needs and companions switched off, once, before a story
- *   mission is cut or a finale made plain.
- * - `plainFinale`: the finale becomes "go to the boss's place, defeat the boss", with no
- *   timer and no fail conditions, keeping what its stages handed out.
- * - `cutFailedSide`: after the story is proved, side missions and activities the bot could
- *   not finish are cut, when nothing else leans on them.
- */
 import type { Action, GameSpec, Quest, QuestStage, VerifyReport } from "@gen/spec";
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
@@ -29,13 +11,10 @@ const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
 
 const tokens = (path: string): Tok[] => path.split(/\.|\[|\]/).filter(Boolean).map((t) => (/^\d+$/.test(t) ? Number(t) : t));
 
-/** Codes of checks on optional systems (verify's open/life, wild, city, explore and story modules). */
 export const OPTIONAL_CODE = /^(life\.|wild\.|city\.|open\.explore_|open\.story_)/;
 
-/** Objective types that name optional content: the table their ref points into. */
 const OBJECTIVE_TABLE: Record<string, "jobs" | "properties" | "creatures"> = { job: "jobs", buy: "properties", tame: "creatures" };
 
-/** Actions and conditions that name a companion. */
 const COMPANION_ACTIONS = new Set(["recruit", "dismiss"]);
 
 interface Plan {
@@ -48,18 +27,11 @@ interface Plan {
   loot: Set<string>;
   needs: Set<string>;
   story: boolean;
-  /** Action or condition objects to remove, with the array that holds them. */
   entries: { arr: unknown[]; el: unknown; what: string }[];
-  /** Stages to drop (or their mission to cut), by object. */
   stages: { q: Quest; st: QuestStage; why: string }[];
   rules: Set<string>;
 }
 
-/**
- * Resolve the blocking optional-content errors of `report` against `s` now (paths are indices into `s` as it
- * is), and return a function that removes what they point at. Resolving first lets a caller (`degrade`) change
- * `s` by id in between without the indices going stale.
- */
 export function optionalCuts(s: GameSpec, report: VerifyReport): { any: boolean; apply: () => string[] } {
   const plan: Plan = { jobs: new Set(), properties: new Set(), creatures: new Set(), companions: new Set(), events: false, explore: new Set(), loot: new Set(), needs: new Set(), story: false, entries: [], stages: [], rules: new Set() };
   if (!s.open) return { any: false, apply: () => [] };
@@ -71,7 +43,6 @@ export function optionalCuts(s: GameSpec, report: VerifyReport): { any: boolean;
   return { any, apply: () => (any ? applyPlan(s, plan) : []) };
 }
 
-/** `optionalCuts` as a ladder step on a copy of the spec. */
 export function cutOptional(spec: GameSpec, report: VerifyReport): { spec: GameSpec; changes: string[]; kind: "optional" | "none" } {
   const s = clone(spec);
   const changes = optionalCuts(s, report).apply();
@@ -114,12 +85,10 @@ function resolve(s: GameSpec, path: string, code: string, plan: Plan): void {
     }
     return;
   }
-  // An act a mission names that the story cannot hold, or an act order that locks the chain: the acts go.
   if (code === "open.story_act" || code === "open.story_act_order") {
     plan.story = true;
     return;
   }
-  // The deepest action or condition on the path (a recruit, a set_ending, a world_event, a has_companion test).
   let cur: unknown = root;
   let entry: { arr: unknown[]; el: unknown } | null = null;
   for (let k = 0; k < t.length; k++) {
@@ -148,7 +117,6 @@ function resolve(s: GameSpec, path: string, code: string, plan: Plan): void {
 function applyPlan(s: GameSpec, plan: Plan): string[] {
   const changes: string[] = [];
   const open = s.open!;
-  // Tables first; then whatever names what was cut.
   for (const table of ["jobs", "properties", "creatures"] as const) {
     const ids = plan[table];
     if (!ids.size || !s[table]) continue;
@@ -197,7 +165,6 @@ function applyPlan(s: GameSpec, plan: Plan): string[] {
     s.rules = s.rules.filter((r) => r.id !== id);
     changes.push(`rule ${id} removed`);
   }
-  // Stages that ask for what was cut, and the stages the errors named.
   const stages = [...plan.stages];
   for (const q of s.quests) {
     for (const st of q.stages) {
@@ -210,7 +177,6 @@ function applyPlan(s: GameSpec, plan: Plan): string[] {
   return changes;
 }
 
-/** The story's acts and endings go; missions keep their order through `requires`. */
 function dropStory(s: GameSpec): string[] {
   delete s.open!.story;
   for (const q of s.quests) if (q.mission) delete q.mission.act;
@@ -221,7 +187,6 @@ function dropStory(s: GameSpec): string[] {
   return [`the story's acts and endings removed (they could not be played as written)${n ? `; ${n} set_ending actions with them` : ""}`];
 }
 
-/** Recruit and dismiss actions and has_companion conditions naming companions that are gone. */
 function forgetCompanions(s: GameSpec, gone: Set<string>): string[] {
   let n = 0;
   walkArrays(s, (arr) => {
@@ -234,11 +199,6 @@ function forgetCompanions(s: GameSpec, gone: Set<string>): string[] {
   return n ? [`${n} recruit, dismiss or has_companion entries for cut companions removed`] : [];
 }
 
-/**
- * Drop stages that cannot be played: a side mission or activity losing one goes whole; a story mission or the
- * finale loses the stage when it has others (never the finale's last fight). A story mission's only stage stays:
- * the story rungs decide about the mission.
- */
 function dropStages(s: GameSpec, list: { q: Quest; st: QuestStage; why: string }[]): string[] {
   const changes: string[] = [];
   const cutQuests = new Set<string>();
@@ -254,7 +214,6 @@ function dropStages(s: GameSpec, list: { q: Quest; st: QuestStage; why: string }
     }
     if (q.stages.length < 2) continue;
     if (kind === "finale" && k === q.stages.length - 1 && st.objective.type === "defeat") continue;
-    // What the stage handed out that opens a way stays with the mission.
     const keep = q.stages[k === 0 ? 1 : k - 1]!;
     keep.then = [...(keep.then ?? []), ...(st.then ?? []).filter((a) => a.do === "set_flag" || a.do === "give_item")];
     q.stages.splice(k, 1);
@@ -278,13 +237,6 @@ function eachActionList(s: GameSpec, fn: (arr: Action[]) => void): void {
   });
 }
 
-/* ------------------------------------------------------------ quiet, plain, side */
-
-/**
- * The world made quieter, once, before the ladder cuts a story mission or rewrites the finale: street events,
- * needs and companions are switched off. They are optional; a mission the bot loses to a street fight, to hunger
- * or to a companion in the way is the mission's to keep.
- */
 export function quietWorld(spec: GameSpec): { spec: GameSpec; changes: string[] } {
   const s = clone(spec);
   const changes: string[] = [];
@@ -310,18 +262,11 @@ export function quietWorld(spec: GameSpec): { spec: GameSpec; changes: string[] 
   return { spec: parseSpec(s), changes };
 }
 
-/** Stage actions a plain finale keeps: what they hand out outlives the stages. */
 const KEPT = new Set<string>(["set_flag", "give_item", "set_ending"]);
 
 const stageOf = (text: string, type: string, ref: string, then: Action[] = []): QuestStage =>
   ({ text: text.slice(0, 80), objective: { type, ref, to: "", n: 1 }, then }) as unknown as QuestStage;
 
-/**
- * The plain finale: "go to the boss's place" and "defeat the boss", no timer, no fail conditions, no begin
- * actions. Without a boss fight, the finale keeps its last reach, defeat or talk stage, else becomes a reach of
- * the last place it named. Flags, items and the ending its stages handed out move to its last stage. The boss,
- * the districts and the other missions stay.
- */
 export function plainFinale(spec: GameSpec): { spec: GameSpec; changes: string[] } {
   const s = clone(spec);
   const fin = s.quests.find((q) => q.mission?.kind === "finale");
@@ -352,8 +297,6 @@ export function plainFinale(spec: GameSpec): { spec: GameSpec; changes: string[]
       stages = [stageOf(`Go to ${placeName(place)}`, "reach", place, kept)];
     }
   }
-  // Already plain: the same objectives, nothing timed, nothing that fails it, nothing spawned when a stage
-  // begins. A call is a line on screen and makes no stage harder, so a finale that only calls is plain already.
   const shape = (list: QuestStage[]) => list.map((x) => `${x.objective.type}:${x.objective.ref}:${x.timer ? 1 : 0}:${(x.fail ?? []).length}:${(x.begin ?? []).filter((a) => a.do !== "call").length}`).join("|");
   if (shape(fin.stages) === shape(stages)) return { spec, changes: [] };
   fin.stages = stages;
@@ -362,14 +305,8 @@ export function plainFinale(spec: GameSpec): { spec: GameSpec; changes: string[]
   return { spec: out, changes: [`the finale ${fin.id} made plain: ${stages.map((x) => `${x.objective.type} ${x.objective.ref}`).join(", then ")}`] };
 }
 
-/** Items a quest hands out (rewards and stage actions). */
 const handsOut = (q: Quest): string[] => [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])].filter((a) => a.do === "give_item").map((a) => a.ref);
 
-/**
- * After the story is proved: side missions and activities the playtests could not finish are cut, unless
- * something else leans on them (a mission requires one, a companion joins after one, a gate or a stage of
- * another quest asks for an item one hands out). `failed` lists the quest ids the playtests blamed.
- */
 export function cutFailedSide(spec: GameSpec, failed: readonly string[], proven: ReadonlySet<string>): { spec: GameSpec; changes: string[] } {
   const s = clone(spec);
   const changes: string[] = [];
@@ -396,10 +333,6 @@ export function cutFailedSide(spec: GameSpec, failed: readonly string[], proven:
 
 type IssueT = VerifyReport["issues"][number];
 
-/**
- * Playtest issues of a report carried over to a spec that lost some quests (`cutFailedSide`): issues naming a cut
- * quest go; a `quests[N]` path is renumbered to the quest's place in the new spec.
- */
 export function carryPlaytestIssues(before: GameSpec, after: GameSpec, issues: readonly IssueT[]): IssueT[] {
   const kept = new Set(after.quests.map((q) => q.id));
   const out: IssueT[] = [];

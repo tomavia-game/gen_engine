@@ -20,7 +20,6 @@ const BUSY_SIDE = `
   #.P....m.......%%%......m..............#
   ########################################`;
 
-/** A scripted but varied input stream derived only from the tick. */
 function script(t: number): InputFrame {
   const phase = Math.floor(t / 37) % 6;
   return input({
@@ -166,7 +165,6 @@ describe("kernel", () => {
     }, "top"));
     g.d.pl.godMode = true;
     run(g, 3);
-    // Door has no gate: it starts closed and opens on interact.
     const door = (g.state.entities as Entity[]).find((x) => x.variant === "door")!;
     until(g, () => g.player.x > 6.8, 120, { moveX: 1 });
     run(g, 1, { buttons: Button.Interact });
@@ -178,7 +176,6 @@ describe("kernel", () => {
     expect(g.d.sealed).toContain("r2");
     expect(door.obj!.open).toBe(false);
     expect(g.grid.at(8, 2)).toBe(Tile.Solid);
-    // #30: the foes keeping the player shut in are on the state, for the HUD's markers.
     const rat = (g.state.entities as Entity[]).find((x) => x.kind === "enemy")!;
     expect(g.state.sealFoes).toEqual([rat.id]);
     for (const e of g.state.entities as Entity[]) if (e.kind === "enemy") e.hp = 0, g.remove(e);
@@ -240,7 +237,6 @@ describe("kernel", () => {
     run(g, 1, { buttons: Button.Interact });
     run(g, 80, { moveX: 1 });
     expect(g.d.sealed).toContain("r2");
-    // The room's only foe ends up outside it (fled through the doorway before the seal, say).
     const rat = (g.state.entities as Entity[]).find((x) => x.kind === "enemy")!;
     rat.x = 3.5;
     rat.y = 1.5;
@@ -349,6 +345,4 @@ describe("kernel", () => {
     expect(a.spawns[0]).toMatchObject({ uid: "e0", kind: "enemy", ref: "x", x: 1.5, y: 2.5 });
   });
 });
-
-
 

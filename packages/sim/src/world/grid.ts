@@ -1,17 +1,10 @@
-/**
- * The collision grid for the loaded area: a mutable copy of `Area.tiles`
- * (breakables break, doors and push blocks write Solid) plus line-of-sight and
- * a budgeted grid A*. Typed arrays are allocated once per area load.
- */
 import { Tile, type Area } from "@gen/spec";
 
-/** Mask bits: what a mover may pass through or must avoid. */
 export const M = {
   PassWater: 1,
   PassLow: 2,
   PassPit: 4,
   AvoidHazard: 8,
-  /** Side view: one-way platforms and ladder tops hold this mover up. */
   OneWay: 16,
 } as const;
 
@@ -45,12 +38,7 @@ export class Grid {
   readonly h: number;
   readonly side: boolean;
   readonly tiles: Uint8Array;
-  /**
-   * Bumped by every write after construction (`set`, or `touch` by code that writes `tiles` directly), so
-   * caches over the tiles (world/reach.ts) know when to rebuild. Not saved: a loaded game builds a new Grid.
-   */
   ver = 0;
-  // A* scratch
   private g: Float32Array;
   private from: Int32Array;
   private seen: Uint32Array;
@@ -90,7 +78,6 @@ export class Grid {
     this.tiles[y * this.w + x] = t;
   }
 
-  /** Writers of `tiles` that do not go through `set` call this after writing. */
   touch(): void {
     this.ver++;
   }
@@ -99,7 +86,6 @@ export class Grid {
     return blocks(this.at(x, y), m);
   }
 
-  /** True when the segment is clear for the mask (sampled every quarter tile). */
   los(x0: number, y0: number, x1: number, y1: number, m: number): boolean {
     const dx = x1 - x0;
     const dy = y1 - y0;
@@ -112,7 +98,6 @@ export class Grid {
     return true;
   }
 
-  /** Distance along a ray until blocked, up to max. */
   castDist(x0: number, y0: number, dir: number, max: number, m: number): number {
     const cx = Math.cos(dir);
     const cy = Math.sin(dir);
@@ -122,12 +107,6 @@ export class Grid {
     return max;
   }
 
-  /**
-   * Grid A* with 8-neighbour moves (no corner cutting). Writes tile indices of
-   * the path (excluding the start) into `out` and returns true when the goal
-   * was reached within `budget` expansions; on budget exhaustion it writes the
-   * path to the closest node found, which is still progress.
-   */
   path(sx: number, sy: number, tx: number, ty: number, m: number, out: number[], budget = 1500): boolean {
     out.length = 0;
     const w = this.w;

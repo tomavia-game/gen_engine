@@ -1,8 +1,3 @@
-/**
- * Bindings the creator or the player changed (docs/feedback/streams/d-controls.md): the new
- * key works and the old one does not, the shared keys follow the data, a rebinding screen
- * can capture a press, and every label names what is bound.
- */
 import { afterEach, describe, expect, it } from "vitest";
 import { Button, presetControls, resolveControls } from "@gen/spec";
 import { InputCore } from "./core";
@@ -32,7 +27,6 @@ describe("a rebound key works and the old one does not", () => {
     c.keyUp("KeyZ");
     c.keyDown("Space");
     expect(c.read().buttons & Button.Jump).toBe(0);
-    // Space still confirms in menus (fixed).
     const nav: string[] = [];
     c.onNav((n) => nav.push(n));
     c.setMode("menu");
@@ -50,7 +44,6 @@ describe("a rebound key works and the old one does not", () => {
     c.keyDown("KeyO");
     expect(c.read().buttons & Button.Interact).toBeTruthy();
     c.keyUp("KeyO");
-    // Design review 15: E is still the game's key (Get out has a row of its own now), but on foot it gives nothing.
     expect(c.keyDown("KeyE")).toBe(true);
     expect(c.read().buttons & Button.Interact).toBe(0);
   });
@@ -92,7 +85,6 @@ describe("a rebound key works and the old one does not", () => {
     expect(f.buttons & Button.Jump).toBeTruthy();
     expect(f.buttons & Button.Dash).toBe(0);
     c.keyUp("KeyN");
-    // Space no longer dashes or jumps.
     c.keyDown("Space");
     expect(c.read().buttons & (Button.Jump | Button.Dash)).toBe(0);
   });
@@ -158,7 +150,6 @@ describe("capture", () => {
     expect(got).toEqual(["Enter"]);
     expect(nav).toEqual([]);
     expect(c.capturing).toBeNull();
-    // The next press is the menu's again.
     c.keyUp("Enter");
     c.keyDown("Enter");
     expect(nav).toEqual(["confirm"]);
@@ -211,7 +202,6 @@ describe("labels follow the bindings in force", () => {
   const classic = [...CONTROL_TOKENS, "pause", "confirm", "back", "aim"] as const;
   const opens = [...OPEN_CONTROL_TOKENS, "select", "target"] as OpenAction[];
 
-  /** Every label of every action on every device, for comparing whole sets. */
   function all(view: "side" | "top", profile: "classic" | "open"): string {
     const out: string[] = [];
     for (const d of devices) {
@@ -243,7 +233,6 @@ describe("labels follow the bindings in force", () => {
     expect(controlLabel("jump", "gamepad", "side", "classic")).toEqual(["RB"]);
     expect(controlLabel("secondary", "gamepad", "side", "classic")).toEqual(["A"]);
     expect(bindingLabel("attack", "keyboard", "side")).toEqual(attack);
-    // Another kind's labels are not touched.
     expect(controlLabel("jump", "keyboard", "top", "open")).toEqual(["Space", "G"]);
   });
 
@@ -265,7 +254,6 @@ describe("labels follow the bindings in force", () => {
     }));
     const k = (a: Parameters<typeof controlLabel>[0]) => controlLabel(a, "keyboard", "top", "open");
     expect(k("interact")).toEqual(["O"]);
-    // Design review 15: Get out, Place, Mine and the horn have rows of their own and stay on their keys.
     expect(k("exit")).toEqual(["E"]);
     expect(k("move")).toEqual(["I J K L"]);
     expect(k("steer")).toEqual(["J L"]);
@@ -275,7 +263,6 @@ describe("labels follow the bindings in force", () => {
     expect(k("mine")).toEqual(["RMB", "K"]);
     expect(k("jump")).toEqual(["N", "Space"]);
     expect(k("horn")).toEqual(["G"]);
-    // Dash and the handbrake did not change.
     expect(k("dash")).toEqual(["Shift", "Space"]);
     expect(k("handbrake")).toEqual(["Shift", "Space"]);
     expect(k("next")).toEqual(["Wheel", "B"]);
@@ -292,11 +279,9 @@ describe("labels follow the bindings in force", () => {
     expect(p("exit")).toEqual(["A"]);
     expect(p("special")).toEqual(["A"]);
     expect(p("option2")).toEqual(["A"]);
-    // Fixed on a pad: the pedals and the map. The horn is RS until it is rebound.
     expect(p("accelerate")).toEqual(["RT"]);
     expect(p("horn")).toEqual(["RS"]);
     expect(p("map")).toEqual(["Back"]);
-    // Touch keeps its button names.
     expect(openBindingLabel("exit", "touch")).toEqual(["Get out"]);
   });
 

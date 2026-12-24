@@ -46,8 +46,6 @@ describe("offline resolution against the real library", () => {
       expect(missing).toEqual([]);
       for (const n of needs.filter((x) => x.key.startsWith("prop:"))) expect(r.slots[n.key]!.alts?.length ?? 0, n.key).toBeGreaterThanOrEqual(1);
       for (const s of Object.values(r.slots)) for (const id of [s.asset, ...(s.alts ?? [])]) expect(r.assets[id], id).toBeTruthy();
-      // World slots are exactly right for their biome and role (regional games; an open world's district
-      // terrain may fall back to a near texture of another set, e.g. a factory road drawn as a factory path).
       if (name in OPEN_FIXTURES) return;
       for (const n of needs.filter((x) => x.world && x.biome && x.role)) {
         const a = byId.get(r.slots[n.key]!.asset)!;

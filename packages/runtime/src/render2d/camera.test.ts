@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Camera, FLOOR_MARGIN, type CamBounds } from "./camera";
 
-/** The clamp as it was before the floor margin: the reference for every case that must not change. */
 function oldClamp(cam: Camera, x: number, y: number, b: CamBounds) {
   const hw = cam.viewW / 2, hh = cam.viewH / 2;
   return {
@@ -21,10 +20,8 @@ function cam(view: "side" | "top", w: number, h: number, hudBottom = 0): Camera 
   return c;
 }
 
-/** How far the room's floor (its bounds' bottom) sits above the view's bottom edge, tiles, for a camera centred at y. */
 const floorClear = (c: Camera, y: number, b: CamBounds) => y + c.viewH / 2 - (b.y + b.h);
 
-/** A camera that wants to look low (a grounded player frames the floor ~72% down; anything lower is clamped). */
 const LOW = 1e4;
 
 describe("Camera2D clamp: side-view rooms short enough to pin the camera", () => {
@@ -35,12 +32,9 @@ describe("Camera2D clamp: side-view rooms short enough to pin the camera", () =>
         const b = { x: 100, y: 2, w: 20, h: c.viewH * hk };
         const p = c.clamp(110, LOW, b);
         expect(floorClear(c, p.y, b)).toBeGreaterThanOrEqual(c.viewH * FLOOR_MARGIN - 1e-9);
-        // The old clamp put it on (or within a hair of) the edge.
         expect(floorClear(c, oldClamp(c, 110, LOW, b).y, b)).toBeLessThan(c.viewH * FLOOR_MARGIN);
-        // The room's top stays reachable: a player high up can still be followed to the ceiling.
         const up = c.clamp(110, -LOW, b);
         expect(up.y - c.viewH / 2).toBeLessThanOrEqual(b.y + 1e-9);
-        // The x axis is untouched.
         expect(p.x).toBeCloseTo(oldClamp(c, 110, LOW, b).x, 9);
       });
     }
@@ -58,7 +52,6 @@ describe("Camera2D clamp: side-view rooms short enough to pin the camera", () =>
 
   it("never reaches past the area's bottom to clear a floor", () => {
     const c = cam("side", 1280, 720);
-    // The room's floor is one tile above the area's bottom: the view may go down one tile, no more.
     const b = { x: 10, y: AREA.h - 1 - c.viewH * 0.9, w: 20, h: c.viewH * 0.9 };
     const p = c.clamp(20, LOW, b);
     expect(p.y + c.viewH / 2).toBeLessThanOrEqual(AREA.h + 1e-9);

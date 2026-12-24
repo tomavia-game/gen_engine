@@ -1,19 +1,3 @@
-/**
- * Locks on the regional ladder (#67). Opening a lock is a repair; leaving its key, plate or
- * bookcase behind is not: a key to nothing and a plate that opens a door that already opens by
- * hand are promises the game no longer keeps.
- *
- * - `openRegionsFix(ids)`: the narrow rung before the full `open`: only the gates into, out of
- *   and inside the regions the failure names open, and only those regions lose their key-door
- *   and puzzle beats. Locks elsewhere stay.
- * - `deadLocks(spec)`: what a removed lock leaves behind, removed with it: a key no gate, quest,
- *   rule or conversation asks for loses its chests, treasure beats, shop rows, gifts and drops
- *   and the item itself; a pressure plate whose rules only open doors that have no gate goes
- *   with those rules and with the push blocks of its region when no plate is left there. The
- *   text that names them is refreshed after the ladder (text/stale.ts `refreshText`).
- *
- * Pure spec -> spec, like the fixes in fixes.ts. Open worlds are never touched.
- */
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { isFinaleGate } from "../compile/finale";
@@ -24,7 +8,6 @@ type Spec = GameSpec;
 const clone = (s: Spec): Spec => JSON.parse(JSON.stringify(s));
 const asked = (s: Spec, o: Spec["objects"][number]): boolean => s.quests.some((q) => q.stages.some((st) => stageNames(st.objective, o)));
 
-/** The narrow `open`: gates and lock beats of the named regions only. */
 export function openRegionsFix(ids: string[]): Fix {
   return {
     name: `open_here:${ids.join(",")}`,
@@ -54,7 +37,6 @@ export function openRegionsFix(ids: string[]): Fix {
   };
 }
 
-/** Removes every placement and gift of an item (in place). */
 function unplace(s: Spec, id: string): void {
   for (const r of s.regions) r.beats = r.beats.filter((b) => !(b.beat === "treasure" && b.ref === id));
   s.objects = s.objects.filter((o) => !(o.type === "chest" && o.item === id && !asked(s, o)));
@@ -70,7 +52,6 @@ function unplace(s: Spec, id: string): void {
 
 const QUIET = new Set(["toast", "banner", "shake", "sound", "set_music", "open"]);
 
-/** Whether a key is used: anything but its placements names it, or a generic key-door beat (no door named) may take it. */
 function keyUsed(s: Spec, id: string): boolean {
   if (s.regions.some((r) => r.beats.some((b) => b.beat === "key_door" && !b.ref))) return true;
   const t = clone(s);
@@ -79,17 +60,11 @@ function keyUsed(s: Spec, id: string): boolean {
   return JSON.stringify(t).includes(`"${id}"`);
 }
 
-/**
- * What a removed lock leaves behind, removed with it (see the file comment). With `before` (the
- * spec a step started from), only what the step itself left behind: a key already unused before
- * it is not this step's doing.
- */
 export function deadLocks(spec: Spec, before?: Spec): { spec: Spec; changes: string[] } {
   if (spec.open) return { spec, changes: [] };
   let s = clone(spec);
   const changes: string[] = [];
   for (const key of spec.items.filter((i) => i.kind === "key")) {
-    // Anything left that names the key (a gate, a quest step, a rule or a line's condition) still uses it.
     if (keyUsed(s, key.id) || (before && !keyUsed(before, key.id))) continue;
     const t = clone(s);
     unplace(t, key.id);
@@ -99,7 +74,6 @@ export function deadLocks(spec: Spec, before?: Spec): { spec: Spec; changes: str
   }
   const gateless = (id: string) => s.objects.some((o) => o.id === id && !o.gate);
   for (const plate of spec.objects.filter((o) => o.type === "pressure_plate" && o.flag)) {
-    // With `before`: only a plate whose door had a lock before this step (a door it opened, or a gate on its flag).
     const hadLock = (b: Spec) => b.objects.some((o) => o.gate && (o.gate.ref === plate.flag || b.rules.some((r) => r.on === "flag_set" && r.ref === plate.flag && r.do.some((x) => x.do === "open" && x.ref === o.id))))
       || b.regions.some((r) => r.connections.some((c) => c.gate?.ref === plate.flag));
     if (before && !hadLock(before)) continue;
@@ -122,27 +96,15 @@ export function deadLocks(spec: Spec, before?: Spec): { spec: Spec; changes: str
   return { spec: parseSpec(s), changes };
 }
 
-/**
- * Leaking key doors (stream A's clock tower, rep 3). A door the generated world lets the player get round is the
- * generator's fault, and when it is the only lock on the way, failing the whole job for it is worse than opening
- * it. The one place that decides: a door named by `inject.gate_leaks` may be opened, even when locks are core, only
- * when door checks ran on two or more world seeds and the door leaked on two or more of them and on at least two thirds of them (not strictly every one: a run that softlocks early never reaches the door). A lock the bot is merely stuck
- * at (no leak) is never opened here: the core's lock rule still refuses that.
- */
 export function leakingDoorsToOpen(leaks: ReadonlyMap<string, ReadonlySet<number>>, played: ReadonlySet<number>): string[] {
   if (played.size < 2) return [];
-  // "Every seed tried" as far as the report can tell: a full run whose door checks ran out of time (or never got
-  // to the door) reports no leak but proves nothing, and a run says which. So: leaked on at least two seeds and on
-  // at least two thirds of the seeds whose door checks ran (rep 3: three of four; the fourth softlocked early).
   return [...leaks].filter(([, seeds]) => seeds.size >= 2 && seeds.size * 3 >= played.size * 2).map(([door]) => door).sort();
 }
 
-/** The door a gate-leak issue names ("... door <id> in <area> let the player ..."), if any. */
 export function leakingDoorOf(message: string): string | undefined {
   return /\bdoor (\S+) in \S+ let the player/.exec(message)?.[1];
 }
 
-/** Opens exactly these doors and the connection gates that repeat their lock on the same way; then `deadLocks`. */
 export function openLeakingDoorsFix(doors: string[]): Fix {
   return {
     name: `open_leak:${doors.join(",")}`,
@@ -155,7 +117,6 @@ export function openLeakingDoorsFix(doors: string[]): Fix {
         const g = o.gate;
         delete o.gate;
         changes.push(`door ${o.id}: the world let the player round it on most seeds tried (at least two, and two thirds of those whose door checks ran); its ${g.kind} gate (${g.ref}) opened`);
-        // The same lock on the way out of its region goes too, so no key is left for nothing.
         for (const c of s.regions.find((r) => r.id === o.region)?.connections ?? []) {
           if (c.gate && c.gate.ref === g.ref && ["key", "items"].includes(c.gate.kind)) (delete c.gate, changes.push(`the way from ${o.region} to ${c.to}: the same ${g.ref} lock opened`));
         }

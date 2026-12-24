@@ -1,12 +1,3 @@
-/**
- * Shockwaves shared by brutes and bosses. They are ordinary hostile
- * projectiles (so they are drawn, collide with walls, respect the FAIR speed
- * cap and pass harmlessly through a dashing player):
- *
- * - side view: low waves that run along the floor; jump over them;
- * - top view: a ring of pellets expanding from a point; dash through it,
- *   outrun its range, or slip through as it thins out.
- */
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { enemyShot } from "./helpers";
@@ -21,7 +12,6 @@ export interface WaveOpts {
   variant?: string;
 }
 
-/** Side view: one floor wave per direction in `dirs` (-1 left, 1 right) from x on the floor at floorY. */
 export function floorWaves(e: Entity, g: Game, x: number, floorY: number, dirs: number[], o: WaveOpts): number {
   let n = 0;
   for (const d of dirs) {
@@ -33,10 +23,6 @@ export function floorWaves(e: Entity, g: Game, x: number, floorY: number, dirs: 
   return n;
 }
 
-/**
- * Top view (or a side-view burst): `n` pellets in a ring from (x, y), starting
- * at angle `offset`. `skip(a)` may leave angles out to open gaps.
- */
 export function ringWave(e: Entity, g: Game, x: number, y: number, n: number, offset: number, o: WaveOpts & { r?: number }, skip?: (a: number) => boolean): number {
   let k = 0;
   for (let i = 0; i < n; i++) {

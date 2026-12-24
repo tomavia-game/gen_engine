@@ -8,7 +8,6 @@ const noFighting: ChecklistItem = { id: "c_uses_weapon_kind_none", text: "No fig
 
 describe("the no-fighting promise (study round A, sky-shepherd-02)", () => {
   it("a weapon of kind none does not keep it while the game still has fights", () => {
-    // The shape Woolwind and the stored paper-boat games shipped in: a "no attack" weapon, and a sword and a boss besides.
     const s = fixture("top_lanternfox");
     s.brief.checklist.push(noFighting);
     s.weapons.push({ ...s.weapons[0]!, id: "no_attack", name: "No Attack", kind: "none" });

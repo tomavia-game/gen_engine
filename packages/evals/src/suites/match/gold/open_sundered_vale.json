@@ -1,8 +1,8 @@
 {
  "game": "open_sundered_vale",
  "labelledBy": "agent, from library descriptions",
- "relabelled": "2026-12-16",
- "library": 3207,
+ "relabelled": "2026-12-23",
+ "library": 3214,
  "eras": ["fantasy", "medieval"],
  "biomes": ["meadow", "swamp", "mountain", "cave", "crystal_cave", "volcano", "forest", "autumn_woods", "farm", "village", "snow", "ruins", "haunted", "crypt", "dungeon", "castle", "jungle", "desert"],
  "slots": {
@@ -33,7 +33,7 @@
   "item:stone_pick": { "ok": ["itm_stone_pick"], "why": "Exact match.", "shortlist": ["itm_stone_pick", "itm_iron_pick", "itm_sunsteel_pick", "itm_wooden_pick", "itm_crystal_pick", "itm_stone_axe", "itm_stone_shovel", "itm_stone_sword"] },
   "item:iron_pick": { "ok": ["itm_iron_pick"], "why": "Exact match: iron pickaxe; picks of other tiers, an axe, a shovel and a sword are not.", "shortlist": ["itm_iron_pick", "itm_crystal_pick", "itm_stone_pick", "itm_sunsteel_pick", "itm_wooden_pick", "itm_iron_axe", "itm_iron_shovel", "itm_iron_sword"] },
   "item:sword_item": { "ok": ["itm_iron_sword", "itm_short_sword"], "why": "A plain iron sword exactly, and the plain short steel sword; crystal, stone, sunsteel and wooden tiers, a laser sword and a blue-hilted longsword are not.", "shortlist": ["itm_iron_sword", "itm_crystal_sword", "itm_stone_sword", "itm_sunsteel_sword", "itm_wooden_sword_2", "itm_laser_sword", "itm_long_sword", "itm_short_sword"] },
-  "item:sunkey": { "ok": ["itm_sunkey"], "why": "Exact match: iron key set with a sunstone.", "shortlist": ["itm_sunkey", "itm_iron_key", "itm_lockpick", "itm_boss_key", "itm_candy_key", "itm_crystal_key", "itm_flame_key", "itm_gear_key"] },
+  "item:sunkey": { "ok": ["itm_sunkey"], "why": "Exact match: iron key set with a sunstone; the new wagon wheel is not a key.", "shortlist": ["itm_sunkey", "itm_iron_key", "itm_boss_key", "itm_lockpick", "itm_wagon_wheel_token", "itm_candy_key", "itm_crystal_key", "itm_flame_key"] },
   "item:plank_wall_item": { "ok": ["itm_plank"], "why": "Planks read as a plank wall block; brick, glass, snow, claws and wooden tools are not wood walls.", "shortlist": ["itm_plank", "itm_wall_claws", "itm_brick", "itm_glass_pane", "itm_snow_block", "itm_wooden_axe", "itm_wooden_pick", "itm_wooden_shovel"] },
   "item:cobble_wall_item": { "ok": ["itm_brick"], "why": "No cobblestone; a brick reads as a wall block. Claws, glass, planks, snow, bone, clay and cloth do not.", "shortlist": ["itm_wall_claws", "itm_brick", "itm_glass_pane", "itm_plank", "itm_snow_block", "itm_bone", "itm_clay_ball", "itm_cloth"] },
   "item:workbench_item": { "ok": [], "why": "No workbench: only wooden tools, planks, a fishing rod, swords and a key.", "shortlist": ["itm_wooden_axe", "itm_wooden_pick", "itm_wooden_shovel", "itm_plank", "itm_fishing_rod", "itm_wooden_sword_2", "itm_wooden_key", "itm_wooden_sword"] },

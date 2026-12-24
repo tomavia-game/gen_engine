@@ -1,31 +1,14 @@
-/**
- * The mission plan's injections must agree with what real play can hold (docs/OPENWORLD.md,
- * "Mission starts"): every flag and gate key a mission start injects has a source a player
- * reaches by then, or the per-mission playtest would prove a mission from a start no player
- * can be in (a finale "won" behind a gate nothing opens).
- *
- * Sources of a flag: the actions of missions done before (rewards, stage begin and then
- * actions), the objects the sim lets set it (switches, plates, altars, torches, campfires),
- * dialogue, rule and behavior actions. Sources of a
- * key (an item a gate or door asks for): start items, shops, chests and pickups, the treasure
- * written on a region (the generators put a chest holding it there), recipes, enemy and boss
- * drops, block drops, and the hand-outs of missions done before.
- */
 import type { Action, GameSpec } from "@gen/spec";
 import type { Ctx } from "../context";
 import type { MissionPlan } from "./plan";
 
-/** Object types whose use sets their flag in the sim: switches, plates, altars, torches and campfires. */
 const FLAG_OBJECTS = new Set(["switch", "pressure_plate", "altar", "torch", "campfire"]);
 
 const actionsOf = (q: GameSpec["quests"][number]): Action[] => [...q.rewards, ...q.stages.flatMap((s) => [...(s.begin ?? []), ...(s.then ?? [])])];
 
 export function checkPlanSources(ctx: Ctx, spec: GameSpec, plan: MissionPlan): void {
   if (!plan.won) return;
-  // Sources outside the mission chain, available whenever their place is reached.
   const flagFree = new Set<string>();
-  // Only the objects the sim lets set their flag (objects/index.ts in @gen/sim): the solver counts any object
-  // with a flag, so a breakable or a chest carrying one would credit a flag no player can ever set.
   for (const o of spec.objects) if (o.flag && FLAG_OBJECTS.has(o.type)) flagFree.add(o.flag);
   for (const d of spec.dialogues) for (const n of d.nodes) for (const a of [...n.do, ...n.choices.flatMap((c) => c.do)]) if (a.do === "set_flag") flagFree.add(a.ref);
   for (const r of spec.rules) for (const a of r.do) if (a.do === "set_flag") flagFree.add(a.ref);
@@ -34,7 +17,6 @@ export function checkPlanSources(ctx: Ctx, spec: GameSpec, plan: MissionPlan): v
   const itemFree = new Set<string>(spec.player.items.map((i) => i.item));
   for (const n of spec.npcs) for (const s of n.shop) itemFree.add(s.item);
   for (const o of spec.objects) if (o.item) itemFree.add(o.item);
-  // A treasure beat is a chest in its region (worldgen places it; the solver's model counts it the same way).
   for (const r of spec.regions) for (const b of r.beats) if (b.beat === "treasure" && b.ref) itemFree.add(b.ref);
   for (const r of spec.recipes ?? []) itemFree.add(r.item);
   for (const e of [...spec.enemies, ...spec.bosses]) for (const d of (e as { drops?: { item: string }[] }).drops ?? []) itemFree.add(d.item);

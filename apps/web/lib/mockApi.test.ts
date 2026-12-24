@@ -39,7 +39,6 @@ describe("mock API", () => {
     expect(j.status).toBe("done");
     expect(j.pct).toBe(100);
 
-    // Every finished game is published when its job finishes: version 1, listed in the gallery.
     const game = (await call("GET", `/games/${j.gameId}`)).body.game as GameRecord;
     expect(game.published).toBe(true);
     expect(game.version).toBe(1);
@@ -48,7 +47,6 @@ describe("mock API", () => {
     expect(j.reuse).toBeUndefined();
   });
 
-  /** Walks a job with the given prompt to done and returns it (fake clock). */
   async function finish(prompt: string): Promise<{ job: Job; editToken: string }> {
     const created = (await call("POST", "/jobs", { prompt })).body.job as Job;
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -150,7 +148,6 @@ describe("mock API", () => {
     let game = (await call("GET", `/games/${done.gameId}`)).body.game as { specUrl: string; version: number; published: boolean };
     expect((await bundleAt(game.specUrl)).spec.controls).toEqual({ keyboard: { jump: ["KeyZ"] } });
 
-    // The token travels in the x-edit-token header only, as on the server.
     const tok = { "x-edit-token": job.editToken! };
     expect((await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: {} })).status).toBe(401);
     expect((await call("POST", `/games/${done.gameId}/controls`, { controls: {} }, { "x-edit-token": "nope" })).status).toBe(403);
@@ -237,7 +234,6 @@ describe("mock API", () => {
     const id = ((await call("GET", `/jobs/${created.id}`)).body.job as Job).gameId!;
     const token = created.editToken!;
     for (let i = 0; i < REVISION_LIMITS.jobsPerGame; i++) {
-      // Two a day apart keep the daily cap out of the way.
       if (i === 4) vi.setSystemTime((t += 86_400_000));
       const p = i < 2 ? `A real change ${i}` : `nothing at all ${i}`;
       expect((await call("POST", `/games/${id}/revise`, { editToken: token, prompt: p })).status).toBe(200);
@@ -250,7 +246,6 @@ describe("mock API", () => {
   });
 
   it("revises a finished game: hooks, the limit of three, one at a time, history and versions", async () => {
-    // Make a game the quick way: a job through to done.
     const created = (await call("POST", "/jobs", { prompt: "A tiny knight climbs a frozen mountain" })).body.job as Job;
     vi.useFakeTimers({ toFake: ["Date"] });
     let t = Date.now();
@@ -264,12 +259,10 @@ describe("mock API", () => {
     const token = created.editToken!;
     const game = async (withToken = true) => (await call("GET", `/games/${id}`, undefined, withToken ? { "x-edit-token": token } : {})).body.game as GameRecord;
 
-    // Players see no revisions; the creator sees an empty count.
     expect((await game(false)).revisions).toBeUndefined();
     expect((await call("GET", `/games/${id}`, undefined, { "x-edit-token": "wrong" })).body.game).not.toHaveProperty("revisions");
     expect((await game()).revisions).toEqual({ used: 0, limit: REVISION_LIMITS.perGame, history: [], attempts: 0, attemptLimit: REVISION_LIMITS.jobsPerGame });
 
-    // The request is checked first.
     expect((await call("POST", `/games/${id}/revise`, { prompt: "x" })).status).toBe(401);
     expect((await call("POST", `/games/${id}/revise`, { editToken: "nope", prompt: "x" })).status).toBe(403);
     expect((await call("POST", `/games/${id}/revise`, { editToken: token, prompt: "  " })).status).toBe(400);
@@ -278,7 +271,6 @@ describe("mock API", () => {
     expect(refused.status).toBe(422);
     expect(refused.body).toMatchObject({ code: "refused" });
 
-    // Unsupported: fails fast with suggestions and uses nothing.
     const imp = (await call("POST", `/games/${id}/revise`, { editToken: token, prompt: "Make it an impossible racing game" })).body.job as Job;
     expect(imp).toMatchObject({ status: "running", revision: { gameId: id, n: 1 } });
     expect((await game()).revisions?.activeJobId).toBe(imp.id);
@@ -292,7 +284,6 @@ describe("mock API", () => {
     expect((await game()).revisions).toMatchObject({ used: 0, history: [] });
     expect((await game()).revisions?.activeJobId).toBeUndefined();
 
-    // Unproven, unchanged and a fault: the version stays and none uses an edit or is listed (only a published edit does).
     for (const [word, outcome] of [["unproven", "unproven"], ["nothing", "unchanged"], ["explode", "failed"]] as const) {
       const j = (await call("POST", `/games/${id}/revise`, { editToken: token, prompt: `${word} at all` })).body.job as Job;
       vi.setSystemTime((t += 20_000));
@@ -302,7 +293,6 @@ describe("mock API", () => {
     }
     expect((await game()).revisions?.attempts).toBe(4);
 
-    // Three published edits, each the next version with a history entry.
     for (let n = 1; n <= 3; n++) {
       const r = await call("POST", `/games/${id}/revise`, { editToken: token, prompt: `Make the last boss easier, round ${n}` });
       expect(r.status).toBe(200);

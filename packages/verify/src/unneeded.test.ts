@@ -1,4 +1,3 @@
-/** An ability the world never needs (#105), on the shipped Drowned Archive. */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";

@@ -1,5 +1,3 @@
-/** Tag and id helpers: tags come from the taxonomy, so no vision model is needed. */
-
 const STOP = new Set(["a", "an", "the", "of", "with", "and", "or", "in", "on", "to", "for", "its", "it", "is", "at", "by", "from", "as", "that", "this", "very", "small", "big", "same", "into", "one", "two", "three", "four", "five", "little", "his", "her", "their", "used", "like", "made", "shaped", "full", "few", "some", "under", "over", "near", "top"]);
 
 export const COLOR_WORDS = ["red", "orange", "yellow", "gold", "golden", "green", "teal", "cyan", "blue", "purple", "violet", "pink", "white", "black", "grey", "gray", "brown", "silver", "bronze", "brass", "copper", "pale", "dark", "glowing", "rainbow", "crimson", "amber", "turquoise"];
@@ -13,10 +11,6 @@ export function colorsIn(s: string): string[] {
   return COLOR_WORDS.filter((c) => w.has(c)).map((c) => (c === "gray" ? "grey" : c === "golden" ? "gold" : c));
 }
 
-/**
- * Builds 8 to 15 lowercase tags from groups in priority order. Each group is
- * taken whole before the next one starts, so the important words survive the cap.
- */
 export function makeTags(groups: (string | undefined)[][], fallback: string[] = ["storybook", "painted", "hand painted", "game art", "sprite"]): string[] {
   const out: string[] = [];
   const add = (t: string | undefined) => {
@@ -29,7 +23,6 @@ export function makeTags(groups: (string | undefined)[][], fallback: string[] = 
   return out;
 }
 
-/** Splits "name: description" entries. */
 export function splitEntry(s: string): { name: string; desc: string; color?: string } {
   const m = s.match(/@(#[0-9a-fA-F]{6})\s*$/);
   const body = m ? s.slice(0, m.index).trim() : s;
@@ -41,7 +34,6 @@ export function splitEntry(s: string): { name: string; desc: string; color?: str
 
 export const title = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 
-/** Makes ids unique by appending _2, _3... */
 export function uniqueIds() {
   const seen = new Map<string, number>();
   return (id: string) => {

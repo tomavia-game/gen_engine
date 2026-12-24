@@ -38,7 +38,6 @@ function builtDoorsTake(spec: Spec): (it: Item) => boolean {
   return (it) => named.has(it.id) || (free && (it.kind === "key" || it.kind === "quest"));
 }
 
-/** Whether a gate, door, quest, condition or rule of the game asks for an item. */
 export function itemOpensOrCounts(spec: Spec): (it: Item) => boolean {
   const gates = allGates(spec);
   const refs = new Set<string>(spec.quests.flatMap((q) => q.stages.flatMap((s) => [s.objective.ref, s.objective.to])));

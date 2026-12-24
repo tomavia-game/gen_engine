@@ -1,7 +1,3 @@
-/**
- * A defeat stage whose boss is held back until the last wave (#68) is replayed from its own start as the game
- * reaches it: after the waves. The snapshot carries no wave memory, so the injection brings the boss in.
- */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -21,7 +17,6 @@ describe("inject: the stage of a boss held for the waves", () => {
     const defeat = spec.quests[0]!.stages[3]!.objective;
     const at = { area: "pumpkin_field", anchor: "waves", quests: { guard_the_field: 3 } };
     expect(heldBossAt(spec, world, defeat, at)).toEqual({ bossPhase: { ref: "harvest_moon_stag", phase: 0 } });
-    // Not for a stage that is not a defeat, nor outside the boss's area.
     expect(heldBossAt(spec, world, spec.quests[0]!.stages[1]!.objective, at)).toEqual({});
     const r = checkStages(spec, world, spec.meta.seed, { flags: new Set(), steps: [] }, [{ quest: "guard_the_field", stage: 3, at, seconds: 0 }]);
     expect(r.checks.map((c) => `${c.what}: ${c.pass} ${c.note}`)).toEqual(["guard_the_field stage 4: true "]);

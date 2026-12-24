@@ -1,4 +1,3 @@
-/** Boss patterns beyond the two kernel references, keyed by BOSS_PATTERNS id. */
 import type { BossPatternModule } from "../registry";
 import { slam } from "./slam";
 import { ring } from "./ring";

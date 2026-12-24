@@ -1,28 +1,9 @@
-/**
- * Feedback round, stream I: a dark forest for the `haunted` biome (`fb_spooky`).
- *
- * docs/STATUS.md: "no spooky forest set"; "a haunted forest can come out as a sunny meadow". The haunted
- * set made so far is a graveyard and a haunted house (pumpkins, tombstones, a chapel, a windmill) with
- * two trees; its mid backdrop is a warm brown daylight scene. This adds what a dark forest needs: black,
- * pale and moss-hung trees, giant pale mushrooms, thorn thickets, cobwebbed stumps, will-o-wisp lights, a
- * crooked signpost, two forest set pieces, a leaf-litter floor, a forest trail and a darker mid backdrop.
- *
- * Entries follow `propEntry` in jobs.ts (decor category as the first role, `tree` or `pillar` for tall
- * things, the biome word and category in the tags), so world slots `prop:haunted:<category>` take them as
- * alternates. Biomes are `haunted`, plus `swamp` where a piece suits a bog; never `forest` or `meadow`,
- * whose sunny sets would otherwise draw black trees.
- *
- * Ids of the floor and mid backdrop sort before the old ones (`tex_haunted_dark_floor` before
- * `tex_haunted_floor`, `bg_haunted_dark_mid` before `bg_haunted_mid`): their text scores tie, and the
- * resolver breaks ties by id, so the darker pictures become the first pick of a haunted region.
- */
 import type { DecorCategory } from "@gen/spec";
 import { backdropPrompt, sheetPrompt, texturePrompt } from "../style";
 import type { Entry, Job } from "./jobs";
 import { FLARE, SUN, type Uid } from "./jobs_ow";
 import { colorsIn, makeTags, slug, splitEntry, title, words } from "./tags";
 
-/** As in jobs.ts (not exported there). */
 const CAT_WORDS: Partial<Record<DecorCategory, string[]>> = {
   tall: ["tall", "scenery"], bush: ["bush", "foliage"], rock: ["obstacle", "solid"], small: ["detail", "ground"], structure: ["building", "landmark", "large"],
   light: ["light", "glowing"], hanging: ["hanging", "ceiling"], sign: ["sign", "marker"],
@@ -35,7 +16,6 @@ const MOOD = "eerie";
 const THEME = ["spooky", "dark forest"];
 const WISP = "#a8d8ff";
 
-/** [category, "name: description", biomes]. */
 type SpookyRow = [cat: DecorCategory, entry: string, biomes: string[]];
 const H = ["haunted"];
 const HS = ["haunted", "swamp"];
@@ -100,7 +80,6 @@ const STRUCTURES: SpookyRow[] = [
   ["structure", "forest shrine: a small ruined mossy stone shrine with a cracked arch and a dim candle", H],
 ];
 
-/** World textures and backdrops of a dark haunted forest, same conventions as `biomeJobs` in jobs.ts. */
 function worldJobs(uid: Uid): Job[] {
   const tex = (id: string, part: "floor" | "road", name: string, subject: string): Job => ({
     id, group: "fb_spooky", slice: false, type: "texture", model: FLARE, size: "1024x1024", quality: "medium", cols: 1, rows: 1,

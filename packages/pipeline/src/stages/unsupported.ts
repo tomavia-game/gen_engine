@@ -1,25 +1,11 @@
-/**
- * Kinds of game the engine cannot make yet, found in the prompt without a model (issue #8).
- *
- * A tower defense prompt used to become an arena shooter without a word: intake mapped it onto
- * the nearest axes and the brief dropped what the vocabulary could not build. Now intake reads the
- * prompt against this short list first. On a hit the design sheet says so before anything is
- * spent: a notice (IntakeOutput.notice, stored as Job.notice and shown above the sheet's
- * questions) names what cannot be made and the closest game that can, the genre question comes
- * first and offers only the closest genres, and the run records the substitution as a note in the
- * job's report. The prompts of every other game are unchanged.
- */
 import { axisById, vocabFor } from "@gen/design";
 import { ABILITIES, type AbilityId, type OnboardingQuestion, type View } from "@gen/spec";
 import type { AxisChoice } from "../authoring/axes";
 import { clip } from "../util/text";
 
 export interface Unsupported {
-  /** What was asked for, in plain words ("tower defense"). */
   asked: string;
-  /** What the engine has no way to build ("placing and upgrading towers along a path"). */
   missing: string;
-  /** Closest genre ids the engine makes, best first. */
   closest: string[];
 }
 
@@ -62,10 +48,8 @@ const KINDS: Kind[] = [
   },
 ];
 
-/** Words just before a match that make it not a request ("not a tower defense", "instead of a card game"). */
 const DENIED = /\b(not|no|never|without|instead of|rather than|unlike|isn't|isnt)\b[^.,;]{0,12}$/;
 
-/** The kind of game the prompt asks for that the engine cannot make, or null. */
 export function unsupportedRequest(prompt: string): Unsupported | null {
   const p = prompt.toLowerCase();
   for (const k of KINDS) {
@@ -81,16 +65,11 @@ export function unsupportedRequest(prompt: string): Unsupported | null {
 
 const genreOption = (id: string) => axisById("genre").options.find((o) => o.id === id);
 
-/** The sentence the design sheet leads with. */
 export function unsupportedNotice(u: Unsupported, genre: string): string {
   const g = genreOption(genre);
   return `We can't make ${u.asked} yet: that takes ${u.missing}, which this engine does not have. The closest we can make is "${g?.label ?? genre}": ${(g?.desc ?? "").replace(/\.$/, "")}. Pick it below or change your idea.`;
 }
 
-/**
- * The intake result for an unsupported request: the genre guess moved to the closest genre, the notice
- * the design sheet leads with, and the genre question first, asking which of the closest games to make.
- */
 export function applyUnsupported(u: Unsupported, choice: AxisChoice, questions: OnboardingQuestion[]): { choice: AxisChoice; notice: string; questions: OnboardingQuestion[] } {
   const genre = u.closest.includes(choice.genre) ? choice.genre : u.closest[0]!;
   const options = u.closest.map((id) => genreOption(id)).filter((o) => !!o).map((o) => ({ id: o!.id, label: o!.label, hint: o!.desc }));
@@ -108,16 +87,10 @@ export function applyUnsupported(u: Unsupported, choice: AxisChoice, questions: 
   };
 }
 
-/** The run's note in the job report, and the line the brief reads among the creator's choices. */
 export function unsupportedNote(u: Unsupported, genre: string): string {
   return `the prompt asked for ${u.asked}, which this engine cannot make yet (no ${u.missing}); made the closest game the creator picked: ${genreOption(genre)?.label ?? genre}`;
 }
 
-/**
- * Kinds of game the engine makes only in part (#101). The game is still made as asked, with
- * no genre moved; the sheet leads with what the creator will and will not get, before anything
- * is spent (the same IntakeOutput.notice as above).
- */
 const PARTIAL: { re: RegExp; notice: string }[] = [
   {
     re: /\b(mysteries|mystery|detectives?|whodunn?it|deduc(e|tion|tions)|murder mystery|interrogat(e|ion|ions)|inspector|sleuth|solve (the|a) (case|crime|theft|murder))\b/,
@@ -125,7 +98,6 @@ const PARTIAL: { re: RegExp; notice: string }[] = [
   },
 ];
 
-/** The notice for a request the engine makes only in part, or "" (#101). */
 export function partialNotice(prompt: string): string {
   const p = prompt.toLowerCase();
   for (const k of PARTIAL) {

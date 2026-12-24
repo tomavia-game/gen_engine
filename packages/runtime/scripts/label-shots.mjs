@@ -1,20 +1,3 @@
-// World labels at the screen edge (src/render3d/open/flesh/labelFit.ts): the open world's property and
-// job signs drawn by the real 3D renderer with a sign's anchor just inside the left and the right screen
-// edge, in the chase and the overhead camera, before (`labelfit=0`, labels drawn as they were) and after.
-// Writes small webp shots and check.json to docs/feedback/streams/b-visuals/labels/.
-//
-// The check, per shot: the camera is turned until the target sign's anchor (its bottom centre, over the
-// door) lies within EDGE px of the edge; the box each visible sign is drawn in is computed the way
-// three's sprite shader places a sprite's corners (anchor in view space plus (corner - center) x scale,
-// then projected), independently of labelFit's own maths. After: every visible sign's box lies inside the
-// viewport. Before: the target sign's box crosses the edge (the fault, shown, not asserted as a pass).
-// Then (#193) two overhead cases, before (`labelfit=0&signover=0&hudreserve=0`) and after: a sign whose
-// sightline a neighbouring building blocks (after: drawn over the world, dimmed, whole), and a sign whose
-// anchor lies under the wanted panel's corner (after: its box clear of the HUD's reserved corners).
-//
-// Needs the bundle: npx tsx scripts/build-open3d.ts open_saltmarrow (built here when missing).
-// Usage: node scripts/label-shots.mjs [--out DIR] [--port 5191]
-// Run it through scripts/heavy.sh --browser: only one headless browser may run on the machine.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -35,7 +18,6 @@ const arg = (name, def) => {
 const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/labels"));
 const port = Number(arg("port", "5191"));
 const W = 960, H = 540;
-/** How close to the edge the target sign's anchor is put, CSS px. */
 const EDGE = 8;
 const game = "open_saltmarrow";
 
@@ -62,8 +44,6 @@ const load = async (q) => {
   if (err) throw new Error(err);
 };
 
-// In the page: the city signs, the target (the sign over the door), and each visible sign's drawn box.
-// `yaw` sets the camera's heading (rig convention: 0 looks north, -y; pi/2 looks east), `turn` turns it.
 const MEASURE = ({ dx, dy, turn, yaw, frames }) => {
   const r = window.__r3, o = r.open, cam = o.cam.cam, sim = window.__sim;
   if (yaw !== undefined) r.turnCameraBy(Math.atan2(Math.sin(yaw - o.cam.yaw), Math.cos(yaw - o.cam.yaw)));
@@ -96,8 +76,6 @@ const MEASURE = ({ dx, dy, turn, yaw, frames }) => {
   e.x += 1;
   const perTile = toCss(e.project(cam)).x - a.x;
   const pe = sim.state.entities.find((x) => x.id === sim.state.player.entity);
-  // Share of the target's sightlines (foot, middle, top of the card) through a building, sampled here
-  // from the world's own solid test, independently of city.ts.
   const up = cam.up.clone().applyQuaternion(cam.quaternion).normalize();
   let hit = 0;
   for (const k of [0.15, 0.5, 0.85]) {
@@ -118,7 +96,6 @@ const measure = (o = {}) => page.evaluate(MEASURE, { dx: door.x, dy: door.y, fra
 const deg = Math.PI / 180;
 const ok3 = (a) => a.front && a.depth > 6 && a.y > H * 0.15 && a.y < H * 0.85 && a.x >= 0 && a.x <= W;
 
-/** Small turns until the target's anchor is within EDGE / 2 of `want` (keeps the turn that helps). */
 async function fine(want, m) {
   for (let i = 0; i < 80; i++) {
     const a = m.target.anchor;
@@ -130,13 +107,6 @@ async function fine(want, m) {
   return m;
 }
 
-/**
- * Chase: the player stands in the street 9 tiles along from the door and the camera looks along the
- * street, so the sign hangs at the side of the view; a sweep of headings finds the one that puts the
- * sign's anchor at the edge. Overhead (north up): the player stands beside the door, offset along the
- * street by the number of tiles that carries the sign's anchor to the edge (from its on-screen pixels
- * per tile), then small turns finish the aim.
- */
 async function aim(camera, side, fit) {
   const want = side === "left" ? EDGE / 2 : W - EDGE / 2;
   if (camera === "chase") {
@@ -186,7 +156,6 @@ try {
         await writeFile(join(out, name), Buffer.from(small, "base64"));
         const t = m2.target;
         const allIn = m2.visible.every(inside);
-        // A moved sign is drawn over the world (not cut by the building it now overlaps).
         const pass = fit ? t.visible && inside(t) && allIn && !t.depthTest : null;
         if (fit && !pass) ok = false;
         const row = { shot: name, camera, side, fit: !!fit, anchor: `${Math.round(t.anchor.x)},${Math.round(t.anchor.y)}`, targetVisible: t.visible, targetBox: r1(t), targetInside: inside(t), drawnOver: !t.depthTest, visibleSigns: m2.visible.length, allInside: allIn, pass };
@@ -195,10 +164,6 @@ try {
       }
     }
   }
-  // #193: an overhead shot where a building stands between the camera and the sign (it was cut in
-  // half), and one with the sign's anchor under the wanted panel's corner (bottom left, where the
-  // minimap cluster is). Before: `labelfit=0&signover=0&hudreserve=0`. After: the target is drawn whole,
-  // inside the viewport, outside the HUD's reserved corners, over the world, and dimmed when occluded.
   const signsAt = [...(bundle.spec.properties ?? []).map((p) => p.at), ...(bundle.spec.jobs ?? []).map((j) => j.at).filter(Boolean)];
   const doors = [...new Set(signsAt)].map((id) => bundle.world.areas.open.open.pois.find((p) => p.id === id)).filter(Boolean).map((p) => ({ id: p.id, ...(p.door ?? { x: p.x, y: p.y }) }));
   const step = (x, y) => page.evaluate(({ x, y }) => {
@@ -218,7 +183,6 @@ try {
   console.log(`  behind a building: ${behind ? `${behind.d.id} from ${behind.k} tiles south, occluded ${behind.occ}` : "none found"}`);
   const extra = [];
   if (behind && behind.occ > 0) extra.push({ name: "behind", door: behind.d, at: [behind.d.x, behind.d.y + behind.k] });
-  // Under the wanted panel: the player offset so the sign's anchor lands at 12% of the width, 80% of the height.
   {
     const d = doors.find((x) => x.id === "quay_loft") ?? doors[0];
     await load(`camera=overhead&at=${d.x},${d.y + 3}`);
@@ -239,7 +203,6 @@ try {
         s.height = Math.round((img.height * 720) / img.width);
         const g = s.getContext("2d");
         g.drawImage(img, 0, 0, s.width, s.height);
-        // The HUD's reserved corners, outlined (the harness has no HUD).
         g.strokeStyle = "rgba(255,80,80,.9)";
         g.setLineDash([6, 4]);
         g.lineWidth = 2;

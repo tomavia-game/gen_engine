@@ -1,10 +1,3 @@
-/**
- * The stage rule (acts.ts): a mission stage asks for its act after it begins. Each case is one
- * a round A game shipped with: a talk to someone already talked to, a reach of a place already
- * seen, and an escape from the law begun with stars on and nobody in sight all passed in the
- * tick the stage began. Regional quests, quests without `mission` and stages saved before the
- * rule keep the whole-game memory.
- */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Button, type Action, type GameSpec } from "@gen/spec";
 import type { Game } from "../../game";
@@ -55,12 +48,10 @@ function start(g: Game, id: string): void {
   run(g, 1);
 }
 
-/** Walk up to Benny at the depot and talk to him (he has no dialogue or shop: he nods). */
 function talkToBenny(g: Game): void {
   const sp = g.area.spawns.find((s) => s.kind === "npc" && s.ref === "benny_quill")!;
   place(g, sp.x + 0.8, sp.y);
   run(g, 60);
-  // He may have stepped about since the world placed him: stand by where he is now.
   const b = live(g).find((e) => e.kind === "npc" && e.ref === "benny_quill")!;
   expect(b).toBeDefined();
   place(g, b.x + 0.8, b.y);
@@ -84,7 +75,6 @@ describe("talk in a mission stage", () => {
     start(g, "m");
     run(g, 30);
     expect(qstate(g, "m").state).toBe("active");
-    // The guide still sends the player to him.
     expect(view(g, "m").instruction).toMatch(/Benny Quill/);
     expect(view(g, "m").target).not.toBeNull();
     talkToBenny(g);
@@ -117,7 +107,6 @@ describe("talk in a mission stage", () => {
     start(g, "m");
     talkToBenny(g);
     expect(qstate(g, "m").stage).toBe(1);
-    // A save of an engine without the rule: the record has no mark.
     const save = JSON.parse(g.save()) as { ow: { missions: { stages: Record<string, { c: Record<string, number> }> } } };
     const rec = save.ow?.missions?.stages?.m;
     expect(rec).toBeDefined();

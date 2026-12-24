@@ -1,17 +1,3 @@
-/**
- * `telemetry/lessons.json` and `LESSONS.md`: findings across games. Each lesson is one plain
- * sentence written by code from its numbers, with its sample size. A lesson exists only when
- * its numbers pass a floor (enough players and games) and say something (a rate clearly
- * worse than the rest of its group, or a plain failure such as many players never getting
- * past the first step; win rates by difficulty and length are reported either way); lessons
- * are ranked by how far they are from the norm.
- *
- * Every rate is a per-game value first and then the median across games, so one game (or one
- * sender flooding it) cannot set a lesson; the counts behind them only decide whether a gap is
- * significant. A lesson's subject is a vocabulary id or a fixed word (`isLessonSubject`) and
- * its text is built from fixed templates, the vocabulary's own words and numbers: nothing a
- * client sent can reach it.
- */
 import {
   LESSON_LENGTHS, LESSON_TEXT, Lessons, TELEMETRY_KINDS, TELEMETRY_LIMITS, isLessonSubject,
   type Lesson, type TelemetryKind,
@@ -24,15 +10,11 @@ import { histQuantile } from "./hist";
 import { bossStats, endsOf, finished, firstStage, minutesPerSession, stageRefs, type Difficulty } from "./summary";
 import { getOwn, isoDay, listQuantile, ratio, sig3 } from "./util";
 
-/** Below these a finding is not reported at all. */
 export const LESSON_FLOOR = { sessions: 20, games: 2 } as const;
-/** From these on a finding is marked "ok"; between the floor and here it is "low". */
 export const LESSON_OK = { sessions: 30, games: TELEMETRY_LIMITS.minGamesForConfidence } as const;
 export const MAX_LESSONS = 40;
-/** A rate "differs" from its group when it is at least this far off, in shares, and this many standard errors. */
 const MIN_GAP = 0.1;
 const MIN_Z = 3;
-/** Absolute floors that make a lesson worth saying on their own. */
 const FIRST_STEP_PASS = 0.8;
 const BOSS_NEVER_WON = 0.3;
 
@@ -46,7 +28,6 @@ const KIND_LABEL: Record<Kind, string> = {
   all: "all kinds of game",
 };
 
-/** What a stage of each objective type asks of the player, in plain words. */
 const OBJECTIVE_VERB: Record<string, string> = {
   reach: "go to a place", defeat: "defeat enemies or a boss", collect: "collect items", talk: "talk to someone",
   deliver: "bring items to someone", activate: "use switches or other objects", survive: "stay alive for a time",
@@ -117,7 +98,6 @@ function lesson(
   };
 }
 
-/** The kind groups: each kind with data, and "all" when more than one kind has data. */
 function groups(games: PlayedGame[]): { kind: Kind; games: PlayedGame[] }[] {
   const out: { kind: Kind; games: PlayedGame[] }[] = [];
   for (const k of TELEMETRY_KINDS) {
@@ -132,12 +112,9 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-/* ------------------------------------------------------------ objective */
-
 function objectiveLessons(games: PlayedGame[]): Candidate[] {
   const out: Candidate[] = [];
   for (const { kind, games: gs } of groups(games)) {
-    /** Per game and objective type: reached, finished, stuck, help, per-stage time ratios against the bot. */
     interface Per { reach: number; done: number; stuck: number; help: number; ratios: number[] }
     const per = new Map<string, Map<string, Per>>();
     for (const p of gs) {
@@ -202,7 +179,6 @@ function objectiveLessons(games: PlayedGame[]): Candidate[] {
         timeVsBot: r, groupTimeVsBot: r0, stuckPer: ratio(stuck, reach), helpPer: ratio(help, reach),
       };
       const sampleText = sample(drops.length, reach);
-      // Only stages that lose clearly more players than the rest are worth a designer's time.
       if (normDrop !== null && drop > normDrop && propDiffers(drop, reach, normDrop)) {
         const main = `In ${KIND_LABEL[kind]}, ${pct(drop)} of players who start a stage that asks them to ${verb} never finish it, against ${pct(normDrop)} for other stages ${sampleText}`;
         const extra = r !== null ? `it takes people a median of ${times(r)} times as long as the playtest bot` : null;
@@ -216,15 +192,6 @@ function objectiveLessons(games: PlayedGame[]): Candidate[] {
   return out;
 }
 
-/**
- * Open worlds: for an objective type, the share of mission stage attempts that end in a fail or
- * the mission being given up, against the mission stages of other types. Attempts are a stage's
- * starts (a retry starts it again). An abandon right after a fail is the same attempt, and the
- * counts cannot pair them, so abandons after fails are estimated as fails not followed by a
- * retry: ended = fails + max(0, abandons - max(0, fails - retries)), at most the attempts.
- * Same floors as every lesson, by sessions that reached such stages and games; the subject is
- * the objective's vocabulary id. Per kind of open world only (no "all" group).
- */
 function missionLessons(games: PlayedGame[]): Candidate[] {
   const out: Candidate[] = [];
   for (const kind of ["open_city", "open_survival"] as const) {
@@ -281,8 +248,6 @@ function missionLessons(games: PlayedGame[]): Candidate[] {
   }
   return out;
 }
-
-/* ----------------------------------------------------- boss, difficulty */
 
 function bossLessons(games: PlayedGame[]): Candidate[] {
   const out: Candidate[] = [];
@@ -348,8 +313,6 @@ function difficultyLessons(games: PlayedGame[]): Candidate[] {
   return out;
 }
 
-/* ----------------------------------------------------------- onboarding */
-
 function onboardingLessons(games: PlayedGame[]): Candidate[] {
   const out: Candidate[] = [];
   const pastOf = (p: PlayedGame): number | null => {
@@ -378,8 +341,6 @@ function onboardingLessons(games: PlayedGame[]): Candidate[] {
   return out;
 }
 
-/* ------------------------------------------------------------- mechanic */
-
 function causeOf(by: string, bosses: Record<string, unknown>): string {
   if (PLAIN_CAUSES.has(by)) return by;
   if (Object.prototype.hasOwnProperty.call(bosses, by)) return "boss";
@@ -387,7 +348,6 @@ function causeOf(by: string, bosses: Record<string, unknown>): string {
 }
 
 function mechanicLessons(games: PlayedGame[]): Candidate[] {
-  /** Per kind of game: per game, falls per minute by cause; minutes, sessions, falls. */
   interface K { rates: Map<string, number>[]; minutes: number; sessions: number; falls: Map<string, number> }
   const per = new Map<TelemetryKind, K>();
   for (const p of games) {
@@ -413,7 +373,6 @@ function mechanicLessons(games: PlayedGame[]): Candidate[] {
     const otherRates = others.flatMap((v) => v.rates);
     for (const cause of [...x.falls.keys()].sort()) {
       if (cause === "unknown") continue;
-      // A cause other kinds of game do not have (no bosses, no police) is no finding.
       if (!others.some((v) => (v.falls.get(cause) ?? 0) > 0)) continue;
       const r = rateOf(x.rates, cause)!;
       const r0 = rateOf(otherRates, cause)!;
@@ -424,8 +383,6 @@ function mechanicLessons(games: PlayedGame[]): Candidate[] {
   }
   return out;
 }
-
-/* --------------------------------------------------------------- length */
 
 function lengthLessons(games: PlayedGame[]): Candidate[] {
   const bucketOf = (p: PlayedGame) => LENGTHS.findIndex((l) => minutesPerSession(p.v) < l.max);
@@ -444,8 +401,6 @@ function lengthLessons(games: PlayedGame[]): Candidate[] {
   return out;
 }
 
-/* ---------------------------------------------------------------- build */
-
 export function buildLessons(accs: readonly GameAcc[], baselines: Baselines = {}, now: number, epochs: EpochMap = {}): Lessons {
   const games = playedGames(accs, baselines, epochs);
   const all = [
@@ -457,11 +412,8 @@ export function buildLessons(accs: readonly GameAcc[], baselines: Baselines = {}
     ...mechanicLessons(games),
     ...lengthLessons(games),
   ];
-  // A last guard: a subject outside the vocabulary or a character outside the plain set never ships.
   const safe = all.filter((l) => isLessonSubject(l.topic, l.subject) && LESSON_TEXT.test(l.text));
   safe.sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  // One lesson per id: an objective type can be both a drop-off and a mission finding in one
-  // kind of game, and the id ("<topic>.<subject>.<kind>") names one; the stronger one stays.
   const seen = new Set<string>();
   const unique = safe.filter((l) => !seen.has(l.id) && !!seen.add(l.id));
   const lessons = unique.slice(0, MAX_LESSONS).map(({ score: _score, ...l }) => l);
@@ -483,17 +435,15 @@ const TOPIC_TITLE: Record<Lesson["topic"], string> = {
   length: "Length of play",
 };
 
-/** The readable page of the lessons, grouped by topic in the file's ranking. */
 export function lessonsMarkdown(l: Lessons): string {
   const lines = [
     "# Lessons from play",
     "",
-    "Findings across every game with play data, written by the telemetry export from the numbers in `lessons.json`; do not edit by hand. " +
+    "Findings across every game with enough play, written by the telemetry export from the numbers in `lessons.json`; do not edit by hand. " +
       `Each finding has at least ${LESSON_FLOOR.sessions} plays in ${LESSON_FLOOR.games} games; "low confidence" means fewer than ${LESSON_OK.sessions} plays or ${LESSON_OK.games} games.`,
     "",
   ];
   if (l.generatedAt) lines.push(`Updated ${l.generatedAt.slice(0, 10)} from ${l.sessions} sessions in ${l.games} games.`, "");
-  // Said in words, so a page that rests on few or no people is not read as if scripted play fed it.
   if (l.automatedLeftOut && l.automatedLeftOut.sessions > 0) {
     lines.push(
       `Scripted play is not counted here: ${l.automatedLeftOut.sessions} automated sessions in ${l.automatedLeftOut.games} games ` +
@@ -503,9 +453,9 @@ export function lessonsMarkdown(l: Lessons): string {
   }
   if (l.lessons.length === 0) {
     lines.push(
-      `No lessons yet. A game's own numbers appear once it has been played from ${TELEMETRY_LIMITS.minPeopleForGame} addresses or on ${TELEMETRY_LIMITS.minPeopleForGame} days (an address on a day stands in for a person), ` +
-        `and a lesson needs at least ${LESSON_FLOOR.sessions} plays in ${LESSON_FLOOR.games} games` +
-        (l.sessions > 0 ? "; with the play counted so far nothing stands out." : `; so far ${l.sessions} people's sessions are counted.`),
+      `No lessons yet. A game's own numbers appear from its first play. A game counts toward lessons from ${TELEMETRY_LIMITS.minSessionsForConfidence} plays by ${TELEMETRY_LIMITS.minPeopleForConfidence} people (an address on a day stands in for a person), ` +
+        `and a lesson needs at least ${LESSON_FLOOR.sessions} plays in ${LESSON_FLOOR.games} such games` +
+        (l.sessions > 0 ? "; with the play counted so far nothing stands out." : "; so far no game has that many."),
     );
     return lines.join("\n") + "\n";
   }

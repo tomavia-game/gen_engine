@@ -1,18 +1,9 @@
-// The numbers of scripts/motion-check.mjs, from its per-frame records. Pure; tested in
-// src/render3d/open/motionMetrics.test.ts.
-//
-// A record: { f, phase, seg, ms, tick, steps, speed, sx, sy, sd (sim pose), dx, dy, dd (drawn pose),
-// app (apparent heading on screen: the directional view's sector angle, or the drawn heading
-// against the camera; null when the vehicle is not drawn), cx, cy (camera position), cyaw (camera
-// heading, sim radians; absent in 2D) }.
-
 const DEG = 180 / Math.PI;
 export const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const r2 = (v) => (v === null || v === undefined || !Number.isFinite(v) ? null : Math.round(v * 100) / 100);
 const rms = (xs) => (xs.length ? Math.sqrt(xs.reduce((s, x) => s + x * x, 0) / xs.length) : null);
 const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 
-/** Frames where the apparent heading steps by more than `limit` radians, per second of the phase, and the largest step (degrees). */
 export function headingJumps(frames, limit = 10 / DEG, skip = new Set()) {
   let n = 0, max = 0, secs = 0;
   for (let i = 1; i < frames.length; i++) {
@@ -27,7 +18,6 @@ export function headingJumps(frames, limit = 10 / DEG, skip = new Set()) {
   return { perSec: secs ? n / secs : null, maxDeg: max * DEG, count: n };
 }
 
-/** Second difference of a 2D track per frame: RMS (tiles) and the mean travel per frame. */
 export function jitter(frames, kx, ky) {
   const d2 = [], step = [];
   for (let i = 2; i < frames.length; i++) {
@@ -41,10 +31,6 @@ export function jitter(frames, kx, ky) {
   return { rms: j, travel: s, rel: s ? j / s : null };
 }
 
-/**
- * Frames that drew nearly the same position as the frame before (under half the mean travel:
- * "dup") or jumped ahead (over one and a half times it: "skip"), and how many sim steps the frames ran.
- */
 export function judder(frames) {
   const step = [];
   for (let i = 1; i < frames.length; i++) {
@@ -58,15 +44,11 @@ export function judder(frames) {
   return { dup: step.filter((s) => s < m * 0.5).length, skip: step.filter((s) => s > m * 1.5).length, frames: step.length, steps };
 }
 
-/** Camera heading against the vehicle's (sim) heading during a turn, the overshoot after it, and its smoothness. */
 export function cameraFollow(turn, settle, moving) {
   if (!turn.length || turn[0].cyaw === undefined) return null;
-  // Skip the first half second of the turn: that is the camera starting to follow, not the steady lag.
   const steady = turn.slice(Math.floor(turn.length / 6));
   const err = steady.map((f) => wrap(f.cyaw - f.sd));
   const sign = Math.sign(mean(err) || 1);
-  // Overshoot: the camera past the heading after the turn, while the car runs straight (a wall
-  // deflection that turns the car again ends the window: lagging that is not overshoot).
   const calm = [];
   for (let i = 0; i < settle.length; i++) {
     if (i > 0 && Math.abs(wrap(settle[i].sd - settle[i - 1].sd)) > 0.3 / DEG) break;
@@ -83,11 +65,6 @@ export function cameraFollow(turn, settle, moving) {
   };
 }
 
-/**
- * Input delay after a keydown landed before frame `k`: frames until the first sim step whose input
- * differs from the step before, and until the drawn vehicle and the camera respond (`what` "move":
- * their positions; "turn": their headings).
- */
 export function inputDelay(frames, steps, k, what) {
   const before = steps.filter((s) => s.f < k).at(-1);
   const first = steps.find((s) => s.f >= k && (!before || s.mx !== before.mx || s.my !== before.my || s.b !== before.b));
@@ -100,7 +77,6 @@ export function inputDelay(frames, steps, k, what) {
         const moved = what === "move" ? Math.hypot(f.dx - base.dx, f.dy - base.dy) > 1e-3 : Math.abs(wrap(f.dd - base.dd)) > 0.2 / DEG;
         if (moved) drawn = f.f - k;
       }
-      // The camera: its position for the throttle, its heading for the steering.
       const camMoved = what === "move" ? f.cx !== undefined && Math.hypot(f.cx - base.cx, f.cy - base.cy) > 1e-3 : f.cyaw !== undefined && Math.abs(wrap(f.cyaw - base.cyaw)) > 0.2 / DEG;
       if (cam === null && camMoved) cam = f.f - k;
     }
@@ -113,7 +89,6 @@ export function summarise({ view, main, judder: rates }) {
   const turn = ph("turn"), slalom = ph("slalom"), settle = ph("settle"), cruise = ph("cruise");
   const drawnSeen = main.frames.some((f) => f.app !== null && f.app !== undefined);
   const crashes = main.events.filter((e) => e.t === "crash");
-  // A crash turns the car in the sim (a glancing hit swings it along the wall): not the renderer's doing.
   const near = new Set();
   for (const e of crashes) for (let f = e.f - 2; f <= e.f + 20; f++) near.add(f);
   const out = {
@@ -139,7 +114,6 @@ export function summarise({ view, main, judder: rates }) {
   return out;
 }
 
-/** The markdown table of a report (one row per view). */
 export function table(report) {
   const rows = [
     `### ${report.game} (seed ${report.seed}, ${report.vehicle}, ${report.label})`,

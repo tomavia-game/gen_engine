@@ -1,8 +1,3 @@
-/**
- * Top-view navigation: grid A* over the live collision with door and gate
- * awareness, then string-pulled steering along the path with stuck recovery
- * (attack a breakable in the way, open a plain door, replan).
- */
 import { Button, DT, NO_INPUT, Tile, TOP, type InputFrame } from "@gen/spec";
 import { AStar, LiveGrid } from "./grid";
 import type { GateRef } from "./knowledge";
@@ -12,18 +7,11 @@ import type { Bot } from "./bot";
 export interface DoorCell {
   gate?: GateRef;
   ref: string;
-  /** The room whose seal closes this door ("" for none). */
   room: string;
 }
 
 const BODY_HW = 0.35;
 const BODY_HH = 0.3;
-/**
- * Hazard routing (#99). A hazard cell costs as much as a long detour, and a cell beside one costs
- * a little more than open floor, so the path takes a free lane with room on both sides when one
- * exists instead of hugging spikes (where a corner, a knockback or a hazard return puts the body
- * back on them). Crossing a hazard stays possible when it is the only way.
- */
 const HAZARD_COST = 40;
 const NEAR_HAZARD_COST = 2;
 const PUT_BACK = 0.3;
@@ -38,11 +26,9 @@ export class TopNav {
   private lastPos = { x: 0, y: 0, t: 0 };
   private seenAt: { x: number; y: number; t: number } | null = null;
   private stuckN = 0;
-  /** Cells (index) the bot treats as blocked after getting stuck on them. */
   private avoid = new Map<number, number>();
   private sig = "";
   private doorCells = new Map<number, DoorCell>();
-  /** Cells next to a hazard (8-neighbourhood), rebuilt with the grid. */
   private nearHazard = new Uint8Array(0);
   lastNote = "";
   private failAt: { x: number; y: number; t: number } | null = null;
@@ -53,7 +39,6 @@ export class TopNav {
     this.refresh(true);
   }
 
-  /** Rebuild the live grid when doors or walls change. */
   refresh(force = false): void {
     const a = this.bot.area;
     const sig = this.bot.doorSignature();
@@ -81,7 +66,7 @@ export class TopNav {
     const door = this.doorCells.get(i);
     if (door) {
       if (t !== Tile.Solid) return 1;
-      if (!door.gate) return 2; // a plain door: open it by hand
+      if (!door.gate) return 2;
       if (gates === "any" || this.bot.canPassGate(door.gate)) return 3;
       return Infinity;
     }
@@ -141,7 +126,6 @@ export class TopNav {
     return { ok: true, blockers };
   }
 
-  /** Is the straight move between two points clear for the body? */
   private clear(a: Point, b: Point): boolean {
     const d = Math.hypot(b.x - a.x, b.y - a.y);
     const n = Math.ceil(d / 0.25);
@@ -157,7 +141,6 @@ export class TopNav {
     return true;
   }
 
-  /** Steer toward (x, y) until within r. */
   drive(x: number, y: number, r: number, _exit = false): Drive {
     this.refresh();
     const bot = this.bot;
@@ -168,7 +151,6 @@ export class TopNav {
     const seen = this.seenAt;
     if (seen && Math.hypot(p.x - seen.x, p.y - seen.y) > PUT_BACK + (t - seen.t) * TOP.dashSpeed * DT) this.planT = -999;
     this.seenAt = { x: p.x, y: p.y, t };
-    // A goal that just proved unreachable is not planned again every tick (a whole-map A* twice).
     if (this.failAt && Math.abs(this.failAt.x - x) < 0.5 && Math.abs(this.failAt.y - y) < 0.5 && t - this.failAt.t < 45) {
       return dist < 1.6 ? this.straight(x, y) : { kind: "unreachable", note: this.lastNote };
     }
@@ -181,13 +163,11 @@ export class TopNav {
         this.lastNote = res.blockers.length ? `blocked by ${res.blockers.map((b) => `${b.kind} ${b.ref}`).join(", ")}` : `no walkable path from ${p.x.toFixed(1)},${p.y.toFixed(1)} to ${x.toFixed(1)},${y.toFixed(1)}`;
         bot.reportBlockers(res.blockers);
         this.failAt = { x, y, t };
-        // Close enough that the rest is a straight walk (for example onto an object's own cell).
         if (dist < 1.6) return this.straight(x, y);
         return { kind: "unreachable", note: this.lastNote };
       }
       bot.reportBlockers([]);
     }
-    // Stuck: not moving for a while.
     if (t - this.lastPos.t >= 30) {
       const moved = Math.hypot(p.x - this.lastPos.x, p.y - this.lastPos.y);
       this.lastPos = { x: p.x, y: p.y, t };
@@ -199,7 +179,6 @@ export class TopNav {
       } else this.stuckN = 0;
     }
     for (const [c, at] of this.avoid) if (t - at > 600) this.avoid.delete(c);
-    // Advance along the path, skipping to the farthest clearly visible waypoint.
     while (this.idx < this.path.length && Math.hypot(this.path[this.idx]!.x - p.x, this.path[this.idx]!.y - p.y) < 0.35) this.idx++;
     let k = this.idx;
     for (let j = Math.min(this.path.length - 1, this.idx + 8); j > this.idx; j--) {
@@ -211,7 +190,6 @@ export class TopNav {
     this.idx = k;
     const wp = this.path[k] ?? { x, y };
     const input = this.toward(wp.x, wp.y);
-    // Something solid right ahead: a breakable to smash or a plain door to open.
     const ahead = this.blockAhead(p, wp);
     if (ahead) {
       const door = this.doorCells.get(ahead.cell);
@@ -252,7 +230,6 @@ export class TopNav {
     return null;
   }
 
-  /** Grid A* distance in cells (for planning decisions); Infinity when unreachable. */
   distance(x: number, y: number): number {
     const res = this.plan(x, y, 0.5);
     this.planT = -999;

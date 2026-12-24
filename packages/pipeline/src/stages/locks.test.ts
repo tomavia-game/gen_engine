@@ -1,7 +1,3 @@
-/**
- * Locks on the regional ladder (#67): the narrow open leaves other regions' locks alone, and no
- * rung that opens locks leaves a key to nothing or a line promising one.
- */
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -17,7 +13,6 @@ const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
 const errors = (s: GameSpec) => staticCheck(s).issues.filter((i) => i.severity === "error" && !i.fixed && i.code !== "checklist.fail");
 const gates = (s: GameSpec) => [...s.regions.flatMap((r) => r.connections.filter((c) => c.gate && c.gate.kind !== "boss").map((c) => `${r.id}->${c.to}`)), ...s.objects.filter((o) => o.gate && o.gate.kind !== "boss").map((o) => o.id)];
 const keyIds = (s: GameSpec) => s.items.filter((i) => i.kind === "key").map((i) => i.id);
-/** What may still ask for a key: a gate, or a quest step that collects or delivers it. */
 const keyUses = (s: GameSpec) => new Set([...s.regions.flatMap((r) => r.connections.map((c) => c.gate?.ref)), ...s.objects.map((o) => o.gate?.ref), ...s.quests.flatMap((q) => q.stages.map((st) => st.objective.ref))].filter(Boolean));
 
 describe("the narrow open (#67)", () => {
@@ -47,7 +42,6 @@ describe("no key to nothing after a rung that opens locks (#67)", () => {
         const uses = keyUses(out);
         for (const k of keyIds(out)) expect(uses.has(k), k).toBe(true);
         const goneKeys = authored.items.filter((i) => i.kind === "key" && !out.items.some((x) => x.id === i.id)).map((i) => i.name);
-        // Lanternfox's keys open only doors; Emberwake's is also a step of the main quest, so it stays.
         if (fx === "top_lanternfox") expect(goneKeys.length).toBeGreaterThan(0);
         refreshText(out, authored);
         const stale = staleNameIssues(out, goneNames(authored, out));
@@ -77,7 +71,6 @@ describe("no key to nothing after a rung that opens locks (#67)", () => {
     const authored = clone(FIXTURES.top_lanternfox!);
     const out = openFix.apply(clone(authored)).spec;
     const changes = creatorChanges(authored, out);
-    // The opened lock is said once, by lockLines (#48); the key that went with it has its own line (#67).
     expect(changes).toContainEqual('The way to "The Mill Cellars" no longer needs the Cellar Key: it was opened to make the game playable.');
     expect(changes.filter((l) => /Mill Cellars/.test(l) && /no longer needs/.test(l))).toHaveLength(1);
     expect(changes).toContainEqual(expect.stringMatching(/^Keys? (was|were) cut because no lock needs (it|them) any more: .+\.$/));

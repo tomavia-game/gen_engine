@@ -1,15 +1,3 @@
-/**
- * side_hub: interconnected chambers on several floors. A random spanning tree
- * over a grid of chambers gives the main path (entry to the farthest chamber)
- * and side branches; a few extra adjacencies become loops. Main beats are laid
- * along the main path; treasure, secrets and key nooks prefer side branches.
- * Side branches entered through an ability are physically gated (a raised
- * doorway for double jump, a spike pit for dash, a bare shaft for wall jump),
- * and loops are backtracking shortcuts: a door that opens from its far side.
- *
- * Horizontal neighbours share a doorway at floor level; vertical neighbours a
- * ladder through the slab (inside a closet with a door when that edge is gated).
- */
 import { GEN_OWN_GATES, GEN_OWN_SHAFT, GEN_SECRET_HOLLOW, GEN_SHUT_ROOMS, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { INDOOR, SIZE_MUL } from "../content";
@@ -22,14 +10,6 @@ import { SideKit } from "./kit";
 import { exitGateFor } from "./linear";
 import { sideReach, sideTouch } from "../check/side";
 
-/**
- * A shortcut is opened from its far side, which must be the side the player
- * reaches first. Walk the stage from its arrival with every gated door shut,
- * opening shortcuts whose levers are in reach; a shortcut whose lever is out of
- * reach while one side of its door is reachable gets its lever moved to that
- * side. Repeat until settled. A shortcut can then never be a locked door on the
- * only way forward.
- */
 function fixShortcutLevers(kit: SideKit, edges: Edge[]) {
   const b = kit.b;
   const cuts = edges.filter((e) => e.kind === "shortcut" && e.doorUid && e.switchUid);
@@ -94,7 +74,6 @@ interface Cell {
   beats: { beat: BeatRef; index: number }[];
   hosts: HostSet[];
   main: boolean;
-  /** Main-path order, or the order of the main cell it hangs off. */
   order: number;
   extras: ("key" | "flag" | "treasure" | "secret")[];
   nookItem?: string;
@@ -108,7 +87,6 @@ interface Edge {
   gate?: GateSpec;
   doorRef?: string;
   ability?: string;
-  /** Shortcut bookkeeping, for moving its lever to the side the player reaches first. */
   doorUid?: string;
   switchUid?: string;
   wx?: number;
@@ -129,12 +107,10 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   kit.ceiling = true;
   const hostPlan = planHosts(spec, kit.content, "side");
 
-  /* ------------------------------------------------------------ the graph */
   const cells: Cell[] = [];
   for (let j = 0; j < F; j++) for (let i = 0; i < C; i++) cells.push({ i, j, id: cells.length, beats: [], hosts: [], main: false, order: 0, extras: [] });
   const at = (i: number, j: number) => (i >= 0 && j >= 0 && i < C && j < F ? cells[j * C + i] : undefined);
   const nbrs = (c: Cell) => [at(c.i - 1, c.j), at(c.i + 1, c.j), at(c.i, c.j - 1), at(c.i, c.j + 1)].filter((x): x is Cell => !!x);
-  // Entry: bottom row, left or right.
   const entry = at(rng.chance(0.5) ? 0 : C - 1, F - 1)!;
   const parent = new Map<number, number>([[entry.id, -1]]);
   const stack = [entry];
@@ -143,13 +119,11 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     const c = stack[stack.length - 1]!;
     const free = nbrs(c).filter((n) => !parent.has(n.id));
     if (!free.length) { stack.pop(); continue; }
-    // Prefer horizontal moves so floors read as wide halls.
     const n = rng.weighted(free, (x) => (x.j === c.j ? 3 : 1));
     parent.set(n.id, c.id);
     treeEdges.push([c.id, n.id]);
     stack.push(n);
   }
-  // Main path: entry to the deepest cell, ending on the top floor when possible.
   const depth = new Map<number, number>([[entry.id, 0]]);
   for (const [a, c] of treeEdges) depth.set(c, depth.get(a)! + 1);
   const goal = cells.reduce((best, c) => {
@@ -160,16 +134,13 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   const path: Cell[] = [];
   for (let id = goal.id; id !== -1; id = parent.get(id)!) path.unshift(cells[id]!);
   path.forEach((c, k) => { c.main = true; c.order = k; });
-  // Side cells inherit the order of the main cell they hang off.
   const orderOf = (c: Cell): number => (c.main ? c.order : orderOf(cells[parent.get(c.id)!]!));
   for (const c of cells) if (!c.main) c.order = orderOf(c) + 0.5;
 
-  /* ------------------------------------------------------------- beats */
   const beats = region.beats;
   const mainBeats = beats.map((beat, index) => ({ beat, index })).filter((x) => x.beat.beat !== "exit");
   const side = cells.filter((c) => !c.main).sort((a, z) => a.order - z.order);
   const offPath = new Set(["secret", "treasure"]);
-  // Off-path beats go to side cells whose main anchor comes no later than the beat's position.
   const mainList: { beat: BeatRef; index: number }[] = [];
   for (const m of mainBeats) {
     if (offPath.has(m.beat.beat) && !isAbilityTreasure(spec, m.beat)) {
@@ -179,7 +150,6 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     }
     mainList.push(m);
   }
-  // Spread main beats over the path in order; the entry cell gets the first.
   mainList.forEach((m, k) => {
     const c = path[Math.min(path.length - 1, Math.floor((k * path.length) / Math.max(1, mainList.length)))]!;
     c.beats.push(m);
@@ -191,13 +161,11 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     if (e.kind === "door" && e.ref) c.beats.push({ beat: { beat: "key_door", ref: e.ref }, index: e.before });
   }
 
-  /* ------------------------------------------------------------- edges */
   const edges: Edge[] = treeEdges.map(([a, c]) => ({ a, b: c, kind: "open" as const }));
   const usedKeys = new Set<string>();
   const placedDoors: GateSpec[] = [];
   const exitDoors: { gate: GateSpec; doorRef: string }[] = [];
   const lateLeaves: { leaf: Cell; from: Cell; beat: { beat: BeatRef; index: number }; at: string }[] = [];
-  // Key doors gate the main edge into the cell holding the key_door beat.
   for (const c of path) for (const m of c.beats) {
     if (m.beat.beat !== "key_door" && m.beat.beat !== "puzzle") continue;
     const e = edges.find((x) => x.b === c.id && x.kind === "open");
@@ -209,14 +177,10 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       if (o?.gate && !hostPlan.doorOfBeat.has(m.index)) { gate = { kind: o.gate.kind, ref: o.gate.ref, n: o.gate.n }; doorRef = o.id; }
       else { const dp = keyDoorPlan(ctx, kit.content, hostPlan, m.index, m.beat, usedKeys); gate = dp.gate; doorRef = dp.doorRef; nook = dp.nook; }
     }
-    // A spec door with the same gate as a forward exit belongs in front of that exit: on the main path it
-    // would lock the player out of the way to what opens it (for example a boss door before that boss's exit).
     if (doorRef && plan.exits.some((x) => !x.back && x.gate && sameGate(gateSpec(x.gate)!, gate))) {
       exitDoors.push({ gate, doorRef });
       continue;
     }
-    // A gate the player cannot open yet (its items come from regions beyond this one)
-    // must never stand on the main path: it closes a side branch holding what it guards.
     const sameRegionKey = gate.kind === "key" && spec.objects.some((o) => o.region === region.id && o.item === gate.ref && o.type !== "door");
     if (!nook && !sameRegionKey && !gateReady(ctx, gate, m.index)) {
       const leaf = cells.find((x) => !x.main && !edges.some((y) => y.a === x.id) && !x.beats.length && !x.extras.length && !lateLeaves.some((l) => l.leaf === x));
@@ -231,14 +195,12 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     e.kind = "door"; e.gate = gate; e.doorRef = doorRef;
     placedDoors.push(gate);
     if (nook) {
-      // The key waits in a side cell reachable before this door, else an earlier main cell.
       const before = cells.filter((x) => !x.main && x.order < c.order && !x.extras.length);
       const host = before.length ? rng.pick(before) : path[Math.max(0, c.order - 1)]!;
       host.extras.push(nook.item ? "key" : "flag");
       host.nookItem = nook.item; host.nookFlag = nook.flag;
     }
   }
-  // Late gates: what the door guards (its landmark and the beats and objects there) moves behind it.
   for (const { leaf, from, beat, at } of lateLeaves) {
     const bi = from.beats.indexOf(beat);
     if (bi >= 0) { from.beats.splice(bi, 1); from.hosts.splice(bi, 1); }
@@ -246,7 +208,6 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     for (const c of cells) {
       const k = c.hosts.findIndex((h) => h.landmarks.includes(at));
       if (k < 0) continue;
-      // Only the set piece moves behind the gate; NPCs and objects stay where they were, as they may open it.
       const h = c.hosts[k]!;
       const behind = { landmarks: h.landmarks, npcs: [] as string[], objects: [] as string[] };
       c.hosts[k] = { landmarks: [], npcs: h.npcs, objects: h.objects };
@@ -254,17 +215,14 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       break;
     }
   }
-  // Ability-gated side branches: the first edge into a side subtree.
   for (const e of edges) {
     if (e.kind !== "open") continue;
     const a = cells[e.a]!, c = cells[e.b]!;
     if (!a.main || c.main) continue;
-    // Only abilities held on entry: a side gate must never depend on what lies behind it.
     const abil = plan.abilities;
     const options = ["double_jump", "dash", "wall_jump"].filter((x) => abil.includes(x) && (x !== "wall_jump" || c.j !== a.j) && (x === "wall_jump" || c.j === a.j) && (x !== "dash" || a.j === F - 1));
     if (options.length && rng.chance(0.7)) { e.kind = "ability"; e.ability = rng.pick(options); }
   }
-  // Loops: extra adjacencies between cells far apart along the tree become shortcuts.
   const has = (x: number, y: number) => edges.some((e) => (e.a === x && e.b === y) || (e.a === y && e.b === x));
   const loops = Math.max(1, Math.round(C * F / 5));
   let made = 0;
@@ -280,15 +238,12 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     }
   }
 
-  /* -------------------------------------------------------- geometry */
   const box = (c: Cell) => ({ x0: c.i * CW + 1, x1: (c.i + 1) * CW - 1, top: c.j * CH + 1, floor: (c.j + 1) * CH });
   for (const c of cells) { const r = box(c); b.fill(r.x0, r.top, r.x1 - r.x0, r.floor - r.top, Tile.Empty, 0); }
   const keepClear: { x0: number; x1: number; y0: number; y1: number }[] = [];
   const sideOpen = (cell: Cell, d: number) => edges.some((e) => (e.a === cell.id || e.b === cell.id) && cells[e.a === cell.id ? e.b : e.a]!.j === cell.j && cells[e.a === cell.id ? e.b : e.a]!.i === cell.i + d) || (cell === entry && (cell.i === 0 ? -1 : 1) === d) || (cell === goal && (goal.i === 0 ? -1 : goal.i === C - 1 ? 1 : 0) === d);
   const shuts = (spec.meta.gen ?? 1) >= GEN_SHUT_ROOMS;
   for (const e of edges) carveEdge(kit, cells[e.a]!, cells[e.b]!, e, box, keepClear, spec, sideOpen);
-  // Some open neighbours merge into wide halls: the shared wall becomes a
-  // lintel, so chamber sizes vary.
   for (const e of edges) {
     const a = cells[e.a]!, c = cells[e.b]!;
     if (e.kind !== "open" || a.j !== c.j || !rng.chance(0.35)) continue;
@@ -297,7 +252,6 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     b.fill(l.x1, l.top + 2, 2, l.floor - l.top - 2, Tile.Empty, 0);
   }
 
-  // Entry and exits.
   const eb = box(entry);
   const entrySide = entry.i === 0 ? "L" : "R";
   const ax = entrySide === "L" ? eb.x0 + 2.5 : eb.x1 - 2.5;
@@ -314,15 +268,12 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   }
   const gb = box(goal);
   const forward = plan.exits.filter((e) => !e.back);
-  // The way on leaves through the outer wall nearest the goal cell (or the roof).
   const goalSide: "L" | "R" | "T" = goal.i === 0 ? "L" : goal.i === C - 1 ? "R" : "T";
   const ownGates = (spec.meta.gen ?? 1) >= GEN_OWN_GATES;
   const jEnd = kit.jumper(abilitiesAt(spec, plan, beats.length));
   forward.forEach((e, k) => {
     let rect: { x: number; y: number; w: number; h: number };
     let anchor: { x: number; y: number };
-    // One outer doorway per goal cell: further exits leave through their own roof shafts, so no two
-    // exits share a rect (the sim takes the first exit whose rect holds the player).
     const exitSide = goalSide !== "T" && k > 0 ? "T" : goalSide;
     if (exitSide === "T") {
       const want = gb.x0 + 4 + (goalSide === "T" ? k : k - 1) * 5;
@@ -341,18 +292,15 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       keepClear.push({ x0: goalSide === "L" ? gb.x0 - 1 : gb.x1 - 8, x1: goalSide === "L" ? gb.x0 + 8 : gb.x1 + 1, y0: gb.floor - 8, y1: gb.floor });
     }
     const g = gateSpec(e.gate);
-    // A roof exit that is not the first carries its own gate (exitGateFor), so it needs a door only for a key.
     const needDoor = exitSide !== "T" || (!ownGates && (goalSide === "T" || g?.kind === "key"));
     const passed = placedDoors.some((p) => sameGate(p, g));
     const own = g ? exitDoors.find((d) => sameGate(d.gate, g)) : undefined;
     if (g && own && !placedDoors.some((p) => sameGate(p, g))) {
-      // The spec's own door for this gate stands at this exit: across the top of a roof exit's shaft (a hatch
-      // under the exit, so it blocks the climb and not the floor), else in the outer doorway.
       if (exitSide === "T") b.spawn("object", own.doorRef, rect.x + 1.5, rect.y + 2, { props: { w: 3, h: 1, gate: { ...g } } });
       else kit.door(goalSide === "L" ? gb.x0 - 0.5 : gb.x1 + 0.5, gb.floor, g, {}, own.doorRef);
       placedDoors.push(g);
     } else if (g && needDoor && !placedDoors.some((p) => sameGate(p, g))) {
-      if (g.kind === "ability" && exitSide !== "T" && raisedSill(kit, g.ref, jEnd, goalSide === "L" ? gb.x0 : gb.x1 - 1, gb.floor)) { /* sill built */ }
+      if (g.kind === "ability" && exitSide !== "T" && raisedSill(kit, g.ref, jEnd, goalSide === "L" ? gb.x0 : gb.x1 - 1, gb.floor)) { }
       else if (exitSide !== "T") kit.door(goalSide === "L" ? gb.x0 - 0.5 : gb.x1 + 0.5, gb.floor, g);
       else kit.door(anchor.x - 2.5, gb.floor, g);
       placedDoors.push(g);
@@ -376,13 +324,11 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     }
   }
 
-  /* ----------------------------------------------------------- interiors */
   for (const c of [...path, ...side]) {
     const r = box(c);
     const j = kit.jumper(abilitiesAt(spec, plan, beatIndexAt(c, beats.length, path.length)));
     furnish(kit, c, r, keepClear, j.H);
     {
-      // A coin on each upper platform: a hint that the high line is worth it.
       const pts: { x: number; y: number }[] = [];
       for (let y = r.top + 2; y < r.floor - 1; y++) for (let x = r.x0; x < r.x1; x++) if (b.get(x, y) === Tile.OneWay && b.get(x - 1, y) !== Tile.OneWay) pts.push({ x: x + 1.5, y });
       kit.trail(pts);
@@ -393,14 +339,12 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     if (c.extras.includes("key") && c.nookItem) { const p = ownSpot(kit, r, rng.pick([r.x0 + 3.5, r.x1 - 3.5])); kit.chest(p.x, p.y, c.nookItem); }
     if (c.extras.includes("flag") && c.nookFlag) { const p = ownSpot(kit, r, (r.x0 + r.x1) / 2); kit.object("switch", p.x, p.y, { flag: c.nookFlag }); }
     if (!c.beats.length && !c.extras.length && c !== entry) {
-      // Unassigned rooms still hold something: a guard or a little loot.
       if (kit.content.enemies.length && rng.chance(0.6)) kit.enemies(Math.max(1, kit.content.count(1.5)), r.x0 + 2, r.x1 - 2, { y0: r.top + 1, y1: r.floor + 1 });
       else { const it = kit.content.secretItem(); if (it) b.spawn("pickup", it, (r.x0 + r.x1) / 2, r.floor); }
     }
     kit.zone({ x0: r.x0, x1: r.x1, y0: r.top, y1: r.floor, beat: c.beats[0]?.beat.beat ?? "room", mood: c.beats.some((m) => ["rest", "npc", "shop", "intro"].includes(m.beat.beat)) ? "calm" : "tense" });
   }
   if (shuts) shutRooms(kit, cells, edges, goal, box);
-  // Route: the main path, cell by cell along the floors.
   for (const c of path) { const r = box(c); b.waypoint((r.x0 + r.x1) / 2, r.floor); }
   fixShortcutLevers(kit, edges);
   decorateSide(kit);
@@ -412,7 +356,6 @@ function isAbilityTreasure(spec: LayoutCtx["spec"], beat: BeatRef): boolean {
   return !!it && (it.kind === "ability" || it.kind === "key");
 }
 
-/** The beat index whose abilities apply in a cell: proportional to its place on the path. */
 function beatIndexAt(c: Cell, nBeats: number, pathLen: number): number {
   const first = c.beats[0]?.index;
   if (first !== undefined) return first;
@@ -425,17 +368,14 @@ function carveEdge(kit: SideKit, a: Cell, c: Cell, e: Edge, box: (c: Cell) => Bo
   const b = kit.b;
   const ra = box(a), rc = box(c);
   if (a.j === c.j) {
-    // Doorway through the shared wall at floor level.
     const [l, r] = a.i < c.i ? [ra, rc] : [rc, ra];
-    const wx = l.x1; // two wall columns: l.x1 and r.x0 - 1
+    const wx = l.x1;
     const fl = l.floor;
     b.fill(wx, fl - 3, 2, 3, Tile.Empty, 0);
     keep.push({ x0: wx - 3, x1: wx + 5, y0: fl - 5, y1: fl });
     if (e.kind === "door" || e.kind === "shortcut") {
       const d = kit.door(wx + 0.5, fl, e.gate, {}, e.doorRef);
       if (e.kind === "shortcut" && e.gate) {
-        // The lever goes on the far (later) side, so the door opens on the way back;
-        // fixShortcutLevers moves it if that side is not the one reached first.
         const far = cells(a, c).far;
         const fr = box(far);
         const sx = fr.x0 > wx ? wx + 4 : wx - 3;
@@ -447,12 +387,10 @@ function carveEdge(kit: SideKit, a: Cell, c: Cell, e: Edge, box: (c: Cell) => Bo
       abilityDoorway(kit, e.ability, a, c, wx, fl, toward, spec);
     }
   } else {
-    // Ladder through the slab; a closet with a door when gated, a bare shaft for wall jump.
     const [up, down] = a.j < c.j ? [ra, rc] : [rc, ra];
     const shaft = e.kind === "ability" && e.ability === "wall_jump";
     const door = e.kind === "door" || e.kind === "shortcut";
     const lower = a.j > c.j ? a : c, upper = a.j > c.j ? c : a;
-    // A door closet hugs a side wall with no doorway, in the lower cell or else the upper one.
     let host = down, hostCell = lower, dir = -1;
     if (door) {
       const opts: [Box, Cell, number][] = [[down, lower, -1], [down, lower, 1], [up, upper, -1], [up, upper, 1]];
@@ -466,7 +404,6 @@ function carveEdge(kit: SideKit, a: Cell, c: Cell, e: Edge, box: (c: Cell) => Bo
     if (!shaft) for (let y = up.floor; y < down.floor; y++) b.set(hx, y, Tile.Ladder);
     keep.push({ x0: hx - 4, x1: hx + 5, y0: up.top, y1: down.floor });
     if (shaft) {
-      // A free-standing chimney in the lower cell, open at the bottom on both sides.
       b.fill(hx - 2, down.top, 1, down.floor - 3 - down.top, Tile.Solid);
       b.fill(hx + 2, down.top, 1, down.floor - 3 - down.top, Tile.Solid);
     } else if (door) {
@@ -482,7 +419,6 @@ function cells(a: Cell, c: Cell): { near: Cell; far: Cell } {
   return a.order > c.order ? { near: c, far: a } : { near: a, far: c };
 }
 
-/** Gate a doorway so only one ability gets through: a high sill, or a spike pit before it. */
 function abilityDoorway(kit: SideKit, ability: string, a: Cell, c: Cell, wx: number, fl: number, toward: number, spec: LayoutCtx["spec"]) {
   const b = kit.b;
   const abil = kit.plan.abilities.includes(ability) ? kit.plan.abilities : [...kit.plan.abilities, ability];
@@ -491,17 +427,13 @@ function abilityDoorway(kit: SideKit, ability: string, a: Cell, c: Cell, wx: num
   if (ability === "double_jump") {
     const rise = maxRise(full, 1) + 1;
     if (!canJump(j, 1, rise) || rise > CH - 6) return;
-    // Raise both wall columns into a sill; the doorway sits on top of it.
     b.fill(wx, fl - 4 - rise, 2, 4, Tile.Empty, 0);
     b.fill(wx, fl - rise, 2, rise, Tile.Solid);
-    // The far side gets a ladder down so the way back is easy.
     const lx = toward > 0 ? wx + 2 : wx - 1;
     for (let y = fl - rise; y < fl; y++) b.set(lx, y, Tile.Ladder);
   } else if (ability === "dash") {
     const need = maxGapAt(full, 0) + 2;
-    // A real pit only fits on the bottom floor, above the area's footing.
     if (!canJump(j, need, 0) || fl + 3 >= kit.H) return;
-    // A tall doorway so a dash at the top of the jump fits through.
     b.fill(wx, fl - 6, 2, 6, Tile.Empty, 0);
     const start = toward > 0 ? wx - (need - 1) : wx + 2;
     for (let x = start; x < start + need - 1; x++) {
@@ -512,7 +444,6 @@ function abilityDoorway(kit: SideKit, ability: string, a: Cell, c: Cell, wx: num
   void a; void c;
 }
 
-/** Ability gate on the exit doorway: a sill only double jump clears. */
 function raisedSill(kit: SideKit, ability: string, j: ReturnType<SideKit["jumper"]>, wx: number, fl: number): boolean {
   if (ability !== "double_jump" || !j.has(ability)) return false;
   const full = fullJumper(kit.spec.player, j.abilities.filter((x) => x !== ability));
@@ -595,7 +526,6 @@ function carveHollow(kit: SideKit, r: Box, dir: -1 | 1, keep: { x0: number; x1: 
   return at;
 }
 
-/** Interior structure: a few ledges and blocks that never crowd doorways or ladders. */
 function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; y0: number; y1: number }[], jumpH: number) {
   const b = kit.b;
   const rng = kit.rng;
@@ -608,16 +538,13 @@ function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; 
     const y = r.floor - rise;
     if (blocked(x - 1, x + w + 1, y)) continue;
     b.fill(x, y, w, 1, Tile.OneWay);
-    // A second tier stepping off the first.
     const x2 = rng.chance(0.5) ? x + w - 1 : x - w + 1;
     const y2 = y - rise;
     if (y2 > r.top + 3 && x2 > r.x0 + 1 && x2 + w < r.x1 - 1 && !blocked(x2 - 1, x2 + w + 1, y2) && rng.chance(0.6)) b.fill(x2, y2, w, 1, Tile.OneWay);
   }
-  // One architectural feature per chamber so no two rooms read the same.
   const f0 = rng.int(0, 3);
   for (const feature of [f0]) {
   if (feature === 0) {
-    // A terrace: a raised shelf against one wall, one step up, with a ledge over it.
     const w = rng.int(5, 7);
     const left = rng.chance(0.5);
     const x = left ? r.x0 + 1 : r.x1 - 1 - w;
@@ -627,23 +554,19 @@ function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; 
       if (ly > r.top + 3 && !blocked(x, x + w, ly)) b.fill(x + 1, ly, w - 2, 1, Tile.OneWay);
     }
   } else if (feature === 1) {
-    // Hanging pillars from the ceiling, leaving head room to walk under.
     for (let k = 0; k < 2; k++) {
       const x = rng.int(r.x0 + 3, r.x1 - 4);
       if (!blocked(x - 1, x + 2, r.floor - 4)) b.fill(x, r.top, 2, Math.max(1, r.floor - 4 - r.top), Tile.Solid);
     }
   } else if (feature === 2) {
-    // A long bridge across the middle of the room.
     const x = r.x0 + 4, w = r.x1 - r.x0 - 8;
     const y = r.floor - 2 * rise;
     if (y > r.top + 3 && !blocked(x, x + w, y)) {
       b.fill(x, y, w, 1, Tile.OneWay);
-      // Steps up to it at both ends.
       if (!blocked(x - 1, x + 2, r.floor - rise)) b.fill(x - 1, r.floor - rise, 3, 1, Tile.OneWay);
       if (!blocked(x + w - 2, x + w + 1, r.floor - rise)) b.fill(x + w - 2, r.floor - rise, 3, 1, Tile.OneWay);
     }
   } else {
-    // A low block or two to vault.
     const x = rng.int(r.x0 + 3, r.x1 - 6);
     if (!blocked(x - 1, x + 4, r.floor - 1)) b.fill(x, r.floor - 1, 3, 1, Tile.Solid);
   }
@@ -656,7 +579,6 @@ function placeHostsIn(kit: SideKit, hosts: HostSet, r: Box, k: number) {
   placeHosts(kit.b, kit.spec, hosts, hosts.landmarks.length ? { x: cx, y: r.floor } : ownSpot(kit, r, cx), (i) => ownSpot(kit, r, Math.max(r.x0 + 1.5, Math.min(r.x1 - 1.5, cx + (i % 2 ? -3 : 3) * Math.ceil(i / 2)))), (id, x, y) => landmarkSetPiece(kit, id, x, y));
 }
 
-/** What a beat puts in its chamber. Several beats in one chamber spread across it. */
 function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: HostSet, r: Box, k: number, n: number, gapW: number, hollow?: Hollow | "none") {
   const b = kit.b;
   const content = kit.content;
@@ -675,7 +597,6 @@ function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: Ho
         b.anchor(`secret:${index}`, at.x, at.y);
         break;
       }
-      // A hollow in the chamber's back wall behind a breakable face.
       const left = c.i === 0 ? false : kit.rng.chance(0.5);
       const fx = left ? r.x0 : r.x1 - 1;
       const item = content.secretItem();
@@ -710,12 +631,10 @@ function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: Ho
       break;
     case "hazards":
     {
-      // Spikes only where solid floor runs at least three tiles either side, so they never hug a hole or ladder.
       const x0 = Math.floor(slotX) - 1;
       let sound = true;
       for (let x = x0 - 3; x < x0 + gapW + 3; x++) {
         if (b.get(x, r.floor) !== Tile.Solid) sound = false;
-        // Full jump headroom over the strip.
         for (let y = r.floor - 6; y < r.floor; y++) if (b.get(x, y) === Tile.Solid || b.get(x, y) === Tile.Ladder) sound = false;
       }
       if (sound) for (let x = x0; x < x0 + gapW; x++) b.set(x, r.floor, Tile.Hazard);

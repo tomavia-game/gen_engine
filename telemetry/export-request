@@ -1,3 +1,7 @@
 # Append one dated line saying why, and push, to run the telemetry export now (.github/workflows/telemetry-export.yml).
 2026-12-14 stream H: first run from the telemetry branch, to check the workflow's mechanics before any data exists
 2026-12-14 stream H: first export after Milestone 1 went live; the only stored play is one scripted run on z3kzksdssb3vbgi4
+2026-12-24 release proof, step 2: send today's probe play through the live site after the deploy of play data from the first play
+2026-12-24 release proof, step 3: the export must find today's probe play
+2026-12-24 release proof, step 4: a stuck play and a ?probe=1 play of v9aa35oubwmvcgp3 were made on the live site
+2026-12-24 release proof, step 4 continued: the batches that were still settling, the ?probe=1 play among them

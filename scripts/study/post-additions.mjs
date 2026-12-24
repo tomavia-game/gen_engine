@@ -1,10 +1,3 @@
-// After file-issues.mjs: post the real-player comments on existing issues, rebuild the index,
-// link issue numbers into the per-game docs and extend the tracking issue.
-//
-//   node scripts/study/post-additions.mjs docs/study/<date> <round letter> <tracking issue number>
-//
-// Reads <dir>/issues-<round>.json (entries with `number`) and <dir>/issues-<round>-additions.json
-// ([{number, seen_add?, comment, posted?}]); an addition with `posted` is never posted twice.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 

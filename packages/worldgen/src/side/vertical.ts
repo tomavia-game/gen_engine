@@ -1,10 +1,3 @@
-/**
- * side_vertical: a climb. The region's beats stack as bands from the bottom
- * up. Each band starts on the slab the previous one ended on, at the side
- * the player came up through, and ends at a one-way opening in the next slab
- * on the other side, so the route zigzags. Gates (doors, sealed rooms) sit in
- * a partition between the arrival side and the climb side of a band.
- */
 import { GEN_CLEAR_WALKS, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { INDOOR, SIZE_MUL } from "../content";
@@ -19,11 +12,6 @@ import { sideReach } from "../check/side";
 
 const W = 34;
 
-/**
- * Give a band silhouette and a line to follow: stalactites under the slab
- * away from the opening, rock outcrops on the walls where no ledge needs the
- * air, and a coin on every other ledge (optional, pruned if unreachable).
- */
 function dressBand(kit: SideKit, F: number, T: number, to: Side) {
   const b = kit.b;
   const rng = kit.rng;
@@ -37,7 +25,6 @@ function dressBand(kit: SideKit, F: number, T: number, to: Side) {
   };
   for (let y = T + 1; y < F; y++) for (let x = IN0; x < IN1; x++) if (b.get(x, y) === Tile.OneWay && b.get(x - 1, y) !== Tile.OneWay) ledgeRows.push({ x, y });
   const clearOf = (x: number, y: number, r: number) => !ledgeRows.some((l) => Math.abs(l.y - y) <= r && x >= l.x - 3 && x <= l.x + wide(l) + 2) && b.get(x, y) === Tile.Empty;
-  // Stalactites.
   for (let x = IN0 + 1; x < IN1 - 1; x++) {
     if (x >= o0 - 2 && x < o1 + 2) continue;
     if (rng.chance(0.18) && clearOf(x, T + 1, 4) && clearOf(x, T + 2, 4)) {
@@ -45,7 +32,6 @@ function dressBand(kit: SideKit, F: number, T: number, to: Side) {
       if (rng.chance(0.4)) b.set(x, T + 2, Tile.Solid);
     }
   }
-  // Wall outcrops.
   for (let y = T + 3; y < F - 3; y++) {
     if (!rng.chance(0.12)) continue;
     const x = rng.chance(0.5) ? IN0 : IN1 - 1;
@@ -54,11 +40,6 @@ function dressBand(kit: SideKit, F: number, T: number, to: Side) {
   kit.trail(ledgeRows.filter((_, i) => i % 2 === 1).map((l) => ({ x: l.x + 1.5, y: l.y })));
 }
 
-/**
- * Prove the band with the reachability search; if the climb from the arrival
- * side to the opening does not hold up (a cramped hop, an awkward ledge), add a
- * ladder up through the opening. A climb is never left unfinishable.
- */
 function ensureClimb(kit: SideKit, j: Jumper, F: number, T: number, from: Side, to: Side) {
   const b = kit.b;
   const probe = { w: b.w, h: b.h, tiles: b.tiles, spawns: b.spawns } as unknown as Area;
@@ -71,8 +52,8 @@ function ensureClimb(kit: SideKit, j: Jumper, F: number, T: number, from: Side, 
   b.waypoint(lx + 0.5, T);
 }
 const WALL = 2;
-const IN0 = WALL; // first inner column
-const IN1 = W - WALL; // one past the last inner column
+const IN0 = WALL;
+const IN1 = W - WALL;
 const OPEN_W = 5;
 const MAX_H = 190;
 
@@ -99,7 +80,6 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
   const usedKeys = new Set<string>();
   const mul = SIZE_MUL[region.size];
 
-  // Plan bands bottom to top.
   const bands: Band[] = [];
   region.beats.forEach((beat, index) => {
     for (const e of hostPlan.extras) if (e.before === index) bands.push(extraBand(e.kind, e.hosts, index, e.ref, spec));
@@ -129,7 +109,6 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
     bands.push(b);
   });
   for (const e of hostPlan.extras) if (e.before >= region.beats.length) bands.push(extraBand(e.kind, e.hosts, region.beats.length, e.ref, spec));
-  // Nooks for keys go in the band before their door; treasures already in the region need none.
   for (let i = 0; i < bands.length; i++) {
     const b = bands[i]!;
     if (b.kind === "gate" && b.nook) {
@@ -139,7 +118,6 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
       i++;
     }
   }
-  // Fit the height budget.
   const exitH = 12;
   let total = bands.reduce((s, b) => s + b.h + 1, 0) + exitH + 4;
   while (total > MAX_H) {
@@ -152,14 +130,12 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
   const b = new AreaBuilder(ctx.info, W, H, Tile.Empty);
   const kit = new SideKit(b, spec, plan, rng.fork("kit"));
   kit.ceiling = INDOOR.has(region.biome);
-  // Outer walls and the ground floor.
   b.fill(0, 0, WALL, H, Tile.Solid);
   b.fill(IN1, 0, WALL, H, Tile.Solid);
   b.fill(0, H - 2, W, 2, Tile.Solid);
 
-  let F = H - 2; // floor row of the current band
+  let F = H - 2;
   let side: Side = rng.chance(0.5) ? "L" : "R";
-  // Arrival at the bottom.
   const ax = side === "L" ? IN0 + 2.5 : IN1 - 2.5;
   if (region.id === spec.start || !plan.from) b.anchor("start", ax, F);
   if (plan.from) b.anchor(`from:${plan.from}`, ax, F);
@@ -177,7 +153,6 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
   for (const band of bands) {
     const j = kit.jumper(abilitiesAt(spec, plan, band.index, band.paidIndex));
     const T = F - band.h - 1;
-    // Cross the band only when it is tall enough for a full zigzag; otherwise climb on this side.
     const j1 = kit.jumper(j.abilities.filter((a) => a !== "double_jump"));
     const r = Math.max(1, Math.min(3, maxRise(j1, 2)));
     const g = Math.max(1, Math.min(3, maxGapAt(j1, r) - 2));
@@ -194,7 +169,6 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
     side = to;
   }
 
-  // Exit band: the top landing, with the way on through the far wall.
   const jEnd = kit.jumper(abilitiesAt(spec, plan, region.beats.length));
   const T = F - exitH;
   b.fill(IN0, 0, IN1 - IN0, T + 1, Tile.Solid);
@@ -214,7 +188,7 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
     }
   }
   forward.forEach((e, k) => {
-    const ey = F - 4 - sill; // stacked exits share the wall opening, above any cliff
+    const ey = F - 4 - sill;
     const wx = exitSide === "L" ? 0 : W - WALL;
     b.fill(wx, ey, WALL, 4, Tile.Empty, 0);
     const ex = exitSide === "L" ? 0 : W - 1;
@@ -236,7 +210,6 @@ function extraBand(kind: string, hosts: HostSet, index: number, ref: string | un
   return { beat: { beat: kind === "npc" ? "npc" : "landmark", ref: "" }, index, kind: "landing", h: 8, hosts };
 }
 
-/** x range of a side's opening. */
 const openAt = (s: Side): [number, number] => (s === "L" ? [IN0, IN0 + OPEN_W] : [IN1 - OPEN_W, IN1]);
 
 function slab(kit: SideKit, T: number, open: Side) {
@@ -246,19 +219,13 @@ function slab(kit: SideKit, T: number, open: Side) {
   b.fill(o0, T, o1 - o0, 1, Tile.OneWay);
 }
 
-/**
- * Zigzag one-way ledges from the floor at the `from` side up to the opening
- * on the `to` side. Every hop is checked against the jump model.
- */
 function ledges(kit: SideKit, j: Jumper, F: number, T: number, from: Side, to: Side, x0 = IN0, x1 = IN1): { x: number; y: number }[] {
   const b = kit.b;
   const rng = kit.rng;
-  // Single-jump hops only: under a slab a double jump has no headroom, so it never carries the route.
   const j1 = kit.jumper(j.abilities.filter((a) => a !== "double_jump"));
   const r = Math.max(1, Math.min(3, maxRise(j1, 2)));
   const pw = 4;
   const g = Math.max(1, Math.min(3, maxGapAt(j1, r) - 2));
-  // Ledge columns spaced so neighbours are always one hop apart.
   const span = Math.max(0, x1 - pw - x0);
   const m = span === 0 ? 1 : Math.ceil(span / (pw + g)) + 1;
   const slots: number[] = [];
@@ -266,8 +233,6 @@ function ledges(kit: SideKit, j: Jumper, F: number, T: number, from: Side, to: S
   let start = from === "L" ? 0 : m - 1;
   const target = to === "L" ? 0 : m - 1;
   let d = Math.abs(target - start);
-  // Heights from the top down: the last ledge is one hop below the slab, the
-  // next one leaves headroom under it, the first is one hop above the floor.
   const ys: number[] = [];
   let y = T + r;
   ys.push(y);
@@ -275,17 +240,12 @@ function ledges(kit: SideKit, j: Jumper, F: number, T: number, from: Side, to: S
   if (y < F - 1) { ys.push(y); y += r; }
   while (y < F - 1) { ys.push(y); y += rng.int(Math.max(1, r - 1), r); }
   if (F - ys[ys.length - 1]! > r) ys.push(F - r);
-  // Not enough height to zigzag across: the lowest ledge becomes a walkway
-  // spanning the band, and the climb goes straight up the far side.
   if (ys.length - 2 < d) {
     const low = ys[ys.length - 1]!;
     b.fill(x0, low, x1 - x0, 1, Tile.OneWay);
     start = target;
     d = 0;
   }
-  // Slot per ledge, bottom first: head for the target, spending spare hops on
-  // swings back across the band so the climb zigzags.
-  // The top two ledges stack under the opening so the last hop is straight up.
   const n = Math.max(1, ys.length - 1);
   const seq: number[] = [start];
   let cur = start;
@@ -298,7 +258,6 @@ function ledges(kit: SideKit, j: Jumper, F: number, T: number, from: Side, to: S
       if (nx >= 0 && nx < m) { cur = nx; extra -= 2; seq.push(cur); continue; }
     }
     if (toward !== 0 && (extra === 0 || k < n)) { cur += toward; seq.push(cur); continue; }
-    // Spare hop with nowhere to go: stack straight up.
     extra--;
     seq.push(cur);
   }
@@ -327,7 +286,6 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
 
   switch (band.kind) {
     case "landing": {
-      // A broad floor: something to do here, then stairs up to the opening.
       const mid = (IN0 + IN1) / 2 + (from === "L" ? -2 : 2);
       const bt = band.beat.beat;
       if (bt === "rest") kit.checkpoint(mid + 0.5, F);
@@ -337,7 +295,6 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
         else kit.chest(mid, F, c.treasureItem(band.beat));
         if (band.nook) kit.enemies(Math.max(1, c.count(1.5)), IN0, IN1, { y0: T + 1, y1: F + 1 });
       } else if (bt === "secret") {
-        // A breakable patch in the side wall hides a nook.
         const wx = from === "L" ? 0 : W - WALL;
         b.fill(wx, F - 2, WALL, 2, Tile.Empty, 0);
         b.set(from === "L" ? WALL - 1 : W - WALL, F - 2, Tile.Breakable);
@@ -362,7 +319,6 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
       break;
     }
     case "hazard": {
-      // The floor between the sides is spiked; ledges carry the route.
       for (let x = IN0 + OPEN_W + 1; x < IN1 - OPEN_W - 1; x++) b.set(x, F - 1, Tile.Hazard);
       const pts = ledges(kit, j, F, T, from, to);
       for (const p of pts.slice(1, -1)) if (rng.chance(0.35)) kit.object("saw", p.x + 2, p.y - 1.5, { path: [{ x: p.x + 0.5, y: p.y - 1.5 }, { x: p.x + 3.5, y: p.y - 1.5 }], period: 2.4, w: 1, h: 1 });
@@ -370,7 +326,6 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
     }
     case "shaft": {
       if (!j.has("wall_jump")) { ledges(kit, j, F, T, from, to); break; }
-      // A three-wide shaft against the far wall, entered at floor level.
       const px = to === "L" ? IN0 + 3 : IN1 - 4;
       b.fill(px, T + 1, 1, F - 3 - (T + 1), Tile.Solid);
       b.fill(t0, T, t1 - t0, 1, Tile.Solid);
@@ -381,23 +336,19 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
       break;
     }
     case "lift": {
-      // A lift rides from the floor to the opening; a turret watches from a perch.
       const lx = tx;
       kit.object("moving_platform", lx, F - 1, { path: [{ x: lx, y: F - 1 }, { x: lx, y: T }], period: Math.max(3, (F - T) / 2.5), w: 3, h: 1 });
       b.waypoint(lx, F - 1);
       b.waypoint(lx, T);
-      // The perch hangs beside the lift so riders can step off onto it.
       const perch = to === "L" ? Math.floor(lx + 2) : Math.floor(lx - 6);
       b.fill(perch, T + Math.floor((F - T) / 2), 4, 1, Tile.Solid);
       kit.enemies(c.count(1), perch, perch + 4, { pick: (e) => !e.flying, y0: T + 1, y1: F + 1 });
       break;
     }
     case "gate": {
-      // Partition with a door; the climb is on the far side.
       const px = Math.floor((IN0 + IN1) / 2) + (to === "L" ? -3 : 3);
       b.fill(px, T + 1, 1, F - 3 - (T + 1), Tile.Solid);
       if (band.beat.beat === "puzzle" && band.gate) {
-        // The lever is on a shelf on the near side.
         const sx = from === "L" ? IN0 + 1 : IN1 - 5;
         const sy = F - Math.max(1, Math.min(2, maxRise(j, 1)));
         b.fill(sx, sy, 4, 1, Tile.OneWay);
@@ -412,7 +363,6 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
       break;
     }
     case "room": {
-      // A sealed hall: the fight is on the near side, the way up behind a door.
       const px = to === "L" ? IN0 + 6 : IN1 - 7;
       const room = `${band.beat.beat}_${band.index}`;
       b.fill(px, T + 1, 1, F - 3 - (T + 1), Tile.Solid);
@@ -422,7 +372,6 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
       kit.door(px + 0.5, F, gate, { room });
       const ax0 = to === "L" ? px + 1 : IN0, ax1 = to === "L" ? IN1 : px;
       b.room(room, { x: ax0, y: T + 1, w: ax1 - ax0, h: F - T - 1 }, band.beat.beat, true, band.beat.beat !== "gauntlet");
-      // Fighting platforms.
       const pr = Math.max(1, Math.min(2, maxRise(j, 1)));
       b.fill(ax0 + 3, F - pr - 1, 4, 1, Tile.OneWay);
       b.fill(ax1 - 7, F - pr - 1, 4, 1, Tile.OneWay);
@@ -452,15 +401,12 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
   void fx;
 }
 
-/** Teach beats inside a climb: a ledge needing double jump, a dash gap between ledges. */
 function teachVertical(kit: SideKit, ability: string, j: Jumper, F: number, T: number, from: Side, to: Side): boolean {
   if (!j.has(ability)) return false;
   const b = kit.b;
   const without = j.abilities.filter((a) => a !== ability);
   const full = fullJumper(kit.spec.player, without);
   if (ability === "double_jump") {
-    // The last ledge is a walkway too far below the opening for one jump:
-    // double jump straight up through it.
     const rise = maxRise(full, 1) + 1;
     if (!canJump(j, 1, rise) && !canJump(j, 0, rise)) return false;
     const startY = T + rise;
@@ -473,10 +419,8 @@ function teachVertical(kit: SideKit, ability: string, j: Jumper, F: number, T: n
   if (ability === "dash") {
     const need = maxGapAt(full, 0) + 2;
     if (!canJump(j, need, 0) || need + 6 > IN1 - IN0) return false;
-    // Low enough that a full jump with a dash at its top clears the slab above.
     const y = Math.max(Math.floor((F + T) / 2), T + Math.ceil(j.env.jumpHeight) + 3);
     if (y > F - 2) return false;
-    // A short ledge by the near wall, the dash gap, then a long ledge to the far wall.
     ledges(kit, j, F, y, from, from);
     if (from === "L") { b.fill(IN0, y, 3, 1, Tile.OneWay); b.fill(IN0 + 3 + need - 1, y, IN1 - (IN0 + 3 + need - 1), 1, Tile.OneWay); }
     else { b.fill(IN1 - 3, y, 3, 1, Tile.OneWay); b.fill(IN0, y, IN1 - 3 - (need - 1) - IN0, 1, Tile.OneWay); }
@@ -486,14 +430,12 @@ function teachVertical(kit: SideKit, ability: string, j: Jumper, F: number, T: n
   return false;
 }
 
-/** Ability gate before the exit at the top, built into the last climb. */
 function topGate(kit: SideKit, ability: string, j: Jumper, F: number, side: Side): number {
   if (!j.has(ability)) return 0;
   const b = kit.b;
   const full = fullJumper(kit.spec.player, j.abilities.filter((a) => a !== ability));
   const exitSide = other(side);
   if (ability === "double_jump") {
-    // A cliff across the top floor.
     const rise = maxRise(full, 1) + 1;
     if (!canJump(j, 1, rise) && !canJump(j, 2, rise)) return 0;
     const cx = exitSide === "L" ? IN0 + 6 : IN1 - 7;

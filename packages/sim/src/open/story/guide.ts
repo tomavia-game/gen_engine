@@ -1,14 +1,3 @@
-/**
- * The guide's instruction and target for the `tail` objective, registered into the
- * guide's objective registry (guide/registry.ts), like the mission objectives:
- *
- *   tail  "Follow Ines Larkspur to Gull Hall in Harbor Row without being seen."  (the target, live)
- *         "Drop back from Ines Larkspur before they notice you."                (too close)
- *         "Catch up with Ines Larkspur before you lose them."                   (falling behind)
- *
- * Before the target is live (the offer card, another area) the spot is where the NPC
- * stands in the world, or the destination.
- */
 import type { Objective } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Plan, Planner, Spot } from "../../guide/plan";

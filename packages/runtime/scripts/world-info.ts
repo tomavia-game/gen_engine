@@ -1,5 +1,3 @@
-// Summarise what @gen/worldgen produces for the fixtures: sizes, materials,
-// decor and backdrop keys. Usage: npx tsx scripts/world-info.ts
 import { FIXTURES } from "@gen/spec/fixtures";
 import { resolveBuildWorld } from "../src/player/deps";
 

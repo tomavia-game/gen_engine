@@ -11,26 +11,13 @@ export interface TextResult {
   stop: string;
 }
 
-/**
- * How an API that speaks the Responses protocol differs from OpenAI's (subq.ts).
- * OpenAI itself has none of these set.
- */
 export interface ResponsesQuirks {
-  /** A reply whose output tokens reach max_output_tokens was cut, even when its status says "completed". */
   fullAllowanceIsTruncated?: boolean;
-  /** A short plain-text reply that declines (no JSON in it) is a refusal. */
   plainRefusals?: boolean;
-  /** A reply that is not JSON or was cut off is worth the model layer's one retry. */
   retryUnusableReplies?: boolean;
-  /**
-   * Stream the reply and stop it by `StreamLimit` (providers/stream.ts) instead of one total-time cap:
-   * a slow model that is writing is let finish. Without a limit from the caller, the limit is the
-   * request's own `timeoutMs` in both phases, which is the total cap again.
-   */
   stream?: boolean;
 }
 
-/** What the reply handling below reads of a Responses API response, streamed or not. */
 interface ResponseLike {
   status?: string;
   output_text?: string;
@@ -39,16 +26,10 @@ interface ResponseLike {
   incomplete_details?: { reason?: string } | null;
 }
 
-/**
- * OpenAI Responses API with strict json_schema output, plus moderation and images.
- * With `baseURL` the same client serves an API that speaks the Responses protocol
- * (SubQ, see subq.ts); moderation and images exist only on OpenAI itself.
- */
 export class OpenAIProvider {
   readonly client: OpenAI;
   readonly quirks: ResponsesQuirks;
   constructor(apiKey: string | undefined, opts: { baseURL?: string; quirks?: ResponsesQuirks } = {}) {
-    // The workspace proxy injects the real key; the SDK insists on a non-empty value.
     this.client = new OpenAI({ apiKey: apiKey || "proxy-injected", maxRetries: 0, ...(opts.baseURL ? { baseURL: opts.baseURL } : {}) });
     this.quirks = opts.quirks ?? {};
   }
@@ -80,9 +61,6 @@ export class OpenAIProvider {
       if (q.stream) {
         const limit: StreamLimit = opts.limit ?? { thinkMs: () => req.timeoutMs, idleMs: req.timeoutMs, ceilingMs: () => req.timeoutMs };
         const events = (await this.client.responses.create({ ...body, stream: true }, { signal: controller.signal })) as unknown;
-        // Once the stream is open it has no total-time timer: the stream limit stops it (providers/stream.ts).
-        // Until then the call's own cap still runs, so a connection that is accepted and never answers is cut
-        // at the cap and not at the SDK's ten-minute default.
         clearTimeout(timer);
         r = await this.readStreamed(events, req.label, limit, opts.clock ?? realClock, () => controller.abort());
       } else {
@@ -123,15 +101,10 @@ export class OpenAIProvider {
     }
   }
 
-  /**
-   * A streamed reply as one response. A server that ignores `stream: true` and answers whole (or a
-   * test's fake client) is taken as it is.
-   */
   private async readStreamed(events: unknown, label: string, limit: StreamLimit, clock: Clock, abort: () => void): Promise<ResponseLike> {
     if (!events || typeof (events as AsyncIterable<unknown>)[Symbol.asyncIterator] !== "function") return events as ResponseLike;
     const s = await readStream(events as AsyncIterable<StreamEvent>, { label, limit, clock, abort });
     const r = (s.response ?? {}) as ResponseLike;
-    // The final event's response does not always carry output_text (measured on SubQ): the deltas do.
     return { ...r, output_text: r.output_text || s.text || textOf(r) };
   }
 
@@ -146,7 +119,6 @@ export class OpenAIProvider {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), req.timeoutMs);
     try {
-      // Cast: the SDK's literal unions lag the image models; the API accepts these fields.
       const params = {
         model,
         prompt: req.prompt,
@@ -157,8 +129,6 @@ export class OpenAIProvider {
         ...(req.transparent ? { background: "transparent" } : {}),
         n: 1,
       } as unknown as OpenAI.Images.ImageGenerateParamsNonStreaming;
-      // An edit sends the input picture(s) with the same fields (the visual plan's state images; nothing else sets `images`).
-      // No input_fidelity: gpt-image-2.6-sunburst rejects the parameter (400, measured 2026-12-14).
       const r = req.images?.length
         ? await this.client.images.edit({
             ...(params as unknown as OpenAI.Images.ImageEditParamsNonStreaming),
@@ -176,7 +146,6 @@ export class OpenAIProvider {
         cacheWrite: 0,
         images: 1,
       };
-      // A response that reports usage but carries no picture was generated and billed: the error carries the usage (router.ts books it).
       if (!b64) throw Object.assign(new Error(`${req.label}: image response had no data`), u ? { usage } : {});
       return { result: { bytes: new Uint8Array(Buffer.from(b64, "base64")), mime: `image/${req.format}` }, usage };
     } finally {
@@ -185,10 +154,6 @@ export class OpenAIProvider {
   }
 }
 
-/**
- * A reply with no JSON object in it that opens by declining ("I'm sorry, I can't...").
- * Only for providers that answer refusals in plain text instead of a refusal part.
- */
 export function looksLikePlainRefusal(text: string): boolean {
   const t = text.trim();
   if (!t || t.includes("{") || t.length > 1500) return false;

@@ -1,17 +1,3 @@
-/**
- * X1 exploration in the guide (guide/registry.ts): the `discover` objective's instruction
- * and target, and a route guide for spots on roofs.
- *
- *   discover a kind   "Find a tower: one is in Harbor Row (1 of 2)."  (the nearest one not yet found)
- *   discover any      "Find a new place: one is in Harbor Row."
- *   discover secrets  "Search the hidden stash in Harbor Row (1 of 3)." / "Pick up the Brass Gull in ..." / "Read the Torn Letter in ..."
- *
- * Route (any objective whose spot is on a roof, or the player on a roof with the spot
- * below): "Climb the ladder up to the roof in Harbor Row." (the ladder's foot), "Jump across
- * to the next roof." (the edge to jump from), "Ride the zip line to the next roof.",
- * "Climb down the ladder." / "Drop down to the street." Text is engine-written from spec
- * names and the built world only.
- */
 import { EXPLORE, plural, type Climb, type Objective, type Secret } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Plan, Planner, Spot } from "../../guide/plan";
@@ -24,10 +10,8 @@ import { discoverCount } from "./logic";
 const CLIMB_NAME: Record<string, string> = { ladder: "the ladder", pipe: "the drainpipe", vines: "the vines", stairs: "the stairs" };
 export const climbName = (kind: string) => CLIMB_NAME[kind] ?? "the ladder";
 
-/** The kind of a point of interest in words: "race_start" -> "race start". */
 const kindWords = (kind: string) => kind.replace(/_/g, " ");
 
-/** The nearest place a discover objective still counts, from the player (other areas through their doors). */
 export function discoverTarget(g: Planner["g"], ref: string): { spot: Spot; secret?: Secret; poi?: string } | null {
   const c = cache(g);
   const p = g.player;
@@ -40,7 +24,6 @@ export function discoverTarget(g: Planner["g"], ref: string): { spot: Spot; secr
         let v: number;
         if (s.area === g.area.id) v = Math.hypot(s.x - p.x, s.y - p.y) + (s.level !== d.level ? 25 : 0);
         else {
-          // Inside a building: from its door; leaving this building first when the player is in another.
           const b = c.buildings[c.interiorOf.get(s.area) ?? -1];
           if (!b?.door) continue;
           v = (g.area.id === c.open?.id ? Math.hypot(b.door.x - p.x, b.door.y - p.y) : 60) + 12;
@@ -68,7 +51,6 @@ export function discoverTarget(g: Planner["g"], ref: string): { spot: Spot; secr
   return { spot: { area: a.id, x: best.x, y: best.y, label: ref ? indefinite(kindWords(ref)) : "a new place" }, poi: best.id };
 }
 
-/** The game's collectible by name ("Silver Flasks"), or plain words when it has none. */
 function collectibleName(g: Planner["g"], many: boolean): string {
   const it = g.spec.items.find((i) => i.id === g.spec.open?.explore?.collectible);
   return it ? (many ? plural(it.name) : it.name) : many ? "hidden finds" : "a hidden find";
@@ -97,9 +79,6 @@ function discover(p: Planner, o: Objective, q: QuestData | null): Plan | null {
   return p.go({ text: sentence(`Find ${what}: one is ${where}${prog}`), reason: "", spot: t.spot });
 }
 
-/* ----------------------------------------------------------------- roofs */
-
-/** Roofs reachable from `from` over jumps and zip lines, with the first hop of the way to each. */
 function roofPaths(c: ExploreCache, from: number): Map<number, { kind: "jump" | "zip" | "here"; first: number; climb?: Climb }> {
   const out = new Map<number, { kind: "jump" | "zip" | "here"; first: number; climb?: Climb }>();
   out.set(from, { kind: "here", first: from });
@@ -116,7 +95,6 @@ function roofPaths(c: ExploreCache, from: number): Map<number, { kind: "jump" | 
   return out;
 }
 
-/** A point just inside roof `a`'s edge facing roof `b`. */
 export function edgeToward(c: ExploreCache, a: number, b: number): { x: number; y: number } {
   const A = c.buildings[a]!.rect, B = c.buildings[b]!.rect;
   const oy0 = Math.max(A.y, B.y), oy1 = Math.min(A.y + A.h, B.y + B.h);
@@ -130,7 +108,6 @@ export function edgeToward(c: ExploreCache, a: number, b: number): { x: number; 
   return B.y >= A.y + A.h ? { x, y: A.y + A.h - inset } : { x, y: A.y + inset };
 }
 
-/** A point at roof `a`'s edge above walkable street, nearest (tx, ty). */
 export function dropEdge(c: ExploreCache, a: number, tx: number, ty: number): { x: number; y: number } | null {
   const open = c.open!;
   const N = open.w;
@@ -149,7 +126,6 @@ export function dropEdge(c: ExploreCache, a: number, tx: number, ty: number): { 
   return b ? { x: b.x, y: b.y } : null;
 }
 
-/** The way onto or off the roofs for a spot, or undefined when nothing stands between. */
 function roofRoute(p: Planner, s: Spot): Plan | null | undefined {
   const g = p.g;
   if (!g.spec.open?.explore) return undefined;
@@ -170,7 +146,6 @@ function roofRoute(p: Planner, s: Spot): Plan | null | undefined {
       }
       if (hop?.kind === "zip" && hop.climb) return { text: sentence("Ride the zip line to the next roof"), reason: `${capital(s.label)} is on another roof.`, spot: { area: c.open.id, x: hop.climb.x, y: hop.climb.y, label: "the zip line" } };
     }
-    // Down to the street: the way the player came up when it is on this roof, else a drop.
     const ladder = c.climbs.find((cl) => cl.kind !== "zipline" && cl.building === d.roof);
     if (ladder) return { text: sentence(`Climb down ${climbName(ladder.kind)}`), reason: target >= 0 ? `${capital(s.label)} is on a roof you cannot reach from here.` : `${capital(s.label)} is down in the street.`, spot: { area: c.open.id, x: ladder.to.x, y: ladder.to.y, label: climbName(ladder.kind) } };
     const e = dropEdge(c, d.roof, s.x, s.y);
@@ -178,7 +153,6 @@ function roofRoute(p: Planner, s: Spot): Plan | null | undefined {
     return undefined;
   }
   if (target < 0) return undefined;
-  // From the street: the nearest way up that leads (over jumps and zip lines) to the target's roof.
   let best: { cl: Climb; v: number } | null = null;
   for (const cl of c.climbs) {
     if (cl.kind === "zipline") continue;

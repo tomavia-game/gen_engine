@@ -1,21 +1,12 @@
-/**
- * The style bible and prompt templates. Every library prompt starts with the
- * same style text so that sprites generated months apart still sit together
- * in one scene. Per-game sprites made by the pipeline should use `STYLE_BIBLE`
- * too.
- */
-
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
 
-/** Style for textures and backdrops, which by nature are scenery. */
 export const STYLE_BIBLE_SCENERY =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, gentle shading with light from the upper left, rich slightly muted colors. No text, no watermark, no characters.";
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"];
 const num = (n: number) => NUMBER_WORDS[n] ?? String(n);
 
-/** A sheet of separate objects in a grid, listed in reading order. */
 export function sheetPrompt(opts: { what: string; cols: number; rows: number; items: string[]; view?: string; extra?: string }): string {
   const n = opts.items.length;
   const list = opts.items.map((d, i) => `${i + 1}) ${d}`).join("; ");
@@ -34,7 +25,6 @@ export const ENEMY_POSES = ["idle", "moving, first step", "moving, second step",
 export const FLYER_POSES = ["hovering, wings up", "flying, wings level", "flying, wings down", "winding up to swoop (clear warning pose)", "swooping attack", "recoiling from a hit"];
 export const BOSS_POSES = ["top left: idle, standing calmly in an imposing stance", "top right: telegraphing, rearing back in a clear wind-up before striking", "bottom left: attacking, lunging forward and striking with full force", "bottom right: hurt, flinching backwards with eyes squeezed shut"];
 
-/** A pose sheet of one character. */
 export function posePrompt(opts: { subject: string; cols: number; rows: number; poses: string[]; scale?: string }): string {
   const n = opts.poses.length;
   return [
@@ -46,7 +36,6 @@ export function posePrompt(opts: { subject: string; cols: number; rows: number; 
   ].join(" ");
 }
 
-/** A sheet of objects each shown in two states: top row first state, bottom row second state. */
 export function statePrompt(opts: { what: string; items: { a: string; b: string }[] }): string {
   const cols = opts.items.length;
   const top = opts.items.map((d, i) => `${i + 1}) ${d.a}`).join("; ");
@@ -61,12 +50,6 @@ export function statePrompt(opts: { what: string; items: { a: string; b: string 
   ].join(" ");
 }
 
-/**
- * The six views of a directional sheet, in reading order. Cells 1 to 5 are the
- * compass directions the 3D renderer draws (south, south-east, east, north-east,
- * north; west is mirrored), seen from above and behind as its camera sees them;
- * cell 6 is the straight-down view the 2D renderer rotates by heading.
- */
 export const DIR_VIEWS = [
   "facing the viewer: its front points straight down toward the bottom of the image, so we see the front and a little of the top",
   "turned to face down and to the right: a front three-quarter view, front toward the lower right, showing its front and its right side",
@@ -76,7 +59,6 @@ export const DIR_VIEWS = [
   "seen from directly above as a flat top-down plan view, front pointing to the right",
 ];
 
-/** A directional sheet: one vehicle or mount drawn from six fixed angles in a three by two grid. */
 export function dirPrompt(opts: { subject: string; extra?: string }): string {
   return [
     STYLE_BIBLE,
@@ -119,7 +101,6 @@ export function backdropPrompt(subject: string, depth: "far" | "mid" | "near"): 
   ].join(" ");
 }
 
-/** A flipbook: one effect drawn as a sequence, one drawing per cell, the same size and place in every cell. */
 export function flipPrompt(opts: { subject: string; cols: number; rows: number; frames: string[]; extra?: string }): string {
   const n = opts.frames.length;
   return [

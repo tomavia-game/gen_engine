@@ -1,8 +1,3 @@
-/**
- * A chest written with no item gives nothing (#98): the sim's chest gives its `item` only. When
- * its name (or look) names exactly one item that nothing else gives, the chest holds that item;
- * otherwise it is left for verify (`object.chest_empty`) and the repair stage.
- */
 import type { GameSpec } from "@gen/spec";
 import { chestItemFor, objectUsed, unsourcedItems } from "@gen/verify/chests";
 
@@ -18,12 +13,6 @@ export function fillEmptyChests(spec: GameSpec, fix: (msg: string) => void): voi
   }
 }
 
-/**
- * A chest left with neither an item nor a flag (a cut removed what it held: pruneDangling blanks
- * the item) and that nothing else uses is refilled from the unsourced item its name names, or
- * removed, so a ladder step never leaves object.chest_empty behind. Returns whether it removed
- * anything (the caller prunes again: a removed chest may have been named).
- */
 export function mendEmptyChests(spec: GameSpec, log: (msg: string) => void): boolean {
   let removed = false;
   const unsourced = unsourcedItems(spec);

@@ -1,14 +1,3 @@
-/**
- * Sky gradient, horizon glow, sun or moon, painted clouds, stars and the
- * parallax backdrop layers. Backdrops come from `area.backdrop` slots (far to
- * near), sized by the asset's `tiles` so they share the world's scale, and
- * tinted toward the palette's far, mid and near colours with distance haze.
- * Missing layers are filled with procedural silhouettes.
- *
- * Layers are rows of plain sprites rather than tiling sprites: a tiling
- * sprite also wraps vertically, which bleeds the layer's bottom row into a
- * thin line along its top edge.
- */
 import { Container, Sprite, type Texture } from "pixi.js";
 import { roofed } from "../assets/biomes";
 import { hex, lighten, mix } from "../assets/color";
@@ -25,12 +14,9 @@ interface Layer {
   haze: Sprite;
   hazeBelow: Sprite;
   tex: Texture;
-  /** Horizontal and vertical parallax factors. */
   px: number;
   py: number;
-  /** Where the layer's bottom sits, as a fraction of the screen height, with the camera at mid-height. */
   bottom: number;
-  /** Height in tiles (real art) or 0 to size by the screen (procedural). */
   heightTiles: number;
 }
 
@@ -109,7 +95,6 @@ export class SkyLayer {
     const key = hex(palette.key);
     const farKey = ctx.area.backdrop.length >= 3 ? ctx.area.backdrop.slice(-3)[0]! : `backdrop:${ctx.area.biome}:far`;
     if (!roofed(ctx.look, lib.choose(farKey)?.asset)) {
-      // A warm band of light along the horizon gives the sky depth even in grey palettes.
       const glow = new Sprite(lib.canvasTexture("horizon-glow", () => gradientCanvas([[0, "rgba(255,255,255,0)"], [0.75, "rgba(255,255,255,0.55)"], [1, "rgba(255,255,255,0.2)"]], 64)));
       glow.tint = night ? mix(key, hex(palette.shadow), 0.6) : key;
       glow.blendMode = "add";
@@ -126,7 +111,6 @@ export class SkyLayer {
           this.container.addChild(s);
         }
       }
-      // Sun or moon: a disc in a soft halo.
       const sun = new Sprite(ctx.tex.glowHard);
       sun.anchor.set(0.5);
       sun.tint = night ? 0xe6eeff : lighten(key, 0.3);
@@ -144,7 +128,6 @@ export class SkyLayer {
         this.container.addChild(s);
       }
     }
-    // Backdrop layers.
     const keys = ctx.area.backdrop.length ? ctx.area.backdrop.slice(-3) : [];
     const depths: ("far" | "mid" | "near")[] = ["far", "mid", "near"];
     const tints = [hex(palette.far), hex(palette.mid), hex(palette.near)];
@@ -153,7 +136,6 @@ export class SkyLayer {
     const bottoms = [0.66, 0.76, 0.9];
     const pxs = [0.06, 0.16, 0.32];
     for (let i = 0; i < 3; i++) {
-      // Map available keys onto depths from the near end, so one key is "near".
       const k = keys.length === 3 ? keys[i] : keys.length === 2 ? (i === 0 ? undefined : keys[i - 1]) : keys.length === 1 ? (i === 2 ? keys[0] : undefined) : undefined;
       const slotKey = k ?? `backdrop:${ctx.area.biome}:${depths[i]}`;
       const real = ctx.lib.texture(slotKey);
@@ -161,7 +143,6 @@ export class SkyLayer {
       let tint: number;
       if (real) {
         tex = real.tex;
-        // Painted layers keep most of their own colour; the palette pulls them together and haze pushes far ones back.
         tint = mix(0xffffff, mix(tints[i]!, haze, hazeAmt[i]!), 0.35 + (2 - i) * 0.12);
       } else {
         tex = lib.canvasTexture(`backdrop:${ctx.area.biome}:${depths[i]}:${ctx.look.indoor}`, () => backdropCanvas(depths[i]!, ctx.look.indoor, ctx.area.biome));
@@ -218,12 +199,9 @@ export class SkyLayer {
       c.s.scale.set((screenH * 0.36 * c.k) / 320);
     }
     for (const L of this.layers) {
-      // Real art keeps its painted height in tiles (slightly compressed so far layers stay behind);
-      // procedural silhouettes size by the screen.
       const h = L.heightTiles ? L.heightTiles * ppt * 0.85 : screenH * 0.55;
       const scale = h / L.tex.height;
       const w = L.tex.width * scale;
-      // Vertical parallax is bounded: in tall levels the layers would otherwise slide off screen.
       const { bottom, bandH } = layerSpan(screenH, L.bottom, camOffY, L.py);
       const off = ((((-cam.x * ppt * L.px) % w) + w) % w) - w;
       const need = Math.ceil(screenW / w) + 2;

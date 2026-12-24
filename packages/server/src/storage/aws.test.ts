@@ -1,8 +1,3 @@
-/**
- * Exercises the AWS adapter's logic (keys, conditions, pagination, counters,
- * shots marker, publish copy) against in-memory stand-ins for DynamoDB and S3.
- * Real AWS semantics (IAM, item size limits, consistency) are not covered here.
- */
 import { describe, expect, it, vi } from "vitest";
 import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import { NoSuchKey } from "@aws-sdk/client-s3";
@@ -14,7 +9,6 @@ import { pollJob, req, sampleTelemetryBatch } from "../testing";
 import { TELEMETRY_LIMITS } from "@gen/spec";
 import { AwsStorage } from "./aws";
 
-// Random ids can be fixed for one test (a key collision inside a minute); otherwise real.
 const ids = vi.hoisted(() => ({ queue: [] as string[] }));
 vi.mock("../util", async (orig) => {
   const m = await orig<typeof import("../util")>();
@@ -27,7 +21,7 @@ function fakeDynamo() {
   const items = new Map<string, Item>();
   const key = (k: Item) => `${k.pk}|${k.sk}`;
   const clone = <T>(x: T): T => structuredClone(x);
-  const PAGE = 2; // small pages so pagination is exercised
+  const PAGE = 2;
   return {
     items,
     async send(cmd: { constructor: { name: string }; input: any }): Promise<any> {
@@ -49,7 +43,6 @@ function fakeDynamo() {
           } else if (input.ConditionExpression === "attribute_exists(pk) AND attribute_not_exists(#r)") {
             if (!cur || cur.rev !== undefined) fail();
           } else if (input.ConditionExpression === "#d = :was") {
-            // The name is aliased, never bare (a reserved word would fail every write on the real table).
             expect(input.ExpressionAttributeNames).toEqual({ "#d": "doc" });
             if (!cur || cur.doc !== input.ExpressionAttributeValues[":was"]) fail();
           } else if (input.ConditionExpression) throw new Error(`fake dynamo: unexpected condition ${input.ConditionExpression}`);
@@ -73,7 +66,6 @@ function fakeDynamo() {
             const b = input.ExpressionAttributeValues[":b"];
             expect(input.KeyConditionExpression).toBe(b === undefined ? "gsi1pk = :p" : "gsi1pk = :p AND gsi1sk < :b");
             const all = [...items.values()].filter((i) => i.gsi1pk === v && (b === undefined || Number(i.gsi1sk) < b)).sort((x, y) => Number(y.gsi1sk) - Number(x.gsi1sk));
-            // Small pages here too, so a long listing is read across several.
             const from = input.ExclusiveStartKey ? all.findIndex((i) => key(i) === key(input.ExclusiveStartKey)) + 1 : 0;
             const page = all.slice(from, from + Math.min(input.Limit, 3));
             const more = from + page.length < all.length;
@@ -83,7 +75,6 @@ function fakeDynamo() {
           if (input.KeyConditionExpression !== (after === undefined ? "pk = :p" : "pk = :p AND sk > :after")) {
             throw new Error(`fake dynamo: unexpected key condition ${input.KeyConditionExpression}`);
           }
-          // Binary (code point) order, as DynamoDB sorts string keys.
           const all = [...items.values()]
             .filter((i) => i.pk === v && (after === undefined || String(i.sk) > after))
             .sort((a, b) => (String(a.sk) < String(b.sk) ? -1 : String(a.sk) > String(b.sk) ? 1 : 0));
@@ -140,7 +131,7 @@ function setup() {
     clients: { ddb: ddb as never, s3: s3 as never },
   });
   const config = loadConfig({
-    STORAGE: "local", // local launcher; storage is injected below
+    STORAGE: "local",
     PIPELINE: "fake",
     FAKE_PIPELINE_STEP_MS: "1",
     SHOTS_WAIT_MS: "3000",
@@ -172,7 +163,6 @@ describe("AwsStorage", () => {
     expect(waiting.draftBundleUrl).toMatch(/^https:\/\/cdn\.example\/games\/[a-z0-9]+\/draft\/[0-9a-f]{10}\/bundle\.json$/);
     expect(readJson<GameBundle>(waiting.draftBundleUrl!).spec.meta.view).toBe("top");
 
-    // Three shots: more than one query page, and the marker item comes last.
     const shots = ["title", "start", "mid"].map((label) => ({ label, dataUrl: SHOT }));
     expect((await handler(req("POST", `/api/jobs/${job.id}/shots`, { shots }))).status).toBe(200);
 
@@ -184,7 +174,6 @@ describe("AwsStorage", () => {
     const asset = [...s3.objects.entries()].find(([k]) => k.includes("/a/"));
     expect(asset?.[1]).toMatchObject({ contentType: "image/png", cacheControl: "public, max-age=31536000, immutable" });
 
-    // Finishing published it: version 1 on the CDN, the record listed and carrying its version attribute.
     const pub = (await (await handler(req("GET", `/api/games/${done.gameId}`))).json()) as { game: GameRecord };
     expect(pub.game).toMatchObject({ published: true, version: 1 });
     expect(pub.game.specUrl).toBe(`https://cdn.example/games/${done.gameId}/v1/bundle.json`);
@@ -192,7 +181,6 @@ describe("AwsStorage", () => {
     expect(readJson<GameBundle>(pub.game.specUrl).spec.meta.title).toBe("The Last Lantern Route");
     expect(ddb.items.get(`game#${done.gameId}|game`)).toMatchObject({ gsi1pk: "published", ver: 1 });
 
-    // The publish route (for older drafts) leaves a published game as it is.
     const again = (await (await handler(req("POST", `/api/games/${done.gameId}/publish`, { editToken: token }))).json()) as { game: GameRecord };
     expect(again.game.version).toBe(1);
 
@@ -205,15 +193,12 @@ describe("AwsStorage", () => {
     const card = { v: 1, gameId: "g1", version: 1, at: 1, what: { keywords: ["hair"], embedding: { model: "m", vector: [0.1234, -0.5] } } } as unknown as import("@gen/spec").ReferenceCard;
     await storage.putReference(card);
     const read = (await storage.getReference("g1"))!;
-    // A publish writes version 2 between the read and the write.
     await storage.putReference({ ...card, version: 2 });
     expect(await storage.putReferenceIf({ ...read, what: { ...read.what, subject: "text" } }, read)).toBe(false);
     expect((await storage.getReference("g1"))!.version).toBe(2);
-    // Unchanged since it was read: written.
     const again = (await storage.getReference("g1"))!;
     expect(await storage.putReferenceIf({ ...again, what: { ...again.what, subject: "text" } }, again)).toBe(true);
     expect((await storage.getReference("g1"))!.what.subject).toBe("text");
-    // No card at all: nothing to replace.
     expect(await storage.putReferenceIf({ ...card, gameId: "none" }, card)).toBe(false);
   });
 
@@ -270,7 +255,6 @@ describe("AwsStorage", () => {
     const [item] = [...ddb.items.values()];
     expect(Object.keys(item).sort()).toEqual(["doc", "pk", "sk", "ttl"]);
     expect(item.pk).toBe("tel#2026-12-14");
-    // Whole minutes only (code review 3, m9): 23:59:59.123 is kept as 23:59, in the key and the ttl.
     const minute = Date.UTC(2026, 11, 14, 23, 59);
     expect(item.sk).toMatch(new RegExp(`^${String(minute).padStart(13, "0")}#[a-z0-9]{8}$`));
     expect(JSON.parse(item.doc as string)).toEqual(batch);
@@ -286,7 +270,6 @@ describe("AwsStorage", () => {
     await storage.putTelemetry(sampleTelemetryBatch({ seq: 0 }), t0, { newSender: true });
     await storage.putTelemetry(sampleTelemetryBatch({ seq: 1 }), t0 + 1, { newSender: false });
     await storage.putTelemetry(sampleTelemetryBatch({ seq: 2 }), t0 + 2);
-    // The three share a minute, so their keys are in no particular order: compare by seq.
     const seqOf = (i: Record<string, unknown>) => (JSON.parse(String(i.doc)) as { seq: number }).seq;
     const items = [...ddb.items.values()].sort((a, b) => seqOf(a) - seqOf(b));
     expect(items.map((i) => i.ns)).toEqual([true, undefined, undefined]);
@@ -297,12 +280,10 @@ describe("AwsStorage", () => {
 
   it("lists a day's telemetry in arrival order across pages, after a key, skipping expired and unreadable items", async () => {
     const { ddb, storage } = setup();
-    // One batch a minute from the start of today: keys order by minute.
     const day = new Date().toISOString().slice(0, 10);
     const t0 = Date.parse(`${day}T00:00:00Z`);
     for (let i = 0; i < 9; i++) await storage.putTelemetry(sampleTelemetryBatch({ seq: i }), t0 + i * 60_000 + 1_234);
     const items = [...ddb.items.values()].sort((a, b) => String(a.sk).localeCompare(String(b.sk)));
-    // TTL deletion is lazy: an item past its ttl can still be read and must be skipped.
     items[2].ttl = 1;
     items[5].doc = "{not json";
     items[6].doc = JSON.stringify({ v: 9 });
@@ -312,7 +293,6 @@ describe("AwsStorage", () => {
     expect(all.map((t) => t.receivedAt)).toEqual([0, 1, 3, 4, 7, 8].map((i) => t0 + i * 60_000));
     expect(all.every((t) => t.day === day)).toBe(true);
 
-    // Paging by the last key returned, at most `limit` per call, across the fake's 2-item pages.
     const seen: number[] = [];
     let after: string | null = null;
     for (;;) {
@@ -332,7 +312,6 @@ describe("AwsStorage", () => {
     const t0 = Date.parse(`${day}T00:10:00Z`);
     const ttl = Math.floor(Date.now() / 1000) + 3600;
     const pad = (ms: number) => String(ms).padStart(13, "0");
-    // Old keys as the route wrote them before: the arrival to the millisecond.
     for (const [ms, seq] of [[t0 + 59_999, 1], [t0 + 120_500, 4]] as const) {
       ddb.items.set(`tel#${day}|${pad(ms)}#zzzzzzzz`, { pk: `tel#${day}`, sk: `${pad(ms)}#zzzzzzzz`, doc: JSON.stringify(sampleTelemetryBatch({ seq })), ttl });
     }
@@ -345,7 +324,6 @@ describe("AwsStorage", () => {
     const all = await storage.listTelemetry(day, null, 100);
     expect(all.map((t) => t.batch.seq)).toEqual([0, 1, 2, 3, 4, 5]);
     expect(all.map((t) => t.receivedAt)).toEqual([0, 0, 1, 2, 2, 3].map((m) => t0 + m * 60_000));
-    // A cursor at an old key goes on with the minute after it.
     expect((await storage.listTelemetry(day, all[3]!.key, 100)).map((t) => t.batch.seq)).toEqual([4, 5]);
   });
 
@@ -378,7 +356,6 @@ describe("AwsStorage", () => {
   it("stores the live play data in chunks under one head, round-trips a large index and never uses the bucket", async () => {
     const { ddb, s3, storage } = setup();
     expect(await storage.getPlayData()).toBeNull();
-    // About 1 MB of index, with non-ASCII text so chunk sizes are bytes, not characters.
     const index = { v: 1, games: Array.from({ length: 9000 }, (_, i) => ({ game: `game${String(i).padStart(8, "0")}`, note: "café ünïcode ✓ ".repeat(4) })) };
     const lessons = { v: 1, lessons: [{ text: "Escort stages are abandoned often." }] };
     await storage.putPlayData({ lessons, calibration: { v: 1 }, index, at: 123 });
@@ -390,7 +367,6 @@ describe("AwsStorage", () => {
     }
     expect(await storage.getPlayData()).toEqual({ lessons, calibration: { v: 1 }, index, at: 123 });
 
-    // A smaller set replaces it and its leftover chunks are deleted.
     await storage.putPlayData({ lessons: null, calibration: { v: 1 }, index: { v: 1, games: [] }, at: 456 });
     expect([...ddb.items.values()].filter((it) => it.pk === "teldata")).toHaveLength(4);
     expect(await storage.getPlayData()).toEqual({ lessons: null, calibration: { v: 1 }, index: { v: 1, games: [] }, at: 456 });
@@ -400,7 +376,6 @@ describe("AwsStorage", () => {
   it("keeps the export's session guard under telguard, chunked with the head last, apart from every game's pending item (code review 5)", async () => {
     const { ddb, s3, storage } = setup();
     expect(await storage.getTelemetryGuard()).toBeNull();
-    // About 700 kB with non-ASCII text: more than one item holds.
     const big = { v: 1, s: Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`game0001|h|sess${i}`, { at: i, q: [[0, i]], o: ["r:q_é#0"], n: { pad: "ü".repeat(20) } }])) };
     const order: string[] = [];
     const send = ddb.send.bind(ddb);
@@ -418,15 +393,61 @@ describe("AwsStorage", () => {
       expect(Number(c.ttl)).toBeGreaterThan(Math.floor(Date.now() / 1000));
     }
     expect(await storage.getTelemetryGuard()).toEqual(big);
-    // A game with the old reserved id is an ordinary pending item; the guard is not one.
     await storage.putTelemetryPending("sessionguard0", { v: 1, game: "sessionguard0" });
     expect(await storage.getTelemetryPending("sessionguard0")).toEqual({ v: 1, game: "sessionguard0" });
     expect(await storage.getTelemetryGuard()).toEqual(big);
-    // A smaller state replaces it and the chunks it no longer needs are deleted.
     await storage.putTelemetryGuard({ v: 1, s: {} });
     expect([...ddb.items.values()].filter((it) => it.pk === "telguard").map((it) => it.sk).sort()).toEqual(["chunk#000", "state"]);
     expect(await storage.getTelemetryGuard()).toEqual({ v: 1, s: {} });
     expect(s3.objects.size).toBe(0);
+  });
+
+  it("keeps a private doc in chunks with the head last, drops chunks it no longer needs and deletes every item", async () => {
+    const { ddb, s3, storage } = setup();
+    expect(await storage.getPrivateDoc("playindex")).toBeNull();
+    const big = { v: 1, games: Array.from({ length: 6000 }, (_, i) => ({ id: `game${i}`, note: "ünï ✓ ".repeat(12) })) };
+    const order: string[] = [];
+    const send = ddb.send.bind(ddb);
+    ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
+      if (cmd.constructor.name === "PutCommand") order.push(String(cmd.input.Item.sk));
+      return send(cmd);
+    };
+    await storage.putPrivateDoc("playindex", big);
+    await storage.putPrivateDoc("playprobe", { v: 1 });
+    const items = () => [...ddb.items.values()].filter((it) => it.pk === "teldoc#playindex");
+    expect(order.indexOf("head")).toBeGreaterThan(2);
+    for (const c of items().filter((it) => it.sk !== "head")) {
+      expect(String(c.sk)).toMatch(/^chunk#\d{3}$/);
+      expect(Buffer.byteLength(String(c.s), "utf8")).toBeLessThanOrEqual(300_000);
+      expect(Number(c.ttl)).toBeGreaterThan(Math.floor(Date.now() / 1000));
+    }
+    expect(await storage.getPrivateDoc("playindex")).toEqual(big);
+    await storage.putPrivateDoc("playindex", { v: 1, games: [] });
+    expect(items().map((it) => it.sk).sort()).toEqual(["chunk#000", "head"]);
+    expect(await storage.getPrivateDoc("playindex")).toEqual({ v: 1, games: [] });
+    await storage.deletePrivateDoc("playindex");
+    expect(items()).toEqual([]);
+    expect(await storage.getPrivateDoc("playindex")).toBeNull();
+    expect(await storage.getPrivateDoc("playprobe")).toEqual({ v: 1 });
+    expect(s3.objects.size).toBe(0);
+  });
+
+  it("reads a private doc again when it was torn, and gives up with null while it stays torn", async () => {
+    const { ddb, storage } = setup();
+    await storage.putPrivateDoc("playindex", { v: 1, n: 1 });
+    const chunk = ddb.items.get("teldoc#playindex|chunk#000")!;
+    const whole = { ...chunk };
+    ddb.items.set("teldoc#playindex|chunk#000", { ...whole, gen: "another" });
+    expect(await storage.getPrivateDoc("playindex")).toBeNull();
+    const send = ddb.send.bind(ddb);
+    let queries = 0;
+    ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
+      const res = await send(cmd);
+      if (cmd.constructor.name === "QueryCommand" && ++queries === 1) ddb.items.set("teldoc#playindex|chunk#000", whole);
+      return res;
+    };
+    expect(await storage.getPrivateDoc("playindex")).toEqual({ v: 1, n: 1 });
+    expect(queries).toBe(2);
   });
 
   it("never gives a reader half of a set being written: the previous complete set or null", async () => {
@@ -439,7 +460,6 @@ describe("AwsStorage", () => {
     let puts = 0;
     ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
       const r = await send(cmd);
-      // After every write of the second set, a reader looks.
       if (cmd.constructor.name === "PutCommand" && cmd.input.Item?.pk === "teldata") {
         puts++;
         ddb.send = send;

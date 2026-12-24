@@ -1,6 +1,3 @@
-/**
- * Movement, game feel, onboarding and difficulty.
- */
 import { card, type PatternCard } from "./card";
 
 export const FEEL_CARDS: readonly PatternCard[] = [

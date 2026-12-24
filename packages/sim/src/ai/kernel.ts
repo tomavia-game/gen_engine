@@ -1,8 +1,3 @@
-/**
- * Per-enemy tick: spawn grace, stun and stagger, then the custom behaviour or
- * the archetype, then gravity and collision. Contact damage runs later, for
- * everyone at once (combat/damage.ts contactDamage).
- */
 import { Flag, SIDE } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag } from "../entity";
@@ -16,12 +11,6 @@ import { approach } from "./kit";
 import { siegeTarget } from "../logic/defend";
 import { kill } from "../combat/damage";
 
-/**
- * The one open-world gate (S3, open/crime/factions.ts): it may hold an enemy back from
- * its archetype this tick (a faction member that is not hostile wanders or keeps its
- * post; a pursuer that lost sight searches). Return true when the gate moved the enemy.
- * Null, and never asked, in games without spec.open.
- */
 export type EnemyGate = (g: Game, e: Entity) => boolean;
 let enemyGate: EnemyGate | null = null;
 export function setEnemyGate(gate: EnemyGate | null): void {
@@ -60,11 +49,6 @@ export function updateEnemy(g: Game, e: Entity): void {
   enemyPhysics(g, e, false);
 }
 
-/**
- * A hunting enemy (a ranged wave enemy, logic/waves.ts joinWave) walks toward the player
- * while it is idle and the player is out of its own attack range or out of sight; in range,
- * its archetype takes over. This brings it into the fight without stretching its reach.
- */
 function hunt(g: Game, e: Entity): boolean {
   if ((e.ai.st && e.ai.st !== "idle") || e.telegraphs.length) return false;
   if (e.ai.see && e.ai.pdist <= e.ai.aggro * 0.85) return false;
@@ -73,13 +57,6 @@ function hunt(g: Game, e: Entity): boolean {
   return true;
 }
 
-/**
- * A wave or defend attacker goes for the target of an active defend stage when it is nearer than the
- * player (issue #69): it walks onto it, and a hostile body touching a pylon wears it down
- * (objects/index.ts). Mid-attack it finishes what it started; it attacks nothing on the way, so the
- * fairness floors of its attacks on the player are untouched.
- */
-/** Archetype states that only move (no attack under way): a besieger may leave them for its target. */
 const MOVING = new Set(["idle", "chase", "engage", "return", "back"]);
 
 function besiege(g: Game, e: Entity): boolean {
@@ -91,7 +68,6 @@ function besiege(g: Game, e: Entity): boolean {
   return true;
 }
 
-/** Gravity (side walkers) and swept tile collision. Chill slows self-driven motion only. */
 export function enemyPhysics(g: Game, e: Entity, passive: boolean): void {
   const dt = g.dt;
   const m = passive ? 1 : (e.chillT > 0 ? FEEL.chillMul : 1) * e.speedMul;

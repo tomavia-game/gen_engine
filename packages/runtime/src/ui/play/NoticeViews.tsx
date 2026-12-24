@@ -1,4 +1,3 @@
-/** Rendering of the notice lanes (see notices.ts for the queueing rules). */
 import type { ReactElement } from "react";
 import { useHud } from "../context";
 import { Glyph } from "../Glyph";
@@ -14,7 +13,6 @@ import { HelpGlyph } from "../HelpGlyph";
 
 const uiAttr = { [UI_ATTR]: "" };
 
-/** The opening card: the game's goal and the first step. Read live, so "First" follows the guide. */
 function Briefing({ id }: { id: number }): ReactElement {
   const { notices, spec, state, kind } = useHud();
   const goal = goalText(spec);
@@ -50,7 +48,6 @@ export function Banners(): ReactElement {
   const quest = notices.visible("quest")[0];
   const action = major ? actionForTopic(major.about) : null;
   let card: ReactElement | null = null;
-  // An open world's act banner is drawn by the story layer (open/flesh/StoryHud.tsx), in its own place.
   if (major?.kind === "act") card = null;
   else if (major?.kind === "briefing") card = <Briefing key={major.id} id={major.id} />;
   else if (major?.kind === "objective") card = <ObjectiveCard key={major.id} n={major} />;
@@ -109,7 +106,6 @@ export function HintView(): ReactElement | null {
   const { notices } = useHud();
   const h = notices.laneHeld("hint") ? undefined : notices.visible("hint")[0];
   if (!h) return null;
-  // Text that names its controls inline needs no leading glyph.
   const action = hasTokens(h.title) ? null : actionForTopic(h.about);
   return (
     <div key={h.id} className="gx-chip gx-hint" role="status" aria-live="polite">

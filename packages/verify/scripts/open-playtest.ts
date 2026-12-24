@@ -1,13 +1,3 @@
-/**
- * Open-world playtests from the command line.
- *
- *   pnpm --filter @gen/verify exec tsx scripts/open-playtest.ts open_saltmarrow 1 [mission|all|ladder] [--log]
- *
-     (the first argument may also be a path to a spec, bundle or smoke result .json)
- *
- * Prints each run's outcome, simulated seconds and CPU milliseconds; --log prints the
- * bot's decision log of runs that did not pass.
- */
 import { readFileSync } from "node:fs";
 import { parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -18,8 +8,10 @@ import { runLadder } from "../src/dynamic/open/ladder";
 
 const [name = "open_saltmarrow", seedArg = "1", which = "all"] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const log = process.argv.includes("--log");
-// A fixture name, or a path to a spec, bundle or smoke result (.json).
-const spec = parseSpec(name.endsWith(".json") ? ((j) => j.spec ?? j.bundle?.spec ?? j)(JSON.parse(readFileSync(name, "utf8"))) : OPEN_FIXTURES[name]);
+const feelArg = process.argv.find((a) => a.startsWith("--feel="));
+const raw = name.endsWith(".json") ? ((j) => j.spec ?? j.bundle?.spec ?? j)(JSON.parse(readFileSync(name, "utf8"))) : OPEN_FIXTURES[name];
+const spec = parseSpec(feelArg ? { ...raw, feel: { model: feelArg.slice(7) } } : raw);
+if (feelArg && !spec.feel) throw new Error(`open-playtest: unknown handling model ${feelArg.slice(7)}`);
 const seeds = seedArg.split(",").map(Number);
 const plan = missionPlan(spec);
 let cpu = 0;

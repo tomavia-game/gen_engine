@@ -1,25 +1,3 @@
-/**
- * Companions (docs/FLESHOUT.md, L1): named characters who follow the player, fight
- * beside them, ride along, go down and get up.
- *
- * A companion is the NPC's own entity (its world spawn made live and pinned, or a fresh
- * one when the NPC lives in another area), flagged Flag.Ally. It stays on the Neutral
- * team, so the player's attacks never touch it and nothing it does is blamed on the
- * player: it only fights what is already hostile to the player. Following and riding
- * reuse the escort's `followOrRide`, getting hurt reuses `hostileTouch`.
- *
- * - follow: walks after the player beyond LIFE.follow, runs beyond LIFE.catchUp; gets in
- *   when the player drives up (while a seat is free), out again when they get out. Left
- *   more than LIFE.regroup behind (or after an area change) it is brought back to just
- *   outside what the player can see and runs in.
- * - wait: stands where it was told, fighting only what comes close.
- * - down: at 0 health it goes down instead of dying and gets up with half its health
- *   after LIFE.downSeconds out of combat, or at once when the player helps it up.
- * Roles (COMPANION_ROLES): fighter fights on foot; gunner also shoots from the passenger
- * seat; medic stays back and heals the player out of combat.
- *
- * While an escort stage names the same NPC, the mission moves it and this module waits.
- */
 import { ENEMY_HP, Flag, LIFE, OPEN_FAIR, WEAPON_COOLDOWN, WEAPON_DAMAGE, t5, type Companion, type Weapon } from "@gen/spec";
 import { setAnim, setFlag, type Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -51,14 +29,11 @@ export function isCompanion(g: Game, npc: string): boolean {
   return life(g).comps.some((c) => c.npc === npc);
 }
 
-/** has_companion: `npc` follows the player ("" = anyone does). Waiting and downed companions still count. */
 export function hasCompanion(g: Game, npc: string): boolean {
   if (!g.spec.open) return false;
   const comps = g.d.ow?.life ? life(g).comps : [];
   return npc ? comps.some((c) => c.npc === npc) : comps.length > 0;
 }
-
-/* ------------------------------------------------------------ join, leave */
 
 export function recruit(g: Game, npc: string): boolean {
   if (!g.spec.open || !g.spec.npcs.some((n) => n.id === npc)) return false;
@@ -83,7 +58,6 @@ export function dismiss(g: Game, npc: string): void {
     if (e) {
       release(e);
       if (e.alive) say(g, e, npcName(g, rec.npc), SAY.dismiss);
-      // A fresh copy (the NPC lives in another area) leaves once out of sight; a world spawn goes back to its post when streamed out.
       if (!e.uid) d.leftovers.push(e.id);
     }
     g.emit({ t: "companion", npc: rec.npc, state: "left" });
@@ -102,7 +76,6 @@ function release(e: Entity): void {
   delete e.ai.lfComp;
 }
 
-/** Tell a companion to wait here or to follow again. */
 export function order(g: Game, npc: string, state: "wait" | "follow"): void {
   const rec = life(g).comps.find((c) => c.npc === npc);
   if (!rec || rec.state === "down") return;
@@ -115,21 +88,17 @@ export function order(g: Game, npc: string, state: "wait" | "follow"): void {
   if (e) say(g, e, npcName(g, npc), state === "wait" ? SAY.wait : SAY.follow);
 }
 
-/** Help a downed companion up at once. */
 export function revive(g: Game, npc: string): void {
   const rec = life(g).comps.find((c) => c.npc === npc);
   if (!rec || rec.state !== "down") return;
   getUp(g, rec);
 }
 
-/* --------------------------------------------------------------- entity */
-
 export function entityOf(g: Game, rec: CompanionRec): Entity | undefined {
   const e = rec.id ? g.get(rec.id) : undefined;
   return e && e.kind === "npc" && e.ref === rec.npc ? e : undefined;
 }
 
-/** The companion's live entity in this area, made live (world spawn) or created (fresh) when needed. */
 function resolve(g: Game, rec: CompanionRec): Entity | undefined {
   if (!g.area.open) return undefined;
   let e = entityOf(g, rec);
@@ -150,7 +119,6 @@ function resolve(g: Game, rec: CompanionRec): Entity | undefined {
 
 function adopt(g: Game, rec: CompanionRec, e: Entity): void {
   if (!e.ai.owPin) pin(e, PIN);
-  // Already ours: health is the entity's own from here on (damage between ticks stays).
   if (e.ai.lfComp === rec.npc && e.maxHp === companionMaxHp()) return;
   e.ai.lfComp = rec.npc;
   e.flags |= Flag.Ally;
@@ -162,7 +130,6 @@ function adopt(g: Game, rec: CompanionRec, e: Entity): void {
   } else e.hp = Math.max(1, Math.min(e.maxHp, rec.hp));
 }
 
-/** Just outside what the player sees, on a walkable tile, behind them first. */
 function regroupPoint(g: Game): { x: number; y: number } | null {
   const p = g.player;
   const r = OPEN_FAIR.view.foot + 3;
@@ -175,8 +142,6 @@ function regroupPoint(g: Game): { x: number; y: number } | null {
   }
   return null;
 }
-
-/* ------------------------------------------------------------------ tick */
 
 const statsCache = new WeakMap<object, Map<string, WeaponStats | null>>();
 function weaponOf(g: Game, npc: string): { ws: WeaponStats; ranged: boolean; id: string; kind: string } {
@@ -191,7 +156,6 @@ function weaponOf(g: Game, npc: string): { ws: WeaponStats; ranged: boolean; id:
   }
   const kind = w?.kind ?? "melee_swing";
   const ranged = kind.startsWith("ranged") || kind === "auto_shot" || kind === "thrown_bomb";
-  // Bare hands: the weakest swing.
   const bare: WeaponStats = { dmg: t5(WEAPON_DAMAGE, 1), cd: t5(WEAPON_COOLDOWN, 2), reach: 1.2, range: 1.2, speed: 0, kb: 2, count: 1, spread: 0, pierce: 0, bounce: 0, homing: false, arc: false, element: "none", area: 1 };
   return { ws: ws ?? bare, ranged, id, kind };
 }
@@ -204,7 +168,6 @@ function escorting(g: Game, npc: string): boolean {
   return st?.objective.type === "escort" && st.objective.ref === npc;
 }
 
-/** Nearest hostile within `r` of (x, y) that the companion can see. */
 function targetNear(g: Game, e: Entity, x: number, y: number, r: number): Entity | null {
   let best: Entity | null = null;
   let bd = r * r;
@@ -219,7 +182,6 @@ function targetNear(g: Game, e: Entity, x: number, y: number, r: number): Entity
   return best;
 }
 
-/** No hostile within LIFE.calm of the player: the fight is over. */
 export function calm(g: Game): boolean {
   const p = g.player;
   const r = LIFE.calm;
@@ -274,14 +236,12 @@ function goDown(g: Game, rec: CompanionRec, e: Entity): void {
   g.emit({ t: "companion", npc: rec.npc, state: "down" });
 }
 
-/** Seats left for companions in the player's vehicle (the driver takes one). */
 function seatsFree(g: Game): number {
   const v = playerVehicle(g);
   if (!v) return 0;
   return Math.max(0, (g.spec.vehicles?.find((x) => x.id === v.ref)?.seats ?? 2) - 1);
 }
 
-/** Per playing tick in the open area. */
 export function tickCompanions(g: Game): void {
   if (!g.area.open || !g.d.ow?.life) return;
   const d = life(g);
@@ -306,9 +266,7 @@ export function tickCompanions(g: Game): void {
       continue;
     }
     const role = roleOf(g, rec.npc);
-    // Brought back near the player, out of sight, once they are on foot.
     if (rec.lost && rec.state === "wait") {
-      // Waiting companions are where they were told to wait.
       e.x = rec.wx;
       e.y = rec.wy;
       rec.lost = false;
@@ -332,7 +290,6 @@ export function tickCompanions(g: Game): void {
       }
       const board = rec.riding ? true : seats > 0;
       const speed = (g.moveSpeed || 5) * (dist > LIFE.catchUp ? LIFE.runMul : 1);
-      // Fighting: close in on a hostile near the player (not the medic, not while riding).
       const t = role !== "medic" && !rec.riding ? targetNear(g, e, e.x, e.y, LIFE.engage) : null;
       if (t && dist < LIFE.engage + 4) {
         rec.fx = 1;
@@ -346,7 +303,6 @@ export function tickCompanions(g: Game): void {
         const riding = followOrRide(g, e, rec, near, Infinity, speed, board);
         if (riding) {
           seats--;
-          // The gunner shoots from the passenger seat.
           if (role === "gunner") {
             const gt = targetNear(g, e, p.x, p.y, weaponOf(g, rec.npc).ws.range);
             if (gt) {
@@ -357,7 +313,6 @@ export function tickCompanions(g: Game): void {
         } else setAnim(e, Math.abs(e.vx) + Math.abs(e.vy) > 0.1 ? "move" : "idle");
       }
     } else {
-      // Waiting: hold the spot, fight what comes close.
       const t = role !== "medic" ? targetNear(g, e, e.x, e.y, Math.min(LIFE.engage, 5)) : null;
       if (t) {
         rec.fx = 1;
@@ -382,7 +337,6 @@ export function tickCompanions(g: Game): void {
         continue;
       }
     }
-    // The medic patches the player up once the fighting stops.
     if (role === "medic" && isCalm && p.alive && p.hp < p.maxHp) {
       p.hp = Math.min(p.maxHp, p.hp + (p.maxHp * LIFE.medicHealPct * dt) / 100);
       g.d.state.player.hp = Math.max(0, Math.ceil(p.hp));
@@ -391,7 +345,6 @@ export function tickCompanions(g: Game): void {
   }
 }
 
-/** An area was loaded: companions are placed again next to the player in the open area. */
 export function companionsLoaded(g: Game, fromSave: boolean): void {
   if (!g.d.ow?.life) return;
   for (const rec of life(g).comps) {
@@ -406,7 +359,6 @@ export function companionsLoaded(g: Game, fromSave: boolean): void {
   }
 }
 
-/** Respawn: companions get up and regroup. */
 export function companionsRespawned(g: Game): void {
   for (const rec of life(g).comps) {
     if (rec.state === "down") getUp(g, rec);

@@ -27,7 +27,7 @@ describe("flag and tally labels", () => {
     expect([...flags].filter((k) => !FLAG_LABELS[k])).toEqual([]);
     expect([...tallies].filter((k) => !TALLY_LABELS[k])).toEqual([]);
     for (const l of [...Object.values(FLAG_LABELS), ...Object.values(TALLY_LABELS)]) {
-      expect(l.label).toMatch(/^[A-Z].* /); // words, not a key through a title-caser
+      expect(l.label).toMatch(/^[A-Z].* /);
       expect(l.about.length).toBeGreaterThan(20);
     }
   });

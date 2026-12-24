@@ -1,12 +1,3 @@
-/**
- * A conversation that takes an item a deliver stage hands to the same person (round B's detective
- * hotel, job 8spgc25rcdqj69pp). Lucy Crane's conversation plays "that is my Pawn Ticket" whenever the
- * player holds it and runs `take_item pawn_ticket`; the quest asks to find the ticket (a collect stage)
- * and then show it to her (a deliver stage). A player who finds the ticket early and talks to her
- * loses it before the collect stage, which then never completes: a real softlock the solver found
- * (`progress.softlock`) while the bots, following the guide in order, won. The deliver stage already
- * takes the item when it is handed over, so the conversation's own `take_item` goes. Regional games.
- */
 import type { GameSpec } from "@gen/spec";
 
 type Action = GameSpec["rules"][number]["do"][number];

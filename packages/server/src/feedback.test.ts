@@ -17,7 +17,6 @@ describe("player feedback", () => {
     expect(feedback[1]).toMatchObject({ gameId: GAME, version: 2, rating: 5 });
     const game = await deps.storage.getGame(GAME);
     expect(feedback[0]).toMatchObject({ title: game!.title, thumbUrl: game!.thumbUrl });
-    // Nothing about the sender is kept.
     expect(JSON.stringify(feedback)).not.toContain("203.0.113.7");
   });
 

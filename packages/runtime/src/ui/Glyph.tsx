@@ -13,7 +13,6 @@ const FACE = new Set(["A", "B", "X", "Y"]);
 export const ACTION_ICON: Record<GlyphAction, IconName> = {
   jump: "jump", attack: "sword", secondary: "shot", special: "star", dash: "dash", interact: "hand", item: "potion",
   pause: "pause", confirm: "hand", back: "close", move: "wind", aim: "crit",
-  // Open-world actions (input/openBindings.ts); touch shows these icons for them.
   reload: "restart", next: "chevron", prev: "chevron", wheel: "crit", map: "route", craft: "campfire", inventory: "gem", build: "plus",
   accelerate: "wind", brake: "down", steer: "wind", handbrake: "dash", horn: "sound", exit: "door", camera: "restart", select: "chevron",
   place: "plus", mine: "bomb", target: "crit", view: "route",
@@ -28,7 +27,6 @@ function one(label: string, kind: InputKind, key: number): ReactElement {
   return <span key={key} className="gx-key">{label}</span>;
 }
 
-/** The control for an action on a device: a keycap, a pad button or a touch icon. */
 export function GlyphFor({ action, kind, view, all, profile = "classic" }: { action: GlyphAction; kind: InputKind; view: View; all?: boolean; profile?: BindingProfile }): ReactElement {
   if (kind === "touch") {
     return (
@@ -46,13 +44,11 @@ export function GlyphFor({ action, kind, view, all, profile = "classic" }: { act
   );
 }
 
-/** Glyph for the current device. */
 export function Glyph({ action, all }: { action: GlyphAction; all?: boolean }): ReactElement {
   const { kind, view, game } = useHud();
   return <GlyphFor action={action} kind={kind} view={view} all={all} profile={game?.profile} />;
 }
 
-/** "Press Enter", "Press A", "Tap" — the verb that goes with a confirm prompt. */
 export function ConfirmPrompt({ text }: { text: string }): ReactElement {
   const { kind } = useHud();
   if (kind === "touch") return <span>Tap {text}</span>;

@@ -1,16 +1,3 @@
-/**
- * Open-world tick cost (docs/OPENWORLD.md: at most 0.3 ms per tick with 220 live
- * entities, about 3,300 ticks per second). Run in plain Node, not vitest, whose module
- * transform slows cross-module calls:
- *
- *   node --import tsx packages/sim/src/open/core/perf-open.ts [fixture id]
- *
- * Plays each open fixture on the hand-built test world loaded past the entity cap:
- * standing where streaming fills the cap; standing in a worst-case crowd topped up to
- * OPEN.maxEntities with enemies all around the player (the ones near enough wake and
- * fight); and driving across the map at top car speed (streaming in and out the whole
- * way). Prints one JSON line per fixture.
- */
 import { OPEN } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Game } from "../../game";
@@ -29,11 +16,9 @@ for (const id of ids) {
   g.inject({ godMode: true });
   const N = g.area.w;
   const idle = input({});
-  // The middle of the map, on a road crossing, away from home's safe circle.
   g.inject({ pos: { x: Math.floor(N / 64) * 32 + 2.5, y: Math.floor(N / 64) * 32 + 2.5 } });
   for (let i = 0; i < 300; i++) g.step(idle);
 
-  // Standing in a full crowd.
   let t0 = performance.now();
   let liveSum = 0;
   const STAND = 6000;
@@ -45,7 +30,6 @@ for (const id of ids) {
   const standMs = (performance.now() - t0) / STAND;
   const standLive = liveSum / STAND;
 
-  // Worst case: top up to exactly OPEN.maxEntities with enemies around the player, all awake.
   const foes = spec.regions.flatMap((r) => r.enemies.map((m) => m.enemy));
   let k = 0;
   while (g.state.entities.length < OPEN.maxEntities && k < 1000) {
@@ -68,7 +52,6 @@ for (const id of ids) {
   const crowdLive = liveSum / CROWD;
 
   if (!g.area.open) throw new Error("perf-open: the player left the open area");
-  // Driving across the map at 25 tiles per second.
   const speed = 25 / 60;
   const path = [{ x: 10, y: 10 }, { x: N - 10, y: N - 10 }, { x: 10, y: N - 10 }, { x: N - 10, y: 10 }];
   let ticks = 0;

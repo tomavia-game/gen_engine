@@ -3,7 +3,6 @@ import * as THREE from "three";
 import { CAMERA } from "@gen/spec";
 import { CARD_NEAR_FADE, SCENERY_NEAR_FADE, buildBatch, cardNearFade, makeBillboardMaterial, makeShared, nearCardGlsl, personToShow } from "./billboard";
 
-/** Run a material's onBeforeCompile on three's own Lambert or depth shader text, as the renderer would. */
 function compiled(mat: THREE.Material, lib: "lambert" | "depth"): { vertex: string; fragment: string } {
   const src = THREE.ShaderLib[lib];
   const sh = { uniforms: {}, vertexShader: src.vertexShader, fragmentShader: src.fragmentShader } as unknown as THREE.WebGLProgramParametersWithUniforms;
@@ -21,7 +20,6 @@ describe("scenery cards' lens fade (#194)", () => {
     for (let d = 0; d <= 2; d += 0.01) {
       const a = cardNearFade(d);
       expect(a).toBeGreaterThanOrEqual(prev);
-      // Continuous: no step larger than the smoothstep's steepest slope (1.5 / band) allows.
       expect(a - prev).toBeLessThanOrEqual((1.5 / (CARD_NEAR_FADE.to - CARD_NEAR_FADE.from)) * 0.01 + 1e-9);
       prev = a;
     }
@@ -29,13 +27,10 @@ describe("scenery cards' lens fade (#194)", () => {
 
   it("hides a tuft on the player's own tile and keeps the next tile's plant nearly whole", () => {
     const eye = CAMERA.eye.foot;
-    // A tuft a quarter and two fifths of a tile ahead, its top just under the eye.
     expect(cardNearFade(Math.hypot(0.25, eye - 0.9))).toBe(0);
     expect(cardNearFade(Math.hypot(0.4, eye - 0.8))).toBeLessThan(0.2);
-    // A plant on the next tile, a tile ahead: from its top to its foot.
     expect(cardNearFade(Math.hypot(0.9, eye - 0.8))).toBeGreaterThan(0.85);
     expect(cardNearFade(Math.hypot(0.9, eye))).toBe(1);
-    // The chase camera stands CAMERA.chase.back tiles behind: nothing near the player fades.
     expect(cardNearFade(CAMERA.chase.back - 1)).toBe(1);
   });
 
@@ -70,9 +65,7 @@ describe("scenery cards' lens fade (#194)", () => {
     expect((blk.material as THREE.Material).customProgramCacheKey()).not.toBe((on.material as THREE.Material).customProgramCacheKey());
     expect(compiled(off.material as THREE.Material, "lambert").fragment).not.toContain("nearCard");
     expect(compiled(on.customDepthMaterial!, "depth").fragment).not.toContain("nearCard");
-    // Distinct programs: a cached program without the fade must not be reused for one with it.
     expect((on.material as THREE.Material).customProgramCacheKey()).not.toBe((off.material as THREE.Material).customProgramCacheKey());
-    // Entities (people, animals, items) make their materials without it.
     const ent = makeBillboardMaterial({ map: tex, shared: makeShared(), lean: 0.4, fade: true });
     expect(compiled(ent.mat, "lambert").fragment).not.toContain("nearCard");
   });

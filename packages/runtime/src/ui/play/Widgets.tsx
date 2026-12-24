@@ -1,4 +1,3 @@
-/** Quest tracker, boss bar, wave and timer, interact prompt and ability slots. */
 import { Button, type QuestView } from "@gen/spec";
 import type { ReactElement } from "react";
 import { useHud } from "../context";
@@ -9,10 +8,8 @@ import { activeQuests, nextStep, questLine } from "../objectives";
 import { resolveSlot } from "../assets";
 import { SpriteImg } from "../SlotImage";
 import { ItemIcon } from "./Status";
+import { useDirector } from "../screenText";
 
-/* ------------------------------------------------------------------ quests */
-
-/** Main quest first, then the side quests that changed most recently. */
 export function pickQuests(quests: readonly QuestView[], flash: Record<string, number>, sides = 2): QuestView[] {
   const all = activeQuests(quests, flash);
   const main = all.filter((q) => q.main).slice(0, 1);
@@ -30,7 +27,6 @@ function Progress({ q }: { q: QuestView }): ReactElement | null {
   );
 }
 
-/** The highlighted "Next" step when something stands between the player and the quest stage. */
 function NextLine({ instruction, reason }: { instruction: string; reason: string }): ReactElement {
   return (
     <div className="gx-next">
@@ -43,9 +39,12 @@ function NextLine({ instruction, reason }: { instruction: string; reason: string
 
 export function QuestTracker(): ReactElement | null {
   const { state, notices } = useHud();
-  const shown = pickQuests(state.quests, notices.questFlash);
+  const director = useDirector();
+  const scr = director.screen(state);
+  const shown = pickQuests(state.quests, notices.questFlash, director.policy.tracker.side);
   const step = nextStep(state);
   if (!shown.length && !step) return null;
+  const lines = new Map([scr.tracker, ...scr.side].filter((x) => x && x.quest).map((x) => [x!.quest, x!]));
   const now = performance.now();
   const hasMain = shown.some((q) => q.main);
   return (
@@ -53,21 +52,23 @@ export function QuestTracker(): ReactElement | null {
       {!hasMain && step ? (
         <div className="gx-chip gx-quest is-main">
           <div className="gx-quest-title"><Icon name="flag" />Next</div>
-          <div className="gx-quest-text">{step.instruction}</div>
-          {step.reason ? <div className="gx-next-why">{step.reason}</div> : null}
+          <div className="gx-quest-text">{scr.tracker?.line || step.instruction}</div>
+          {(scr.tracker ? scr.tracker.why : step.reason) ? <div className="gx-next-why">{scr.tracker ? scr.tracker.why : step.reason}</div> : null}
         </div>
       ) : null}
       {shown.map((q) => {
         const at = notices.questFlash[q.id] ?? 0;
         const flash = at > 0 && now - at < 2000;
-        const detour = q.main && step?.detour;
+        const t = lines.get(q.id);
+        const detour = q.main && step?.detour && (!t || !!t.next);
         return (
           <div
             key={`${q.id}:${flash ? at : 0}`}
             className={`gx-chip gx-quest${q.main ? " is-main" : " is-side"}${flash ? " is-flash" : ""}${detour ? " is-blocked" : ""}`}
           >
-            <div className="gx-quest-title"><Icon name={q.main ? "flag" : "scroll"} /><span>{q.title}</span></div>
-            <div className="gx-quest-text">{questLine(q)}</div>
+            {!t || t.title ? <div className="gx-quest-title"><Icon name={q.main ? "flag" : "scroll"} /><span>{q.title}</span></div> : null}
+            <div className="gx-quest-text">{t?.line || questLine(q)}</div>
+            {t && !t.next && t.why ? <div className="gx-next-why">{t.why}</div> : null}
             <Progress q={q} />
             {detour && step ? <NextLine instruction={step.instruction} reason={step.reason} /> : null}
           </div>
@@ -76,8 +77,6 @@ export function QuestTracker(): ReactElement | null {
     </div>
   );
 }
-
-/* -------------------------------------------------------------------- boss */
 
 export function BossBar(): ReactElement | null {
   const { state } = useHud();
@@ -106,8 +105,6 @@ export function BossBar(): ReactElement | null {
   );
 }
 
-/* ------------------------------------------------------------ wave & timer */
-
 export function WaveAndTimer(): ReactElement | null {
   const { state } = useHud();
   const w = state.wave;
@@ -131,8 +128,6 @@ export function WaveAndTimer(): ReactElement | null {
   );
 }
 
-/* ----------------------------------------------------------------- interact */
-
 export function InteractPrompt(): ReactElement | null {
   const { state, spec } = useHud();
   const target = interactTarget(state, spec);
@@ -144,8 +139,6 @@ export function InteractPrompt(): ReactElement | null {
     </div>
   );
 }
-
-/* -------------------------------------------------------------- ability slots */
 
 interface SlotDef {
   action: GlyphAction;

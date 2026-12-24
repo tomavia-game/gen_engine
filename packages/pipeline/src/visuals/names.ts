@@ -1,8 +1,3 @@
-/**
- * The game's own name for the thing behind a slot or a state's subject, for the creator's page
- * (apps/web/lib/notes.ts reads `VisualCoverage.items[].name`, `VisualBaseItem.name`). The look text is a search
- * phrase and never a name; a thing with no name in the spec gets none here, and the page then uses plain words.
- */
 import type { GameSpec } from "@gen/spec";
 import { fleshTables, openTables } from "@gen/spec";
 
@@ -11,7 +6,6 @@ const clean = (s: string | undefined): string | undefined => {
   return t ? t : undefined;
 };
 
-/** The name of the thing a slot key stands for (`enemy:<id>`, `npc:<id>`, `item:<id>`...), when the spec gives one. */
 export function slotName(spec: GameSpec, key: string): string | undefined {
   if (key === "player") return clean(spec.player.name);
   const i = key.indexOf(":");
@@ -35,7 +29,6 @@ export function slotName(spec: GameSpec, key: string): string | undefined {
   }
 }
 
-/** The slot key a state's subject is named by: its family's own table. "*" (any of them) has no name. */
 export function stateSubjectName(spec: GameSpec, state: string, subject: string): string | undefined {
   if (subject === "*") return undefined;
   const family = state.split(".")[0];

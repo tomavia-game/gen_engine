@@ -1,9 +1,3 @@
-/**
- * A quest of QUEST_STAGES_MAX (16) stages in the engine: the guide and the quest's instruction at its
- * last two stages. The spec is the detective evidence record compiled with its questioning and padded to
- * sixteen (written by packages/pipeline/src/compile/sixteen.ts; a pipeline test checks it is current).
- * The "Then" line (GuideView.after) is filled for open worlds only, so a regional quest has none.
- */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec, QUEST_STAGES_MAX } from "@gen/spec";
@@ -26,7 +20,6 @@ describe("the guide on a quest of sixteen stages", () => {
     run(g, 30);
     expect(q.stages[14]!.objective).toMatchObject({ type: "reach", ref: "long_table" });
     expect(g.state.quests.find((x) => x.id === q.id)!.instruction).toMatch(/Long Table/);
-    // The guide names the stage itself, or a step on the way to it with its reason (a detour).
     { const gd = g.state.guide!; expect(new RegExp("Long Table").test(gd.instruction) || gd.reason.length > 0, `${gd.instruction} / ${gd.reason}`).toBe(true); }
     expect(g.state.guide!.after ?? []).toEqual([]);
     completeStage(g, q.id);
@@ -34,7 +27,6 @@ describe("the guide on a quest of sixteen stages", () => {
     run(g, 30);
     expect(q.stages[15]!.objective.type).toBe("choice");
     expect(g.state.quests.find((x) => x.id === q.id)!.instruction).toMatch(/Mrs\. Crane/);
-    // The guide names the stage itself, or a step on the way to it with its reason (a detour).
     { const gd = g.state.guide!; expect(new RegExp("Mrs\. Crane").test(gd.instruction) || gd.reason.length > 0, `${gd.instruction} / ${gd.reason}`).toBe(true); }
     expect(g.state.guide!.after ?? []).toEqual([]);
   });

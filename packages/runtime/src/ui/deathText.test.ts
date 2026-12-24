@@ -1,4 +1,3 @@
-/** The death screen shows the engine's death line: a fall outside the boss's region never names the boss (#5). */
 import { describe, expect, it } from "vitest";
 import type { GameSpec, SimState } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -39,7 +38,6 @@ describe("death screen text", () => {
   });
 });
 
-/** The whole HUD for a sim state, as the play page draws it. */
 function hudHtml(spec: GameSpec, g: Game): string {
   const store: HudStore = { getState: () => g.state as SimState, drainEvents: () => [], subscribe: () => () => {} };
   const input = { kind: "keyboard", read: () => ({}), onKindChange: () => () => {}, pushUi: () => {}, consumePause: () => false, destroy: () => {} } as unknown as InputSource;

@@ -1,10 +1,3 @@
-/**
- * "What now?": the goal, the next step and why, every active objective, in an open
- * world what else is on offer (the free-roam list, with Track), and the controls for
- * the device in use. Opened with H or Tab, the left stick click, or
- * the "?" button; the game is paused while it is open. The pause menu shows the
- * same summary above its buttons.
- */
 import { useRef, type ReactElement } from "react";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";

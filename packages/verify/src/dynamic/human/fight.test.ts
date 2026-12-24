@@ -1,8 +1,3 @@
-/**
- * The human model with the real simulation, on the Bit Bounce boss (Metastable) from the situation
- * the main playthrough met it in: patience, learning carried across attempts, the ordering of the
- * profiles, determinism. Few seeds, so the file stays fast; the measures are means over seeds.
- */
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { HUMAN, parseSpec, type BuiltWorld, type GameSpec, type HumanProfile, type Injection } from "@gen/spec";
@@ -48,13 +43,11 @@ describe("a person against the Bit Bounce boss", () => {
   });
 
   it("gives up after the profile's patience (bossTries), or the tries asked for, or the deadline", () => {
-    // As shipped, the newcomer never wins (Finding 1): every attempt is spent.
     const f = fight(HUMAN.newcomer, 1000, shipped);
     expect(f.won).toBe(false);
     expect(f.tries).toBe(HUMAN.newcomer.bossTries);
     expect(f.attempts).toHaveLength(HUMAN.newcomer.bossTries);
     expect(fight(HUMAN.newcomer, 1000, shipped, { tries: 2 }).tries).toBe(2);
-    // A deadline already past starts no attempt, a seed's first included (code review 5, e13): the chain is cut, not lost.
     const late = fight(HUMAN.newcomer, 1000, shipped, { deadline: -1 });
     expect(late.tries).toBe(0);
     expect(late.cut).toBe("clock");
@@ -70,7 +63,6 @@ describe("a person against the Bit Bounce boss", () => {
   it("carries what it learned into the next attempt; a fresh person starts from nothing", () => {
     const h = new Human(HUMAN.newcomer, 3, { minutesPlayed: 2 });
     humanAttempt(spec, world, BOSS, at, shipped, h, 77, hints);
-    // The warnings the boss shows (keys as the combat layer names them: boss, animation, shape) and its shots.
     const keys = ["metastable:tell:cone", "metastable:tell:line", "shot"];
     const after1 = keys.map((k) => h.familiarity(k));
     for (const f of after1) expect(f).toBeGreaterThan(0.3);
@@ -81,11 +73,8 @@ describe("a person against the Bit Bounce boss", () => {
     expect(h.noticeChance(h.familiarity(keys[0]!))).toBeGreaterThan(fresh.noticeChance(fresh.familiarity(keys[0]!)));
   });
 
-  // What carries over is knowledge of the fight as a whole (Human.edge): single warnings are seen a dozen
-  // times within the first attempt, so their familiarity alone would show no gain from attempt to attempt.
   it("does better on later attempts than on the first, over several seeds (boss health left falls)", () => {
     const byAttempt: number[][] = [[], [], [], []];
-    // As shipped nobody average wins in four tries, so every seed has all four attempts to compare.
     for (const s of SEEDS) fight(HUMAN.average, s, shipped, { tries: 4 }).attempts.forEach((a, k) => byAttempt[k]!.push(a.bossLeftPct));
     expect(mean(byAttempt[3]!)).toBeLessThan(mean(byAttempt[0]!) - 5);
   });
@@ -96,13 +85,11 @@ describe("a person against the Bit Bounce boss", () => {
       const [n, a, p] = [left(HUMAN.newcomer), left(HUMAN.average), left(HUMAN.practised)];
       expect(p).toBeLessThanOrEqual(a);
       expect(a).toBeLessThanOrEqual(n);
-      // And the newcomer leaves the boss healthier than the practised player (clearly so on the shipped numbers).
       expect(n - p).toBeGreaterThan(balance === shipped ? 15 : 0);
     }
   });
 
   it("is worse than the bot it rides on: the mid bot wins the fight as written on every seed, the newcomer does not", () => {
-    // (How often the newcomer wins moves with the sim's fairness floors; that it does worse than the bot must not.)
     expect(SEEDS.every((s) => measureFight(spec, world, BOSS, at, {}, s, hints, 240).won)).toBe(true);
     const wins = SEEDS.filter((s) => fight(HUMAN.newcomer, s, {}, { tries: 1 }).won).length;
     expect(wins).toBeLessThan(SEEDS.length);

@@ -1,8 +1,3 @@
-/**
- * A defeat step in an open world sends the player after a foe they can reach now. A thug just across a shut
- * district crossing (the reference city's Cinder Yards before its bridge is down) can be nearer than one in an open
- * district, but the guide once named it and sent the player to open the bridge instead of to the fight in reach.
- */
 import { districtAt, type GameSpec } from "@gen/spec";
 import { describe, expect, it } from "vitest";
 import { Team, type Entity } from "../entity";
@@ -18,7 +13,6 @@ const spec = (): GameSpec =>
     m1.stages = [{ ...m1.stages[0]!, text: "Defeat a Nightjar Thug", objective: { type: "defeat", ref: "nightjar_thug", n: 1 } as never, begin: [], fail: [] }];
   });
 
-/** A point in one district with a point of another district a few tiles away. */
 function border(g: Game, here: string, there: string): { x: number; y: number; ox: number; oy: number } {
   const a = g.world.areas.open!;
   for (let y = 2; y < a.h - 2; y++)
@@ -30,7 +24,6 @@ function border(g: Game, here: string, there: string): { x: number; y: number; o
   throw new Error(`no border between ${here} and ${there}`);
 }
 
-/** A thug that has turned on the player (the faction's thugs start neutral). */
 function foe(g: Game, x: number, y: number): Entity {
   const e = spawnEnemy(g, "nightjar_thug", x, y, false)!;
   e.team = Team.Hostile;
@@ -52,7 +45,6 @@ describe("an open-world defeat step", () => {
     expect(g.state.guide?.target).toMatchObject({ area: "open", x: open.x, y: open.y });
     expect(g.state.guide?.instruction).toBe("Defeat a Nightjar Thug in Harbor Row.");
 
-    // Once the bridge is down the nearer one is the one to fight.
     g.inject({ flags: { bridge_down: true } });
     recomputeGuide(g);
     expect(g.state.guide?.target).toMatchObject({ area: "open", x: sealed.x, y: sealed.y });
@@ -65,7 +57,6 @@ describe("an open-world defeat step", () => {
     place(g, b.x, b.y);
     for (const e of g.state.entities as Entity[]) if (e.ref === "nightjar_thug") e.alive = false;
     const sealed = foe(g, b.ox, b.oy);
-    // The thugs placed in open districts but not streamed in yet are in reach, so the guide names one of those.
     recomputeGuide(g);
     expect(g.state.guide?.target).not.toMatchObject({ x: sealed.x, y: sealed.y });
     expect(g.state.guide?.instruction).toMatch(/^Defeat a Nightjar Thug/);

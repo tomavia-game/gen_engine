@@ -1,4 +1,3 @@
-/** The in-play overlay: layout of every widget around the edges of the screen. */
 import type { ReactElement } from "react";
 import { useHud } from "../context";
 import { Icon } from "../icons";
@@ -20,7 +19,6 @@ export function PauseButton({ onClick }: { onClick(): void }): ReactElement {
   );
 }
 
-/** Opens "What now?". Shown on every device: it is the touch way in, and a visible reminder elsewhere. */
 export function HelpButton(): ReactElement {
   const { openHelp, kind } = useHud();
   return (
@@ -31,14 +29,9 @@ export function HelpButton(): ReactElement {
   );
 }
 
-/**
- * `quiet` keeps only status (health, counters, quests) for when a dialogue,
- * shop or level-up panel is open over play.
- */
 export function PlayHud({ quiet, onPause }: { quiet?: boolean; onPause(): void }): ReactElement {
   const { kind, state, view } = useHud();
   const transition = state.mode === "transition";
-  // #126: in side view the boss bar and its caption go to the top centre (play/layout.ts).
   const bossTop = bossSlot(view, kind, !!state.open) === "top";
   return (
     <>
@@ -49,7 +42,6 @@ export function PlayHud({ quiet, onPause }: { quiet?: boolean; onPause(): void }
         <Health />
         <XpBar />
         <Counters />
-        {/* #140: an open world's toasts head its status column (ui/open/flesh), above the chips. */}
         {!quiet && !state.open ? <Toasts /> : null}
       </div>
       <div className="gx-tr">

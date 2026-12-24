@@ -1,0 +1,415 @@
+{
+  "v": 1,
+  "game": "p3ujdcwhd7pjtvrf",
+  "generatedAt": "2026-12-24",
+  "epoch": 1,
+  "version": 1,
+  "kind": "top",
+  "difficulty": "tough",
+  "sessions": [
+    {
+      "id": "0ecd2c49b914",
+      "day": "2026-12-23",
+      "gv": 1,
+      "auto": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "fps": [490, 436, 188, 0, 6],
+      "played": 1173.3,
+      "wall": 1308.3,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-1,3-8,10-18,20-31,34-43,45-49",
+      "missing": 6,
+      "lost": 0,
+      "began": true,
+      "end": "quit",
+      "acts": { "attack": 401, "interact": 6, "secondary": 5, "special": 4 },
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 15 },
+            { "e": "stage", "t": 15, "q": "free_the_bridges", "i": 0, "k": "talk", "n": 1, "main": true },
+            { "e": "stage", "t": 15, "q": "fumis_errand", "i": 0, "k": "deliver", "n": 1 }
+          ]
+        },
+        {
+          "q": 1,
+          "ev": [
+            { "e": "stage_done", "t": 33, "q": "free_the_bridges", "i": 0, "k": "talk", "dt": 12.1, "falls": 0, "n": 1, "read": 10.7 },
+            { "e": "stage", "t": 33, "q": "free_the_bridges", "i": 1, "k": "reach", "n": 1, "main": true },
+            { "e": "help", "t": 42, "a": "kaede_village", "q": "free_the_bridges", "i": 1, "k": "reach" }
+          ]
+        },
+        {
+          "q": 3,
+          "ev": [
+            { "e": "fall", "t": 102, "a": "maple_pass", "x": 33, "y": 18, "by": "bandit_archer", "q": "free_the_bridges", "i": 2, "k": "collect" }
+          ]
+        },
+        {
+          "q": 4,
+          "ev": [
+            { "e": "fall", "t": 132, "a": "maple_pass", "x": 33, "y": 28, "by": "bandit_archer", "q": "free_the_bridges", "i": 2, "k": "collect" }
+          ]
+        },
+        {
+          "q": 5,
+          "ev": [
+            { "e": "stuck", "t": 155, "a": "maple_pass", "x": 36, "y": 35, "gx": 38, "gy": 12, "how": "wander", "dt": 45.3, "q": "free_the_bridges", "i": 2, "k": "collect" },
+            { "e": "stage_done", "t": 161, "q": "free_the_bridges", "i": 2, "k": "collect", "dt": 71.4, "falls": 2, "n": 1, "read": 0 },
+            { "e": "stage", "t": 161, "q": "free_the_bridges", "i": 3, "k": "reach", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 6,
+          "ev": [
+            { "e": "fall", "t": 187, "a": "kuroda_castle", "x": 41, "y": 47, "by": "pot_thrower", "q": "free_the_bridges", "i": 3, "k": "reach" }
+          ]
+        },
+        {
+          "q": 7,
+          "ev": [
+            { "e": "fall", "t": 211, "a": "kuroda_castle", "x": 46, "y": 50, "by": "spear_rusher", "q": "free_the_bridges", "i": 3, "k": "reach" }
+          ]
+        },
+        {
+          "q": 8,
+          "ev": [
+            { "e": "fall", "t": 252, "a": "kuroda_castle", "x": 45, "y": 9, "by": "shield_bearer", "q": "free_the_bridges", "i": 3, "k": "reach" }
+          ]
+        },
+        {
+          "q": 10,
+          "ev": [
+            { "e": "fall", "t": 301, "a": "kuroda_castle", "x": 46, "y": 9, "by": "shield_bearer", "q": "free_the_bridges", "i": 3, "k": "reach" }
+          ]
+        },
+        {
+          "q": 11,
+          "ev": [
+            { "e": "fall", "t": 339, "a": "kuroda_castle", "x": 46, "y": 9, "by": "shield_bearer", "q": "free_the_bridges", "i": 3, "k": "reach" }
+          ]
+        },
+        {
+          "q": 12,
+          "ev": [
+            { "e": "fall", "t": 370, "a": "kuroda_castle", "x": 45, "y": 9, "by": "shield_bearer", "q": "free_the_bridges", "i": 3, "k": "reach" }
+          ]
+        },
+        {
+          "q": 13,
+          "ev": [
+            { "e": "fall", "t": 411, "a": "kuroda_castle", "x": 46, "y": 9, "by": "shield_bearer", "q": "free_the_bridges", "i": 3, "k": "reach" }
+          ]
+        },
+        {
+          "q": 15,
+          "ev": [
+            { "e": "stage_done", "t": 445, "q": "free_the_bridges", "i": 3, "k": "reach", "dt": 255.5, "falls": 7, "n": 1, "read": 2.6 },
+            { "e": "stage", "t": 445, "q": "free_the_bridges", "i": 4, "k": "defeat", "n": 1, "main": true },
+            { "e": "fall", "t": 464, "a": "kuroda_castle", "x": 80, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 464, "ref": "kuroda", "n": 1, "r": "lost", "dt": 10.9, "hp": 94, "phase": 1 }
+          ]
+        },
+        {
+          "q": 16,
+          "ev": [
+            { "e": "again", "t": 481, "what": "boss", "id": "kuroda", "n": 2 },
+            { "e": "fall", "t": 491, "a": "kuroda_castle", "x": 82, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 491, "ref": "kuroda", "n": 2, "r": "lost", "dt": 6.8, "hp": 95, "phase": 1 }
+          ]
+        },
+        {
+          "q": 17,
+          "ev": [
+            { "e": "again", "t": 505, "what": "boss", "id": "kuroda", "n": 3 },
+            { "e": "fall", "t": 515, "a": "kuroda_castle", "x": 82, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 515, "ref": "kuroda", "n": 3, "r": "lost", "dt": 9.8, "hp": 89, "phase": 1 },
+            { "e": "again", "t": 532, "what": "boss", "id": "kuroda", "n": 4 }
+          ]
+        },
+        {
+          "q": 18,
+          "ev": [
+            { "e": "fall", "t": 539, "a": "kuroda_castle", "x": 80, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 539, "ref": "kuroda", "n": 4, "r": "lost", "dt": 7.4, "hp": 92, "phase": 1 },
+            { "e": "again", "t": 549, "what": "boss", "id": "kuroda", "n": 5 },
+            { "e": "fall", "t": 558, "a": "kuroda_castle", "x": 81, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 558, "ref": "kuroda", "n": 5, "r": "lost", "dt": 7.5, "hp": 94, "phase": 1 }
+          ]
+        },
+        {
+          "q": 20,
+          "ev": [
+            { "e": "again", "t": 592, "what": "boss", "id": "kuroda", "n": 7 },
+            { "e": "fall", "t": 599, "a": "kuroda_castle", "x": 80, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 599, "ref": "kuroda", "n": 7, "r": "lost", "dt": 6.5, "hp": 91, "phase": 1 },
+            { "e": "again", "t": 611, "what": "boss", "id": "kuroda", "n": 8 },
+            { "e": "fall", "t": 619, "a": "kuroda_castle", "x": 81, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 619, "ref": "kuroda", "n": 8, "r": "lost", "dt": 8.1, "hp": 89, "phase": 1 }
+          ]
+        },
+        {
+          "q": 21,
+          "ev": [
+            { "e": "again", "t": 633, "what": "boss", "id": "kuroda", "n": 9 },
+            { "e": "fall", "t": 642, "a": "kuroda_castle", "x": 80, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 642, "ref": "kuroda", "n": 9, "r": "lost", "dt": 8.7, "hp": 88, "phase": 1 }
+          ]
+        },
+        {
+          "q": 22,
+          "ev": [
+            { "e": "again", "t": 654, "what": "boss", "id": "kuroda", "n": 10 },
+            { "e": "fall", "t": 662, "a": "kuroda_castle", "x": 79, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 662, "ref": "kuroda", "n": 10, "r": "lost", "dt": 6.4, "hp": 94, "phase": 1 },
+            { "e": "again", "t": 673, "what": "boss", "id": "kuroda", "n": 11 },
+            { "e": "fall", "t": 680, "a": "kuroda_castle", "x": 84, "y": 27, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 680, "ref": "kuroda", "n": 11, "r": "lost", "dt": 6.6, "hp": 89, "phase": 1 }
+          ]
+        },
+        {
+          "q": 23,
+          "ev": [
+            { "e": "again", "t": 694, "what": "boss", "id": "kuroda", "n": 12 },
+            { "e": "fall", "t": 703, "a": "kuroda_castle", "x": 81, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 703, "ref": "kuroda", "n": 12, "r": "lost", "dt": 8.7, "hp": 89, "phase": 1 }
+          ]
+        },
+        {
+          "q": 24,
+          "ev": [
+            { "e": "again", "t": 714, "what": "boss", "id": "kuroda", "n": 13 },
+            { "e": "fall", "t": 720, "a": "kuroda_castle", "x": 82, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 720, "ref": "kuroda", "n": 13, "r": "lost", "dt": 6.7, "hp": 91, "phase": 1 },
+            { "e": "again", "t": 734, "what": "boss", "id": "kuroda", "n": 14 }
+          ]
+        },
+        {
+          "q": 25,
+          "ev": [
+            { "e": "fall", "t": 742, "a": "kuroda_castle", "x": 80, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 742, "ref": "kuroda", "n": 14, "r": "lost", "dt": 8.1, "hp": 86, "phase": 1 },
+            { "e": "again", "t": 754, "what": "boss", "id": "kuroda", "n": 15 },
+            { "e": "fall", "t": 762, "a": "kuroda_castle", "x": 79, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 762, "ref": "kuroda", "n": 15, "r": "lost", "dt": 6.5, "hp": 95, "phase": 1 }
+          ]
+        },
+        {
+          "q": 26,
+          "ev": [
+            { "e": "again", "t": 772, "what": "boss", "id": "kuroda", "n": 16 },
+            { "e": "fall", "t": 779, "a": "kuroda_castle", "x": 82, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 779, "ref": "kuroda", "n": 16, "r": "lost", "dt": 6.6, "hp": 86, "phase": 1 },
+            { "e": "again", "t": 791, "what": "boss", "id": "kuroda", "n": 17 },
+            { "e": "fall", "t": 799, "a": "kuroda_castle", "x": 82, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 799, "ref": "kuroda", "n": 17, "r": "lost", "dt": 7.9, "hp": 86, "phase": 1 }
+          ]
+        },
+        {
+          "q": 27,
+          "ev": [
+            { "e": "again", "t": 811, "what": "boss", "id": "kuroda", "n": 18 },
+            { "e": "fall", "t": 820, "a": "kuroda_castle", "x": 80, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 820, "ref": "kuroda", "n": 18, "r": "lost", "dt": 8.9, "hp": 86, "phase": 1 }
+          ]
+        },
+        {
+          "q": 28,
+          "ev": [
+            { "e": "again", "t": 834, "what": "boss", "id": "kuroda", "n": 19 },
+            { "e": "fall", "t": 844, "a": "kuroda_castle", "x": 80, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 844, "ref": "kuroda", "n": 19, "r": "lost", "dt": 10.3, "hp": 85, "phase": 1 },
+            { "e": "again", "t": 854, "what": "boss", "id": "kuroda", "n": 20 }
+          ]
+        },
+        {
+          "q": 29,
+          "ev": [
+            { "e": "fall", "t": 862, "a": "kuroda_castle", "x": 81, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 862, "ref": "kuroda", "n": 20, "r": "lost", "dt": 6.9, "hp": 94, "phase": 1 },
+            { "e": "again", "t": 875, "what": "boss", "id": "kuroda", "n": 21 },
+            { "e": "fall", "t": 883, "a": "kuroda_castle", "x": 81, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 883, "ref": "kuroda", "n": 21, "r": "lost", "dt": 8, "hp": 83, "phase": 1 }
+          ]
+        },
+        {
+          "q": 30,
+          "ev": [
+            { "e": "again", "t": 896, "what": "boss", "id": "kuroda", "n": 22 },
+            { "e": "fall", "t": 903, "a": "kuroda_castle", "x": 82, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 903, "ref": "kuroda", "n": 22, "r": "lost", "dt": 6.9, "hp": 91, "phase": 1 },
+            { "e": "again", "t": 915, "what": "boss", "id": "kuroda", "n": 23 }
+          ]
+        },
+        {
+          "q": 31,
+          "ev": [
+            { "e": "fall", "t": 924, "a": "kuroda_castle", "x": 82, "y": 22, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 924, "ref": "kuroda", "n": 23, "r": "lost", "dt": 7, "hp": 94, "phase": 1 },
+            { "e": "again", "t": 935, "what": "boss", "id": "kuroda", "n": 24 },
+            { "e": "fall", "t": 942, "a": "kuroda_castle", "x": 80, "y": 26, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 942, "ref": "kuroda", "n": 24, "r": "lost", "dt": 6.8, "hp": 89, "phase": 1 }
+          ]
+        },
+        {
+          "q": 34,
+          "ev": [
+            { "e": "again", "t": 1013, "what": "boss", "id": "kuroda", "n": 28 },
+            { "e": "fall", "t": 1020, "a": "kuroda_castle", "x": 82, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1020, "ref": "kuroda", "n": 28, "r": "lost", "dt": 6.5, "hp": 89, "phase": 1 },
+            { "e": "again", "t": 1029, "what": "boss", "id": "kuroda", "n": 29 },
+            { "e": "fall", "t": 1035, "a": "kuroda_castle", "x": 82, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1035, "ref": "kuroda", "n": 29, "r": "lost", "dt": 6.6, "hp": 86, "phase": 1 }
+          ]
+        },
+        {
+          "q": 35,
+          "ev": [
+            { "e": "again", "t": 1048, "what": "boss", "id": "kuroda", "n": 30 },
+            { "e": "fall", "t": 1055, "a": "kuroda_castle", "x": 82, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1055, "ref": "kuroda", "n": 30, "r": "lost", "dt": 6.4, "hp": 92, "phase": 1 },
+            { "e": "again", "t": 1066, "what": "boss", "id": "kuroda", "n": 31 }
+          ]
+        },
+        {
+          "q": 36,
+          "ev": [
+            { "e": "fall", "t": 1075, "a": "kuroda_castle", "x": 82, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1075, "ref": "kuroda", "n": 31, "r": "lost", "dt": 8.1, "hp": 84, "phase": 1 },
+            { "e": "again", "t": 1090, "what": "boss", "id": "kuroda", "n": 32 },
+            { "e": "fall", "t": 1097, "a": "kuroda_castle", "x": 81, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1097, "ref": "kuroda", "n": 32, "r": "lost", "dt": 6.5, "hp": 87, "phase": 1 }
+          ]
+        },
+        {
+          "q": 37,
+          "ev": [
+            { "e": "again", "t": 1105, "what": "boss", "id": "kuroda", "n": 33 },
+            { "e": "fall", "t": 1112, "a": "kuroda_castle", "x": 83, "y": 22, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1112, "ref": "kuroda", "n": 33, "r": "lost", "dt": 6.6, "hp": 88, "phase": 1 },
+            { "e": "again", "t": 1124, "what": "boss", "id": "kuroda", "n": 34 }
+          ]
+        },
+        {
+          "q": 38,
+          "ev": [
+            { "e": "fall", "t": 1133, "a": "kuroda_castle", "x": 81, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1133, "ref": "kuroda", "n": 34, "r": "lost", "dt": 9.4, "hp": 84, "phase": 1 },
+            { "e": "again", "t": 1144, "what": "boss", "id": "kuroda", "n": 35 },
+            { "e": "fall", "t": 1151, "a": "kuroda_castle", "x": 82, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1151, "ref": "kuroda", "n": 35, "r": "lost", "dt": 6.9, "hp": 91, "phase": 1 }
+          ]
+        },
+        {
+          "q": 39,
+          "ev": [
+            { "e": "again", "t": 1164, "what": "boss", "id": "kuroda", "n": 36 },
+            { "e": "fall", "t": 1171, "a": "kuroda_castle", "x": 83, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1171, "ref": "kuroda", "n": 36, "r": "lost", "dt": 6.7, "hp": 94, "phase": 1 },
+            { "e": "again", "t": 1180, "what": "boss", "id": "kuroda", "n": 37 }
+          ]
+        },
+        {
+          "q": 40,
+          "ev": [
+            { "e": "fall", "t": 1192, "a": "kuroda_castle", "x": 82, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1192, "ref": "kuroda", "n": 37, "r": "lost", "dt": 10.9, "hp": 88, "phase": 1 },
+            { "e": "again", "t": 1205, "what": "boss", "id": "kuroda", "n": 38 },
+            { "e": "fall", "t": 1212, "a": "kuroda_castle", "x": 83, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1212, "ref": "kuroda", "n": 38, "r": "lost", "dt": 6.8, "hp": 89, "phase": 1 }
+          ]
+        },
+        {
+          "q": 41,
+          "ev": [
+            { "e": "again", "t": 1226, "what": "boss", "id": "kuroda", "n": 39 },
+            { "e": "fall", "t": 1232, "a": "kuroda_castle", "x": 82, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1232, "ref": "kuroda", "n": 39, "r": "lost", "dt": 6.6, "hp": 89, "phase": 1 },
+            { "e": "again", "t": 1243, "what": "boss", "id": "kuroda", "n": 40 }
+          ]
+        },
+        {
+          "q": 42,
+          "ev": [
+            { "e": "fall", "t": 1252, "a": "kuroda_castle", "x": 79, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1252, "ref": "kuroda", "n": 40, "r": "lost", "dt": 8, "hp": 91, "phase": 1 },
+            { "e": "again", "t": 1264, "what": "boss", "id": "kuroda", "n": 41 },
+            { "e": "fall", "t": 1273, "a": "kuroda_castle", "x": 79, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1273, "ref": "kuroda", "n": 41, "r": "lost", "dt": 8.8, "hp": 86, "phase": 1 }
+          ]
+        },
+        {
+          "q": 43,
+          "ev": [
+            { "e": "again", "t": 1289, "what": "boss", "id": "kuroda", "n": 42 },
+            { "e": "fall", "t": 1295, "a": "kuroda_castle", "x": 82, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1295, "ref": "kuroda", "n": 42, "r": "lost", "dt": 6.4, "hp": 89, "phase": 1 },
+            { "e": "again", "t": 1303, "what": "boss", "id": "kuroda", "n": 43 },
+            { "e": "fall", "t": 1310, "a": "kuroda_castle", "x": 81, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1310, "ref": "kuroda", "n": 43, "r": "lost", "dt": 6.8, "hp": 94, "phase": 1 }
+          ]
+        },
+        {
+          "q": 45,
+          "ev": [
+            { "e": "again", "t": 1342, "what": "boss", "id": "kuroda", "n": 45 },
+            { "e": "fall", "t": 1349, "a": "kuroda_castle", "x": 80, "y": 25, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1349, "ref": "kuroda", "n": 45, "r": "lost", "dt": 6.5, "hp": 93, "phase": 1 },
+            { "e": "again", "t": 1361, "what": "boss", "id": "kuroda", "n": 46 },
+            { "e": "fall", "t": 1367, "a": "kuroda_castle", "x": 81, "y": 27, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1367, "ref": "kuroda", "n": 46, "r": "lost", "dt": 6.8, "hp": 86, "phase": 1 }
+          ]
+        },
+        {
+          "q": 46,
+          "ev": [
+            { "e": "again", "t": 1377, "what": "boss", "id": "kuroda", "n": 47 },
+            { "e": "fall", "t": 1386, "a": "kuroda_castle", "x": 80, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1386, "ref": "kuroda", "n": 47, "r": "lost", "dt": 7.5, "hp": 93, "phase": 1 },
+            { "e": "again", "t": 1397, "what": "boss", "id": "kuroda", "n": 48 }
+          ]
+        },
+        {
+          "q": 47,
+          "ev": [
+            { "e": "fall", "t": 1405, "a": "kuroda_castle", "x": 81, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1405, "ref": "kuroda", "n": 48, "r": "lost", "dt": 8.1, "hp": 86, "phase": 1 },
+            { "e": "again", "t": 1419, "what": "boss", "id": "kuroda", "n": 49 },
+            { "e": "fall", "t": 1426, "a": "kuroda_castle", "x": 81, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1426, "ref": "kuroda", "n": 49, "r": "lost", "dt": 6.8, "hp": 91, "phase": 1 }
+          ]
+        },
+        {
+          "q": 48,
+          "ev": [
+            { "e": "again", "t": 1437, "what": "boss", "id": "kuroda", "n": 50 },
+            { "e": "fall", "t": 1444, "a": "kuroda_castle", "x": 80, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1444, "ref": "kuroda", "n": 50, "r": "lost", "dt": 6.5, "hp": 90, "phase": 1 },
+            { "e": "again", "t": 1454, "what": "boss", "id": "kuroda", "n": 51 }
+          ]
+        },
+        {
+          "q": 49,
+          "ev": [
+            { "e": "fall", "t": 1465, "a": "kuroda_castle", "x": 83, "y": 24, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1465, "ref": "kuroda", "n": 51, "r": "lost", "dt": 10.9, "hp": 81, "phase": 1 },
+            { "e": "again", "t": 1475, "what": "boss", "id": "kuroda", "n": 52 },
+            { "e": "fall", "t": 1483, "a": "kuroda_castle", "x": 82, "y": 23, "by": "kuroda", "boss": "kuroda", "q": "free_the_bridges", "i": 4, "k": "defeat" },
+            { "e": "boss", "t": 1483, "ref": "kuroda", "n": 52, "r": "lost", "dt": 6.4, "hp": 95, "phase": 1 },
+            { "e": "quit", "t": 1487, "a": "kuroda_castle", "played": 1334.5, "q": "free_the_bridges", "i": 4, "k": "defeat" }
+          ]
+        }
+      ],
+      "path": [],
+      "cut": 0
+    }
+  ],
+  "rotated": 0,
+  "notes": ["Each entry is one play: its checked events in order, with the seconds since the play began, and its totals. An id is a hash made by the export; it leads to no person and no address.", "Nothing here says which plays are the same person's. The people counts in the game's summary count addresses per day, not persons.", "A play marked auto was made by a script (the study's players, flow checks), not by a person.", "cut counts the events left out of a long play: the first 100 and the newest are kept, 600 in all.", "missing counts the batches of a play that never arrived, so events can be absent there; lost counts the batches the page itself gave up on.", "rotated counts the plays removed to keep the newest 60 of people and 12 automated ones; plays of versions before the current content go first."]
+}

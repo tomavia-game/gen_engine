@@ -1,10 +1,3 @@
-/**
- * stranded: someone needs to get to a named place LIFE.strandedMin..strandedMax tiles
- * away and pays on arrival. Facing them offers to take them; they then follow on foot or
- * ride along (the escort's followOrRide). Done on arrival (reward); missed when they are
- * hurt or time runs out before the player took them up on it. Once they follow, the
- * clock gives them the whole of LIFE.eventSeconds again.
- */
 import { Flag, LIFE, MISSION, type GameSpec } from "@gen/spec";
 import { setFlag } from "../../../entity";
 import type { EventImpl } from "./kit";
@@ -46,7 +39,6 @@ export const STRANDED: EventImpl = {
       say(g, e, pedCalled(g, e.ref), SAY.stranded(ev.s.dest ?? ""));
     }
     if (st === "follow") {
-      // Where they are: with the player when riding.
       const x = e.ai.riding ? g.player.x : e.x;
       const y = e.ai.riding ? g.player.y : e.y;
       if (Math.hypot(x - ev.n.dx!, y - ev.n.dy!) <= MISSION.arriveRadius + 1.5) {
@@ -72,7 +64,6 @@ export const STRANDED: EventImpl = {
     e.ai.lf = "follow";
     ev.st = "follow";
     ev.t = Math.max(ev.t, LIFE.eventSeconds);
-    // The destination becomes the event's marker.
     ev.x = ev.n.dx!;
     ev.y = ev.n.dy!;
     say(g, e, pedCalled(g, e.ref), SAY.follow);

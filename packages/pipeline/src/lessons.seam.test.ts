@@ -1,9 +1,3 @@
-/**
- * Play data reaches the design context only through PipelineHost.playData (design review
- * ruling 22): with a host that gives lessons, the brief request's context carries them and
- * nothing else in the request changes; with PIPELINE_TELEMETRY=0, or a host without playData
- * (elements/identity.test.ts holds the recorded hashes for that), it is byte-identical.
- */
 import { describe, expect, it } from "vitest";
 import type { Lesson, PipelineHost } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";

@@ -56,14 +56,12 @@ describe("image-gen pieces", () => {
   it("scores identical frames as fully consistent and measures height, palette and foot-line spread", () => {
     const same = [sprite(0, 10, 20, 40), sprite(30, 10, 20, 40), sprite(60, 10, 20, 40)];
     expect(consistency(same, 3)).toEqual({ heightSpread: 0, framePaletteDistance: 0, footSpread: 0, frameConsistency: 1 });
-    // Heights 40, 40, 20; third frame blue; its foot line 10 px higher (bottoms 50, 50, 40).
     const off = [sprite(0, 10, 20, 40), sprite(30, 10, 20, 40), sprite(60, 20, 20, 20, [40, 80, 200])];
     const c = consistency(off, 3);
     expect(c.heightSpread).toBe(0.5);
     expect(c.framePaletteDistance).toBeCloseTo(2 / 3, 10);
     expect(c.footSpread).toBe(10 / 40);
     expect(c.frameConsistency).toBeCloseTo(1 - (0.5 + 2 / 3 + 0.25) / 3, 10);
-    // A jump frame is left out of the foot line; frames in different rows are not compared.
     expect(consistency(off, 3, (i) => i === 2).footSpread).toBe(0);
     expect(consistency(off, 1).footSpread).toBe(0);
   });

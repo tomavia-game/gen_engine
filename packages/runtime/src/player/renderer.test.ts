@@ -20,7 +20,6 @@ describe("the open world's first renderer", () => {
   it("follows the player's remembered choice, unwatched", () => {
     expect(initialRenderer(city, undefined, "2d", good)).toEqual({ kind: "2d", watch: false });
     expect(initialRenderer(city, undefined, "3d", { webgl2: true, memoryGB: 1 })).toEqual({ kind: "3d", watch: false });
-    // A remembered 3D cannot bring back a missing WebGL2.
     expect(initialRenderer(city, undefined, "3d", { webgl2: false }).kind).toBe("2d");
   });
 

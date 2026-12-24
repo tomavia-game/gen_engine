@@ -1,24 +1,19 @@
-/**
- * Player-facing text: required strings, length limits, duplicate names, hint
- * topics, and the protected-names hook.
- */
 import { unknownPlaces } from "./places";
 import { draftPromiseSentences, runPromiseSentences } from "./loop-promises";
-import { OBJECTIVES, VEHICLE_WORDS, bossIsPerson, endsCutOff, plural, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
+import { OBJECTIVES, VEHICLE_WORDS, bossIsPerson, endsCutOff, plural, splitSentences, writtenTextStyle, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
 import { forEachActionList } from "./view";
 import { isFactRule } from "./facts";
+import { styleIssues, underStyle } from "./text-style";
 
 export interface TextString {
   path: string;
   text: string;
-  /** Must be non-empty. */
   required: boolean;
   max: number;
 }
 
-/** Every player-facing string in the spec, with its limit. Mirrors the schema's Text(max). */
 export function collectText(spec: GameSpec): TextString[] {
   const out: TextString[] = [];
   const t = (path: string, text: string | undefined, max: number, required = false) => out.push({ path, text: text ?? "", required, max });
@@ -46,7 +41,6 @@ export function collectText(spec: GameSpec): TextString[] {
     const p = `npcs[${i}]`;
     t(`${p}.name`, n.name, 40, true); t(`${p}.role`, n.role, 60, true); look(`${p}.look`, n.look);
     t(`${p}.bible.personality`, n.bible.personality, 200, true); t(`${p}.bible.voice`, n.bible.voice, 200, true); t(`${p}.bible.wants`, n.bible.wants, 200, true);
-    // L1 barks: what they call out as the player passes (small talk; optional, so never required).
     (n.barks ?? []).forEach((b, j) => t(`${p}.barks[${j}].text`, b.text, 100));
   });
   spec.items.forEach((it, i) => { t(`items[${i}].name`, it.name, 40, true); t(`items[${i}].desc`, it.desc, 140); look(`items[${i}].look`, it.look); });
@@ -70,10 +64,8 @@ export function collectText(spec: GameSpec): TextString[] {
   }));
   forEachActionList(spec, (arr, path) => (arr as { do: string; text?: string }[]).forEach((a, i) => {
     const needs = a.do === "toast" || a.do === "banner" || a.do === "hint";
-    // spawn_vehicle's text is its driver's enemy id, not words.
     if (needs || (a.text && a.do !== "spawn_vehicle")) t(`${path}[${i}].text`, a.text, 240, needs);
   }));
-  // Open-world tables (absent in every other game).
   spec.vehicles?.forEach((v, i) => { t(`vehicles[${i}].name`, v.name, 40, true); look(`vehicles[${i}].look`, v.look); });
   spec.factions?.forEach((f, i) => t(`factions[${i}].name`, f.name, 40, true));
   spec.peds?.forEach((p, i) => {
@@ -81,8 +73,6 @@ export function collectText(spec: GameSpec): TextString[] {
     (p.lines ?? []).forEach((l, j) => t(`peds[${i}].lines[${j}]`, l, 100));
   });
   spec.blocks?.forEach((b, i) => { t(`blocks[${i}].name`, b.name, 40, true); look(`blocks[${i}].look`, b.look); });
-  // Fleshing out (docs/FLESHOUT.md): side jobs, property, animals, acts and endings. Optional content: an empty
-  // string here is a plain-text warning the pipeline rebuilds, never a blocking error that could cost the story.
   spec.jobs?.forEach((j, i) => t(`jobs[${i}].name`, j.name, 40));
   spec.properties?.forEach((p, i) => t(`properties[${i}].name`, p.name, 40));
   spec.creatures?.forEach((c, i) => { t(`creatures[${i}].name`, c.name, 40); t(`creatures[${i}].look.tags`, c.look?.tags, 160); });
@@ -99,7 +89,6 @@ export function collectText(spec: GameSpec): TextString[] {
   return out;
 }
 
-/** The protected-names hook: every hit is an error the repair stage must rewrite. */
 export function checkText(strings: readonly { path: string; text: string }[], finder: TextFinder): Issue[] {
   const out: Issue[] = [];
   for (const s of strings) {
@@ -153,31 +142,17 @@ export function checkTextRules(ctx: Ctx): void {
   if (ctx.options.textFinder) ctx.issues.push(...checkText(strings, ctx.options.textFinder));
 }
 
-/** Plain-text warnings (see plainTextIssues), run as the last static pass. */
 export function checkPlainTextRules(ctx: Ctx): void {
   for (const p of plainTextIssues(ctx.spec)) ctx.add(p.code, p.path, p.message, p.hint);
 }
 
-/* ======================================================= plain, directive text */
-
-/*
- * Plain-text checks: the text a player reads must tell them what to do. These
- * are warnings (a game with weak text is still playable); the pipeline runs
- * the same checks before verification, asks a model to rewrite what fails,
- * and finally rewrites what still fails from templates.
- */
-
 export type TargetKind = "npc" | "item" | "boss" | "enemy" | "object" | "region" | "landmark" | "";
 
-/** What an objective points at, with the names a player would read. */
 export interface Target {
   kind: TargetKind;
   id: string;
-  /** Display name of the target ("" when the objective has none, e.g. survive). */
   name: string;
-  /** Region or landmark name where the target is; "" when the target is itself a place or the place is unknown. */
   place: string;
-  /** Region id the target is in, when known. */
   region: string;
 }
 
@@ -198,7 +173,6 @@ function placeOf(spec: Spec, region: string, at: string): string {
   return lm?.landmark.name || regionName(spec, region);
 }
 
-/** Where an item can first be found: a placed treasure, a chest, a shop, a giver, a drop. */
 export function itemPlace(spec: Spec, itemId: string): { place: string; region: string } {
   for (const r of spec.regions) if (r.beats.some((b) => (b.beat === "treasure" || b.beat === "secret") && b.ref === itemId)) return { place: r.name, region: r.id };
   const obj = spec.objects.find((o) => o.item === itemId);
@@ -210,7 +184,6 @@ export function itemPlace(spec: Spec, itemId: string): { place: string; region: 
     const owner = gives ? spec.npcs.find((n) => n.dialogue === d.id) : undefined;
     if (owner) return { place: placeOf(spec, owner.region, owner.at), region: owner.region };
   }
-  // An open world: what many things drop or grow has no single place, and the player cannot go everywhere yet.
   if (spec.open) return openDropPlace(spec, itemId);
   const boss = spec.bosses.find((b) => b.drops.some((x) => x.item === itemId));
   const bossRegion = boss ? spec.regions.find((r) => r.boss === boss.id) : undefined;
@@ -221,14 +194,6 @@ export function itemPlace(spec: Spec, itemId: string): { place: string; region: 
   return { place: "", region: "" };
 }
 
-/**
- * Where a dropped, mined or grown item is first in reach in an open world (round C, #218: "Find the Scrap in
- * Ferry Terminal" sent the player to the locked finale district, because the finale's boss drops Scrap and a
- * boss's drop was read before any other source, while wrecks and the start district's enemies give it at home).
- * Every source's district is a candidate: the blocks that drop it, the enemies that drop it, a boss last. The
- * home district wins, then a district no gate seals, then a sealed one; in one district a block or an enemy
- * comes before a boss. The player is never sent behind a lock for something found in front of it.
- */
 function openDropPlace(spec: Spec, itemId: string): { place: string; region: string } {
   const home = spec.regions.find((r) => r.landmarks.some((l) => l.id === spec.open?.home))?.id ?? spec.regions[0]?.id ?? "";
   const sealed = new Set<string>();
@@ -277,7 +242,6 @@ function spawnedAt(spec: Spec, o: Objective): { place: string; region: string } 
   return r ? { place: r.name, region: r.id } : null;
 }
 
-/** The target and place of an objective, by the spec's own names. */
 export function targetOf(spec: Spec, o: Objective): Target {
   const none: Target = { kind: "", id: "", name: "", place: "", region: "" };
   switch (o.type) {
@@ -296,7 +260,6 @@ export function targetOf(spec: Spec, o: Objective): Target {
     case "deliver": {
       const it = spec.items.find((x) => x.id === o.ref);
       if (!it) return none;
-      // A delivery's place is where the recipient is: that is where the player must go.
       const to = o.type === "deliver" ? recipientOf(spec, o) : null;
       if (to?.place) return { kind: "item", id: it.id, name: it.name, place: to.place, region: to.region };
       const spread = o.type === "collect" ? collectRegions(spec, it.id, o.n) : null;
@@ -327,7 +290,6 @@ export function targetOf(spec: Spec, o: Objective): Target {
   }
 }
 
-/** Who receives a deliver objective's item ("" when the objective is not a delivery). */
 export function recipientOf(spec: Spec, o: Objective): { name: string; place: string; region: string } {
   if (o.type !== "deliver" || !o.to) return { name: "", place: "", region: "" };
   const n = spec.npcs.find((x) => x.id === o.to);
@@ -336,17 +298,13 @@ export function recipientOf(spec: Spec, o: Objective): { name: string; place: st
   return ob ? { name: ob.name || ob.type.replace(/_/g, " "), place: placeOf(spec, ob.region, ob.at), region: ob.region } : { name: "", place: "", region: "" };
 }
 
-const GENERIC_WORDS = new Set([
+export const GENERIC_WORDS = new Set([
   "the", "and", "for", "with", "from", "into", "over", "under", "old", "new", "great", "little", "big", "small", "lost", "last", "first",
   "key", "keys", "door", "gate", "town", "city", "village", "cave", "caves", "hall", "halls", "room", "rooms", "tower", "peak", "road",
   "path", "house", "lord", "lady", "king", "queen", "sir", "mister", "miss", "of", "a", "an", "to", "in", "on", "at",
 ]);
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
 
-/**
- * Whether a text mentions a name the way a player would recognise it: the
- * full name, or one of its distinctive words ("Brass" for "Brass Key").
- */
 export function mentions(text: string, name: string): boolean {
   if (!name.trim()) return true;
   const t = ` ${words(text).join(" ")} `;
@@ -358,7 +316,6 @@ export function mentions(text: string, name: string): boolean {
   return pool.some((w) => t.includes(` ${w} `) || t.includes(` ${w}s `) || t.includes(` ${w}es `) || t.includes(` ${w}'s `) || (w.endsWith("s") && t.includes(` ${w.slice(0, -1)} `)) || (w.endsWith("y") && t.includes(` ${w.slice(0, -1)}ies `)));
 }
 
-/** Imperative verbs a quest title or tracker line may start with. */
 export const OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
   "find", "reach", "talk", "speak", "ask", "meet", "visit", "defeat", "beat", "stop", "destroy", "slay", "fight", "collect", "gather", "get",
   "take", "bring", "carry", "deliver", "return", "give", "open", "unlock", "light", "relight", "use", "activate", "ring", "press", "pull",
@@ -372,19 +329,11 @@ export const OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
   "drive", "push", "lift", "post", "send", "mail", "unseal", "investigate", "inspect", "stock", "tend", "repel", "hold", "keep", "wipe",
 ]);
 
-/** Verbs of the open-world objectives (gathering, crafting, driving, getting away), accepted in open worlds only. */
 export const OPEN_OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
   "chop", "make", "craft", "smelt", "forge", "place", "put", "set", "lose", "shake", "wreck", "ram", "grab", "race", "ride",
   "park", "cut", "have", "loot", "rob", "sabotage", "torch", "spray", "soak", "douse", "tail", "evade",
 ]);
 
-/**
- * Verbs the engine itself writes or that name an objective (#115: "Tame an animal" was read as no verb).
- * Derived from the objective vocabulary and the vehicle words, so a new objective type cannot be forgotten:
- * every objective id that is a verb, every way to travel, and the first words of the engine's own step
- * phrases (`stepPhrase` in @gen/pipeline, the guide in @gen/sim). Accepted in open worlds only
- * (`startsWithVerb(text, true)`): a regional game never has these objectives.
- */
 const NOT_VERBS = new Set(["choice", "job"]);
 export const ENGINE_VERBS: ReadonlySet<string> = new Set([
   ...Object.keys(OBJECTIVES).filter((k) => !NOT_VERBS.has(k)),
@@ -394,19 +343,9 @@ export const ENGINE_VERBS: ReadonlySet<string> = new Set([
 
 export function startsWithVerb(text: string, open = false): boolean {
   const w = words(text)[0] ?? "";
-  // The engine's own objective and vehicle verbs (race, craft, tail, discover, tame, ride, make) count only in an
-  // open world, the only kind of game that has those objectives: in a regional game "Race Day" or "Make Haste" is
-  // a title, not an instruction, and is checked as it was before the list existed (review of the tip, MAJOR 1).
   return OBJECTIVE_VERBS.has(w) || (open && (ENGINE_VERBS.has(w) || OPEN_OBJECTIVE_VERBS.has(w)));
 }
 
-/**
- * The names a stage line may carry, any one of them: its objective's target (`targetOf`), and for the three
- * open-world objectives a player cannot do without knowing what ("Craft what you need"), the thing made,
- * gathered or built. A gather line may name the block instead of what it drops ("Mine 8 Grimstone" for
- * Stone Chunks): that is what the player looks for. The other open-world objectives name a place or a
- * vehicle the engine's own instruction and the marker already give, and are not asked for here.
- */
 export function stageTargetNames(spec: Spec, o: Objective): string[] {
   const t = targetOf(spec, o);
   if (t.name) return [t.name];
@@ -419,12 +358,6 @@ export function stageTargetNames(spec: Spec, o: Objective): string[] {
   return [];
 }
 
-/**
- * The one rule for a model-written stage line: it starts with a verb and names its objective's target.
- * `plainTextIssues` reports a line that fails it and the pipeline's text pass replaces such a line with
- * the engine's phrase; both ask here, so the check and the repair cannot drift apart (a wider verb list
- * once made the repair keep lines it used to replace).
- */
 export function stageLineFits(spec: Spec, stage: { text: string; objective: Objective }): boolean {
   if (!startsWithVerb(stage.text, !!spec.open)) return false;
   const names = stageTargetNames(spec, stage.objective);
@@ -439,7 +372,6 @@ const INTERJECTIONS = new Set([
   "and", "but", "are", "was", "all", "yes", "not", "too", "very", "just", "here", "come", "came", "back",
 ]);
 
-/** Whether a spoken line carries no information: only interjections, one repeated word, or a fragment. */
 export function isFiller(text: string): boolean {
   const w = words(text).map((x) => x.replace(/'s$/, ""));
   if (!w.length) return true;
@@ -448,22 +380,17 @@ export function isFiller(text: string): boolean {
   return content.size < 2;
 }
 
-/** Ellipses and stammering ("W-what") that the house style forbids. */
 export const TIC = /\.\.\.|…|\b([A-Za-z])-\1/i;
 
-/** A step a conversation must explain because its owner gives or advances a quest. */
 export interface QuestStep {
   quest: string;
   stage: number;
   text: string;
   target: Target;
-  /** For deliver steps: who receives the item. */
   recipient: { name: string; place: string; region: string };
-  /** The names a conversation giving this step must say: target, place, recipient (the giver's own location is left out). */
   names: string[];
 }
 
-/** The steps a conversation hands out: quests it starts, and the next stage after a talk stage with its owner. */
 export function stepsGivenBy(spec: Spec, dialogueId: string): QuestStep[] {
   const d = spec.dialogues.find((x) => x.id === dialogueId);
   const owner = spec.npcs.find((n) => n.dialogue === dialogueId);
@@ -493,7 +420,6 @@ export function stepsGivenBy(spec: Spec, dialogueId: string): QuestStep[] {
   return out;
 }
 
-/** What the win condition requires, as names a goal sentence must mention (any one is enough). */
 export function winNames(spec: Spec): string[] {
   const w = spec.win;
   const names: string[] = [];
@@ -508,22 +434,20 @@ export function winNames(spec: Spec): string[] {
   return [...new Set(names.filter(Boolean))];
 }
 
-/** Soft length limits for text read during play (the schema's hard limits are larger). */
 export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 44, feedback: 90, goal: 160, bark: 90, call: 120, ending: 200 } as const;
 
-/** A sentence that says the player accused, or must accuse, someone. */
 const ACCUSE_ACT = /\baccus(e|ed|es|ing|ation)\b/i;
 export function accusingSentences(text: string): string[] {
   return (text.match(/[^.!?]+[.!?]*/g) ?? []).map((x) => x.trim()).filter((x) => ACCUSE_ACT.test(x));
 }
-/** The game asks the player to name someone: a `choice` stage in a quest, or a win decided by a flag. */
 export function holdsAccusation(spec: Spec): boolean {
   return spec.win.kind === "flag" || spec.quests.some((q) => q.stages.some((st) => st.objective.type === "choice"));
 }
 
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
-  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise" | "text.run_promise" | "text.draft_promise" | "text.ending_act";
+  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise" | "text.run_promise" | "text.draft_promise" | "text.ending_act"
+  | "text.over_limit" | "text.tell" | "text.recites" | "text.long_talk" | "text.same_shape";
 
 export interface PlainIssue {
   code: PlainCode;
@@ -532,13 +456,15 @@ export interface PlainIssue {
   hint: string;
 }
 
-/** Every plain-text problem in a spec. Pure; used by verify's text pass and by the pipeline before verification. */
 export function plainTextIssues(spec: Spec): PlainIssue[] {
+  return writtenTextStyle(spec) ? [...keptTextIssues(spec), ...styleIssues(spec)] : keptTextIssues(spec);
+}
+
+export function keptTextIssues(spec: Spec): PlainIssue[] {
   const out: PlainIssue[] = [];
   const add = (code: PlainCode, path: string, message: string, hint: string) => out.push({ code, path, message, hint });
   const quote = (xs: string[]) => xs.map((n) => `"${n}"`).join(" or ");
 
-  // The goal names what winning requires.
   const goal = spec.text.goal.trim();
   const need = winNames(spec);
   if (!goal) add("text.goal_missing", "text.goal", "The game has no goal sentence.", `Write one plain sentence saying what the player must achieve${need.length ? `, naming ${quote(need)}` : ""}.`);
@@ -549,10 +475,8 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     else if (l.length > PLAIN_LIMITS.intro) add("text.wordy", `text.intro[${i}]`, `Intro line ${i + 1} is ${l.length} characters.`, `Keep each intro line under ${PLAIN_LIMITS.intro} characters.`);
   });
 
-  // Quest titles and tracker lines are imperatives that name their target.
   const open = !!spec.open;
   spec.quests.forEach((q, qi) => {
-    // An open-world mission's title is its name on the offer card, beside the engine's instruction.
     const named = open && !!q.mission;
     if (!named && !startsWithVerb(q.title)) add("text.no_verb", `quests[${qi}].title`, `Quest title "${q.title}" is not an instruction.`, "Start with a verb and name what the quest is for, e.g. \"Relight the Great Beacon\".");
     else if (q.title.length > PLAIN_LIMITS.questTitle) add("text.wordy", `quests[${qi}].title`, `Quest title "${q.title}" is long.`, `Keep it under ${PLAIN_LIMITS.questTitle} characters.`);
@@ -567,7 +491,6 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     });
   });
 
-  // Conversations: quest-givers name target and place, shopkeepers name what they sell, no filler lines.
   spec.dialogues.forEach((d, di) => {
     const owner = spec.npcs.find((n) => n.dialogue === d.id);
     const all = d.nodes.map((n) => n.text).join(" ");
@@ -594,12 +517,10 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     });
   });
 
-  // Region banners: the name, plus at most one plain line.
   spec.regions.forEach((r, ri) => {
     if (r.intro && !r.intro.toLowerCase().startsWith(r.name.toLowerCase())) add("text.region_intro", `regions[${ri}].intro`, `The banner for ${r.name} does not start with its name: "${r.intro}".`, `Write "${r.name}: <one plain line about what is here>".`);
   });
 
-  // Toasts and banners stay short; a call (M1) is one plain line.
   forEachActionList(spec, (arr, path) => (arr as { do: string; text?: string }[]).forEach((a, i) => {
     const len = (a.text ?? "").length;
     const p = `${path}[${i}].text`;
@@ -611,7 +532,6 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     }
   }));
 
-  // Lines cut short: ending on "the", "of", "against a" or a title ("the Room of Mr.") means a clip or a dropped sentence broke them.
   const cut = (path: string, text: string, what: string) => {
     if (endsCutOff(text)) add("text.cut_off", path, `${what} "${text}" ends mid-phrase.`, "Finish the sentence, or end it before the last phrase.");
   };
@@ -630,7 +550,6 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     n.choices.forEach((c, ci) => cut(`dialogues[${di}].nodes[${ni}].choices[${ci}].text`, c.text, "The choice"));
   }));
 
-  // Moves the game does not have: "jump" in a top-view game whose player cannot vault (the dodge is a roll).
   if (!canJump(spec)) {
     const say = (path: string, text: string) => {
       if (saysJump(spec, text)) add("text.no_such_move", path, `"${text}" tells the player to jump, but this top-view game has no jump.`, "Say dodge or roll (the dash button) instead of jump.");
@@ -640,14 +559,12 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     spec.objects.forEach((o, i) => { if (o.text) say(`objects[${i}].text`, o.text); });
     spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => say(`dialogues[${di}].nodes[${ni}].text`, n.text)));
   }
-  // A sign that repeats its region's banner word for word adds nothing.
   spec.objects.forEach((o, i) => {
     const r = spec.regions.find((x) => x.id === o.region);
     if (o.type !== "sign" || !o.text || !r?.intro) return;
     if (signRepeatsBanner(o.text, r.intro, r.name)) add("text.sign_repeats_banner", `objects[${i}].text`, `The sign "${o.text}" repeats the banner of ${r.name}.`, "Say something the banner does not: a direction, a warning or what is nearby.");
   });
 
-  // Who says what (#70): nobody sends the player to themselves; a foe does not give directions.
   spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => {
     const speaker = spec.npcs.find((x) => x.id === n.who) ?? (n.who === "player" ? undefined : spec.npcs.find((x) => x.dialogue === d.id));
     if (!speaker || n.who === "player") return;
@@ -656,7 +573,6 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     else if (isFoe(spec, speaker.id) && foeDirections(n.text).length) add("text.foe_directions", p, `${speaker.name} is against the player but gives directions: "${n.text}".`, "A rival, boss or hostile character threatens or taunts in the first person; directions come from friends.");
   }));
 
-  // Places the game does not have (#120): "Stand at the Accuse Altar" with no altar anywhere.
   const nowhere = (path: string, text: string) => {
     const gone = unknownPlaces(spec, text);
     if (gone.length) add("text.unknown_place", path, `"${text}" names ${gone.map((g) => `"${g}"`).join(", ")}, which the game does not have.`, "Name a place, person or thing the game has, or leave the place out.");
@@ -666,7 +582,6 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => nowhere(`dialogues[${di}].nodes[${ni}].text`, n.text)));
   spec.objects.forEach((o, i) => { if (o.type === "sign" && o.text) nowhere(`objects[${i}].text`, o.text); });
 
-  // Experience comes only from defeating enemies (sim logic/progression.ts): no item gives it (round B, Straw Sentinel).
   spec.items.forEach((it, i) => {
     if (it.desc && XP_PROMISE.test(it.desc)) add("text.xp_promise", `items[${i}].desc`, `${it.name}'s text "${it.desc}" says picking it up gives experience or a level-up; experience comes only from defeating enemies.`, "Say what the item really does (its kind), or nothing about levels.");
   });
@@ -677,14 +592,12 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   told("meta.tagline", spec.meta.tagline ?? "");
   spec.text.intro.forEach((l, i) => told(`text.intro[${i}]`, l));
 
-  // An ending that names an act no step holds (#272: "You accused Nell Ashby" in a game won by reaching a table).
   if (!spec.open && !holdsAccusation(spec)) {
     for (const [path, text] of [["win.text", spec.win.text ?? ""], ["lose.text", spec.lose.text ?? ""]] as const) {
       if (accusingSentences(text).length) add("text.ending_act", path, `"${text}" speaks of accusing someone; no step of the game asks the player to name anyone.`, "Say what the player did to end the game (the last step of the main quest), and nothing about an accusation.");
     }
   }
 
-  // Loops the engine does not run (round C, Fox Fold): other rooms on a new run; a draft after every room.
   const loopLines: [string, string][] = [
     ["text.goal", spec.text.goal], ["meta.synopsis", spec.meta.synopsis ?? ""], ["meta.tagline", spec.meta.tagline ?? ""],
     ...spec.text.intro.map((l, i): [string, string] => [`text.intro[${i}]`, l]),
@@ -696,22 +609,19 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   ];
   for (const [path, text] of loopLines) {
     if (!text) continue;
-    // #220: a game with run worlds does rebuild the rooms for a new run (meta.runs), so the promise is true.
     if (!spec.meta.runs && runPromiseSentences(text).length) add("text.run_promise", path, `"${text}" says the rooms differ on a new run; every run is the same world.`, "Say that a run starts over from the beginning, in the same rooms.");
     if (draftPromiseSentences(spec, text).length) add("text.draft_promise", path, `"${text}" promises a choice after every room or fight; the draft of three opens on a level-up.`, "Say that the player picks one when they level up.");
   }
 
-  // One event, one toast: a rule on a stage's completion that toasts while the stage's own `then` toasts too.
   for (const d of doubleToasts(spec)) add("text.double_toast", d.path, `"${d.text}" shows in the same moment as the stage's own "${d.stageText}".`, "Keep one toast for the event: drop this one or the stage's.");
 
   plainOpenText(spec, add);
-  return out;
+  return writtenTextStyle(spec) ? underStyle(out) : out;
 }
 
 const SELF_ME = /\bthat(?:'s|’s| is) me\b/i;
 const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Sentences in which a speaker names themselves as someone else: "That is me", "Rumble waits here", "Talk to Brakka at ...". */
 export function selfNamedSentences(text: string, ownName: string): string[] {
   const name = ownName.trim().replace(/^the\s+/i, "");
   const n = name ? escapeRe(name) : "";
@@ -719,16 +629,11 @@ export function selfNamedSentences(text: string, ownName: string): string[] {
   return splitSentences(text).filter((x) => SELF_ME.test(x) || (!!third && third.test(x)));
 }
 
-/** The engine's own direction lines ("Head on to ... next", "... is the last stop"): wrong in a foe's mouth. */
 const DIRECTIONS = /^(?:\W*\w+[.!]\s*)?head on to\b|\bis the last stop\b|^you have come a long way\b/i;
 export function foeDirections(text: string): string[] {
   return splitSentences(text).filter((x) => DIRECTIONS.test(x));
 }
 
-/**
- * A character set against the player: a boss in person (same id or name as a boss), the open
- * world's rival, or a member of a hostile faction, the law, or the rival's or a boss-person's faction.
- */
 export function isFoe(spec: Spec, npcId: string): boolean {
   const npc = spec.npcs.find((n) => n.id === npcId);
   if (!npc) return false;
@@ -740,24 +645,20 @@ export function isFoe(spec: Spec, npcId: string): boolean {
   if (!f) return false;
   if ((spec.factions ?? []).some((x) => x.id === f && x.attitude === "hostile")) return true;
   if (spec.open?.wanted?.faction === f) return true;
-  // A gang at war with a faction friendly to the player.
   const friendly = new Set((spec.factions ?? []).filter((x) => x.attitude === "friendly").map((x) => x.id));
   if ((spec.factions ?? []).some((x) => x.id === f && x.rivals.some((r) => friendly.has(r)))) return true;
   const foeFactions = [...bossPeople, ...spec.npcs.filter((n) => n.id === rival)].map((n) => n.faction ?? "").filter(Boolean);
   return foeFactions.includes(f);
 }
 
-/** Words that tie something to experience or levelling up. */
 export const XP_PROMISE = /\b(level(?:s|ing)? up|level[- ]?ups?|level bar|xp bar|experience|xp)\b/i;
 const PICKS = /\b(collect(?:s|ing|ed)?|pick(?:s|ing)? up|gather(?:s|ing)?|scoop(?:s|ing)? up|grab(?:s|bing)?)\b/i;
 
-/** Sentences that tie picking up one of the game's items to experience or levelling up. */
 export function xpPromiseSentences(spec: Spec, text: string): string[] {
   const names = spec.items.map((i) => i.name).filter((n) => n.trim().length >= 3);
   return splitSentences(text).filter((s) => XP_PROMISE.test(s) && PICKS.test(s) && names.some((n) => namesPhrase(s, n) || namesPhrase(s, plural(n))));
 }
 
-/** Rule toasts that fire on the same stage completion as a toast in that stage's `then` (`quest_stage` is 1-based). */
 export function doubleToasts(spec: Spec): { path: string; text: string; stageText: string }[] {
   const out: { path: string; text: string; stageText: string }[] = [];
   spec.rules.forEach((r, ri) => {
@@ -772,7 +673,6 @@ export function doubleToasts(spec: Spec): { path: string; text: string; stageTex
 
 const JUMP = /\bjump(s|ed|ing)?\b/i;
 
-/** The text with every name of the spec's own things blanked out, so "Jump Boots" or "Jumping Jack" never count as the verb. */
 export function maskNames(spec: Spec, text: string): string {
   const names = namedEntities(spec).filter((e) => e.kind !== "quest").map((e) => e.name).filter((n) => JUMP.test(n)).sort((a, b) => b.length - a.length);
   let out = text;
@@ -780,22 +680,18 @@ export function maskNames(spec: Spec, text: string): string {
   return out;
 }
 
-/** "jump" as a bare verb outside the spec's names. */
 export function saysJump(spec: Spec, text: string): boolean {
   return JUMP.test(maskNames(spec, text));
 }
 
-/** A sentence about getting out of an attack's way ("Jump out of the way when I slam"), not about crossing something a roll cannot cross. */
 export const DODGE_CONTEXT = /\b(out of the way|aside|away|clear|dodge|avoid|when (?:i|it|he|she|they)\b|slam|attack|swing|shockwave|wave|charge|bomb|blast|beam|strike|stomp|claw|bite|shot|fire)\b/i;
 export const CROSSING = /\b(pit|gap|chasm|ledge|spikes?|hole|platform|wall|fence|river|water|lava|across|onto|up)\b/i;
-/** Side view always jumps; in top view only the vault ability (held or gained from an item) is a jump. */
 export function canJump(spec: Spec): boolean {
   if (spec.meta.view !== "top") return true;
   return spec.player.abilities.includes("vault") || spec.items.some((i) => i.kind === "ability" && i.ref === "vault");
 }
 
 const normLine = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-/** The sentences of a banner's line ("Name: line") that a sign says again word for word. */
 export function bannerSentences(sign: string, banner: string, region: string): string[] {
   const line = banner.replace(new RegExp(`^\\s*${region.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:\\s*`, "i"), "");
   const said = new Set(splitSentences(line).map(normLine).filter(Boolean));
@@ -803,21 +699,12 @@ export function bannerSentences(sign: string, banner: string, region: string): s
 }
 export const signRepeatsBanner = (sign: string, banner: string, region: string) => bannerSentences(sign, banner, region).length > 0;
 
-/** Words that make a sentence an instruction: an imperative verb first, or "you need to" and the like. */
 const ASKS = /\byou(?:'ll| will)? (?:need|have|must|should|gotta|got) to\b|\byou must\b/i;
 
-/** Names the player could be sent to or after: every place, person, item, enemy and boss of the game. */
 function sendableNames(spec: Spec): string[] {
   return [...new Set(namedEntities(spec).filter((e) => e.kind !== "quest").map((e) => e.name).filter((n) => normName(n).length >= 3))];
 }
 
-/**
- * The text the fleshing-out round added (docs/FLESHOUT.md): barks, bystander lines, notes, acts and
- * endings. Barks and bystander lines are small talk: one that gives an instruction naming a place,
- * person or thing is reported (`text.small_talk`), because a step told only there is a step most
- * players never hear; the engine and the givers tell the player what to do. Act intros follow
- * writing-briefings and endings writing-endings: full, plain sentences.
- */
 function plainOpenText(spec: Spec, add: (code: PlainCode, path: string, message: string, hint: string) => void): void {
   const names = sendableNames(spec);
   const open = !!spec.open;
@@ -837,7 +724,6 @@ function plainOpenText(spec: Spec, add: (code: PlainCode, path: string, message:
   spec.npcs.forEach((n, i) => (n.barks ?? []).forEach((b, j) => smallTalk(`npcs[${i}].barks[${j}].text`, b.text, n.name)));
   (spec.peds ?? []).forEach((p, i) => (p.lines ?? []).forEach((l, j) => smallTalk(`peds[${i}].lines[${j}]`, l, p.name || "A bystander")));
 
-  // Notes (item kind note): their description is the text read.
   spec.items.forEach((it, i) => {
     if (it.kind === "note" && TIC.test(it.desc)) add("text.filler_line", `items[${i}].desc`, `The note "${it.name}" trails off: "${it.desc}".`, "Write the note as full, plain sentences without ellipses.");
   });
@@ -858,9 +744,6 @@ function plainOpenText(spec: Spec, add: (code: PlainCode, path: string, message:
 
 const sentencesOf = (text: string): string[] => splitSentences(text);
 
-/* ============================================================ stale names */
-
-/** A named thing the player can read about: a region, landmark, boss, NPC, item, enemy or object. */
 export interface NamedEntity {
   kind: "region" | "landmark" | "boss" | "npc" | "item" | "enemy" | "object" | "quest";
   id: string;
@@ -878,7 +761,6 @@ export function namedEntities(spec: Spec): NamedEntity[] {
   for (const i of spec.items) out.push({ kind: "item", id: i.id, name: i.name });
   for (const e of spec.enemies) out.push({ kind: "enemy", id: e.id, name: e.name });
   for (const o of spec.objects) if (o.name) out.push({ kind: "object", id: o.id, name: o.name });
-  // A cut quest's title in an item's or a sign's text ("Find all 4 to complete Find 4 Gear Teeth") is stale too (#96).
   for (const q of spec.quests) if (q.title) out.push({ kind: "quest", id: q.id, name: q.title });
   return out;
 }
@@ -901,11 +783,6 @@ export function cutPlaceName(spec: Spec, text: string, max: number): string {
 
 const normName = (s: string) => s.toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
 
-/**
- * Names of things the `before` spec had and `after` no longer has (by kind and
- * id), unless something in `after` still carries the same name or a name
- * containing it. Very short names are ignored: they match too much.
- */
 export function goneNames(before: Spec, after: Spec): string[] {
   const now = namedEntities(after);
   const ids = new Set(now.map((e) => `${e.kind}:${e.id}`));
@@ -915,16 +792,12 @@ export function goneNames(before: Spec, after: Spec): string[] {
     const n = normName(e.name);
     if (ids.has(`${e.kind}:${e.id}`) || n.length < 4) continue;
     if (live.some((l) => l === n || l.includes(n))) continue;
-    // A cut quest's title is a stale name only when it is a real name ("The Lantern Route"): an
-    // instruction-shaped title ("Talk to Ode", "Find the Ledger Page") or one built around things that
-    // still exist would make every sentence giving that instruction look stale.
     if (e.kind === "quest" && (startsWithVerb(e.name, true) || /^talk\b/i.test(e.name) || live.some((l) => l.length >= 4 && ` ${n} `.includes(` ${l} `)))) continue;
     out.add(e.name);
   }
   return [...out];
 }
 
-/** Whether a text names `name`, singular or plural, as a whole phrase (a leading "The" optional, case ignored; the plural of a one-word name only as written). */
 export function namesPhrase(text: string, name: string): boolean {
   const n = normName(name);
   if (!n) return false;
@@ -935,17 +808,11 @@ export function namesPhrase(text: string, name: string): boolean {
   return n.includes(" ") || new RegExp(`(?<![A-Za-z'’])${many.replace(/^the\s+/i, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z])`).test(text);
 }
 
-/** Player-facing strings read in play (not names, looks, design notes or character bibles). */
 export function readableText(spec: Spec): TextString[] {
   const facts = spec.rules.flatMap((r, i) => (isFactRule(spec, r) ? [`rules[${i}].`] : []));
   return collectText(spec).filter((s) => s.text && !/\.(name|tags)$|^meta\.(title|tone)$|^brief\.|\.bible\.|\.role$/.test(s.path) && !facts.some((f) => s.path.startsWith(f)));
 }
 
-/**
- * Text that names something that no longer exists: after repair removed or
- * renamed regions, bosses, NPCs, items or landmarks, a line still sending the
- * player to them is worse than a vague one. `gone` comes from `goneNames`.
- */
 export function staleNameIssues(spec: Spec, gone: readonly string[]): Issue[] {
   if (!gone.length) return [];
   const out: Issue[] = [];

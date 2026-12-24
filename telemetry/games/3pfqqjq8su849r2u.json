@@ -1,14 +1,14 @@
 {
   "v": 1,
   "game": "3pfqqjq8su849r2u",
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-24",
   "confidence": "none",
   "fared": {
     "game": "3pfqqjq8su849r2u",
-    "version": 1,
-    "epoch": 1,
+    "version": 4,
+    "epoch": 4,
     "kind": "top",
-    "difficulty": "standard",
+    "difficulty": "relaxed",
     "sessions": 0,
     "wins": 0,
     "winRate": 0,
@@ -35,8 +35,7 @@
     "Minutes per session is the median time played when each session ended, or else at its last quit; a session whose last batch never arrived is missing from it, and one that restarted after a loss counts at both.",
     "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
     "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
-    "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt.",
-    "Positions are left out under 3 sessions."
+    "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt."
   ],
   "stages": [],
   "bosses": [],
@@ -53,10 +52,10 @@
     "actions": {},
     "rebound": {}
   },
-  "cursor": { "day": "2026-12-16", "key": "" },
-  "releases": 1,
+  "cursor": { "day": "2026-12-24", "key": "" },
+  "releases": 2,
   "automated": {
-    "sessions": 4,
+    "sessions": 1,
     "wins": 0,
     "stages": [
       {
@@ -64,9 +63,9 @@
         "stage": 0,
         "objective": "talk",
         "main": true,
-        "reached": 4,
-        "finished": 4,
-        "medianS": 6.04,
+        "reached": 1,
+        "finished": 0,
+        "medianS": null,
         "falls": 0,
         "retries": 0,
         "abandons": 0,
@@ -74,28 +73,13 @@
         "stuck": 0,
         "stuckBy": {},
         "help": 0,
-        "quits": 0
-      },
-      {
-        "quest": "stop_the_shredder",
-        "stage": 1,
-        "objective": "clear",
-        "main": true,
-        "reached": 4,
-        "finished": 0,
-        "medianS": null,
-        "falls": 4,
-        "retries": 0,
-        "abandons": 0,
-        "fails": 0,
-        "stuck": 0,
-        "stuckBy": {},
-        "help": 4,
-        "quits": 0
+        "quits": 1
       }
     ],
     "bosses": [],
-    "quits": []
+    "quits": [
+      { "quest": "stop_the_shredder", "stage": 0, "count": 1, "share": 1 }
+    ]
   },
   "acc": {
     "auto": {
@@ -198,6 +182,88 @@
         "stuck": 0,
         "stuckBy": {},
         "wall10": 2030,
+        "won": 0
+      },
+      "4": {
+        "acts": { "jump": 5, "secondary": 5, "special": 5 },
+        "again": {},
+        "batches": 2,
+        "began": 1,
+        "bosses": {},
+        "cam": {},
+        "dev": { "desktop": 1 },
+        "diff": { "relaxed": 1 },
+        "endLost": {},
+        "endWon": {},
+        "fallArea": {},
+        "fallBy": {},
+        "falls": 0,
+        "fallsBoss": 0,
+        "fps": [35, 0, 0, 0, 0],
+        "grid": {
+          "folded_foyer": {
+            "c": { "598": 11 },
+            "cs": 3,
+            "h": 24,
+            "n": 2,
+            "w": 33
+          }
+        },
+        "gridDrop": 0,
+        "help": 0,
+        "helpEarly": 0,
+        "hot": {},
+        "inp": { "keyboard": 1 },
+        "kind": { "top": 1 },
+        "lost": 0,
+        "page": {
+          "dmg": {},
+          "faults": {},
+          "hid10": 0,
+          "idle10": 0,
+          "load": {},
+          "lost": 0,
+          "menu10": 0,
+          "panels": {},
+          "scr": {},
+          "veh10": {},
+          "wpn": {}
+        },
+        "people": 0,
+        "played10": 107,
+        "posHeld": 0,
+        "quests": {},
+        "quitHist": { "17": 1 },
+        "quits": 1,
+        "r": { "2d": 1 },
+        "rebound": {},
+        "restarts": 0,
+        "resumes": 0,
+        "resumesBare": 0,
+        "ses": 1,
+        "stages": {
+          "stop_the_shredder#0": {
+            "abandon": 0,
+            "done": 0,
+            "dones": 0,
+            "dt": {},
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "talk",
+            "main": true,
+            "quits": 1,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": {}
+          }
+        },
+        "stuck": 0,
+        "stuckBy": {},
+        "wall10": 501,
         "won": 0
       }
     },

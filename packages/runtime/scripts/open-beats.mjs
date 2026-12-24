@@ -1,12 +1,3 @@
-// The first ten minutes of each open-world reference game, beat by beat (docs/OPENWORLD.md, "What the
-// player experiences"), played through the real shell by keyboard (or touch) and screenshotted at each
-// beat. Used by open-shell.mjs with --beats. Where the simulation does not reach a beat, the beat is
-// recorded as not reached with what the state showed, and the script moves on.
-//
-// Every wait is on sim ticks or what is on screen, never the clock: headless software WebGL plays far
-// below real time.
-
-/** Helpers the shell passes in (see open-shell.mjs). */
 export async function playBeats(h) {
   const { city } = h;
   if (city) await cityBeats(h);
@@ -15,7 +6,6 @@ export async function playBeats(h) {
 
 const P = () => document.querySelector("[data-gen-player]").__genPlayer;
 
-/** Richer state readout for the beats. */
 async function B(h) {
   return h.ctl(() => {
     const c = document.querySelector("[data-gen-player]").__genPlayer;
@@ -33,7 +23,6 @@ async function B(h) {
   });
 }
 
-/** Road route between two points over the area's road graph (Dijkstra), as points ending at `to`. */
 async function roadRoute(h, from, to) {
   return h.ctl(([f, t]) => {
     const a = document.querySelector("[data-gen-player]").__genPlayer.builtWorld.areas.open;
@@ -71,10 +60,6 @@ async function roadRoute(h, from, to) {
   }, [from, to]);
 }
 
-/**
- * Drive along a road route with the keys a player uses (W accelerate, A and D steer, S brake),
- * until `stop(state)` says so or the ticks run out. Returns the last state.
- */
 async function drive(h, goal, ticks, stop) {
   let s = await B(h);
   let pts = await roadRoute(h, { x: s.vx ?? s.x, y: s.vy ?? s.y }, goal);
@@ -105,7 +90,6 @@ async function drive(h, goal, ticks, stop) {
     await hold(keys);
     await h.waitTicks(12);
     left -= 12;
-    // Stuck against something: back off and re-route.
     if (last && Math.hypot(last.x - x, last.y - y) < 0.3) stuck++;
     else stuck = 0;
     last = { x, y };
@@ -122,7 +106,6 @@ async function drive(h, goal, ticks, stop) {
   return s;
 }
 
-/** Walk (camera-steered, as open-shell's steer) along a road route to a goal. */
 async function walkTo(h, goal, ticks, near = 2.5) {
   let s = await B(h);
   const pts = Math.hypot(goal.x - s.x, goal.y - s.y) > 24 ? await roadRoute(h, { x: s.x, y: s.y }, goal) : [goal];
@@ -152,7 +135,6 @@ async function pressUntil(h, key, pred, tries = 12) {
   return null;
 }
 
-/** A road point `dist` tiles from p (for arriving with the target in view). */
 async function roadNear(h, p, dist) {
   return h.ctl(([q, d]) => {
     const a = document.querySelector("[data-gen-player]").__genPlayer.builtWorld.areas.open;
@@ -165,7 +147,6 @@ async function roadNear(h, p, dist) {
   }, [p, dist]);
 }
 
-/** Look at the barriers: gate doors (lifting bridges, locked doors) and seal walls, near and from afar. */
 async function barriers(h) {
   const list = await h.ctl(() => {
     const c = document.querySelector("[data-gen-player]").__genPlayer;
@@ -188,7 +169,6 @@ async function barriers(h) {
       const p = await roadNear(h, b, d);
       await h.inject({ pos: p ?? { x: b.x, y: b.y + d } });
       await h.waitTicks(20);
-      // Face the barrier: turn the camera until it looks toward it.
       for (let i = 0; i < 30; i++) {
         const s = await B(h);
         const want = Math.atan2(b.x - s.x, -(b.y - s.y));
@@ -209,12 +189,10 @@ async function barriers(h) {
 }
 
 async function cityBeats(h) {
-  // 1. Walk to the giver along the guide.
   let s = await B(h);
   const giver = s.guide?.t;
   if (giver) {
     s = await walkTo(h, giver, 2400, 2.2);
-    // Walking straight can lead through another door (the safehouse at the start): come back out first.
     if (s.area !== giver.area || Math.hypot(giver.x - s.x, giver.y - s.y) > 3) {
       if (s.area !== giver.area) await h.shot("wrong_door");
       await h.inject({ area: giver.area, pos: { x: giver.x, y: giver.y + 1.5 } });
@@ -224,7 +202,6 @@ async function cityBeats(h) {
     record(h, "giver", true, s.guide?.text);
   } else record(h, "giver", false, "no guide target at the start");
 
-  // 2. The offer card, then accept.
   s = await pressUntil(h, "KeyE", (x) => x.mode === "offer", 10);
   if (s) {
     await h.shot("offer");
@@ -236,7 +213,6 @@ async function cityBeats(h) {
     record(h, "accepted", true, `${s.guide?.text} | ${s.quests.join(" ")}`);
   } else record(h, "offer", false, `mode ${(await B(h)).mode}`);
 
-  // 3. To the first target (the van at the pier): arrive by road a short way off so it is in view.
   s = await B(h);
   const tgt = s.guide?.t;
   if (tgt && tgt.area === s.area) {
@@ -246,17 +222,13 @@ async function cityBeats(h) {
     await h.shot("target_near");
     record(h, "target_near", true, s.guide?.text);
     s = await walkTo(h, tgt, 900, 1.6);
-    // Get in (it is a theft).
     s = await pressUntil(h, "KeyE", (x) => x.driving, 6);
     if (s) {
       await h.waitTicks(30);
       s = await B(h);
       await h.shot("in_vehicle");
       record(h, "in_vehicle", true, `wanted ${s.wanted} | ${s.guide?.text}`);
-      // 4. Wanted and pursuit: drive on toward the next target, watching the stars.
       const goal = s.guide?.t ?? giver;
-      // The mission can pass on any drive (the garage drive-in both loses the stars and delivers the
-      // van): catch it the moment it does, while the banner is up.
       const mission = s.quests.find((q) => q.includes(":active:"))?.split(":")[0] ?? "";
       let passed = false;
       const done = (x) => !!mission && x.quests.some((q) => q.startsWith(`${mission}:done`));
@@ -278,7 +250,6 @@ async function cityBeats(h) {
       record(h, "wanted", saw.max > 0, saw.max > 0 ? `stars ${(await B(h)).wanted} (max ${saw.max})` : "no star after the theft");
       await after();
       if (saw.max === 0 && !passed) {
-        // Show the wanted HUD and a pursuit anyway (the beat after it), so the look is checked.
         await h.inject({ wanted: 2 });
         await h.waitTicks(20);
         await h.raw("wanted_injected");
@@ -302,7 +273,6 @@ async function cityBeats(h) {
           await h.inject({ wanted: 0 });
         }
       }
-      // 5. Deliver: drive to the guide's target until the mission passes.
       s = await B(h);
       const dg = s.guide?.t;
       if (!passed && dg && s.driving) {
@@ -314,7 +284,6 @@ async function cityBeats(h) {
     } else record(h, "in_vehicle", false, "could not get in");
   } else record(h, "target_near", false, `target ${JSON.stringify(tgt)}`);
 
-  // 6. The map screen.
   if (await pressUntil(h, "KeyM", (x) => x.menu === "map", 3)) {
     await h.raw("map");
     record(h, "map", true, "");
@@ -324,7 +293,6 @@ async function cityBeats(h) {
 
 async function valeBeats(h) {
   let s = await B(h);
-  // 1. Talk to the giver and accept.
   const giver = s.guide?.t;
   if (giver) s = await walkTo(h, giver, 1200, 1.8);
   s = await pressUntil(h, "KeyE", (x) => x.mode === "offer", 10);
@@ -338,14 +306,11 @@ async function valeBeats(h) {
     record(h, "accepted", true, `${s.guide?.text} | ${s.quests.join(" ")}`);
   } else record(h, "offer", false, `mode ${(await B(h)).mode}`);
 
-  // 2. Chop the oak the guide points at: walk up, face it, swing.
   s = await B(h);
   const tree = s.guide?.t;
   if (tree) {
     s = await walkTo(h, tree, 1500, 1.4);
     const logs0 = s.inv.oak_log ?? 0;
-    // Aim with the mouse at the tree and swing: each press of the attack key is one swing (holding it
-    // swings once), so tap it as a player does, stepping into the tree now and then.
     let got = false;
     for (let i = 0; i < 40 && !got; i++) {
       await h.aimAt(tree);
@@ -360,12 +325,10 @@ async function valeBeats(h) {
     record(h, "chop", got, `logs ${s.inv.oak_log ?? 0} | ${s.guide?.text}`);
   } else record(h, "chop", false, "no guide target");
 
-  // 3. Crafting: planks craftable, a station recipe blocked.
   await h.inject({ items: { oak_log: 6 } });
   if (await pressUntil(h, "KeyC", (x) => x.menu === "craft" || x.menu === "inventory", 3)) {
     await h.raw("craft");
     record(h, "craft", true, "");
-    // Craft one of the first craftable recipe by its button.
     const clicked = await h.ctl(() => {
       const b = [...document.querySelectorAll("button")].find((x) => /^\s*Make 1\b/i.test(x.textContent || "") && !x.disabled);
       if (b) b.click();
@@ -377,7 +340,6 @@ async function valeBeats(h) {
     await pressUntil(h, "Escape", (x) => x.mode === "playing", 4);
   } else record(h, "craft", false, "C did not open crafting");
 
-  // 4. Build mode: the ghost, green where it fits and red with a reason where it does not.
   await h.inject({ items: { workbench_item: 1, plank_wall_item: 6, torch_item: 6, bed_item: 1 } });
   if (await pressUntil(h, "KeyB", (x) => !!x.build, 3)) {
     s = await B(h);
@@ -386,13 +348,11 @@ async function valeBeats(h) {
     await h.shot("build_ghost");
     s = await B(h);
     record(h, "build_ghost", true, JSON.stringify(s.build));
-    // Somewhere it cannot go: on a tree.
     await h.aimAt(tree ?? { x: s.x, y: s.y });
     await h.waitTicks(10);
     s = await B(h);
     await h.shot("build_bad");
     record(h, "build_bad", !!s.build && !s.build.ok, JSON.stringify(s.build));
-    // Place torches around the player for the night beat.
     await h.selectBuild("torch_item");
     for (const [dx, dy] of [[2, 0], [-2, 1], [0, 3]]) {
       await h.aimAt({ x: s.x + dx + 0.5, y: s.y + dy + 0.5 });
@@ -412,7 +372,6 @@ async function valeBeats(h) {
     await pressUntil(h, "KeyB", (x) => !x.build, 3);
   } else record(h, "build_ghost", false, "B did not enter build mode");
 
-  // 5. Dusk warning, night with torches, sleeping in the bed.
   await h.inject({ hour: 18.85 });
   await h.waitTicks(40);
   await h.shot("dusk_warning");
@@ -441,7 +400,6 @@ async function valeBeats(h) {
     } else record(h, "sleep", false, `E by the bed did not sleep (mode ${(await B(h)).mode})`);
   } else record(h, "sleep", false, "the bed was not placed");
 
-  // 6. The map screen.
   if (await pressUntil(h, "KeyM", (x) => x.menu === "map", 3)) {
     await h.raw("map");
     record(h, "map", true, "");

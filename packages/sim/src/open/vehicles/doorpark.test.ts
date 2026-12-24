@@ -1,9 +1,3 @@
-/**
- * A vehicle given at a place is not parked at a doorway (round B, a harbour city: the truck a mission
- * gave stood by the tavern's door, and walking up to it took the player into the tavern twice).
- * On the generated city reference world, for every doorway of the open area: a vehicle asked for
- * at that door is parked clear of every door whenever the lanes near offer such a spot.
- */
 import { describe, expect, it } from "vitest";
 import { SIM_DOOR_CLEAR, VEHICLE, parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -12,7 +6,6 @@ import { openTestWorld } from "../core/testworld";
 import { byDoor, kerbSpot } from "./api";
 import { vehicleStats } from "./stats";
 
-// Parking clear of doorways is a rule of simulation version 3 (SIM_DOOR_CLEAR).
 const city = (sim?: number) => {
   const spec = parseSpec(structuredClone(OPEN_FIXTURES.open_saltmarrow!));
   if (sim !== undefined) spec.meta.sim = sim;
@@ -29,7 +22,6 @@ describe("a given vehicle and doorways", () => {
     };
     const old = at();
     expect(at(2)).toEqual(old);
-    // And the rule does move at least one of them from version 3 on.
     expect(at(SIM_DOOR_CLEAR)).not.toEqual(old);
   });
 
@@ -52,7 +44,6 @@ describe("a given vehicle and doorways", () => {
       }
     }
     expect(asked).toBeGreaterThan(4);
-    // Every one of them on this world: streets run past every door with room to park further along.
     expect(clear, `${clear} of ${asked} parked clear of a door by ${VEHICLE.doorClear} tiles`).toBe(asked);
   });
 });

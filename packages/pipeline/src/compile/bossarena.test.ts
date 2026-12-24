@@ -1,4 +1,3 @@
-/** A side arena with a boss places its boss once (round C #229). */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -27,7 +26,6 @@ describe("one boss per side arena", () => {
     expect(spec.regions.find((r) => r.id === "the_grand_oven")!.beats.map((b) => b.beat)).not.toContain("gauntlet");
     expect(notes.join(" ")).toContain("left out gauntlet");
     expect(bossSpawns(parseSpec(spec), "the_grand_oven", "grand_souffle")).toBe(1);
-    // Waves before a boss are the arena's own first fight and stay.
     expect(spec.regions.find((r) => r.id === "the_pantry_pit")!.beats.map((b) => b.beat)).toContain("waves");
     expect(bossSpawns(parseSpec(spec), "the_pantry_pit", "dough_golem")).toBe(1);
   });

@@ -1,7 +1,3 @@
-/**
- * The core's ids in the existing logic tables: triggers time_of_day, night_began,
- * day_began; conditions hour, night; actions set_time, mark, unmark.
- */
 import type { Action, Cond } from "@gen/spec";
 import type { Game } from "../../game";
 import { compare, type TriggerImpl } from "../../logic";
@@ -10,7 +6,6 @@ import { core } from "./data";
 import { markPoint } from "./map";
 
 export const CORE_TRIGGERS: Record<string, TriggerImpl> = {
-  /** n is the hour 0-23, matched exactly (0 is midnight, not "any"). */
   time_of_day: { match: (r, _ref, n) => r.n === n },
   night_began: { match: (r, _ref, n) => !r.n || r.n === n },
   day_began: { match: (r, _ref, n) => !r.n || r.n === n },
@@ -18,7 +13,6 @@ export const CORE_TRIGGERS: Record<string, TriggerImpl> = {
 
 const ops: Record<string, string> = { is: "eq", not: "ne" };
 
-/** Games without an open world have no clock: it is always noon there, and the actions do nothing. */
 const hourOf = (g: Game) => (g.spec.open ? core(g).hour : 12);
 
 export const CORE_CONDS: Record<string, (g: Game, c: Cond) => boolean> = {
@@ -30,7 +24,6 @@ export const CORE_CONDS: Record<string, (g: Game, c: Cond) => boolean> = {
 };
 
 export const CORE_ACTIONS: Record<string, (g: Game, a: Action) => void> = {
-  /** Time only moves forward: an hour already past today means that hour tomorrow. */
   set_time: (g, a) => {
     if (!g.spec.open) return;
     const h = Math.max(0, Math.min(23, Math.round(a.n)));

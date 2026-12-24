@@ -10,7 +10,6 @@ describe("hostile shots at a driving player", () => {
     const v = rideAt(g, "sedan", 80, ROAD_Y, 0);
     const hp = g.player.hp;
     const vhp = v.hp;
-    // A shot from the side, aimed at the car's edge (not at the player's small riding body).
     spawnShot(g, { owner: 0, team: Team.Hostile, x: v.x + 0.6, y: v.y - 3, dir: Math.PI / 2, speed: 10, range: 6, dmg: 4, element: "none", kb: 0, variant: "t" });
     for (let i = 0; i < 30; i++) g.step(NO_INPUT);
     expect(g.player.hp).toBe(hp);

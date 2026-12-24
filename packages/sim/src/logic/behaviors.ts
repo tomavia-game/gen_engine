@@ -1,15 +1,3 @@
-/**
- * Custom behaviours: the spec's small state machines, interpreted safely.
- *
- * - Each tick: check the current state's transitions (first match wins, at most
- *   MAX_HOPS hops), run its `tick` steps every `every` seconds, then apply the
- *   movement mode the steps chose.
- * - Attacks (shoot_at_player, shoot_ring, explode) always telegraph first.
- * - A step budget per tick bounds the work; a behaviour that throws, loops or
- *   names a missing state is disabled and the enemy falls back to its archetype.
- * - When no movement step is active the archetype keeps driving movement, so a
- *   behaviour can be layered on top of it.
- */
 import { Flag, type Behavior } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
@@ -52,7 +40,6 @@ function disable(g: Game, e: Entity, err: unknown): void {
   g.warnOnce(`behoff:${e.beh.id}`, `behaviour "${e.beh.id}" disabled: ${err instanceof Error ? err.message : String(err)}`);
 }
 
-/** Returns true when the behaviour drove movement this tick (the archetype is skipped). */
 export function runBehavior(g: Game, e: Entity): boolean {
   const b = e.beh!;
   try {

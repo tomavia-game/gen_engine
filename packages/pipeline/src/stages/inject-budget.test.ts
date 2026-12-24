@@ -1,4 +1,3 @@
-/** An injection check skipped for lack of time (inject.budget, info) neither blocks nor changes the verdict. */
 import { describe, expect, it } from "vitest";
 import type { VerifyReport } from "@gen/spec";
 import { blocking, verdict } from "./fixes";

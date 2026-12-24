@@ -1,27 +1,6 @@
 import type { z } from "zod";
 import type { GameSpec } from "../spec";
 
-/**
- * Reference game 4: a survival sandbox (docs/OPENWORLD.md).
- * Exercises: one seamless world of five districts and a boss arena, natural blocks
- * (trees, plants, rock, three ores), three tool tiers (wood, stone, iron) where each
- * tier mines the next material and the seal around the next district, recipes at
- * three stations (workbench, furnace, anvil), placing blocks to build a shelter at a
- * home base, a bed that skips the night, dangerous nights with night-only creatures,
- * a crafted key that opens the final boss's spire, and one side activity that unlocks
- * an optional recipe. No factions, no money.
- *
- * The fleshing-out systems (docs/FLESHOUT.md) that fit a survival game, all on: hunger
- * and warmth, food and cooking at a campfire, animals of every kind (deer to hunt, goats
- * to keep, a fox pup to tame, a wild pony that becomes a mount, trout to fish), wheat to
- * plant and harvest, a fishing rod, a hidden collectible, notes and stashes, a story in
- * three acts with a choice that picks one of three endings, a ghost who speaks through
- * the rock (calls) and barks, ambushes and supply drops, and a medic companion. Story
- * missions hunt, cook and tame; growing crops and fishing are never required.
- *
- * Uses vocabulary that starts disabled (top_open, gather, craft, build, tool gates...);
- * work packages enable ids as they ship. Not in FIXTURES until the systems play it.
- */
 export const openSunderedVale: z.input<typeof GameSpec> = {
   version: 1,
   meta: {

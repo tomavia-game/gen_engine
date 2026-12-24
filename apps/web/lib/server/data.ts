@@ -1,10 +1,5 @@
-/**
- * Data access for server components and the share-image route. Goes to the
- * remote API when API_ORIGIN is set, otherwise calls the handler in process
- * (no HTTP hop to ourselves, which would not work during build anyway).
- */
 import { cache } from "react";
-import type { GameRecord } from "@gen/spec";
+import type { GameRecord, VariantSetView } from "@gen/spec";
 import { handleApi } from "./apiHandler";
 
 const origin = () => (process.env.API_ORIGIN ?? "").replace(/\/+$/, "");
@@ -26,7 +21,6 @@ export const getGameRecord = cache(async (id: string): Promise<GameRecord | null
   }
 });
 
-/** One page of the gallery, newest first. `before` (a `next` from the page above) gives the older page. */
 export async function listPublished(limit = 24, before?: number): Promise<{ games: GameRecord[]; next?: number; error?: string }> {
   try {
     const res = await call(`/api/games?limit=${limit}${before ? `&before=${before}` : ""}`);
@@ -38,11 +32,17 @@ export async function listPublished(limit = 24, before?: number): Promise<{ game
   }
 }
 
-/**
- * Resolve an asset URL as the server sees it: absolute URLs are fetched,
- * `/api/...` paths go through the API (mock CDN, local storage), and other
- * relative paths are joined to the CDN base.
- */
+export const listVariantSets = cache(async (): Promise<{ sets: VariantSetView[]; error?: string }> => {
+  try {
+    const res = await call("/api/variants");
+    if (!res.ok) return { sets: [], error: `status ${res.status}` };
+    const body = (await res.json()) as { sets?: VariantSetView[] };
+    return { sets: body.sets ?? [] };
+  } catch (err) {
+    return { sets: [], error: String(err) };
+  }
+});
+
 export async function fetchAsset(url: string): Promise<{ bytes: ArrayBuffer; type: string } | null> {
   try {
     let res: Response;
