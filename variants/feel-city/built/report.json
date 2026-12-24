@@ -1,0 +1,83 @@
+{
+  "v": 1,
+  "set": "feel-city",
+  "rows": [
+    {
+      "key": "A",
+      "label": "As it is today",
+      "gameId": "v2ux4xgn78pjyim1",
+      "outcome": "proved",
+      "seconds": 41,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.61, damage x0.18 (average player: ok, usually won at try 2)"
+      ]
+    },
+    {
+      "key": "B",
+      "label": "Heavy and deliberate",
+      "gameId": "vvi7mvv0svir2qhu",
+      "outcome": "proved",
+      "seconds": 41,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 1 and had 9 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.45, damage x0.4 (average player: ok, usually won at try 1)"
+      ]
+    },
+    {
+      "key": "C",
+      "label": "Fast and loose",
+      "gameId": "v3dbi80drblaa9de",
+      "outcome": "proved",
+      "seconds": 23,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 1 and had 11 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.86, damage x0.33 (average player: ok, usually won at try 1)"
+      ]
+    },
+    {
+      "key": "D",
+      "label": "Careful and precise",
+      "gameId": "vs2iisl9j6g095s7",
+      "outcome": "proved",
+      "seconds": 24,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 1 and had 11 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.46, damage x0.15 (average player: ok, usually won at try 1)"
+      ]
+    },
+    {
+      "key": "E",
+      "label": "Running and vaulting",
+      "gameId": "v95ymf7hjwmx4mr8",
+      "outcome": "proved",
+      "seconds": 28,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 1 and had 4 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.32, damage x0.16 (average player: trivial, usually won at try 1)"
+      ]
+    },
+    {
+      "key": "F",
+      "label": "Slow draw, hard kick",
+      "gameId": "vrlhp4wb9dats2hw",
+      "outcome": "proved",
+      "seconds": 19,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.41, damage x0.16 (average player: ok, usually won at try 1.5)"
+      ]
+    },
+    {
+      "key": "G",
+      "label": "Natural and steady",
+      "gameId": "v4afcaq068x80muj",
+      "outcome": "proved",
+      "seconds": 21,
+      "notes": [
+        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 1 and had 2 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.7, damage x0.1 (average player: ok, usually won at try 1)"
+      ]
+    }
+  ]
+}
