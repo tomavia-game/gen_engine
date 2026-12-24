@@ -1,5 +1,5 @@
 {
-  "note": "2026-12-24 release: dry run of the four variant sets (text-gulch, hud-city, hud-2d, feel-city); prints what publishing would do and publishes nothing",
+  "note": "2026-12-24 release: publish the four variant sets (text-gulch, hud-city, hud-2d, feel-city) as separate games; the dry run listed 25 to publish and none refused",
   "deleteGames": [
     "8tbip5hc2yvqnfwm"
   ],
@@ -10,5 +10,6 @@
     "hud-city",
     "hud-2d",
     "feel-city"
-  ]
+  ],
+  "publishVariantsApply": true
 }
