@@ -17,7 +17,7 @@ const SIDE_IDS: (SideFeelModel | null)[] = [null, ...SIDE_FEEL_MODEL_IDS];
 const TOP_IDS: (TopFeelModel | null)[] = [null, ...TOP_FEEL_MODEL_IDS];
 const label = (m: FlatFeelModel | null) => m ?? "no feel";
 
-function sideSpec(m: SideFeelModel | null, abilities: string[] = [], speed = 3, jump = 3): GameSpec {
+function sideSpec(m: SideFeelModel | null, abilities: GameSpec["player"]["abilities"] = [], speed = 3, jump = 3): GameSpec {
   return bareSpec("side", (s) => {
     if (m) s.feel = { model: m };
     else delete s.feel;
@@ -27,7 +27,7 @@ function sideSpec(m: SideFeelModel | null, abilities: string[] = [], speed = 3, 
   });
 }
 
-function topSpec(m: TopFeelModel | null, abilities: string[] = ["dash"]): GameSpec {
+function topSpec(m: TopFeelModel | null, abilities: GameSpec["player"]["abilities"] = ["dash"]): GameSpec {
   return bareSpec("top", (s) => {
     if (m) s.feel = { model: m };
     else delete s.feel;
@@ -530,7 +530,7 @@ describe("a side-view model never changes what the player can reach", () => {
   const TIERS: [number, number][] = [[1, 1], [3, 3], [5, 5], [1, 5], [5, 1], [2, 4]];
   const REACH = { least: 0.96, most: 1.04 };
   const spread = new Map<string, [number, number]>();
-  const KITS: { name: string; abilities: string[]; o: ArcOpts }[] = [
+  const KITS: { name: string; abilities: GameSpec["player"]["abilities"]; o: ArcOpts }[] = [
     { name: "a running jump", abilities: [], o: {} },
     { name: "a standing jump", abilities: [], o: { standing: true } },
     { name: "a double jump", abilities: ["double_jump"], o: { double: true } },
@@ -707,7 +707,7 @@ describe("rules that hold under every 2D model", () => {
     for (const m of SIDE_FEEL_MODEL_IDS) {
       const g = flatSide(sideSpec(m));
       const base = flatSide(sideSpec(null));
-      expect(fairShotSpeed(g.spec)).toBe(fairShotSpeed(base.spec));
+      expect(fairShotSpeed(g.spec, 1e9)).toBe(fairShotSpeed(base.spec, 1e9));
       expect(g.moveSpeed).toBe(base.moveSpeed);
       expect(g.env).toEqual(base.env);
       hurtPlayer(g, 1, { source: 0, element: "none", kb: 0, dirX: 1, dirY: 0, kind: "contact" });
@@ -716,7 +716,7 @@ describe("rules that hold under every 2D model", () => {
     for (const m of TOP_FEEL_MODEL_IDS) {
       const g = flatTop(topSpec(m));
       const base = flatTop(topSpec(null));
-      expect(fairShotSpeed(g.spec)).toBe(fairShotSpeed(base.spec));
+      expect(fairShotSpeed(g.spec, 1e9)).toBe(fairShotSpeed(base.spec, 1e9));
       expect(g.moveSpeed).toBe(base.moveSpeed);
       hurtPlayer(g, 1, { source: 0, element: "none", kb: 0, dirX: 1, dirY: 0, kind: "contact" });
       expect(g.player.invulnT).toBe(TOP.hurtInvuln);
