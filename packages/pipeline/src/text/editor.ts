@@ -297,22 +297,39 @@ export function problemsOf(spec: Spec): Map<string, string[]> {
   return out;
 }
 
-export async function castNotes(call: EditorCall, spec: Spec, seed: string): Promise<string> {
+export interface Tip { who: string; tip: string }
+export interface CastNotes { text: string; tips: Tip[] }
+
+export async function castNotes(call: EditorCall, spec: Spec, seed: string): Promise<CastNotes> {
   const people = [...spec.npcs.map((n) => n.name), ...spec.bosses.filter((b) => !spec.npcs.some((n) => n.name === b.name)).map((b) => b.name)];
-  if (!people.length) return "";
+  if (!people.length) return { text: "", tips: [] };
   const out = await call.models.json<PeopleOut>({
     role: "mid", label: "text_people", system: PEOPLE_SYSTEM,
     user: `${gameFacts(spec, call.about)}\n\n${castHand(seed)}\n\nThe people: ${people.join(", ")}. An animal or a machine that cannot talk gets no card.`,
     schema: peopleSchema().json, schemaName: "people", effort: "medium", maxTokens: 8000, timeoutMs: call.timeoutMs,
   });
   const cards = (out.people ?? []).filter((p) => people.includes(p.name)).map((p) => `- ${p.name}. Wants: ${p.wants} About the player: ${p.feels} Talks: ${p.talks}. Way of speaking, nobody else's: ${p.way} Sounds like: "${p.sounds}"`);
-  if (!cards.length) return "";
-  const tips = (out.tips ?? []).filter((t) => people.includes(t.who)).slice(0, 3).map((t) => `- ${t.who}: ${t.tip}`);
-  return [
+  if (!cards.length) return { text: "", tips: [] };
+  const tips = (out.tips ?? []).filter((t) => people.includes(t.who)).slice(0, 3);
+  const text = [
     `# The story\nEverybody agrees on this. It is not wording to copy, and the player hears it only if somebody says it.\n${out.breath}\n${(out.events ?? []).map((e) => `- ${e}`).join("\n")}`,
     `# The cards\nA sample line is good enough to use. Give it to that person once, in their first words or their best moment, unless it contradicts the game.\n${cards.join("\n")}`,
-    tips.length ? `# Tips, each said once by that person\n${tips.join("\n")}` : "",
+    tips.length ? `# Tips, each said once by that person\n${tips.map((t) => `- ${t.who}: ${t.tip}`).join("\n")}` : "",
   ].filter(Boolean).join("\n\n");
+  return { text, tips };
+}
+
+export function untoldTips(spec: Spec, tips: readonly Tip[]): Map<string, string[]> {
+  const said = textKinds(spec).filter((l) => l.kind === "dialogue");
+  const out = new Map<string, string[]>();
+  for (const t of tips) {
+    const foe = [...spec.enemies, ...spec.bosses].find((e) => t.tip.toLowerCase().includes(e.name.toLowerCase()));
+    const theirs = said.filter((l) => l.speaker === t.who);
+    if (!foe || !theirs.length || said.some((l) => l.text.toLowerCase().includes(foe.name.toLowerCase()))) continue;
+    const first = theirs.find((l) => rowsOf(spec).some((r) => r.line.path === l.path && FIRST_WORDS.test(r.where))) ?? theirs[0]!;
+    out.set(first.path, [...(out.get(first.path) ?? []), `Nobody has given this tip yet: "${t.tip}" Keep what this line says, in one short sentence, and add the tip after it.`]);
+  }
+  return out;
 }
 
 export async function writeLines(call: EditorCall, spec: Spec, o: { label: string; people?: string; problems?: Problems }): Promise<Record<string, string>> {

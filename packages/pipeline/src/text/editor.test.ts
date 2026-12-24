@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TEXT_RULES } from "@gen/spec";
 import type { Models } from "../providers/types";
-import { chunks, coldRead, problemsOf, rowsOf, writeLines } from "./editor";
+import { chunks, coldRead, problemsOf, rowsOf, untoldTips, writeLines } from "./editor";
 import { rewriteText } from "./rewrite";
 import { bundle, written } from "./written.testkit";
 
@@ -60,5 +60,18 @@ describe("the editor", () => {
     const s = game();
     s.dialogues[0]!.nodes[0]!.text = "The city never forgets. Neither do I.";
     expect([...problemsOf(s).keys()]).toContain("dialogues[0].nodes[0].text");
+  });
+
+  it("asks for a tip that nobody has given, in its own speaker's first words", () => {
+    const s = game();
+    const foe = s.enemies[0]!.name;
+    const who = s.npcs.find((n) => s.dialogues.some((d) => d.id === n.dialogue))!.name;
+    s.dialogues.forEach((d) => d.nodes.forEach((n) => { n.text = "Leave my family alone."; }));
+    const asked = untoldTips(s, [{ who, tip: `The ${foe} swings slowly. Let it miss, then hit it.` }]);
+    expect([...asked.values()].flat().join(" ")).toContain("swings slowly");
+    const path = [...asked.keys()][0]!;
+    const [, di, ni] = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]/.exec(path)!;
+    s.dialogues[Number(di)]!.nodes[Number(ni)]!.text = `Stay close. The ${foe} swings slowly.`;
+    expect(untoldTips(s, [{ who, tip: `The ${foe} swings slowly.` }]).size).toBe(0);
   });
 });
