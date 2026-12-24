@@ -1,0 +1,62 @@
+a_boss_rush_against_the_four_seasons.json seed 1234 #1	PASS	
+a_cosy_story_adventure_about_a_mole_who_runs_a_t.json seed 1234 #1	PASS	
+a_fox_courier_delivers_the_last_letters_through.json seed 1234 #1	PASS	
+a_game_about_being_a_lighthouse_keepers_cat.json seed 1234 #1	FAIL	playtest.softlock,inject.gate_leaks,inject.gate_open,inject.quest_stage
+a_peaceful_game_about_tending_a_moonlit_garden_w.json seed 9153 #1	PASS	
+an_open_world_crime_city_where_you_start_as_a_ge.json seed 9153 #1	FAIL	open.law_foe,open.key_early,open.ammo_split
+an_open_world_fantasy_kingdom_where_you_ride_a_h.json seed 9153 #1	FAIL	open.key_early
+make_gta.json seed 24991 #1	FAIL	open.law_foe,open.finale_open,open.ammo_split
+make_minecraft.json seed 48748 #1	PASS	
+a_neon_city_where_you_are_a_courier_who_climbs_r.json seed 24991 #1	FAIL	city.job_unnamed,open.ending_unreachable,open.companion_early,open.law_foe,open.key_opens_nothing
+a_side_scrolling_platformer_about_a_fox_who_coll.json seed 48748 #1	PASS	
+a_survival_game_on_a_frozen_island_where_you_hun.json seed 24991 #1	FAIL	open.ending_overridden,open.ending_unreachable,open.finale_open
+make_gta.json seed 9153 #1	FAIL	open.ending_unreachable,open.faction_shared_member,open.law_foe
+make_minecraft.json seed 9153 #1	FAIL	open.ending_unreachable
+a_frontier_valley_where_you_are_a_bounty_hunter.json seed 9153 #1	FAIL	open.companion_early,open.faction_shared_member,open.finale_open,open.ammo_split,playtest.open_race_short
+a_neon_city_where_you_are_a_courier_who_climbs_r.json seed 9153 #1	FAIL	city.job_unnamed,open.district_waves,open.companion_early,open.law_foe,open.finale_open
+a_rainy_harbour_city_where_you_are_a_smuggler_wi.json seed 48748 #1	PASS	
+a_survival_game_on_a_frozen_island_where_you_hun.json seed 24991 #2	FAIL	open.finale_open,open.key_opens_nothing
+make_gta.json seed 9153 #2	FAIL	city.job_unnamed,open.law_foe,open.finale_open
+make_minecraft.json seed 9153 #2	FAIL	open.ending_unreachable,open.finale_open
+a_rainy_harbour_city_where_you_are_a_smuggler_wi.json seed 9153 #1	FAIL	city.job_unnamed,open.faction_shared_member,open.law_foe,open.finale_open,open.key_opens_nothing
+a_survival_game_on_a_frozen_island_where_you_hun.json seed 9153 #1	FAIL	open.finale_open
+make_minecraft.json seed 9153 #3	FAIL	open.ending_overridden,open.ending_unreachable,open.finale_open,open.key_opens_nothing
+a_survival_game_on_a_frozen_island_where_you_hun.json seed 9153 #2	PASS	
+make_gta.json seed 9153 #3	FAIL	open.faction_shared_member,open.law_foe,open.ammo_split
+make_minecraft.json seed 9153 #4	FAIL	open.finale_open
+make_gta.json seed 1234 #1	FAIL	open.companion_early,open.faction_shared_member,open.law_foe,open.ammo_split
+make_minecraft.json seed 1234 #1	FAIL	open.ending_unreachable
+cannery-row.json seed 1511842571 #1	FAIL	open.companion_early,open.faction_shared_member,open.law_foe
+clockwork-mouse.json seed 651536832 #1	PASS	
+drowned-archive.json seed 361983706 #1	PASS	
+ice-shelf.json seed 744819327 #1	FAIL	open.ending_unreachable,open.finale_open
+pumpkin-watch.json seed 884243080 #1	PASS	
+ringside-couriers.json seed 1542599689 #1	FAIL	open.district_waves,open.companion_early,open.faction_shared_member,open.law_foe,open.key_early
+cannery-row.json seed 735423814 #1	FAIL	open.ending_overridden,open.ending_unreachable,open.companion_early,open.faction_shared_member,open.law_foe,open.key_early,open.finale_open
+clockwork-mouse.json seed 1257617179 #1	PASS	
+drowned-archive.json seed 549841249 #1	PASS	
+hotel-heron.json seed 110167165 #1	FAIL	choice.decides_nothing
+pumpkin-watch.json seed 1019838583 #1	PASS	
+ringside-couriers.json seed 1321390350 #1	FAIL	city.job_unnamed,open.district_waves,open.win_not_finale,open.faction_shared_member,open.law_foe,open.finale_open
+sky-shepherd.json seed 1719460051 #1	FAIL	open.win_not_finale,open.ending_unreachable,playtest.open_finale_no_win
+dry-gulch.json seed 135083790 #1	FAIL	open.district_waves,open.law_foe
+kitchen-titans.json seed 183261282 #1	PASS	
+oasis-keepers.json seed 233912469 #1	PASS	inject.quest_stage
+paper-fox.json seed 1392889390 #1	PASS	inject.quest_stage
+redline-canyon.json seed 554479978 #1	FAIL	open.race_not_raced
+sunken-library.json seed 371268831 #1	PASS	
+tide-knight.json seed 1306962515 #1	PASS	inject.quest_stage
+flooded-mine.json seed 364792171 #1	PASS	inject.quest_stage
+hive-wardens.json seed 1708034522 #1	PASS	
+hotel-heron.json seed 988529157 #1	PASS	
+last-ferry.json seed 745874125 #1	FAIL	open.source_runs_dry
+derelict-nine.json seed 9153 #1	PASS	
+engine-nine.json seed 9153 #1	FAIL	open.ending_overridden,open.law_foe
+museum-night.json seed 1025527966 #1	FAIL	choice.option_no_end
+palm-castaway.json seed 1234 #1	FAIL	open.ending_overridden
+pharaoh-tiles.json seed 637136993 #1	PASS	
+ramen-run.json seed 1575145724 #1	PASS	
+ronin-bridge.json seed 1356509552 #1	PASS	
+rooftop-post.json seed 9153 #1	PASS	inject.quest_stage
+savanna-lens.json seed 9153 #1	PASS	
+white-cell.json seed 1234 #1	PASS	inject.quest_stage

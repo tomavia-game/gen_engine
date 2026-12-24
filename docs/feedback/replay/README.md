@@ -239,3 +239,12 @@ No line that passed fails because of this stream's work. The open-world acceptan
 ## Round F, stream Promises, the later batches (`b6acb83`, against the same gate run on the Proving tip `85d7577`): 62 unchanged, 0 fixed, 0 broken, 0 missing
 
 The tree holds the Promises work since `61d9e82` (the stored settles, the ramen batch, the rooftop cases, things to read, request verbs, the safari fixes, the bounded compile passes) merged with the lead's branch and the Proving stream. No line of `f-promises-b6acb83.tsv` differs from the base run: the new checks are warnings or need a checklist line no stored game holds (`makes_item`, `text_per_item`, `has_animals`), and the compile rules act on a rebuild, not on a stored spec. An earlier run of this stream at `7e48c35` against its base `4a9df45` also had no changed line (56 unchanged).
+
+## Round F merged with the newer `main` (`aaee958`, `f-main-aaee958.tsv`)
+
+| Against | Result |
+|---|---|
+| `main-before.tsv` | 36 unchanged, 16 changed, 0 fixed, 0 broken, 10 new |
+| `f-merged-d675714.tsv` | 62 unchanged |
+
+The 16 changed lines are the ones explained in the two sections above.
