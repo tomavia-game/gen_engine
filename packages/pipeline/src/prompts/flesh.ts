@@ -47,8 +47,14 @@ export function fleshUser(prompt: string, axes: Axes, briefJson: string, plans: 
     `The systems this game has:\n${fleshSystems(plan).map((s) => `- ${s}`).join("\n")}`,
     `Design brief (follow it):\n${briefJson}`,
     plans,
+    part === "wild" ? watchText(plan) : "",
     `Write the ${part === "streets" ? "street life" : "wild"} section. Other designers write the vehicles, factions, survival ladder and missions at the same time from the same plan: use the planned ids exactly.`,
   ].filter(Boolean).join("\n\n");
+}
+
+function watchText(plan: FleshPlan): string {
+  if (!plan.watch?.length) return "";
+  return `The player comes to see these animals: ${plan.watch.join(", ")}. They are peaceful and they live only in the open districts, never in a special region. Never write one of them as an enemy.`;
 }
 
 const OBJECTIVE_USE: Record<FleshPlan["objectives"][number], string> = {
@@ -69,5 +75,6 @@ export function fleshMissionsText(plan: FleshPlan): string {
     `New objectives you may use, at most one per mission and never in the first mission. Use two or three of them across the story where they fit (a buy or a job suits a quiet mission, a tail or a discover a mission that finds something out):\n${plan.objectives.map((o) => `- ${OBJECTIVE_USE[o]}`).join("\n")}`,
     off.length ? `Do not use these objectives in this game: ${off.join(", ")}.` : "",
     plan.abilities.includes("sneak") ? "A stage may fail when the player is spotted (fail spotted, with the guards' faction id)." : "Never use the spotted fail condition in this game.",
+    plan.watch?.length ? `${watchText(plan)} The game has no camera: a photograph is an activate stage on a photo spot (an object of type altar that asks for no item) at a named place in the district where that animal lives. Say in the stage which animal and which place, use a different photo spot for each animal, and give the photo item in the then of the stage if the story needs it.` : "",
   ].filter(Boolean).join("\n");
 }

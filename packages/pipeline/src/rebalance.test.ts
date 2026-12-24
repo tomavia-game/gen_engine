@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameBundle, GameSpec } from "@gen/spec";
 import { atCurrentSim, neverHarder, rebalanceBundle, reverify, sameHuman, SIM_CHANGES, simChangesOf } from "./rebalance";
-import { SIM_BOSS_ROOM, SIM_VERSION } from "@gen/spec";
+import { SIM_BOSS_ROOM, SIM_SWITCH_STAYS, SIM_VERSION } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 
 // The Bit Bounce bundle as it shipped (game z3kzksdssb3vbgi4 v1), without its assets.
@@ -96,8 +96,21 @@ describe("reverify at the current simulation version (named games only)", () => 
     };
     const [line] = SIM_CHANGES.filter((c) => c.line.startsWith("A boss with a room of its own")).map((c) => c.line);
     expect(simChangesOf(SIM_BOSS_ROOM)).toContain(line);
-    expect(lines("side_hub")).toEqual([line]);
+    expect(lines("side_hub")).toEqual([line, SIM_CHANGES.find((c) => c.v === SIM_SWITCH_STAYS && c.line.startsWith("A switch that opened"))!.line]);
     expect(lines("side_linear")).toEqual([]);
+  });
+
+  it("tells a regional game with a switched door, or a step that hunts foes, about its version 4 rule, and an open world about neither", () => {
+    const stays = "A switch that opened a door stays on", hunts = "A step that asks you to defeat more of a foe";
+    const told = (spec: GameSpec) => atCurrentSim({ ...spec, meta: { ...spec.meta, sim: 3 } }).lines.join("\n");
+    const spec = structuredClone(shipped().spec);
+    spec.quests[0]!.stages[0]!.objective = { type: "defeat", ref: spec.enemies[0]!.id, to: "", n: 1 };
+    expect(told(spec)).toContain(hunts);
+    for (const s of Object.values(FIXTURES)) if (s!.open) {
+      expect(told(s!)).not.toContain(stays);
+      expect(told(s!)).not.toContain(hunts);
+    }
+    expect(simChangesOf(4).filter((l) => l.startsWith(stays) || l.startsWith(hunts))).toHaveLength(2);
   });
 
   it("tells only a game with a gated pickup about it (SIM_PICKUP_GATE)", () => {

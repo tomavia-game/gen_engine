@@ -26,6 +26,7 @@ import { pruneDangling } from "../compile/prune";
 import { breakStageCycles, breakToolCycles } from "../compile/open/closure";
 import { alignToolLadder, minedLine, neededTools, toolLadder } from "../compile/open/tiers";
 import { chaseStartPlace, fairChasePlace } from "../compile/open/missions";
+import { askForOwnObject } from "../compile/open/met";
 import { dropStage, stageRemoved } from "../compile/open/stagedrop";
 import { obtainable } from "../compile/open/flesh/settle";
 import { settleSources } from "../compile/open/sources";
@@ -474,6 +475,13 @@ export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
     const st = q?.stages[k];
     if (!q?.mission || !st) continue;
     const what = `${st.objective.type}${st.objective.ref ? ` ${st.objective.ref}` : ""}`;
+    if (q.mission.kind === "finale" && k === q.stages.length - 1) {
+      const own = askForOwnObject(s, q, k);
+      if (own) {
+        out.push(`mission ${q.id} stage ${k + 1}: ${what} passed in the moment it began; it asks for ${own}, put there for it`);
+        continue;
+      }
+    }
     if (q.stages.length < 2) {
       const giver = s.npcs.find((n) => n.id === q.mission!.giver);
       if (!giver || (st.objective.type === "talk" && st.objective.ref === giver.id)) {

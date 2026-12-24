@@ -25,27 +25,27 @@
  * and idempotent: a second run on its own output changes nothing.
  */
 import { inPlace, splitSentences, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
-import { collectText, mechanicMessage, mechanicPromiseHits, namesPhrase, plainTextIssues, startsWithVerb, type MechanicHit, type MechanicKind } from "@gen/verify";
+import { collectText, mechanicMessage, mechanicPromiseHits, namedEntities, namesPhrase, plainTextIssues, startsWithVerb, type MechanicHit, type MechanicKind } from "@gen/verify";
 import { buildWorld } from "@gen/worldgen";
 import { clip } from "../util/text";
 import { honestItemText } from "./templates";
 import { getText, limits, setText } from "./keys";
 import { questSummary } from "./final";
-import { finalBoss } from "../stages/fixes";
+import { finalBoss } from "../stages/finalboss";
 
 type Spec = GameSpec;
 
 /** Every detector, in the order verify runs them. */
-export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent", "carrier"];
+export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent", "carrier", "gate"];
 
 /**
  * Switched on (2026-12-16, wave 4): the four detectors whose every certain hit on the 158 stored specs an independent
  * reader found true with a repair that loses nothing (buy 11 of 11, ability 4 of 4, kill 2 of 2, the last on one
- * game; set 12 of 12 in a second reading; dead 6 of 6 in a third; absent 10 of 10, then every text of its second pass in a fourth). The other five of the first eight stay off: gift had three false hits (mended in verify, not judged again), effect one, and
- * source, guard, enemy and effect each have a repair that loses something true (the list is in
- * docs/feedback/streams/d-wave4.md).
+ * game; set 12 of 12 in a second reading; dead 6 of 6 in a third; absent 10 of 10, then every text of its second pass in a fourth). The other four of the first eight stay off: gift had three false hits (mended in verify, not judged again), effect one, and
+ * source, guard and effect each have a repair that loses something true (the list is in
+ * docs/feedback/streams/d-wave4.md; enemy's two were mended for #322).
  */
-export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill", "set", "dead", "absent", "carrier"];
+export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill", "set", "dead", "absent", "carrier", "gate", "enemy"];
 
 /**
  * The detectors whose certain hits the text pass may act on. Empty: every hit is a warning and the
@@ -93,6 +93,19 @@ export function instructive(spec: Spec, text: string): boolean {
   if (clauses.some((c) => startsWithVerb(c, true) || ORDER.test(c))) return true;
   const places = [...spec.regions.flatMap((r) => [r.name, ...r.landmarks.map((l) => l.name)]), ...spec.npcs.map((n) => n.name)].filter((n) => n.trim().length >= 3);
   return places.some((p) => namesPhrase(text, p));
+}
+
+const LEANS = /\b(?:they|them|their)\b|^\w+ past (?:between|when|while|as)\b/i;
+
+function bannerName(spec: Spec, path: string, sentence: string): string {
+  const m = /^regions\[(\d+)\]\.intro$/.exec(path);
+  const name = m ? `${spec.regions[Number(m[1])]!.name}:` : "";
+  return name && sentence.startsWith(`${name} `) ? name : "";
+}
+
+function alsoAbout(spec: Spec, sentence: string, enemy: string): boolean {
+  if (namesPhrase(sentence.split(/\s+/).slice(0, enemy.trim().split(/\s+/).length + 1).join(" "), enemy)) return false;
+  return namedEntities(spec).some((e) => ["item", "npc", "object"].includes(e.kind) && e.name.trim().length >= 3 && namesPhrase(sentence, e.name));
 }
 
 /** What the repair did with one hit (for the report and the measured file). */
@@ -172,6 +185,10 @@ export function repairMechanicPromises(
             lines.push(`${path}: dropped "${s}" with the sentence before it`);
             continue;
           }
+          if (after?.kind === "enemy" && LEANS.test(s) && !namedEntities(spec).some((e) => e.name.trim().length >= 3 && namesPhrase(s, e.name))) {
+            lines.push(`${path}: dropped "${s}" with the sentence before it`);
+            continue;
+          }
           // "Then defeat the Stag" after a dropped sentence reads on from nothing.
           kept.push(after ? s.replace(/^(?:then|and|but|so|also),?\s+(\w)/i, (_m, c: string) => c.toUpperCase()) : s);
           after = null;
@@ -199,6 +216,21 @@ export function repairMechanicPromises(
             continue;
           }
         }
+        const banner = h.kind === "enemy" && k === 0 ? bannerName(spec, path, s) : "";
+        if (h.kind === "enemy" && !banner && alsoAbout(spec, s, h.claim ?? "")) {
+          kept.push(s);
+          act("keep", "the sentence also tells of something the game has");
+          refused.add(key(h));
+          after = null;
+          continue;
+        }
+        if (banner) {
+          kept.push(banner);
+          act("cut", s.slice(banner.length).trim());
+          lines.push(`${path}: "${s}" -> "${banner}" (${why})`);
+          after = h;
+          continue;
+        }
         // Dropped, unless what is left of it is the text's only instruction.
         // (An instruction to go to someone who is not in the game is the false part itself: it is never the one to keep.)
         if (!steady && h.kind !== "absent" && instructive(spec, residual(s, h))) {
@@ -214,7 +246,7 @@ export function repairMechanicPromises(
         after = h;
         if (k === 0) firstDropped = true;
       }
-      let text = kept.join(" ").trim();
+      let text = kept.join(" ").trim().replace(/:$/, "");
       if (dropped && isQuestDesc && (firstDropped || text.length < 40)) {
         // The instruction went: the summary of the final stages leads, as reconcileQuests writes it; what else the writer said follows while it fits.
         const quest = spec.quests[Number(/\d+/.exec(path)![0])]!;

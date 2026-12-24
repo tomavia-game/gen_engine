@@ -18,6 +18,7 @@ import type {
   AnimName, BlockKind, BossPattern, ElementId, EnemyArchetype, FxName, GameSpec, ObjectType, WeaponKind,
 } from "@gen/spec";
 import { WRECK_CLASS_OF, isOpenWorld, openTables, slot } from "@gen/spec";
+import { usedEnemies } from "../structure";
 
 /** One state a game can reach, for one subject. */
 export interface VisualNeed {
@@ -176,7 +177,9 @@ export function reachableStates(spec: GameSpec): VisualNeed[] {
   if (wrecking.length) hostileElements.add("fire");
 
   /* ------------------------------------------------------------------ enemies */
+  const appears = usedEnemies(spec);
   for (const e of spec.enemies) {
+    if (!appears.has(e.id)) continue;
     const base = slot.enemy(e.id);
     const extra = new Set([...listOf(ARCHETYPE_REACH[e.archetype]), ...(e.behavior ? stepStates(e.behavior) : [])]);
     hostileElements.add(e.element);

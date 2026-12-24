@@ -166,3 +166,10 @@ describe("a run asked to teach (#297)", () => {
     expect(promisesFacts(r.output.bundle.spec)).toBe(false);
   }, 240_000);
 });
+
+describe("the subject of the facts check", () => {
+  it("is kept through compile, so a fact may name what it teaches", () => {
+    const line = build(FACTS_OUT).spec.brief.checklist.find((c) => c.check === "fact_per_region");
+    expect(line?.ref).toBe("Egypt");
+  });
+});

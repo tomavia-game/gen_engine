@@ -49,6 +49,11 @@ const cases: Case[] = [
     want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
   },
   {
+    name: "exploration: a discover stage counts places in districts still shut", fixture: S,
+    mutate: (s) => { quest(s, "m1_wheels").stages.push({ ...quest(s, "m1_wheels").stages[0]!, text: "Find 2 new places", objective: { type: "discover", ref: "", n: 2, to: "" } as never, begin: [] }); },
+    want: [{ code: "open.discover_shut", severity: "warn", message: /only 0 can still be new/ }],
+  },
+  {
     // Issue #76: "Talk to Rook at the Long Rope Bridge" while he stands at the Petal Shrine.
     name: "text: a stage line names a place the stage does not send the player to", fixture: S,
     mutate: (s) => { quest(s, "m4_witness").stages[0]!.text = "Meet Ines at Gull Hall"; },
@@ -75,6 +80,11 @@ const cases: Case[] = [
     name: "cast: two factions share an enemy kind", fixture: S,
     mutate: (s) => { s.factions!.find((f) => f.id === "nightjar")!.members.push("gull_hook"); },
     want: [{ code: "open.faction_shared_member", path: "factions[2].members[4]" }],
+  },
+  {
+    name: "cast: a story stage asks the player to beat the law's own officers (#332)", fixture: S,
+    mutate: (s) => { quest(s, "m1_wheels").stages[0]!.objective = { type: "defeat", ref: "watch_heavy", to: "", n: 2 }; },
+    want: [{ code: "open.law_foe", path: "quests[0].stages[0]", message: /watch_heavy, a member of the law \(harbor_watch\)/ }],
   },
   {
     // Issue #212: the courier city's Coil Yards had waves, so every building in it (the hide from the law

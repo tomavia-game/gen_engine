@@ -144,4 +144,32 @@ export const storyCases: StoryCase[] = [
     want: [],
     after: (_s, issues) => { if (issues.some((i) => i.code === "open.ending_unreachable")) throw new Error("ending reported unreachable"); },
   },
+  {
+    name: "story: the finale names an ending although a choice decides it", fixture: S,
+    mutate: (s) => {
+      const i = s.quests.findIndex((q) => q.id === "m6_finale");
+      s.quests[i]!.rewards.unshift({ do: "set_ending", ref: s.open!.story!.endings.at(-1)!.id, n: 0, at: "", text: "" });
+    },
+    want: [{ code: "open.ending_overridden", path: "quests[9].rewards[0]", message: /every playthrough/ }],
+  },
+  {
+    name: "story: a boss rule names an ending although a choice decides it", fixture: S,
+    mutate: (s) => {
+      const boss = quest(s, "m6_finale").stages.find((st) => st.objective.type === "defeat")!.objective.ref;
+      s.rules = [{ ...s.rules[0]!, id: "boss_end", on: "boss_defeated", ref: boss, if: [], do: [{ do: "set_ending", ref: s.open!.story!.endings.at(-1)!.id, n: 0, at: "", text: "" }] }, ...s.rules];
+    },
+    want: [{ code: "open.ending_overridden", path: "rules[0].do[0]" }],
+  },
+  {
+    name: "story: a choice, a rule on the choice and a side mission may name an ending", fixture: S,
+    mutate: (s) => {
+      const end = (ref: string): Action => ({ do: "set_ending", ref, n: 0, at: "", text: "" });
+      const ids = s.open!.story!.endings.map((e) => e.id);
+      s.dialogues.find((x) => x.id === "marrow_talk")!.nodes.find((n) => n.id === "deal")!.choices[0]!.do.push(end(ids[0]!));
+      s.rules.push({ ...s.rules[0]!, id: "press_end", on: "flag_set", ref: "ledger_press", if: [], do: [end(ids[1]!)] });
+      s.quests.find((q) => q.mission?.kind === "side")!.rewards.push(end(ids[1]!));
+    },
+    want: [],
+    after: (_s, issues) => { if (issues.some((i) => i.code === "open.ending_overridden")) throw new Error("a deciding set_ending reported"); },
+  },
 ];

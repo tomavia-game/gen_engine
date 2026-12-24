@@ -307,6 +307,7 @@ async function main() {
   await mkdir(outDir, { recursive: true });
   const limit = Math.max(1, Math.min(3, Number(conc) || 2));
   console.log(`smoke: ${jobs.length} prompts, ${limit} at a time, claude key ${process.env.ANTHROPIC_API_KEY ? "present" : "absent"}`);
+  if (!jobs.length) return;
   const queue = [...jobs];
   const summary: unknown[] = [];
   await Promise.all(

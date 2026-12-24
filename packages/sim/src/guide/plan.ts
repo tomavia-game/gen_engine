@@ -484,7 +484,7 @@ export class Planner {
     const e = this.c.entity(p);
     const name = this.k.objectName(p);
     const label = definite(name);
-    if (this.guiding) {
+    if (this.guiding && !(p.type === "altar" && e?.obj?.used)) {
       const gate = (e?.obj?.gate as GateSpec | null | undefined) ?? this.k.gateOf(p.spawn);
       if (gate && gate.kind !== "clear" && !this.c.gateOpen(gate, e)) {
         const fix = this.need(gate, label);

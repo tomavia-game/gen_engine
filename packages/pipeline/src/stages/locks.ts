@@ -18,9 +18,11 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { isFinaleGate } from "../compile/finale";
 import type { Fix } from "./fixes";
+import { stageNames } from "./needed";
 
 type Spec = GameSpec;
 const clone = (s: Spec): Spec => JSON.parse(JSON.stringify(s));
+const asked = (s: Spec, o: Spec["objects"][number]): boolean => s.quests.some((q) => q.stages.some((st) => stageNames(st.objective, o)));
 
 /** The narrow `open`: gates and lock beats of the named regions only. */
 export function openRegionsFix(ids: string[]): Fix {
@@ -55,7 +57,7 @@ export function openRegionsFix(ids: string[]): Fix {
 /** Removes every placement and gift of an item (in place). */
 function unplace(s: Spec, id: string): void {
   for (const r of s.regions) r.beats = r.beats.filter((b) => !(b.beat === "treasure" && b.ref === id));
-  s.objects = s.objects.filter((o) => !(o.type === "chest" && o.item === id));
+  s.objects = s.objects.filter((o) => !(o.type === "chest" && o.item === id && !asked(s, o)));
   for (const o of s.objects) if (o.item === id) o.item = "";
   for (const n of s.npcs) n.shop = n.shop.filter((x) => x.item !== id);
   s.player.items = s.player.items.filter((x) => x.item !== id);
@@ -101,6 +103,7 @@ export function deadLocks(spec: Spec, before?: Spec): { spec: Spec; changes: str
     const hadLock = (b: Spec) => b.objects.some((o) => o.gate && (o.gate.ref === plate.flag || b.rules.some((r) => r.on === "flag_set" && r.ref === plate.flag && r.do.some((x) => x.do === "open" && x.ref === o.id))))
       || b.regions.some((r) => r.connections.some((c) => c.gate?.ref === plate.flag));
     if (before && !hadLock(before)) continue;
+    if (asked(s, plate)) continue;
     const rules = s.rules.filter((r) => r.on === "flag_set" && r.ref === plate.flag);
     if (!rules.every((r) => r.do.every((a) => QUIET.has(a.do) && (a.do !== "open" || gateless(a.ref))))) continue;
     const t = clone(s);
@@ -110,7 +113,7 @@ export function deadLocks(spec: Spec, before?: Spec): { spec: Spec; changes: str
     s = t;
     changes.push(`plate ${plate.id}: the door it opened has no lock any more; removed with its rule`);
     if (!s.objects.some((o) => o.type === "pressure_plate" && o.region === plate.region)) {
-      const blocks = s.objects.filter((o) => o.type === "push_block" && o.region === plate.region);
+      const blocks = s.objects.filter((o) => o.type === "push_block" && o.region === plate.region && !asked(s, o));
       if (blocks.length) (s.objects = s.objects.filter((o) => !blocks.includes(o)), changes.push(`${blocks.map((b) => b.id).join(", ")}: nothing to push onto any more; removed`));
     }
   }

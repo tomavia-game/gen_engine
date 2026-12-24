@@ -6,6 +6,7 @@
 import {
   Button, DT, Flag, NO_INPUT, SIDE, TOP, XP, sideEnvelope, type Area, type BuiltWorld, type GameSpec, type InputFrame,
   type Injection, type Sim, type SimEvent, type SimOptions, type SimState,
+  SIM_PRESS_ENDS,
 } from "@gen/spec";
 import type { GameData, PlayerData, WeaponSlot } from "./data";
 import { makeEntity, setFlag, Team, type Entity } from "./entity";
@@ -339,6 +340,7 @@ export class Game implements Sim {
       this.dt = 0;
       return;
     }
+    if (d.pl.interactBuf > 0 && !this.pressed(Button.Interact) && (this.spec.meta.sim ?? 1) >= SIM_PRESS_ENDS) d.pl.interactBuf -= DT;
     if (d.slowT > 0) {
       d.slowT -= DT;
       if (d.slowT <= 0) d.slowScale = 1;

@@ -10,13 +10,15 @@
  * Deterministic: the same specs always give the same rewrites.
  */
 import { inPlace, splitSentences, type GameSpec, type Issue } from "@gen/spec";
-import { finalBoss } from "../stages/fixes";
-import { abilityPhrase, factLines, goneNames, hasSource, livingSpec, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
+import { finalBoss } from "../stages/finalboss";
+import { READ_MIN, abilityPhrase, factLines, goneNames, hasSource, livingSpec, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
 import { restoreFacts } from "./facts";
+import { dropReadings, isReading, readingLines, restoreReadings } from "./readings";
 import { getText, limits, setText } from "./keys";
 import { finalText, questSummary } from "./final";
 import { directionsLeft, fixDirections } from "./directions";
+import { dropLostFight } from "./boss-lines";
 import { keepMechanicPromises, MECHANIC_REPAIR, mechanicLeft, shippedWorld } from "./mechanics";
 import { SMALL_TALK, bossSay, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase, storyTemplate } from "./templates";
 
@@ -90,6 +92,7 @@ export function fallback(spec: Spec, path: string): string {
   if ((m = path.match(/^regions\[(\d+)\]\.intro$/))) return spec.regions[Number(m[1])]?.name ?? "";
   if ((m = path.match(/^dialogues\[(\d+)\]\.nodes\[\d+\]\.text$/))) {
     const d = spec.dialogues[Number(m[1])]!;
+    if (isReading(spec, d.id)) return "";
     const step = stepsGivenBy(spec, d.id)[0];
     if (step) return stepLine(spec, step);
     const npc = spec.npcs.find((n) => n.dialogue === d.id);
@@ -185,9 +188,11 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
       if (!spec.text.intro.length) spec.text.intro = briefingIntro(spec);
     }
   }
+  const read = readingLines(spec);
   if (dedupeIntro(spec)) rewrites.push("text.intro: lines repeating the goal or each other dropped");
   // Mission text, quoted counts and asks against the final stages (text/final.ts).
   rewrites.push(...finalText(spec, authored));
+  rewrites.push(...dropLostFight(spec, authored, fallback));
   // #50: promises about mechanics (who gives what, who is fought, what can be lost, what an item does), made true or dropped.
   const world = shippedWorld(spec);
   // Only certain hits, and only of the detectors switched on after their hits were judged (MECHANIC_REPAIR.kinds,
@@ -197,6 +202,8 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   rewrites.push(...fixDirections(spec));
   rewrites.push(...enforcePlainText(spec).rewrites);
   restoreFacts(spec, facts);
+  restoreReadings(spec, read);
+  for (const id of dropReadings(spec, (x) => (read.get(x) ?? "").length < READ_MIN)) rewrites.push(`dialogues{${id}}: a text about removed things left out`);
   // A line still naming something unkept is a warning: the game is sound, the line is only wrong.
   const left = [
     ...staleNameIssues(spec, gone),

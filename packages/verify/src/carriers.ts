@@ -1,6 +1,6 @@
 import { inPlace, placeInSentence, plural, runCount, splitSentences, type BuiltWorld, type GameSpec, type Item } from "@gen/spec";
 import { sourceLine, sourcesOf, type MechanicHit } from "./mechanics";
-import { askedCounts, nameForms } from "./promises";
+import { copiesAsked, nameForms } from "./promises";
 import { scatteredItems } from "./supply";
 import { readableText } from "./text";
 import { forEachActionList } from "./view";
@@ -52,7 +52,7 @@ function truthOf(spec: Spec, item: Item): Truth | null {
   const found = src.filter((s) => s.kind === "chest");
   const rest = src.filter((s) => s.kind !== "chest" && !(s.kind === "drop" && spec.enemies.some((e) => e.id === s.who)));
   const regions = new Set(found.map((s) => spec.regions.find((r) => s.where.includes(r.id))?.id));
-  const need = Math.max(1, ...askedCounts(spec, item.id));
+  const need = copiesAsked(spec, item.id);
   if (!rest.length && found.length >= need && regions.size === 1) {
     const region = spec.regions.find((r) => regions.has(r.id));
     if (!region) return null;
@@ -134,7 +134,7 @@ function falseBecause(spec: Spec, world: BuiltWorld | undefined, f: Foe, it: Ite
   if (!played || f.boss || comesAnyway(spec, f.id) || !sourcesOf(spec, it.id).some((x) => x.kind === "chest")) return "";
   if (!spec.enemies.find((e) => e.id === f.id)?.drops.some((d) => d.item === it.id)) return "";
   const k = places(played, f.id).length;
-  const need = Math.max(1, ...askedCounts(spec, it.id));
+  const need = copiesAsked(spec, it.id);
   if (k >= need || !(all ? k <= 1 : quoted > k)) return "";
   return `says ${plural(f.name)} have the ${need} ${plural(it.name)} the game asks for, but the world holds ${k} ${k === 1 ? f.name : plural(f.name)}`;
 }

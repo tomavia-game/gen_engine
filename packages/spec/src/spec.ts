@@ -850,7 +850,7 @@ export const ChecklistItem = z.object({
   check: z.enum([
     "has_ability", "min_regions", "min_enemies", "has_boss", "boss_min_phases", "min_npcs",
     "has_objective", "min_quests", "has_choice", "has_shop", "has_upgrades", "uses_archetype",
-    "uses_layout", "uses_weapon_kind", "has_item_kind", "min_dialogue_nodes", "has_waves", "fact_per_region", "manual",
+    "uses_layout", "uses_weapon_kind", "has_item_kind", "min_dialogue_nodes", "has_waves", "fact_per_region", "makes_item", "text_per_item", "has_animals", "manual",
   ]),
   ref: z.string().default(""),
   n: z.number().default(0),
@@ -875,6 +875,7 @@ export const GEN_OWN_GATES = 3;
 export const GEN_OWN_SPOT = 3;
 export const GEN_SHUT_ROOMS = 3;
 export const GEN_OWN_SHAFT = 3;
+export const GEN_PATH_WIDTH = 3;
 export const GEN_PUZZLE_OUTSIDE = 3;
 export const GEN_OWN_STAIRS = 3;
 export const GEN_ROOM_PEOPLE = 3;
@@ -938,11 +939,16 @@ export const SIM_GUARD_VIEW = 4;
 export const SIM_PLATE_BLOCK = 4;
 export const SIM_GUIDE_REACH = 4;
 export const SIM_BOSS_ROOM = 4;
+export const SIM_ALTAR_AGAIN = 4;
+export const SIM_ACTIVATE_FRESH = 4;
+export const SIM_SWITCH_STAYS = 4;
+export const SIM_DEFEAT_LEFT = 4;
 export const SIM_PICKUP_GATE = 4;
 export const SIM_FOES_POSTED = 4;
 export const SIM_STEP_PRESS = 4;
 export const SIM_SENT_REACH = 4;
 export const SIM_SENT_CAP = 4;
+export const SIM_PRESS_ENDS = 4;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),

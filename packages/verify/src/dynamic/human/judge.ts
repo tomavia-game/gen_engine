@@ -156,6 +156,7 @@ export interface SteerOptions {
    * HUMAN_FIGHT_CAP). The search also gets `rounds` more rounds. Absent: no extension (open worlds).
    */
   extend?: () => number;
+  pressOn?: boolean;
   /**
    * The boss's health (percent) at which its first summoning phase begins (100 when it summons from the start); absent
    * when it summons nothing. An attempt lost before the boss got that low never met the summons, so the adds' share of
@@ -179,7 +180,7 @@ const HARD_STEP = 0.7;
  */
 export function steerHumanBoss(
   ref: string, base: Record<string, number>, measure: (hp: number, dmg: number, probe?: boolean, adds?: number) => HumanFight[], pass: HumanPass, limit: number,
-  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds" | "stopWhenSame" | "extend" | "summonsFrom">,
+  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds" | "stopWhenSame" | "extend" | "summonsFrom" | "pressOn">,
 ): HumanBossBalance {
   const [hpLo, hpHi] = HUMAN_STEER.hp;
   const [dLo, dHi] = HUMAN_STEER.damage;
@@ -291,7 +292,8 @@ export function steerHumanBoss(
       aborted = true;
       break;
     }
-    if (rounds >= maxRounds && !grow()) {
+    const pressing = !!o.pressOn && best.m.verdict === "hard" && rounds < 2 * o.rounds;
+    if (rounds >= maxRounds && !pressing && !grow()) {
       why = "rounds";
       break;
     }

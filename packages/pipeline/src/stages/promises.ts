@@ -11,9 +11,9 @@
  * Deterministic: every function is spec -> spec, built from the spec alone.
  */
 import { parseSpec, type ChecklistItem, type GameSpec, type QuestStage } from "@gen/spec";
-import { evaluateChecklist, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, playerWeaponIds, promisesFacts, promisesPeace, regionsWithoutFact } from "@gen/verify";
+import { evaluateChecklist, evaluateItem, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, itemKindCount, objectiveCount, playerWeaponIds, promisesFacts, promisesPeace, regionsWithoutFact, wavesOf } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
-import { calmPeace } from "./calm";
+import { calmPeace, dropUnplaced } from "./calm";
 import type { Fix } from "./fixes";
 import { keepPromised } from "./tidy";
 
@@ -67,6 +67,9 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
   min_dialogue_nodes: NOTE_ONLY,
   has_waves: NOTE_ONLY,
   fact_per_region: NOTE_ONLY,
+  makes_item: NOTE_ONLY,
+  text_per_item: NOTE_ONLY,
+  has_animals: NOTE_ONLY,
   manual: NOTE_ONLY,
 };
 
@@ -246,6 +249,7 @@ export function peaceFix(addPromise: boolean): Fix {
       // With fights, after D's fightOnlyNeeds below (it picks the chest's region from the enemy lists).
       if (!fightsIn(s).length) {
         calmPeace(s, (m) => changes.push(m));
+        dropUnplaced(s, (m) => changes.push(m));
         return changes.length ? { spec: finish(s), changes } : { spec, changes };
       }
 
@@ -335,6 +339,7 @@ export function peaceFix(addPromise: boolean): Fix {
         for (const q of s.quests) for (const st of q.stages) (st.then = st.then.filter((a) => a.do !== "spawn_enemy")), st.begin && (st.begin = st.begin.filter((a) => a.do !== "spawn_enemy"));
         for (const r of s.rules) r.do = r.do.filter((a) => a.do !== "spawn_enemy");
       }
+      dropUnplaced(s, (m) => changes.push(m));
       return { spec: finish(s), changes };
     },
   };
@@ -352,6 +357,7 @@ export function keepAbilities(before: Spec, spec: Spec): { spec: Spec; changes: 
 
 const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 const count = (n: number, word: string) => `${NUMBER[n] ?? String(n)} ${word}${n === 1 ? "" : "s"}`;
+const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${NUMBER[n] ?? String(n)} times`);
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const quoteOf = (c: ChecklistItem) => `"${c.text.replace(/[.!\s]+$/, "")}"`;
 
@@ -386,15 +392,30 @@ function instead(spec: Spec, c: ChecklistItem, peace: boolean): string {
     case "min_enemies": return `the game has ${count(spec.enemies.length, "kind")} of enemy`;
     case "min_npcs": return `the game has ${count(spec.npcs.length, "person")} to meet`.replace("persons", "people");
     case "min_quests": return `the game has ${count(spec.quests.length, quests)}`;
-    case "has_objective": return `no ${quests} asks you to ${OBJECTIVE_WORDS[c.ref] ?? "do that"}`;
-    case "has_choice": return "no conversation in the game offers a choice";
-    case "has_shop": return "the game has no shop";
-    case "has_upgrades": return "the game has no upgrades";
+    case "has_objective": {
+      const n = objectiveCount(spec, c.ref);
+      return n ? `the game's ${quests}s ask you to ${OBJECTIVE_WORDS[c.ref] ?? "do that"} ${times(n)}, not ${c.n}` : `no ${quests} asks you to ${OBJECTIVE_WORDS[c.ref] ?? "do that"}`;
+    }
+    case "has_choice": return evaluateItem(spec, { ...c, n: 0 }).pass ? "fewer conversations in the game offer a choice" : "no conversation in the game offers a choice";
+    case "has_shop": {
+      const n = spec.npcs.filter((x) => x.shop.length > 0).length;
+      return n ? `the game has ${count(n, "shop")}` : "the game has no shop";
+    }
+    case "has_upgrades": return evaluateItem(spec, { ...c, n: 0 }).pass ? "the game has fewer upgrades" : "the game has no upgrades";
     case "uses_archetype": return "the game has no enemy of that kind";
-    case "has_item_kind": return "the game has no item of that kind";
+    case "has_item_kind": {
+      const n = itemKindCount(spec, c.ref);
+      return n ? `the game has ${count(n, "item")} of that kind` : "the game has no item of that kind";
+    }
     case "min_dialogue_nodes": return "the game has fewer lines to talk through";
-    case "has_waves": return "the game has no waves of enemies";
+    case "has_waves": {
+      const { waves } = wavesOf(spec);
+      return waves ? `the game has ${count(waves, "wave")} of enemies` : "the game has no waves of enemies";
+    }
     case "fact_per_region":
+    case "makes_item":
+    case "text_per_item":
+    case "has_animals":
     case "manual": return "";
   }
 }

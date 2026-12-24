@@ -5,11 +5,15 @@
  */
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
-import { isFactRule, promisesPeace, smoothDifficulty } from "@gen/verify";
+import { isFactRule, isReadRule, promisesPeace, smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
 import { isFinaleGate } from "../compile/finale";
+import { isReading } from "../text/readings";
 import { deadLocks } from "./locks";
+import { finalBoss } from "./finalboss";
 import { keepCoreBeat, keepPuzzleBeat, NO_CORE, puzzleFlags, puzzleRegions, SIGN_ONLY_LAYOUTS, singleAllowed, type Core, type FailedAt } from "./core";
+
+export { finalBoss };
 
 export type IssueClass = "nav" | "count" | "boss" | "room" | "engine" | "other";
 
@@ -613,13 +617,6 @@ export function bareRegionsFix(ids: string[], core: Core = NO_CORE): Fix {
   };
 }
 
-/** The boss the win condition finally asks for, or "". */
-export function finalBoss(spec: GameSpec): string {
-  if (spec.win.kind === "boss") return spec.win.ref;
-  const q = spec.quests.find((x) => x.id === spec.win.ref) ?? spec.quests.find((x) => x.main);
-  return [...(q?.stages ?? [])].reverse().find((st) => st.objective.type === "defeat" && spec.bosses.some((b) => b.id === st.objective.ref))?.objective.ref ?? "";
-}
-
 /**
  * The guaranteed structure: the spine the brief promised and nothing else. The
  * start region and the final region (with its boss, if any); one main quest
@@ -654,11 +651,11 @@ export function spineFix(single: boolean, core: Core = NO_CORE): Fix {
       s.bosses = s.bosses.filter((b) => s.regions.some((r) => r.boss === b.id));
       s.npcs = s.npcs.filter((n) => keep.has(n.region));
       const talks = new Set(s.npcs.map((n) => n.dialogue));
-      s.dialogues = s.dialogues.filter((d) => talks.has(d.id) && d.nodes.every((n) => n.who === "player" || n.who === "narrator" || s.npcs.some((x) => x.id === n.who)));
+      s.dialogues = s.dialogues.filter((d) => isReading(s, d.id) || talks.has(d.id) && d.nodes.every((n) => n.who === "player" || n.who === "narrator" || s.npcs.some((x) => x.id === n.who)));
       for (const n of s.npcs) if (!s.dialogues.some((d) => d.id === n.dialogue)) n.dialogue = "";
       s.objects = s.objects.filter((o) => keep.has(o.region) && !["door", "pressure_plate", "push_block", "switch"].includes(o.type));
       for (const o of s.objects) (delete o.gate, (o.hidden = false));
-      s.rules = s.rules.filter((r) => isFactRule(s, r));
+      s.rules = s.rules.filter((r) => isFactRule(s, r) || isReadRule(s, r));
       s.behaviors = [];
       s.enemies.forEach((e) => (e.behavior = ""));
       const giver = s.npcs.find((n) => n.region === start.id && s.dialogues.some((d) => d.id === n.dialogue));

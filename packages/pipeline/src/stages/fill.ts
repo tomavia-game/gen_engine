@@ -6,10 +6,11 @@
  * logged and compile() falls back to code defaults for that section.
  */
 import type { GameSpec } from "@gen/spec";
-import { encountersSchema, factsSchema, narrativeSchema, tablesSchema, type BriefOut, type EncountersOut, type NarrativeOut, type TablesOut } from "../authoring/schemas";
+import { encountersSchema, factsSchema, narrativeSchema, readingsSchema, tablesSchema, type BriefOut, type EncountersOut, type NarrativeOut, type TablesOut } from "../authoring/schemas";
 import { encountersSystem, encountersUser, narrativeSystem, narrativeUser, rulesUser, skeletonSystem, tablesSystem, tablesUser } from "../prompts/stages";
 import { skeletonSchema, type SkeletonOut } from "../authoring/schemas";
 import { join, pick } from "../schema/builder";
+import { readingsBlock, readingsWanted } from "./reading";
 import { factsBlock } from "./teach";
 import { digest, timed, type Run } from "./context";
 import { playtestsAvailable } from "../adapters/verify";
@@ -149,14 +150,16 @@ function keepOwn(out: NarrativeOut, ids: Set<string>): NarrativeOut {
  * skeleton's cached system prompt. Null on failure: the game ships without
  * custom rules rather than failing.
  */
-export async function stageRules(run: Run, brief: BriefOut, preview: GameSpec): Promise<Pick<SkeletonOut, "rules" | "facts"> | null> {
+export async function stageRules(run: Run, brief: BriefOut, preview: GameSpec): Promise<Pick<SkeletonOut, "rules" | "facts" | "readings"> | null> {
   const subject = run.axes.facts;
-  const user = rulesUser(JSON.stringify(brief), digest(preview));
-  const schema = pick(skeletonSchema(run.axes.view, !!run.open).json, ["rules"]);
+  const reads = run.axes.reads ? readingsWanted(preview, run.axes.reads) : [];
+  const user = [rulesUser(JSON.stringify(brief), digest(preview)), subject ? factsBlock(subject, run.prompt, preview.regions) : "", reads.length ? readingsBlock(run.axes.reads!, run.prompt, reads) : ""].filter(Boolean).join("\n\n");
+  const extra = [...(subject ? [factsSchema().json] : []), ...(reads.length ? [readingsSchema().json] : [])];
+  const schema = extra.reduce((s, x) => join(s, x), pick(skeletonSchema(run.axes.view, !!run.open).json, ["rules"]));
   return optional(run, "rules", () =>
-    run.models.json<Pick<SkeletonOut, "rules" | "facts">>({
-      role: "mid", label: "rules", system: skeletonSystem(run.axes.view, !!run.open), user: subject ? `${user}\n\n${factsBlock(subject, run.prompt, preview.regions)}` : user,
-      schema: subject ? join(schema, factsSchema().json) : schema, schemaName: "rules", effort: "low", maxTokens: 10000, timeoutMs: fillTimeout(run),
+    run.models.json<Pick<SkeletonOut, "rules" | "facts" | "readings">>({
+      role: "mid", label: "rules", system: skeletonSystem(run.axes.view, !!run.open), user,
+      schema, schemaName: "rules", effort: "low", maxTokens: 10000, timeoutMs: fillTimeout(run),
     }),
   );
 }

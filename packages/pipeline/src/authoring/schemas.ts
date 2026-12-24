@@ -13,7 +13,7 @@ import { PALETTE_IDS, vocabFor } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
 
 export const CHECK_KINDS = ChecklistItem.shape.check.options;
-export const BRIEF_CHECK_KINDS: ChecklistItem["check"][] = CHECK_KINDS.filter((k) => k !== "fact_per_region");
+export const BRIEF_CHECK_KINDS: ChecklistItem["check"][] = CHECK_KINDS.filter((k) => k !== "fact_per_region" && k !== "makes_item" && k !== "text_per_item" && k !== "has_animals");
 export const OPS = ["is", "not", "eq", "ne", "lt", "le", "gt", "ge", "inactive", "active", "done"] as const;
 const BEHAVIOR_DOS = BehaviorStep.shape.do.options;
 const BEHAVIOR_WHENS = BehaviorTransition.shape.when.options;
@@ -211,13 +211,19 @@ export const skeletonSchema = (view: View, open = false) =>
     win: S.obj({ kind: S.en(["quest", "boss", "flag", "survive"]), ref: S.str(), n: S.num() }),
     lose: S.obj({ death: S.en(["respawn", "permadeath"]), timeLimit: S.int("seconds, 0 = none") }),
   });
-export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>> & { facts?: FactsOut["facts"] };
+export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>> & { facts?: FactsOut["facts"]; readings?: ReadingsOut["readings"] };
 
 export const factsSchema = () =>
   S.obj({
     facts: S.arr(S.obj({ region: S.str("region id"), fact: S.str("One true, well-known statement under 90 characters, or \"\"") }), "One entry per region listed under Facts to teach."),
   });
 export type FactsOut = Infer<ReturnType<typeof factsSchema>>;
+
+export const readingsSchema = () =>
+  S.obj({
+    readings: S.arr(S.obj({ item: S.str("item id"), texts: S.arr(S.str("What this copy says, one to three short sentences under 220 characters"), "One text per copy, in the order the player finds them") }), "One entry per item listed under Things to read."),
+  });
+export type ReadingsOut = Infer<ReturnType<typeof readingsSchema>>;
 
 /**
  * The skeleton is written by parallel calls, each schema small enough for

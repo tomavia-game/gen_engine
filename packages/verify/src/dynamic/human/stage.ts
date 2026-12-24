@@ -172,6 +172,10 @@ function easeStep(hp0: number, dmg0: number): { hp: number; dmg: number } | null
   return hp === hp0 && dmg === dmg0 ? null : { hp, dmg };
 }
 
+export function sayWhatShips(bosses: HumanBossResult[], balance: Record<string, number>): void {
+  for (const b of bosses) if (b.eased && ![`${b.ref}.hp`, `${b.ref}.damage`].some((k) => (balance[k] ?? 1) < 1)) delete b.eased;
+}
+
 const setKey = (balance: Record<string, number>, key: string, v: number) => {
   if (v === 1) delete balance[key];
   else balance[key] = v;
@@ -272,11 +276,15 @@ export function untestedSaid(name: string, why: UntestedWhy = { kind: "time" }):
  * through VerifyOptions.keep, which nothing outside tests passes). `notAsWritten`: eased bosses whose lost measurement
  * was not at the numbers as written (a stored balance, or the steered numbers a whole playthrough lost to).
  */
-export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly EasedUntested[] = [], _firstEased: readonly string[] = [], hardRegions: readonly HumanRegionResult[] = [], notAsWritten: readonly string[] = []): string {
+export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly EasedUntested[] = [], _firstEased: readonly string[] = [], hardRegions: readonly HumanRegionResult[] = [], notAsWritten: readonly string[] = [], testedHarder: readonly string[] = []): string {
   const refs = easedUntested.map((e) => (typeof e === "string" ? e : e.ref));
   const line = humanLineCore(spec, difficulty, profile, bosses, minutes, verdict, unfinished, untested.concat(), refs, hardRegions, notAsWritten);
   // A boss shipped at the next easier step after a cut search (integration ruling): said in the creator's words.
   const said = easedUntested.map((e) => (typeof e === "string" ? untestedSaid(spec.bosses.find((b) => b.id === e)?.name ?? e) : untestedSaid(spec.bosses.find((b) => b.id === e.ref)?.name ?? e.ref, e.why)));
+  if (testedHarder.length) {
+    const names = testedHarder.map((ref) => spec.bosses.find((b) => b.id === ref)?.name ?? ref);
+    said.push(`${names.join(" and ")} ${names.length > 1 ? "were" : "was"} tested at harder numbers than the game has: the whole game could not be finished at those, so they were taken back.`);
+  }
   return said.length ? `${line} ${said.join(" ")}` : line;
 }
 
@@ -381,6 +389,7 @@ export const humanStage: VerifyStage = {
       const easedUntested: EasedUntested[] = [];
       /** Eased bosses whose lost measurement was not at the numbers as written (humanLine's `notAsWritten`). */
       const notAsWritten: string[] = [];
+      const testedHarder: string[] = [];
       const seeds = ctx.options.human?.seeds ?? HUMAN_SEEDS;
       const world = worldFor(ctx, main.seed);
       const balance: Record<string, number> = { ...ctx.report.balance };
@@ -834,12 +843,15 @@ export const humanStage: VerifyStage = {
       // measured at the numbers that ship then: unproven, said in the note.
       if (!ended && won && midRun && starts[0] && !unmeasured && !unconfirmed && !issues.some(tooHard)) {
         const at = starts[0].at;
+        const tested = { ...balance };
         const back = stepBack(spec, midRun, balance0, balance, () => playFrom(spec, world, main.seed, balance, d.hints, at, ctx.options.maxSeconds, hardEnd), "the human stage");
         if (back.run) ctx.report.playtests.push(back.run.result);
         ended = true;
         unproven = true;
         ctx.report.balance = balance;
-        issues.push(issue("balance.stepped_back", "", `${back.note} The ${profile.id} profile was not measured again at these numbers.`));
+        const moved = Object.keys(tested).some((k) => balance[k] !== tested[k]);
+        testedHarder.push(...bosses.filter((b) => bossKeys(spec, b.ref).some((k) => (balance[k] ?? 1) < (tested[k] ?? 1))).map((b) => b.ref));
+        issues.push(issue("balance.stepped_back", "", `${back.note}${moved ? ` The ${profile.id} profile was not measured again at these numbers.` : ""}`));
       }
       // The mid bot's confirmation did not run for want of time: unproven (said above), not a game that does not end.
       if (!ended && !unmeasured && !unconfirmed && !issues.some(tooHard)) {
@@ -850,9 +862,10 @@ export const humanStage: VerifyStage = {
       if ((regions.some((r) => r.verdict === "hard") && !runEased) || wavesHard) unproven = true;
       // A one-life run its player could not finish is the verdict of the whole game, whatever the bosses say (#222).
       const verdict = runLost ? "hard" : worst(bosses.map((b) => b.verdict));
+      sayWhatShips(bosses, balance);
       const report: HumanReport = {
         version: 1, difficulty, profile: profile.id, seeds, bosses, regions, stages, tightJumps, minutes, verdict,
-        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested, [], regions, notAsWritten), ms: Math.round(performance.now() - t0),
+        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested, [], regions, notAsWritten, testedHarder), ms: Math.round(performance.now() - t0),
       };
       ctx.report.human = report;
       ctx.report.issues.push(...issues);

@@ -10,7 +10,9 @@
  */
 import type { GameSpec } from "@gen/spec";
 import { collectText, isFactRule } from "@gen/verify";
+import { clipBanner } from "../compile/banners";
 import { clip } from "../util/text";
+import { isReading } from "./readings";
 
 type Rec = Record<string, unknown>;
 const SEG = /^([A-Za-z_]+)(?:\[(\d+)\]|\{([a-z0-9_]+)\})?$/;
@@ -104,11 +106,15 @@ export function applyTextFixes(spec: GameSpec, fixes: Record<string, string> | u
   if (!fixes) return 0;
   const max = limits(spec);
   const facts = spec.rules.flatMap((r, i) => (isFactRule(spec, r) ? [`rules[${i}].`] : []));
+  facts.push(...spec.dialogues.flatMap((d, i) => (isReading(spec, d.id) ? [`dialogues[${i}].`] : [])));
   let n = 0;
   for (const [key, text] of Object.entries(fixes)) {
     const p = pathForKey(spec, key);
     if (!p || !text.trim() || facts.some((x) => p.startsWith(x))) continue;
-    if (setText(spec, p, clip(text, max.get(p) ?? 240))) n++;
+    const region = /^regions\[(\d+)\]\.intro$/.exec(p);
+    const name = region ? spec.regions[Number(region[1])]!.name : "";
+    const room = max.get(p) ?? 240;
+    if (setText(spec, p, name && text.trim().toLowerCase().startsWith(name.toLowerCase()) ? clipBanner(name, text.trim(), room) : clip(text, room))) n++;
   }
   return n;
 }

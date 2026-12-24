@@ -3,7 +3,7 @@
  * things in a stored game are switched on by it; compile writes it only when such a feature applies,
  * so every other compiled spec (and the identity hashes) stays as it was.
  */
-import { GEN_ARENA_PYLONS, GEN_CLEAR_WALKS, GEN_FIGHT_PLACES, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PAID_MOVES, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_ROOM_PEOPLE, GEN_SECRET_HOLLOW, GEN_SIEGE, type GameSpec } from "@gen/spec";
+import { GEN_ARENA_PYLONS, GEN_CLEAR_WALKS, GEN_FIGHT_PLACES, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PAID_MOVES, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_ROOM_PEOPLE, GEN_SECRET_HOLLOW, GEN_SIEGE, GEN_ONE_COPY, GEN_PATH_WIDTH, type GameSpec } from "@gen/spec";
 import { fightPlaces, mayDouble, oneCopySince, paidMoves, planWorld, screensSecrets } from "@gen/worldgen";
 
 /** Whether a top arena has a pylon a defend stage names (#69 d: worldgen places it in the arena). */
@@ -57,6 +57,16 @@ export function hasWalkway(spec: GameSpec): boolean {
   return spec.regions.some((r) => r.layout === "side_vertical" && r.beats.some((b) => b.beat === "teach" && b.ref === "double_jump"));
 }
 
+export function hasOpenDriving(spec: GameSpec): boolean {
+  return !!spec.open && (spec.vehicles ?? []).some((v) => v.kind !== "boat");
+}
+
+export function settleOpenGenVersion(spec: GameSpec, isNew: boolean): void {
+  if (!isNew || hasDefendedObject(spec)) return;
+  const need = Math.max(hasOpenDriving(spec) ? GEN_PATH_WIDTH : 1, hasRoomPeople(spec) ? GEN_ROOM_PEOPLE : 1);
+  if (need > 1) spec.meta.gen = Math.max(spec.meta.gen ?? 1, need);
+}
+
 export function settleGenVersion(spec: GameSpec, isNew = false): void {
   const need = Math.max(
     hasDefendedArenaPylon(spec) ? GEN_ARENA_PYLONS : 1,
@@ -70,7 +80,6 @@ export function settleGenVersion(spec: GameSpec, isNew = false): void {
     isNew && spec.regions.some((r) => fightPlaces(spec, r).length > 0) ? GEN_FIGHT_PLACES : 1,
     isNew && spec.meta.view === "side" && (paidMoves(spec).length > 0 || hasWalkway(spec)) ? Math.max(GEN_PAID_MOVES, GEN_CLEAR_WALKS) : 1,
     isNew && hasDungeonStairs(spec) ? GEN_OWN_STAIRS : 1,
-    isNew && hasRoomPeople(spec) ? GEN_ROOM_PEOPLE : 1,
   );
   if (need > 1) spec.meta.gen = Math.max(spec.meta.gen ?? 1, need);
 }

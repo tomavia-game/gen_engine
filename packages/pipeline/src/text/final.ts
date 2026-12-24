@@ -19,8 +19,8 @@
  * Deterministic and idempotent: the same specs give the same rewrites, and a second run on its
  * own output changes nothing.
  */
-import { splitSentences, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
-import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, quotedCountHits, unkeptConditions, namesPhrase } from "@gen/verify";
+import { plural, splitSentences, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
+import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, quotedCountHits, quotedPriceHits, unkeptConditions, namesPhrase, type CountHit } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { stepPhrase } from "./templates";
@@ -164,23 +164,75 @@ function countedPaths(spec: Spec): { path: string; get(): string; set(t: string)
   return out;
 }
 
+const MANY_BEFORE = /\b(?:all|both|these|those|other|every one of) (?:the )?$/i;
+const MANY_WORDS = /\b(?:them|they|their|these|those|each|both|are|were|have)\b/i;
+const ONE_AFTER = /^\s+(?:is|was|has|lies)\b|\b(?:it|its)\b/i;
+
+function putCount(text: string, h: CountHit): string | null {
+  const from = h.at + h.len;
+  const start = Math.max(...[". ", "! ", "? "].map((e) => text.lastIndexOf(e, h.at))) + 1;
+  const end = /[.!?](?:\s|$)/.exec(text.slice(from));
+  const nounAt = h.noun ? text.indexOf(h.noun, from) : from;
+  const before = text.slice(start, h.at);
+  const after = text.slice(nounAt + h.noun.length, end ? from + end.index : undefined);
+  const put = (noun: string) => `${text.slice(0, h.at)}${h.say}${text.slice(from, nounAt)}${noun}${text.slice(nounAt + h.noun.length)}`;
+  if ((h.asked === 1) === (h.said === 1) && h.asked !== 1) return put(h.noun);
+  if (!h.noun) return h.asked === 1 ? null : put("");
+  const full = h.name.trim().replace(/^the\s+/i, "");
+  const one = [full, full.split(/\s+/).at(-1)!].find((x) => [x, plural(x)].some((y) => y.toLowerCase() === h.noun.toLowerCase())) ?? full, many = plural(one);
+  if (h.asked === 1) {
+    const sure = (many !== one || !/s$/i.test(one)) && [one, many].some((x) => x.toLowerCase() === h.noun.toLowerCase());
+    return !sure || MANY_BEFORE.test(before) || MANY_WORDS.test(after) || /\bmore\b/i.test(text.slice(from, nounAt)) ? null : put(one);
+  }
+  if (h.noun.toLowerCase() !== one.toLowerCase()) return put(h.noun);
+  return ONE_AFTER.test(after) ? null : put(many);
+}
+
 /**
- * A number quoted before an item or foe ("bring me 10 Sparks", "defeat 3 Tusk Boars") follows
- * the one count the game asks of it (a quest's description: that quest's own count). Money is
- * left alone (prices), and so is a count the game asks in more than one size.
+ * A number quoted before an item or foe ("bring me 10 Sparks", "defeat 3 Tusk Boars") that is no count the game
+ * asks of it (`quotedCountHits`) becomes the one it does ask, with the noun to match. What cannot be put in good
+ * words stays, and the check's warning with it.
  */
-export function fixQuotedCounts(spec: Spec): string[] {
+export function fixQuotedCounts(spec: Spec, authored?: Spec): string[] {
   const changes = new Set<string>();
   const max = limits(spec);
-  const hits = quotedCountHits(spec);
+  const titles = spec.quests.map((q) => q.title);
+  const hits = quotedCountHits(spec, authored);
+  for (const path of new Set(hits.map((h) => h.path))) {
+    let text = getText(spec, path)!;
+    const done: CountHit[] = [];
+    for (const h of hits.filter((x) => x.path === path).sort((a, b) => b.at - a.at)) {
+      const next = putCount(text, h);
+      if (next === null) continue;
+      text = next;
+      done.push(h);
+    }
+    if (!done.length || text.length > (max.get(path) ?? 240) || !setText(spec, path, text)) continue;
+    for (const h of done) changes.add(`${path}: the count of ${h.name} follows the game (${h.asked})`);
+  }
+  spec.quests.forEach((q, i) => {
+    const old = titles[i]!;
+    if (q.title === old) return;
+    for (const path of limits(spec).keys()) {
+      const text = getText(spec, path);
+      if (text?.includes(old) && !path.startsWith("brief.")) setText(spec, path, text.replaceAll(old, q.title));
+    }
+  });
+  return [...changes];
+}
+
+export function fixQuotedPrices(spec: Spec): string[] {
+  const changes: string[] = [];
+  const max = limits(spec);
+  const hits = quotedPriceHits(spec);
   for (const path of new Set(hits.map((h) => h.path))) {
     let text = getText(spec, path)!;
     const here = hits.filter((h) => h.path === path).sort((a, b) => b.at - a.at);
-    for (const h of here) text = `${text.slice(0, h.at)}${h.asked}${text.slice(h.at + String(h.said).length)}`;
+    for (const h of here) text = `${text.slice(0, h.at)}${h.price}${text.slice(h.at + String(h.said).length)}`;
     if (text.length > (max.get(path) ?? 240) || !setText(spec, path, text)) continue;
-    for (const h of here) changes.add(`${path}: the count of ${h.name} follows the game (${h.asked})`);
+    for (const h of here) changes.push(`${path}: the price of ${h.name} follows the shop (${h.price})`);
   }
-  return [...changes];
+  return changes;
 }
 
 /* ------------------------------------------------------- asks for nothing */
@@ -229,6 +281,6 @@ export function dropUnusedAsks(spec: Spec, authored: Spec): string[] {
 export function finalText(spec: Spec, authored?: Spec): string[] {
   const changes = reconcileQuests(spec, authored);
   if (authored) changes.push(...dropUnusedAsks(spec, authored));
-  changes.push(...fixQuotedCounts(spec));
+  changes.push(...fixQuotedCounts(spec, authored), ...fixQuotedPrices(spec));
   return changes;
 }
