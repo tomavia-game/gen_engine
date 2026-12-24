@@ -14,7 +14,7 @@ prompt
   ├─ skeleton    mid model, parallel parts: fighters, people, regions, logic
   ├─ fill        in parallel: narrative and rules, encounters, tables, art matching
   ├─ compile     code: flat authoring sections -> GameSpec
-  ├─ text pass   code and a small model: plain-language checks, failing lines rewritten or rebuilt
+  ├─ text pass   code and models: checks, a cold read, weak lines written again or left out
   ├─ verify      code: static checks, progression solver, bot playtests, auto-balance, a simulated human
   ├─ repair      code first, then models on the failing sections, then cut optional content
   ├─ visual      the creator's browser renders screenshots; a vision model judges them
@@ -53,26 +53,7 @@ curl -s localhost:8787/api/health
 
 ## Layout
 
-```
-packages/spec       contracts: vocabulary, GameSpec, BuiltWorld, Sim API, tuning, API types, fixtures
-packages/design     palettes, genre recipes, the design sheet, pattern cards, gameplay elements, voices, HUD kit choice, protected names
-packages/sim        deterministic simulation; open-world systems in src/open
-packages/worldgen   seeded level generators and world checkers
-packages/verify     static checks, solver, playtest bots, state injection, auto-balance, the human model
-packages/pipeline   model stages, prompts, authoring schemas, compile, repair, art matching, revisions, variant sets
-packages/runtime    browser player: renderers, HUD kits, the message director, input, audio, saves, the play recorder
-packages/assets     art library tooling
-packages/telemetry  play recording, aggregation, traces, briefs for coding agents
-packages/server     HTTP API, job runner, storage adapters, Lambda entry points
-packages/evals      model evals on the engine's own jobs
-apps/web            the Next.js site
-infra/              CloudFormation stack, deploy script, request files
-library/            the generated art, manifest.json, the spend ledger
-skills/             writing and design skills loaded by pipeline stages and by coding agents
-telemetry/, evals/  committed results, written by workflows
-variants/           one game in several versions, for the owner to compare
-scripts/            gates and checks (heavy.sh, flows.sh, replay-gate.sh, comments.mjs, docs-check.mjs)
-```
+`packages/` holds the engine, `apps/web` the site, `infra/` the AWS stack, `library/` the painted art, `skills/` the writing and design skills that pipeline stages and coding agents load, `variants/` games in several versions to compare, `telemetry/` and `evals/` results that workflows commit, and `scripts/` the gates and checks. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#packages) says what each package does.
 
 ## Deployment
 

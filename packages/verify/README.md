@@ -25,7 +25,8 @@ The dynamic stages are skipped with `staticOnly`. A stage that throws becomes a 
 | Folder or file | Holds |
 |---|---|
 | `static.ts` and the modules beside it | Fix and check passes. `codes.ts` lists every issue code with its severity |
-| `text.ts`, `text-style.ts`, `promises.ts`, `mechanics.ts` | Plain-text checks (`plainTextIssues`); for a game with a text style the limits and the checks for machine-written patterns, recited steps and long talk (all warnings); promises the text makes that the game does not keep; stale names |
+| `text.ts`, `text-style.ts`, `signs.ts`, `habits.ts`, `foes.ts` | Plain-text checks (`plainTextIssues`). For a game with a text style also its limits, the signs of machine writing (`signs.ts`, the only list of them), habits counted over the whole game, and goals that defeat somebody harmless ([docs/PIPELINE.md](../../docs/PIPELINE.md#game-text)) |
+| `promises.ts`, `mechanics.ts` | Promises the text makes that the game does not keep; stale names |
 | `solver/` | The abstract progression model and search |
 | `dynamic/` | The bot (`bot.ts`, `brain.ts`, `combat.ts`, `nav-side.ts`, `nav-top.ts`) and the dynamic stages |
 | `dynamic/human/` | The test player: a layer on the bots, not a new bot |
@@ -39,10 +40,10 @@ The dynamic stages are skipped with `staticOnly`. A stage that throws becomes a 
 - **Only the dynamic stages import the sim and the generator.** The static layer stays usable without them.
 - **Issue messages are written for a repair model.** They name the place, the objective and the reason, and cite spec paths the pipeline's repair uses to choose what to rewrite. A code is stable: stored reports hold it.
 - **Balance never fails a game the main run won as played.** When the confirming run is lost, raised keys step back to the main run's numbers.
-- **The guide is trusted and tested.** A bot that only follows the guide's target must win (`dynamic/guide.test.ts`), so guide text that points nowhere is caught. The bots also act on the words of the guide's `instruction`, so that sentence is not reworded for the screen: the short line is `brief`. `guide-targets.test.ts` holds the reference games' targets. The test player also stops to read `reason`, the how-lines and a mission's failure text, by their number of words: reword one with the same word count, or the change needs the replay gate.
-- **Strings fixed in code pass the checker too.** `fixed-text.test.ts` reads them out of the source of `packages/sim`, the design sheet and the site, and fails on a sign from `signs.ts`.
+- **The guide is trusted and tested.** A bot that only follows the guide's target must win (`dynamic/guide.test.ts`), so guide text that points nowhere is caught. The bots also act on the words of the guide's `instruction`, so that sentence is not reworded for the screen: the short line is `brief`. The test player stops to read `reason`, the how-lines, mission offers and failure text for a time set by their word count: reword one with the same number of words, or run the replay gate. `guide-targets.test.ts` holds the reference games' targets.
+- **Strings fixed in code pass the checker too.** `fixed-text.test.ts` reads them out of the source of the simulation, the design sheet, the player and the site, and fails on a sign from `signs.ts`.
 - **No playtests is never a pass.**
-- **Seeded, no clock.** A test player is one seeded person; the same game and seed give the same verdict. Budgets are the only wall-clock reads, and what a budget leaves unrun is said in the report.
+- **Seeded, no clock.** The same game and seed give the same verdict. Budgets are the only wall-clock reads, and the report says what a budget left unrun.
 - Vitest's module transform slows the bots several fold, so the acceptance tests run their script in a child process.
 
 ## Open worlds
@@ -51,7 +52,7 @@ The dynamic stages are skipped with `staticOnly`. A stage that throws becomes a 
 - **The paced search** follows the mission chain one mission at a time, as a player takes them, and gives the mission plan (`open/plan.ts`): for each mission on the winning path, the state at its start as a ready `Injection`.
 - **Playtests** (`dynamic/open/playtest.ts`): each story mission and the finale is played from its planned start; a survival game also runs its tool ladder from a fresh start. A stage the bot never saw active is reported as unplayed.
 - **Bot skills** (`dynamic/open/`): roads and driving, escaping pursuit, gathering, crafting, building, stealth, tails, nights, exploration, animals, side jobs, and the retry drill.
-- **Handling** ([docs/FEEL.md](../../docs/FEEL.md)): in a game with `spec.feel` the bot aims down sights after a shot and uses a few safer habits on routes and tails; in a game without it the bot decides exactly as before (`dynamic/open/feel.identity.test.ts`). It never hops, slides or climbs over on purpose. In a side-view or top-view game with the field it allows for the model's slide, time in the air and dash (`dynamic/feel2d.identity.test.ts`, `dynamic/feel2d.play.test.ts`).
+- **Handling** ([docs/FEEL.md](../../docs/FEEL.md)): with `spec.feel` the bot aims down sights after a shot and uses a few safer habits on routes and tails, and in side view and top view it allows for the model's slide, time in the air and dash. It never hops, slides or climbs over on purpose. Without the field it decides exactly as before (`dynamic/open/feel.identity.test.ts`, `dynamic/feel2d.identity.test.ts`).
 - **Bosses** are balanced inside the playtest stage from their per-mission runs (`dynamic/open/balance.ts`).
 
 Every path is behind `spec.open`: a game without it gets exactly the issues it got before.
