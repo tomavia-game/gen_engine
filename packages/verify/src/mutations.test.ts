@@ -839,6 +839,27 @@ const cases: Case[] = [
     ],
   },
   {
+    name: "whole-sentence rules: second thoughts hung on facts, a tip behind a greeting, a boss phase that only sounds good, a count from nowhere", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      const d = s.dialogues[0]!;
+      const say = (id: number, text: string) => ({ ...d.nodes[0]!, id: `n${id}`, text, choices: [], do: [], next: id < 5 ? `n${id + 1}` : "end" });
+      s.enemies[0]!.name = "Marsh Bull";
+      d.nodes = [say(0, "The mill is gone, and you were not there."), say(1, "He took the boat, and she let him."), say(2, "The lamp is out, and nobody will light it."), say(3, "Sit down first. The Marsh Bull charges in a straight line."), say(4, "My son is missing, and you never asked."), say(5, "I built that wall, and he sold it.")];
+      d.starts = [{ node: "n0", if: [] }];
+      s.rules.push({ id: "phase_two", on: "boss_phase", ref: s.bosses[0]!.id, n: 2, if: [], once: true, do: [{ do: "banner", ref: "", n: 0, at: "", text: "The words reach it." }] });
+      const q = s.quests[0]!;
+      q.stages[0]!.objective = { ...q.stages[0]!.objective, type: "collect", ref: s.items[0]!.id, n: 3 };
+      q.stages[0]!.text = `Collect 8 ${s.items[0]!.name}`;
+    },
+    want: [
+      { code: "text.joined", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.tip_shares", path: "dialogues[0].nodes[3].text", severity: "warn" },
+      { code: "text.phase_banner", path: /^rules\[\d+\]\.do\[0\]\.text$/, severity: "warn" },
+      { code: "text.count_mismatch", path: "quests[0].stages[0].text", severity: "warn" },
+    ],
+  },
+  {
     name: "no goal sentence; a quest-giver who never names the place", fixture: L,
     mutate: (s) => { s.text.goal = ""; },
     want: [{ code: "text.goal_missing", path: "text.goal" }, { code: "text.quest_giver_vague", path: "dialogues[0]" }],

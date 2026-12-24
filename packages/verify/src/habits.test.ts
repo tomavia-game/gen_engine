@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cannotSpeak, foeKind } from "./foes";
-import { opensWithMyself, paperTalk, reasonTails, repeatsSelf, sharedFrames, teachesFight } from "./habits";
+import { joinedThoughts, splitThoughts, opensWithMyself, paperTalk, reasonTails, repeatsSelf, sharedFrames, teachesFight } from "./habits";
 
 const people = [
   "They took my son from the bridge last night.", "Are you the one who fired at the police?", "Stay away from the river.", "Our captain sold us for a boat.",
@@ -24,6 +24,17 @@ describe("habits of a whole game", () => {
   it("finds talk about papers, and lets a name of the game through", () => {
     const more = ["The deed has my name on it.", "Your receipt was signed on Monday.", "The Deed Runner is back."];
     expect(paperTalk([...people, ...more], ["Deed Runner"])).toEqual([13]);
+  });
+
+  it("counts facts with a second thought hung on them, over one line in ten", () => {
+    const more = ["Olga is waiting, and your debt dies with Kerr.", "You burned my barn, and I built it myself.", "Kerr is not finished, and neither are you.", "They let me go, but nobody told my sister."];
+    expect(joinedThoughts([...people, ...more], ["Olga", "Kerr"])).toEqual([14, 15]);
+    expect(joinedThoughts(["Take the tea, and drink it now.", "Steal me the boat, and I'll pay for your trouble.", "You're broke and I'm not.", "He has a wife and a son."])).toEqual([]);
+  });
+
+  it("makes two sentences of two thoughts, and leaves a condition whole", () => {
+    expect(splitThoughts("Olga is waiting, and your debt dies with Kerr.", ["Olga", "Kerr"])).toBe("Olga is waiting. Your debt dies with Kerr.");
+    for (const line of ["If you lose, and he finds out, we are finished.", "Bring me the boat, and I'll pay you.", "Take the tea, and drink it now."]) expect(splitThoughts(line)).toBe(line);
   });
 
   it("finds one opening in several mouths", () => {

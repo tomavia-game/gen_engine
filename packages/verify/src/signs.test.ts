@@ -22,9 +22,12 @@ const BAD: Record<Sign, string[]> = {
   must: ["Make sure you bring the rope.", "Remember to feed the goats."],
   screen: ["The marker on your map shows the way.", "Click the door."],
   label: ["Step 1 is the mill.", "Missing Goats: Find them all."],
-  address: ["Greetings, I run the ferry.", "Come in, traveler."],
+  address: ["Greetings, I run the ferry.", "Come in, traveler.", "Well, look who crawled out of the river.", "You're still alive? Good."],
   dash: ["I sold it — all of it."],
   exclaim: ["Run! Go! Now!"],
+  confides: ["I am angry with you, two of my men are dead.", "The van is coming and I'm shaking.", "I'm scared of him now."],
+  plea: ["I'm begging you to turn back.", "After everything I did for you?", "You sold my road and I trusted you!", "Please, don't make me kill the only man who ever ate at my table."],
+  mood: [],
   hollow: ["Needless to say, I was cross.", "At the end of the day it is only a boat."],
 };
 
@@ -81,6 +84,16 @@ describe("signs of machine writing", () => {
     expect(signsIn("Ask at the Ancient Mariner, it's the pub by the pier.", { names: ["Ancient Mariner"] })).toEqual([]);
   });
 
+  it.each(["The dark is hungry tonight.", "Something waits in the cold.", "The words reach it.", "The lamp roars awake.", "Another window in the village goes dark.", "Every letter delivered. Every lantern lit."])("%s sets a mood", (text) => {
+    expect(signsIn(text, { spoken: false }).map((h) => h.sign)).toContain("mood");
+  });
+
+  it.each(["The mill gate is open.", "Get off the painted line", "Do not park on the ice. They tow.", "Looters will be shot by the baker.", "Slide down a wall, then jump to kick away from it."])("%s sets none", (text) => {
+    expect(signsIn(text, { spoken: false }).map((h) => h.sign)).not.toContain("mood");
+  });
+
+  it.each(["Never mind me. Has anybody fed the dog?", "I'm afraid the bridge is out.", "I kept his letter for years. I could not face his family.", "The bulls only run straight. Stand somewhere else.", "I slept until noon. That has not happened since the fire.", "You are late again."])("leaves %s alone", (text) => expect(signs(text)).toEqual([]));
+
   it("allows a dropped article in text nobody speaks", () => {
     expect(signsIn("Gate is locked", { spoken: false })).toEqual([]);
   });
@@ -102,8 +115,8 @@ describe("rhythm over a whole game", () => {
 describe("names, titles and labels", () => {
   it.each(["Rook", "Captain Voss", "Mabel Hatch", "Old Pip", "Elara", "Baron Vane"])("knows %s", (n) => expect(overusedName(n)).not.toBe(""));
   it.each(["Ngozi Eze", "Deputy Halvorsen", "Mrs Osei", "Tomasz", "Stone Bridge Charlie", "Yusuf"])("allows %s", (n) => expect(overusedName(n)).toBe(""));
-  it.each(["The Last Ferry", "Roof of Your Own", "Who Holds the Ledger", "A Wrench for a Friend", "Old Debts", "Embers Below"])("knows the shape of %s", (t) => expect(overusedTitle(t)).not.toBe(""));
-  it.each(["The Goat on Platform Two", "Six Crates of Lemons", "Dora's Fuse Box", "Night Bus to Kessel", "Borrow the Fire Engine"])("allows %s", (t) => expect(overusedTitle(t)).toBe(""));
+  it.each(["The Last Ferry", "Roof of Your Own", "Who Holds the Ledger", "A Wrench for a Friend", "Old Debts", "Embers Below", "Nora Needs a Boat", "Her Tools Are Out in the Quarry", "The Harbour Wants You", "Make the Judge Choose", "Choose Who Can Keep the House"])("knows the shape of %s", (t) => expect(overusedTitle(t)).not.toBe(""));
+  it.each(["The Goat on Platform Two", "Six Crates of Lemons", "Dora's Fuse Box", "Night Bus to Kessel", "Borrow the Fire Engine", "Get Nora Out", "Burn the Wagons", "The Man Who Has the Key"])("allows %s", (t) => expect(overusedTitle(t)).toBe(""));
   it("spots a description that only repeats the name", () => {
     expect(restatesName("Iron Pick", "An iron pick.")).toBe(true);
     expect(restatesName("Fishing Rod", "Used for fishing.")).toBe(true);

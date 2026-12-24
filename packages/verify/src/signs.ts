@@ -2,7 +2,7 @@ import { maskTextNames, splitSentences, wordCount } from "@gen/spec";
 
 export const SIGNS = [
   "clipped", "splice", "dropped", "verbless", "contrast", "triad", "tacked", "significance", "copula", "vocabulary", "stock", "quip", "setup",
-  "feeling", "must", "screen", "label", "address", "dash", "exclaim", "hollow",
+  "feeling", "must", "screen", "label", "address", "dash", "exclaim", "hollow", "confides", "plea", "mood",
 ] as const;
 export type Sign = (typeof SIGNS)[number];
 
@@ -28,6 +28,9 @@ export const SIGN_MEANS: Record<Sign, { is: string; instead: string }> = {
   dash: { is: "uses a dash for punch", instead: "Use a full stop, a comma, a colon or brackets." },
   exclaim: { is: "shouts more than once", instead: "Keep one exclamation mark at most." },
   hollow: { is: "pads the line with a stock phrase", instead: "Cut the phrase." },
+  confides: { is: "has a speaker name their own feeling", instead: "Say what they did, what they want or what they ask." },
+  plea: { is: "begs or reproaches like a wounded friend", instead: "Name the one thing that happened, or make the threat." },
+  mood: { is: "sets a mood and says nothing", instead: "Say what changed or what to do, in plain words, or leave it out." },
 };
 
 const MUST = /\b(?:you must (?:first|now)|remember to|be sure to|make sure (?:to|you)|don['’]?t forget to|do not forget to|in order to|feel free|the time has come|it['’]?s time to|it is time to|prepare (?:to|yourself)|are you ready|you can now|you are now able|good luck|your (?:task|mission|quest|objective) is to)\b/i;
@@ -39,6 +42,14 @@ const SCREEN = /\b(?:markers?|mini-?map|waypoints?|on (?:your|the) map|the map s
 const LABEL = /^(?:[A-Z][\w'’-]*(?: [\w'’-]+){0,5}: [A-Z]|[Ss]tep \d\b)/;
 
 const ADDRESS = /(?:^|[.!?] )(?:greetings|hail|well,? well|hello there|hey there|ahoy|psst|listen up|listen well)\b|(?:^|[.!?] )ah,|(?:^|, )(?:travell?er|adventurer|stranger|wanderer|hero|young one|little one|dear (?:friend|child|one))\b/i;
+
+const WELCOME = /(?:^|[.!?] )(?:(?:well|oh|so|ah|hey),? )?(?:look (?:who|what)(?:['’]s| is| \w+ed\b)|(?:you['’]re|you are) (?:still )?(?:alive|breathing)\b)|\bstill breathing\b/i;
+
+const CONFIDES = /(?<!, )\bI(?:['’]m| am| feel) (?:(?:so|very|really|just|still|too|only|quite|a little|now) )*(?:afraid|scared|angry|ashamed|shaking|sad|furious|terrified|heartbroken|frightened|trembling|lonely|jealous)\b(?! (?:that|not|so|I|we|you|it|there|he|she|they|the|this|my|your|nobody|no one)\b)/i;
+
+const PLEA = /\b(?:I['’]m begging you|I beg you\b|after (?:everything|all) (?:that )?(?:I|we)(?:['’]ve)? (?:did|done|gave|given|offered)|(?:and |but )?I trusted you\b|I gave you everything\b|don['’]t make me (?:kill|shoot|hurt|fight|do (?:this|it))|(?:you|we) were (?:once )?(?:like )?(?:a |my )?(?:friends?|brothers?|sons?|daughters?|family)(?: to me)?[.!]|the only (?:man|woman|person|one|friend) (?:who|I) ever)/i;
+
+const MOOD = /\b(?:something (?:\w+ )?(?:waits?|stirs?|hates?|moves?|hunts?|wakes?|breathes?|is (?:waiting|coming|out there|hungry|awake|wrong))|something out there|(?:the |a )?(?:dark(?:ness)?|night|cold|silence|storm|sea|forest|fog|wind|mountain|deep|ice) (?:is (?:hungry|waiting|listening|alive|watching|awake|angry)|waits?|hungers?|listens?|watches|hates?|remembers?|wants)|roars? (?:awake|alive|to life)|(?:the )?(?:words?|light|song|truth) (?:reach(?:es)?|finds?|touch(?:es)?) (?:it|him|her|them)|another [\w'’ ]+ (?:goes dark|falls silent|goes out|fades|is lost)|(every|no|all|each) [\w'’ ]{3,24}[.!] \1 )/i;
 
 const STOCK = /\b(?:ancient|mysterious|mystical|whispers?|echo(?:es|ing)?|shadows? (?:of|lurk|gather|fall|grow|stir)|in the shadows|darkness (?:falls|rises|gathers|spreads|awaits)|destiny|(?:the |our |your )fate|realms?|awaits?|beckons?|embark|your journey|unravel|secrets? (?:lie|lurk|await)|lurks?|looms?|never sleeps|rain[- ]slicked|nothing is (?:what|as) it seems|brave (?:hero|soul|one|travell?er|adventurer)|legend(?:s|ary)? (?:say|tell|speak|has it)|once upon|evil forces|forces of (?:evil|darkness)|perilous|treacherous|untold|unspeakable|fabled|forgotten (?:land|realm|age|times?)|chosen one|only you can|hope (?:rests|lies)|in these parts|mark my words|heed (?:my|this|the))\b/i;
 
@@ -128,7 +139,12 @@ export function signsIn(text: string, opts: SignOptions = {}): SignHit[] {
   add("label", LABEL.exec(masked)?.[0]);
   add("address", ADDRESS.exec(masked)?.[0]);
   add("exclaim", /!.*!.*!|!!/.exec(masked)?.[0]);
+  add("address", WELCOME.exec(masked)?.[0]);
   add("stock", STOCK.exec(masked)?.[0]);
+  if (opts.spoken !== false) {
+    add("confides", CONFIDES.exec(masked)?.[0]);
+    add("plea", PLEA.exec(masked)?.[0]);
+  } else add("mood", MOOD.exec(masked)?.[0]);
   for (const s of parts) add("triad", TRIAD.exec(s)?.[0]);
   add("clipped", clipped(masked));
   add("splice", SPLICE.exec(masked)?.[0]);
@@ -164,6 +180,8 @@ export function overusedName(name: string): string {
   return parts.find((w, i) => (i === 0 && GIVEN.has(w.toLowerCase())) || ((i > 0 || parts.length === 1) && FAMILY.has(w.toLowerCase()))) ?? "";
 }
 
+const SENTENCE_TITLE = new RegExp(`^(?!(?:${BARE_VERBS}|rob|rescue|escort|deliver|race|defeat|destroy|collect|chase|save|clear|reach|return|meet)\\b)(?!.* (?:who|that|nobody|which) \\w+)[\\w'’-]+ .*\\b(?:is|are|was|were|has|have|had|wants?|needs?|knows?|owes?|both|can|cannot|can['’]t|will|won['’]t|must|isn['’]t|aren['’]t|don['’]t|didn['’]t|took|stole|killed)\\b`, "i");
+
 const TITLE_SHAPES: readonly (readonly [string, RegExp])[] = [
   ["the last something", /^(?:the )?last \w+/i],
   ["something of your own", /\bof (?:your|my|his|her|our|their) own$/i],
@@ -172,6 +190,8 @@ const TITLE_SHAPES: readonly (readonly [string, RegExp])[] = [
   ["the price of something", /^the (?:price|cost|weight|edge|heart|end|shape|sound|taste|art|way) of\b/i],
   ["no something, no something", /^no \w+,? no \w+$/i],
   ["ash, embers, shadows and echoes", /\b(?:blood|ash(?:es)?|embers?|shadows?|echo(?:es)?|whispers?|hollow|requiem|reckoning|legacy|awakening)\b/i],
+  ["a whole sentence", SENTENCE_TITLE],
+  ["the player's choice put as an order", /^(?:make .+ (?:choose|decide)|(?:choose|decide) (?:who|what|which|how|between|whether)\b.*)$/i],
   ["a stock phrase", /^(?:old|new|dead|bad|good|cold|hot|loose|easy|dirty|clean) (?:debts?|habits?|friends?|ends?|hands?|blood|money|news|trails?|cash|iron|steel|start|slate)$/i],
 ];
 
