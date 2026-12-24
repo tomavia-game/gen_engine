@@ -16,6 +16,7 @@ import type { Game } from "../../game";
 import { clearTells, steer, wander } from "../../ai/helpers";
 import { crime, startRep } from "./data";
 import { sees } from "./wanted";
+import { heldFoe } from "../missions/post";
 
 export type Attitude = "hostile" | "neutral" | "friendly";
 
@@ -187,6 +188,7 @@ const SEARCH_ARRIVE = 3;
  * cannot see the player walk to where they were last seen and look around there.
  */
 export function enemyGate(g: Game, e: Entity): boolean {
+  if (e.ai.owHeld) return heldFoe(g, e);
   if (!factionOf(g, e)) return false;
   if (e.ai.owNeu) {
     const home = post(e);

@@ -1014,6 +1014,15 @@ and no spec id ever reaches a sentence.
   ability may still come; an item walled in by blocks is never marked, and the
   item's other sources follow. The flood is kept per area and redone when a tile
   breaks, the player's means change or they stand outside what it reached.
+- **What can be walked to in an open world** (`SIM_GUIDE_REACH` too).
+  `guide/walk.ts` floods the live grid from the player; `reachableBlock`
+  (`guide/open.ts`) takes the nearest block beside that ground, else one behind
+  blocks the player can cut. With none, the step names what opens the way (the
+  tool, the seal, the crossing) and has no marker on the far side.
+- **Who takes Interact** (from version 4, `SIM_STEP_PRESS`). What the guide's
+  target points at (`target.entity`) takes the press when in reach, before
+  anything nearer; before that version only people did in regional games, and in
+  an open world a nearer vehicle still won.
 - **Pickups with a gate** (from simulation version 4, `SIM_PICKUP_GATE`; regional
   games and open worlds). The item carries its object's gate (`obj.gate`), is
   neither taken nor drawn to the player while the gate is shut, and emits a

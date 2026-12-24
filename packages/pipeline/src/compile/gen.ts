@@ -3,7 +3,7 @@
  * things in a stored game are switched on by it; compile writes it only when such a feature applies,
  * so every other compiled spec (and the identity hashes) stays as it was.
  */
-import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_SECRET_HOLLOW, GEN_SIEGE, type GameSpec } from "@gen/spec";
+import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_SECRET_HOLLOW, GEN_SIEGE, type GameSpec } from "@gen/spec";
 import { mayDouble, planWorld, screensSecrets } from "@gen/worldgen";
 
 /** Whether a top arena has a pylon a defend stage names (#69 d: worldgen places it in the arena). */
@@ -44,6 +44,10 @@ export function hasOutdoorPuzzle(spec: GameSpec): boolean {
   return spec.meta.view === "top" && !spec.open && spec.regions.some((r) => OUTDOOR.has(r.layout) && r.beats.some((b) => b.beat === "puzzle"));
 }
 
+export function hasDungeonStairs(spec: GameSpec): boolean {
+  return spec.meta.view === "top" && !spec.open && planWorld(spec).ordered.some((p) => p.region.layout === "top_dungeon" && p.exits.some((e) => !e.back));
+}
+
 export function settleGenVersion(spec: GameSpec, isNew = false): void {
   const need = Math.max(
     hasDefendedArenaPylon(spec) ? GEN_ARENA_PYLONS : 1,
@@ -54,6 +58,7 @@ export function settleGenVersion(spec: GameSpec, isNew = false): void {
     hasGatedChoice(spec) ? GEN_OWN_GATES : 1,
     isNew && hasTopViewPeople(spec) ? Math.max(GEN_PEOPLE_SEEN, GEN_PEOPLE_AT) : 1,
     isNew && hasOutdoorPuzzle(spec) ? GEN_PUZZLE_OUTSIDE : 1,
+    isNew && hasDungeonStairs(spec) ? GEN_OWN_STAIRS : 1,
   );
   if (need > 1) spec.meta.gen = Math.max(spec.meta.gen ?? 1, need);
 }

@@ -39,6 +39,10 @@ From generator version 3 (`GEN_PUZZLE_OUTSIDE`) a `puzzle` beat of `top_overworl
 - **The lever inside** opens the same gate. A creature standing on the plate can let the player in and shut the gate again when it leaves.
 - **No room, or no such reward:** no pen and no sign. `puzzlesOf` counts, per area, the flags that a lever, plate or torch the player reaches sets and a gate reads; verify compares it with the beats (`world.puzzle_missing`, a warning).
 
+### The stairs on of a dungeon (`src/top/ways.ts`)
+
+From generator version 3 (`GEN_OWN_STAIRS`) `stairsColumn` puts the exit of the last room in wall that no corridor uses, nearest the middle of the room. `crossedWays` finds an exit that leaves one tile of room or less on the only way from an arrival to another exit; `checkWorld` reports it as an `exit` issue from that version on.
+
 ### People in a regional top view (`src/top/people.ts`, `src/hosts.ts`)
 
 From generator version 3 (`GEN_PEOPLE_SEEN`, `GEN_PEOPLE_AT`; stored games build as before):
