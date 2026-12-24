@@ -90,7 +90,6 @@ The root element carries `class="gx-root gk"`, `data-kit` and `data-enter` (the 
 6. Look at it. Both commands write one sheet per scene with every kit side by side:
 
 ```bash
-node packages/runtime/dev-ui/build.mjs
 scripts/heavy.sh --browser node packages/runtime/scripts/hud-sheets.mjs --out <dir> --sizes desktop,phone,small,tall320,tall360 --check   # every HUD state and screen on the fixture scenes
 scripts/heavy.sh --browser node packages/runtime/scripts/hud-real.mjs --out <dir> --games first,chase,side,top   # the real player: first-person city, chase-camera survival, side view, top view
 scripts/heavy.sh --browser node packages/runtime/scripts/death-to-play.mjs --out <dir>   # milliseconds from a death to play, every kit

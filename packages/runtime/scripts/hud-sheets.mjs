@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -149,6 +150,7 @@ function layoutIssues() {
   return [...new Set(out)];
 }
 
+execFileSync("node", [join(here, "../dev-ui/build.mjs")], { stdio: "ignore" });
 const page0 = pathToFileURL(resolve(here, "..", "dev-ui", "index.html")).href;
 const browser = await chromium.launch();
 let failed = 0;
