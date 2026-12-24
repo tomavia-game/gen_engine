@@ -15,7 +15,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   plain: {
     voice: "plain",
     label: "Plain",
-    hint: "Ordinary words, one fact a line.",
+    hint: "People speak in ordinary words and say one thing at a time.",
     register: "People say what they know in ordinary words, the way you would tell a neighbour where the keys are.",
     rules: [
       "Whole short sentences, contractions allowed.",
@@ -33,7 +33,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   clipped: {
     voice: "clipped",
     label: "Clipped",
-    hint: "Radio-short. Fragments, nouns first.",
+    hint: "People use as few words as they can, as if they were talking on a radio.",
     register: "Radio traffic. The speaker is busy and the channel is bad, so only the words that carry weight get sent.",
     rules: [
       "Fragments. Drop the subject and the article when the line still reads.",
@@ -52,7 +52,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   dry: {
     voice: "dry",
     label: "Dry",
-    hint: "Deadpan. Trouble told as a nuisance.",
+    hint: "People stay calm and a little sarcastic about everything, including danger.",
     register: "Deadpan. The speaker reports trouble as a minor inconvenience and lets the gap between the words and the facts do the work.",
     rules: [
       "Understate. A disaster is a nuisance, a killer is a difficult man.",
@@ -71,7 +71,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   warm: {
     voice: "warm",
     label: "Warm",
-    hint: "Neighbourly. First names, people before things.",
+    hint: "People are friendly and use first names.",
     register: "Neighbourly. The speaker knows the player's character by first name and talks about people before things.",
     rules: [
       "First names for other people; the player's own name once in a conversation at most.",
@@ -90,7 +90,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   gruff: {
     voice: "gruff",
     label: "Gruff",
-    hint: "Blunt trade talk about price and consequence.",
+    hint: "People are blunt and mostly talk about money and trouble.",
     register: "Trade talk from someone who has done this job for twenty years and is behind on it. Blunt, and always about price or consequence.",
     rules: [
       "Short declaratives of nine words or fewer.",
@@ -122,8 +122,8 @@ export function pickTextStyle(a: { genre: string; mood: string; narrative: strin
 }
 
 export const WORDS_OPTIONS: readonly { id: Exclude<TextDensity, "full">; label: string; hint: string }[] = [
-  { id: "lean", label: "A few words", hint: "Short lines from people, one line to open, a card for what matters." },
-  { id: "bare", label: "Almost none", hint: "Names and prices. No intro, no small talk, no cards." },
+  { id: "lean", label: "A few words", hint: "People speak in short lines, there is one line at the start, and important events get a message." },
+  { id: "bare", label: "Almost none", hint: "Only names, prices and the next step. There is no introduction and passers-by stay quiet." },
 ];
 
 const KIND_LABEL: Record<TextKind, string> = {

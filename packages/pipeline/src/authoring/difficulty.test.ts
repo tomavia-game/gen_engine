@@ -42,7 +42,7 @@ describe("the difficulty question is always on the sheet", () => {
       const d = difficultyOf(r)!;
       expect(d, c.name).toBeTruthy();
       expect(r.questions.filter((q) => q.id === "difficulty")).toHaveLength(1);
-      expect(d).toMatchObject({ kind: "one", group: "Play", default: c.want, help: "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it." });
+      expect(d).toMatchObject({ kind: "one", group: "Play", default: c.want, help: "This sets how hard the fights are and how much time you get. We playtest the game at the level you pick." });
       expect(d.advanced).toBeUndefined();
       expect(d.options.map((o) => [o.id, o.label])).toEqual(SHEET_OPTIONS);
       for (const o of d.options) expect(o.hint).toMatch(/^For /);
@@ -55,7 +55,7 @@ describe("the difficulty question is always on the sheet", () => {
       questions: [{ axis: "difficulty", text: "How spicy?", options: [{ option: "relaxed", label: "Mild", hint: "" }, { option: "tough", label: "Hot", hint: "" }] }],
     });
     const d = difficultyOf(r)!;
-    expect(d.text).toBe("How challenging should it be?");
+    expect(d.text).toBe("How hard should it be?");
     expect(d.options.map((o) => o.label)).toEqual(["Relaxed", "Balanced", "Tough"]);
   });
 
@@ -79,7 +79,7 @@ describe("the answer decides spec.meta.difficulty", () => {
     expect(c.axes.difficulty).toBe("tough");
     expect(c.axes.decided).toContain("difficulty");
     const lines = preferenceLines(c);
-    expect(lines).toContain("How challenging should it be? -> Bring it on (Hard fights and tricky jumps for practised hands.)");
+    expect(lines).toContain("How hard should it be? -> Tough (Hard fights and difficult jumps, for people who play a lot.)");
     expect(lines.join("\n")).not.toContain("For practised players");
     expect(designChoices(state, {}).axes.difficulty).toBe("standard");
   });

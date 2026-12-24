@@ -95,12 +95,12 @@ export function stageRows(stages: readonly StageStatus[]): StageRow[] {
 }
 
 export function headline(job: Pick<Job, "status" | "stages" | "reveal">): string {
-  if (job.status === "needs_shots") return "Taking test photographs of your game";
-  if (job.status === "review") return "The plan is ready for you";
+  if (job.status === "needs_shots") return "Taking test screenshots of your game";
+  if (job.status === "review") return "The plan is ready";
   if (job.status === "done") return "Your game is ready";
   if (job.status === "failed") return "The build stopped";
   const running = job.stages.filter((s) => s.status === "running");
-  if (running.length === 0) return "Warming up the workshop";
+  if (running.length === 0) return "Starting";
   return running.map((s) => s.label).join(" and ");
 }
 

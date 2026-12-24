@@ -172,7 +172,7 @@ const SKIPPED_LOOK: Record<NonNullable<NonNullable<Job["visualCheck"]>["skipped"
 export function visualCheckLine(job: Pick<Job, "visualCheck">): string[] {
   const v = job.visualCheck;
   if (!v || v.ran || !v.skipped) return [];
-  return [`The final look at the finished game was skipped: ${SKIPPED_LOOK[v.skipped] ?? "it could not be done"}. The game is as the playtests left it; nothing was checked by eye.`];
+  return [`The final look at the finished game was skipped: ${SKIPPED_LOOK[v.skipped] ?? "it could not be done"}. The playtests ran as usual, but how the game looks was not checked.`];
 }
 
 export const NOTE_SOURCES: readonly NoteSource[] = [
@@ -195,7 +195,7 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
   {
     id: "reuse",
     heading: "Built on games like it",
-    lead: "Your story and your ideas are new. These parts come from similar games in the gallery that played well:",
+    lead: "The story is new. These parts come from similar games in the gallery that our playtests could finish:",
     reads: "job.reuse.lines",
     from: (job) => (job.reuse?.library ? undefined : job.reuse?.lines),
   },

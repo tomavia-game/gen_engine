@@ -34,10 +34,10 @@ export interface ApiClientOptions {
 }
 
 const FRIENDLY: Record<number, string> = {
-  0: "We couldn't reach the workshop. Check your connection and try again.",
-  404: "We couldn't find that.",
+  0: "We couldn't reach the server. Check your connection and try again.",
+  404: "We couldn't find what you asked for.",
   413: "That was too large to send.",
-  429: "The workshop is busy right now. Give it a minute and try again.",
+  429: "The server is busy. Wait a minute and try again.",
 };
 
 async function errorFromResponse(res: Response): Promise<ApiError> {
@@ -56,7 +56,7 @@ async function errorFromResponse(res: Response): Promise<ApiError> {
   } catch {
   }
   const status = res.status;
-  if (!message) message = FRIENDLY[status] ?? (status >= 500 ? "Something went wrong in the workshop. Please try again." : `Request failed (${status}).`);
+  if (!message) message = FRIENDLY[status] ?? (status >= 500 ? "Something went wrong on our side. Please try again." : `Request failed (${status}).`);
   return new ApiError(message, status, isTransientStatus(status), code);
 }
 
@@ -103,7 +103,7 @@ export function createApiClient(opts: ApiClientOptions = {}) {
         try {
           return (await res.json()) as T;
         } catch {
-          throw new ApiError("The workshop sent back something we couldn't read.", res.status, false);
+          throw new ApiError("We couldn't read the server's answer. Please try again.", res.status, false);
         }
       }
       lastError = await errorFromResponse(res);

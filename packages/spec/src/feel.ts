@@ -2,13 +2,13 @@ import { z } from "zod";
 import { TOP } from "./tuning";
 
 export const FEEL_MODELS = {
-  heavy: { name: "Heavy and deliberate", desc: "A slow, weighty walk, a short winded sprint, no jump. Weapons come up slowly and only steady when aimed. The handling of a survival horror game." },
-  arcade: { name: "Fast and loose", desc: "Instant stops and starts, a slide, a high jump you steer in the air, weapons that swap at once and shoot straight from the hip. The handling of an arcade shooter." },
-  tactical: { name: "Careful and precise", desc: "Measured movement, a lean into every strafe, sights that zoom and steady, recoil that climbs, slow weighty weapon changes. The handling of a tactical shooter." },
-  momentum: { name: "Running and vaulting", desc: "Speed that builds the longer you run, long slides, fast vaults that keep your pace, a view that widens with speed. The handling of a parkour game." },
-  gunslinger: { name: "Slow draw, hard kick", desc: "A steady walk, a deliberate draw, single shots that buck the view, rounds loaded one at a time. The handling of a western." },
-  brawler: { name: "Close and punchy", desc: "Quick feet, a long lunge into every swing, blows that stop the world for a beat. The handling of a melee action game." },
-  steady: { name: "Natural and steady", desc: "An even walk with a natural bob, a plain jump and climb, sights when you want them. The handling of an exploring and gathering game." },
+  heavy: { name: "Heavy and deliberate", desc: "You walk slowly, can only sprint for a short time and cannot jump. Weapons are slow to raise and hard to hold steady, as in a survival horror game." },
+  arcade: { name: "Fast and loose", desc: "You start and stop at once, jump high and can slide. Weapons switch quickly and are accurate without aiming, as in an arcade shooter." },
+  tactical: { name: "Careful and precise", desc: "You move at a steady pace and shoot best when you stop and aim. Recoil pushes your aim up and changing weapons takes time, as in a tactical shooter." },
+  momentum: { name: "Running and vaulting", desc: "You get faster the longer you run, and you can slide and jump over low walls without slowing down, as in a parkour game." },
+  gunslinger: { name: "Slow draw, hard kick", desc: "Guns take a moment to draw, kick hard and are loaded one round at a time, as in a western." },
+  brawler: { name: "Close and punchy", desc: "You move quickly and lunge towards enemies when you swing, as in a close-combat action game." },
+  steady: { name: "Natural and steady", desc: "Ordinary walking, jumping, climbing and aiming, as in a game about exploring and gathering." },
 } as const;
 export type FeelModel = keyof typeof FEEL_MODELS;
 export const FEEL_MODEL_IDS = Object.keys(FEEL_MODELS) as FeelModel[];

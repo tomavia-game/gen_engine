@@ -63,7 +63,7 @@ describe("revise a game", () => {
     const answer = await body<{ job: Job; game: GameRecord }>(res);
     expect(answer.job).toMatchObject({ status: "running", prompt: "Make the hero's lines funnier.", gameId, revision: { gameId, n: 1 } });
     expect(answer.job.stages.map((s) => s.label)).toEqual([
-      "Reading your change", "Rewriting", "Choosing the art", "Playtesting the new version", "Fixing what the playtest found", "Publishing the new version",
+      "Reading your change", "Making the change", "Choosing the pictures", "Playtesting the new version", "Fixing what the playtest found", "Publishing the new version",
     ]);
     expect(JSON.stringify(answer.job)).not.toMatch(/revisionLock|editTokenHash|203\.0\.113\.7/);
     expect(answer.game.revisions).toMatchObject({ used: 1, limit: 3 });

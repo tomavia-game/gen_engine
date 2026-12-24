@@ -80,7 +80,7 @@ export function JobFlow({ id }: { id: string }) {
   async function answerPlan(changes?: string) {
     const token = getJobEntry(id)?.editToken ?? job?.editToken;
     if (!token) {
-      setAnswerError("This browser doesn't hold the key to this build, so only the person who started it can answer the plan.");
+      setAnswerError("Only the person who started this game can answer the plan, from the browser they started it in.");
       return;
     }
     setAnswering(changes ? "change" : "build");
@@ -114,7 +114,7 @@ export function JobFlow({ id }: { id: string }) {
       setActiveJob(fresh.id);
       router.replace(`/make/${encodeURIComponent(fresh.id)}`);
     } catch (err) {
-      setRetryError(err instanceof ApiError ? err.message : "That didn't work either. Please try again in a moment.");
+      setRetryError(err instanceof ApiError ? err.message : "We couldn't start it again. Please try once more in a minute.");
       setRetrying(false);
     }
   }
@@ -127,7 +127,7 @@ export function JobFlow({ id }: { id: string }) {
         refusal={false}
         prompt=""
         retrying={false}
-        message="We couldn't find that build in the workshop. It may have expired, or the link is incomplete."
+        message="We couldn't find this game. It may have expired, or part of the link may be missing."
       />
     );
   }
@@ -136,7 +136,7 @@ export function JobFlow({ id }: { id: string }) {
     return (
       <div className={styles.loading} role="status">
         <span className="spinner" aria-hidden="true" />
-        {error ? `${error.message} Retrying…` : "Opening the workshop…"}
+        {error ? `${error.message} Retrying…` : "Loading…"}
       </div>
     );
   }

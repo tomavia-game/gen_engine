@@ -81,56 +81,56 @@ function fakeSheet(prompt: string): OnboardingQuestion[] {
   const open = FAKE_OPEN.test(prompt);
   return [
     {
-      id: "view", kind: "one", group: "World", help: "Decides the kind of game and how you see it.",
-      text: "How should it play?",
+      id: "view", kind: "one", group: "World", help: "This decides how the game is laid out and how you see it.",
+      text: "What kind of game should it be?",
       options: [
         { id: "side", label: "Side-on platformer" },
         { id: "top", label: "Top-down adventure" },
-        { id: "open", label: "A big open world", hint: "A city for city, car or crime ideas; a wild valley otherwise" },
+        { id: "open", label: "A big open world", hint: "One large map: a city for ideas about cars or crime, and a wild valley for other ideas." },
       ],
       default: open ? "open" : "side",
     },
     {
-      id: "camera", kind: "one", group: "World", help: "The camera an open world starts in.",
+      id: "camera", kind: "one", group: "World", help: "The camera the game starts in.",
       text: "How should the camera follow you?",
       options: [
-        { id: "overhead", label: "From above", hint: "A raised view of you and the streets around." },
-        { id: "chase", label: "Behind your shoulder", hint: "Third person, just behind you." },
-        { id: "first", label: "Through your eyes", hint: "First person: look around and aim where you look." },
+        { id: "overhead", label: "From above", hint: "You see the most of the area around you, which makes driving and building easier." },
+        { id: "chase", label: "Behind your shoulder", hint: "Third person. You turn the camera with the mouse or the right stick." },
+        { id: "first", label: "First person", hint: "You see what your character sees, and look around with the mouse or the right stick." },
       ],
       default: "chase",
     },
     {
-      id: "difficulty", kind: "one", group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it.",
-      text: "How challenging should it be?",
+      id: "difficulty", kind: "one", group: "Play", help: "This sets how hard the fights are and how much time you get. We playtest the game at the level you pick.",
+      text: "How hard should it be?",
       options: [
-        { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Gentle enemies, plenty of second chances." },
-        { id: "standard", label: "Balanced", hint: "For someone who plays now and then. A fair challenge most players finish." },
-        { id: "tough", label: "Tough", hint: "For practised players. Hard fights and tricky jumps." },
+        { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Enemies do less damage, and dying costs you very little." },
+        { id: "standard", label: "Balanced", hint: "For someone who plays now and then. Most players can finish it." },
+        { id: "tough", label: "Tough", hint: "For practised players. The fights and jumps are hard." },
       ],
       default: FAKE_HARD.test(prompt) ? "tough" : FAKE_EASY.test(prompt) ? "relaxed" : "standard",
     },
     {
-      id: "length", kind: "one", group: "Play", help: "Sets the play time.", advanced: true,
-      text: "How long?",
+      id: "length", kind: "one", group: "Play", help: "A longer game has more places and quests.", advanced: true,
+      text: "How long should one playthrough be?",
       options: [
-        { id: "short", label: "A quick run" },
-        { id: "standard", label: "A proper quest", hint: "About twelve minutes" },
+        { id: "short", label: "Short", hint: "About six minutes" },
+        { id: "standard", label: "Medium", hint: "About twelve minutes" },
       ],
       default: "standard",
     },
     {
-      id: "features", kind: "many", max: 3, group: "Systems", help: "Optional systems for an open world.", advanced: true,
+      id: "features", kind: "many", max: 3, group: "Systems", help: "Only the ones you tick are added to the open world.", advanced: true,
       text: "Which extra systems should the world have?",
       options: [
         { id: "interiors", label: "Buildings to search" },
-        { id: "bystanders", label: "People who talk back" },
+        { id: "bystanders", label: "People in the street you can talk to" },
         { id: "side_jobs", label: "Side jobs for cash" },
         { id: "animals", label: "Animals to hunt and tame" },
       ],
       default: "interiors,bystanders",
     },
-    { id: "notes", kind: "text", max: PLAN_LIMITS.notesChars, group: "Story", help: "Anything else we should follow.", text: "Anything else we should know?", options: [], default: "" },
+    { id: "notes", kind: "text", max: PLAN_LIMITS.notesChars, group: "Story", help: "For example a character's name, a place that has to be in the game, or a rule.", text: "Is there anything else you want in the game?", options: [], default: "" },
   ];
 }
 

@@ -170,7 +170,7 @@ describe("api client", () => {
   it("uses a friendly message when the error body is not JSON", async () => {
     const { c } = client(async () => respond(404, "nope"));
     const err = (await c.getGame("missing").catch((e: unknown) => e)) as ApiError;
-    expect(err.message).toBe("We couldn't find that.");
+    expect(err.message).toBe("We couldn't find what you asked for.");
   });
 
   it("fetches bundles from absolute CDN URLs as given", async () => {

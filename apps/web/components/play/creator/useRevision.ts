@@ -173,7 +173,7 @@ export function useRevision(opts: {
           return;
         }
         errors += 1;
-        setPollError("We lost touch with the workshop for a moment. Still checking on your edit.");
+        setPollError("We lost the connection for a moment. We are still checking on your edit.");
       }
       const delay = nextPollDelay(current, errors) ?? 1_000;
       if (alive) timer = setTimeout(tick, delay);

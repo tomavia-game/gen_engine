@@ -55,7 +55,7 @@ export function useJob(id: string): JobState {
           return;
         }
         errors.current += 1;
-        setError(err instanceof ApiError ? err : new ApiError("We lost touch with the workshop.", 0, true));
+        setError(err instanceof ApiError ? err : new ApiError("We lost the connection.", 0, true));
       }
       const delay = nextPollDelay(current, errors.current);
       if (alive && delay !== null) timer = setTimeout(tick, delay);

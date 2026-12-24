@@ -29,12 +29,12 @@ export function Failure({
         <circle cx="16" cy="96" r="3.5" fill="currentColor" opacity="0.6" />
         <path d="M44 58c4-4 8-4 12 0M64 58c4-4 8-4 12 0M50 76c6-4 14-4 20 0" stroke="#f6ecd6" strokeWidth="3" fill="none" strokeLinecap="round" />
       </svg>
-      <p className={styles.kicker}>{refusal ? "Not this one" : "The build stopped"}</p>
+      <p className={styles.kicker}>{refusal ? "Not made" : "The build stopped"}</p>
       <h1 id="fail-h" className={styles.title}>
-        {refusal ? "Let’s find a different angle" : "The ink ran before it dried"}
+        {refusal ? "We can’t make this game" : "Your game was not finished"}
       </h1>
       <p className={styles.message}>
-        {message ?? (refusal ? "We can’t make that idea as it stands." : "Something went wrong while building your game.")}
+        {message ?? (refusal ? "We can’t make a game from this idea. Try a different one." : "Something went wrong while building your game.")}
       </p>
       {prompt ? (
         <p className={styles.prompt}>
@@ -59,7 +59,7 @@ export function Failure({
         )}
         {refusal || !onRetry ? (
           <Link href="/" className="btn btn-sepia btn-lg">
-            Start fresh
+            Write a new idea
           </Link>
         ) : (
           <Link href={changeHref} className="btn btn-sepia btn-lg">

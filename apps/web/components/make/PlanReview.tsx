@@ -65,7 +65,7 @@ export function PlanReview({
         ) : null}
         {plan.cast.length ? (
           <section className={styles.block} aria-labelledby="cast-h">
-            <h2 id="cast-h" className={styles.h}>Cast</h2>
+            <h2 id="cast-h" className={styles.h}>Characters</h2>
             <ul className={styles.list}>
               {plan.cast.map((c) => (
                 <li key={c.name}>
@@ -93,7 +93,7 @@ export function PlanReview({
 
       {plan.systems.length ? (
         <section className={styles.block} aria-labelledby="systems-h">
-          <h2 id="systems-h" className={styles.h}>What’s in it</h2>
+          <h2 id="systems-h" className={styles.h}>Features</h2>
           <ul className={styles.systems}>
             {plan.systems.map((s) => (
               <li key={s}>{s}</li>
@@ -104,7 +104,7 @@ export function PlanReview({
 
       {plan.caveats?.length ? (
         <section className={styles.block} aria-labelledby="caveats-h">
-          <h2 id="caveats-h" className={styles.h}>Worth knowing</h2>
+          <h2 id="caveats-h" className={styles.h}>What may differ from your idea</h2>
           <ul className={styles.list}>
             {plan.caveats.map((c) => (
               <li key={c}>{c}</li>
@@ -113,7 +113,7 @@ export function PlanReview({
         </section>
       ) : null}
 
-      <p className={styles.fine}>Names and details may still change a little while the game is written.</p>
+      <p className={styles.fine}>Some names and details may still change while we make the game.</p>
 
       <div className={styles.actions}>
         <button type="button" className="btn btn-seal btn-lg" disabled={disabled} onClick={onBuild}>
@@ -141,7 +141,7 @@ export function PlanReview({
           maxLength={PLAN_LIMITS.changesChars}
           value={changes}
           disabled={disabled || left === 0}
-          placeholder="Make the rival a former partner; fewer boss fights; set it in winter…"
+          placeholder="For example: set it in winter, and have fewer boss fights."
           onChange={(e) => setChanges(e.target.value)}
         />
         <div className={styles.changeBar}>

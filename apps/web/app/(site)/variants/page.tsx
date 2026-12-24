@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Variants",
-  description: "The same game in a few versions, side by side. Play them and say which you like.",
+  description: "The same game in several versions, so you can play them and say which one you like.",
   robots: { index: false },
 };
 
@@ -18,7 +18,7 @@ export default async function VariantsPage() {
     <div className="page">
       <header className={styles.head}>
         <p className="eyebrow left">Variants</p>
-        <h1 className={styles.title}>One game, a few versions</h1>
+        <h1 className={styles.title}>Compare versions of a game</h1>
         <p className={styles.lede}>
           Each block is the same game published several times with one thing changed. Play them and answer with the set's name and the letters you like, for example{" "}
           <code className={styles.code}>{sets[0] ? `${sets[0].set}: ${sets[0].games.slice(0, 2).map((g) => g.variant!.key).join(" and ")}` : "hud-city: B and D"}</code>.
