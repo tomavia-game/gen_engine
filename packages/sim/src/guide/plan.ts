@@ -16,12 +16,12 @@ import type { QuestData } from "../data";
 import { Team, type Entity } from "../entity";
 import { COND_IMPLS } from "../logic";
 import { clearSpares, sparedFoe } from "../logic/quests";
-import { gateOpen, type GateSpec } from "../logic/gates";
+import { gateOpen, pickupsGated, type GateSpec } from "../logic/gates";
 import { handedInLater } from "../logic/quests";
 import { waveRegions } from "../logic/waves";
 import { canWalk, walkMask } from "../world/reach";
 import type { Act, Placement } from "./knowledge";
-import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemOne, itemPlural, landmarkName, npcName, questName } from "./names";
+import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemName, itemOne, itemPlural, landmarkName, npcName, questName, takeNeed } from "./names";
 import { districtSpot, doorPhrase, type Ctx } from "./places";
 import { GATE_GUIDES, HOW_GUIDES, ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS, ROUTE_GUIDES, type HowCtx } from "./registry";
 import { capitalize, compass, definite, indefinite, inPlace, plural, progressOf, sentence } from "./words";
@@ -320,32 +320,32 @@ export class Planner {
   }
 
   /** What opens a gate. `what` names the shut thing: "the way to the Frozen Stair", "the Summit Gate". */
-  need(gate: GateSpec, what: string): Plan | null {
-    const plan = this.needInner(gate, what);
+  need(gate: GateSpec, what: string, why = ""): Plan | null {
+    const plan = this.needInner(gate, what, why);
     if (plan && this.g.spec.open && !plan.how) (plan.how = this.howFor(`gate:${gate.kind}`, what, { gate })), (plan.howKey = `gate:${gate.kind}`);
     return plan;
   }
 
-  private needInner(gate: GateSpec, what: string): Plan | null {
+  private needInner(gate: GateSpec, what: string, why: string): Plan | null {
     const k = this.k;
     const What = capitalize(what);
     switch (gate.kind) {
       case "key":
-        return this.sub(`gate:key:${gate.ref}`, () => `${What} needs ${itemOne(k, gate.ref)}.`, () => this.acquire(gate.ref, 1));
+        return this.sub(`gate:key:${gate.ref}`, () => why || `${What} needs ${itemOne(k, gate.ref)}.`, () => this.acquire(gate.ref, 1));
       case "items": {
         const n = Math.max(1, gate.n);
-        return this.sub(`gate:items:${gate.ref}`, () => `${What} needs ${itemCount(k, gate.ref, n)}. You have ${this.c.inv(gate.ref)}.`, () => this.acquire(gate.ref, n));
+        return this.sub(`gate:items:${gate.ref}`, () => why || `${What} needs ${itemCount(k, gate.ref, n)}. You have ${this.c.inv(gate.ref)}.`, () => this.acquire(gate.ref, n));
       }
       case "ability":
-        return this.sub(`gate:ability:${gate.ref}`, () => `${What} needs ${abilityNoun(gate.ref)}.`, () => this.ability(gate.ref));
+        return this.sub(`gate:ability:${gate.ref}`, () => why || `${What} needs ${abilityNoun(gate.ref)}.`, () => this.ability(gate.ref));
       case "flag":
-        return this.sub(`gate:flag:${gate.ref}`, () => `${What} ${this.flagOpens(gate.ref)}`, () => this.setFlag(gate.ref));
+        return this.sub(`gate:flag:${gate.ref}`, () => why || `${What} ${this.flagOpens(gate.ref)}`, () => this.setFlag(gate.ref));
       case "quest":
-        return this.sub(`gate:quest:${gate.ref}`, () => `${What} opens when you finish ${questName(k, gate.ref)}.`, () => this.questDone(gate.ref));
+        return this.sub(`gate:quest:${gate.ref}`, () => why || `${What} opens when you finish ${questName(k, gate.ref)}.`, () => this.questDone(gate.ref));
       case "boss":
-        return this.sub(`gate:boss:${gate.ref}`, () => `${What} opens once ${bossName(k, gate.ref)} is defeated.`, () => this.fight(gate.ref));
+        return this.sub(`gate:boss:${gate.ref}`, () => why || `${What} opens once ${bossName(k, gate.ref)} is defeated.`, () => this.fight(gate.ref));
       case "clear":
-        return this.sub(`gate:clear`, () => `${What} opens when the enemies nearby are defeated.`, () => this.hunt([], 0));
+        return this.sub(`gate:clear`, () => why || `${What} opens when the enemies nearby are defeated.`, () => this.hunt([], 0));
       default:
         return GATE_GUIDES[gate.kind]?.(this, gate, what) ?? null;
     }
@@ -573,16 +573,37 @@ export class Planner {
     return null;
   }
 
+  private pickupGate(p: Placement | undefined, e?: Entity): GateSpec | null {
+    if (!pickupsGated(this.g.spec) || (p && p.type !== "pickup")) return null;
+    const gate = (e?.obj?.gate as GateSpec | null | undefined) ?? (p ? this.k.gateOf(p.spawn) : undefined);
+    return gate && !this.c.gateOpen(gate, e) ? gate : null;
+  }
+
+  private freePickup(gate: GateSpec, item: string, e?: Entity): Plan | null {
+    const why = takeNeed(this.k, gate, item, this.c.inv(gate.ref));
+    if (gate.kind !== "clear" || !e) return this.need(gate, definite(itemName(this.k, item)), why);
+    const room = this.g.roomOf(e.x, this.g.side ? e.y - 0.1 : e.y);
+    const foes = (this.g.d.state.entities as Entity[]).filter((x) => x.alive && x.team === Team.Hostile && (x.kind === "enemy" || x.kind === "boss"));
+    const holds = (x: Entity) => (room ? x.room === room : Math.abs(x.x - e.x) < 12 && Math.abs(x.y - e.y) < 9);
+    const boss = foes.find((x) => x.kind === "boss" && holds(x));
+    const others = new Set(foes.filter((x) => !holds(x)).map((x) => x.id));
+    return this.sub("gate:clear", () => why, () => this.hunt([], 0, "", "", undefined, others) ?? (boss ? this.fight(boss.ref) : null));
+  }
+
   private copies(item: string): { loose: Entity[]; spots: Placement[] } {
     const c = this.c;
     const alive = (this.k.itemSpots.get(item) ?? []).filter((p) => c.alive(p));
     const lying = (this.g.d.state.entities as Entity[]).filter((e) => e.kind === "pickup" && e.ref === item && !e.gone && e.alive);
-    const within = (later: boolean) => ({
-      loose: lying.filter((e) => c.canGet(c.area, { x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y }, "pickup", later)),
-      spots: alive.filter((p) => c.canGet(p.area, c.pos(p), p.type, later)),
+    const within = (later: boolean, shut: boolean) => ({
+      loose: lying.filter((e) => (shut || !this.pickupGate(undefined, e)) && c.canGet(c.area, { x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y }, "pickup", later)),
+      spots: alive.filter((p) => (shut || !this.pickupGate(p, c.entity(p))) && c.canGet(p.area, c.pos(p), p.type, later)),
     });
-    const now = within(false);
-    return now.loose.length || now.spots.length ? now : within(true);
+    for (const shut of [false, true])
+      for (const later of [false, true]) {
+        const found = within(later, shut);
+        if (found.loose.length || found.spots.length) return found;
+      }
+    return { loose: [], spots: [] };
   }
 
   /** Get n of an item (counting what is held): pickups and containers first, then people, shops, quests, foes and rules. */
@@ -602,7 +623,16 @@ export class Planner {
         loose = { id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y };
       }
     }
-    const p = loose ? undefined : c.nearest(spots);
+    let p = loose ? undefined : c.nearest(spots);
+    if (this.guiding && (loose || p)) {
+      const e = loose ? this.g.get(loose.id) : c.entity(p!);
+      const gate = this.pickupGate(loose ? undefined : p, e);
+      if (gate) {
+        const fix = this.freePickup(gate, item, e);
+        if (fix) return fix;
+        if (gate.kind !== "clear") loose = p = undefined;
+      }
+    }
     if (loose || (p && (p.type === "pickup" || p.spawn.kind === "pickup"))) {
       const area = loose ? c.area : p!.area;
       const at = loose ?? c.pos(p!);

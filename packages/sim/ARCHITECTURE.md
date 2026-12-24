@@ -1014,6 +1014,13 @@ and no spec id ever reaches a sentence.
   ability may still come; an item walled in by blocks is never marked, and the
   item's other sources follow. The flood is kept per area and redone when a tile
   breaks, the player's means change or they stand outside what it reached.
+- **Pickups with a gate** (from simulation version 4, `SIM_PICKUP_GATE`; regional
+  games and open worlds). The item carries its object's gate (`obj.gate`), is
+  neither taken nor drawn to the player while the gate is shut, and emits a
+  `locked` hint once per approach (`takeNeed` in `guide/names.ts`). A key is used
+  up as by a chest. `Planner.copies` prefers copies that can be taken now; else
+  `freePickup` plans what meets the gate, and for a `clear` gate the foes that
+  hold it. When nothing known meets it, the item's other sources follow.
 - **Refresh** (`guide/index.ts`): `refreshGuide` runs at the end of every step.
   Per tick it only moves entity targets and counts the no-progress timer. It
   recomputes instructions, quest targets and the guide when `d.guideDirty` is

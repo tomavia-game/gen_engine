@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PLATE_BLOCK, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PICKUP_GATE, SIM_PLATE_BLOCK, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -259,6 +259,7 @@ const bossOnFloors = (spec: GameSpec): boolean => spec.regions.some((r) => !!r.b
 const hasDefendStep = (spec: GameSpec): boolean => spec.quests.some((q) => q.stages.some((st) => st.objective.type === "defend"));
 
 const hasPushBlock = (spec: GameSpec): boolean => spec.objects.some((o) => o.type === "push_block") || (!spec.open && spec.meta.view === "top" && spec.regions.some((r) => r.beats.some((b) => b.beat === "puzzle")));
+const hasGatedPickup = (spec: GameSpec): boolean => spec.objects.some((o) => o.type === "pickup" && !!o.gate);
 const hasLooseItems = (spec: GameSpec): boolean => !spec.open && spec.quests.some((q) => q.stages.some((st) => st.objective.type === "collect"));
 
 /**
@@ -276,6 +277,7 @@ export const SIM_CHANGES: SimChange[] = [
   { v: SIM_PLATE_BLOCK, for: hasPushBlock, line: "When a block has to hold a pressure plate, the marker is on the block until it lies on the plate, and the step says which way to push it." },
   { v: SIM_GUIDE_REACH, for: hasLooseItems, line: "The marker no longer points at an item walled in by blocks you cannot break: it shows the nearest one you can get." },
   { v: SIM_BOSS_ROOM, for: bossOnFloors, line: "A boss with a room of its own now wakes when you walk into that room, not when you pass above or below it." },
+  { v: SIM_PICKUP_GATE, for: hasGatedPickup, line: "An item that needs something first (an ability, a key, a finished step) now stays where it lies until you have it, and says what it needs." },
 ];
 
 /** The lines of one version, for a report or a test. */

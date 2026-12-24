@@ -2143,6 +2143,16 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `terrain/rim.test.ts` triangulates what is drawn: no point off the mass, and no layer larger than the mass (all seven drawing cases fail with the strokes).
 - **Rule:** shade inside a shape is a fill of a part of that shape, never a stroke that may be wider than it.
 
+### #323: a gate on a pickup did nothing
+
+- **Seen in:** `ramen-run` (the Sea Kelp asks for the Swim Ring), round F. Five more stored specs have such a gate: `museum-night`, `flooded-mine` and three smoke results, two of them open worlds. Area sim
+- **Symptom:** the kelp is taken by walking over it, ring or no ring, so the ring's chest and a talk with its giver are never needed.
+- **Root cause:** `spawnObject` (`packages/sim/src/objects/index.ts`) turned a pickup object into an item before it read `props.gate ?? def.gate`, and `updatePickup` tested distance only. The static solver and the count check did honour the gate, so they proved another game than the one played.
+- **Fix:** simulation version 4 (`SIM_PICKUP_GATE`), regional and open worlds alike: the pickup stays where it lies until its gate is met, uses up a key as a chest does, and says once per approach what it needs ("You need the ability to swim to take the Sea Kelp. Find the Swim Ring."). The guide leads to what meets the gate first and prefers a copy that can be taken now; the bot's own planner (`packages/verify/src/dynamic/brain.ts`) does the same.
+- **Check:** `packages/sim/src/objects/gated-pickup.test.ts` (each gate kind, the guide, a game stored without a version and at version 3); `packages/verify/src/dynamic/gated-pickup.test.ts` (all six stored specs can meet the gate; Lantern Broth is won at every skill with the ring at version 4 and without it as stored).
+- **Rule:** a field the solver reads is a field the simulation obeys. A gate that can never be met is `progress.gate_unsatisfiable` or `progress.circular`, for a pickup as for a door.
+- **Not covered:** the kelp still lies on dry boards, not in water (#105, #244).
+
 ### #325: the knock-down card told a hero with no dash to dash
 
 - **Seen in:** `ramen-run`, round F, Tide Caves; area sim, engine text
