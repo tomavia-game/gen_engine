@@ -15,6 +15,10 @@
  * that come back, and in open worlds); shops (without bound when the currency
  * is, otherwise what the most money ever held buys). Repeat until nothing changes.
  *
+ * Open worlds: a mission is accepted once its giver is met and what it requires is done, and pays
+ * its stages' `begin`, `then` and rewards like a quest. Whether a mission itself can be finished is
+ * the solver's and the bots' question, so a mission is never a shortfall here.
+ *
  * What remains closed at the fixed point, with the count held at that moment,
  * is a shortfall: an `items` gate the player stands before with too few
  * copies, or a collect or deliver stage the quest is waiting on.
@@ -322,7 +326,11 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
       default: return false;
     }
   };
-  const regionEntered = (region: string) => [...entered.keys()].some((id) => world.areas[id]?.regionId === region);
+  const districts = new Set(spec.open ? spec.regions.filter((r) => r.layout === "top_open").map((r) => r.id) : []);
+  const regionEntered = (region: string) => [...entered.keys()].some((id) => world.areas[id]?.regionId === region || (!!world.areas[id]?.open && districts.has(region)));
+  const canMeet = (id: string): boolean => npcs.has(id) || (districts.size > 0 && districts.has(spec.npcs.find((n) => n.id === id)?.region ?? "") && [...entered.keys()].some((a) => !!world.areas[a]?.open));
+  const handsOverAt = (to: string): boolean =>
+    !!spec.open && spec.regions.some((r) => regionEntered(r.id) && (r.id === to || r.landmarks.some((l) => l.id === to) || objects.get(to)?.region === r.id));
   const objectiveMet = (o: { type: string; ref: string; to: string; n: number }): boolean | "deliver" => {
     switch (o.type) {
       case "reach": {
@@ -330,10 +338,10 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
         const r = spec.regions.find((x) => x.landmarks.some((l) => l.id === o.ref));
         return !!r && regionEntered(r.id);
       }
-      case "defeat": return bosses.has(o.ref) || (canDamage && met.has(o.ref));
+      case "defeat": return bosses.has(o.ref) || (canDamage && (met.has(o.ref) || (!!spec.open && spec.enemies.some((e) => e.id === o.ref))));
       case "collect": return have(o.ref) >= o.n;
-      case "talk": return npcs.has(o.ref);
-      case "deliver": return (npcs.has(o.to) || met.has(o.to)) && have(o.ref) >= o.n ? "deliver" : false;
+      case "talk": return canMeet(o.ref);
+      case "deliver": return (canMeet(o.to) || met.has(o.to) || handsOverAt(o.to)) && have(o.ref) >= o.n ? "deliver" : false;
       case "activate": return [...met].some((m) => m === o.ref || (!!o.ref && m.startsWith(o.ref) && objects.has(m)));
       case "defend": return met.has(o.ref);
       case "choice": return flags.has(o.ref);
@@ -341,6 +349,12 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
       default: return true;
     }
   };
+
+  const offered = (q: GameSpec["quests"][number]): boolean =>
+    !!spec.open && (!q.mission!.giver || canMeet(q.mission!.giver)) && (q.mission!.requires ?? []).every((r) => {
+      if (r.kind === "quest") return quests.get(r.ref) === spec.quests.find((x) => x.id === r.ref)?.stages.length;
+      return r.kind !== "flag" || flags.has(r.ref);
+    });
 
   for (let iter = 0; changed && iter < 200; iter++) {
     changed = false;
@@ -458,9 +472,11 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
     const settled = strict || !changed;
     let delivered = false;
     for (const q of spec.quests) {
+      if (q.mission && !quests.has(q.id) && offered(q)) (quests.set(q.id, 0), changed = true);
       let k = quests.get(q.id);
       while (k !== undefined && k < q.stages.length) {
         const st = q.stages[k]!;
+        if (st.begin?.length) once(`begin:${q.id}:${k}`, () => run(st.begin!, `quest ${q.id} stage ${k! + 1}`, false));
         if (st.objective.type === "defend" && canDamage && !spec.open && met.has(st.objective.ref)) once(`siege:${q.id}:${k}`, () => pay(siegeDrops(spec, st.objective.ref)));
         const m = objectiveMet(st.objective);
         if (!m) break;
@@ -492,7 +508,7 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
   }
   spec.quests.forEach((q, qi) => {
     const k = quests.get(q.id);
-    if (k === undefined || k >= q.stages.length) return;
+    if (k === undefined || k >= q.stages.length || q.mission) return;
     const o = q.stages[k]!.objective;
     if ((o.type === "collect" || o.type === "deliver") && have(o.ref) < o.n) {
       const reached = o.type === "collect" || npcs.has(o.to) || met.has(o.to);

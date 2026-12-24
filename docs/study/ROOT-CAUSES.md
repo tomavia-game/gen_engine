@@ -3090,3 +3090,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/compile/open/clears.test.ts`, `again.test.ts`.
 - **Rule:** the thing a line names is the thing the objective counts.
 - **Not covered:** a line that names foes the stage does not send ("Defeat the Frost Thralls on Whiteout Plateau") still empties the district.
+
+### (found by the lead, the root of #346): the count of items never accepted a mission
+
+- **Seen in:** `palm-castaway` built again from its authored parts; also the stored `open-d/an_open_world_desert_border_town…` and `open-f/roam_a_whole_city_as_a_taxi_driver…`; severity major; area verify
+- **Symptom:** "The altar raft_altar needs 3 × raft_part, but only 1 can be held". The repair opened the dock for nothing and the creator read that it "no longer needs 3 Raft Part". The bot had finished every mission of the game with the dock as written.
+- **Root cause:** `countWorld` (`packages/verify/src/dynamic/count.ts`) was written for regional games. A quest starts there by itself or by a dialogue; a mission is accepted from a giver, so none ever started and nothing a mission gives was counted. It also never read a stage's `begin`, knew one district of the seamless area, and took a gated altar for a place nothing can be brought to.
+- **Fix:** missions are accepted when their giver can be met and what they require is done; `begin` pays like `then`; every district of the seamless area is entered with it. A mission is never a shortfall itself: the solver and the bots answer that.
+- **Check:** `packages/pipeline/src/compile/open/parts.test.ts` (the dock with 3 parts passes, with 40 it is still an error).
+- **Rule:** a check that counts what the player can hold runs on both kinds of game in its tests; a check that says "impossible" about a game the bot has just finished is wrong until proven otherwise.
+- **Not covered:** seals between districts are taken as opened in this count.
