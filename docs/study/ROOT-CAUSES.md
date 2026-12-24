@@ -2235,6 +2235,55 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** the code that puts up a sign also builds what the sign speaks of, and what a spec asks for is counted in the built world.
 - **Not covered:** the pen is optional, so an outdoor puzzle never stands in the way of the story. The puzzle signs of dungeons and chambers keep their vague fallback line (#262). The warning is in the verify report; no line for the creator is written from it yet.
 
+### #331: the foes of a named place stood far away from it
+
+- **Seen in:** `engine-nine` (the bakery fire 80 tiles off), round F; severity major; area open-world sim.
+- **Symptom:** the step says to put out the fire at the Old Bakery; the player drives there and nothing burns.
+- **Root cause:** a stage's foes were spawned when that stage began, and in "go there, then beat what is there" the player is at the place by then. The placement of #75 then moved them past every camera's view: 76 tiles at the wheel.
+- **Fix:** simulation version 4 (`SIM_FOES_POSTED`, `packages/sim/src/open/missions/post.ts`): the foes of a later stage are posted at their place while it is at least `OPEN_FAIR.minSpawnDistance` from the player, neutral and motionless. Their stage wakes them, with `OPEN_FAIR.postedCalm` seconds in which they do no harm.
+- **Check:** `packages/sim/src/open/missions/post.test.ts`; the tests of #75 (`spawns.test.ts`) are unchanged and pass. On the bundle at version 4 the fire is at the bakery before the truck arrives.
+- **Rule:** what a step names is put in place before the player gets there, not when they do.
+- **Not covered:** a player who is never 24 tiles from the place gets the old placement, as do foes a mission's first stage sends to where it is given. Posted foes can be in view of a wide camera when they appear, though harmless: the bakery is 25 tiles from the start.
+
+### #347: the guide of an open world marked a block behind a shut seal
+
+- **Seen in:** `palm-castaway` (first mission, stone), round F; severity major; area guide.
+- **Symptom:** "Mine 2 Stone on the Ash Slopes" with the marker across a seal the player cannot open for hours.
+- **Root cause:** `nearestBlock` in `packages/sim/src/guide/open.ts` measured in a straight line and asked neither for the seal nor for a way on foot. The rule of #299 covered regional games only.
+- **Fix:** `SIM_GUIDE_REACH` now holds for open worlds too: `reachableBlock` over a flood from the player (`guide/walk.ts`); with nothing in reach the step says what opens the way. The survival bot no longer walks to a pickup whose gate is shut (`otherSource` in `packages/verify/src/dynamic/open/survival.ts`).
+- **Check:** `packages/verify/src/guide-open.test.ts` (the stored bundle, at version 4 and below).
+- **Rule:** a rule about what the guide may mark is written for both kinds of game, or says why not.
+- **Not covered:** a boat or hover vehicle opens water only while the player is in it.
+
+### No issue: a chest beside a sign and a person could not be opened
+
+- **Seen in:** `hotel-heron` ("Pearls in the Snow") at generator version 3 on seeds 2, 3 and 5; severity major; area sim.
+- **Symptom:** the bot presses Interact at the chest for 90 seconds and reads the sign each time.
+- **Root cause:** in a regional game the press went to the nearest thing. #28 made an exception for the person the step names, not for an object. With people standing at their landmarks, sign, chest and person share one row, and the bot stops nearer the sign.
+- **Fix:** simulation version 4 (`SIM_STEP_PRESS`, `interactPass` in `packages/sim/src/objects/index.ts`): whatever the guide's step points at takes the press when in reach.
+- **Check:** `packages/verify/src/dynamic/step-press.test.ts`. Seeds 1 to 6 at three skills: 9 of 18 before, 18 of 18 with the next entry.
+- **Rule:** the thing the step names answers the press, whatever its kind.
+
+### No issue: a dungeon's stairs on stood in the only corridor back
+
+- **Seen in:** `hotel-heron` seed 2, hidden behind the entry above; 22 places in 135 worlds built from the stored top-view games, three of them in worlds as published (`drowned-archive`, and `sunken-library` twice); area worldgen.
+- **Symptom:** the player comes back from the cellar, walks toward the lobby and is taken to the cellar again. One tile beside the stairs is free, so a person can squeeze past; the bot goes round until time runs out.
+- **Root cause:** `dungeon.ts` set the stairs in the middle of the last room's north wall without looking whether a corridor to a side room left there.
+- **Fix:** generator version 3 (`GEN_OWN_STAIRS`, `packages/worldgen/src/top/ways.ts`): the stairs take the nearest stretch of plain wall. Compile writes the version into a new game with such a dungeon.
+- **Check:** `packages/worldgen/src/top/ways.test.ts`, and `checkWorld` reports a crossed way from that version on. None left in the same 135 worlds.
+- **Rule:** an exit is a wall to everyone who wants to go elsewhere: check the ways with the other exits shut.
+- **Not covered:** published games keep their stairs, and the bot still does not avoid an exit it does not want.
+
+### #333: the first press of Interact got into the truck
+
+- **Seen in:** `engine-nine` (Captain Rosa behind the fire engine), round F; severity minor; area open-world sim.
+- **Symptom:** the step says to talk to Captain Rosa, and E gets in.
+- **Root cause:** `otherInteractCloser` compared distances; its exception (#162) was for a vehicle the step names, not a person.
+- **Fix:** `SIM_STEP_PRESS` holds here too: the person or thing the step names keeps the press while a vehicle is nearer.
+- **Check:** `packages/sim/src/open/vehicles/enter.test.ts` (#333). In the study's map every spot from which Captain Rosa is in reach now talks.
+- **Rule:** one rule decides who takes Interact, in both kinds of game.
+- **Not covered:** the truck is still parked a tile from the giver, so for the first step from the start only the truck is in reach. Moving it needs generator version 3 in open worlds, which also switches on other generator rules there.
+
 ## Round F: proving
 
 ### #291: a side-view hero who starts with no moves crashed the test player at 0 s
