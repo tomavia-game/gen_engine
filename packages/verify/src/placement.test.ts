@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ONE_COPY, parseSpec, type GameSpec } from "@gen/spec";
+import { GEN_FIGHT_PLACES, GEN_ONE_COPY, parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
-import { doubledItems, placementIssues, sealedItems } from "./placement";
+import { doubledItems, placementIssues, placesOutsideFight, sealedItems } from "./placement";
 
 const stored = (slug: string): GameSpec =>
   parseSpec((JSON.parse(readFileSync(path.join(__dirname, `../../../docs/study/2026-12-23/bundles/${slug}.json`), "utf8")) as { spec: unknown }).spec);
@@ -31,6 +31,18 @@ describe("no needed item is sealed (#299)", () => {
     const armed = structuredClone(tiles);
     armed.weapons.find((w) => w.id === "reed_pen")!.kind = "melee_swing";
     expect(sealedItems(armed, buildWorld(armed))).toEqual([]);
+  });
+});
+
+describe("a place the fight's rules use lies in the fight (#328)", () => {
+  it("names both places of Heart Guard in a version 2 world, as a warning there and an error from version 3, and none in the new build", () => {
+    const heart = stored("white-cell");
+    const old = buildWorld(atVersion(heart, 2));
+    expect(placesOutsideFight(heart, old).map((p) => [p.landmark, p.sends])).toEqual([["vein_mouths", true], ["valve_ring", false]]);
+    const severity = (gen: number) => placementIssues(atVersion(heart, gen), old).filter((i) => i.code === "world.fight_place_outside").map((i) => i.severity);
+    expect(severity(2)).toEqual(["warn", "warn"]);
+    expect(severity(GEN_FIGHT_PLACES)).toEqual(["error", "error"]);
+    expect(placesOutsideFight(heart, buildWorld(atVersion(heart, GEN_FIGHT_PLACES)))).toEqual([]);
   });
 });
 

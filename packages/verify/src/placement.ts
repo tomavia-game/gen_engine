@@ -1,5 +1,5 @@
-import { GEN_ONE_COPY, GEN_OPEN_SECRETS, Tile, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
-import { copiesOf, everBreaksBlocks, neededItems, progress, puzzlesOf, singleItems, type PlacedCopy } from "@gen/worldgen";
+import { GEN_FIGHT_PLACES, GEN_ONE_COPY, GEN_OPEN_SECRETS, Tile, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
+import { copiesOf, everBreaksBlocks, fightPlaces, neededItems, progress, puzzlesOf, singleItems, type PlacedCopy } from "@gen/worldgen";
 import { issue } from "./dynamic/shared";
 
 export interface DoubledItem { item: string; copies: PlacedCopy[] }
@@ -32,6 +32,22 @@ export function missingPuzzles(spec: GameSpec, world: BuiltWorld): MissingPuzzle
     .filter((p) => world.areas[p.area] && p.built < p.asked);
 }
 
+export interface OutsidePlace { region: number; area: string; landmark: string; sends: boolean }
+
+export function placesOutsideFight(spec: GameSpec, world: BuiltWorld): OutsidePlace[] {
+  return spec.regions.flatMap((r, region) => {
+    const area = world.areas[r.id];
+    const rooms = area?.rooms.filter((x) => x.seal) ?? [];
+    if (!area || !rooms.length) return [];
+    return fightPlaces(spec, r)
+      .filter(({ id }) => {
+        const p = area.anchors[id];
+        return !!p && !rooms.some(({ rect: q }) => p.x >= q.x && p.x <= q.x + q.w && p.y >= q.y && p.y <= q.y + q.h);
+      })
+      .map(({ id, sends }) => ({ region, area: r.id, landmark: id, sends }));
+  });
+}
+
 const at = (c: PlacedCopy) => `${c.spawn.ref} in ${c.area} at ${c.spawn.x},${c.spawn.y}`;
 
 function pathOf(spec: GameSpec, copy: PlacedCopy): string {
@@ -50,6 +66,9 @@ export function placementIssues(spec: GameSpec, world: BuiltWorld, tag = ""): Is
     ...sealedItems(spec, world).map(({ item, copy }) => issue("world.item_sealed", pathOf(spec, copy),
       `${tag}${item} (${at(copy)}) lies behind blocks that only an attack breaks, and the player never has one.`,
       `Give the player a weapon that breaks blocks, or place ${item} where the player can walk.`, severity(GEN_OPEN_SECRETS))),
+    ...placesOutsideFight(spec, world).map((p) => issue("world.fight_place_outside", `regions[${p.region}].landmarks`,
+      `${tag}A rule sends ${p.sends ? "enemies" : "items"} to ${p.landmark} while the fight in ${p.area} runs, but the place lies outside the room that shuts for the fight.`,
+      `Have the rule use a place inside the fight, or leave its place empty.`, severity(GEN_FIGHT_PLACES))),
     ...missingPuzzles(spec, world).map((p) => issue("world.puzzle_missing", `regions[${p.region}].beats`,
       `${tag}${p.area} asks for ${p.asked} puzzle${p.asked === 1 ? "" : "s"}, but the built world holds ${p.built} that the player can solve and that open${p.built === 1 ? "s" : ""} something.`,
       `Drop the puzzle beat of ${p.area}, or give the region a larger size or the layout top_dungeon.`, "warn")),

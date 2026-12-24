@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
+import { GEN_ARENA_PYLONS, GEN_FIGHT_PLACES, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_OWN_STAIRS, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_PUZZLE_OUTSIDE, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
@@ -103,6 +103,17 @@ describe("generator version (meta.gen)", () => {
     expect(hasDungeonStairs(s)).toBe(true);
     settleGenVersion(s, true);
     expect(s.meta.gen).toBe(GEN_OWN_STAIRS);
+  });
+
+  it("a new arena whose rule sends foes to a named place gets GEN_FIGHT_PLACES, a stored one keeps what it has (#328)", () => {
+    const file = path.join(__dirname, "../../../../docs/study/2026-12-23/bundles/white-cell.json");
+    const s = parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
+    s.npcs = [];
+    delete s.meta.gen;
+    settleGenVersion(s);
+    expect(s.meta.gen).toBeUndefined();
+    settleGenVersion(s, true);
+    expect(s.meta.gen).toBe(GEN_FIGHT_PLACES);
   });
 
   it("no other fixture gets one, so their compiled specs are unchanged", () => {

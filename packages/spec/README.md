@@ -56,6 +56,7 @@ The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored ga
 | 3 | `GEN_OWN_SHAFT` | The ladder to a hub's roof exit stands on floor with no other ladder shaft beside it | `packages/worldgen/src/side/hub.ts` (`ownShaft`) |
 | 3 | `GEN_PUZZLE_OUTSIDE` | A `puzzle` beat in `top_overworld` or `top_town` builds a small fenced pen whose gate opens by a block pushed onto a plate, or nothing where no room is free; in `top_arena` it builds nothing. Before, it was a sign about a puzzle that was not there (#326) | `packages/worldgen/src/top/pen.ts` (`wantsPen`), read by `beats.ts` and `town.ts` |
 | 3 | `GEN_OWN_STAIRS` | The stairs on of a `top_dungeon` stand in a stretch of the last room's wall with no corridor behind it, so nobody who comes back is led over them | `packages/worldgen/src/top/ways.ts`, read by `dungeon.ts` and the world check |
+| 3 | `GEN_FIGHT_PLACES` | A landmark that a fight's own rule (a timer, a cleared wave, a boss phase and the like) sends foes or items to stands inside the arena of a `top_arena` or `side_arena`, with its objects, wherever its beat is listed. It stays outside when a stage sends the player to a person there, or when it holds something and the region has a locked door (#328) | `packages/worldgen/src/fight.ts` (`fightPlaces`), read by `hosts.ts`, `top/arena.ts`, `top/people.ts` |
 
 `GEN_VERSION` is the newest number. Who writes the field:
 
@@ -82,6 +83,8 @@ To add a version: raise `GEN_VERSION`, add a named constant for the feature, rea
 | 4 | `SIM_PICKUP_GATE` | A pickup with a gate, regional or open world, stays where it lies until the gate is met and says what it needs; the guide leads to what meets the gate first (#323) | `packages/sim/src/objects/index.ts` (`lockPickup`, `updatePickup`), `guide/plan.ts` (`pickupGate`, `freePickup`); the bot in `packages/verify/src/dynamic/brain.ts` (`acquire`) |
 | 4 | `SIM_FOES_POSTED` | Foes a later stage of an open-world mission sends to a place stand there, not hostile and unable to act, from the moment the place is `OPEN_FAIR.minSpawnDistance` from the player; their stage wakes them with `OPEN_FAIR.postedCalm` seconds of calm (#331) | `packages/sim/src/open/missions/post.ts` |
 | 4 | `SIM_STEP_PRESS` | The object or person the guide's step points at takes the Interact press whenever it is in reach, before a nearer sign, person or vehicle, in regional games and open worlds (#333) | `packages/sim/src/objects/index.ts` (`interactPass`), `packages/sim/src/open/vehicles/player.ts` (`otherInteractCloser`) |
+| 4 | `SIM_SENT_REACH` | Regional games: `spawn_enemy` places no foe where it cannot get to the player now. While the doors of the player's room are shut, and always for a repeating rule, a foe whose place is cut off appears at the nearest spot that is not, at least `SENT.clear` tiles from the player (`SENT.near` in a small room); a repeating rule sends none when there is no such spot (#328) | `packages/sim/src/logic/sent.ts` (`sentSpot`) |
+| 4 | `SIM_SENT_CAP` | Regional games: a repeating rule leaves at most `SENT.maxAlive` of its foes alive, and those foes neither hold a room shut nor count for a `clear` gate (#328) | `packages/sim/src/logic/sent.ts` (`sentRoom`), `rooms.ts` (`hostilesIn`), `logic/gates.ts` |
 
 `SIM_VERSION` is the newest number. Who writes the field:
 

@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PICKUP_GATE, SIM_FOES_POSTED, SIM_STEP_PRESS, SIM_PLATE_BLOCK, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PICKUP_GATE, SIM_FOES_POSTED, SIM_STEP_PRESS, SIM_PLATE_BLOCK, SIM_SENT_REACH, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -263,6 +263,7 @@ const hasGatedPickup = (spec: GameSpec): boolean => spec.objects.some((o) => o.t
 const FOE_STEPS = new Set(["defeat", "clear"]);
 const sendsFoes = (spec: GameSpec): boolean => !!spec.open && spec.quests.some((q) => !!q.mission && q.stages.some((st, i) => i > 0 && FOE_STEPS.has(st.objective.type)));
 const hasBlocks = (spec: GameSpec): boolean => !!spec.open && (spec.blocks ?? []).length > 0;
+const sendsAgain = (spec: GameSpec): boolean => !spec.open && spec.rules.some((r) => !r.once && r.do.some((a) => a.do === "spawn_enemy"));
 const hasLooseItems = (spec: GameSpec): boolean => !spec.open && spec.quests.some((q) => q.stages.some((st) => st.objective.type === "collect"));
 
 /**
@@ -285,6 +286,7 @@ export const SIM_CHANGES: SimChange[] = [
   { v: SIM_FOES_POSTED, for: (spec) => hasBlocks(spec) && sendsFoes(spec), line: "The marker shows the nearest rock, tree or item you can walk to now, and the enemies a mission step names wait at that place when you arrive." },
   { v: SIM_FOES_POSTED, for: (spec) => !hasBlocks(spec) && sendsFoes(spec), line: "The enemies a mission step names now wait at that place when you arrive, and the person or thing your next step names is the one the Interact key takes." },
   { v: SIM_STEP_PRESS, for: (spec) => !spec.open && spec.meta.view === "top" && spec.npcs.length > 0, line: "When the person or thing your next step names is within reach, the Interact key takes it before anything nearer." },
+  { v: SIM_SENT_REACH, for: sendsAgain, line: "Enemies the game sends again and again now arrive where they can reach you, only a few at a time, and they no longer keep a door shut." },
 ];
 
 /** The lines of one version, for a report or a test. */

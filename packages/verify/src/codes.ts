@@ -164,6 +164,7 @@ export const CODES = {
   "stealth.nothing_to_pass": { severity: "warn", desc: "A top-view game built on sneaking past guards (no fighting promised, guards asked for by the brief) in which no guard's turning view reaches the way to any story step (played at SIM_GUARD_VIEW or later)." },
   "world.sparse_region": { severity: "warn", desc: "A region with an enemy mix holds fewer enemies than the floor for its size (RAMP): it plays as an empty walk." },
   "world.item_doubled": { severity: "error", desc: "A key, quest item, ability or weapon the game needs once lies in two places of the built world (top-view regional games; a warning for a game built before generator version 3)." },
+  "world.fight_place_outside": { severity: "error", desc: "A rule of an arena's fight sends enemies or items to a landmark outside the room that shuts for the fight (regional games; a warning before generator version 3)." },
   "world.item_sealed": { severity: "error", desc: "An item a quest or gate needs lies behind breakable blocks the hero can never break, spare copies or not (top-view regional games; a warning before generator version 3)." },
   "world.puzzle_missing": { severity: "warn", desc: "A top-view region has more puzzle beats than the built world has levers, plates or torches the player can work that open something: a puzzle was planned and is not there." },
   "world.person_hidden": { severity: "error", desc: "A person the game names stands where scenery drawn in front covers most of them (regional top view, generator version 3 on)." },

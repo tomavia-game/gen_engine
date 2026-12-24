@@ -43,6 +43,10 @@ From generator version 3 (`GEN_PUZZLE_OUTSIDE`) a `puzzle` beat of `top_overworl
 
 From generator version 3 (`GEN_OWN_STAIRS`) `stairsColumn` puts the exit of the last room in wall that no corridor uses, nearest the middle of the room. `crossedWays` finds an exit that leaves one tile of room or less on the only way from an arrival to another exit; `checkWorld` reports it as an `exit` issue from that version on.
 
+### Places of an arena fight (`src/fight.ts`, `src/hosts.ts`)
+
+From generator version 3 (`GEN_FIGHT_PLACES`) `fightPlaces` names the landmarks of an arena region that a rule of the fight (`FIGHT_TRIGGERS`) spawns foes or items at. `planHosts` takes them off the calm beats: in a `top_arena` a place that sends foes stands near the rim, every other at the middle; in a `side_arena` they stand at the back of the arena. A person of that place stays in the yard, where the player can talk before the fight, and is not reported as `away`.
+
 ### People in a regional top view (`src/top/people.ts`, `src/hosts.ts`)
 
 From generator version 3 (`GEN_PEOPLE_SEEN`, `GEN_PEOPLE_AT`; stored games build as before):
