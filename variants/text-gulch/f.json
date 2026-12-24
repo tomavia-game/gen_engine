@@ -2,8 +2,8 @@
  "version": 1,
  "meta": {
   "title": "Dust and Iron",
-  "tagline": "Vane's men took your friend Sam, the Posse wants you hanged, and the only way out is through the baron himself.",
-  "synopsis": "Cornelius Vane is buying every town on the rail line. You are Wade Cutter, a drifter with a doubled bounty and one friend in the saloon.",
+  "tagline": "Vane's men took Sam Tully from the Old Stable, and the Posse wants you hanged.",
+  "synopsis": "Baron Vane is taking every rail town. Rosa Quill pays Wade Cutter to rob and ride until Sam Tully is free.",
   "seed": 135083790,
   "view": "top",
   "render": "3d",
@@ -473,11 +473,11 @@
        "minion": ""
       }
      ],
-     "bark": "You will not take the yards from me, Wade, not while I breathe."
+     "bark": ""
     }
    ],
-   "intro": "Please, Wade, don't make me kill the only man who ever ate at my table.",
-   "defeat": "Wade, we were friends once, and I am begging you not to let them have my land.",
+   "intro": "You turned your horse and left me standing there.",
+   "defeat": "",
    "drops": [
     {
      "item": "silver_dollars",
@@ -508,19 +508,7 @@
    "shop": [],
    "region": "dry_gulch",
    "at": "rosas_saloon",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "flag",
-       "ref": "chose_give_rosa",
-       "op": "is",
-       "n": 0
-      }
-     ],
-     "text": "Vane's land is mine now, Wade. Don't look so surprised."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "mabel_hatch",
@@ -604,30 +592,7 @@
    "region": "dry_gulch",
    "at": "",
    "faction": "sheriffs_posse",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "flag",
-       "ref": "chose_give_brand",
-       "op": "is",
-       "n": 0
-      }
-     ],
-     "text": "Vane's land stays with the law. That suits me."
-    },
-    {
-     "if": [
-      {
-       "test": "flag",
-       "ref": "chose_give_rosa",
-       "op": "is",
-       "n": 0
-      }
-     ],
-     "text": "Rosa got what she wanted. I'll be watching her."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "cornelius_vane",
@@ -780,7 +745,7 @@
     "tags": "thick green book, gold corners, red ribbon, rail stamp",
     "asset": "itm_account_ledger"
    },
-   "desc": "",
+   "desc": "Proof of Vane's land grab. Whoever you give it to decides the ending.",
    "ref": "",
    "n": 0
   },
@@ -792,7 +757,7 @@
     "tags": "large iron key, rail spike shape, rust and brass",
     "asset": "itm_iron_key"
    },
-   "desc": "",
+   "desc": "Opens the gate to the Trestle Bridge.",
    "ref": "",
    "n": 0
   },
@@ -840,7 +805,7 @@
     "tags": "small tin sheriff star, dull silver, six points",
     "asset": "itm_silver_star"
    },
-   "desc": "Eight are hidden across the frontier. Bring them all to Windmill Lookout for a reward.",
+   "desc": "Eight are hidden across the frontier. Bring them all to Windmill Lookout.",
    "ref": "",
    "n": 0
   },
@@ -852,7 +817,7 @@
     "tags": "long rifle, dark walnut stock, brass barrel bands, blue spark glow",
     "asset": "wpn_sniper_rifle"
    },
-   "desc": "Slow to charge, and the only thing that hurts an Iron Guard from the front.",
+   "desc": "Slow to charge. Hits hard from far away.",
    "ref": "thunder_rifle",
    "n": 0
   },
@@ -900,7 +865,7 @@
     "tags": "rolled paper deed, red wax seal, twine",
     "asset": "itm_sealed_letter"
    },
-   "desc": "It pays you silver every day, and the Posse can't find you inside.",
+   "desc": "Pays you silver every day. The Posse cannot find you inside.",
    "ref": "",
    "n": 0
   },
@@ -924,7 +889,7 @@
     "tags": "folded paper note",
     "asset": "itm_folded_note"
    },
-   "desc": "Hank, Mabel Hatch talks about the books to anyone who stands still. Shut her up.",
+   "desc": "Hank, Mabel Hatch is telling anyone who will listen about the books. Shut her up.",
    "ref": "read_vane_telegram",
    "n": 0
   },
@@ -936,7 +901,7 @@
     "tags": "folded paper note",
     "asset": "itm_folded_note"
    },
-   "desc": "Rosa's name is on this deed, and Vane would kill her for it.",
+   "desc": "A land deed in Rosa Quill's name, for half the ground Vane wants.",
    "ref": "read_rosa_deed",
    "n": 0
   },
@@ -948,7 +913,7 @@
     "tags": "folded paper note",
     "asset": "itm_map_scrap"
    },
-   "desc": "Cass, Echo Pass is clear. The Rattler Camp is two turns past the Bone Arch. Burn this.",
+   "desc": "Posse won't go into Echo Pass. Rattler Camp is two turns past the Bone Arch.",
    "ref": "read_bandit_map",
    "n": 0
   }
@@ -999,7 +964,7 @@
    "at": "old_stable",
    "item": "",
    "flag": "",
-   "text": "Hide here and the Posse can't touch you.",
+   "text": "Ride in to shake the Posse.",
    "hidden": false
   },
   {
@@ -1014,7 +979,7 @@
    "at": "pikes_gunsmith",
    "item": "",
    "flag": "",
-   "text": "Guns and vests at Pike's. Work at Rosa's, if you're desperate.",
+   "text": "Posse hangs anyone who robs the rail company. Rosa pays them anyway.",
    "hidden": false
   },
   {
@@ -1029,7 +994,7 @@
    "at": "echo_pass",
    "item": "",
    "flag": "",
-   "text": "Posse riders lose their way in the narrow passes.",
+   "text": "The narrow passes hide you from the Posse. Hold sneak to stay hidden.",
    "hidden": false
   },
   {
@@ -1738,7 +1703,7 @@
        "ref": "sheriff_amos_brand",
        "n": 0,
        "at": "",
-       "text": "You took a horse. My deputies are riding after you."
+       "text": "My deputies saw you take that horse."
       }
      ]
     },
@@ -1788,7 +1753,7 @@
   },
   {
    "id": "stagecoach_road_job",
-   "title": "Rosa's Stagecoach Job",
+   "title": "The Stagecoach Strongbox",
    "desc": "",
    "main": true,
    "auto": false,
@@ -1865,13 +1830,6 @@
        "n": 3,
        "at": "stagecoach_road",
        "text": ""
-      },
-      {
-       "do": "call",
-       "ref": "cornelius_vane",
-       "n": 0,
-       "at": "",
-       "text": "That was my coach, drifter. I'm sorry, but every deputy in the county will hunt you now."
       }
      ]
     },
@@ -1927,7 +1885,7 @@
   },
   {
    "id": "powder_for_pike",
-   "title": "Powder for Pike",
+   "title": "Pike's Fence Money",
    "desc": "",
    "main": true,
    "auto": false,
@@ -1998,13 +1956,6 @@
      "n": 0,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "jody_reed",
-     "n": 0,
-     "at": "",
-     "text": "Wade, Vane's courier is coming through the Windmill Lookout and I'm shaking."
     }
    ],
    "next": "",
@@ -2135,7 +2086,7 @@
   },
   {
    "id": "a1_horseshoe_dash",
-   "title": "Race Lu Fenn's Mares",
+   "title": "Horseshoe Dash",
    "desc": "",
    "main": false,
    "auto": false,
@@ -2182,7 +2133,7 @@
   },
   {
    "id": "a_roof_of_your_own",
-   "title": "Buy the Old Stable and Hide There",
+   "title": "The Old Stable",
    "desc": "",
    "main": true,
    "auto": false,
@@ -2242,13 +2193,6 @@
      "n": -1,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "rosa_quill",
-     "n": 0,
-     "at": "",
-     "text": "The stable is yours, so go and get Mabel Hatch out."
     }
    ],
    "next": "",
@@ -2276,7 +2220,7 @@
   },
   {
    "id": "witness_ride",
-   "title": "Take Mabel Hatch to Safety",
+   "title": "Mabel Hatch's Ride",
    "desc": "",
    "main": true,
    "auto": false,
@@ -2290,15 +2234,7 @@
       "n": 1
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "rosa_quill",
-       "n": 0,
-       "at": "",
-       "text": "Mabel is the one person who can hang Vane, so keep her alive, Wade."
-      }
-     ]
+     "begin": []
     },
     {
      "text": "Escort Mabel Hatch to Echo Pass",
@@ -2348,13 +2284,6 @@
        "n": 3,
        "at": "echo_pass",
        "text": ""
-      },
-      {
-       "do": "call",
-       "ref": "cass_dunn",
-       "n": 0,
-       "at": "",
-       "text": "Nobody crosses my canyons for free, Wade."
       }
      ]
     },
@@ -2383,13 +2312,6 @@
      "n": 3,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "mabel_hatch",
-     "n": 0,
-     "at": "",
-     "text": "Sheriff Brand is waiting for you at Rosa's Saloon and he doesn't look pleased."
     }
    ],
    "next": "",
@@ -2417,7 +2339,7 @@
   },
   {
    "id": "who_holds_the_ledger",
-   "title": "Sheriff Brand and Rosa Both Want the Ledger",
+   "title": "The Sheriff's Ledger",
    "desc": "",
    "main": true,
    "auto": false,
@@ -2493,7 +2415,7 @@
   },
   {
    "id": "a2_rattler_bounty",
-   "title": "Clear the Rattlers Off the Canyon Road",
+   "title": "Rattler Bounty",
    "desc": "",
    "main": false,
    "auto": false,
@@ -2616,13 +2538,6 @@
      "n": -2,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "mabel_hatch",
-     "n": 0,
-     "at": "",
-     "text": "Don't you dare come to my depot in daylight with the Posse behind you."
     }
    ],
    "next": "",
@@ -2664,15 +2579,7 @@
       "n": 1
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "mabel_hatch",
-       "n": 0,
-       "at": "",
-       "text": "Hank goes to Sam every night, so keep well behind him."
-      }
-     ]
+     "begin": []
     },
     {
      "text": "Defeat 3 Iron Guards at the Powder Shed",
@@ -2762,13 +2669,13 @@
   },
   {
    "id": "a3_tin_star_hunt",
-   "title": "Collect the Sheriff's Tin Stars",
+   "title": "Tin Star Badges",
    "desc": "",
    "main": false,
    "auto": false,
    "stages": [
     {
-     "text": "Find a Tin Star Badges",
+     "text": "Find a Tin Star Badge",
      "objective": {
       "type": "discover",
       "ref": "collectible",
@@ -2778,7 +2685,7 @@
      "then": []
     },
     {
-     "text": "Collect 8 Tin Star Badges",
+     "text": "Find 6 Tin Star Badges",
      "objective": {
       "type": "collect",
       "ref": "tin_star_badges",
@@ -2809,7 +2716,7 @@
   },
   {
    "id": "showdown_at_the_high_span",
-   "title": "Finish Vane on the Trestle Bridge",
+   "title": "Cornelius Vane on the High Span",
    "desc": "",
    "main": true,
    "auto": false,
@@ -2853,15 +2760,7 @@
       "n": 1
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "cornelius_vane",
-       "n": 0,
-       "at": "",
-       "text": "Wade, I begged them to send anyone but you."
-      }
-     ]
+     "begin": []
     }
    ],
    "rewards": [
@@ -2870,7 +2769,7 @@
      "ref": "",
      "n": 0,
      "at": "",
-     "text": "Cornelius Vane is dead, and the rail towns have their land back."
+     "text": "Sam Tully is back at the Old Stable, and the mare has her own stall again."
     }
    ],
    "next": "",
@@ -2902,17 +2801,6 @@
    "id": "rosa_quill_talk",
    "starts": [
     {
-     "node": "after_ledger",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "who_holds_the_ledger",
-       "op": "done",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -2921,17 +2809,8 @@
     {
      "id": "first",
      "who": "rosa_quill",
-     "text": "Rosa's got work for you, Wade. Fetch me a horse and bring it here. The Posse had better not follow.",
+     "text": "You rode away from Vane. Now steal me a horse, and I'll pay you.",
      "emote": "smug",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "after_ledger",
-     "who": "rosa_quill",
-     "text": "Go to Mabel Hatch. Vane is not finished, and neither are you.",
-     "emote": "neutral",
      "next": "end",
      "choices": [],
      "do": []
@@ -2950,7 +2829,7 @@
     {
      "id": "first",
      "who": "mabel_hatch",
-     "text": "Hank Moss has been in my depot twice this week. Keep out of his sight. Vane's iron guards cover their fronts, so go around or hit them right after they swing.",
+     "text": "Vane's men were in my depot again this morning. Burn their wagons.",
      "emote": "angry",
      "next": "end",
      "choices": [],
@@ -2970,7 +2849,7 @@
     {
      "id": "first",
      "who": "otis_pike",
-     "text": "Lu Fenn owes me fence money, and he owes me powder. Ride out and tell him Pike is waiting. Nobody pays on time anymore.",
+     "text": "Lu Fenn owes me fence money. Get it for me.",
      "emote": "angry",
      "next": "end",
      "choices": [],
@@ -3023,7 +2902,7 @@
     {
      "id": "first",
      "who": "sheriff_amos_brand",
-     "text": "Bring me the Ledger, Wade, or Rosa will have it and you will hang for her.",
+     "text": "Meet me at Rosa's Saloon. We'll see about your bounty.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -3032,13 +2911,13 @@
     {
      "id": "choose",
      "who": "sheriff_amos_brand",
-     "text": "Ledger to me, your name's cleared. To Rosa, you're paid.",
+     "text": "Rosa or me. Who gets the Rail Ledger?",
      "emote": "thinking",
      "next": "end",
      "choices": [
       {
-       "text": "Give the Rail Ledger to Sheriff Brand",
-       "next": "brand_ok",
+       "text": "Give it to Brand",
+       "next": "end",
        "if": [],
        "do": [
         {
@@ -3051,8 +2930,8 @@
        ]
       },
       {
-       "text": "Give the Rail Ledger to Rosa Quill",
-       "next": "rosa_ok",
+       "text": "Give it to Rosa",
+       "next": "end",
        "if": [],
        "do": [
         {
@@ -3068,27 +2947,9 @@
      "do": []
     },
     {
-     "id": "brand_ok",
-     "who": "sheriff_amos_brand",
-     "text": "You bring me the Ledger, so Vane goes down first and your bounty goes after him.",
-     "emote": "happy",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "rosa_ok",
-     "who": "sheriff_amos_brand",
-     "text": "Go and take your pay from Rosa.",
-     "emote": "sad",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
      "id": "done_brand",
      "who": "sheriff_amos_brand",
-     "text": "You trusted the law. Finish Vane and I'll clear you.",
+     "text": "Finish Vane and I'll clear your bounty for good.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -3097,7 +2958,7 @@
     {
      "id": "done_rosa",
      "who": "sheriff_amos_brand",
-     "text": "Rosa has it. Stay out of my sight.",
+     "text": "Rosa has the Ledger. Stay out of my sights.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -3109,28 +2970,6 @@
    "id": "cornelius_vane_talk",
    "starts": [
     {
-     "node": "again",
-     "if": [
-      {
-       "test": "flag",
-       "ref": "chose_give_brand",
-       "op": "is",
-       "n": 0
-      }
-     ]
-    },
-    {
-     "node": "again2",
-     "if": [
-      {
-       "test": "flag",
-       "ref": "chose_give_rosa",
-       "op": "is",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -3139,26 +2978,8 @@
     {
      "id": "first",
      "who": "cornelius_vane",
-     "text": "I'll take every town on this line, Wade, and you will not stop me.",
+     "text": "I asked you for one small thing, Mr. Cutter.",
      "emote": "smug",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "again",
-     "who": "cornelius_vane",
-     "text": "You gave it to that sheriff? Oh, Wade, please tell me you didn't.",
-     "emote": "smug",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "again2",
-     "who": "cornelius_vane",
-     "text": "You handed Rosa my land. I'm afraid I can't forgive that.",
-     "emote": "angry",
      "next": "end",
      "choices": [],
      "do": []
@@ -3169,17 +2990,6 @@
    "id": "jody_reed_talk",
    "starts": [
     {
-     "node": "done",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "the_couriers_trail",
-       "op": "done",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -3188,17 +2998,17 @@
     {
      "id": "first",
      "who": "jody_reed",
-     "text": "I hid the Ledger because I was scared, and I still am. It's in the Rattler Camp. Get it out of my hands, please.",
+     "text": "Hank Moss's men have the Rail Ledger. I know where they keep it.",
      "emote": "worried",
-     "next": "end",
+     "next": "tip",
      "choices": [],
      "do": []
     },
     {
-     "id": "done",
+     "id": "tip",
      "who": "jody_reed",
-     "text": "I slept all night. First time in weeks.",
-     "emote": "happy",
+     "text": "Iron Guards block everything in front. Get behind one.",
+     "emote": "worried",
      "next": "end",
      "choices": [],
      "do": []
@@ -3209,17 +3019,6 @@
    "id": "lu_fenn_talk",
    "starts": [
     {
-     "node": "done",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "a1_horseshoe_dash",
-       "op": "done",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -3228,16 +3027,7 @@
     {
      "id": "first",
      "who": "lu_fenn",
-     "text": "Wade, you look half asleep. Race me to the Windmill Lookout and I'll hold the crowd, if you can beat my mares.",
-     "emote": "happy",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "done",
-     "who": "lu_fenn",
-     "text": "You can ride after all, Wade. Come back when you want to lose to me again.",
+     "text": "You've already won, Wade! Ride to the lookout and the crowd is yours.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -3249,17 +3039,6 @@
    "id": "sam_tully_talk",
    "starts": [
     {
-     "node": "saved",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "get_sam_out",
-       "op": "done",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -3268,16 +3047,7 @@
     {
      "id": "first",
      "who": "sam_tully",
-     "text": "They took me out of my own stable, Wade. Buy the place and the Posse can't walk in.",
-     "emote": "happy",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "saved",
-     "who": "sam_tully",
-     "text": "They hit hard. You came anyway, and I won't forget it.",
+     "text": "Vane's men dragged me out of the stable. Where is Hank Moss?",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -3308,7 +3078,7 @@
     {
      "id": "first",
      "who": "hank_moss",
-     "text": "I'm sick of you, Cutter, and sick of Mabel Hatch helping you. Turn back, drifter.",
+     "text": "Three wagons. Vane wants somebody's head for them, and it won't be mine.",
      "emote": "smug",
      "next": "end",
      "choices": [],
@@ -3317,7 +3087,7 @@
     {
      "id": "done",
      "who": "hank_moss",
-     "text": "You burned my wagons, Cutter. Vane will want someone to hang for it, and it'll be you.",
+     "text": "You burned my wagons. I'll hang you from the water tower.",
      "emote": "angry",
      "next": "end",
      "choices": [],
@@ -3329,17 +3099,6 @@
    "id": "cass_dunn_talk",
    "starts": [
     {
-     "node": "later",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "witness_ride",
-       "op": "done",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -3348,17 +3107,17 @@
     {
      "id": "first",
      "who": "cass_dunn",
-     "text": "We own these canyons. Ride on to the yards, and Vane's men won't touch you with me along.",
+     "text": "The yards are a short ride from here, if that's where you're headed.",
      "emote": "neutral",
-     "next": "end",
+     "next": "tip",
      "choices": [],
      "do": []
     },
     {
-     "id": "later",
+     "id": "tip",
      "who": "cass_dunn",
-     "text": "Ride through the canyons. Don't stop on my ground.",
-     "emote": "smug",
+     "text": "Rattler Bandits charge in a straight line, so stand beside a wall and let them hit it.",
+     "emote": "neutral",
      "next": "end",
      "choices": [],
      "do": []
@@ -3379,14 +3138,7 @@
      "ref": "",
      "n": 0,
      "at": "",
-     "text": "The Sheriff's Posse is after you."
-    },
-    {
-     "do": "hint",
-     "ref": "",
-     "n": 0,
-     "at": "",
-     "text": "Wanted: Wade Cutter, double bounty. Lose the Posse in the canyons."
+     "text": "The Posse is after you."
     }
    ],
    "once": true
@@ -3403,7 +3155,7 @@
      "ref": "",
      "n": 0,
      "at": "",
-     "text": "Destroy the 2 powder pylons"
+     "text": "Break the shield"
     },
     {
      "do": "set_music",
@@ -3434,7 +3186,7 @@
      "ref": "",
      "n": 0,
      "at": "",
-     "text": "Dodge the rail cannon beam"
+     "text": "Get off the painted line"
     },
     {
      "do": "buff_enemies",
@@ -3663,9 +3415,7 @@
    "regions": [
     "dry_gulch"
    ],
-   "lines": [
-    "Keep your voice down. Vane's men drink here."
-   ],
+   "lines": [],
    "nerve": "flee"
   },
   {
@@ -3678,9 +3428,7 @@
     "dry_gulch",
     "mesa_ranches"
    ],
-   "lines": [
-    "They took my neighbour's land last week. Are you going to stop them?"
-   ],
+   "lines": [],
    "nerve": "fight"
   },
   {
@@ -3803,22 +3551,22 @@
    "acts": [
     {
      "title": "Broke in Dry Gulch",
-     "intro": "You ride in with nothing. Rosa Quill at the saloon pays for work."
+     "intro": ""
     },
     {
      "title": "Wanted Man",
-     "intro": "Your bounty is doubled, and Mabel Hatch is afraid of Vane's men."
+     "intro": ""
     },
     {
      "title": "End of the Line",
-     "intro": "Vane's men took Sam Tully. Free him and take the Trestle Key."
+     "intro": ""
     }
    ],
    "endings": [
     {
      "id": "clean_slate",
-     "title": "Sam and the Stable",
-     "text": "Vane is dead, and Sheriff Brand tore up your bounty and Vane's deeds. You and Sam run the Old Stable.",
+     "title": "Brand Tears Up the Bounty",
+     "text": "Sheriff Brand tears up your bounty. Sam Tully hands you a bucket and points at the horses.",
      "if": [
       {
        "test": "flag",
@@ -3831,7 +3579,7 @@
     {
      "id": "rosas_frontier",
      "title": "Rosa's Frontier",
-     "text": "Vane is dead, and Rosa Quill took his land and paid you well, though Brand still watches you.",
+     "text": "Rosa Quill counts out your pay on the saloon bar. Sheriff Brand watches from the door.",
      "if": []
     }
    ],
@@ -3857,17 +3605,17 @@
   "kind": "boss",
   "ref": "cornelius_vane",
   "n": 0,
-  "text": "Vane's rail towns are free. His top hat is still on the High Span."
+  "text": "Mabel Hatch unlocks her depot, and the first train in months leaves on time."
  },
  "lose": {
   "death": "respawn",
   "timeLimit": 0,
-  "text": "They carried you off the Trestle Bridge. Vane kept the Iron Road."
+  "text": "Vane's men carry you off the bridge."
  },
  "text": {
-  "goal": "Defeat Cornelius Vane and stop him taking every town on the rail line.",
+  "goal": "Defeat Cornelius Vane on the Trestle Bridge and stop him taking every town on the rail line.",
   "intro": [
-   "Vane's men dragged Sam Tully out of the Old Stable this morning. The Posse is nailing your face to every wall."
+   "You refused Vane's order to burn a depot. Now his men and the Posse are both after you."
   ],
   "hints": []
  }
