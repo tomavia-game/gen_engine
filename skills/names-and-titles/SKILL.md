@@ -1,6 +1,6 @@
 ---
 name: names-and-titles
-description: Use when naming a game, its people, places, factions, vehicles, items and missions. Names come from where and when this game is set, titles come from the odd particular thing in it, and neither may be the first one that comes to mind.
+description: Use when naming a game, its people, places, factions, vehicles, items and missions. Names come from where and when this game is set, titles come from what is at stake in it, and neither may be the first one that comes to mind.
 ---
 
 # Names and titles
@@ -26,13 +26,13 @@ The prompt deals this game its own names and naming habits. Use those first.
 
 ## Titles of games
 
-1. Take it from the one thing in this game a player would tell a friend about. A job title, an address, a complaint, a sign on a door and a line somebody says all make good titles.
+1. Take it from the one thing in this game a player would tell a friend about. A threat, an address, a complaint, a warning on a wall and a line somebody says all make good titles.
 2. Not "The Last ...", not "Echoes of ...", not one grand noun, not "Noun: The Something", not two nouns pushed together (Emberfall, Ironhollow).
 3. Say it aloud: "Do you want to play ...?" If it sounds like a film trailer, choose again.
 
 ## Titles of missions
 
-Name the thing that is different about this job. See writing-objectives.
+Name who or what is at stake in this job. See writing-objectives.
 
 ## Before and after
 
@@ -40,7 +40,7 @@ The names in these examples are taken. Never use them.
 
 - Person.
   Before: "Rook, a grizzled fixer"
-  After: "Desmond Achterberg, who runs the lost property office"
+  After: "Desmond Achterberg, who sells guns out of a flower van"
 - Place.
   Before: "The Lantern Quarter"
   After: "Upper Canning Street"

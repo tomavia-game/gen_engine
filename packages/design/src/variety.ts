@@ -25,19 +25,19 @@ const PLACE_HABITS = [
 ];
 
 const TITLE_HABITS = [
-  "The game's title is something one of its people would say out loud, such as a complaint or an excuse.",
-  "The game's title is a job title or the name over a shop door, with one odd word in it.",
-  "The game's title is an address, a route or a time of day that matters in it.",
-  "The game's title is a plain description of the situation, as a neighbour would put it.",
-  "The game's title is the sign on a door, a notice or the subject line of a letter.",
-  "The game's title names the most ordinary object in the story.",
+  "The game's title is something one of its people would say out loud at the worst moment of the story.",
+  "The game's title is what people there call the player, or what they shout when the player turns up.",
+  "The game's title is an address, a route or a time of day where the danger is.",
+  "The game's title is a plain description of the trouble, as a neighbour would put it.",
+  "The game's title is a warning somebody shouted or painted on a wall.",
+  "The game's title names what everybody in the story is fighting over.",
   "The game's title is an instruction somebody was given and has probably ignored.",
 ];
 
 const MISSION_HABITS = [
-  "Mission titles are mostly the object the job is about, with whose it is or what is wrong with it.",
-  "Mission titles sound like items in a diary: a place, a time, a person to see.",
-  "Mission titles are what the giver would shout across a yard to remind you.",
+  "Mission titles say who is in trouble, and sometimes where they are.",
+  "Mission titles say plainly what the player is about to do to the opponent.",
+  "Mission titles are what the giver would shout after you as you left.",
   "Mission titles are plain descriptions of what went wrong.",
   "Mission titles use a number, a day or an amount whenever the job has one.",
 ];
@@ -150,10 +150,10 @@ export function varietyBlock(seed: string): string {
     `- People: this town has families from several places. First names to choose from: ${v.given.join(", ")}. Surnames to choose from: ${v.family.join(", ")}. Use some of them, mix them freely, and call animals, robots and creatures something that suits what they are. If you need another name, pick one as ordinary and as particular as these.`,
     `- Places: ${v.place}`,
     `- Title: ${v.title}`,
-    `- Missions and quests: ${v.missions}`,
+    `- Missions and quests: ${v.missions} That goes for about a third of them, and no two of the others share a shape.`,
     `- Opening: ${v.opening}`,
     `- Opponent: ${v.rival}`,
     mannersLine(v.manners),
-    "Treat each habit as a leaning and break it wherever the idea wants something else. Never mention it.",
+    "These habits are about names and words. The size of the story comes from the request. Break a habit wherever the idea wants something else, and never mention it.",
   ].join("\n");
 }

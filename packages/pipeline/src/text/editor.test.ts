@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TEXT_RULES } from "@gen/spec";
 import type { Models } from "../providers/types";
-import { chunks, editText, problemsOf, rowsOf } from "./editor";
+import { chunks, coldRead, problemsOf, rowsOf, writeLines } from "./editor";
 import { rewriteText } from "./rewrite";
 import { bundle, written } from "./written.testkit";
 
@@ -26,23 +26,32 @@ describe("the editor", () => {
     parts.forEach((p, i) => { if (i) expect(talk(p[0]!.line.path) ?? "none").not.toBe(talk(parts[i - 1]!.at(-1)!.line.path)); });
   });
 
-  it("may not touch the goal, or drop a line the conversation needs", async () => {
+  it("may not drop a line the conversation needs", async () => {
     const s = game();
     const seen: Seen[] = [];
-    const rows = rowsOf(s);
-    const choice = rows.find((r) => r.line.kind === "choice")!;
-    const goal = rows.find((r) => r.line.kind === "goal")!;
-    const fixes = await editText({ models: scripted(seen, () => ({ lines: [{ line: choice.n, why: "", text: "" }, { line: goal.n, why: "", text: "Win." }] })), timeoutMs: 1000 }, s, "edit", { label: "text_editor" });
+    const choice = rowsOf(s).find((r) => r.line.kind === "choice")!;
+    const fixes = await writeLines({ models: scripted(seen, () => ({ lines: [{ line: choice.n, text: "" }] })), timeoutMs: 1000 }, s, { label: "text_rewrite" });
     expect(fixes).toEqual({});
     expect(seen.length).toBeGreaterThan(0);
-    expect(seen.map((c) => c.user).join("\n")).not.toContain(`${goal.n}. goal [`);
+  });
+
+  it("reads the game cold: the speaker and the words, and none of the facts", async () => {
+    const s = game();
+    const seen: Seen[] = [];
+    const line = rowsOf(s).find((r) => r.line.kind === "dialogue")!;
+    const found = await coldRead({ models: scripted(seen, () => ({ lines: [{ line: line.n, fault: "clerk" }, { line: 9999, fault: "lost" }] })), timeoutMs: 1000 }, s);
+    expect([...found.keys()]).toEqual([line.line.path]);
+    expect(found.get(line.line.path)![0]).toContain("react");
+    expect(seen[0]!.user).toMatch(new RegExp(`${line.line.speaker}[^:]*: `));
+    expect(seen[0]!.user).toContain(line.line.text);
+    expect(seen[0]!.user).not.toContain("opens the talk");
   });
 
   it("rewrites a whole game in a bounded number of calls and keeps how it plays", async () => {
     const base = bundle("2026-12-16/bundles/dry-gulch");
     const seen: Seen[] = [];
-    const done = await rewriteText(scripted(seen, () => ({ lines: [], events: [], people: [] })), base, { style: { voice: "plain", density: "lean" }, seed: "x" });
-    expect(seen.length).toBeLessThanOrEqual(1 + 3 + 1 + 3 + 1);
+    const done = await rewriteText(scripted(seen, () => ({ lines: [], breath: "", events: [], people: [], tips: [] })), base, { style: { voice: "plain", density: "lean" }, seed: "x" });
+    expect(seen.length).toBeLessThanOrEqual(1 + 3 + 2 + 2 + 1);
     expect(done.spec.quests.map((q) => q.stages.map((s) => s.objective))).toEqual(base.quests.map((q) => q.stages.map((s) => s.objective)));
     expect(done.spec.meta.text).toEqual({ voice: "plain", density: "lean", rules: TEXT_RULES });
   });

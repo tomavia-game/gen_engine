@@ -4,7 +4,7 @@ import { forEachActionList, staticCheck, textKinds } from "@gen/verify";
 import { applyTextFixes, keyForPath, setText } from "./keys";
 import { fallback } from "./stale";
 import { enforcePlainText } from "./templates";
-import { canLeaveOut, engineItemText, plainReply, settleWhole } from "./whole";
+import { canLeaveOut, engineItemText, plainReply, settleWhole, spareSlots } from "./whole";
 import { bundle, sampleGames, written } from "./written.testkit";
 
 const whole = (spec: GameSpec, density: "lean" | "bare" = "lean"): GameSpec => {
@@ -95,5 +95,29 @@ describe("a game under the whole-sentence rules", () => {
     const line = fallback(s, "dialogues[0].nodes[0].text");
     expect(line).toBe(plainReply("dialogues[0].nodes[0].text"));
     expect(fallback(s, "quests[0].desc")).toBe("");
+  });
+});
+
+describe("slots spared before a game is written again", () => {
+  const talk = (over: Partial<ReturnType<typeof bundle>["dialogues"][number]>) => {
+    const s = bundle("2026-12-16/bundles/tide-knight");
+    const d = { ...structuredClone(s.dialogues[0]!), ...over };
+    s.dialogues = [d, ...s.dialogues.slice(1)];
+    return { s, d };
+  };
+  const node = (id: string, text: string, next = "end") => ({ id, who: "granny_kelpie", text, emote: "", next, choices: [], do: [] }) as unknown as ReturnType<typeof bundle>["dialogues"][number]["nodes"][number];
+  const flag = (ref: string, op: "is" | "not") => [{ test: "flag", ref, op, n: 0 }] as ReturnType<typeof bundle>["dialogues"][number]["starts"][number]["if"];
+
+  it("lets the first meeting answer again in place of a later visit", () => {
+    const { s, d } = talk({ nodes: [node("first", "They took the light."), node("later", "Hello again.")], starts: [{ node: "first", if: flag("met_granny", "not") }, { node: "later", if: [] }] });
+    spareSlots(s);
+    expect(d.starts).toEqual([{ node: "first", if: [] }]);
+    expect(d.nodes.map((n) => n.id)).toEqual(["first"]);
+  });
+
+  it("keeps a reaction to what the player chose, and drops a line for having met", () => {
+    const { s, d } = talk({ nodes: [node("sorry", "You let him go."), node("again", "Hello again."), node("first", "They took the light.")], starts: [{ node: "sorry", if: flag("chose_mercy", "is") }, { node: "again", if: flag("met_granny", "is") }, { node: "first", if: [] }] });
+    spareSlots(s);
+    expect(d.nodes.map((n) => n.id)).toEqual(["sorry", "first"]);
   });
 });

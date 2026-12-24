@@ -4,6 +4,8 @@ import {
 } from "@gen/spec";
 import { GENERIC_WORDS, namedEntities, type PlainIssue } from "./text";
 import { forEachActionList } from "./view";
+import { goalHurtsInnocent } from "./foes";
+import { opensWithMyself, paperTalk, reasonTails, repeatsSelf, sharedFrames, teachesFight } from "./habits";
 import { beyondRhythm, overusedTitle, repeatedPhrases, tooEven, retoldLines, restatesName, signsHint, signsIn, signsMessage, type Sign, type SignHit } from "./signs";
 
 type Spec = GameSpec;
@@ -185,6 +187,8 @@ export function signsFor(kind: TextKind, text: string, names: readonly string[],
   return signsIn(text, { names, spoken }).filter((h) => passes(h.sign));
 }
 
+const saysOnlyStep = (goal: string, names: readonly string[]) => wordCount(maskTextNames(goal, names)) <= 4;
+
 function introducesSelf(text: string, speaker: string): boolean {
   const names = [speaker, ...speaker.split(/\s+/).filter((w) => w.length > 2)].map((n) => n.replace(/[^\p{L}\p{N} '-]/gu, ""));
   return new RegExp(`\\b(?:I['’]m|I am|my name is|my name's|name's|it['’]s|this is|call me) (?:${names.join("|")})\\b`, "iu").test(text);
@@ -203,6 +207,18 @@ function lineIssues(spec: Spec, lines: readonly KindedText[], names: readonly st
   for (const i of beyondRhythm(said.map((l) => l.text))) {
     out.push({ code: "text.rhythm", path: said[i]!.path, message: `"${said[i]!.text}" is one more line made of short clipped sentences, and this game has too many of them.`, hint: "Join the thoughts into one ordinary sentence, or say only one of them." });
   }
+  const spoken = said.map((l) => l.text);
+  const flag = (code: PlainIssue["code"], rows: readonly number[], is: string, hint: string) => rows.forEach((i) => out.push({ code, path: said[i]!.path, message: `"${spoken[i]}" ${is}`, hint }));
+  flag("text.reasons", reasonTails(spoken), "is one more line with its reason attached.", "Leave the reason out. Say what the speaker wants or feels.");
+  flag("text.paperwork", paperTalk(spoken, names), "is one more line about papers or an office.", "Say what was done to somebody.");
+  flag("text.same_shape", opensWithMyself(spoken), "is one more line that starts with \"I\".", "Start with the player or with the person it is about.");
+  flag("text.retold", repeatsSelf(said, names), "says again what the same person has said before.", "Say what has changed for them, or leave the line out.");
+  for (const f of sharedFrames(said, names)) flag("text.same_shape", [f.line], `opens with "${f.frame}", like other people in this game.`, "Let this person start in their own way.");
+  said.forEach((l, i) => { if (l.kind === "boss" && teachesFight(l.text)) flag("text.coaches", [i], "explains the fight.", "Say what this boss wants, fears or resents."); });
+  const goal = lines.find((l) => l.kind === "goal")?.text ?? "";
+  const hurt = goalHurtsInnocent(spec, goal);
+  if (hurt) out.push({ code: "text.goal_unfit", path: "text.goal", message: `The goal "${goal}" has the player defeat ${hurt}, who means no harm.`, hint: "Say catch, calm, save or stop." });
+  else if (goal && saysOnlyStep(goal, names)) out.push({ code: "text.goal_unfit", path: "text.goal", message: `The goal "${goal}" does not say what winning is for.`, hint: "Add who is saved, freed or avenged by it, in the same sentence." });
   for (const i of retoldLines(said.map((l) => l.text), names)) {
     out.push({ code: "text.retold", path: said[i]!.path, message: `"${said[i]!.text}" tells again what somebody has already said.`, hint: "Say something nobody has said yet, or leave the line out." });
   }

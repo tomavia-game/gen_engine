@@ -236,6 +236,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     regions: (brief.regions ?? []).map((r) => r.name).slice(0, 8),
     notes: [brief.twist, brief.fantasy].filter(Boolean).map((n) => clip(n, 90)),
   };
+  run.premise = brief.story;
   await run.progress("brief", "done", 20, { reveal });
   await checkAfterBrief(run, pace, startedAt, paceLog);
   const extras = stageBriefExtras(run, brief).then(async (x) => {

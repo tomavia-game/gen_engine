@@ -1,6 +1,6 @@
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, wholeSentences, writtenTextStyle, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
-import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, keptTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, foeKind, GOAL_VERB, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, keptTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { RUN_TRUTH } from "./loops";
@@ -62,12 +62,14 @@ function shortStep(spec: Spec, o: Objective, form: PhraseForm): string {
 
 export const stepText = (spec: Spec, o: Objective): string => stepPhrase(spec, o, formOf(spec));
 
+const either = (spec: Spec, whole: string, old: string) => (wholeSentences(spec.meta.text) ? whole : old);
+
 export function stepPhrase(spec: Spec, o: Objective, form: PhraseForm = LONG_FORM): string {
   if (form.place === false) return shortStep(spec, o, form);
   const t = targetOf(spec, o);
   const n = Math.max(1, o.n || 1);
   switch (o.type) {
-    case "talk": return t.name ? `Talk to ${mid(t.name)}${at(spec, t.place, t.name)}` : "Talk to the townsfolk";
+    case "talk": return t.name ? `Talk to ${mid(t.name)}${at(spec, t.place, t.name)}` : either(spec, "Talk to somebody here", "Talk to the townsfolk");
     case "reach": return t.name ? (t.kind === "landmark" ? `Reach ${the(t.name)}${at(spec, t.place, t.name)}` : `Reach ${placeInSentence(t.name)}`) : "Reach the exit";
     case "collect": return t.name ? `Find ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Find the lost items";
     case "deliver": {
@@ -78,14 +80,14 @@ export function stepPhrase(spec: Spec, o: Objective, form: PhraseForm = LONG_FOR
       if (t.kind === "boss") return `Defeat ${bossSay(spec, { id: t.id, name: t.name })}${at(spec, t.place, t.name)}`;
       return t.name ? `Defeat ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Defeat the enemies";
     case "activate": return t.name ? `Use ${the(t.name)}${at(spec, t.place, t.name)}` : "Use the switches";
-    case "defend": return t.name ? `Defend ${the(t.name)}${at(spec, t.place, t.name)}` : "Defend your post";
+    case "defend": return t.name ? `Defend ${the(t.name)}${at(spec, t.place, t.name)}` : either(spec, "Hold them off", "Defend your post");
     case "clear": return t.name ? `Clear the enemies ${inPlace(t.name)}` : "Clear the enemies";
     case "survive": return "Survive until the end";
     case "choice": {
       const who = chooserOf(spec, o.ref);
-      return who ? `Talk to ${mid(who.name)}${at(spec, who.place, who.name)} and choose` : "Decide what to do";
+      return who ? `Talk to ${mid(who.name)}${at(spec, who.place, who.name)} and choose` : either(spec, "Make your choice", "Decide what to do");
     }
-    default: return openStepPhrase(spec, o) || "Press on";
+    default: return openStepPhrase(spec, o) || either(spec, "Keep going", "Press on");
   }
 }
 
@@ -96,12 +98,16 @@ function chooserOf(spec: Spec, flag: string): { name: string; place: string } | 
   return { name: npc.name, place: spec.regions.find((r) => r.id === npc.region)?.name ?? "" };
 }
 
+const goalVerb = (spec: Spec, b: Spec["bosses"][number]) => GOAL_VERB[foeKind({ name: b.name, title: b.title, looks: b.look.tags })];
+
 function shortGoal(spec: Spec): string {
   const w = spec.win;
   const boss = w.kind === "boss" ? spec.bosses.find((x) => x.id === w.ref) : undefined;
-  if (boss) return `Defeat ${bossSay(spec, boss)}.`;
+  if (boss) return wholeSentences(spec.meta.text) ? `${goalVerb(spec, boss)} ${bossSay(spec, boss)}.` : `Defeat ${bossSay(spec, boss)}.`;
   if (w.kind === "survive") return "Survive until the end.";
   const task = goalStage(spec);
+  const foe = wholeSentences(spec.meta.text) && task?.objective.type === "defeat" ? spec.bosses.find((b) => b.id === task.objective.ref) : undefined;
+  if (foe) return `${goalVerb(spec, foe)} ${bossSay(spec, foe)}.`;
   return `${task ? stepPhrase(spec, task.objective, { place: false }) : `Reach ${the(spec.regions[spec.regions.length - 1]?.name ?? "the end")}`}.`;
 }
 
@@ -197,7 +203,7 @@ export function shopLine(spec: Spec, npcId: string): string {
 export function foeLine(spec: Spec, npcId: string): string {
   const npc = spec.npcs.find((n) => n.id === npcId);
   if (!npc) return "";
-  if (writtenTextStyle(spec)) return "You shouldn't have come here.";
+  if (writtenTextStyle(spec)) return either(spec, "Leave now, or I'll make you.", "You shouldn't have come here.");
   const boss = spec.bosses.find((b) => bossIsPerson(b, [npc]));
   const lair = boss && spec.regions.find((r) => r.boss === boss.id);
   if (lair) return `I wait ${inPlace(lair.name)}. Come and try.`;
