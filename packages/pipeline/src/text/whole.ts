@@ -1,5 +1,5 @@
-import { wholeSentences, wordCount, type GameSpec, type Item, type TextKind } from "@gen/spec";
-import { dropName, forEachActionList, gameNames, isFiller, namedAgain, namesPhrase, restatesName, retoldLines, signsFor, textKinds, writtenLimits, type KindedText } from "@gen/verify";
+import { bossIsPerson, wholeSentences, wordCount, type GameSpec, type Item, type TextKind } from "@gen/spec";
+import { cannotSpeak, dropName, forEachActionList, gameNames, isFiller, namedAgain, namesPhrase, restatesName, retoldLines, signsFor, textKinds, writtenLimits, type KindedText } from "@gen/verify";
 import { setText } from "./keys";
 
 type Spec = GameSpec;
@@ -54,7 +54,7 @@ const NEVER_LEFT_OUT = /^(?:regions\[\d+\]\.intro|upgrades\[\d+\]\.desc)$/;
 
 const PASSING: ReadonlySet<TextKind> = new Set(["bark", "smallTalk", "call"]);
 
-const PLAIN_REPLIES = ["Sorry, I can't stop to talk just now.", "Can we talk later? I've got my hands full here.", "I won't keep you, and I've got work to finish myself."] as const;
+const PLAIN_REPLIES = ["Can we talk about this later?", "Not now, please.", "Please go. It isn't safe here."] as const;
 
 export function plainReply(path: string): string {
   return PLAIN_REPLIES[[...path].reduce((n, c) => n + c.charCodeAt(0), 0) % PLAIN_REPLIES.length]!;
@@ -70,11 +70,66 @@ function canDropNode(d: Dialogue, n: Node): boolean {
 }
 
 export function canLeaveOut(spec: Spec, line: KindedText): boolean {
+  const boss = /^bosses\[(\d+)\]\.intro$/.exec(line.path);
+  if (boss && bossIsPerson(spec.bosses[Number(boss[1])]!, spec.npcs)) return false;
   if (LEAVE_OUT.has(line.kind) && !NEVER_LEFT_OUT.test(line.path)) return true;
   const m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]\.text$/.exec(line.path);
   const d = m ? spec.dialogues[Number(m[1])] : undefined;
   const node = d?.nodes[Number(m?.[2])];
   return !!d && !!node && canDropNode(d, node);
+}
+
+const ACQUAINTED = /^(?:met|talked|spoke|seen|visited)_/;
+const metFlag = (c: Dialogue["starts"][number]["if"][number]) => c.test === "flag" && ACQUAINTED.test(c.ref);
+export const hasNotMet = (list: Dialogue["starts"][number]["if"]): boolean => list.length > 0 && list.every((c) => metFlag(c) && c.op === "not");
+const onlyRemembers = (d: Dialogue) => d.nodes.every((n) => [...n.do, ...n.choices.flatMap((c) => c.do)].every((a) => a.do === "set_flag"));
+
+function firstWordsAgain(d: Dialogue): number {
+  const first = d.starts.find((s) => hasNotMet(s.if));
+  const later = d.starts.find((s) => !s.if.length);
+  const node = d.nodes.find((n) => n.id === later?.node);
+  if (!first || !node || node.choices.length || !ENDS.has(node.next) || !onlyRemembers(d)) return 0;
+  d.starts = [...d.starts.filter((s) => s !== first && s !== later), { ...first, if: [] }];
+  if (!d.starts.some((s) => s.node === node.id) && !d.nodes.some((n) => n.next === node.id || n.choices.some((c) => c.next === node.id))) d.nodes = d.nodes.filter((n) => n !== node);
+  return 1;
+}
+
+const DONE_LINES = { regional: 1, open: 3 } as const;
+const STRANGERS = 2;
+
+export function spareSlots(spec: Spec): number {
+  let spared = 0;
+  const clear = (n: Node) => { n.text = ""; spared++; };
+  for (const d of spec.dialogues) {
+    spared += firstWordsAgain(d);
+    const answers = new Set(d.nodes.flatMap((n) => n.choices.map((c) => c.next)));
+    const heads = new Set(d.starts.map((s) => s.node));
+    for (const n of d.nodes) if (!heads.has(n.id) && !answers.has(n.id) && canDropNode(d, n)) clear(n);
+    let done = 0;
+    for (const s of d.starts) {
+      const n = d.nodes.find((x) => x.id === s.node);
+      if (!n?.text || !s.if.length || !canDropNode(d, n) || s.if.some((c) => c.test === "flag" && !metFlag(c))) continue;
+      if (s.if.some((c) => c.op === "done") && done < DONE_LINES[spec.open ? "open" : "regional"]) done++;
+      else clear(n);
+    }
+  }
+  for (const q of spec.quests) if (q.desc.trim()) { q.desc = ""; spared++; }
+  let strangers = 0;
+  for (const n of spec.npcs) {
+    if (n.dialogue || !n.barks?.length) continue;
+    const keep = strangers < STRANGERS ? 1 : 0;
+    spared += Math.max(0, n.barks.length - keep);
+    n.barks = n.barks.slice(0, keep);
+    strangers += keep;
+  }
+  for (const p of spec.peds ?? []) {
+    const keep = p.lines?.length && strangers < STRANGERS ? 1 : 0;
+    spared += Math.max(0, (p.lines?.length ?? 0) - keep);
+    if (p.lines) p.lines = p.lines.slice(0, keep);
+    strangers += keep;
+  }
+  dropEmptyText(spec);
+  return spared;
 }
 
 function dropEmptyNodes(spec: Spec): number {
@@ -110,6 +165,24 @@ export function dropEmptyText(spec: Spec): void {
   spec.rules = spec.rules.filter((r) => r.do.length);
 }
 
+const ASIDE_IN_CHOICE = /\s*\([^)]*\)\s*$/;
+
+function hush(spec: Spec): void {
+  for (const b of spec.bosses) {
+    if (!cannotSpeak(spec, b)) continue;
+    b.intro = "";
+    b.defeat = "";
+    for (const ph of b.phases) ph.bark = "";
+  }
+}
+
+function plainChoices(spec: Spec): void {
+  for (const d of spec.dialogues) for (const n of d.nodes) {
+    const plain = n.choices.map((c) => c.text.replace(ASIDE_IN_CHOICE, "").trim());
+    if (new Set(plain).size === plain.length && plain.every((t) => wordCount(t) > 0)) n.choices.forEach((c, i) => { c.text = plain[i]!; });
+  }
+}
+
 export const OPENING_STEP = /^(?:your goal|first\b|the first step|you start|start in|talk to|go to|head to|defeat|collect|find|reach)\b/i;
 
 function straighten(spec: Spec): void {
@@ -127,6 +200,8 @@ export function settleWhole(spec: Spec): string[] {
     if (before !== text && setText(spec, path, text)) out.push(`${path}: ${why}`);
   };
   straighten(spec);
+  hush(spec);
+  plainChoices(spec);
   const intro = spec.text.intro.filter((l) => l.trim() && !OPENING_STEP.test(l)).slice(0, limits.introLines);
   if (intro.length !== spec.text.intro.length) out.push(`text.intro: ${spec.text.intro.length} lines, ${intro.length} kept`);
   spec.text.intro = intro;

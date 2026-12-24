@@ -80,9 +80,9 @@ export const TEXT_LIMITS: Record<Exclude<TextDensity, "full">, TextLimits> = {
 export const SENTENCE_LIMITS: Record<Exclude<TextDensity, "full">, TextLimits> = {
   lean: {
     byKind: {
-      goal: L(18), tagline: L(22), synopsis: L(45, 3), intro: L(26, 2), questTitle: L(7), questDesc: L(24, 2), stage: L(10),
-      dialogue: L(36, 3), choice: L(10), bark: L(18, 2), smallTalk: L(18, 2), banner: L(7), toast: L(12), sign: L(18, 2), item: L(16, 2),
-      boss: L(20, 2), ending: L(36, 3), note: L(28, 4), call: L(28, 3), actTitle: L(6), actIntro: L(22, 2),
+      goal: L(22), tagline: L(22), synopsis: L(40, 3), intro: L(22, 2), questTitle: L(8), questDesc: L(16), stage: L(10),
+      dialogue: L(32, 3), choice: L(10), bark: L(16, 2), smallTalk: L(16, 2), banner: L(7), toast: L(12), sign: L(14, 2), item: L(16, 2),
+      boss: L(16, 2), ending: L(28, 2), note: L(28, 3), call: L(24, 2), actTitle: L(6), actIntro: L(18, 2),
     },
     introLines: 1,
     turns: 2,
@@ -91,8 +91,8 @@ export const SENTENCE_LIMITS: Record<Exclude<TextDensity, "full">, TextLimits> =
   },
   bare: {
     byKind: {
-      goal: L(18), tagline: L(22), synopsis: L(30, 2), intro: L(0, 0), questTitle: L(7), questDesc: L(0, 0), stage: L(10),
-      dialogue: L(24, 2), choice: L(8), bark: L(14), smallTalk: L(14), banner: L(7), toast: L(12), sign: L(14), item: L(14),
+      goal: L(22), tagline: L(22), synopsis: L(30, 2), intro: L(0, 0), questTitle: L(8), questDesc: L(0, 0), stage: L(10),
+      dialogue: L(22, 2), choice: L(8), bark: L(14), smallTalk: L(14), banner: L(7), toast: L(12), sign: L(14), item: L(14),
       boss: L(14), ending: L(22, 2), note: L(24, 3), call: L(18, 2), actTitle: L(6), actIntro: L(0, 0),
     },
     introLines: 0,

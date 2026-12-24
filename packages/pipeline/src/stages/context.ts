@@ -43,6 +43,7 @@ export interface Run {
   creatorNotes?: string;
   lessons?: Lesson[];
   story?: StoryOut | null;
+  premise?: string;
   references?: ReferencePack | null;
   referenceCheck?: ReferenceCheckSummary;
   takenNames?: string[];

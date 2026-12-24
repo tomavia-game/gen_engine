@@ -47,6 +47,7 @@ async function main() {
     if (!done.lines.rewritten) throw new Error(`${name}: the model wrote no lines, so nothing was saved`);
     writeFileSync(path.join(outDir, `${name}.json`), JSON.stringify({ ...raw, spec: done.spec }));
     writeFileSync(path.join(outDir, `${name}.txt`), dumpText(done.spec));
+    writeFileSync(path.join(outDir, `${name}-people.txt`), `${done.people}\n`);
     const key = keys[i];
     if (setDir && key) writeFileSync(path.join(setDir, `${key}.json`), `${JSON.stringify(done.spec, null, 1)}\n`);
     report.push({ style: name, words: done.words.after, lines: done.lines, issues: done.left, usd: Number(meter.usd.toFixed(3)) });

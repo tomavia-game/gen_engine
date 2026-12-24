@@ -34,6 +34,13 @@ describe("skills bundle", () => {
     expect(getSkill("plain-game-language").body).toMatch(/## Checklist/);
   });
 
+  it("puts the stakes in front of every stage that decides the story", () => {
+    const { body } = getSkill("story-stakes");
+    expect(body).toMatch(/^## Rules$/m);
+    expect(quotedExamples(body, "After").length).toBeGreaterThanOrEqual(4);
+    for (const st of ["brief", "brief_open", "story", "missions"] as const) expect(stageSkills(st, true), st).toContain('<skill name="story-stakes">');
+  });
+
   it("writes every After line of a writing skill as one quoted line, so the checks below read it", () => {
     for (const n of ["plain-game-language", ...WRITING_SKILLS]) {
       const { body } = getSkill(n);

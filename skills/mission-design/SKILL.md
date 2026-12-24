@@ -1,6 +1,6 @@
 ---
 name: mission-design
-description: Use when writing the missions of an open-world game: each mission's title, description, giver, act, reward, stages, objective types (including tail, discover, tame, job and buy), timers, fail conditions, stealth, begin actions and calls. One verb per stage, three to five stages for a story mission, a title that names what is different about this job, and a description that is one plain sentence of why.
+description: Use when writing the missions of an open-world game: each mission's title, description, giver, act, reward, stages, objective types (including tail, discover, tame, job and buy), timers, fail conditions, stealth, begin actions and calls. One verb per stage, three to five stages for a story mission, a title that names what is different about this job, and a description that says who is in trouble, or nothing.
 ---
 
 # Mission design
@@ -36,10 +36,10 @@ A mission is a short job with a clear shape: someone asks, the player does a few
 5. **Fail conditions the player can see coming.** `npc_dies` for escorts, `vehicle_wrecked` for the vehicle the stage is about, `target_escapes` for chases, `time_out` with a timer. At most one fail condition per stage, two for a finale.
 6. **Stealth is taught before it is tested.** A stage with fail `spotted` says so in its line ("without being seen"), and the player has the `sneak` ability before it (from the start, or given by an earlier mission). Put at most one stealth stage and one tail in a mission, and follow them with something loud or quiet, never another stealth stage.
 7. **Begin actions set the stage up, and are safe to run twice** (they run again on retry): spawn the target vehicle, give the race car, raise the wanted level. One begin action per stage, plus at most one call.
-8. **A call is news, not the step.** A stage's call is one line in the voice of a living giver, an ally or the rival: "That van belongs to my cousin, so please bring it back without any holes in it." The engine shows the step.
+8. **A call is news, not the step.** A stage's call is one line in the voice of a living giver, an ally or the rival: "They've seen you! Two cars, right behind you." The engine shows the step.
 9. **Text leaves the instructions to the engine.**
    - Title: a name for the job, not an order: "Bread for the Night Shift".
-   - Description: one sentence of why, never the stages again: "The bakery owes Mrs Dvorak for a new gearbox, and it has a van."
+   - Description: usually empty; otherwise one short sentence of who is in trouble: "They took Mrs Dvorak's son in that van."
    - Stage line: a verb and the target's exact name, with no place and no reason: "Steal the Bread Van", "Follow the Courier without being seen", "Tame a Ridge Goat". Keep a count.
    - The giver's offer: one to three whole sentences in the game's voice, with a reason or a price and one detail that belongs to them. They promise only the reward the mission gives.
 10. **References are ids that exist:** vehicles, npcs, landmarks, items, blocks, enemies, animals, jobs and properties from the game. A target a stage needs must exist or be spawned by its begin action. Nothing a story mission needs sits inside a generated building.
@@ -55,7 +55,7 @@ A mission is a short job with a clear shape: someone asks, the player does a few
 - [ ] Every vehicle, npc or animal the stage needs exists or is spawned by its begin action?
 - [ ] `job`, `buy`, `tame` and `discover` only where the game has what they need by then?
 - [ ] Calls are one line of news or a taunt, never the step?
-- [ ] Title names something particular to this job, description is one sentence of why, stage lines are verb and target?
+- [ ] Title names something particular to this job, description is empty or says who is in trouble, stage lines are verb and target?
 
 ## Examples
 
@@ -68,6 +68,6 @@ A mission is a short job with a clear shape: someone asks, the player does a few
 - Before: a `buy` stage in the first mission, for a place that costs more than the story has paid.
   After: in act two, after a side job opens: "Buy the Net Loft" (`buy`, ref net_loft, price tier 2).
 - Before (call): "Go to the Exchange and chase the runner."
-  After (call): "He has my account book under his jacket. If you get it back, you don't owe me anything."
+  After (call): "That's him, in the red jacket! He shot my partner."
 - Before (description): "Reach the Grand Hotel in Bank Hill, then talk to the porter at the Grand Hotel."
-  After (description): "The police captain can't be seen asking for this, so he has asked his barber to."
+  After (description): "The porter let the killer in."

@@ -38,7 +38,7 @@ An open world is one seamless map made of districts. Players find their way by n
 11. **Roofs need climbing.** Walkable roofs only when the player has `climb` from the start or from an early mission.
 12. **Nothing the story needs goes in a generated building or a stash.** Loot is money, ammo, food, heals or materials, never a key or a quest item. A mission target sits at a named landmark.
 13. **One collectible** (an item of kind `collectible`) hidden around the world and counted on screen: name it as a set ("Brass Gull Pins"), and give it a reward in a side mission or a rule if any.
-14. **Notes are short reads,** items of kind `note` whose description is the text: at most three short sentences in a character's hand that add to the story or point at a place ("The guard on the east gate has his dinner at nine and never locks up. Bring the big ladder."). A note may set a flag, never hold the only copy of a step.
+14. **Notes are short reads,** items of kind `note` whose description is the text: at most three short sentences in a character's hand that add to the story or point at a place ("The guard on the east gate is my cousin, and he will look away at midnight."). A note may set a flag, never hold the only copy of a step.
 15. **A `discover` stage needs what it asks for:** enough landmarks of the place kind it names (home excluded), or secrets or interiors for `secret`.
 
 ## Checklist
@@ -62,4 +62,4 @@ An open world is one seamless map made of districts. Players find their way by n
 - Before: a landmark called "The Place Where It Happened".
   After: "the Water Tower" (`tower`): the player can be told "Drive to the Water Tower in Prawn Quay".
 - Before (a note): "They know. The water remembers. It always remembers."
-  After (a note): "The guard on the east gate has his dinner at nine and never locks up. Bring the big ladder."
+  After (a note): "The guard on the east gate is my cousin, and he will look away at midnight."

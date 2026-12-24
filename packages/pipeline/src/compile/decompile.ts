@@ -28,7 +28,7 @@ export function decompile(spec: GameSpec): {
   };
   const brief: BriefOut = {
     title: spec.meta.title, tagline: spec.meta.tagline, tone: spec.meta.tone, minutes: spec.meta.minutes, difficulty: spec.meta.difficulty,
-    fantasy: spec.brief.fantasy, loop: spec.brief.loop, twist: spec.brief.twist, twistMechanics: "",
+    story: spec.meta.synopsis, fantasy: spec.brief.fantasy, loop: spec.brief.loop, twist: spec.brief.twist, twistMechanics: "",
     player: { name: spec.player.name, concept: "", lookTags: spec.player.look.tags, startAbilities: spec.player.abilities, laterAbilities: [] },
     weapons: spec.weapons.map((w) => ({ name: w.name, kind: w.kind, role: w.id === spec.player.primary ? "primary" : "secondary" })),
     items: spec.items.map((i) => ({ name: i.name, kind: i.kind, purpose: i.desc })),

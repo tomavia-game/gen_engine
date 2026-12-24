@@ -5,70 +5,52 @@ description: The house voice under every piece of player-facing game text. Use w
 
 # The house voice
 
-## What text is for
+The engine already shows the step, the place, the button and the price. Your words carry only what it cannot: who is in trouble, who did it, and how these people feel about it and about the player.
 
-The engine already tells the player what to do. The tracker names the step, a marker stands on the place, a prompt shows the button, and the shop lists its goods and prices. All of that comes from the game's data and it is always right.
-
-So you never write instructions. You write the few things the screen cannot show: who somebody is, what they want and why, what happened before the player came, and what is different now.
-
-**Write fewer lines, and make each one a normal, complete, clear sentence that a person would say, about something particular to this game.** An empty slot is a good answer. A short puzzling line is a bad one.
+**Few lines. Each one short, clear on its own, and said by somebody who wants something.**
 
 ## Rules
 
-1. **Whole sentences.** Keep "the", "a", "my" and "is". Join thoughts with "and", "but", "so", "because", "if", "when". A one-word answer or a "Thanks." is fine where a person would say it. A row of clipped sentences is not.
-2. **Clear the first time.** A player who has skipped everything so far should still know what this person means. If a line needs the plot to make sense, put the missing piece in or drop the line.
-3. **Particular, and about the matter in hand.** What happened, who did it, how much, which day, what the letter said. The detail sits inside what the person is telling you and never off to one side of it: no remarks about kettles, buttons, weather or relatives that have nothing to do with the job. It must fit what the player can see, and it must not promise a rule, reward or place the game lacks.
-4. **Nobody recites the step.** "Take the van to the garage on Rope Street" is the tracker's line. The person says why the van matters to them.
-5. **Few names.** Two or three of the game's names in a spoken line at most, spelled the way the game spells them. Never a target, its building and its district in one sentence. Call a thing by the same name every time.
-6. **No theatre.** Nobody greets the player with a title, narrates the mood, speaks in proverbs, hints at secrets or ends on a wisecrack.
-7. **Nothing about the screen**: no markers, map, buttons or controls.
-8. **Say the danger, the price and the deadline straight** when only this line can carry them.
-9. **Most lines are ordinary.** One odd or funny line in a scene is worth more than six.
-10. No existing games, characters or franchises, named or quoted.
+1. **One idea a line.** Most spoken lines are one or two short sentences, 8 to 20 words in all. A first meeting may take three. A return visit or a boss gets one sentence of about ten words.
+2. **A stranger understands it.** Somebody who hears only this line, with nothing before it, knows what it means. Say "my brother", not "he"; "the man who runs the docks", not a name nobody has heard. If a line needs an earlier line, an unseen object or an unexplained plan, drop it.
+3. **People react.** They ask, refuse, beg, blame, thank, threaten, change their mind. They do not give evidence. Leave out the reason when the listener knows it or can guess it: most lines need no "because" and no "so".
+4. **A detail earns its place** when it changes what the player thinks of somebody, feels or does next. Use it once. Gloves, kettles, weather, tools and small mishaps are not character.
+5. **Whole sentences, everyday words.** Keep "the", "a" and "my". Short is not clipped: "They took my son" is short; "Son's gone" is a telegram.
+6. **Nobody recites the step,** names a place and its district, or talks about markers, buttons and shops.
+7. **People differ.** Each has their own temper, length and habit of speech. One frame ("I'd like to", "I used to", "I've got", "I'll") belongs to one person at most.
+8. **An empty slot is a good answer.** No line that restates a title, repeats a speech or fills a gap.
+9. No existing games, characters or franchises, named or quoted.
 
-The prompt gives a ceiling in words for each kind of text. It is there so the line fits the screen. If a thought does not fit, choose a smaller thought. Never squeeze words out of a sentence to get under.
+The prompt gives a ceiling in words for each kind of text. If a thought does not fit, choose a smaller thought. Never drop little words to get under.
 
 ## What the game itself says
 
-Goals, stage lines, toasts, banners and item text are the game speaking and not a character. They are plain in every voice.
-
-- Goal: one sentence with how the game is won, in the game's names. "Catch the night bus before the depot closes."
-- Stage line: a verb and the target, with "the" or "a" where English wants it. "Fix the Pump".
-- Banner on entering a region: the region's name and nothing else.
-- Toast: what changed, if the player could not see it change. "The mill gate is open."
-- Item text: what it does, or nothing.
-
-## The voice
-
-The prompt names one voice for the game. It says what people in this world notice and care about. Two people in the same voice still differ in what they know, want and worry about. They never differ by having fewer words.
+Goals, stage lines, toasts, banners and item text are plain in every game. A stage line is a verb and the target ("Free the Prisoners"). A region banner is the region's name. A toast says what changed out of sight ("The mill gate is open."). An item says what it does, or nothing.
 
 ## Before and after
 
-Real lines from generated games, then lines a person might say. The names and facts in these examples are taken. Never use them.
+Never use these lines, their names or their facts.
 
-- Quest-giver.
-  Before: "Five scrap buys a pistol. The first bullet's for someone I know."
-  After: "I'll sell you the pistol for five pieces of scrap. I want it out of the house before my son finds where I keep it."
-- Quest-giver, first job.
-  Before: "That door won't hold tonight. There's scrap all down Rope Street."
-  After: "The hinges on that door went last night, and I've got nothing here to fix them with."
-- Somebody who saw something.
-  Before: "I never left my room. Ask the porter."
-  After: "I was in my room all night with a bad tooth. The porter brought me ice at about two, so you can ask him."
-- Repeat visit.
-  Before: "Still waiting. Clock's running."
-  After: "Did you find it? The buyer rang again, and I told him Thursday."
-- Seller.
-  Before: "Scrap on the counter first."
-  After: "Sorry, I can't do credit any more. The last crew who asked for it never came back."
-- Rival on the phone.
-  Before: "Clever. My men hold your brother now."
-  After: "Your brother is here with me. Nobody has touched him. He goes home when I get my book back."
+- Somebody with a job for you.
+  Before: "The freight office charged me for delivery. They haven't got my signature for it."
+  After: "They robbed me twice this month. Next time I want you behind the door."
+- A first meeting.
+  Before: "I keep the shop open late these days, because the crews take longer to get in."
+  After: "You're the driver? You look about twelve. My daughter is on that bus, so please be good at this."
+- A return visit.
+  Before: "I had time to check every line this morning. I'll stay out here a bit longer tomorrow."
+  After: "Is she alive?"
+- Somebody scared.
+  Before: "A loose wick is easier to fix here at the counter."
+  After: "Please don't open that door again. I can still hear them."
+- Somebody who blames you.
+  Before: "He says Sunday, but he doesn't know I've already moved the table."
+  After: "My crew trusted you, and three of them are in hospital."
 
 ## Checklist
 
-- [ ] Would the player lose anything if this line were gone?
-- [ ] Is it a whole sentence that is clear the first time?
-- [ ] Does it tell the player something about this story they did not know?
-- [ ] Would this person really say it out loud?
-- [ ] Read ten lines in a row: do they share a shape, a length or a trick? Do ten people grumble?
+- [ ] Clear to somebody who hears only this line?
+- [ ] Does the speaker want, fear or resent something in it?
+- [ ] Is there one idea, and no reason the listener already knows?
+- [ ] Cover the names. Can you still tell who is talking?
+- [ ] Would anybody miss it?

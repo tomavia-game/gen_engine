@@ -822,6 +822,23 @@ const cases: Case[] = [
     ],
   },
   {
+    name: "whole-sentence rules: everybody explains, everybody talks about papers, a boss teaches the fight, a goal with nothing to win", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      const d = s.dialogues[0]!;
+      d.nodes = Array.from({ length: 40 }, (_, i) => ({ ...d.nodes[0]!, id: `n${i}`, text: `Crew ${i} left because the receipt was never signed.`, choices: [], do: [], next: i < 39 ? `n${i + 1}` : "end" }));
+      d.starts = [{ node: "n0", if: [] }];
+      s.bosses[0]!.intro = "Step back before my swing lands.";
+      s.text.goal = `Defeat ${s.bosses[0]!.name}.`;
+    },
+    want: [
+      { code: "text.reasons", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.paperwork", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.coaches", path: "bosses[0].intro", severity: "warn" },
+      { code: "text.goal_unfit", path: "text.goal", severity: "warn" },
+    ],
+  },
+  {
     name: "no goal sentence; a quest-giver who never names the place", fixture: L,
     mutate: (s) => { s.text.goal = ""; },
     want: [{ code: "text.goal_missing", path: "text.goal" }, { code: "text.quest_giver_vague", path: "dialogues[0]" }],
