@@ -25,7 +25,8 @@
  * field of view over CAMERA.blend seconds (`snapRule`). The first frame, an area change and a
  * jump (a respawn, a teleport) start at the settled pose instead (#252), and a chase camera
  * starts at a heading whose boom is free (`startYaw`), never pressed against a wall with the
- * hero a sliver at the bottom edge.
+ * hero a sliver at the bottom edge. When a new game opens, chase and first person turn once to the
+ * guide's first target when it is near (`faceYaw`; when: startFace.ts, #348).
  *
  * Pure pose math (`chasePose`, `firstPose`, `boom`) is exported for tests; the class only
  * smooths and applies it.
@@ -199,6 +200,32 @@ export function nearYaws(yaw: number): number[] {
   return out;
 }
 
+export const FACE_NEAR = 16;
+const FACE_OFFS = [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6];
+
+export const yawTo = (from: { x: number; y: number }, to: { x: number; y: number }): number => Math.atan2(to.x - from.x, from.y - to.y);
+
+export function faceYaw(now: number, i: Omit<PoseIn, "yaw" | "driving" | "speed">, target: { x: number; y: number; h: number }, mode: "chase" | "first", aspect: number, blocked: (x: number, h: number, z: number) => boolean): number | null {
+  const far = Math.hypot(target.x - i.x, target.y - i.y);
+  if (far < 0.3 || far > FACE_NEAR) return null;
+  const eye: [number, number, number] = [target.x, target.h + HERO_H * 0.75, target.y];
+  const shows = (yaw: number): boolean => {
+    const input: PoseIn = { ...i, yaw, driving: false, speed: 0 };
+    const p = mode === "chase" ? settledChase(input, blocked) : { ...firstPose(input), boom: 1 };
+    if (p.boom < FREE_BOOM || boom(p.pos, eye, blocked) < 1) return false;
+    const fov = CAMERA.fov[mode];
+    const t = heroOnScreen(p, [target.x, target.h, target.y], fov, aspect);
+    if (t.behind || t.feetX < 0.2 || t.feetX > 0.8 || t.headY < 0 || t.headY > 0.9) return false;
+    if (mode === "first") return true;
+    const me = heroOnScreen(p, [i.x, i.h, i.y], fov, aspect);
+    const tile = 1 / (2 * CAMERA.chase.back * Math.tan((fov * DEG) / 2) * aspect);
+    return Math.abs(t.feetX - me.feetX) > 0.8 * tile;
+  };
+  const to = yawTo(i, target);
+  for (const yaw of mode === "chase" ? [now, ...FACE_OFFS.map((o) => to + o)] : [to]) if (shows(yaw)) return yaw;
+  return null;
+}
+
 /** Dev switch (harness `chasesettle=0`): off starts the chase camera as before #252, for before shots. */
 export const CHASE_SETTLE = { on: true };
 
@@ -342,9 +369,26 @@ export class CameraRig extends OrbitCam {
     return settledChase({ x: this.px, y: this.py, h, yaw, pitch, driving: false, speed: 0 }, this.blocked).boom;
   }
 
+  looked = false;
+
+  face(target: { x: number; y: number }, cut: boolean): boolean {
+    if (this.mode === "overhead" || this.drive) return false;
+    const h = this.ground(this.px, this.py) + this.lift;
+    const yaw = faceYaw(this.yaw, { x: this.px, y: this.py, h, pitch: this.lookPitch }, { ...target, h: this.ground(target.x, target.y) }, this.mode, this.aspectRig, this.blocked);
+    if (yaw === null) return false;
+    if (Math.abs(wrapAngle(yaw - this.yaw)) < 1e-6) return true;
+    if (!cut) this.capture();
+    this.yaw = yaw;
+    this.follow.v = yaw;
+    this.boomK = 1;
+    if (cut) this.settle(this.px, this.py);
+    return true;
+  }
+
   /** Mouse look or a touch drag: turn and tilt by radians now. Overhead ignores the tilt. */
   lookBy(dyaw: number, dpitch: number): void {
     if (!dyaw && !dpitch) return;
+    this.looked = true;
     // A browser can report one huge mouse move as pointer lock starts or ends: never a jump.
     if (lookSpike(dyaw, dpitch)) return;
     if (this.mode === "overhead") return this.turn(dyaw);
@@ -355,6 +399,7 @@ export class CameraRig extends OrbitCam {
 
   /** Held look rates in radians per second (stick, keys); overhead turns by the yaw rate only. */
   setLookRate(yawRate: number, pitchRate: number): void {
+    if (yawRate || pitchRate) this.looked = true;
     this.rateYaw = yawRate || 0;
     this.ratePitch = pitchRate || 0;
   }
