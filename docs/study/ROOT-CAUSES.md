@@ -2455,3 +2455,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/compile/refs.test.ts` (the old code gives `root_warden`, `bloom_brute`, then an added `the_bloom` step), `packages/sim/src/logic/foes-left.test.ts`, and `packages/verify/src/dynamic/foes-left.test.ts` on world seed 23758: version 3 stays on the step, version 4 passes it.
 - **Rule:** a name that is exactly one thing's own is never read as another's; a step never asks for more than the world still holds.
 - **Not covered:** where a conversation can send the same foe, the stage still counts only new kills, so it can still wait. Open worlds are unchanged.
+
+### (no issue yet): a path too narrow for the vehicle the mission asks for
+
+- **Seen in:** the same game. On world seed 3 no car can reach Eagle Ledge, where "Drive the Old Jeep to Eagle Ledge" sends the player; the bridge to Night Camp on that seed is one tile wide. Over ten seeds 4 of 110 places are out of the jeep's reach and 16 of 110 out of the truck's. Also in Cannery Row and Redline Canyon; severity blocker on such a seed; area worldgen
+- **Symptom:** a person can reverse and get out, but cannot finish the drive.
+- **Root cause:** a path is two tiles wide, measured across its line. A vehicle's body is a square that does not turn (1.45 tiles for a car, 2.05 for a truck), so on a diagonal it needs up to 2.9 tiles. On open ground that does not matter; through a line of cliffs or over water it does.
+- **Fix:** from generator version 3 (`GEN_PATH_WIDTH`) `widenPaths` (`packages/worldgen/src/open/roads.ts`) clears cliffs and natural water beside every road line for the widest land vehicle of the game. Barriers, crossings and gates are left alone. Compile writes the version into new open worlds only (`settleOpenGenVersion`).
+- **Check:** `packages/worldgen/src/open/pathwidth.test.ts`: ten safari worlds in which the truck reaches every place; stored worlds unchanged; in both reference worlds a walker reaches the same places as before, so no gate is opened.
+- **Rule:** a way the game sends a vehicle along is as wide as that vehicle, whatever its direction.
+- **Not covered:** stored games keep their worlds. An open world with a defend stage does not get the version. The width of a crossing between districts is as it was.

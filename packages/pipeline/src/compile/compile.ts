@@ -49,7 +49,7 @@ import { newTables, normActions, normConds, normGate, normObjective, normTrigger
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
-import { settleGenVersion } from "./gen";
+import { settleGenVersion, settleOpenGenVersion } from "./gen";
 import { joinChoiceFlags, settleBossChoice } from "./bosschoice";
 import { attachOrphans, dropHollowChoices, sourceNeededItems } from "./orphans";
 import { guardPylons } from "./guard";
@@ -1330,6 +1330,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow && (a.sim ?? SIM_VERSION) >= SIM_DEFEND) guardPylons(spec as unknown as GameSpec, fix);
   // New games with a defended pylon in a top arena are built with the generator that places it there (#69 d).
   if (!ow) settleGenVersion(spec as unknown as GameSpec, a.sim === undefined);
+  else settleOpenGenVersion(spec as unknown as GameSpec, a.sim === undefined);
   // Every new game is played, balanced and proven under the current simulation rules; a rebuild keeps its own.
   settleSimVersion(spec as unknown as GameSpec, a.sim);
   // A game of runs offers its choice of upgrades after every cleared room, from SIM_ROOM_CLEARED on (#221).

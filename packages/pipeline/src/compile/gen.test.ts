@@ -2,13 +2,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_PATH_WIDTH, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
 import { build } from "../stages/repair";
 import { rebuildGate, sectionsOf } from "../revise/run";
-import { hasDefendedArenaPylon, hasGatedChoice, hasTopViewPeople, settleGenVersion } from "./gen";
+import { hasDefendedArenaPylon, hasGatedChoice, hasTopViewPeople, settleGenVersion, settleOpenGenVersion } from "./gen";
 
 const recompile = (spec: GameSpec) => {
   const d = decompile(spec);
@@ -48,6 +48,19 @@ describe("generator version (meta.gen)", () => {
     empty.npcs = [];
     settleGenVersion(empty, true);
     expect(empty.meta.gen).toBeUndefined();
+  });
+
+  it("a new open world with a vehicle that drives on land gets GEN_PATH_WIDTH; a rebuild, a world without one and one with a defended object do not", () => {
+    const gen = (isNew: boolean, edit?: (s: GameSpec) => void) => {
+      const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+      edit?.(s);
+      settleOpenGenVersion(s, isNew);
+      return s.meta.gen;
+    };
+    expect(gen(true)).toBe(GEN_PATH_WIDTH);
+    expect(gen(false)).toBeUndefined();
+    expect(gen(true, (s) => (s.vehicles = s.vehicles!.filter((v) => v.kind === "boat")))).toBeUndefined();
+    expect(gen(true, (s) => (s.quests[0]!.stages[0]!.objective = { ...s.quests[0]!.stages[0]!.objective, type: "defend", ref: s.objects[0]!.id }))).toBeUndefined();
   });
 
   it("a rebuild of a stored top view keeps its version, also when the edit adds its first person or removes the last", async () => {
