@@ -1,0 +1,78 @@
+{
+  "v": 1,
+  "set": "feel-top",
+  "rows": [
+    {
+      "key": "A",
+      "label": "The old movement",
+      "gameId": "vsvue4cc72lsgrqf",
+      "outcome": "proved",
+      "seconds": 11,
+      "notes": [
+        "repair: Fen changed prices.",
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Unread on the first try and finished in about 6 minutes. The Unread was made easier than written, because that player could not beat it as written.",
+        "the_unread: before none, after damage x0.47 (average player: ok, usually won at try 1)"
+      ]
+    },
+    {
+      "key": "B",
+      "label": "Sharp and direct",
+      "gameId": "vmhpxwtfpy4c0miw",
+      "outcome": "proved",
+      "seconds": 13,
+      "notes": [
+        "repair: Fen changed prices.",
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Unread on the second try and finished in about 4 minutes. The Unread was made easier than written, because that player could not beat it as written.",
+        "the_unread: before none, after damage x0.61 (average player: ok, usually won at try 2)"
+      ]
+    },
+    {
+      "key": "C",
+      "label": "Smooth and gliding",
+      "gameId": "vrnjs6jwugfhnnu2",
+      "outcome": "proved",
+      "seconds": 8,
+      "notes": [
+        "repair: Fen changed prices.",
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Unread on the first try and finished in about 4 minutes. The Unread was made easier than written, because that player could not beat it as written.",
+        "the_unread: before none, after damage x0.4 (average player: ok, usually won at try 1)"
+      ]
+    },
+    {
+      "key": "D",
+      "label": "Heavy and deliberate",
+      "gameId": "vz8o6bir9n1u6ggj",
+      "outcome": "proved",
+      "seconds": 8,
+      "notes": [
+        "repair: Fen changed prices.",
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Unread on the first try and finished in about 4 minutes. The Unread was made easier than written, because that player could not beat it as written.",
+        "the_unread: before none, after damage x0.43 (average player: ok, usually won at try 1)"
+      ]
+    },
+    {
+      "key": "E",
+      "label": "Quick and scrappy",
+      "gameId": "vewpvo2zjgnavkzj",
+      "outcome": "proved",
+      "seconds": 8,
+      "notes": [
+        "repair: Fen changed prices.",
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Unread on the first try and finished in about 5 minutes. The Unread was made easier than written, because that player could not beat it as written.",
+        "the_unread: before none, after damage x0.48 (average player: ok, usually won at try 1)"
+      ]
+    },
+    {
+      "key": "F",
+      "label": "Builds to a run",
+      "gameId": "vo844j40xmau9y38",
+      "outcome": "proved",
+      "seconds": 21,
+      "notes": [
+        "repair: Fen changed prices.",
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat The Unread on the second try and finished in about 5 minutes.",
+        "the_unread: before none, after damage x0.59 (average player: ok, usually won at try 2)"
+      ]
+    }
+  ]
+}
