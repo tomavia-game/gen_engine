@@ -29,6 +29,7 @@ FLOWS=(
   "model|node apps/web/scripts/model-choice-flow.mjs --base {base} --out {out}/model"
   "controls|node apps/web/scripts/controls-flow.mjs --base {base} --out {out}/controls"
   "variants|node apps/web/scripts/variants-flow.mjs --base {base} --out {out}/variants --data {out}/data"
+  "hud|node packages/runtime/scripts/hud-flow.mjs --base {base} --out {out}/hud"
 )
 
 mkdir -p "$out"

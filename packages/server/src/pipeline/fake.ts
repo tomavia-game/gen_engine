@@ -1,5 +1,7 @@
 import { FIXTURES } from "@gen/spec/fixtures";
 import {
+  HUD_AUTO_KITS,
+  HUD_KITS,
   PLAN_LIMITS,
   PROFILE_FOR,
   TEST_PLAYER,
@@ -11,6 +13,7 @@ import {
   controlKind,
   controlsEmpty,
   fitControls,
+  isHudKit,
   type CheckNotes,
   type Difficulty,
   type HumanReport,
@@ -130,6 +133,15 @@ function fakeSheet(prompt: string): OnboardingQuestion[] {
       ],
       default: "interiors,bystanders",
     },
+    {
+      id: "hud", kind: "one", group: "World", help: "Where health, the goal and the map sit, and the style of the menus. It does not change how the game plays.", advanced: true,
+      text: "How should the screen look?",
+      options: [
+        { id: "auto", label: "Pick for me", hint: "A look that suits the kind of game, its mood and its colours." },
+        ...HUD_AUTO_KITS.map((id) => ({ id, label: HUD_KITS[id].label, hint: HUD_KITS[id].desc })),
+      ],
+      default: "auto",
+    },
     { id: "notes", kind: "text", max: PLAN_LIMITS.notesChars, group: "Story", help: "Anything else we should follow.", text: "Anything else we should know?", options: [], default: "" },
   ];
 }
@@ -213,8 +225,9 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const fixture = fixtureFor(input);
   const themes = ((input.intake as { mature?: MatureTheme[] } | null)?.mature ?? []);
   const chosen = (DIFFICULTIES as readonly string[]).includes(input.answers.difficulty ?? "") ? (input.answers.difficulty as Difficulty) : fixture.meta.difficulty;
-  const meta = { ...fixture.meta, difficulty: chosen, ...(input.mature && themes.length ? { mature: true, themes } : {}) };
-  const themed: GameSpec = chosen !== fixture.meta.difficulty || (input.mature && themes.length) ? { ...fixture, meta } : fixture;
+  const look = isHudKit(input.answers.hud) && input.answers.hud !== "classic" ? input.answers.hud : null;
+  const meta = { ...fixture.meta, difficulty: chosen, ...(look ? { hud: { kit: look } } : {}), ...(input.mature && themes.length ? { mature: true, themes } : {}) };
+  const themed: GameSpec = chosen !== fixture.meta.difficulty || look || (input.mature && themes.length) ? { ...fixture, meta } : fixture;
   const fitted = input.controls ? fitControls(controlKind(themed), input.controls) : {};
   const spec: GameSpec = controlsEmpty(fitted) ? themed : { ...themed, controls: fitted };
   if (/\bexplode\b/i.test(input.prompt)) {
