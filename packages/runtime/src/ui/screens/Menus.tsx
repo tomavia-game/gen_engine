@@ -10,6 +10,7 @@ import { SellList, ShopTabs, type ShopTab } from "../open/flesh/CitySell";
 import { deathScreenText, deathScreenTitle, timesDownText } from "../deathText";
 import { endStats } from "./endStats";
 import { EndGate, type ConfirmKey } from "./endGate";
+import { flowPlan } from "../kits/flow";
 
 const navAttr = { [NAV_ATTR]: "" };
 
@@ -149,7 +150,7 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
     sound("ui_select");
     send({ type: "respawn" });
   };
-  useMenu(ref, { active, guardMs: kit?.def.flow.deadGuardMs ?? 600 });
+  useMenu(ref, { active, guardMs: flowPlan(kit).deadGuardMs });
   const title = deathScreenTitle(state);
   const line = deathScreenText(spec, state);
   const down = timesDownText(state.stats.deaths);

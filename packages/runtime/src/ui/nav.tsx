@@ -95,6 +95,10 @@ export interface MenuOptions {
   active?: boolean;
 }
 
+export function pressGuarded(now: number, openedAt: number, guardMs: number | undefined): boolean {
+  return now - openedAt < (guardMs ?? 0);
+}
+
 export function useMenu(ref: RefObject<HTMLElement | null>, opts: MenuOptions = {}): void {
   const optsRef = useRef(opts);
   optsRef.current = opts;
@@ -177,7 +181,7 @@ export function useMenu(ref: RefObject<HTMLElement | null>, opts: MenuOptions = 
         return true;
       }
       case "confirm":
-        if (performance.now() - openedAt.current < (o.guardMs ?? 0)) return true;
+        if (pressGuarded(performance.now(), openedAt.current, o.guardMs)) return true;
         if (o.canConfirm && !o.canConfirm()) return true;
         if (cur && i >= 0) cur.click();
         else move(1);
