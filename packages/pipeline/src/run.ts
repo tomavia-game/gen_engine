@@ -28,6 +28,7 @@ import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stage
 import { intake } from "./stages/intake";
 import { movesPreference, unsupportedNote } from "./stages/unsupported";
 import { SOLITARY_PREFERENCE } from "./stages/solitary";
+import { factPreference, teachRequest, withFactPromise } from "./stages/teach";
 import { build, verifyAndRepair, type RepairResult } from "./stages/repair";
 import { artSpec, withSheetPromises } from "./stages/promises";
 import { runVerify } from "./adapters/verify";
@@ -148,6 +149,11 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   if (state.solitary) {
     preferences = [...preferences, SOLITARY_PREFERENCE];
     axes = { ...axes, solitary: true };
+  }
+  const teach = teachRequest(input.prompt) || teachRequest(planned?.notes ?? input.notes ?? "");
+  if (teach) {
+    preferences = [...preferences, factPreference(teach)];
+    axes = { ...axes, facts: teach };
   }
   // Open worlds (docs/OPENWORLD.md): a family from the axes, top view, unless open worlds are not switched on yet.
   let family = openFamilyOf(axes);
@@ -354,12 +360,14 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const stateImageStart = startStateImages(run, assets, preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
   const [narrative, rules, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), stageRules(run, brief, preview.spec), early.encounters, stageTables(run, brief, preview.spec)]);
-  skeleton.rules = rules ?? [];
+  skeleton.rules = rules?.rules ?? [];
+  if (rules?.facts) skeleton.facts = rules.facts;
   const fill = { narrative, encounters, tables };
   await run.progress("fill", "done", 72);
 
   /* ----------------------------------------------------- verify / repair */
   await extras;
+  Object.assign(brief, withFactPromise(brief, axes.facts));
   /* ------------------------------------- text: checks, comprehension, repair */
   await run.progress("fill", "running", 74, { note: "Checking the game's text" });
   const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}) });

@@ -315,3 +315,5 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 - `verify.ts`: `PlaytestResult.run`. A new note, `verify.runs_skipped`.
 
 **Meaning for stored games.** None plays differently: the defend rules, the room signal and the run worlds are read only for a game compiled at version 3 or carrying `meta.runs`, and no stored game is either. The Milestone 3 build, given such a game, would play run 0's world only, with the old pylons and no choice after a room: a rollback after new games exist is a last resort for this part too.
+
+**Facts to teach (#297, additive).** `spec.ts`: the checklist check `fact_per_region`; the brief's authoring schema does not offer it, code adds it. `tuning.ts`: `FACTS.startSecond`. No stored game holds the check and none plays differently. The player reads a stored game without parsing it, so an older site plays such a game and shows its facts; what parses a spec (edits, the republish check, the telemetry export) refuses it on an older build, because the list of checks is closed.

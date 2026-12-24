@@ -7,8 +7,9 @@
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
-import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { factLines, CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
+import { restoreFacts } from "./facts";
 import { getText, limits, setText } from "./keys";
 import { RUN_TRUTH } from "./loops";
 import { openStepPhrase } from "./open";
@@ -335,6 +336,7 @@ export interface Enforced {
  */
 export function enforcePlainText(spec: Spec): Enforced {
   const rewrites: string[] = [];
+  const facts = factLines(spec);
   const max = limits(spec);
   const set = (path: string, text: string, why: string) => {
     const before = getText(spec, path);
@@ -546,5 +548,6 @@ export function enforcePlainText(spec: Spec): Enforced {
   spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
     if (!stageLineFits(spec, s)) set(`quests[${qi}].stages[${si}].text`, stepPhrase(spec, s.objective), "stage line from its objective");
   }));
+  restoreFacts(spec, facts);
   return { rewrites };
 }

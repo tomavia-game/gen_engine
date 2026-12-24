@@ -11,7 +11,7 @@
  * Deterministic: every function is spec -> spec, built from the spec alone.
  */
 import { parseSpec, type ChecklistItem, type GameSpec, type QuestStage } from "@gen/spec";
-import { evaluateChecklist, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, playerWeaponIds, promisesPeace } from "@gen/verify";
+import { evaluateChecklist, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, playerWeaponIds, promisesFacts, promisesPeace, regionsWithoutFact } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
 import { calmPeace } from "./calm";
 import type { Fix } from "./fixes";
@@ -66,6 +66,7 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
   has_item_kind: { core: () => false, repairs: ["deadLocks (a key no lock asks for goes with its chests)"], guards: ["open_here", "open", "spine", "single"] },
   min_dialogue_nodes: NOTE_ONLY,
   has_waves: NOTE_ONLY,
+  fact_per_region: NOTE_ONLY,
   manual: NOTE_ONLY,
 };
 
@@ -93,6 +94,14 @@ export function uncheckedLines(spec: Spec): string[] {
   if (!asked.length) return [];
   const one = asked.length === 1;
   return [`${UNCHECKED_LINE}: ${list(asked)}. Play the game to see whether it keeps ${one ? "this promise" : "these promises"}.`];
+}
+
+export const FACTS_LINE = "The game was asked to teach one fact in each place";
+
+export function factsLine(spec: Spec): string[] {
+  const none = promisesFacts(spec) ? regionsWithoutFact(spec).map((r) => r.name) : [];
+  if (!none.length) return [];
+  return [none.length === 1 ? `${FACTS_LINE}. This place has none: ${none[0]}.` : `${FACTS_LINE}. These places have none: ${none.join(", ")}.`];
 }
 
 /** Core promises the spec breaks: a game that ships with one of these must fail instead. */
@@ -378,6 +387,7 @@ function instead(spec: Spec, c: ChecklistItem, peace: boolean): string {
     case "has_item_kind": return "the game has no item of that kind";
     case "min_dialogue_nodes": return "the game has fewer lines to talk through";
     case "has_waves": return "the game has no waves of enemies";
+    case "fact_per_region":
     case "manual": return "";
   }
 }

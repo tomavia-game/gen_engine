@@ -5,7 +5,7 @@
  */
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
-import { promisesPeace, smoothDifficulty } from "@gen/verify";
+import { isFactRule, promisesPeace, smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
 import { isFinaleGate } from "../compile/finale";
 import { deadLocks } from "./locks";
@@ -554,7 +554,7 @@ export function spineFix(single: boolean, core: Core = NO_CORE): Fix {
       for (const n of s.npcs) if (!s.dialogues.some((d) => d.id === n.dialogue)) n.dialogue = "";
       s.objects = s.objects.filter((o) => keep.has(o.region) && !["door", "pressure_plate", "push_block", "switch"].includes(o.type));
       for (const o of s.objects) (delete o.gate, (o.hidden = false));
-      s.rules = [];
+      s.rules = s.rules.filter((r) => isFactRule(s, r));
       s.behaviors = [];
       s.enemies.forEach((e) => (e.behavior = ""));
       const giver = s.npcs.find((n) => n.region === start.id && s.dialogues.some((d) => d.id === n.dialogue));
