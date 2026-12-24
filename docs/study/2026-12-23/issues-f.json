@@ -588,5 +588,19 @@
     "existing": null,
     "body": "## What the player sees\nThe plan promised \"push blocks to open the hen yard\". On Clover Farm a sign in the open grass reads \"The way on answers to something in this room.\" There is no room, block, plate, switch or shut door anywhere on the farm. The eggs lie in open chests.\n\n## Evidence\n- `repro/farm.ts`: the only puzzle object on the farm is `clover_farm_sign_o2` at 57,39, on six seeds out of six.\n- The spec has the beat `puzzle` in `clover_farm`, layout `top_overworld`.\n- Three more places in stored study games are the same (`repro/signs.ts`): The Lantern Girl's Sculpture Garden and Glass Roof, and the dining room of Pearls in the Snow (17 December). Each has the sign and no block, plate or switch.\n\n## Reproduce\nLantern Broth, https://gen-engine-ten.vercel.app/g/iipb5bdgcp8g4t6h , seed 1575145724, bundle `docs/study/2026-12-23/bundles/ramen-run.json`. Walk to 57,39 on Clover Farm, or run `repro/farm.ts`.\n\n## Expected\nA puzzle beat builds a puzzle, or compile moves it to a layout that can, or it is dropped and the creator told. No sign speaks of a room or a puzzle that is not there.\n\n## Cause\nConfirmed in code. The `puzzle` case in `packages/worldgen/src/top/beats.ts` places only the sign, with the comment \"The switch or plate is placed with the gate (see the layout)\". `dungeon.ts` places them; `overworld.ts` and `town.ts` never mention puzzles. #262 is about the sign's wording where a puzzle does exist. This also bears on #296: a puzzle beat kept in open country is still no puzzle.\n\n## Why the build did not catch it\nThe world check passes, since nothing is shut. No check compares the puzzle beats of a spec with the puzzles in the built world, and no line in `Job.changes` can report it, because the beat is still in the spec.\n\n## What a fix must show\n- A worldgen test: `top_overworld` and `top_town` with a `puzzle` beat hold a mechanism that opens something, or no sign.\n- Behind the next `GEN_VERSION`: it changes stored worlds.",
     "number": 326
+  },
+  {
+    "key": "f-open-01",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "minor",
+    "title": "Round F: in open worlds, about one named person in five stands where a building or a tree covers them",
+    "seen": [
+      "f-open-01"
+    ],
+    "games": [],
+    "existing": null,
+    "body": "## What the player sees\nIn an open world seen from above, a mission giver or another named person can stand behind the picture of a building, a tree or a prop, so the marker points at a wall.\n\n## Evidence\nThe measure made for #316 (`hiddenPeople` in `packages/worldgen/src/top/people.ts`: more than half of the body lies under pictures drawn in front) finds 17 of the 79 people in the stored open-world study bundles. Reported by the fix stream of #316, which covered regional games only.\n\n## Reproduce\nBuild every open-world bundle under `docs/study/*/bundles` and run `hiddenPeople` on its area.\n\n## Expected\nA person the game names can be seen in the overhead camera from where the marker leads. The chase and first-person cameras need their own look: a person behind a building there is ordinary.\n\n## Cause\nA guess: people in open worlds are placed at doors and landmarks by `packages/worldgen/src/open/`, which does not know how large a picture is drawn. The size table was made for the regional 2D renderer, so first confirm in the open renderer (`packages/runtime/src/render3d/open/`) that these people are really covered on screen.\n\n## Why the build did not catch it\n`world.person_hidden` is checked in regional top views only.\n\n## What a fix must show\nScreenshots of some of the 17 before the change, then none hidden on several seeds for new games, and stored worlds unchanged (golden hashes).",
+    "number": 327
   }
 ]
