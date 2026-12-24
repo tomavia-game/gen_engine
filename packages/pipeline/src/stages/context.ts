@@ -1,5 +1,5 @@
 import type {
-  FeelSpec, GameSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus, TextStyle,
+  FeelSpec, GameSpec, HudSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus, TextStyle,
 } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
@@ -23,6 +23,7 @@ export interface Sections {
   sim?: number;
   runs?: number;
   feel?: FeelSpec | null;
+  hud?: HudSpec | null;
   text?: TextStyle | null;
 }
 

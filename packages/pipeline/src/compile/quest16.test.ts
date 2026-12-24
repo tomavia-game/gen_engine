@@ -24,6 +24,9 @@ describe("a quest of sixteen stages", () => {
     expect(now.meta.sim).toBe(SIM_VERSION);
     expect(stored.meta.sim).toBeUndefined();
     delete now.meta.sim;
+    expect(Object.keys(now.meta.hud)).toEqual(["kit"]);
+    expect(stored.meta.hud).toBeUndefined();
+    delete now.meta.hud;
     expect(now.meta.text).toBeDefined();
     delete now.meta.text;
     expect(stored).toEqual(now);

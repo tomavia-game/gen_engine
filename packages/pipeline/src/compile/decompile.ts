@@ -1,4 +1,4 @@
-import type { FeelSpec, GameSpec, Gate, TextStyle } from "@gen/spec";
+import type { FeelSpec, GameSpec, Gate, HudSpec, TextStyle } from "@gen/spec";
 import { defaultAxes, type Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { BarkOut, BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
@@ -15,6 +15,7 @@ export function decompile(spec: GameSpec): {
   sim: number;
   runs: number;
   feel: FeelSpec | null;
+  hud: HudSpec | null;
   text: TextStyle | null;
 } {
   const open = decompileOpen(spec);
@@ -94,7 +95,7 @@ export function decompile(spec: GameSpec): {
   };
   return {
     axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}),
-    sim: spec.meta.sim ?? 1, runs: spec.meta.runs ?? 0, feel: spec.feel ?? null, text: spec.meta.text ?? null,
+    sim: spec.meta.sim ?? 1, runs: spec.meta.runs ?? 0, feel: spec.feel ?? null, hud: spec.meta.hud ?? null, text: spec.meta.text ?? null,
   };
 }
 

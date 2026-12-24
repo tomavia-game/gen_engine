@@ -2,6 +2,7 @@ import {
   REVISION_LIMITS, TEST_PLAYER, bossInSentence, capChangeLines, parseSpec, placeInSentence, writtenTextStyle, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
 } from "@gen/spec";
 import { decompile } from "../compile/decompile";
+import { keepHud } from "../compile/hud";
 import { CostMeter } from "../providers/cost";
 import { createModels, timeProfile } from "../providers/router";
 import { markMature, normaliseThemes, themesFromKeywords, withContentPolicy, type ContentPolicy } from "../prompts/mature";
@@ -117,7 +118,7 @@ export function sectionsOf(spec: GameSpec): Sections {
   const d = decompile(spec);
   return {
     brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}),
-    sim: d.sim, runs: d.runs, feel: d.feel, text: d.text,
+    sim: d.sim, runs: d.runs, feel: d.feel, hud: d.hud, text: d.text,
   };
 }
 
@@ -663,6 +664,7 @@ const ENGINE_SUGGEST = ["Change a name or a line of dialogue.", "Make the game o
 const OUTSIDE = "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.";
 
 async function finishRevision(run: Run, input: RevisionInput, assets: { spec: GameSpec; resolved: GameBundle["assets"] }, report: VerifyReport, balance: Record<string, number>, keepHuman: boolean) {
+  keepHud(input.bundle.spec, assets.spec);
   const fin = await finishGame({ run, report, assets, previous: input.bundle, keepHuman, card: { mature: !!input.mature } });
   fin.bundle.balance = balance;
   return fin;

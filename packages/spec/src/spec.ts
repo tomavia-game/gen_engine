@@ -2,6 +2,7 @@ import { RUNS_MAX } from "./runs";
 import { z } from "zod";
 import { ControlsSpec } from "./controls";
 import { FeelSpec } from "./feel";
+import { HudSpec } from "./hud";
 import { TextStyle } from "./textStyle";
 import {
   ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS,
@@ -619,6 +620,7 @@ export const GameSpec = z.object({
     themes: z.array(z.enum(MATURE_THEMES)).optional(),
     camera: enumOf(CAMERA_MODES).optional(),
     runs: z.number().int().min(2).max(RUNS_MAX).optional(),
+    hud: HudSpec.optional().catch(undefined),
     text: TextStyle.optional(),
   }),
   brief: z.object({

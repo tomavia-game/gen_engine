@@ -21,14 +21,14 @@ describe("bossSlot (#126)", () => {
   });
 });
 
-describe("where the boss bar renders (#126)", () => {
+describe("where the classic kit's boss bar renders (#126)", () => {
   const boss: SimState["boss"] = { ref: "owl", name: "Brass Owl", title: "Keeper", hp: 30, maxHp: 60, phase: 1, phases: 3 };
   const html = (spec: GameSpec, kind: InputKind) => {
     const state = testState({ boss });
     const store: HudStore = { getState: () => state, drainEvents: () => [], subscribe: () => () => {} };
     const input = { kind, read: () => NO_INPUT, onKindChange: () => () => {}, pushUi: () => {}, consumePause: () => false, destroy: () => {} } as unknown as InputSource;
     return renderToStaticMarkup(createElement(Hud, {
-      store, spec, assets: { base: "", slots: {}, assets: {} }, input, paused: false, onPauseToggle: () => {}, onRestart: () => {}, onVolume: () => {},
+      store, spec: { ...spec, meta: { ...spec.meta, hud: { kit: "classic" } } }, assets: { base: "", slots: {}, assets: {} }, input, paused: false, onPauseToggle: () => {}, onRestart: () => {}, onVolume: () => {},
     }));
   };
   const slot = (h: string, cls: string) => {

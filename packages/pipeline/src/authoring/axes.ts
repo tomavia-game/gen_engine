@@ -3,8 +3,8 @@ import {
   type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
 import {
-  CAMERA_MODES, FEEL_MODELS, OPEN_FEATURES, PLAN_LIMITS, TEXT_VOICES,
-  type CameraMode, type FeelModel, type OnboardingQuestion, type OpenFeature, type TextDensity, type TextVoice, type View,
+  CAMERA_MODES, FEEL_MODELS, OPEN_FEATURES, PLAN_LIMITS, TEXT_VOICES, isHudKit,
+  type CameraMode, type FeelModel, type HudKitId, type OnboardingQuestion, type OpenFeature, type TextDensity, type TextVoice, type View,
 } from "@gen/spec";
 import type { IntakeOut } from "./intake";
 import { clamp, clip, num, slug, str } from "../util/text";
@@ -32,6 +32,7 @@ export interface Axes {
   handling?: FeelModel;
   size?: "S" | "M" | "L";
   features?: OpenFeature[];
+  hud?: HudKitId;
   notes?: string;
   mature?: boolean;
   decided?: SheetId[];
@@ -324,6 +325,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   let handling: FeelModel | undefined;
   let size: DesignChoices["size"];
   let features: OpenFeature[] | undefined;
+  let hud: HudKitId | undefined;
   let voice: TextVoice | undefined;
   let words: "lean" | "bare" | undefined;
   let text = "";
@@ -363,7 +365,10 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     else if (target === "handling") {
       if (!Object.hasOwn(FEEL_MODELS, opt.id)) continue;
       handling = opt.id as FeelModel;
-    } else continue;
+    } else {
+      if (target === "hud" && isHudKit(opt.id)) hud = opt.id;
+      continue;
+    }
     decided.add(target);
     picked.push(target === "difficulty" ? axisAnswer("difficulty", opt) : { question: q.text, kind: "one", picked: [{ label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] });
   }
@@ -386,6 +391,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     ...(open && handling ? { handling } : {}),
     ...(open && size ? { size } : {}),
     ...(open && features ? { features } : {}),
+    ...(hud ? { hud } : {}),
     ...(note ? { notes: note } : {}),
     ...(voice || words ? { text: { ...(voice ? { voice } : {}), ...(words ? { density: words } : {}) } } : {}),
     decided: [...decided],

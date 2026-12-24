@@ -34,6 +34,7 @@ The contracts every other package shares. No logic beyond zod parsing and small 
 | `src/runs.ts` | Run worlds of a one-life game: `runSeed(seed, r)` |
 | `src/content.ts` | `CONTENT_LIMITS`: the four limits every game keeps |
 | `src/feedback.ts` | The play page's feedback form types and limits |
+| `src/hud.ts` | `HUD_KITS`, `HUD_AUTO_KITS`, `HudSpec` (the optional `spec.meta.hud`: kit, accent, nav, density, offers), `isHudKit` ([docs/HUD.md](../../docs/HUD.md)) |
 
 ## Conventions the types do not show
 

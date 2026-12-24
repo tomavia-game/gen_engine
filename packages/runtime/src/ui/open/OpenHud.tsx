@@ -304,7 +304,7 @@ function VehicleGauge(): ReactElement | null {
   );
 }
 
-function BuildBar(): ReactElement | null {
+export function BuildBar(): ReactElement | null {
   const { state, spec, send, sound } = useHud();
   const b = state.open?.build;
   if (!b) return null;

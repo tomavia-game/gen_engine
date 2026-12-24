@@ -1,0 +1,14 @@
+{
+  "name": "Side-view adventure HUD",
+  "tag": "HUD",
+  "question": "Which HUD do you want on a side-view adventure? Say the letters you like and what you would change.",
+  "base": { "fixture": "side_emberwake" },
+  "title": "Emberwake",
+  "variants": [
+    { "key": "A", "label": "Today's HUD", "note": "The HUD every game has worn until now, kept to compare against.", "patch": { "meta": { "hud": { "kit": "classic" } } } },
+    { "key": "B", "label": "Storybook", "note": "Hearts top left, the goal on a pinned paper note, hand lettering.", "patch": { "meta": { "hud": { "kit": "storybook" } } } },
+    { "key": "C", "label": "Pixel", "note": "A status bar along the bottom with pixel hearts, the goal in a boxed window.", "patch": { "meta": { "hud": { "kit": "pixel" } } } },
+    { "key": "D", "label": "Arcade", "note": "A striped health slab, the goal on a slanted banner, loud pop-ups.", "patch": { "meta": { "hud": { "kit": "arcade" } } } },
+    { "key": "E", "label": "Ghost", "note": "One line of goal text at the top, health as five dots at the bottom, nothing else until it changes.", "patch": { "meta": { "hud": { "kit": "ghost" } } } }
+  ]
+}
