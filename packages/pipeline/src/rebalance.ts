@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, SIM_ACTIVATE_FRESH, SIM_ALTAR_AGAIN, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEAT_LEFT, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PLATE_BLOCK, SIM_SWITCH_STAYS, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_ACTIVATE_FRESH, SIM_ALTAR_AGAIN, SIM_BOSS_BODY, SIM_BOSS_ROOM, SIM_DEFEAT_LEFT, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_GUARD_VIEW, SIM_GUIDE_REACH, SIM_PLATE_BLOCK, SIM_SWITCH_STAYS, SIM_VERSION, SIM_PICKUP_GATE, SIM_FOES_POSTED, SIM_STEP_PRESS, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -266,6 +266,10 @@ const usesAltar = (spec: GameSpec): boolean => {
 };
 const hasSwitchDoors = (spec: GameSpec): boolean => !spec.open && spec.regions.some((r) => r.layout === "side_hub" || r.beats.some((b) => b.beat === "puzzle" || b.beat === "key_door"));
 const huntsFoes = (spec: GameSpec): boolean => !spec.open && spec.quests.some((q) => q.stages.some((st) => st.objective.type === "defeat" && spec.enemies.some((e) => e.id === st.objective.ref)));
+const hasGatedPickup = (spec: GameSpec): boolean => spec.objects.some((o) => o.type === "pickup" && !!o.gate);
+const FOE_STEPS = new Set(["defeat", "clear"]);
+const sendsFoes = (spec: GameSpec): boolean => !!spec.open && spec.quests.some((q) => !!q.mission && q.stages.some((st, i) => i > 0 && FOE_STEPS.has(st.objective.type)));
+const hasBlocks = (spec: GameSpec): boolean => !!spec.open && (spec.blocks ?? []).length > 0;
 const hasLooseItems = (spec: GameSpec): boolean => !spec.open && spec.quests.some((q) => q.stages.some((st) => st.objective.type === "collect"));
 
 /**
@@ -287,6 +291,11 @@ export const SIM_CHANGES: SimChange[] = [
   { v: SIM_ACTIVATE_FRESH, for: usesAltar, line: "A step that asks you to use something you have used before is now a step you play: use it again." },
   { v: SIM_SWITCH_STAYS, for: hasSwitchDoors, line: "A switch that opened a door stays on: a second press or a stray shot no longer shuts the door again." },
   { v: SIM_DEFEAT_LEFT, for: huntsFoes, line: "A step that asks you to defeat more of a foe than are left now counts the ones you beat before it." },
+  { v: SIM_PICKUP_GATE, for: hasGatedPickup, line: "An item that needs something first (an ability, a key, a finished step) now stays where it lies until you have it, and says what it needs." },
+  { v: SIM_GUIDE_REACH, for: (spec) => hasBlocks(spec) && !sendsFoes(spec), line: "The marker shows the nearest rock, tree or item you can walk to now; when there is none, the step says what opens the way." },
+  { v: SIM_FOES_POSTED, for: (spec) => hasBlocks(spec) && sendsFoes(spec), line: "The marker shows the nearest rock, tree or item you can walk to now, and the enemies a mission step names wait at that place when you arrive." },
+  { v: SIM_FOES_POSTED, for: (spec) => !hasBlocks(spec) && sendsFoes(spec), line: "The enemies a mission step names now wait at that place when you arrive, and the person or thing your next step names is the one the Interact key takes." },
+  { v: SIM_STEP_PRESS, for: (spec) => !spec.open && spec.meta.view === "top" && spec.npcs.length > 0, line: "When the person or thing your next step names is within reach, the Interact key takes it before anything nearer." },
 ];
 
 /** The lines of one version, for a report or a test. */

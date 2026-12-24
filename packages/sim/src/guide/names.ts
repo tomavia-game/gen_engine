@@ -130,6 +130,31 @@ export function flagOpens(k: Knowledge, flag: string): string {
   return "is shut for now.";
 }
 
+export function takeNeed(k: Knowledge, gate: { kind: string; ref: string; n: number }, item: string, have: number): string {
+  const it = definite(itemName(k, item));
+  switch (gate.kind) {
+    case "key":
+      return `You need ${itemOne(k, gate.ref)} to take ${it}.`;
+    case "items":
+      return `You need ${itemCount(k, gate.ref, Math.max(1, gate.n))} to take ${it}. You have ${have}.`;
+    case "ability":
+      return `You need ${ABILITY_NOUN[gate.ref] ?? "a new ability"} to take ${it}.`;
+    case "flag": {
+      const opens = flagOpens(k, gate.ref);
+      if (!opens.startsWith("opens ")) return `You cannot take ${it} yet.`;
+      return `You can take ${it} ${opens.slice(6).replace(/^with a switch\.$/, "after you use a switch.")}`;
+    }
+    case "quest":
+      return `You can take ${it} when you finish ${questName(k, gate.ref)}.`;
+    case "boss":
+      return `You can take ${it} once ${bossName(k, gate.ref)} is defeated.`;
+    case "clear":
+      return `You can take ${it} when the enemies nearby are defeated.`;
+    default:
+      return `You cannot take ${it} yet.`;
+  }
+}
+
 /** What an ability gate asks for: "The way needs a dash." */
 export const ABILITY_NOUN: Record<string, string> = {
   double_jump: "a double jump", dash: "a dash", wall_jump: "a wall jump", glide: "a glide", ground_pound: "a ground pound",

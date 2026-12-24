@@ -2,13 +2,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_PATH_WIDTH, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_SECRET_HOLLOW, parseSpec, type GameSpec } from "@gen/spec";
+import { GEN_ARENA_PYLONS, GEN_ONE_COPY, GEN_OPEN_SECRETS, GEN_OWN_GATES, GEN_PATH_WIDTH, GEN_PEOPLE_AT, GEN_PEOPLE_SEEN, GEN_SECRET_HOLLOW, parseSpec, GEN_OWN_STAIRS, GEN_PUZZLE_OUTSIDE, GEN_ROOM_PEOPLE, type GameSpec } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
 import { build } from "../stages/repair";
 import { rebuildGate, sectionsOf } from "../revise/run";
-import { hasDefendedArenaPylon, hasGatedChoice, hasTopViewPeople, settleGenVersion, settleOpenGenVersion } from "./gen";
+import { hasDefendedArenaPylon, hasGatedChoice, hasTopViewPeople, settleGenVersion, settleOpenGenVersion, hasDungeonStairs, hasOutdoorPuzzle } from "./gen";
 
 const recompile = (spec: GameSpec) => {
   const d = decompile(spec);
@@ -53,6 +53,7 @@ describe("generator version (meta.gen)", () => {
   it("a new open world with a vehicle that drives on land gets GEN_PATH_WIDTH; a rebuild, a world without one and one with a defended object do not", () => {
     const gen = (isNew: boolean, edit?: (s: GameSpec) => void) => {
       const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+      for (const l of s.regions.flatMap((r) => r.landmarks)) l.interior = false;
       edit?.(s);
       settleOpenGenVersion(s, isNew);
       return s.meta.gen;
@@ -61,6 +62,45 @@ describe("generator version (meta.gen)", () => {
     expect(gen(false)).toBeUndefined();
     expect(gen(true, (s) => (s.vehicles = s.vehicles!.filter((v) => v.kind === "boat")))).toBeUndefined();
     expect(gen(true, (s) => (s.quests[0]!.stages[0]!.objective = { ...s.quests[0]!.stages[0]!.objective, type: "defend", ref: s.objects[0]!.id }))).toBeUndefined();
+  });
+
+  it("compile writes the version into a new open world, and a rebuild of one keeps what it had, 3 or none", async () => {
+    const stored = OPEN_FIXTURES.open_saltmarrow!;
+    expect(recompile(stored).meta.gen).toBe(GEN_PATH_WIDTH);
+    const run = { seed: stored.meta.seed, axes: decompile(stored).axes };
+    expect(build(run, sectionsOf(stored)).spec.meta.gen).toBeUndefined();
+    const current = structuredClone(stored);
+    current.meta.gen = GEN_PATH_WIDTH;
+    const gate = await rebuildGate(run, current, sectionsOf(current));
+    expect(build(run, { ...sectionsOf(current), keep: gate.keep! }).spec.meta.gen).toBe(GEN_PATH_WIDTH);
+  }, 120_000);
+
+  it("a new top view with a puzzle outside a dungeon gets GEN_PUZZLE_OUTSIDE, people or not (#326)", () => {
+    const s = structuredClone(FIXTURES.top_lanternfox!);
+    s.npcs = [];
+    expect(hasOutdoorPuzzle(s)).toBe(false);
+    const r = s.regions.find((x) => x.layout === "top_overworld" || x.layout === "top_town")!;
+    r.beats.splice(1, 0, { beat: "puzzle", ref: "" });
+    expect(hasOutdoorPuzzle(s)).toBe(true);
+    const old = structuredClone(s);
+    settleGenVersion(old);
+    expect(old.meta.gen).toBeUndefined();
+    settleGenVersion(s, true);
+    expect(s.meta.gen).toBe(GEN_PUZZLE_OUTSIDE);
+  });
+
+  it("a new open world with a person in a room gets GEN_ROOM_PEOPLE, a stored one and one without keep what they have (#327)", () => {
+    const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    s.vehicles = [];
+    settleOpenGenVersion(s, false);
+    expect(s.meta.gen ?? 1).toBeLessThan(GEN_ROOM_PEOPLE);
+    settleOpenGenVersion(s, true);
+    expect(s.meta.gen).toBe(GEN_ROOM_PEOPLE);
+    const none = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    for (const r of none.regions) for (const l of r.landmarks) l.interior = false;
+    none.vehicles = [];
+    settleOpenGenVersion(none, true);
+    expect(none.meta.gen ?? 1).toBeLessThan(GEN_ROOM_PEOPLE);
   });
 
   it("a rebuild of a stored top view keeps its version, also when the edit adds its first person or removes the last", async () => {
@@ -94,10 +134,20 @@ describe("generator version (meta.gen)", () => {
     expect(s.meta.gen).toBe(GEN_OWN_GATES);
   });
 
+  it("a new dungeon with a way on gets GEN_OWN_STAIRS, a stored one keeps what it has", () => {
+    const file = path.join(__dirname, "../../../../docs/study/2026-12-23/bundles/museum-night.json");
+    const s = parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
+    s.npcs = [];
+    delete s.meta.gen;
+    expect(hasDungeonStairs(s)).toBe(true);
+    settleGenVersion(s, true);
+    expect(s.meta.gen).toBe(GEN_OWN_STAIRS);
+  });
+
   it("no other fixture gets one, so their compiled specs are unchanged", () => {
     for (const [name, s] of Object.entries(FIXTURES)) {
       expect(hasDefendedArenaPylon(s), name).toBe(false);
-      if (!s.open && !hasTopViewPeople(s)) expect(recompile(s).meta.gen, name).toBeUndefined();
+      if (!s.open && !hasTopViewPeople(s) && !hasDungeonStairs(s)) expect(recompile(s).meta.gen, name).toBeUndefined();
     }
   });
 });

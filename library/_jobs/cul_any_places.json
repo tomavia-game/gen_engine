@@ -1,0 +1,247 @@
+{
+ "job": "cul_any_places",
+ "group": "cul_any_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_fishing_boat",
+   "kind": "prop",
+   "name": "Fishing Boat",
+   "tags": [
+    "fishing",
+    "boat",
+    "blue",
+    "white",
+    "pale",
+    "whole",
+    "wooden",
+    "seen"
+   ],
+   "desc": "A small whole wooden fishing boat seen from its side, a sound blue painted hull with a white rim, a short mast with a rolled-up pale sail, a folded net inside and a mooring rope tied to a short wooden post beside it, no holes, no water.",
+   "biomes": [
+    "beach",
+    "harbor"
+   ],
+   "file": "prop/prop_fishing_boat.webp",
+   "w": 635,
+   "h": 427,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 635,
+      "h": 427,
+      "px": 318,
+      "py": 427
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.57,
+   "colors": [
+    "#577997",
+    "#573618",
+    "#775638",
+    "#f8e5c9",
+    "#b79977"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "boat",
+    "fishing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_any_places#0",
+    "batch": "cul_any_props"
+   }
+  },
+  {
+   "id": "prop_ice_throne",
+   "kind": "prop",
+   "name": "Ice Throne",
+   "tags": [
+    "ice",
+    "throne",
+    "blue",
+    "pale",
+    "tall",
+    "cut",
+    "clear",
+    "storybook"
+   ],
+   "desc": "A tall throne cut from clear pale blue ice with sharp icicle points along its high back and a little snow on the arms.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_ice_throne.webp",
+   "w": 350,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 350,
+      "h": 448,
+      "px": 175,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 209,
+   "hueShare": 0.728,
+   "colors": [
+    "#79a5c9",
+    "#a7c5db",
+    "#5988b6",
+    "#d8e4eb",
+    "#456b98"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "throne",
+    "ice"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_any_places#0",
+    "batch": "cul_any_props"
+   }
+  },
+  {
+   "id": "prop_root_throne",
+   "kind": "prop",
+   "name": "Root Throne",
+   "tags": [
+    "root",
+    "throne",
+    "roots",
+    "moss",
+    "green",
+    "brown",
+    "grown",
+    "thick",
+    "twisted"
+   ],
+   "desc": "A throne grown from thick twisted brown tree roots with green moss on the seat, small ferns and two little mushrooms.",
+   "biomes": [
+    "forest",
+    "autumn_woods",
+    "swamp",
+    "jungle"
+   ],
+   "file": "prop/prop_root_throne.webp",
+   "w": 448,
+   "h": 389,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 389,
+      "px": 224,
+      "py": 389
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.861,
+   "colors": [
+    "#764a28",
+    "#976738",
+    "#47290b",
+    "#b68749",
+    "#99942b"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "throne",
+    "roots",
+    "moss"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_any_places#0",
+    "batch": "cul_any_props"
+   }
+  },
+  {
+   "id": "prop_coral_throne",
+   "kind": "prop",
+   "name": "Coral Throne",
+   "tags": [
+    "coral",
+    "throne",
+    "orange",
+    "pink",
+    "pale",
+    "grown",
+    "branching",
+    "storybook"
+   ],
+   "desc": "A throne grown from branching pink and orange coral with a big pale scallop shell as its back and a few pearls.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_coral_throne.webp",
+   "w": 448,
+   "h": 402,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 402,
+      "px": 224,
+      "py": 402
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.786,
+   "colors": [
+    "#e7c9b7",
+    "#d77769",
+    "#d6a998",
+    "#f8e7d6",
+    "#a85758"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.55
+   },
+   "roles": [
+    "throne",
+    "coral"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_any_places#0",
+    "batch": "cul_any_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-24T02:42:22.306Z"
+}

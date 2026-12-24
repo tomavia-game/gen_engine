@@ -965,6 +965,8 @@ export const OPEN_FAIR = {
    * this many tiles past that edge; with no such spot they stand by the place as before.
    */
   missionSpawnReach: 24,
+  postReach: 6,
+  postedCalm: 1.5,
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
   ramTell: 0.6,
   /** No hostile spawns within this many tiles of a safehouse, bed or home. */

@@ -2,7 +2,8 @@
 import type { Entity } from "../entity";
 import { Team } from "../entity";
 import type { Game } from "../game";
-import { lockedText } from "../guide/hints";
+import { SIM_PICKUP_GATE, type GameSpec } from "@gen/spec";
+import { lockedText, takeText } from "../guide/hints";
 
 export interface GateSpec {
   kind: string;
@@ -56,6 +57,12 @@ export function gateOpen(g: Game, gate: GateSpec | undefined | null, at?: Entity
 
 export function gateConsume(g: Game, gate: GateSpec | undefined | null): void {
   if (gate) GATE_IMPLS[gate.kind]?.consume?.(g, gate);
+}
+
+export const pickupsGated = (spec: GameSpec): boolean => (spec.meta.sim ?? 1) >= SIM_PICKUP_GATE;
+
+export function pickupNeed(g: Game, gate: GateSpec, item: string): string {
+  return takeText(g, gate, item);
 }
 
 /** Short player-facing reason a gate is shut: "This door needs the Beacon Key." */

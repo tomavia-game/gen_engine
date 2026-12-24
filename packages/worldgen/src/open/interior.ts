@@ -14,7 +14,7 @@
  *   become one furnished room with their beats spread through it; regions with
  *   fights or many beats become a small building of rooms (the dungeon layout).
  */
-import { OPEN, Tile, slot, type Area, type GameSpec } from "@gen/spec";
+import { GEN_ROOM_PEOPLE, OPEN, Tile, slot, type Area, type GameSpec } from "@gen/spec";
 import { AreaBuilder } from "../canvas";
 import { planHosts, objectProps } from "../hosts";
 import { exitGateFor } from "../side/linear";
@@ -31,6 +31,8 @@ const SIZES: Record<string, [number, number]> = {
   shop: [16, 12], armory: [18, 12], safehouse: [14, 10], home: [14, 10], garage: [20, 14], hangout: [18, 13],
   clinic: [16, 12], station: [18, 12], workshop: [16, 12], tower: [14, 14], lair: [16, 14],
 };
+
+export const roomPeopleSeen = (spec: GameSpec): boolean => (spec.meta.gen ?? 1) >= GEN_ROOM_PEOPLE;
 
 export interface PoiInteriorOpts {
   spec: GameSpec;
@@ -66,6 +68,7 @@ export function buildPoiInterior(o: PoiInteriorOpts): Area {
   const objs = o.spec.objects.filter((x) => x.at === o.poi.id);
   const k = o.poi.kind;
   let staff = { x: mx + 0.5, y: 3.5 };
+  const before = (foot: number) => { if (roomPeopleSeen(o.spec)) staff = { x: mx + 0.5, y: foot + 1.5 }; };
   if (k === "shop" || k === "armory" || k === "clinic" || k === "station" || k === "hangout" || k === "workshop") {
     // A counter across the room with a gap at each end. The people of the place stand on the
     // customer side, in front of it on the line from the door: behind it they were out of
@@ -99,8 +102,10 @@ export function buildPoiInterior(o: PoiInteriorOpts): Area {
   } else if (k === "garage") {
     for (let x = 2; x < W - 2; x += 3) b.decoKey(slot.prop(biome, "container"), x + 0.5, 1.8, "back");
     b.decoKey(slot.prop(biome, "structure"), mx, H / 2, "mid", { scale: 1.4 });
+    before(H / 2);
   } else {
     b.decoKey(slot.prop(biome, "furniture"), mx, H / 2 - 1, "mid", { scale: 1.2 });
+    before(H / 2 - 1);
     b.decoKey(slot.prop(biome, "light"), 2.5, 1.4, "back", { light: { r: 4, color: "#ffd9a0" } });
   }
   const spots: { x: number; y: number }[] = [];

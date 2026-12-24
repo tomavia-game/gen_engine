@@ -9,9 +9,11 @@ import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { gateOpen, type GateSpec } from "../logic/gates";
 import { altarAskedFor, deliveryWanted } from "../logic/quests";
-import { blockHolds, blockReaches } from "../objects";
+import { blockHolds, blockReaches, pickupPull } from "../objects";
 import type { Knowledge, Placement } from "./knowledge";
+import { shutOff } from "./open";
 import { canGet } from "./reach";
+import { besides, walked } from "./walk";
 import { definite, fromPlace, inPlace, snappedCompass } from "./words";
 
 /** Everything one recompute needs, gathered once. */
@@ -149,7 +151,12 @@ export class Ctx {
   }
 
   canGet(area: string, at: Vec2, type: string, later = false): boolean {
-    if ((this.g.spec.meta.sim ?? 1) < SIM_GUIDE_REACH || this.g.world.areas[area]?.open) return true;
+    if ((this.g.spec.meta.sim ?? 1) < SIM_GUIDE_REACH) return true;
+    if (this.g.spec.open) {
+      if (later) return true;
+      if (area !== this.area || !this.g.area.open) return !shutOff(this.g, { area: this.area, x: this.px, y: this.py }, { area, ...at });
+      return besides(this.g, walked(this.g), at.x, at.y, type === "chest" || type === "breakable" ? 1.5 : pickupPull(this.g));
+    }
     let from: Vec2 = { x: this.px, y: this.py };
     if (area !== this.area) {
       const r = this.route(this.area, area, true) ?? this.route(this.area, area);

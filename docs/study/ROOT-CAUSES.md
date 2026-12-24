@@ -2344,6 +2344,166 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `terrain/rim.test.ts` triangulates what is drawn: no point off the mass, and no layer larger than the mass (all seven drawing cases fail with the strokes).
 - **Rule:** shade inside a shape is a fill of a part of that shape, never a stroke that may be wider than it.
 
+### #323: a gate on a pickup did nothing
+
+- **Seen in:** `ramen-run` (the Sea Kelp asks for the Swim Ring), round F. Five more stored specs have such a gate: `museum-night`, `flooded-mine` and three smoke results, two of them open worlds. Area sim
+- **Symptom:** the kelp is taken by walking over it, ring or no ring, so the ring's chest and a talk with its giver are never needed.
+- **Root cause:** `spawnObject` (`packages/sim/src/objects/index.ts`) turned a pickup object into an item before it read `props.gate ?? def.gate`, and `updatePickup` tested distance only. The static solver and the count check did honour the gate, so they proved another game than the one played.
+- **Fix:** simulation version 4 (`SIM_PICKUP_GATE`), regional and open worlds alike: the pickup stays where it lies until its gate is met, uses up a key as a chest does, and says once per approach what it needs ("You need the ability to swim to take the Sea Kelp. Find the Swim Ring."). The guide leads to what meets the gate first and prefers a copy that can be taken now; the bot's own planner (`packages/verify/src/dynamic/brain.ts`) does the same.
+- **Check:** `packages/sim/src/objects/gated-pickup.test.ts` (each gate kind, the guide, a game stored without a version and at version 3); `packages/verify/src/dynamic/gated-pickup.test.ts` (all six stored specs can meet the gate; Lantern Broth is won at every skill with the ring at version 4 and without it as stored).
+- **Rule:** a field the solver reads is a field the simulation obeys. A gate that can never be met is `progress.gate_unsatisfiable` or `progress.circular`, for a pickup as for a door.
+- **Not covered:** the kelp still lies on dry boards, not in water (#105, #244).
+
+### #325: the knock-down card told a hero with no dash to dash
+
+- **Seen in:** `ramen-run`, round F, Tide Caves; area sim, engine text
+- **Symptom:** "Go around the spikes, or dash over them." in a game where nothing gives a dash.
+- **Root cause:** the tips in `packages/sim/src/guide/death.ts` were fixed sentences that never asked what the player can do. The same file told an unarmed hero to strike, and a top-view hero who fell into a pit to look before they jump.
+- **Fix:** a tip names a dash only when the player has it now, and a fight only when they can fight (`playerCanFight`); the pit of a top view has its own tip. Text only: nothing but the down card, the end card and the HUD reads the line, so it needs no version.
+- **Check:** `packages/sim/src/guide/death.test.ts` ("names a dash only to a hero who has one, and a fight only to one who can fight", and the pit).
+- **Rule:** an engine line that names an action asks the player's abilities and weapons first.
+### #55: a grandfather with a cane drawn as a hooded archer in a game without fighting
+
+- **Seen in:** `ramen-run` (Grandpa Taro), round F, and 13 more characters of the stored games; area picker
+- **Symptom:** a cook's grandfather holds a longbow.
+- **Root cause:** the picker scored the words a picture shares with the look (elderly, white, hooded) and never what the picture adds to it.
+- **Fix:** `packages/pipeline/src/assets/armed.ts`: a named character, and the hero of a game that promises no fighting, gets an unarmed picture of the same kind when one exists, one of the same age first, unless the look or the calling carries a weapon.
+- **Check:** `study-f-ramen.test.ts`, "the people".
+- **Rule:** a picture may leave out what the look says; it may not add a weapon.
+- **Not covered:** other things a picture adds. Mabel of the market stall is drawn as the Japanese smith, hammer in hand: the only other market woman is medieval European.
+
+### #317: an iron stove drawn as an iron key, kelp as a pearl necklace, a hen's egg as a dragon egg
+
+- **Seen in:** `ramen-run`, round F, and items in most stored games; area picker
+- **Symptom:** an item looks like another thing the player knows, and nothing tells the creator.
+- **Root cause:** the item's game kind was the first preferred role, worth 4 points, more than a shared noun; materials and colours counted as much as the thing. A pick that was not the thing was not flagged, since the kinds in `kind.ts` do not know stoves or baskets.
+- **Fix:** `packages/pipeline/src/assets/items.ts`: the noun of the name ranks first, then the noun of the look, then tags, and the game kind only breaks ties; a small ground prop that is the thing may stand in at item size; without any, a plain parcel, flagged as the wrong kind. The model may not choose a picture of a lower rank, and `baseCoverage` names such items.
+- **Check:** `study-f-ramen.test.ts`, "the items".
+- **Rule:** what a thing is comes before what it does in the rules; a stand-in must not be another recognisable thing.
+- **Not covered:** a tag is trusted as a name, so a picture tagged with a part of another thing can still win ("Pearl Clasp" by a book tagged with its clasp). Open-world kinds with their own order (food, tools, materials with steps) keep it.
+
+### #317: noodles drawn as a sandwich although the noodle box ranked first
+
+- **Seen in:** `ramen-run`, round F; area picker
+- **Symptom:** Fresh Noodles is a wrapped sandwich.
+- **Root cause:** after ranking, `ofKind` keeps only pictures of the look's group. `wordsOf` in `kind.ts` strips the content from a holder's name (a Machine Pistol Magazine is not a gun), so "Noodle Box" was a box and no food, and the next food won.
+- **Fix:** a box, bag, crate, parcel or pot of food, drink, money or ammunition keeps the kind of its content.
+- **Check:** `study-f-ramen.test.ts`, "draws the thing the name says, whatever its game kind".
+- **Rule:** a container of something to eat, drink, spend or load is that something to the player.
+
+### #55, #317: a Japanese harbour town of today was no culture to the picker
+
+- **Seen in:** `ramen-run`, round F; area picker
+- **Symptom:** half-timbered houses, and wooden torches for the festival's paper lanterns.
+- **Root cause:** `cultureOf` knew only words of old Japan (samurai, katana). The game says ramen, kimono and paper lanterns. The torch objects took the mechanic's picture whatever their look said.
+- **Fix:** `everyday` in `culture.ts`: a word of everyday Japan in the game's own description and three in all its text. Such a game draws houses, lanterns and clothes, and no castles, shrines, armour or weapons. A torch whose look is a paper lantern is drawn by one; the player dims it while it is off.
+- **Check:** `study-f-ramen.test.ts`, "the place". Of 156 stored specs only this one changes its culture.
+- **Rule:** a country is more than its warriors: detect the everyday words, and close the martial art to them.
+- **Not covered:** the village backdrop still shows the village set; there is no Japanese one.
+
+### #55: one stall stood for two landmarks and again as scenery
+
+- **Seen in:** `ramen-run` (five identical stalls), round F; area picker
+- **Root cause:** landmarks were picked one by one with no memory, and the scenery of a biome is every structure of its set, the landmark's picture included.
+- **Fix:** in `offline.ts` a landmark takes a free picture of its broad kind when its own is taken, and `clearScenery` removes landmark pictures from the biome's scenery while others remain.
+- **Check:** `study-f-ramen.test.ts`, "gives two stalls two pictures and keeps both out of the scenery".
+- **Rule:** a landmark is found by its look, so nothing else near it may look the same.
+- **Not covered:** plain houses may repeat; a world prop taken over from a reference game (`preferWorld`) is not checked.
+
+### #55, #317: a landmark became a sign although the library has a thing of its kind
+
+- **Seen in:** 112 of 643 regional landmarks of the stored games (a market stall on a beach, a well in haunted woods, a throne); area picker
+- **Root cause:** a landmark drew only from its own biome's set, so a stall on a beach had no stall. Art that shared any word came next (a hut for a stall that also said coconuts), then the sign.
+- **Fix:** `widerSights` in `offline.ts` looks through the other plain sets for the same thing, then the same broad kind (`SIGHT_KINDS`), before loosely related art and before the sign, never of another culture or age.
+- **Check:** `study-f-ramen.test.ts`, "a landmark without a picture of its own". Signs fell to 91 of 643; most of the rest are rooms, rings and ledges, which no picture shows.
+- **Rule:** the same kind of thing from another set beats another thing from this one; a sign is the last resort.
+
+### #55: a harbour town without water, piers or boats
+
+- **Seen in:** `ramen-run` (Kettle Harbour, biome `village`, layout `top_town`), round F; area design vocabulary and world generator; partly fixed
+- **Root cause:** a regional game cannot name `harbor`: `OPEN_ADDITIONS` in `packages/design/src/open.ts` lists it as open-world only, so the prompt never offers it. The `top_town` layout lays no waterfront.
+- **Fix:** the picker adds nets, ropes, barrels and anchors to a village, city or beach whose regions are all named for a harbour.
+- **Check:** `study-f-ramen.test.ts`, "puts nets and ropes in a village its name calls a harbour, and no cranes".
+- **Rule:** when a model picks the wrong id, first check that it was offered the right one.
+- **Not covered:** the water itself. Offering `harbor` to regional games changes every regional prompt (recorded hashes) and needs a waterfront in the layout.
+### #326: a puzzle on open ground or in a town was only a sign
+
+- **Seen in:** `ramen-run` (Lantern Broth, Clover Farm), `museum-night` (Sculpture Garden, Glass Roof), `hotel-heron` of 17 December (dining room), and two smoke results; severity major; area worldgen.
+- **Symptom:** "The way on answers to something in this room." in an open field, with no room, block, plate, switch or shut door.
+- **Root cause:** the `puzzle` case of `packages/worldgen/src/top/beats.ts` places the sign and leaves the mechanism to the layout. Only `dungeon.ts` and `chambers.ts` build one; `overworld.ts`, `town.ts` and `arena.ts` never did.
+- **Fix:** generator version 3 (`GEN_PUZZLE_OUTSIDE`, `packages/worldgen/src/top/pen.ts`): a fenced pen with a chest, whose gate opens by a block pushed onto a plate before it. The sign says so. Without free ground, and in an arena, neither pen nor sign.
+- **Check:** `packages/worldgen/src/top/pen.test.ts` (the three stored games, 36 seeds of each layout, stored worlds byte for byte as before); `packages/verify/src/dynamic/pen.test.ts` (the block pushed in the simulation, the gate walked through, the chest opened, the lever inside). Verify warns with `world.puzzle_missing` when a region has fewer working puzzles than puzzle beats.
+- **Rule:** the code that puts up a sign also builds what the sign speaks of, and what a spec asks for is counted in the built world.
+- **Not covered:** the pen is optional, so an outdoor puzzle never stands in the way of the story. The puzzle signs of dungeons and chambers keep their vague fallback line (#262). The warning is in the verify report; no line for the creator is written from it yet.
+
+### #331: the foes of a named place stood far away from it
+
+- **Seen in:** `engine-nine` (the bakery fire 80 tiles off), round F; severity major; area open-world sim.
+- **Symptom:** the step says to put out the fire at the Old Bakery; the player drives there and nothing burns.
+- **Root cause:** a stage's foes were spawned when that stage began, and in "go there, then beat what is there" the player is at the place by then. The placement of #75 then moved them past every camera's view: 76 tiles at the wheel.
+- **Fix:** simulation version 4 (`SIM_FOES_POSTED`, `packages/sim/src/open/missions/post.ts`): the foes of a later stage are posted at their place while it is at least `OPEN_FAIR.minSpawnDistance` from the player, neutral and motionless. Their stage wakes them, with `OPEN_FAIR.postedCalm` seconds in which they do no harm.
+- **Check:** `packages/sim/src/open/missions/post.test.ts`; the tests of #75 (`spawns.test.ts`) are unchanged and pass. On the bundle at version 4 the fire is at the bakery before the truck arrives.
+- **Rule:** what a step names is put in place before the player gets there, not when they do.
+- **Not covered:** a player who is never 24 tiles from the place gets the old placement, as do foes a mission's first stage sends to where it is given. Posted foes can be in view of a wide camera when they appear, though harmless: the bakery is 25 tiles from the start.
+
+### #347: the guide of an open world marked a block behind a shut seal
+
+- **Seen in:** `palm-castaway` (first mission, stone), round F; severity major; area guide.
+- **Symptom:** "Mine 2 Stone on the Ash Slopes" with the marker across a seal the player cannot open for hours.
+- **Root cause:** `nearestBlock` in `packages/sim/src/guide/open.ts` measured in a straight line and asked neither for the seal nor for a way on foot. The rule of #299 covered regional games only.
+- **Fix:** `SIM_GUIDE_REACH` now holds for open worlds too: `reachableBlock` over a flood from the player (`guide/walk.ts`); with nothing in reach the step says what opens the way. The survival bot no longer walks to a pickup whose gate is shut (`otherSource` in `packages/verify/src/dynamic/open/survival.ts`).
+- **Check:** `packages/verify/src/guide-open.test.ts` (the stored bundle, at version 4 and below).
+- **Rule:** a rule about what the guide may mark is written for both kinds of game, or says why not.
+- **Not covered:** a boat or hover vehicle opens water only while the player is in it.
+
+### No issue: a chest beside a sign and a person could not be opened
+
+- **Seen in:** `hotel-heron` ("Pearls in the Snow") at generator version 3 on seeds 2, 3 and 5; severity major; area sim.
+- **Symptom:** the bot presses Interact at the chest for 90 seconds and reads the sign each time.
+- **Root cause:** in a regional game the press went to the nearest thing. #28 made an exception for the person the step names, not for an object. With people standing at their landmarks, sign, chest and person share one row, and the bot stops nearer the sign.
+- **Fix:** simulation version 4 (`SIM_STEP_PRESS`, `interactPass` in `packages/sim/src/objects/index.ts`): whatever the guide's step points at takes the press when in reach.
+- **Check:** `packages/verify/src/dynamic/step-press.test.ts`. Seeds 1 to 6 at three skills: 9 of 18 before, 18 of 18 with the next entry.
+- **Rule:** the thing the step names answers the press, whatever its kind.
+
+### No issue: a dungeon's stairs on stood in the only corridor back
+
+- **Seen in:** `hotel-heron` seed 2, hidden behind the entry above; 22 places in 135 worlds built from the stored top-view games, three of them in worlds as published (`drowned-archive`, and `sunken-library` twice); area worldgen.
+- **Symptom:** the player comes back from the cellar, walks toward the lobby and is taken to the cellar again. One tile beside the stairs is free, so a person can squeeze past; the bot goes round until time runs out.
+- **Root cause:** `dungeon.ts` set the stairs in the middle of the last room's north wall without looking whether a corridor to a side room left there.
+- **Fix:** generator version 3 (`GEN_OWN_STAIRS`, `packages/worldgen/src/top/ways.ts`): the stairs take the nearest stretch of plain wall. Compile writes the version into a new game with such a dungeon.
+- **Check:** `packages/worldgen/src/top/ways.test.ts`, and `checkWorld` reports a crossed way from that version on. None left in the same 135 worlds.
+- **Rule:** an exit is a wall to everyone who wants to go elsewhere: check the ways with the other exits shut.
+- **Not covered:** published games keep their stairs, and the bot still does not avoid an exit it does not want.
+
+### #333: the first press of Interact got into the truck
+
+- **Seen in:** `engine-nine` (Captain Rosa behind the fire engine), round F; severity minor; area open-world sim.
+- **Symptom:** the step says to talk to Captain Rosa, and E gets in.
+- **Root cause:** `otherInteractCloser` compared distances; its exception (#162) was for a vehicle the step names, not a person.
+- **Fix:** `SIM_STEP_PRESS` holds here too: the person or thing the step names keeps the press while a vehicle is nearer.
+- **Check:** `packages/sim/src/open/vehicles/enter.test.ts` (#333). In the study's map every spot from which Captain Rosa is in reach now talks.
+- **Rule:** one rule decides who takes Interact, in both kinds of game.
+- **Not covered:** the truck is still parked a tile from the giver, so for the first step from the start only the truck is in reach. Moving it needs generator version 3 in open worlds, which also switches on other generator rules there.
+
+### #55: common things had no picture, and a landmark was also drawn by its near misses
+
+- **Seen in:** `ramen-run` (stall, stage, boat, stove, basket, kelp, egg, Mabel); stored games since round B with oars, a watch, spectacles, pelts, sand and thrones that are not red and gold; severity minor; area art, picker.
+- **Symptom:** a plain parcel for oars and a pocket watch; a snowy stove in a harbour town; a wreck for a whole boat; a market woman with a hammer; one castle throne for every throne.
+- **Root cause:** the library had no such pictures. Beside that, a landmark draws one of its alternates by its position, and the alternates held everything that shared one word of the name (a desk's were a desk lamp, a ramen stall's the tea stall).
+- **Fix:** 22 pictures (docs/ASSETS.md, "Art of a culture"). In `packages/pipeline/src/assets`: a landmark's alternates share as many words of its name as the pick does; a wreck stands only for a wreck (`isStrayWreck`), a throne of ice, roots or coral only in its own place or for a look that names the stuff (`throneOf`); a paper lantern that is a torch takes the torch picture with both states.
+- **Check:** `packages/pipeline/src/assets/study-f-ramen.test.ts`.
+- **Rule:** a picture made of one stuff is offered only where that stuff is named or at home; what may be drawn as an alternate is judged like the pick.
+- **Not covered:** a look with a "paper lantern" in a game without a culture still gets a neutral lantern (culture art stays closed there); an open world's harbour boat landmark is still drawn by a building.
+### #327: a person in a room of an open world stands behind the room's own furniture
+- **Seen in:** 4 rooms of the stored study games: Pim's garage (`ringside-couriers` of 2026-12-14; Pim gives missions), the frozen wreck (`ice-shelf`), Teague's warehouse (`last-ferry`) and Doyle's warehouse (`cannery-row` of 2026-12-14).
+- **Symptom:** from the door a shop front in the middle of the garage covers Pim whole; in the other three a bench covers most of the person, also when the player stands at talking distance. Share of the body on screen in the real renderer from the room's south end: 0, 0.43, 0.35 and 0.27.
+- **Root cause:** `buildPoiInterior` puts the people of every room at row 3.5 and, in a garage and in a room without a counter, one large piece in the middle, south of them. The camera of a room stands in the south and does not turn. The renderer's see-through hole follows the player only, and a bench behind the player is not opened by it. `world.person_hidden` did not look at open worlds.
+- **Fix:** stored and new games: scenery in a room or special region opens a second hole around the named person nearest the player (`uSeePerson`, `packages/runtime/src/render3d/billboard.ts`). New games (`GEN_ROOM_PEOPLE`, generator version 3): the people stand in front of the piece, and `showPeople` runs on an open world's special regions.
+- **Check:** `world.person_hidden` for the rooms and special regions of an open world from version 3 on; `packages/worldgen/src/open/room-people.test.ts` (the stored rooms hide one person each and build as before; none hidden at version 3 on five seeds); `billboard.test.ts` ("the person of a room behind its furniture").
+- **Rule:** where the camera cannot turn, what stands in the middle of a room stands behind the people of that room.
+- **Not a fault: the other 13 of the 17.** They stand in the open area, where the measure does not describe the picture: a building's landmark is a flat front on its wall and not a card, landmarks are drawn at most 4.2 tiles tall, and the camera turns. Each was drawn with the player six tiles away to the north, east, south and west where one can stand there, the camera looking at the person: every one of the 13 is seen whole from at least one side. What hides one from another side is a building, a tree, a cliff, a gate or a free-standing landmark between the player and the person, as in any town. The open area therefore gets no check.
+- **Not covered:** the 2D fallback renderer has no such hole, so stored rooms look there as before; with two hidden people in one room only the nearer one is shown.
+
 ## Round F: proving
 
 ### #291: a side-view hero who starts with no moves crashed the test player at 0 s
@@ -2673,7 +2833,7 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Seen in:** the same game. On world seed 3 no car can reach Eagle Ledge, where "Drive the Old Jeep to Eagle Ledge" sends the player; the bridge to Night Camp on that seed is one tile wide. Over ten seeds 4 of 110 places are out of the jeep's reach and 16 of 110 out of the truck's. Also in Cannery Row and Redline Canyon; severity blocker on such a seed; area worldgen
 - **Symptom:** a person can reverse and get out, but cannot finish the drive.
 - **Root cause:** a path is two tiles wide, measured across its line. A vehicle's body is a square that does not turn (1.45 tiles for a car, 2.05 for a truck), so on a diagonal it needs up to 2.9 tiles. On open ground that does not matter; through a line of cliffs or over water it does.
-- **Fix:** from generator version 3 (`GEN_PATH_WIDTH`) `widenPaths` (`packages/worldgen/src/open/roads.ts`) clears cliffs and natural water beside every road line for the widest land vehicle of the game. Barriers, crossings and gates are left alone. Compile writes the version into new open worlds only (`settleOpenGenVersion`).
+- **Fix:** from generator version 3 (`GEN_PATH_WIDTH`) `widenPaths` (`packages/worldgen/src/open/roads.ts`) clears cliffs and natural water beside every road line for the widest land vehicle of the game. Barriers, crossings and gates are left alone. Compile writes the version into new open worlds only (`settleOpenGenVersion`, which also switches on `GEN_ROOM_PEOPLE`; two streams had each written a rule of version 3 for open worlds while compile gave no open world a version, so neither would have run; `compile/gen.test.ts` compiles one and reads the version).
 - **Check:** `packages/worldgen/src/open/pathwidth.test.ts`: ten safari worlds in which the truck reaches every place; stored worlds unchanged; in both reference worlds a walker reaches the same places as before, so no gate is opened.
 - **Rule:** a way the game sends a vehicle along is as wide as that vehicle, whatever its direction.
 - **Not covered:** stored games keep their worlds. An open world with a defend stage does not get the version. The width of a crossing between districts is as it was.

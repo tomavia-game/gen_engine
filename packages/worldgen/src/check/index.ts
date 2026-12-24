@@ -22,6 +22,7 @@ import { objectType, platesReached } from "../top/push";
 import { sideInSolid, sideReach, sideTouch, type Reach } from "./side";
 import { topInSolid, topReach, topTouch } from "./top";
 import { checkOpenWorldAll } from "./open";
+import { crossedWays, ownStairs } from "../top/ways";
 import { hiddenPeople, peopleAt, peopleAway, peopleSeen } from "../top/people";
 
 export interface CheckIssue {
@@ -80,13 +81,18 @@ export function checkWorld(spec: GameSpec, world: BuiltWorld): CheckReport {
   return { ok: issues.length === 0, issues };
 }
 
+const personName = (spec: GameSpec, id: string) => spec.npcs.find((n) => n.id === id)?.name ?? id;
+
+export function hiddenIssues(spec: GameSpec, area: Area): CheckIssue[] {
+  return hiddenPeople(area, spec).map((p): CheckIssue => ({ area: area.id, kind: "hidden", what: `${personName(spec, p.spawn.ref)} at ${p.spawn.x},${p.spawn.y} is ${Math.round(p.share * 100)}% covered by ${[...new Set(p.by)].join(", ")}` }));
+}
+
 function peopleIssues(spec: GameSpec, area: Area): CheckIssue[] {
-  const name = (id: string) => spec.npcs.find((n) => n.id === id)?.name ?? id;
-  const hidden = peopleSeen(spec) ? hiddenPeople(area, spec) : [];
+  const hidden = peopleSeen(spec) ? hiddenIssues(spec, area) : [];
   const away = peopleAt(spec) ? peopleAway(area, spec) : [];
   return [
-    ...hidden.map((p): CheckIssue => ({ area: area.id, kind: "hidden", what: `${name(p.spawn.ref)} at ${p.spawn.x},${p.spawn.y} is ${Math.round(p.share * 100)}% covered by ${[...new Set(p.by)].join(", ")}` })),
-    ...away.map((p): CheckIssue => ({ area: area.id, kind: "away", what: `${name(p.spawn.ref)} stands ${Math.round(p.tiles)} tiles from ${p.at}, the place the game names` })),
+    ...hidden,
+    ...away.map((p): CheckIssue => ({ area: area.id, kind: "away", what: `${personName(spec, p.spawn.ref)} stands ${Math.round(p.tiles)} tiles from ${p.at}, the place the game names` })),
   ];
 }
 
@@ -111,6 +117,7 @@ function staticIssues(spec: GameSpec, world: BuiltWorld, area: Area, rp: RegionP
     if (!area.anchors[`to:${e.toArea}`]) add("missing_anchor", `to:${e.toArea}`);
   }
   for (const l of rp.region.landmarks) if (!area.anchors[l.id]) add("missing_anchor", `landmark ${l.id}`);
+  if (ownStairs(spec)) for (const c of crossedWays(area)) add("exit", `the way from ${c.from} to ${c.to} runs through another exit`);
   if (rp.region.boss && !area.anchors.boss) add("missing_anchor", "boss");
   for (const s of area.spawns) if ((area.view === "side" ? sideInSolid : topInSolid)(area, s)) add("in_solid", `${s.kind} ${s.ref} (${s.uid}) at ${s.x},${s.y}`);
   return issues;
