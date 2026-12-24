@@ -875,6 +875,7 @@ export const GEN_OWN_GATES = 3;
 export const GEN_OWN_SPOT = 3;
 export const GEN_SHUT_ROOMS = 3;
 export const GEN_OWN_SHAFT = 3;
+export const GEN_PUZZLE_OUTSIDE = 3;
 
 /**
  * The current simulation version (meta.sim), the twin of GEN_VERSION for the rules a game is played by.

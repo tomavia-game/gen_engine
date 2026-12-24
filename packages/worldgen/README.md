@@ -30,6 +30,15 @@ Rooms that seal have their own doors from `GEN_SHUT_ROOMS`: one in every doorway
 
 Two passes hold across layouts. `src/density.ts`: a region with an enemy mix gets at least `RAMP.topPer1000` enemies per 1,000 walkable tiles (top view) or one per `RAMP.sideTilesPerEnemy` tiles of stage (side view); `top_overworld` and `side_linear` top up to it along the route (`top/fill.ts`, `side/fill.ts`), away from calm places and arrivals. `src/top/push.ts`: in a top-view area with a pressure plate, a push block that no sequence of pushes brings onto a plate is moved to the nearest cell of its room from which one does (`settlePushBlocks`, run by `buildWorld`); dungeon plates go on a cell a block can be pushed onto (two clear cells in a line beside it).
 
+### Puzzles outside a dungeon (`src/top/pen.ts`)
+
+From generator version 3 (`GEN_PUZZLE_OUTSIDE`) a `puzzle` beat of `top_overworld` or `top_town` builds a pen: a 6 by 4 fence with a chest inside, a two-tile gate in its south side, and before it a yard with a pressure plate, a push block and a sign that says what to do. The parts:
+
+- **Place.** `buildPens` runs after everything else is placed. It takes the free ground nearest the beat's spot that the arrival reaches with every door shut: no road, door, thing, anchor, sealed room or picture in it, and no foe within six tiles (two when there is no such place). The outermost ring of the ground stays open and only boulders wholly inside it are cleared, so a pen can cut nothing off and join nothing. A town keeps a plot free of houses for it (`reservePlots`).
+- **Reward.** `penReward`: an upgrade, consumable, collectible, coins or healing item that no gate and no quest needs. It is always an extra chest, so the story, the guide and the bots never have to enter. Coins only when no needed item is for sale.
+- **The lever inside** opens the same gate. A creature standing on the plate can let the player in and shut the gate again when it leaves.
+- **No room, or no such reward:** no pen and no sign. `puzzlesOf` counts, per area, the flags that a lever, plate or torch the player reaches sets and a gate reads; verify compares it with the beats (`world.puzzle_missing`, a warning).
+
 ### People in a regional top view (`src/top/people.ts`, `src/hosts.ts`)
 
 From generator version 3 (`GEN_PEOPLE_SEEN`, `GEN_PEOPLE_AT`; stored games build as before):

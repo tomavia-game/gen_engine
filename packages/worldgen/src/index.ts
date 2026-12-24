@@ -16,4 +16,5 @@ export { islandsJoined, type IslandsJoin } from "./check/islands";
 export { skyChannels } from "./open/islands";
 export { specialDoorWays, portalWays, type SpecialDoorWay, type PortalWay } from "./open/ways";
 export { startBreaksBlocks, everBreaksBlocks, screensSecrets } from "./breaking";
+export { puzzlesOf } from "./top/pen";
 export { copiesOf, mayDouble, neededItems, singleItems, type PlacedCopy } from "./single";
