@@ -1,7 +1,7 @@
 import type { GameSpec } from "@gen/spec";
 import { isFoe, winNames } from "@gen/verify";
 import { truthOf } from "./comprehension";
-import { LONG_FORM, directionLine, foeLine, goalTemplate, itemEffect, stepPhrase } from "./templates";
+import { LONG_FORM, directionLine, goalTemplate, itemEffect, stepPhrase } from "./templates";
 import { missionGiver } from "./open";
 
 type Spec = GameSpec;
@@ -20,34 +20,34 @@ export function characterBriefing(spec: Spec): string {
   for (const q of spec.quests) {
     const giver = missionGiver(spec, q);
     const ask = giver ? q.stages.find((s) => !(s.objective.type === "talk" && s.objective.ref === giver.id)) : undefined;
-    if (giver && ask) push(giver.id, `offers the mission "${q.title}" (accepted at their map marker): say its first step "${stepPhrase(spec, ask.objective)}" and what the player gets`);
+    if (giver && ask) push(giver.id, `offers the mission "${q.title}" (accepted at their map marker); the screen shows its first step, "${stepPhrase(spec, ask.objective)}"`);
     q.stages.forEach((s, k) => {
       const next = q.stages[k + 1];
-      if (s.objective.type === "talk" && next) push(s.objective.ref, `when quest ${q.id} reaches "${s.text}", say the next step: "${stepPhrase(spec, next.objective)}"`);
+      if (s.objective.type === "talk" && next) push(s.objective.ref, `is met when quest ${q.id} reaches "${s.text}"; the screen then shows the next step, "${stepPhrase(spec, next.objective)}"`);
     });
     if (needsGiver(spec, q)) {
       const firstTalk = q.stages.find((s) => s.objective.type === "talk")?.objective.ref;
       const giver = firstTalk && spec.npcs.some((n) => n.id === firstTalk) ? firstTalk : spec.npcs.find((n) => n.region === spec.start)?.id ?? spec.npcs[0]?.id;
       const first = q.stages.find((s) => !(s.objective.type === "talk" && s.objective.ref === giver)) ?? q.stages[0];
-      if (giver && first) push(giver, `starts quest ${q.id} (start_quest ${q.id}) and says its first step: "${stepPhrase(spec, first.objective)}"`);
+      if (giver && first) push(giver, `starts quest ${q.id} (start_quest ${q.id}); the screen then shows its first step, "${stepPhrase(spec, first.objective)}"`);
     }
   }
   for (const n of spec.npcs) {
     if (n.shop.length) {
       const goods = n.shop.map((s) => spec.items.find((i) => i.id === s.item)).filter((x): x is Spec["items"][number] => !!x);
-      push(n.id, `sells ${goods.map((i) => `${i.name} (${itemEffect(spec, i.id)})`).join(", ")}: name them and say what each does`);
+      push(n.id, `sells ${goods.map((i) => `${i.name} (${itemEffect(spec, i.id)})`).join(", ")}; the shop screen lists it all`);
     }
-    if (!say.has(n.id) && isFoe(spec, n.id)) push(n.id, `is against the player: threaten or taunt in the first person, never give directions, e.g. "${foeLine(spec, n.id)}"`);
+    if (!say.has(n.id) && isFoe(spec, n.id)) push(n.id, `is against the player and never gives directions; says in the first person what they have against them`);
     else if (!say.has(n.id)) {
       const here = spec.regions.find((r) => r.id === n.region);
       const i = spec.regions.findIndex((r) => r.id === n.region);
       const ahead = spec.regions[i + 1] ?? here;
       const enemy = spec.enemies.find((e) => ahead?.enemies.some((m) => m.enemy === e.id));
-      const tip = enemy ? `, or warn about ${enemy.name} (${enemy.archetype.replace(/_/g, " ")}) in ${ahead!.name} and how to beat it` : "";
-      push(n.id, `says what they saw or know about the story in their own voice, or gives one useful fact: "${directionLine(spec, n.id)}"${tip}`);
+      const tip = enemy ? `, and may have met ${enemy.name} (${enemy.archetype.replace(/_/g, " ")}) in ${ahead!.name}` : "";
+      push(n.id, `has no job for the player; knows something about the story or the place ("${directionLine(spec, n.id)}" is what the screen shows)${tip}`);
     }
   }
-  for (const n of spec.npcs) lines.push(`- ${n.name} (${n.id}): ${(say.get(n.id) ?? []).join("; ")}. On a repeat visit, restate the current step.`);
+  for (const n of spec.npcs) lines.push(`- ${n.name} (${n.id}): ${(say.get(n.id) ?? []).join("; ")}.`);
   return lines.join("\n");
 }
 

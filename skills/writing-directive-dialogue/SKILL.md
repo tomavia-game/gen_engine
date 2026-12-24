@@ -1,52 +1,57 @@
 ---
 name: writing-directive-dialogue
-description: Use when writing what characters say, including quest-givers, sellers, passers-by, enemies and bosses, repeat visits, dialogue choices, barks and calls. A line gives a motive, a price or a consequence in the game's voice; it never recites the step.
+description: Use when writing what characters say, including quest-givers, sellers, passers-by, enemies and bosses, repeat visits, dialogue choices, barks and calls. People say what they want and why in whole sentences, about the matter in hand; they never recite the step.
 ---
 
 # Writing dialogue
 
-The tracker has the step and the marker has the place. What the player can't see is why this person cares, or what it will cost. That is the line.
+The tracker has the step and the marker has the place. What the player cannot see is why this person is asking, what they are worried about, and what they know. Write that, the way they would say it to somebody at the door.
 
-## Limits
+## Before you write
 
-A bare game's limit is in brackets. The prompt's own limits win if they differ.
+For each person decide what has already happened to them in this story, what they want from the player, and the ordinary reason for it. Those are what they talk about.
 
-- Dialogue line: 20 words, two sentences [9 words, one sentence]
-- Lines before the player can leave: 2 [1]
-- The game's names in one line: 2 [1]
-- Choice: 5 words [3]
-- Bark or passer-by: 8 words [5]
-- Boss line: 9 words [5]
-- Call: 16 words, two sentences [8 words, one sentence]
+**The first time the player meets somebody, a stranger to the story should come away knowing who this is and what they want.** "You must be the driver. I'm the one who rang about the boat" does more than any clever line. Two or three sentences are fine when the second and third are needed.
 
 ## Who says what
 
-- A quest-giver wants something. Say why, or what it pays, or what happens otherwise. They may name one thing. They promise only the reward the mission gives.
-- On a repeat visit, one line says what the delay is costing them.
-- A seller never lists goods. They talk about money, or about you.
-- A passer-by says one thing about the town. A bark can react to what the player did.
-- An enemy threatens in the first person and never coaches. A boss who brags may give away how they fight.
-- A caller has news or a taunt.
-- Someone who can join you offers, and says what they're good for.
-- A choice names the act, and no two read alike. What follows is shown after the pick.
+- **A quest-giver** says what is wrong and why it matters to them. They promise only the reward the mission gives. If they are offering a price, they say it plainly.
+- **On a repeat visit** the line has news in it or a real question: what happened since, or whether it went all right. If nothing has changed, write no line.
+- **When the job is done** they react to what was done, and say what they will do with it now.
+- **A seller** talks about trade, the day or you, and never lists goods.
+- **A passer-by** talks about what the story is doing to this place, as somebody who lives there: which shop has shut, who has been arrested, what the noise was last night. Only one or two in a game talk about something else.
+- **An enemy** tells you to leave, or says what you did to them. Nobody announces how they attack unless the prompt asks for a warning. Then it is a clear warning.
+- **A boss** is a person with a grievance, or an animal that says nothing. Leave animals and machines silent.
+- **A caller** has news. They say who has done what.
+- **A choice** is what the player's character would say or do, in enough words to know what is being picked. "Give her the ledger" and not "The ledger".
 
-No speaker opens two lines the same way, and no opening turns up three times in one game. Nobody talks about themselves by name or sends the player to themselves. If only this line can carry a danger or a deadline, say it straight.
+Lines in one conversation answer each other. No two people open the same way, and nobody introduces themselves by name, because it is printed above the line. The player's name comes up once per person at most, or never.
 
 ## Before and after
 
+The names and facts in these examples are taken. Never use them.
+
 - Quest-giver.
-  Before: "Steal the Liquor Truck and drive it to Back Alley Garage in Tallow Row. I'll pay you in Dollars. You're broke, kid, and I'm tired of watching."
-  After (gruff): "You're broke and I'm short a truck. Fix both."
-  After (warm): "Cal, you can't live on my coffee. I'd pay for a truck."
-- Quest-giver who is the guide.
-  Before: "Teague took Dani. Follow Reno to Teague's Warehouse at the Fishgut Docks without being seen."
-  After: "Teague took Dani. I know a way in, and I want a ferry seat for it."
+  Before: "You're broke and I'm short a truck. Fix both."
+  After: "Someone took my truck on Sunday, with my father's tools in the back. I'd pay to see it again."
+- Quest-giver with a deadline.
+  Before: "Miss him, lose the letter."
+  After: "The postman leaves at five. If the letter's in his bag by then, there is nothing I can do about it."
 - Repeat visit.
-  Before: "The Liquor Truck is still out there. Steal it and drive it to Back Alley Garage in Tallow Row."
-  After: "I'm still looking at an empty garage."
+  Before: "I'm still looking at an empty garage."
+  After: "Any sign of the truck? I've had to borrow a ladder from next door."
+- Job done.
+  Before: "Done. We're even."
+  After: "That's it, that's the one! Even his gloves are still in here."
+- Seller.
+  Before: "Cash talks, stranger."
+  After: "Take your time. Nobody else has been in since they closed the bridge."
 - Passer-by.
-  Before: "The fog off the bay is so thick I walked into a bollard twice."
-  After: "Walked into that bollard twice this week."
+  Before: "This town eats people."
+  After: "They've closed the school again, so I've got my two at work with me."
 - Boss.
-  Before: "This terminal is mine, Ines. I shoot from range and my crew fights close."
-  After: "That boat sails with me on it, Ines."
+  Before: "My bridge. Nobody leaves owing me."
+  After: "I paid for this bridge myself, and you people have never once thanked me for it."
+- Call.
+  Before: "Clever. Sal's here. Come talk."
+  After: "It's Sal. They've let me out, but they kept the van, and the money was in it."

@@ -17,7 +17,7 @@ export const briefOpenSchema = () =>
     family: S.en(Object.keys(OPEN_FAMILIES), "city: streets, traffic, law and gangs; survival: gather, craft, build; both; core: any theme with missions and travel."),
     size: S.en(["S", "M", "L"], "World size: M for most games, L only with fast vehicles early, S on foot."),
     home: S.str("Name of the landmark in the start region where play starts: the safehouse or home base."),
-    goal: S.str("The final goal in one short sentence naming the final boss or place."),
+    goal: S.str("The final goal in one plain sentence naming the final boss or place."),
     dayLength: S.int("Day length tier 1 (short) to 5 (long)."),
     startHour: S.int("Hour of day when play starts, 0-23."),
     nights: S.int("Night danger 0 (calm) to 5 (deadly). Survival 2-3, city 0-1."),
@@ -117,8 +117,8 @@ export const missionsSchema = (scope?: MissionsScope) =>
   S.obj({
     missions: S.arr(S.obj({
       id: S.str(),
-      title: S.str("A few words: \"Wheels of Your Own\", \"The Bread Van\"."),
-      desc: S.str("One short sentence: why it matters or what it pays. The tracker shows the step."),
+      title: S.str("What people in the game would call this job, after the thing that is particular about it. No stock title shapes."),
+      desc: S.str("One ordinary sentence: who wants this and what is wrong at the moment, or \"\". The tracker shows the step."),
       kind: S.en(MISSION_KINDS),
       giver: S.str("npc id who offers it, or \"\""),
       at: S.str("landmark id that offers it when there is no giver, or \"\""),
@@ -135,10 +135,10 @@ export const missionsSchema = (scope?: MissionsScope) =>
         failRef: S.str(),
         begin: S.obj({ do: S.en(["", ...BEGIN_ACTIONS.filter((x) => x !== "call" && openAvailable(ACTIONS).includes(x))]), ref: S.str(), n: S.int(), at: S.str("landmark id"), text: S.str("driver enemy id for spawn_vehicle") }),
         then: S.arr(S.obj({ do: S.en(openAvailable(ACTIONS).filter((k) => ACTIONS[k]!.prompt !== false)), ref: S.str(), n: S.int(), at: S.str() }), "Actions when the stage completes, usually []."),
-        ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the stage begins, or \"\""), text: S.str("One or two short sentences: news, a warning or a taunt; never the step itself.") }) } : {}),
+        ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the stage begins, or \"\""), text: S.str("One to three whole sentences of news from the caller; never the step itself. \"\" when they have none.") }) } : {}),
       }), scope ? "3-5 stages, one verb each, mixing objective types." : "2-4 stages, one verb each."),
       rewards: S.arr(S.obj({ do: S.en(openAvailable(ACTIONS).filter((k) => ACTIONS[k]!.prompt !== false)), ref: S.str(), n: S.int() }), "give_item the next gun or tool, set_flag that opens a district, unlock_recipe."),
-      ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the mission is done, or \"\""), text: S.str("One short sentence: what the mission changed for them.") }) } : {}),
+      ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the mission is done, or \"\""), text: S.str("One or two whole sentences: what they are doing now that it is done, or \"\".") }) } : {}),
     }), missionCount(scope)),
   });
 export type MissionOut = Infer<ReturnType<typeof missionsSchema>>["missions"][number] & {

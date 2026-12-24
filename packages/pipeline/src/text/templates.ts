@@ -1,4 +1,4 @@
-import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, writtenTextStyle, type GameSpec } from "@gen/spec";
+import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, wholeSentences, writtenTextStyle, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
 import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, keptTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
@@ -6,6 +6,7 @@ import { getText, limits, setText } from "./keys";
 import { RUN_TRUTH } from "./loops";
 import { openStepName, openStepPhrase } from "./open";
 import { cutToStyle } from "./cut";
+import { canLeaveOut, engineItemText, settleWhole } from "./whole";
 
 type Spec = GameSpec;
 type Objective = Spec["quests"][number]["stages"][number]["objective"];
@@ -171,6 +172,7 @@ const SHORT_EFFECT: Record<string, string> = {
 };
 
 export function honestItemText(spec: Spec, it: Spec["items"][number]): string {
+  if (wholeSentences(spec.meta.text)) return engineItemText(spec, it) ?? "";
   if (writtenTextStyle(spec)) {
     if (it.kind === "ability" && it.ref) return `Lets you ${it.ref.replace(/_/g, " ")}.`;
     return SHORT_EFFECT[it.kind === "currency" && !itemRead(spec, it.id) ? "collectible" : it.kind] ?? "Something to carry.";
@@ -184,7 +186,7 @@ export function shopLine(spec: Spec, npcId: string): string {
   const npc = spec.npcs.find((n) => n.id === npcId);
   const sold = (npc?.shop ?? []).map((s) => spec.items.find((i) => i.id === s.item)).filter((x): x is Spec["items"][number] => !!x).slice(0, 3);
   if (!sold.length) return "";
-  if (writtenTextStyle(spec)) return "Take your pick.";
+  if (writtenTextStyle(spec)) return "Have a look at what I've got.";
   const names = sold.map((i) => i.name);
   const list = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
   const eff = itemEffect(spec, sold[0]!.id);
@@ -195,7 +197,7 @@ export function shopLine(spec: Spec, npcId: string): string {
 export function foeLine(spec: Spec, npcId: string): string {
   const npc = spec.npcs.find((n) => n.id === npcId);
   if (!npc) return "";
-  if (writtenTextStyle(spec)) return "You're in my way.";
+  if (writtenTextStyle(spec)) return "You shouldn't have come here.";
   const boss = spec.bosses.find((b) => bossIsPerson(b, [npc]));
   const lair = boss && spec.regions.find((r) => r.boss === boss.id);
   if (lair) return `I wait ${inPlace(lair.name)}. Come and try.`;
@@ -213,7 +215,7 @@ export function directionLine(spec: Spec, npcId: string): string {
   if (!here) return "";
   if (writtenTextStyle(spec)) {
     const lair = !next && spec.bosses.find((b) => b.id === here.boss);
-    return lair ? `${upperFirst(bossSay(spec, lair))} is here.` : next ? `${upperFirst(placeInSentence(next.name))} is past here.` : `This is ${placeInSentence(here.name)}.`;
+    return lair ? `${upperFirst(bossSay(spec, lair))} is here.` : next ? wholeSentences(spec.meta.text) ? `You can get to ${placeInSentence(next.name)} from here.` : `${upperFirst(placeInSentence(next.name))} is past here.` : `This is ${placeInSentence(here.name)}.`;
   }
   if (!next) {
     const boss = spec.bosses.find((b) => b.id === here.boss);
@@ -362,9 +364,14 @@ export function enforcePlainText(spec: Spec): Enforced {
   const set = (path: string, text: string, why: string) => {
     const before = getText(spec, path);
     const t = clip(text, max.get(path) ?? 240);
+    if (dropsLines && /^dialogues/.test(path) && canLeaveOut(spec, { path, text: before ?? "", kind: "dialogue", spoken: true })) {
+      if (before && setText(spec, path, "")) rewrites.push(`${path}: left out, ${why}`);
+      return;
+    }
     if (!t || before === t) return;
     if (setText(spec, path, t)) rewrites.push(`${path}: ${why}`);
   };
+  const dropsLines = wholeSentences(spec.meta.text);
   const issues: PlainIssue[] = keptTextIssues(spec);
   const owner = (di: number) => spec.npcs.find((n) => n.dialogue === spec.dialogues[di]!.id);
 
@@ -549,6 +556,6 @@ export function enforcePlainText(spec: Spec): Enforced {
   spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
     if (!stageLineFits(spec, s)) set(`quests[${qi}].stages[${si}].text`, stepText(spec, s.objective), "stage line from its objective");
   }));
-  if (written) rewrites.push(...cutToStyle(spec));
+  if (written) rewrites.push(...(wholeSentences(spec.meta.text) ? settleWhole(spec) : cutToStyle(spec)));
   return { rewrites };
 }

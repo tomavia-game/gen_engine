@@ -1,9 +1,10 @@
 import {
-  maskTextNames, TELL_MEANS, TEXT_LIMITS, bossIsPerson, overLimit, plural, splitSentences, textTells, wordCount, writtenTextStyle,
+  maskTextNames, TELL_MEANS, bossIsPerson, limitsOf, overLimit, plural, splitSentences, textTells, wholeSentences, wordCount, writtenTextStyle,
   type GameSpec, type TellHit, type TextKind, type TextLimit, type TextLimits, type TextTell,
 } from "@gen/spec";
 import { GENERIC_WORDS, namedEntities, type PlainIssue } from "./text";
 import { forEachActionList } from "./view";
+import { beyondRhythm, overusedTitle, repeatedPhrases, restatesName, signsHint, signsIn, signsMessage, type Sign, type SignHit } from "./signs";
 
 type Spec = GameSpec;
 
@@ -147,7 +148,7 @@ export function tellsFor(kind: TextKind, text: string, names: readonly string[])
 
 export function writtenLimits(spec: Spec): TextLimits | null {
   const style = writtenTextStyle(spec);
-  return style && style.density !== "full" ? TEXT_LIMITS[style.density] : null;
+  return style ? limitsOf(style) : null;
 }
 
 export function longestTurn(dialogue: Spec["dialogues"][number]): number {
@@ -174,6 +175,48 @@ export function longestTurn(dialogue: Spec["dialogues"][number]): number {
   return longest;
 }
 
+const NAMED: ReadonlySet<TextKind> = new Set(["questTitle", "actTitle", "banner"]);
+const LISTED: ReadonlySet<TextKind> = new Set(["goal", "stage", "note", "item", "sign"]);
+const LABELLED: ReadonlySet<TextKind> = new Set(["note", "sign"]);
+
+export function signsFor(kind: TextKind, text: string, names: readonly string[], spoken: boolean): SignHit[] {
+  if (NAMED.has(kind)) return [];
+  const passes = (sign: Sign) => !(LISTED.has(kind) && sign === "triad") && !(LABELLED.has(kind) && (sign === "label" || sign === "dropped" || sign === "clipped"));
+  return signsIn(text, { names, spoken }).filter((h) => passes(h.sign));
+}
+
+function introducesSelf(text: string, speaker: string): boolean {
+  const names = [speaker, ...speaker.split(/\s+/).filter((w) => w.length > 2)].map((n) => n.replace(/[^\p{L}\p{N} '-]/gu, ""));
+  return new RegExp(`\\b(?:I['’]m|I am|my name is|my name's|name's|it['’]s|this is|call me) (?:${names.join("|")})\\b`, "iu").test(text);
+}
+
+function lineIssues(spec: Spec, lines: readonly KindedText[], names: readonly string[]): PlainIssue[] {
+  const out: PlainIssue[] = [];
+  for (const s of lines) {
+    const hits = signsFor(s.kind, s.text, names, s.spoken);
+    if (hits.length) out.push({ code: "text.sign", path: s.path, message: `"${s.text}" ${signsMessage(hits)}.`, hint: `${signsHint(hits)} Write the whole line again.` });
+  }
+  const said = lines.filter((l) => l.spoken && l.kind !== "choice");
+  for (const s of said) {
+    if (s.speaker && introducesSelf(s.text, s.speaker)) out.push({ code: "text.sign", path: s.path, message: `"${s.text}" gives the speaker's own name, which is printed above the line.`, hint: "Leave the name out and start with what they want to say." });
+  }
+  for (const i of beyondRhythm(said.map((l) => l.text))) {
+    out.push({ code: "text.rhythm", path: said[i]!.path, message: `"${said[i]!.text}" is one more line made of short clipped sentences, and this game has too many of them.`, hint: "Join the thoughts into one ordinary sentence, or say only one of them." });
+  }
+  for (const r of repeatedPhrases(said.map((l) => l.text), names)) {
+    for (const i of r.lines.slice(2)) out.push({ code: "text.repeats", path: said[i]!.path, message: `"${r.phrase}" is in ${r.lines.length} spoken lines of this game.`, hint: "Say this one another way." });
+  }
+  const labels = [...spec.items.map((it, i) => ({ path: `items[${i}].desc`, name: it.name, text: it.desc })), ...spec.upgrades.map((u, i) => ({ path: `upgrades[${i}].desc`, name: u.name, text: u.desc }))];
+  for (const l of labels) {
+    if (restatesName(l.name, l.text)) out.push({ code: "text.restates", path: l.path, message: `"${l.text}" only says the name "${l.name}" again.`, hint: "Say something the name does not, or leave it empty." });
+  }
+  for (const s of lines) {
+    const shape = s.kind === "questTitle" || s.kind === "actTitle" ? overusedTitle(s.text) : "";
+    if (shape) out.push({ code: "text.stock_title", path: s.path, message: `The title "${s.text}" has a shape nearly every generated game uses (${shape}).`, hint: "Name the thing that is particular about this job, in ordinary words." });
+  }
+  return out;
+}
+
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const allowed = (l: TextLimit) => (l.sentences > 1 ? `${l.words} words in ${l.sentences} sentences` : `${l.words} words in one sentence`);
 
@@ -182,6 +225,8 @@ export function styleIssues(spec: Spec): PlainIssue[] {
   if (!limits) return [];
   const out: PlainIssue[] = [];
   const names = gameNames(spec);
+  const whole = wholeSentences(spec.meta.text);
+  if (whole) out.push(...lineIssues(spec, textKinds(spec), names));
   const named = nameCounter(spec);
   const titles = questTitles(spec);
 
@@ -201,10 +246,10 @@ export function styleIssues(spec: Spec): PlainIssue[] {
       out.push({
         code: "text.over_limit", path: s.path,
         message: limit.words ? `"${s.text}" is ${count(wordCount(s.text), "word")} in ${count(splitSentences(s.text).length, "sentence")}; the limit here is ${allowed(limit)}.` : `"${s.text}" should be left out of this game.`,
-        hint: limit.words ? "Cut it. Do not reword it into something longer." : "Leave it empty.",
+        hint: !limit.words ? "Leave it empty." : whole ? "Say a smaller thing in a whole sentence." : "Cut it. Do not reword it into something longer.",
       });
     }
-    const tells = tellsFor(s.kind, s.text, names);
+    const tells = whole ? [] : tellsFor(s.kind, s.text, names);
     if (tells.length) {
       out.push({
         code: "text.tell", path: s.path, message: `"${s.text}" ${tells.map((t) => `${TELL_MEANS[t.tell]} ("${t.match}")`).join("; ")}.`,

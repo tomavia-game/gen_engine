@@ -1,0 +1,54 @@
+import { TEXT_RULES, limitsOf, parseSpec, type GameSpec, type TextStyle } from "@gen/spec";
+import type { Models } from "../providers/types";
+import { castNotes, editText, problemsOf, wordsIn, type EditorCall } from "./editor";
+import { applyTextFixes } from "./keys";
+import { enforcePlainText } from "./templates";
+import { OPENING_STEP, settleWhole } from "./whole";
+
+export interface Rewritten {
+  spec: GameSpec;
+  words: { before: number; after: number };
+  lines: { rewritten: number; again: number; edited: number };
+  left: string[];
+}
+
+export interface RewriteOptions {
+  style: TextStyle;
+  seed: string;
+  timeoutMs?: number;
+  about?: string;
+  editor?: boolean;
+  log?: (line: string) => void;
+}
+
+function premiseOf(spec: GameSpec): string {
+  const story = spec.open?.story;
+  const old = [spec.meta.synopsis, ...spec.text.intro, ...(story?.acts ?? []).map((a) => a.intro), ...(story?.endings ?? []).map((e) => `Ending: ${e.text}`)].filter((l) => l.trim());
+  return `The premise, in the old wording (keep what it says happened, not how it says it): ${old.join(" ")}`;
+}
+
+export async function rewriteText(models: Models, base: GameSpec, o: RewriteOptions): Promise<Rewritten> {
+  const spec = structuredClone(base);
+  spec.meta.text = { ...o.style, rules: TEXT_RULES };
+  const call: EditorCall = { models, timeoutMs: o.timeoutMs ?? 240_000, about: o.about ?? premiseOf(base), ...(o.log ? { log: o.log } : {}) };
+  if (limitsOf(spec.meta.text)?.introLines) spec.text.intro = [spec.text.intro.find((l) => l.trim() && !OPENING_STEP.test(l)) ?? spec.meta.synopsis];
+  const people = await castNotes(call, spec, o.seed);
+  const lines = { rewritten: 0, again: 0, edited: 0 };
+  const put = (fixes: Record<string, string>): number => {
+    const n = applyTextFixes(spec, fixes);
+    settleWhole(spec);
+    return n;
+  };
+  const again = async () => {
+    const problems = problemsOf(spec);
+    if (problems.size) lines.again += put(await editText(call, spec, "rewrite", { label: "text_again", people, problems }));
+  };
+  lines.rewritten = put(await editText(call, spec, "rewrite", { label: "text_rewrite", people }));
+  await again();
+  if (o.editor !== false) {
+    lines.edited = put(await editText(call, spec, "edit", { label: "text_editor", people }));
+    await again();
+  }
+  enforcePlainText(spec);
+  return { spec: parseSpec(spec), words: { before: wordsIn(base), after: wordsIn(spec) }, lines, left: [...problemsOf(spec)].map(([path, why]) => `${path}: ${why.join(" ")}`) };
+}

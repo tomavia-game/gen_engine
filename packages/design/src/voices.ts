@@ -1,4 +1,4 @@
-import { TEXT_LIMITS, VOICE_SENTENCE_WORDS, type TextDensity, type TextKind, type TextStyle, type TextVoice } from "@gen/spec";
+import { VOICE_SENTENCE_WORDS, limitsOf, wholeSentences, TEXT_RULES, type TextDensity, type TextKind, type TextStyle, type TextVoice } from "@gen/spec";
 import type { GenreId } from "./genre_ids";
 
 export interface VoiceCard {
@@ -15,95 +15,91 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
   plain: {
     voice: "plain",
     label: "Plain",
-    hint: "People speak in ordinary words and say one thing at a time.",
-    register: "People say what they know in ordinary words, the way you would tell a neighbour where the keys are.",
+    hint: "People explain things in ordinary words, the way a neighbour would.",
+    register: "People tell you what they know the way a neighbour would tell you where the spare key is. They are helpful enough, and busy with something of their own.",
     rules: [
-      "Whole short sentences, contractions allowed.",
-      "One fact a line. The fact is something the speaker knows and the screen does not show.",
-      "No jokes and no attitude. The line is over when the fact is out.",
+      "They notice practical things: what is broken, who has the key, when the shop shuts.",
+      "They explain a thing once, in order, and join it up with because, so and but.",
+      "They say what they are unsure of when they are unsure.",
     ],
-    never: ["a turn of phrase", "a comment on the weather or the mood", "an order followed by its reason followed by a remark"],
+    never: ["a turn of phrase", "a remark on the mood", "a list of orders"],
     lines: {
-      giver: "The pump's at the boat shed. I pay when it's on my dock.",
-      shop: "Rope's cheap. The engine isn't.",
-      passerby: "Ferry's late again.",
-      foe: "The dock is mine. Go home.",
+      giver: "The pump is still in the boat shed, as far as I know. I'll pay you when it's here, because I've paid for it once already.",
+      shop: "Have a look round. I'm only shut between one and two.",
+      passerby: "The ferry was late yesterday as well.",
+      foe: "This is a private dock, and I've asked you people to leave twice.",
     },
   },
   clipped: {
     voice: "clipped",
-    label: "Clipped",
-    hint: "People use as few words as they can, as if they were talking on a radio.",
-    register: "Radio traffic. The speaker is busy and the channel is bad, so only the words that carry weight get sent.",
+    label: "Brisk",
+    hint: "Busy people who get to the point and get back to work.",
+    register: "Everybody is in the middle of something and has about ten seconds for you. They say the important thing first and leave out the chat, but they still talk in whole sentences.",
     rules: [
-      "Fragments. Drop the subject and the article when the line still reads.",
-      "No sentence over six words. One or two sentences.",
-      "Nouns and numbers first: what, where, how many.",
-      "An adjective only when it separates two things (the red van, not the fast red van).",
+      "They notice times, numbers and what is about to go wrong.",
+      "The first sentence has the fact in it. A second one is only there if you need it to do the job.",
+      "Whole sentences with the little words left in. Brisk people still say \"the\".",
     ],
-    never: ["please, thanks or a greeting", "a full sentence with a subordinate clause", "a callsign or radio jargon such as over, copy or roger"],
+    never: ["radio talk", "a sentence with no verb", "two tiny sentences in a row", "a tough remark"],
     lines: {
-      giver: "Pump. Boat shed. Bring it.",
-      shop: "Rope, fuel. Cash only.",
-      passerby: "Patrol. North pier.",
-      foe: "Wrong dock. Turn around.",
+      giver: "I need the pump from the boat shed before the tide turns at four.",
+      shop: "I've got rope and fuel today, and the engine is sold.",
+      passerby: "Mind the cable, they're testing it in a minute.",
+      foe: "I've got two hundred people to get off this dock and you're in the way.",
     },
   },
   dry: {
     voice: "dry",
     label: "Dry",
-    hint: "People stay calm and a little sarcastic about everything, including danger.",
-    register: "Deadpan. The speaker reports trouble as a minor inconvenience and lets the gap between the words and the facts do the work.",
+    hint: "People who play trouble down, as if it were a problem with the drains.",
+    register: "People here play things down. They describe a disaster the way you would describe a problem with the drains, with the details in the right order. The humour comes from what happened and never from a clever remark about it.",
     rules: [
-      "Understate. A disaster is a nuisance, a killer is a difficult man.",
-      "One dry remark in a line at most, and it carries the fact with it.",
-      "Flat full stops. The speaker never raises their voice.",
-      "Never explain the joke or mark it with a second remark.",
+      "They describe the big event itself in small exact terms: what was damaged, what it cost, who has to write it up.",
+      "They tell it straight and do not point out that it is funny.",
+      "Most of their lines are not funny at all.",
     ],
-    never: ["an exclamation mark", "a pun", "a wink at the player or at the game being a game"],
+    never: ["a wisecrack or a one-liner", "sarcasm at the player", "things or animals that have opinions"],
     lines: {
-      giver: "The boat shed has a pump it doesn't deserve. Correct that.",
-      shop: "Everything here floats. The prices are the dangerous part.",
-      passerby: "The harbour patrol is in a mood again.",
-      foe: "You've come a long way to be disappointed.",
+      giver: "The boat shed burned down on Thursday, and the pump was the only thing we'd insured. I'd like to know if it's still in there.",
+      shop: "The rope is good. I'd be careful with the lamp, because the last one went up while I was showing it to somebody.",
+      passerby: "They've moved the harbour patrol to nights, so now it's my wife who has to listen to them.",
+      foe: "I've filled in a form about you already, so I'd rather you came quietly.",
     },
   },
   warm: {
     voice: "warm",
     label: "Warm",
-    hint: "People are friendly and use first names.",
-    register: "Neighbourly. The speaker knows the player's character by first name and talks about people before things.",
+    hint: "Neighbours who ask after each other and know each other's business.",
+    register: "People here know each other. They think about who needs a thing before they think about the thing, and they ask rather than tell.",
     rules: [
-      "First names for other people; the player's own name once in a conversation at most.",
-      "Contractions. Offers rather than orders: I'd, could you, there's.",
-      "People before things: who needs it, who made it, who is waiting.",
-      "A plain fact from daily life is welcome when it is short (soup, rent, a bad knee).",
+      "They notice other people: who has been ill, who hasn't eaten, who is waiting at home.",
+      "They ask with could you, would you, do you think. They say thank you once.",
+      "They use first names for people the player could meet.",
     ],
-    never: ["a pet name such as dear, friend, love or child", "gushing or thanks piled on thanks", "advice about feelings"],
+    never: ["a pet name such as dear, love or child", "advice about feelings", "thanks piled on thanks"],
     lines: {
-      giver: "There's a pump in the boat shed nobody's using. Bring it round?",
-      shop: "Take the rope. You can owe me.",
-      passerby: "Marta's been asking after you.",
-      foe: "I liked you, Tam. That's the shame of it.",
+      giver: "Could you fetch the pump out of the boat shed? Marta has been carrying water up from the river since Monday, and she won't ask anybody herself.",
+      shop: "Take the rope now and pay me on Friday, if that's easier.",
+      passerby: "Marta has had to shut the school, so mine are at my sister's until the water's back.",
+      foe: "I always liked your mother, so please go home and don't make me do this.",
     },
   },
   gruff: {
     voice: "gruff",
     label: "Gruff",
-    hint: "People are blunt and mostly talk about money and trouble.",
-    register: "Trade talk from someone who has done this job for twenty years and is behind on it. Blunt, and always about price or consequence.",
+    hint: "Working people who talk about cost, blame and how it ought to be done.",
+    register: "Working people who have done this for twenty years and are behind today. They grumble, in full, and they always know what a thing cost and whose fault it was.",
     rules: [
-      "Short declaratives of nine words or fewer.",
-      "Name the price, the pay or what happens if it goes wrong.",
-      "One concrete complaint at most (the axle, the rent, the last courier).",
-      "Verbs do the work: haul, pay, fix, lose, owe.",
+      "They notice bad work, money and who was supposed to have done it already.",
+      "When they complain, it is about the matter in hand and what it has cost them, and never about something off to one side.",
+      "They are fair: they say what they will pay, and they pay it.",
     ],
-    never: ["a pleasantry or a thank you", "a threat with no price in it", "a speech: two sentences is long"],
+    never: ["a threat for its own sake", "a tough one-liner", "a sentence with words missing"],
     lines: {
-      giver: "Pump's in the boat shed. Not ours yet. Fix that.",
-      shop: "Coin first. Then you can look.",
-      passerby: "Patrol costs this dock a net a week.",
-      foe: "You cost me a crew. I collect.",
+      giver: "Somebody left the pump in the boat shed with the water still in it, so now it's probably cracked. I'll give you thirty for it either way.",
+      shop: "If you want rope, it's by the metre, and don't cut it yourself, because people always cut it crooked.",
+      passerby: "They've put the mooring up to forty a week, and three boats have left already.",
+      foe: "You cost me a whole crew last month, and I had to go and tell their families.",
     },
   },
 };
@@ -118,12 +114,12 @@ const BY_MOOD: Record<string, TextVoice> = { intense: "clipped", retro_scifi: "c
 
 export function pickTextStyle(a: { genre: string; mood: string; narrative: string }): TextStyle {
   const voice = STRONG_MOOD[a.mood] ?? BY_GENRE[a.genre as GenreId] ?? BY_MOOD[a.mood] ?? "plain";
-  return { voice, density: a.narrative === "light" ? "bare" : "lean" };
+  return { voice, density: a.narrative === "light" ? "bare" : "lean", rules: TEXT_RULES };
 }
 
 export const WORDS_OPTIONS: readonly { id: Exclude<TextDensity, "full">; label: string; hint: string }[] = [
-  { id: "lean", label: "A few words", hint: "People speak in short lines, there is one line at the start, and important events get a message." },
-  { id: "bare", label: "Almost none", hint: "Only names, prices and the next step. There is no introduction and passers-by stay quiet." },
+  { id: "lean", label: "A few words", hint: "People say what they want and why, in a sentence or two. One line opens the game." },
+  { id: "bare", label: "Almost none", hint: "People speak only when there is something to say. No intro, and signs are rare." },
 ];
 
 const KIND_LABEL: Record<TextKind, string> = {
@@ -133,31 +129,33 @@ const KIND_LABEL: Record<TextKind, string> = {
   actTitle: "act title", actIntro: "act intro",
 };
 
-export function limitLines(density: Exclude<TextDensity, "full">): string[] {
-  const l = TEXT_LIMITS[density];
+export function limitLines(style: TextStyle): string[] {
+  const l = limitsOf(style);
+  if (!l) return [];
   const out: string[] = [];
   for (const k of Object.keys(l.byKind) as TextKind[]) {
     const v = l.byKind[k];
     if (!v.words) out.push(`${KIND_LABEL[k]}: leave it empty`);
-    else out.push(`${KIND_LABEL[k]}: at most ${v.words} words${v.sentences > 1 ? ` in at most ${v.sentences} sentences` : v.words > 6 ? ", one sentence" : ""}`);
+    else out.push(`${KIND_LABEL[k]}: at most ${v.words} words${v.sentences > 1 ? ` in at most ${v.sentences} sentences` : v.words > 10 ? ", one sentence" : ""}`);
   }
   out.push(l.introLines ? `intro: ${l.introLines} line, no more` : "intro: no lines");
-  out.push(`a conversation: at most ${l.turns} ${l.turns === 1 ? "line" : "lines"} from the character before the player can leave`);
-  out.push(`names in one spoken line: at most ${l.anchors}`);
+  out.push(`a conversation: at most ${l.turns} ${l.turns === 1 ? "line" : "lines"} from the character before the player can answer or leave`);
+  out.push(`names of the game in one spoken line: at most ${l.anchors}`);
   return out;
 }
 
 export function voiceBlock(style: TextStyle): string {
   if (style.density === "full") return "";
   const c = VOICE_CARDS[style.voice];
+  const whole = wholeSentences(style);
   return [
     `# This game's voice: ${c.label}`,
     c.register,
-    `Every line a character speaks (dialogue, barks, calls, boss lines, passers-by) is in this voice. Lines the game itself shows (goal, stage lines, toasts, banners, item text, endings) stay plain.`,
-    `Rules of the voice:\n${c.rules.map((r) => `- ${r}`).join("\n")}`,
-    `Never in this voice: ${c.never.join("; ")}.`,
-    `No spoken sentence is longer than ${VOICE_SENTENCE_WORDS[style.voice]} words.`,
-    `The register, shown on another game's people (never copy these lines or their nouns):\n- Someone with a job: "${c.lines.giver}"\n- A seller: "${c.lines.shop}"\n- A passer-by: "${c.lines.passerby}"\n- An enemy: "${c.lines.foe}"`,
-    `# Length limits for this game (${style.density})\nThe tracker and the marker already tell the player what to do and where. These are ceilings, not targets, and shorter is better:\n${limitLines(style.density).map((x) => `- ${x}`).join("\n")}`,
+    "It is how people in this world tend to talk, and it colours every line somebody speaks. Each person still has their own part in the story and their own way of putting things, and most of what they say is ordinary: not everybody grumbles, and nobody does it every time. Lines the game itself shows (goal, stage lines, toasts, banners, item text, endings) are plain.",
+    `In this voice:\n${c.rules.map((r) => `- ${r}`).join("\n")}`,
+    `Never: ${c.never.join("; ")}.`,
+    ...(whole ? [] : [`This game keeps the short lines it was written with: no spoken sentence is longer than ${VOICE_SENTENCE_WORDS[style.voice]} words.`]),
+    ...(whole ? [`The voice, shown on another game's people (never copy these lines, their facts or their nouns):\n- Someone with a job: "${c.lines.giver}"\n- A seller: "${c.lines.shop}"\n- A passer-by: "${c.lines.passerby}"\n- An enemy: "${c.lines.foe}"`] : []),
+    `# Room for text in this game\nThese are ceilings, so that a line fits the screen. Being well under is fine. Never drop small words or chop a sentence in two to get under one: say a smaller thing instead, or leave the line out.\n${limitLines(style).map((x) => `- ${x}`).join("\n")}`,
   ].join("\n\n");
 }

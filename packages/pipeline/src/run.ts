@@ -167,7 +167,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   }
   const policy = policyFor(input, state);
   if (policy.mature) axes = { ...axes, mature: true };
-  const models = withTextStyle(withContentPolicy(baseModels, policy), styleFor(axes));
+  const models = withTextStyle(withContentPolicy(baseModels, policy), styleFor(axes), `${input.gameId}|${input.seed}`);
   const notes = (planned?.notes ?? input.notes ?? "").trim();
   const lessons = await loadRunLessons(host);
 

@@ -209,6 +209,32 @@ export function rhythmOf(lines: readonly string[]): Rhythm {
   return { lines: lines.length, stings, choppy };
 }
 
+const PHRASE = { words: 3, least: 4, share: 0.06 } as const;
+const PLAIN_PHRASE = /^(?:i don't know|i want to|you want to|one of the|out of the|if you want|you need to|a lot of)$/;
+
+export interface RepeatedPhrase {
+  phrase: string;
+  lines: number[];
+}
+
+export function repeatedPhrases(lines: readonly string[], names: readonly string[] = []): RepeatedPhrase[] {
+  const own = new Set(names.flatMap((n) => n.toLowerCase().split(/\s+/)));
+  const at = new Map<string, Set<number>>();
+  lines.forEach((l, i) => {
+    for (const s of splitSentences(l)) {
+      const words = s.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
+      for (let k = 0; k + PHRASE.words <= words.length; k++) {
+        const gram = words.slice(k, k + PHRASE.words);
+        const phrase = gram.join(" ");
+        if (gram.some((w) => own.has(w) && w !== "the") || PLAIN_PHRASE.test(phrase)) continue;
+        at.set(phrase, (at.get(phrase) ?? new Set()).add(i));
+      }
+    }
+  });
+  const least = Math.max(PHRASE.least, Math.ceil(PHRASE.share * lines.length));
+  return [...at].filter(([, rows]) => rows.size >= least).map(([phrase, rows]) => ({ phrase, lines: [...rows] })).sort((a, b) => b.lines.length - a.lines.length || (a.phrase < b.phrase ? -1 : 1));
+}
+
 export function beyondRhythm(lines: readonly string[]): number[] {
   const r = rhythmOf(lines);
   if (r.lines < RHYTHM.least) return [];
