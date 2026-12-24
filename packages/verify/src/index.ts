@@ -58,5 +58,7 @@ export {
 export { forEachActionList } from "./view";
 export { HABIT, reasonTails, joinedThoughts, splitThoughts, paperTalk, opensWithMyself, teachesFight, sharedFrames, repeatsSelf, type SaidBy } from "./habits";
 export { hiddenCount, untrueLines, type Untrue } from "./facts";
+export { ENEMY_ANSWERS, foeIn, mayWarn, plainTip, wrongAdvice } from "./advice";
+export { sameSentence } from "./slips";
 export { shieldHolder, callsToStep, looksPlural, several, tipShares, vaguePhaseBanners, wrongCounts, playerNames, overnamed, hasPlayerName, type WrongCount } from "./slips";
 export { cannotSpeak, foeKind, goalHurtsInnocent, GOAL_VERB, type FoeKind } from "./foes";

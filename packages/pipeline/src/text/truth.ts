@@ -1,12 +1,13 @@
-import { plural, type GameSpec } from "@gen/spec";
-import { askedCounts, hiddenCount, plainTextIssues, textKinds } from "@gen/verify";
+import { overLimit, plural, type GameSpec } from "@gen/spec";
+import { askedCounts, hiddenCount, plainTextIssues, textKinds, writtenLimits } from "@gen/verify";
 import { S, type Infer } from "../schema/builder";
 import { chunks, gameFacts, problemsOf, rowsOf, together, type EditorCall, type Row } from "./editor";
 import { answersFor } from "./phases";
 import { keyForPath } from "./keys";
 import { fallback } from "./stale";
 import { canLeaveOut } from "./whole";
-import { isFirstMeeting } from "./moment";
+import { plainCard } from "./cards";
+import { slotOf, standIn } from "./visits";
 
 type Spec = GameSpec;
 type Problems = ReadonlyMap<string, readonly string[]>;
@@ -17,7 +18,7 @@ Go through the numbered lines one at a time and return every one of them, also t
 - ending: a losing text tells of something good that only winning brings, or a winning text tells of something still wrong.
 - doer: the wrong person did it, has it or wants it. An opponent says "you did" of their own deed, a speaker talks of themselves as somebody else, or a thing is with other people than the job takes it from.
 - early: it speaks of something as done that is still ahead when the line can first be heard.
-- late: it asks for, promises or fears something that is already settled when the line is heard.
+- late: it asks for, promises or fears something that is already settled when the line is heard. A line heard on every visit is also heard after everything on the list is done: it fails when it asks for a job, or tells of one as done or still to come.
 - place: it sends the player where the two already are, says a person was taken from where they stand, or names a place where the thing is not.
 - job: it asks for something other than what the steps of this person's job are, or tells the player to do what no step asks and the game has no use for.
 - number: a number, or "all" or "both", that is not the number in the facts.
@@ -107,9 +108,14 @@ export function untrueOf(spec: Spec): Map<string, string[]> {
   return out;
 }
 
-const ASKS = ["Can you do something for me?", "There is work here if you want it.", "Will you help me with something?", "Do you want a job?"] as const;
-const ANSWERS = ["What do you want from me?", "Is there something you need?", "Is there something you want to say?", "Do we have something to talk about?"] as const;
 const CHOICES = ["The choice is yours now.", "You have to choose now."] as const;
+
+function askedPlainly(spec: Spec, node: Spec["dialogues"][number]["nodes"][number]): string {
+  const [a, b, more] = node.choices.map((c) => c.text.replace(/[.!?]+$/, ""));
+  const text = a && b && !more ? `What will it be? ${a}, or ${b.charAt(0).toLowerCase()}${b.slice(1)}?` : "";
+  const limit = writtenLimits(spec)?.byKind.dialogue;
+  return text && limit && !overLimit(text, limit) ? text : "";
+}
 
 export function plainestTrue(spec: Spec, path: string, used: ReadonlySet<string> = new Set()): string | null {
   const unused = (from: readonly string[]) => from.find((t) => !used.has(t)) ?? from[0]!;
@@ -121,11 +127,12 @@ export function plainestTrue(spec: Spec, path: string, used: ReadonlySet<string>
   const banner = answersFor(spec).find((a) => a.path === path)?.text;
   if (banner) return banner;
   if (line.kind === "choice") return null;
+  if (line.kind === "questDesc") return plainCard(spec, spec.quests[Number(/\d+/.exec(path)![0])]!);
   if (m) {
     const d = spec.dialogues[Number(m[1])]!;
-    if (d.nodes[Number(m[2])]!.choices.length) return unused(CHOICES);
-    if (isFirstMeeting(spec, path) && spec.quests.some((q) => q.mission?.giver && q.mission.giver === spec.npcs.find((n) => n.dialogue === d.id)?.id)) return unused(ASKS);
-    return unused(ANSWERS);
+    const node = d.nodes[Number(m[2])]!;
+    if (node.choices.length) return askedPlainly(spec, node) || unused(CHOICES);
+    return standIn(spec, slotOf(node.id) || "greeting", used);
   }
   return fallback(spec, path) || null;
 }

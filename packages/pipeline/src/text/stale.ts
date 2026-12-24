@@ -3,7 +3,7 @@ import { finalBoss } from "../stages/fixes";
 import { abilityPhrase, goneNames, hasSource, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
-import { engineItemText, plainReply } from "./whole";
+import { engineItemText, nodeAt, plainTalk } from "./whole";
 import { finalText, questSummary } from "./final";
 import { keepMechanicPromises, MECHANIC_REPAIR, mechanicLeft, shippedWorld } from "./mechanics";
 import { SMALL_TALK, bossSay, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepText, storyTemplate, wonLine } from "./templates";
@@ -49,7 +49,7 @@ export function fallback(spec: Spec, path: string): string {
   if (path === "text.goal" || path === "meta.tagline") return goalTemplate(spec);
   const written = writtenTextStyle(spec) !== null;
   if (wholeSentences(spec.meta.text)) {
-    if (/^dialogues\[\d+\]\.nodes\[\d+\]\.text$/.test(path)) return plainReply(path);
+    if (/^dialogues\[\d+\]\.nodes\[\d+\]\.text$/.test(path)) return plainTalk(spec, nodeAt(spec, path));
     if (LEFT_EMPTY.test(path)) return "";
     if ((m = path.match(/^items\[(\d+)\]\.desc$/))) return spec.items[Number(m[1])] ? engineItemText(spec, spec.items[Number(m[1])]!) ?? "" : "";
   }

@@ -1,3 +1,4 @@
+import { closeCards } from "./cards";
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, splitSentences, wholeSentences, writtenTextStyle, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
 import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, foeKind, GOAL_VERB, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, keptTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep, several, wrongCounts } from "@gen/verify";
@@ -6,7 +7,7 @@ import { getText, limits, setText } from "./keys";
 import { RUN_TRUTH } from "./loops";
 import { openStepName, openStepPhrase } from "./open";
 import { cutToStyle } from "./cut";
-import { engineItemText, plainReply, settleWhole } from "./whole";
+import { engineItemText, nodeAt, plainTalk, settleWhole } from "./whole";
 
 type Spec = GameSpec;
 type Objective = Spec["quests"][number]["stages"][number]["objective"];
@@ -440,7 +441,7 @@ export function enforcePlainText(spec: Spec): Enforced {
       if (cleaned !== cur && !isFiller(cleaned)) { set(i.path, cleaned, "ellipses and stammers removed"); continue; }
       const o = owner(di);
       const step = stepsGivenBy(spec, spec.dialogues[di]!.id)[0];
-      const useful = dropsLines ? plainReply(i.path) : step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
+      const useful = dropsLines ? plainTalk(spec, nodeAt(spec, i.path)) : step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
       if (useful) set(i.path, useful, "filler line replaced with a useful one");
     } else if (i.code === "text.filler_line" && /^text\.intro\[\d+\]$/.test(i.path)) set(i.path, cleanTics(cur), "ellipses removed");
     else if (i.code === "text.wordy" && !/^text\.goal$|^quests\[\d+\]\.title$/.test(i.path) && !isOwnTemplate(spec, i.path, cur)) {
@@ -495,7 +496,7 @@ export function enforcePlainText(spec: Spec): Enforced {
       const di = Number(m[1]);
       const o = owner(di);
       const step = stepsGivenBy(spec, spec.dialogues[di]!.id)[0];
-      const useful = dropsLines ? plainReply(i.path) : step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
+      const useful = dropsLines ? plainTalk(spec, nodeAt(spec, i.path)) : step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
       if (useful) set(i.path, useful, "line naming a place the game does not have replaced");
     }
   }
@@ -563,5 +564,6 @@ export function enforcePlainText(spec: Spec): Enforced {
     if (m) set(c.path, stepText(spec, spec.quests[Number(m[1])]!.stages[Number(m[2])]!.objective), "the count the step asks for");
   }
   if (written) rewrites.push(...(wholeSentences(spec.meta.text) ? settleWhole(spec) : cutToStyle(spec)));
+  if (closeCards(spec)) rewrites.push("quests: cards nobody wrote left empty");
   return { rewrites };
 }

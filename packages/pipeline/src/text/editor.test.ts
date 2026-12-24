@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TEXT_RULES, parseSpec } from "@gen/spec";
 import type { Models } from "../providers/types";
+import { mayWarn, plainTip } from "@gen/verify";
 import { chunks, coldRead, placeTips, problemsOf, rowsOf, writeLines, TIP_NODE } from "./editor";
 import { setText } from "./keys";
 import { rewriteText } from "./rewrite";
@@ -65,8 +66,10 @@ describe("the editor", () => {
 
   it("gives a tip a line of its own after its speaker's first meeting, once, and none in a bare game", () => {
     const s = game();
-    const tip = `The ${s.enemies[0]!.name} swings slowly. Let it miss, then hit it.`;
-    const givers = s.npcs.filter((n) => s.dialogues.some((d) => d.id === n.dialogue)).map((n) => ({ who: n.name, tip }));
+    const givers = s.npcs.filter((n) => s.dialogues.some((d) => d.id === n.dialogue)).flatMap((n) => {
+      const foe = s.enemies.find((e) => mayWarn(s, n.id, e.id));
+      return foe ? [{ who: n.name, tip: plainTip(foe) }] : [];
+    });
     const bare = structuredClone(s);
     bare.meta.text!.density = "bare";
     expect(placeTips(bare, givers)).toBe(0);
@@ -75,7 +78,9 @@ describe("the editor", () => {
     expect(placeTips(s, givers)).toBe(0);
     const d = s.dialogues.find((x) => x.nodes.some((n) => n.id === TIP_NODE))!;
     const node = d.nodes.find((n) => n.id === TIP_NODE)!;
-    expect(node).toMatchObject({ text: tip, do: [], next: "end" });
+    const owner = s.npcs.find((n) => n.dialogue === d.id)!;
+    expect(node).toMatchObject({ text: givers.find((g) => g.who === owner.name)!.tip, next: "end" });
+    expect(d.starts.find((x) => x.if.some((c) => c.test === "flag" && c.ref === `told_${owner.id}` && c.op === "is"))).toBeDefined();
     expect(d.nodes.filter((n) => n.next === TIP_NODE)).toHaveLength(1);
     expect(() => parseSpec(s)).not.toThrow();
   });

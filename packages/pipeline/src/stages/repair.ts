@@ -56,6 +56,8 @@ import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFin
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, raceWords, settleConsistency, toolTiers } from "./consistency";
 import { textRepair } from "../text/pass";
+import { openCards } from "../text/cards";
+import { settleVisits } from "../text/visits";
 import { brokenPromises, coreFailureMessage, coreFailures, keepAbilities, peaceBase, peaceFix, promisedNoFighting, restructured } from "./promises";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
@@ -81,6 +83,10 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
     ...(elements ? { elements } : {}), ...(s.sim !== undefined ? { sim: s.sim } : {}), ...(s.runs !== undefined ? { runs: s.runs } : {}),
     ...(feel !== undefined ? { feel } : {}), ...(s.hud !== undefined ? { hud: s.hud } : {}), ...(s.text !== undefined ? { text: s.text } : {}),
   });
+  if (!s.revision) {
+    settleVisits(spec);
+    openCards(spec);
+  }
   applyTextFixes(spec, s.textFixes);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
   const parsed = parseSpec(spec);

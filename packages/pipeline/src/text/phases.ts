@@ -1,6 +1,5 @@
 import { plural, type BossPattern, type GameSpec } from "@gen/spec";
-import { shieldHolder, textKinds, untrueLines, vaguePhaseBanners } from "@gen/verify";
-import { getText } from "./keys";
+import { forEachActionList, shieldHolder } from "@gen/verify";
 
 const ANSWER: Record<BossPattern, string> = {
   charge: "Step out of the charge",
@@ -34,11 +33,15 @@ export function phaseAnswer(spec: GameSpec, boss: string, phase: number): string
   return spec.enemies.some((e) => e.id === minion) ? `Defeat the ${plural(holder)} to drop the shield` : ANSWER[pick];
 }
 
+const shielded = (spec: GameSpec, boss: string, phase: number): boolean =>
+  !!spec.bosses.find((b) => b.id === boss)?.phases[phase - 1]?.attacks.some((a) => a.pattern === "shield_phase");
+
 export function answersFor(spec: GameSpec): { path: string; before: string; text: string }[] {
-  const wrong = untrueLines(spec, textKinds(spec)).filter((u) => /^rules\[/.test(u.path)).map((u) => ({ path: u.path, text: getText(spec, u.path) ?? "" }));
-  const vague = vaguePhaseBanners(spec);
-  return [...vague, ...wrong.filter((w) => !vague.some((v) => v.path === w.path))].map(({ path, text }) => {
-    const rule = spec.rules[Number(/^rules\[(\d+)\]/.exec(path)![1])]!;
-    return { path, before: text, text: phaseAnswer(spec, rule.ref, rule.n) };
+  const out: { path: string; before: string; text: string }[] = [];
+  forEachActionList(spec, (list, path) => {
+    const rule = spec.rules[Number(/^rules\[(\d+)\]/.exec(path)?.[1] ?? -1)];
+    if (rule?.on !== "boss_phase" || (rule.if.length && !shielded(spec, rule.ref, rule.n))) return;
+    list.forEach((a, i) => { if (a.do === "banner" && a.text.trim()) out.push({ path: `${path}[${i}].text`, before: a.text, text: phaseAnswer(spec, rule.ref, rule.n) }); });
   });
+  return out.filter((a) => a.text);
 }

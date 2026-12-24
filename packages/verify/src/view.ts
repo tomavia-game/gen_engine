@@ -122,7 +122,7 @@ export function checkView(ctx: Ctx): void {
   spec.bosses.forEach((b, bi) => b.phases.forEach((p, pi) => p.attacks.forEach((a, ai) => dis(BOSS_PATTERNS, a.pattern, `bosses[${bi}].phases[${pi}].attacks[${ai}].pattern`))));
 }
 
-type ActionList = { do: string; ref: string }[];
+type ActionList = import("@gen/spec").Action[];
 export function forEachActionList(spec: import("@gen/spec").GameSpec, fn: (arr: ActionList, path: string) => void): void {
   spec.quests.forEach((q, qi) => {
     q.stages.forEach((s, si) => {

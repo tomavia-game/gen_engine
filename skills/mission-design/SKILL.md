@@ -39,7 +39,7 @@ A mission is a short job with a clear shape: someone asks, the player does a few
 8. **A call is news, not the step.** A stage's call is one line in the voice of a living giver, an ally or the rival: "They've seen you! Two cars, right behind you." The engine shows the step.
 9. **Text leaves the instructions to the engine.**
    - Title: a name for the job, not an order: "Bread for the Night Shift".
-   - Description: usually empty; otherwise one short sentence of who is in trouble: "They took Mrs Dvorak's son in that van."
+   - Description: on a main job, one short sentence of who is in trouble: "They took Mrs Dvorak's son in that van."
    - Stage line: a verb and the target's exact name, with no place and no reason: "Steal the Bread Van", "Follow the Courier without being seen", "Tame a Ridge Goat". Keep a count.
    - The giver's offer: one to three whole sentences in the game's voice, with a reason or a price and one detail that belongs to them. They promise only the reward the mission gives.
 10. **References are ids that exist:** vehicles, npcs, landmarks, items, blocks, enemies, animals, jobs and properties from the game. A target a stage needs must exist or be spawned by its begin action. Nothing a story mission needs sits inside a generated building.
@@ -55,7 +55,7 @@ A mission is a short job with a clear shape: someone asks, the player does a few
 - [ ] Every vehicle, npc or animal the stage needs exists or is spawned by its begin action?
 - [ ] `job`, `buy`, `tame` and `discover` only where the game has what they need by then?
 - [ ] Calls are one line of news or a taunt, never the step?
-- [ ] Title names something particular to this job, description is empty or says who is in trouble, stage lines are verb and target?
+- [ ] Title names something particular to this job, description says who is in trouble, stage lines are verb and target?
 
 ## Examples
 
