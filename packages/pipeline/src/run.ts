@@ -29,6 +29,7 @@ import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stage
 import { intake } from "./stages/intake";
 import { movesPreference, unsupportedNote } from "./stages/unsupported";
 import { SOLITARY_PREFERENCE } from "./stages/solitary";
+import { PHOTO_LINE, animalsPreference, askedAnimals, asksPhotos, noAnimalsTicked, withAnimalPromise } from "./stages/animals";
 import { makePreference, makeRequest, makingRef, withMakePromise } from "./stages/making";
 import { verbsPreference } from "./stages/verbs";
 import { readPreference, readRequest, withReadPromise } from "./stages/reading";
@@ -199,6 +200,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   const changes: string[] = [];
   // The pace lines reach the Lambda's log even though the server passes no log (SubQ runs only).
   const paceLog = deps.log ?? ((line: string) => console.info(line));
+  if (applied.choices.dropped) (changes.push(...applied.choices.dropped), openNotes.push(...applied.choices.dropped));
   if (state.fromWords) openNotes.push("intake: the model gave no answer in time, so the design choices started from the prompt's plain words");
   if (pace && ps && planned && !state.slowRegional) {
     // A reviewed plan is built as approved: the decision was taken when the plan was written.
@@ -233,6 +235,14 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   if (reads) {
     preferences = [...preferences, readPreference(reads, !!family)];
     axes = { ...axes, reads };
+  }
+  const animals = family ? askedAnimals([input.prompt, planned?.notes ?? input.notes ?? ""].filter(Boolean).join(" ")) : [];
+  const offered = state.questions.some((q) => state.questionAxis[q.id] === "features" && q.default.split(",").includes("animals"));
+  if (animals.length && offered && axes.features && !axes.features.includes("animals")) changes.push(noAnimalsTicked(animals));
+  else if (animals.length) {
+    preferences = [...preferences, animalsPreference(animals, asksPhotos(input.prompt))];
+    axes = { ...axes, animals };
+    if (asksPhotos(input.prompt)) changes.push(PHOTO_LINE);
   }
   // Mature content (M1, prompts/mature.ts): the one hook that adds the confirmed-18+ or tone-down block to every writing stage.
   const policy = policyFor(input, state);
@@ -299,7 +309,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const { run, models, meter, deadline, policy, pace, changes: upFront, startedAt, paceLog } = await prepareRun(input, host, deps);
   const planned = planStateOf(input);
   const axes = run.axes;
-  const withPromises = <T extends { checklist?: unknown[] }>(b: T): T => withMakePromise(withReadPromise(b, axes.reads), axes.makes);
+  const withPromises = <T extends { checklist?: unknown[] }>(b: T): T => withAnimalPromise(withMakePromise(withReadPromise(b, axes.reads), axes.makes), axes.animals);
 
   /* ------------------------------------------- the reference check (docs/REFERENCES.md) */
   // Alongside the brief: the closest published games, or null when none is close enough (then nothing below

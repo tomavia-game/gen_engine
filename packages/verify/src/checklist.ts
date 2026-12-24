@@ -10,6 +10,7 @@ import { choiceNodes } from "./opened";
 import { regionsWithoutFact } from "./facts";
 import { readings } from "./reading";
 import { madeItems } from "./making";
+import { absentAnimals } from "./animals";
 
 export type ChecklistResult = VerifyReport["checklist"][number];
 
@@ -104,6 +105,10 @@ export function evaluateItem(spec: GameSpec, c: ChecklistItem): ChecklistResult 
       const { found, unread } = readings(spec);
       if (!found) return res(false, `the game has no ${c.ref || "thing"} to read`);
       return res(!unread.length, unread.length ? `nothing of its own to read in ${unread.map((u) => `${u.missing} of ${u.of} ${u.name}`).join(", ")}` : `each of ${plural(found, "thing")} to read shows a text of its own`);
+    }
+    case "has_animals": {
+      const absent = absentAnimals(spec, c.ref);
+      return res(!absent.length, absent.length ? `no creature of the game is: ${absent.join(", ")}` : `${c.ref} live in the world`);
     }
     case "manual": return { ...res(true, "manual check: not machine-verified"), unchecked: true };
   }

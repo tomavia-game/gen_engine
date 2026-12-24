@@ -78,8 +78,10 @@ import { honestRescues } from "./rescue";
 import { clipBanner, stripBannerNames } from "./banners";
 import { placeFacts } from "./facts";
 import { MAKE_STATION, settleMaking } from "./making";
-import { MAKE_CHECK, READ_CHECK } from "@gen/verify";
+import { ANIMAL_CHECK, MAKE_CHECK, READ_CHECK } from "@gen/verify";
 import { placeReadings, readableKinds } from "./reading";
+import { objectiveBySay } from "./open/stagewords";
+import { settleAnimals } from "./open/animals";
 import { decideChoices } from "./deciding";
 import { endEveryOption } from "./fates";
 import { settleChoiceAfterWin } from "./winchoice";
@@ -598,7 +600,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   rawQuests.forEach((q, i) => {
     const stages = list(q.stages)
       .map((s) => {
-        const objective = normObjective(s.objective, ctx);
+        const objective = normObjective(oc && q.mission ? objectiveBySay(s, ctx, objects, regions, q, fix) : s.objective, ctx);
         if (!objective) return null;
         const stage = { text: clip(s.text || defaultStageText(objective, ctx), 80), objective, then: normActions(s.then, ctx, 6, { winText }) };
         return oc && q.mission ? { ...stage, ...stageExtras(s, objective, ctx, winText) } : stage;
@@ -1275,6 +1277,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // A hunt for the collectible counts the collectible; its text names no total (issue #128).
   if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix, !oc?.settings);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
+  if (ow) settleAnimals(spec as unknown as GameSpec, fix);
   // Every item a mission stage asks for has a source the game can play: an animal, else a pickup the stage puts down (open/sources.ts).
   if (ow) settleSources(spec as unknown as GameSpec, fix);
   // A district has no waves: every building in it would start a wave fight (issue #212).
@@ -1772,6 +1775,7 @@ function normCheck(c: Rec, ctx: Ctx, bosses: Boss[]): Omit<ChecklistItem, "id"> 
       break;
     case MAKE_CHECK:
     case "text_per_item":
+    case ANIMAL_CHECK:
     case "fact_per_region":
       ref = str(c.ref);
       break;

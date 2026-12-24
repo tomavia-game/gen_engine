@@ -42,7 +42,7 @@ export class IdTable {
    * Resolve a reference. Returns "" when nothing is close enough. `within`
    * restricts candidates (for example landmarks of one region).
    */
-  resolve(ref: unknown, within?: readonly string[], minScore = 0.5): string {
+  resolve(ref: unknown, within?: readonly string[], minScore = 0.5, prefer: readonly string[] = []): string {
     const r = String(ref ?? "").trim();
     if (!r) return "";
     const ok = (id: string) => !within || within.includes(id);
@@ -57,7 +57,7 @@ export class IdTable {
     for (const id of this.ids) {
       if (!ok(id)) continue;
       const sc = Math.max(nearScore(s, id), nearScore(r, this.nameOf.get(id)!));
-      if (sc > bestScore || (sc === bestScore && !best)) {
+      if (sc > bestScore || (sc === bestScore && (!best || (prefer.includes(id) && !prefer.includes(best))))) {
         best = id;
         bestScore = sc;
       }

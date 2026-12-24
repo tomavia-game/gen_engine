@@ -13,7 +13,7 @@ import { PALETTE_IDS, vocabFor } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
 
 export const CHECK_KINDS = ChecklistItem.shape.check.options;
-export const BRIEF_CHECK_KINDS: ChecklistItem["check"][] = CHECK_KINDS.filter((k) => k !== "fact_per_region" && k !== "makes_item" && k !== "text_per_item");
+export const BRIEF_CHECK_KINDS: ChecklistItem["check"][] = CHECK_KINDS.filter((k) => k !== "fact_per_region" && k !== "makes_item" && k !== "text_per_item" && k !== "has_animals");
 export const OPS = ["is", "not", "eq", "ne", "lt", "le", "gt", "ge", "inactive", "active", "done"] as const;
 const BEHAVIOR_DOS = BehaviorStep.shape.do.options;
 const BEHAVIOR_WHENS = BehaviorTransition.shape.when.options;

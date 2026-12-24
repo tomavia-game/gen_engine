@@ -8,7 +8,7 @@
  * the job and passed back to runPipeline, where the answers are applied.
  */
 import {
-  GENRES, OPEN_LENGTH_MINUTES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
+  FEATURE_OPTIONS, GENRES, OPEN_LENGTH_MINUTES, ONBOARDING_AXES, axisById, defaultFeatures, designSheet, featuresFor, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
   type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
 import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, type CameraMode, type OnboardingQuestion, type OpenFeature, type View } from "@gen/spec";
@@ -62,6 +62,7 @@ export interface Axes {
   facts?: string;
   makes?: string;
   reads?: string;
+  animals?: string[];
   /**
    * Keep permadeath: set by decompile for a game that already has it (its creator chose it).
    * New games get permadeath only from the "Short runs" structure or a roguelite genre (compile deathRule).
@@ -258,6 +259,13 @@ export function openOnlyWhenAsked(prompt: string, o: Partial<IntakeOut>, read: {
   return { known, choice: next };
 }
 
+export function openKindOf(prompt: string, secondary: string, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
+  if (read.choice.structure !== "open_world" || isOpenGenre(read.choice.genre)) return read;
+  const words = namedSandbox(prompt) ?? openFamilyFromWords(prompt) ?? (CITY_WORDS.test(prompt) ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) || secondary === "survival_sandbox" ? "survival_sandbox" : "open_adventure");
+  if (!optionIds("genre").includes(words)) return read;
+  return { known: read.known.genre ? { ...read.known, genre: words } : read.known, choice: { ...read.choice, genre: words, view: "top" } };
+}
+
 function recipeView(genre: GenreId): View | undefined {
   const v = recipeFor(genre)?.view;
   return v === "side" || v === "top" ? v : undefined;
@@ -344,6 +352,7 @@ export function questionsFromIntake(o: Partial<IntakeOut>, known: Partial<AxisCh
 export interface SheetOptions {
   cameras?: readonly string[];
   features?: readonly string[];
+  animals?: boolean;
   /** A from-words sheet (no model answer) with open worlds on: the genre question also offers the open-world kinds. */
   offerOpen?: boolean;
 }
@@ -358,17 +367,22 @@ export interface SheetOptions {
 export function sheetFromIntake(o: Partial<IntakeOut>, known: Partial<AxisChoice>, choice: AxisChoice, opts: SheetOptions = {}): { questions: OnboardingQuestion[]; questionAxis: Record<string, SheetId> } {
   const tailored = questionsFromIntake(o, known, choice);
   const upFront = Object.values(tailored.questionAxis);
-  const sheet = designSheet({ known, choice, secondaryGenre: str(o.secondaryGenre), upFront, cameras: opts.cameras, features: opts.features, ...(opts.offerOpen ? { offerOpen: true } : {}) });
+  const sheet = designSheet({ known, choice, secondaryGenre: str(o.secondaryGenre), upFront, cameras: opts.cameras, features: opts.features, ...(opts.offerOpen ? { offerOpen: true } : {}), ...(opts.animals ? { animals: true } : {}) });
   const questions: OnboardingQuestion[] = [];
   const questionAxis: Record<string, SheetId> = {};
   for (const s of sheet) {
     // Difficulty keeps the sheet's own wording: its options say which player the playtests stand for.
     // On a from-words sheet the genre question is the sheet's own too: it carries the other family's kinds.
     const mine = !s.advanced && s.id !== "difficulty" && !(opts.offerOpen && s.id === "genre") ? tailored.questions.find((q) => tailored.questionAxis[q.id] === s.id) : undefined;
-    questions.push(toQuestion(s, mine));
+    questions.push(toQuestion(s, mine && s.id === "genre" && isOpenGenre(s.default) && !opts.offerOpen ? openKinds(mine, s) : mine));
     questionAxis[s.id] = s.id;
   }
   return { questions, questionAxis };
+}
+
+function openKinds(mine: OnboardingQuestion, s: SheetQuestion): OnboardingQuestion | undefined {
+  const options = mine.options.filter((o) => s.options.some((x) => x.id === o.id));
+  return options.length > 1 && options.some((o) => o.id === s.default) ? { ...mine, options, default: s.default } : undefined;
 }
 
 function toQuestion(s: SheetQuestion, tailored: OnboardingQuestion | undefined): OnboardingQuestion {
@@ -428,6 +442,7 @@ export interface DesignChoices {
   features: OpenFeature[];
   notes: string;
   answers: PickedAnswer[];
+  dropped?: string[];
 }
 
 const SIZES = ["S", "M", "L"] as const;
@@ -465,13 +480,14 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   let text = "";
   /** Open-world answers the creator gave rather than left at the question's default. */
   const given = new Set<string>();
+  const sent = new Set<string>();
   const decided = new Set<SheetId>(Object.keys(state.known ?? {}).filter((k) => state.known?.[k as AxisId]) as AxisId[]);
   for (const q of state.questions) {
     const target = state.questionAxis[q.id];
     if (!target) continue;
     const kind = q.kind ?? "one";
     const ans = answers[q.id];
-    if (typeof ans === "string" && (target === "camera" || target === "features") && ans !== q.default) given.add(target);
+    if (typeof ans === "string") (sent.add(target), ans !== q.default && given.add(target));
     if (kind === "text") {
       text = typeof ans === "string" ? ans : "";
       continue;
@@ -506,9 +522,20 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   // The sheet's camera and systems defaults were the guessed family's: picking another family
   // (or an open world after a regional guess) leaves untouched ones to the new family's defaults.
   if (family !== sheetFamily(state.choice, base.secondaryGenre)) {
-    if (!given.has("camera")) camera = undefined;
-    if (!given.has("features")) features = undefined;
+    if (!sent.has("camera")) camera = undefined;
+    if (!sent.has("features")) features = undefined;
+    else if (family && features && !given.has("features")) features = [...new Set([...features, ...defaultFeatures(family)])];
   }
+  const dropped: string[] = [];
+  if (family && features) {
+    const ok = featuresFor(family, Object.keys(OPEN_FEATURES));
+    const off = features.filter((f) => !ok.includes(f));
+    features = features.filter((f) => ok.includes(f));
+    if (off.length && sent.has("features")) dropped.push(`This kind of open world cannot have everything you ticked. Left out: ${off.map((f) => FEATURE_OPTIONS[f].label.toLowerCase()).join(", ")}.`);
+    if (off.length) for (const x of picked) if (x.kind === "many") x.picked = x.picked.filter((y) => !off.some((f) => FEATURE_OPTIONS[f].label === y.label));
+  }
+  const unused = open ? [] : [["camera", "the camera"], ["size", "the world size"], ["features", "the extra systems"]].filter(([id]) => given.has(id!)).map(([, name]) => name);
+  if (unused.length) dropped.push(`The kind of game you picked is not an open world, so it does not use ${unused.join(", ")} you chose.`);
   const out: Axes = {
     ...axes,
     ...(open && camera ? { camera } : {}),
@@ -524,6 +551,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     features: out.features ?? [],
     notes: note,
     answers: picked,
+    ...(dropped.length ? { dropped } : {}),
   };
 }
 

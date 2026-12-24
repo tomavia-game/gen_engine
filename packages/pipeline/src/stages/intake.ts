@@ -12,7 +12,7 @@
  * backup) so the creator can confirm 18+, and never refuse on their own.
  */
 import type { IntakeOutput, MatureTheme, PipelineHost } from "@gen/spec";
-import { axesFromChoice, choiceFromIntake, choiceFromPrompt, choiceFromWords, difficultyFromPrompt, engagingDefaults, openOnlyWhenAsked, sheetFromIntake, type IntakeState, type SheetOptions } from "../authoring/axes";
+import { axesFromChoice, choiceFromIntake, choiceFromPrompt, choiceFromWords, difficultyFromPrompt, engagingDefaults, openKindOf, openOnlyWhenAsked, sheetFromIntake, type IntakeState, type SheetOptions } from "../authoring/axes";
 import { intakeSchema, type IntakeOut } from "../authoring/intake";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
 import { CostMeter } from "../providers/cost";
@@ -23,6 +23,7 @@ import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import { scrubText } from "../protected";
 import { ALWAYS_REFUSE, normaliseThemes, themesFromKeywords, themesFromModeration } from "../prompts/mature";
+import { animalsNotice, askedAnimals } from "./animals";
 import { makingNotice } from "./making";
 import { verbsNotice } from "./verbs";
 import { applyUnsupported, movesNotice, partialNotice, unsupportedRequest } from "./unsupported";
@@ -92,7 +93,8 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   // A guessed open world is not an asked-for one: the default stays regional unless the prompt asks (axes.ts).
   // The challenge the prompt asks for in plain words backs the model's reading; it is the difficulty question's default.
   // Without the model, the view and the kind of game named in plain words ("top-down", "platformer") are read too.
-  const read = difficultyFromPrompt(prompt, modelFailed ? choiceFromPrompt(prompt, choiceFromWords(prompt, choiceFromIntake(out))) : openOnlyWhenAsked(prompt, out, choiceFromIntake(out)));
+  const asked = difficultyFromPrompt(prompt, modelFailed ? choiceFromPrompt(prompt, choiceFromWords(prompt, choiceFromIntake(out))) : openOnlyWhenAsked(prompt, out, choiceFromIntake(out)));
+  const read = openWorldsEnabled(host.env) ? openKindOf(prompt, String(out.secondaryGenre ?? ""), asked) : asked;
   const known = read.known;
   // A kind of game the engine cannot make (tower defense, match-3, cards...) is said so on the sheet, with the
   // closest games it can make as the genre question, before anything is spent (stages/unsupported.ts).
@@ -103,7 +105,7 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   // The design sheet: every question that applies, the least certain ones up front (docs/FLESHOUT.md, O1).
   // A from-words sheet is a guess: its genre question offers the other family of games too (open-world kinds
   // beside a regional guess, regional kinds beside an open-world guess), whenever open worlds can be made.
-  const sheetOpts: SheetOptions = { ...deps.sheet, ...(modelFailed && openWorldsEnabled(host.env) ? { offerOpen: true } : {}) };
+  const sheetOpts: SheetOptions = { ...deps.sheet, ...(modelFailed && openWorldsEnabled(host.env) ? { offerOpen: true } : {}), ...(askedAnimals(prompt).length ? { animals: true } : {}) };
   let { questions, questionAxis } = sheetFromIntake(out, known, choice, sheetOpts);
   // Questions and the summary are shown to the player: no protected names there either.
   const scrub = (s: string) => scrubText(s);
@@ -123,7 +125,7 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   // A kind the engine makes in part (a mystery): the sheet says what that means; nothing is moved (#101).
   else {
     const open = !!openFamilyOf(axes) && openWorldsEnabled(host.env);
-    notice = [partialNotice(prompt), makingNotice(prompt, open), verbsNotice(prompt, open), movesNotice(prompt, axes.view, open)].filter(Boolean).join(" ");
+    notice = [partialNotice(prompt), makingNotice(prompt, open), verbsNotice(prompt, open), animalsNotice(prompt, open), movesNotice(prompt, axes.view, open)].filter(Boolean).join(" ");
   }
   const mature = detectThemes(prompt, out.mature, mod?.flagged ? mod.categories : []);
   // The themes ride in the opaque state too, so the run knows them (prompts/mature.ts policyFor).

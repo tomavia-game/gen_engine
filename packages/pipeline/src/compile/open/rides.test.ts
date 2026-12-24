@@ -6,13 +6,17 @@
  * The fixture shape is the job's, on the survival reference game (no starting ride, no traffic, a steed to tame):
  * its first story mission begins with "Ride to the Old Well".
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "@gen/verify";
 import { playMission, runOrder } from "@gen/verify/dynamic/open/playtest";
-import { compile } from "../compile";
+import { axesFromChoice, type AxisChoice } from "../../authoring/axes";
+import { withAnimalPromise } from "../../stages/animals";
+import { compile, type Authoring } from "../compile";
 import { decompile } from "../decompile";
 import { settleRides, worldParksARide } from "./rides";
 
@@ -84,5 +88,46 @@ describe("a ride stage where no ride stands gives its ride (issue #169)", () => 
     expect(old.stuck?.objective ?? "").toMatch(/q1_first_light stage 1/);
     const now = play(fixed);
     expect(now.outcome).toBe("done");
+  }, 120_000);
+});
+
+describe("a drive that names the game's own vehicle has it at hand (#338, the stored safari)", () => {
+  const record = JSON.parse(readFileSync(path.resolve(__dirname, "../../../smoke-results/round-f/a_peaceful_open_world_on_an_african_savanna_with.json"), "utf8")) as { axes: { choice: AxisChoice }; sections: Authoring };
+  const names = ["Lion", "Elephant", "Giraffe", "Bird", "White Rhino"];
+  const safari = (animals: boolean, edit?: (s: Authoring) => void) => {
+    const s = structuredClone(record.sections);
+    edit?.(s);
+    return compile({ ...s, seed: 1, axes: { ...axesFromChoice(record.axes.choice, {}), ...(animals ? { animals: names } : {}) }, ...(animals ? { brief: withAnimalPromise(s.brief as { checklist?: unknown[] }, names) } : {}) } as Authoring).spec;
+  };
+  const drives = (spec: GameSpec, id: string) => (spec.quests.find((q) => q.id === id)!.stages.find((st) => st.objective.type === "drive")!.begin ?? []).filter((a) => a.do === "give_vehicle");
+
+  it("each mission whose line says Drive the Old Jeep brings it, and the opening one uses the jeep that stands there", () => {
+    const spec = safari(true);
+    for (const id of ["tall_necks_at_tall_grove", "owls_at_night_camp", "the_trackers_rope", "crowned_eagle"]) expect(drives(spec, id), id).toEqual([{ do: "give_vehicle", ref: "old_jeep", n: 1, at: "", text: "" }]);
+    const bare = structuredClone(spec);
+    const first = bare.quests.find((q) => q.id === "lions_at_lion_rock")!;
+    for (const st of first.stages) delete st.begin;
+    settled(bare);
+    expect(drives(bare, "lions_at_lion_rock")).toEqual([]);
+  });
+
+  it("a vehicle that traffic carries, or that the line does not name, is not given", () => {
+    const traffic = safari(false, (s) => {
+      const list = (s.open!.sandbox as unknown as { vehicles: { name: string; traffic: number }[] }).vehicles;
+      list.find((v) => v.name === "Old Jeep")!.traffic = 2;
+    });
+    expect(drives(traffic, "crowned_eagle")).toEqual([]);
+    expect(drives(safari(false), "a2_supply_run")).toEqual([]);
+  });
+
+  it("the bot passes the two jeep missions played on their own, with the named animals and without", () => {
+    for (const animals of [true, false]) {
+      const spec = safari(animals);
+      const world = buildWorld(spec, 1);
+      for (const id of ["the_trackers_rope", "crowned_eagle"]) {
+        const start = runOrder(missionPlan(spec)).find((m) => m.quest === id)!;
+        expect(playMission(spec, world, 1, start).run.outcome, `${id} animals ${animals}`).toBe("done");
+      }
+    }
   }, 120_000);
 });

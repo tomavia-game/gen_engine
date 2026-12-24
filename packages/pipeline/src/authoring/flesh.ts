@@ -53,6 +53,8 @@ export interface FleshPlan {
   fishing: boolean;
   /** New mission objectives the missions may use in this game. */
   objectives: FleshObjective[];
+  watch?: string[];
+  calm?: boolean;
 }
 
 const DIFF: Record<string, number> = { relaxed: 1, standard: 2, tough: 3 };
@@ -69,17 +71,17 @@ const EXPLORE_TIERS: Record<OpenFamily, { interiors: number; roofs: number; secr
  * The systems a game has: the creator's ticks (kept only where they suit the family), or the
  * family's defaults when the sheet was not answered. Only systems @gen/spec enables count.
  */
-export function effectiveFeatures(family: OpenFamily, axes: Pick<Axes, "features">): OpenFeature[] {
+export function effectiveFeatures(family: OpenFamily, axes: Pick<Axes, "features" | "animals">): OpenFeature[] {
   const ok = new Set<string>(featuresFor(family));
-  if (axes.features) return axes.features.filter((f) => ok.has(f));
-  return defaultFeatures(family);
+  const on = axes.features ? axes.features.filter((f) => ok.has(f)) : defaultFeatures(family);
+  return axes.animals?.length && ok.has("animals") && !on.includes("animals") ? [...on, "animals"] : on;
 }
 
 /**
  * Everything the fleshed-out systems decide in code for one game (docs/FLESHOUT.md, "Authoring
  * notes"). `mature` is the creator's 18+ confirmation (only then can bystanders be robbed).
  */
-export function fleshPlan(family: OpenFamily, axes: Pick<Axes, "features" | "difficulty" | "size" | "mature">): FleshPlan {
+export function fleshPlan(family: OpenFamily, axes: Pick<Axes, "features" | "difficulty" | "size" | "mature"> & Partial<Pick<Axes, "animals" | "combat">>): FleshPlan {
   const features = effectiveFeatures(family, axes);
   const on = (f: OpenFeature) => features.includes(f);
   const diff = DIFF[axes.difficulty] ?? 2;
@@ -118,9 +120,10 @@ export function fleshPlan(family: OpenFamily, axes: Pick<Axes, "features" | "dif
     farming: on("farming"),
     fishing: on("fishing"),
     objectives: [],
+    ...(axes.animals?.length ? { watch: axes.animals, calm: axes.combat === "none" } : {}),
   };
   plan.objectives = FLESH_OBJECTIVES.filter((o) =>
-    o === "discover" ? true : o === "tail" ? on("stealth") && street : o === "tame" ? plan.animals : o === "job" ? plan.jobs : plan.property);
+    o === "discover" ? true : o === "tail" ? on("stealth") && street : o === "tame" ? plan.animals && !plan.calm : o === "job" ? plan.jobs : plan.property);
   return plan;
 }
 
@@ -167,7 +170,8 @@ export function fleshSystems(p: FleshPlan): string[] {
   if (p.armor) out.push("Body armour that soaks up hits");
   if (p.needs) out.push(p.needs.warmth ? "Hunger and cold: hunt, cook, eat and keep warm" : "Hunger and cooking");
   if (p.farming) out.push("Crops to plant and harvest");
-  if (p.animals) out.push("Animals to hunt and tame, including one you can ride");
+  if (p.watch?.length) out.push(`Animals to find in the wild: ${p.watch.join(", ")}`);
+  if (p.animals && !p.calm) out.push("Animals to hunt and tame, including one you can ride");
   if (p.fishing) out.push("Fishing with a rod");
   return out;
 }
@@ -245,7 +249,7 @@ function findsFields(p: FleshPlan): Record<string, Sch<unknown>> {
 /** Fields of the wild section, by system. */
 function wildFields(p: FleshPlan): Record<string, Sch<unknown>> {
   const f: Record<string, Sch<unknown>> = {};
-  const kinds = available(CREATURE_KINDS, "top").filter((k) => (k === "fish" ? p.fishing : p.animals));
+  const kinds = available(CREATURE_KINDS, "top").filter((k) => (k === "fish" ? p.fishing : p.animals && (!p.calm || k === "herd")));
   if (kinds.length) {
     f.creatures = S.arr(S.obj({
       name: S.str("Plain animal name: \"Red Deer\", \"Ridge Goat\"."),
@@ -259,7 +263,8 @@ function wildFields(p: FleshPlan): Record<string, Sch<unknown>> {
       gives: S.str("herd: item it gives once a day (milk, wool, eggs); else \"\""),
       night: S.bool("out only at night"),
     }), [
-      p.animals ? "A prey animal that drops raw meat, a herd animal, a pet and a steed (it becomes the player's mount)" : "",
+      p.watch?.length ? `The animals the player comes to see, one entry each, kind herd, food and gives "", no drops: ${p.watch.join(", ")}` : "",
+      p.animals && !p.calm ? "A prey animal that drops raw meat, a herd animal, a pet and a steed (it becomes the player's mount)" : "",
       p.fishing ? "one or two fish that drop a raw fish item" : "",
     ].filter(Boolean).join("; ") + ".");
   }

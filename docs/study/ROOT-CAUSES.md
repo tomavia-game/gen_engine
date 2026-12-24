@@ -2117,6 +2117,48 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** none needed; a test on this game was added.
 - **Check:** `packages/pipeline/src/text/rooftop.test.ts`: built from the written sections or from the stored game, no line the player reads names one of the five.
 - **Not covered:** Nana Bun's "It was a gull gang" stays: it tells who took the bike and names no creature of the game. Two people's notes for the writer (`bible.personality`, `bible.wants`) still name Sprinkler Spouts and Bell Gulls; they are not shown in this game, but later prompts read them. The published game changes only when it is built again.
+### #338: a wildlife safari with no wildlife
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`); severity blocker; area pipeline, verify.
+- **Symptom:** the prompt asks to find and photograph lions, elephants, giraffes, rare birds and the white rhino. The world holds no animal at all, and nothing says so.
+- **Root cause:** three. The systems a family cannot have were filtered out without a word (`effectiveFeatures`), and a city could not have animals. The animals named in the prompt were never compared with `spec.creatures`: no check knew them. The wild section was asked for prey, meat and a steed, also in a game without weapons, and a tamable animal without food was dropped at compile.
+- **Fix:** stream Promises.
+  - Told: `animalsNotice` (`packages/pipeline/src/stages/animals.ts`) on the sheet says where the animals live and that a photograph is a photo spot; the same line is in the list of changes, and `animalsLine` names what is missing at the end.
+  - Made: every open family may have animals (`packages/design/src/onboarding.ts`). `askedAnimals` reads the animals the player goes to see; the brief, the wild section and the missions are told them. `settleAnimals` (`packages/pipeline/src/compile/open/animals.ts`) adds each one nobody wrote as a calm herd animal, in the district its missions or landmarks name, and takes an animal written as an enemy out of a peaceful game.
+  - Checked: the check kind `has_animals` (`packages/verify/src/animals.ts`; additive in `@gen/spec`).
+- **Check:** `packages/pipeline/src/stages/animals.test.ts` (the stored game holds none of the five; its sections compiled again hold all five).
+- **Rule:** what the prompt names as the thing to see is a promise with a check, like a verb it names.
+- **Not covered:** an animal lives in a district and appears around the player some thirty tiles off; it does not stand at the photo spot, and it cannot live in a special region (the finale's valley). The game does not know what is in a picture. Only animals to watch are read (photograph, spot, watch, or any animal in a safari or wildlife prompt), in English and from a fixed list. The library has no lion, elephant, giraffe or rhino picture.
+
+### #339: a peaceful safari offered as a city of crime
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`); severity major; area pipeline, design.
+- **Symptom:** the sheet preselects "City of crime" for a safari without weapons. Leaving it so also drops the chase camera and the animals, and the plan promises guns, police and gangs.
+- **Root cause:** three. Intake answered an open world with a regional kind (`cozy_exploration`); the kind question of an open world lists only the three open kinds, so its default fell to the first one. The words of the prompt were read only when intake's model gave no answer. The sheet's answers were taken for untouched when they equalled a default, and a change of kind threw untouched ones away. The plan's list of systems was fixed per family.
+- **Fix:** stream Promises. `openKindOf` (`packages/pipeline/src/authoring/axes.ts`) picks the open kind from the prompt's words, a city only for city words; the sheet's own fallback follows the family (`designSheet`). `designChoices` keeps every camera and system that was sent, adds the new kind's own systems to a list left as shown, and puts what the new kind cannot have into `dropped`, which reaches the plan's caveats and the list of changes. `gamePlanOf` has its own lines for a game without fighting.
+- **Check:** `packages/pipeline/src/authoring/axes.openkind.test.ts` (every regional kind beside an open world; the study's answers; the plan of each family).
+- **Rule:** an answer is kept or its loss is said; a default is never the first item of a list.
+- **Not covered:** the sheet itself does not change while the creator picks another kind: what is left out is said in the plan and the list of changes, not next to the tick.
+
+### #340: a photo step that sends the player to the wrong place
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`); severity major; area pipeline.
+- **Symptom:** four of six photo steps point at the wrong blind: the giraffes at Tall Grove are photographed at Lion Rock, and so is the white rhino.
+- **Root cause:** the objects and the acts are written at the same time, so no act writer knows an object's id. A guessed id was matched loosely and a tie went to the first object. The wrong id then counted as the truth: the text pass rewrote the right words to fit it.
+- **Fix:** stream Promises. Both writers get one naming rule: an object a mission uses is `<landmark id>_<what it is>` (`OPEN_LOGIC_TEXT` in `prompts/stages.ts`, `actTask` in `prompts/story.ts`). `objectiveBySay` (`packages/pipeline/src/compile/open/stagewords.ts`) runs before a mission stage is built: when its words name exactly one landmark and its object stands at another, the stage uses the object at the named landmark, or a new one there. A loose match that ties goes to the object at the landmark the stage or its mission names. A reach or a drive whose line says "to" one other landmark goes there; a steal line names where the vehicle stands, so it is left alone, and so are escorts and tails. The text pass reads the settled stage.
+- **Check:** `packages/pipeline/src/compile/open/stagewords.test.ts` (the stored sections compiled again: each photo step ends where its words say, at four different blinds for the lions, the giraffes, the bird and the rhino).
+- **Rule:** when an id and the words beside it disagree and the words name one thing that exists, the words win.
+- **Not covered:** a line that names two landmarks, or the object by its full name, keeps its id; `text.stray_place` still reports what is left. People are not moved: a talk stage that names the wrong place is a text repair as before.
+
+### #338, second cause: "Drive the Old Jeep" with no jeep there
+
+- **Seen in:** round F, "Golden Hour Safari" (`savanna-lens`) rebuilt from its stored sections; severity major; area pipeline.
+- **Symptom:** with the named animals two jeep missions stick on seed 1 (The Tracker's Rope, Photograph the Crowned Eagle); without them the same missions stick on seeds 3, 4 and 5.
+- **Root cause:** the two builds differ only in `creatures`. Animals change the time an earlier mission takes, and so the traffic near the player; they block nothing. The line names the Old Jeep, which exists once and stands where the player left it, over 100 tiles away. On seed 1 the test player took a passing truck and wedged it at the water's edge. The next mission then started afresh, with no vehicle near. `settleRides` left alone every world that has a starting ride.
+- **Fix:** stream Promises. `settleRides` (`packages/pipeline/src/compile/open/rides.ts`): a mission's first drive stage whose line names the starting vehicle brings it beside the player when no traffic carries that vehicle. An opening mission taken at home is left alone.
+- **Check:** `packages/pipeline/src/compile/open/rides.test.ts` ("a drive that names the game's own vehicle has it at hand"): the bot plays both missions on their own, with the animals and without.
+- **Rule:** a stage that names a vehicle there is only one of puts it within reach.
+- **Not covered:** the test player still wedges the jeep against solid tiles on seeds 3 and 5, with the animals and without. Birds from the Lookout asks for two new places while the only district that still has some opens when that mission is done.
 
 ## Round F: world
 

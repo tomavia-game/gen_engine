@@ -69,6 +69,7 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
   fact_per_region: NOTE_ONLY,
   makes_item: NOTE_ONLY,
   text_per_item: NOTE_ONLY,
+  has_animals: NOTE_ONLY,
   manual: NOTE_ONLY,
 };
 
@@ -401,6 +402,7 @@ function instead(spec: Spec, c: ChecklistItem, peace: boolean): string {
     case "fact_per_region":
     case "makes_item":
     case "text_per_item":
+    case "has_animals":
     case "manual": return "";
   }
 }

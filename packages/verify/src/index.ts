@@ -34,6 +34,7 @@ export { afterWin, startAfterWin, type AfterWin } from "./afterwin";
 export { reach, choiceNodes, type Reach } from "./opened";
 export { flagUses, type FlagUse } from "./dialogue";
 export { READ_CHECK, READ_MIN, givenByHand, isReadRule, namesReadable, promisesReading, readItem, readRuleId, readableCopies, readableItems, readings, singularWord } from "./reading";
+export { ANIMAL_CHECK, absentAnimals, animalRef, animalsIn, animalsOfRef, creatureIs, isAnimal, promisedAnimals, type NamedAnimal } from "./animals";
 export { MAKE_CHECK, madeItems, promisesMaking, type MadeItem } from "./making";
 export { staticSupply, scatteredItems, type Supply } from "./supply";
 export { fightsIn, promisesPeace, playerWeaponIds, HARMLESS_WEAPONS, FIGHT_BEATS, FIGHTING_ROLES, type Fight } from "./peace";
