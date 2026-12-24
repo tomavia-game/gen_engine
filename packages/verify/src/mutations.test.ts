@@ -860,6 +860,15 @@ const cases: Case[] = [
     ],
   },
   {
+    name: "whole-sentence rules: a losing text that tells of winning", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      s.win.text = "Ana lights the harbour lamp and calls her brother home.";
+      s.lose.text = "Ana lights the harbour lamp, and her brother comes home again.";
+    },
+    want: [{ code: "text.untrue", path: "lose.text", severity: "warn" }],
+  },
+  {
     name: "no goal sentence; a quest-giver who never names the place", fixture: L,
     mutate: (s) => { s.text.goal = ""; },
     want: [{ code: "text.goal_missing", path: "text.goal" }, { code: "text.quest_giver_vague", path: "dialogues[0]" }],

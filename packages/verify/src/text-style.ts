@@ -5,6 +5,7 @@ import {
 import { GENERIC_WORDS, namedEntities, type PlainIssue } from "./text";
 import { forEachActionList } from "./view";
 import { goalHurtsInnocent } from "./foes";
+import { untrueLines } from "./facts";
 import { joinedThoughts, opensWithMyself, paperTalk, reasonTails, repeatsSelf, sharedFrames, teachesFight } from "./habits";
 import { callsToStep, overnamed, playerNames, tipShares, vaguePhaseBanners, wrongCounts } from "./slips";
 import { beyondRhythm, overusedTitle, repeatedPhrases, tooEven, retoldLines, restatesName, signsHint, signsIn, signsMessage, type Sign, type SignHit } from "./signs";
@@ -237,6 +238,8 @@ function lineIssues(spec: Spec, lines: readonly KindedText[], names: readonly st
   for (const c of wrongCounts(spec)) out.push({ code: "text.count_mismatch", path: c.path, ...(/^an?$/i.test(c.said)
     ? { message: `"${c.text}" puts "${c.said}" before a name in the plural.`, hint: "Use the name for one of them, or leave the article out." }
     : { message: `"${c.text}" says "${c.said}", but the step asks for ${c.asked}.`, hint: `Say ${c.asked}, or leave the number out.` }) });
+  const shown = new Map(lines.map((l) => [l.path, l.text]));
+  for (const u of untrueLines(spec, lines)) out.push({ code: "text.untrue", path: u.path, message: `"${shown.get(u.path) ?? ""}" ${u.is}`, hint: u.hint });
   const labels = [...spec.items.map((it, i) => ({ path: `items[${i}].desc`, name: it.name, text: it.desc })), ...spec.upgrades.map((u, i) => ({ path: `upgrades[${i}].desc`, name: u.name, text: u.desc }))];
   for (const l of labels) {
     if (restatesName(l.name, l.text)) out.push({ code: "text.restates", path: l.path, message: `"${l.text}" only says the name "${l.name}" again.`, hint: "Say something the name does not, or leave it empty." });

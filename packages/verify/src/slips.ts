@@ -6,8 +6,8 @@ import type { KindedText } from "./text-style";
 type Spec = GameSpec;
 
 const NUMBERS = "two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
-const NUMBER = `\\d{1,3}|${NUMBERS.join("|")}|a dozen`;
-const valueOf = (word: string) => (/^\d+$/.test(word) ? Number(word) : /dozen/i.test(word) ? 12 : NUMBERS.indexOf(word.toLowerCase()) + 2);
+export const NUMBER = `\\d{1,3}|${NUMBERS.join("|")}|a dozen`;
+export const valueOf = (word: string) => (/^\d+$/.test(word) ? Number(word) : /dozen/i.test(word) ? 12 : NUMBERS.indexOf(word.toLowerCase()) + 2);
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export const looksPlural = (name: string): boolean => /[^aiosu]s$/i.test(name.trim());
 export const several = (name: string, siblings: readonly string[] = []): string => (looksPlural(name) ? name : plural(name, siblings));
@@ -41,6 +41,11 @@ export function wrongCounts(spec: Spec): WrongCount[] {
     check(`items[${i}].desc`, it.desc, asked[0]!, set.test(it.desc) ? set : own);
   });
   return out;
+}
+
+export function shieldHolder(spec: Spec, boss: string, phase: number): string {
+  const attack = spec.bosses.find((b) => b.id === boss)?.phases[phase - 1]?.attacks.find((a) => a.pattern === "shield_phase");
+  return attack ? spec.enemies.find((e) => e.id === attack.minion)?.name ?? "glowing pylon" : "";
 }
 
 const HABIT_OF_FOE = /\b(?:charges?|swings?|dives?|blocks?|covers? (?:its|his|her|their)|aims?|(?:swing|move|turn|aim|walk|hit)s? slowly|straight lines?|(?:get|go|stay|hit \w+) (?:from )?(?:behind|around)|red line|explodes?|spits?|reloads?|(?:before|after) (?:it|he|she|they) (?:fires?|shoots?|swings?|hits?|jumps?|lands?))\b/i;

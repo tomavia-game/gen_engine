@@ -126,6 +126,7 @@ export const CODES = {
   "text.joined": { severity: "warn", desc: "Too many spoken lines hang a second thought on a fact with \"and\" or \"but\"." },
   "text.tip_shares": { severity: "warn", desc: "A tip about an enemy shares its line with something else." },
   "text.phase_banner": { severity: "warn", desc: "The banner of a boss's new phase does not say what to do." },
+  "text.untrue": { severity: "warn", desc: "A line is false about the game: it is said in the place it sends the player to, tells of a job before it is done, asks for something no job has, or names what the screen does not show." },
   "text.reasons": { severity: "warn", desc: "Too many spoken lines carry their own reason." },
   "text.paperwork": { severity: "warn", desc: "Too many spoken lines are about papers, accounts or offices." },
   "text.coaches": { severity: "warn", desc: "A boss explains how to fight them." },
