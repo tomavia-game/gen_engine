@@ -888,7 +888,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
     // An altar written as a giver (its item has no source anywhere) gives: it asks for nothing and its stage hands the item over (#169).
     // After the line above, which puts down an offering a collect stage asks for: that altar is a real one and keeps taking it.
-    settleGivingAltars({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, rules, dialogues }, fix, animalGives(c, ctx, items));
+    settleGivingAltars({ items, player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, rules, dialogues }, fix, animalGives(c, ctx, items));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
     // A vehicle the story asks to buy is not handed over first, and costs more than the first prize (#250).
