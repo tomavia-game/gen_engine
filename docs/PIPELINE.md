@@ -157,6 +157,10 @@ Before a game ships the pipeline lists which visual states its mechanics can rea
 
 `PipelineInput.controls` carries the bindings from the design sheet, already checked by the host. No model sees them. `applyControls` (`compile/controls.ts`) fits them to the kind of game that was built and writes `spec.controls` once, on the final spec. Without controls the spec is untouched.
 
+## The handling model
+
+For an open world, compile writes `spec.feel` (`settleFeel` in `compile/feel.ts`): the design sheet's answer when the creator chose a model, else `chooseFeel` in `packages/design/src/feel.ts`, which scores the models against the game's family, words, weapons and systems and lets the seed pick among the close ones, so the same job always gets the same model. No model sees the answer. Editing, re-verifying and republishing pass the stored value through, and a game stored without the field stays without it. `PIPELINE_FEEL=0` switches the step off for new games ([FEEL.md](FEEL.md)).
+
 ## The HUD kit
 
 Compile's last step writes `spec.meta.hud = { kit }` (`settleHud` in `compile/hud.ts`): the design sheet's answer when the creator chose one, else `chooseHud` in `packages/design/src/hud.ts`, which picks from the game's genre, look, tone and camera, the same way every time. No model sees the answer or the kit. A revision keeps the kit players saw (`keepHud`); re-verifying and republishing do not touch `meta` ([HUD.md](HUD.md)).

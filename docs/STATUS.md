@@ -38,6 +38,8 @@ What is solid, what is weak and what nobody has measured. Change a line here whe
 - **The classic HUD** (`kit: classic`, never chosen automatically) still falls back to the instruction when the director gives it nothing; only the kits are held to the director by a test.
 - **HUD kits share their map screen**: map left, list right in every kit, differing in frame, type and colour only. One kit's pause drawer scrolls its controls list on a short screen.
 - **Variant sets go stale silently.** A built file records what it was made from, not the simulation or the checks, so every set has to be built again on the tree that is released; and the build's test player uses wall-clock budgets, so a build on a busy machine refuses variants a quiet one proves.
+- **Handling models cover open worlds only.** A regional 2D game has no `spec.feel`; its handling is the same in every game. No HUD kit reads the handling cue (`FeelCue`) yet, so a crosshair does not open with the spread.
+- **Open-world bot habits kept for stored games.** In a game without `spec.feel` the bot decides as it always did, so that stored proofs do not move: its ten-second route replan can send a walker back the way it came, it can meet a tailed car head-on or take it as its ride, and it can plan a walk across a canal. Each is fixed for games with the field; switching one on for every game needs a replay gate run. In any game, a bot at low health with a boss ahead can stand off a guard until the time cap, and a mission retry keeps a damaged car.
 - **Guide limits**: it finds doors but does not prove side-view jumps, and steps that depend on random drops or unusual rule triggers are vaguer than the rest.
 - **The `neon` treatment is disabled**: edge glow on painted art is noisy.
 
@@ -48,6 +50,7 @@ What is solid, what is weak and what nobody has measured. Change a line here whe
 - How the test player's numbers (`HUMAN` in `packages/spec/src/tuning.ts`) compare with real play. They came from research, not from play data.
 - **The live play-data path.** The committed files hold scripted play only, none by a person, and the export with traces, briefs and the probe has not run against the live site. The probe play is the proof ([TELEMETRY.md](TELEMETRY.md#proving-the-live-path)); until one arrives the path is proved locally only. The step that opens issues has only run as a dry run.
 - **Publishing variants on AWS.** The ops action uses the one publish function but has run only against local storage.
+- **How the handling models play in the hand.** Nobody has played them: the evidence is measurements (`packages/sim/src/handling/handling.test.ts`), stills and the bots. The `feel-city` variant set exists to ask.
 - **Which HUD kit, voice and density people prefer.** The variant sets exist to ask; the word counts behind the text styles are headless measurements (`packages/verify/scripts/text-measure.ts`), not a person's judgement.
 - **HUD kits on small phones**: screens smaller than 375 px are unchecked, and no browser flow answers the sheet's screen-look question.
 - **Differences between model line-ups on whole games** (`/evals`). Each has three repetitions of five prompts, and on games shipped every line-up ties.

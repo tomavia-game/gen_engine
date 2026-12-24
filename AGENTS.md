@@ -8,9 +8,9 @@ Before changing anything structural read `docs/ARCHITECTURE.md` (the system) and
 
 | Package | Owns | Imports from `@gen/*` |
 |---|---|---|
-| `packages/spec` | The contracts: vocabulary, `GameSpec`, `BuiltWorld`, the `Sim` API, asset manifest, slot keys, tuning tables, API types, the pipeline host seam, content limits, controls, revisions, HUD kit ids (`src/hud.ts`), the text style and its limits (`src/textStyle.ts`), play-data formats, reference cards, versions, four fixture games | none (zod only) |
-| `packages/design` | Palettes, genre recipes, the design sheet, pattern cards, gameplay elements, voices, the choice of HUD kit (`chooseHud`), protected names | spec |
-| `packages/sim` | The deterministic simulation; open-world systems in `src/open/`; the guide in `src/guide/` | spec |
+| `packages/spec` | The contracts: vocabulary, `GameSpec`, `BuiltWorld`, the `Sim` API, asset manifest, slot keys, tuning tables, API types, the pipeline host seam, content limits, controls, revisions, HUD kit ids (`src/hud.ts`), the text style and its limits (`src/textStyle.ts`), the handling models and their numbers (`src/feel.ts`), play-data formats, reference cards, versions, four fixture games | none (zod only) |
+| `packages/design` | Palettes, genre recipes, the design sheet, pattern cards, gameplay elements, voices, the choice of HUD kit (`chooseHud`) and of handling model (`chooseFeel`), protected names | spec |
+| `packages/sim` | The deterministic simulation; open-world systems in `src/open/`; handling in `src/handling/`; the guide in `src/guide/` | spec |
 | `packages/worldgen` | `buildWorld(spec, seed)`: regional layouts, the open world in `src/open/`, world checks | spec |
 | `packages/verify` | Static checks, progression solver, playtest bots, the test player, balance | spec, sim, worldgen |
 | `packages/runtime` | The browser player: 2D and 3D renderers, the HUD kits (`src/ui/kits/`), the message director (`src/ui/director.ts`), input, audio, saves, the play recorder's shell | spec, design, sim, worldgen, telemetry (the dev harness also uses pipeline and assets) |
@@ -74,7 +74,7 @@ Before changing anything structural read `docs/ARCHITECTURE.md` (the system) and
 
 - **Difficulty.** The design sheet always asks: Relaxed, Balanced or Tough. Verification then plays the game with the test player of that profile (`PROFILE_FOR` in `packages/spec/src/human.ts`). `PIPELINE_HUMAN=0` switches the stage off.
 - **Controls.** Bindings are data (`packages/spec/src/controls.ts`); a spec lists only the actions that differ from the defaults. A creator's save publishes the next version, changes only `spec.controls`, makes no model call and uses none of the three edits. The save hash ignores `controls`. A player's own bindings stay in their browser.
-- **Words and the screen look.** Sheet questions set how people talk and how much the game says (`spec.meta.text`) and which HUD kit the game wears (`spec.meta.hud`, "Pick for me" by default; `docs/HUD.md`). Without an answer compile picks, the same way every time; the HUD answer reaches no prompt. A stored game without `meta.hud` gets a kit chosen from its own spec when it loads. A revision keeps both, and the save hash ignores `meta.hud`.
+- **Words, the screen look and handling.** Sheet questions set how people talk and how much the game says (`spec.meta.text`), which HUD kit the game wears (`spec.meta.hud`, "Pick for me" by default; `docs/HUD.md`) and, in an open world, how it handles (`spec.feel`, "Choose for me" by default). Without an answer compile picks, the same way every time; the HUD answer reaches no prompt. A stored game without `meta.hud` gets a kit chosen from its own spec when it loads. A revision keeps all three, and the save hash ignores `meta.hud`.
 - **Edits after generation.** A creator can ask for changes in their own words, within `REVISION_LIMITS`. The changed game is proved by the bots before it is published as the next version; any other ending leaves the published version untouched and gives the edit back. An edit never makes a fight harder unless asked, never publishes text that promises a rule the game lacks, and never cuts a gate unasked. `REVISIONS=0` switches editing off.
 
 ## Open worlds
@@ -84,9 +84,10 @@ A game with `spec.open` is one seamless world with missions, in a city or a surv
 - **Everything open-world is behind `spec.open`**, in `open/` folders. A game without it parses, builds, plays and verifies exactly as before.
 - **The systems on top are opt-in, one spec field each**, and optional content never blocks the story: nothing optional may be required for a story mission or the finale unless a stage's objective names it.
 - **Three cameras** (`spec.meta.camera`): anything drawn in the world must read in all three.
+- **Handling is one optional field, `spec.feel`** (`docs/FEEL.md`): a model name and tiers, with every number in `packages/spec/src/feel.ts`. A game without it plays and is proved exactly as before (`packages/verify/src/dynamic/open/feel.identity.test.ts`). Compile writes it for new open worlds only; an edit or a republish keeps what a game holds. A new move needs a bot skill, or no mission may need it. `PIPELINE_FEEL=0` switches the choice off.
 - **A new mission objective, fail condition or gate kind** needs its instruction, target and how-to line in `packages/sim/src/guide/`, a simpler form the ladder can fall back to (`packages/pipeline/src/stages/open-ladder.ts`) and a bot skill in `packages/verify/src/dynamic/open/`, or the pipeline cannot prove games that use it.
 - **A generated open world ships only when the bots proved every story mission and the finale.** The ladder simplifies or cuts failing missions and fails the job honestly when it cannot. `PIPELINE_OPEN_WORLD=0` switches open worlds off.
-- **The acceptance run** is off in the normal suite. Run it after changing the open-world sim, generator or bot, and again with `GEN_ACCEPT_SIM=<SIM_VERSION>` (the reference games carry no simulation version):
+- **The acceptance run** is off in the normal suite. Run it after changing the open-world sim, generator or bot, again with `GEN_ACCEPT_SIM=<SIM_VERSION>` (the reference games carry no simulation version), and with `GEN_ACCEPT_FEEL=1` after a change to handling in the sim, a model or the bot:
 
 ```bash
 GEN_OPEN_ACCEPTANCE=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts

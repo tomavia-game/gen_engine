@@ -14,6 +14,7 @@ Current pages say how the system works now. `node scripts/docs-check.mjs` (run b
 | [FLESHOUT.md](FLESHOUT.md) | The opt-in open-world systems: exploration, life, needs and animals, jobs and property, story, cameras, the design sheet. |
 | [ELEMENTS.md](ELEMENTS.md) | Gameplay elements: enemy behaviours written by a model and proved by the engine. |
 | [REFERENCES.md](REFERENCES.md) | Reference cards of published games and what a new game may reuse. |
+| [FEEL.md](FEEL.md) | Handling models: the `spec.feel` field, the models, what the simulation and the player do with it, how a game gets one, how to add one. |
 | [HUD.md](HUD.md) | HUD kits: the designs, the `spec.meta.hud` field, how a kit is chosen, how to add one. |
 | [TELEMETRY.md](TELEMETRY.md) | Anonymous play data: what is recorded, the rules, the export, traces and briefs, the owner's page, proving the live path. |
 | [ASSETS.md](ASSETS.md), [OPENWORLD-ASSETS.md](OPENWORLD-ASSETS.md) | The art library, slots, how art is matched and how more is generated. |

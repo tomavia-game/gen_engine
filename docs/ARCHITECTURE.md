@@ -33,7 +33,7 @@ Packages are TypeScript source consumed directly; only the Lambda bundles and th
 | Package | What it does |
 |---|---|
 | `@gen/spec` | The contracts every package shares: vocabulary, `GameSpec`, `BuiltWorld`, the `Sim` API, tuning tables, asset and API types, the pipeline host seam, HUD kit ids, the text style and its limits, four fixture games. No logic beyond parsing and pure helpers. [SPEC.md](SPEC.md) |
-| `@gen/design` | Curated data the pipeline designs from: palettes, genre recipes, the design sheet's questions, pattern cards, gameplay elements, voices, protected names; and `chooseHud`, which picks a game's HUD kit. |
+| `@gen/design` | Curated data the pipeline designs from: palettes, genre recipes, the design sheet's questions, pattern cards, gameplay elements, voices, protected names; and `chooseHud` and `chooseFeel`, which pick a game's HUD kit and its handling model. |
 | `@gen/sim` | `createSim(options)`: a deterministic simulation in fixed 1/60 s ticks. Player controllers for side and top view, combat, enemies, bosses, objects, quests, dialogue, rules, shops, waves; the open-world systems; the guide that writes instructions. State is one plain-data tree, so saves are JSON. [`packages/sim/ARCHITECTURE.md`](../packages/sim/ARCHITECTURE.md) |
 | `@gen/worldgen` | `buildWorld(spec, seed)`: one `Area` per region for nine regional layouts, or one seamless area for an open world. `checkWorld` proves reachability and that jumps fit the player. |
 | `@gen/verify` | `verify(spec, options)`: static checks and code fixes, a progression solver, bots that play the whole game on the real sim, state injection for bosses and gates, auto-balance, and a simulated human player per difficulty. Returns a possibly fixed spec and a `VerifyReport`. |
@@ -45,7 +45,7 @@ Packages are TypeScript source consumed directly; only the Lambda bundles and th
 | `@gen/evals` | Measures models on the engine's own jobs and ranks the runs. `packages/evals/README.md` |
 | `apps/web` | The Next.js site: create, design sheet and progress, play, gallery, variants, evals, and the owner's private play-data page. |
 
-Open worlds (`spec.open`: one seamless world with missions, vehicles, a wanted level, crafting and building) live in `open/` folders of the same packages: [OPENWORLD.md](OPENWORLD.md) and [FLESHOUT.md](FLESHOUT.md).
+Open worlds (`spec.open`: one seamless world with missions, vehicles, a wanted level, crafting and building) live in `open/` folders of the same packages: [OPENWORLD.md](OPENWORLD.md) and [FLESHOUT.md](FLESHOUT.md). How an open world handles (movement, camera, weapons, the weight of a hit) is one optional field, `spec.feel`, that names a handling model; the simulation (`packages/sim/src/handling/`) and the player both read it, and a game without it handles as before ([FEEL.md](FEEL.md)).
 
 A **variant set** (`variants/<set>/`, [`variants/README.md`](../variants/README.md)) is one base game in two to eight versions, each a patch or a whole spec, built and proved like a republish and published as separate games so the owner can compare them. A variant's record carries `variant`; it has no reference card and no edit token and stays out of what is pooled across games.
 
