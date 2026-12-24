@@ -10,6 +10,7 @@ import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, first
 import { comprehendMissions, missionFallbackFixes, missionNote, missionsFailed, withMissionCandidates } from "./comprehension";
 import { coldRead, together, writeLines, problemsOf } from "./editor";
 import { getText, keyForPath } from "./keys";
+import { factsRead, makeTrue, untrueOf, type FactsRead } from "./truth";
 import { LONG_FORM, goalTemplate, stepPhrase } from "./templates";
 import { budgetOf } from "../util/budget";
 import { promiseFallback, promiseLines } from "../stages/consistency";
@@ -164,15 +165,24 @@ async function secondLook(run: Run, sections: Sections, first: ReadonlyMap<strin
   const now = (from: Sections) => build(run, from, { enforce: false }).spec;
   const start = now(sections);
   const people = castOf(run, start);
-  const read = await timed(run, "text_editor", () => coldRead(call(), start));
-  const faults = together(first, read, problemsOf(start));
+  const empty: FactsRead = { passed: new Set(), failed: new Map() };
+  const [read, facts] = await timed(run, "text_editor", () => Promise.all([
+    coldRead(call(), start).catch((err: unknown) => { run.log(`[text_editor] failed: ${String((err as Error).message).slice(0, 200)}`); return new Map<string, string[]>(); }),
+    factsRead(call(), start, people ? { story: people } : {}).catch(() => empty),
+  ]));
+  const untrue = new Map(textKinds(start).flatMap((l) => (facts.failed.has(l.text) ? [[l.path, facts.failed.get(l.text)!] as const] : [])));
+  const faults = together(first, read, untrue, untrueOf(start), problemsOf(start));
   const fixes = faults.size ? await timed(run, "text_repair", () => writeLines(call(), start, { label: "text_repair", people, problems: faults })) : {};
   let next = keep(sections, fixes);
-  const left = problemsOf(now(next));
-  if (!left.size || !run.deadline.has(budgetOf(run).textEditorMinMs - 15_000)) return { sections: next, edited: Object.keys(fixes).length, again: 0 };
-  const more = await timed(run, "text_again", () => writeLines(call(), now(next), { label: "text_again", people, problems: left }));
-  next = keep(next, more);
-  return { sections: next, edited: Object.keys(fixes).length, again: Object.keys(more).length };
+  const still = new Set(textKinds(now(next)).map((l) => l.text));
+  const done = await timed(run, "text_again", () => makeTrue({
+    call, spec: () => now(next), put: (more) => { next = keep(next, more); }, rewrites: 1, ...(people ? { story: people } : {}),
+    write: (problems) => writeLines(call(), now(next), { label: "text_again", people, problems }),
+    time: () => run.deadline.has(budgetOf(run).textEditorMinMs - 15_000),
+    start: { passed: facts.passed, failed: new Map([...facts.failed].filter(([text]) => still.has(text))) },
+  }));
+  run.notes.push(`facts read: ${facts.failed.size + done.wrong} lines false, ${done.dropped} left out or put plainly, ${done.unread} not read, ${done.kept.length} kept`);
+  return { sections: next, edited: Object.keys(fixes).length, again: done.rewritten };
 }
 
 export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise<Record<string, string>> {

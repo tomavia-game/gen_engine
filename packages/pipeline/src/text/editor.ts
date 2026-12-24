@@ -6,7 +6,7 @@ import { stageSkills } from "../prompts/skills";
 import { S, type Infer } from "../schema/builder";
 import { characterBriefing } from "./briefing";
 import { keyForPath } from "./keys";
-import { freedIn, isFirstMeeting, momentOf, opensTalk, timeline } from "./moment";
+import { freedIn, isFirstMeeting, momentOf, opensTalk, standsAt, timeline } from "./moment";
 import { LONG_FORM, goalTemplate, stepPhrase } from "./templates";
 import { canLeaveOut } from "./whole";
 
@@ -122,18 +122,23 @@ export interface Row {
 
 const NEVER_EDITED = /^(?:regions\[\d+\]\.intro|quests\[\d+\]\.stages\[\d+\]\.text)$/;
 
+const handsOver = (spec: Spec, id: string): string => {
+  const item = spec.items.find((i) => i.id === id);
+  return `hands over the ${item?.name ?? id}${item?.kind === "currency" ? ", which is money" : ""}`;
+};
+
 function whereOf(spec: Spec, path: string): string {
   const moment = momentOf(spec, path);
   let m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]/.exec(path);
   if (m) {
     const node = spec.dialogues[Number(m[1])]!.nodes[Number(m[2])]!;
-    const gives = node.do.filter((a) => a.do === "give_item" && a.ref).map((a) => `hands over the ${spec.items.find((i) => i.id === a.ref)?.name ?? a.ref}`);
-    return [node.id === TIP_NODE ? "a tip and nothing else" : "", moment, ...gives].filter(Boolean).join("; ");
+    const gives = node.do.filter((a) => a.do === "give_item" && a.ref).map((a) => handsOver(spec, a.ref));
+    return [node.id === TIP_NODE ? "a tip and nothing else" : "", standsAt(spec, path), moment, ...gives].filter(Boolean).join("; ");
   }
   if (path === "meta.tagline" || path === "text.tagline") return "under the title on the gallery card: tells a stranger who they play and what was done to them or theirs, in one plain sentence";
   if (/synopsis$/.test(path)) return "on the game's page: the story in one breath";
   if (/^text\.intro/.test(path)) return "the first words on the screen: the last thing somebody did to somebody before play starts";
-  if (/^npcs\[\d+\]\.barks/.test(path)) return `said in passing; ${moment}`;
+  if (/^npcs\[\d+\]\.barks/.test(path)) return [`said in passing`, standsAt(spec, path), moment].filter(Boolean).join("; ");
   m = /^quests\[(\d+)\]/.exec(path);
   if (m) {
     const q = spec.quests[Number(m[1])]!;
@@ -326,7 +331,7 @@ export async function castNotes(call: EditorCall, spec: Spec, seed: string): Pro
   const tips = (out.tips ?? []).filter((t) => people.includes(t.who)).slice(0, 3);
   const text = [
     `# The story\nEverybody agrees on this. It is not wording to copy, and the player hears it only if somebody says it.\n${out.breath}\n${(out.events ?? []).map((e) => `- ${e}`).join("\n")}${out.opponent ? `\n- Between the opponent and the player: ${out.opponent}${people.includes(out.told_by) ? ` ${out.told_by} tells the player this early on, and the opponent's own lines are about it.` : ""}` : ""}`,
-    `# The cards\nA sample line is good enough to use. Give it to that person once, in their first words or their best moment, unless it contradicts the game.\n${cards.join("\n")}`,
+    `# The cards\nThey are for you: nobody says how they talk or what they are like. A sample line is good enough to use. Give it to that person once, in their first words or their best moment, unless it contradicts the game.\n${cards.join("\n")}`,
   ].filter(Boolean).join("\n\n");
   return { text, tips };
 }

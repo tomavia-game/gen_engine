@@ -8,7 +8,7 @@ const NOT_WRITING = new Set([
 ]);
 
 export function writesText(label: string): boolean {
-  return !NOT_WRITING.has(label) && !/^text_(?:editor|rewrite)/.test(label);
+  return !NOT_WRITING.has(label) && !/^text_(?:editor|rewrite|facts)/.test(label);
 }
 
 const NAMES_THINGS = /^(?:brief|story|skeleton|missions|streets|wild|sandbox)/;

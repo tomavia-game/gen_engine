@@ -1,7 +1,8 @@
-import type { Cond, GameSpec, Quest } from "@gen/spec";
-import { storyOrder } from "@gen/verify";
+import { placeInSentence, wholeSentences, type Cond, type GameSpec, type Quest } from "@gen/spec";
+import { forEachActionList, storyOrder } from "@gen/verify";
+import { finalBoss } from "../stages/fixes";
 import { missionGiver } from "./open";
-import { stepPhrase } from "./templates";
+import { stepPhrase, the } from "./templates";
 import { hasNotMet } from "./whole";
 
 type Spec = GameSpec;
@@ -59,10 +60,36 @@ function conditionText(spec: Spec, jobs: readonly Job[], c: Cond): string {
 
 export const conditionsText = (spec: Spec, list: readonly Cond[], jobs = jobsOf(spec)): string => list.map((c) => conditionText(spec, jobs, c)).join(" and ");
 
+const placeName = (spec: Spec, id: string): string => spec.regions.flatMap((r) => [{ id: r.id, name: r.name }, ...r.landmarks]).find((p) => p.id === id)?.name ?? "";
+
+function stepDetail(spec: Spec, stage: Quest["stages"][number]): string {
+  if (!wholeSentences(spec.meta.text)) return "";
+  const out = (stage.begin ?? []).flatMap((a) => {
+    const place = placeName(spec, a.at);
+    const where = place ? ` at ${the(place)}` : "";
+    if (a.do === "give_vehicle") return [`in the ${spec.vehicles?.find((v) => v.id === a.ref)?.name ?? "vehicle"} the player is given for it${where}`];
+    if (!["spawn_vehicle", "spawn_enemy", "spawn_item"].includes(a.do) || !where) return [];
+    const thing = [...(spec.vehicles ?? []), ...spec.enemies, ...spec.items].find((x) => x.id === a.ref)?.name;
+    return thing ? [`${thing}${where}`] : [];
+  });
+  return out.length ? ` (${out.join("; ")})` : "";
+}
+
+export function standsAt(spec: Spec, path: string): string {
+  const m = /^(dialogues|npcs)\[(\d+)\]/.exec(path);
+  if (!m) return "";
+  const npc = m[1] === "npcs" ? spec.npcs[Number(m[2])] : spec.npcs.find((n) => n.dialogue === spec.dialogues[Number(m[2])]?.id);
+  if (!npc) return "";
+  const region = placeName(spec, npc.region);
+  const spot = placeName(spec, npc.at ?? "");
+  const moves = freedIn(spec, npc.id);
+  return `${npc.name} and the player are both at ${spot ? `${the(spot)} in ` : ""}${placeInSentence(region)}${moves ? `, until step ${moves}` : ""}`;
+}
+
 export function timeline(spec: Spec): string {
   return jobsOf(spec).map((j) => {
     const giver = missionGiver(spec, j.quest)?.name;
-    const steps = j.quest.stages.map((s, i) => `${stepId(j, i)} ${stepPhrase(spec, s.objective)}`).join("; ");
+    const steps = j.quest.stages.map((s, i) => `${stepId(j, i)} ${stepPhrase(spec, s.objective)}${stepDetail(spec, s)}`).join("; ");
     return `${j.n}. "${j.quest.title}"${giver ? `, asked by ${giver}` : ""}${j.optional ? ", optional" : ""}: ${steps}.`;
   }).join("\n");
 }
@@ -95,7 +122,7 @@ export const opensTalk = (spec: Spec, path: string): boolean => {
   return !!at && at.d.starts.some((s) => s.node === at.node.id);
 };
 
-const ANY_TIME = "heard at any time, so it says nothing about what has just happened";
+const ANY_TIME = "heard at any time, even before the first job, so nothing on the list has to have happened yet and the line speaks of none of it as done";
 
 function stepWith(spec: Spec, jobs: readonly Job[], npc: string): string {
   for (const j of jobs) {
@@ -103,6 +130,21 @@ function stepWith(spec: Spec, jobs: readonly Job[], npc: string): string {
     if (stage >= 0) return `${stepId(j, stage)} ${stepPhrase(spec, j.quest.stages[stage]!.objective)}`;
   }
   return "";
+}
+
+function stillAhead(spec: Spec, jobs: readonly Job[], list: readonly Cond[]): string {
+  const main = jobs.filter((j) => !j.optional).flatMap((j) => j.quest.stages.map((s, stage) => ({ j, stage, s })));
+  const last = Math.max(-1, ...list.map((c) => {
+    if (c.op === "not") return -1;
+    if (c.test === "quest") return c.op === "done" ? main.findLastIndex((x) => x.j.quest.id === c.ref) : -1;
+    if (c.test !== "flag") return -1;
+    const foe = spec.rules.find((r) => r.on === "boss_defeated" && r.do.some((a) => a.do === "set_flag" && a.ref === c.ref))?.ref;
+    const met = spec.npcs.find((n) => spec.dialogues.find((d) => d.nodes.some((x) => x.do.some((a) => a.do === "set_flag" && a.ref === c.ref)))?.id === n.dialogue)?.id;
+    if (met) return main.findIndex((x) => x.s.objective.to === met || (x.s.objective.type === "talk" && x.s.objective.ref === met));
+    return main.findLastIndex((x) => foe ? x.s.objective.type === "defeat" && x.s.objective.ref === foe : x.s.then.some((a) => a.do === "set_flag" && a.ref === c.ref));
+  }));
+  const next = last < 0 ? undefined : main[last + 1];
+  return next ? `can be heard before ${stepId(next.j, next.stage)} ${stepPhrase(spec, next.s.objective)}, so that has not happened yet` : "";
 }
 
 function talkMoment(spec: Spec, path: string): string {
@@ -120,8 +162,8 @@ function talkMoment(spec: Spec, path: string): string {
     const first = jobs.find((j) => missionGiver(spec, j.quest)?.id === id);
     const visit = id && !spec.open ? stepWith(spec, jobs, id) : "";
     const freed = freedIn(spec, id);
-    said.push("first meeting", first ? `before job ${first.n}` : visit ? `at step ${visit}` : freed ? `may be heard before or after ${freed}, so it fits both` : ANY_TIME);
-  } else if (start) said.push(start.if.length ? conditionsText(spec, start.if, jobs) : `a later visit, ${ANY_TIME}`);
+    said.push("first meeting", first ? `before job ${first.n}: that job and everything after it are still ahead` : visit ? `at step ${visit}` : freed ? `may be heard before or after ${freed}, so it fits both` : ANY_TIME);
+  } else if (start) said.push(start.if.length ? [conditionsText(spec, start.if, jobs), stillAhead(spec, jobs, start.if)].filter(Boolean).join("; ") : `a later visit, ${ANY_TIME}`);
   return said.join("; ");
 }
 
@@ -156,7 +198,23 @@ function ruleMoment(spec: Spec, i: number): string {
   return [base, r.if.length ? conditionsText(spec, r.if, jobs) : ""].filter(Boolean).join("; ");
 }
 
+const nobodyWon = (spec: Spec): string => {
+  const boss = spec.bosses.find((b) => b.id === finalBoss(spec));
+  return `the player has LOST: ${spec.player.name} fell${boss ? `, ${boss.name} is not beaten` : ""}, and nothing the goal promises has come true`;
+};
+const WON = "the player has WON: every job on the list that is not optional is done";
+
+function endsGame(spec: Spec, path: string): string {
+  if (path === "win.text") return WON;
+  if (path === "lose.text") return nobodyWon(spec);
+  let how = "";
+  forEachActionList(spec, (list, at) => (list as { do: string }[]).forEach((a, i) => { if (`${at}[${i}].text` === path) how = a.do; }));
+  return how === "win" ? WON : how === "lose" ? nobodyWon(spec) : "";
+}
+
 export function momentOf(spec: Spec, path: string): string {
+  const end = endsGame(spec, path);
+  if (end) return end;
   if (dialogueAt(spec, path)) return talkMoment(spec, path);
   let m = /^quests\[(\d+)\]\.(?:stages\[(\d+)\]\.(begin|then)|(rewards))/.exec(path);
   if (m) {
@@ -167,15 +225,17 @@ export function momentOf(spec: Spec, path: string): string {
   if (m) return ruleMoment(spec, Number(m[1]));
   m = /^npcs\[(\d+)\]\.barks\[(\d+)\]/.exec(path);
   if (m) {
-    const when = conditionsText(spec, spec.npcs[Number(m[1])]?.barks?.[Number(m[2])]?.if ?? []);
-    return when || ANY_TIME;
+    const list = spec.npcs[Number(m[1])]?.barks?.[Number(m[2])]?.if ?? [];
+    const jobs = jobsOf(spec);
+    return list.length ? [conditionsText(spec, list, jobs), stillAhead(spec, jobs, list)].filter(Boolean).join("; ") : ANY_TIME;
   }
   m = /^bosses\[(\d+)\]\.(intro|defeat|phases)/.exec(path);
   if (m) {
     const id = spec.bosses[Number(m[1])]!.id;
     const job = jobsOf(spec).find((j) => j.quest.stages.some((s) => s.objective.ref === id));
     const when = m[2] === "intro" ? "face to face, before the first blow" : m[2] === "defeat" ? "just beaten" : "in the middle of the fight";
-    return `${when}${job ? `, in job ${job.n}` : ""}`;
+    const at = job ? job.quest.stages.findIndex((s) => s.objective.ref === id) : -1;
+    return `${when}${job ? `, at step ${stepId(job, at)}, with everything before it done` : ""}; said to ${spec.player.name}, so "you" is ${spec.player.name} and nobody else, and what the opponent did is "I"`;
   }
   m = /^open\.story\.endings\[(\d+)\]/.exec(path);
   if (m) {

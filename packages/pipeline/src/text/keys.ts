@@ -87,7 +87,7 @@ export function limits(spec: GameSpec): Map<string, number> {
 }
 
 function droppable(spec: GameSpec): Set<string> {
-  return wholeSentences(spec.meta.text) ? new Set(textKinds(spec).filter((l) => canLeaveOut(spec, l)).map((l) => l.path)) : new Set();
+  return wholeSentences(spec.meta.text) ? new Set(textKinds(spec).filter((l) => canLeaveOut(spec, l) || l.kind === "intro").map((l) => l.path)) : new Set();
 }
 
 export function applyTextFixes(spec: GameSpec, fixes: Record<string, string> | undefined): number {

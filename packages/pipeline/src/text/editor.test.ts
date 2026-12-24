@@ -52,7 +52,7 @@ describe("the editor", () => {
     const base = bundle("2026-12-16/bundles/dry-gulch");
     const seen: Seen[] = [];
     const done = await rewriteText(scripted(seen, () => ({ lines: [], breath: "", events: [], people: [], tips: [] })), base, { style: { voice: "plain", density: "lean" }, seed: "x" });
-    expect(seen.length).toBeLessThanOrEqual(1 + 3 + 2 + 2 + 1);
+    expect(seen.length).toBeLessThanOrEqual(1 + 3 + 2 * 2 + 2 * 3 + 2);
     expect(done.spec.quests.map((q) => q.stages.map((s) => s.objective))).toEqual(base.quests.map((q) => q.stages.map((s) => s.objective)));
     expect(done.spec.meta.text).toEqual({ voice: "plain", density: "lean", rules: TEXT_RULES });
   });

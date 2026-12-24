@@ -3,6 +3,7 @@ import type { Models } from "../providers/types";
 import { castNotes, coldRead, problemsOf, together, wordsIn, placeTips, writeLines, type EditorCall } from "./editor";
 import { applyTextFixes } from "./keys";
 import { enforcePlainText } from "./templates";
+import { makeTrue, type FactsDone } from "./truth";
 import { OPENING_STEP, settleWhole, spareSlots } from "./whole";
 
 export interface Rewritten {
@@ -10,6 +11,7 @@ export interface Rewritten {
   words: { before: number; after: number };
   lines: { rewritten: number; again: number; edited: number; slots: number };
   people: string;
+  facts: FactsDone;
   left: string[];
 }
 
@@ -23,6 +25,7 @@ export interface RewriteOptions {
 }
 
 const COLD_READS = 2;
+const REWRITES_FOR_TRUTH = 2;
 
 function premiseOf(spec: GameSpec): string {
   const story = spec.open?.story;
@@ -47,7 +50,11 @@ export async function rewriteText(models: Models, base: GameSpec, o: RewriteOpti
   const again = async (problems: ReadonlyMap<string, readonly string[]>) => (problems.size ? put(await writeLines(call, spec, { label: "text_again", people, problems })) : 0);
   lines.rewritten = put(await writeLines(call, spec, { label: "text_rewrite", people }));
   for (let pass = 0; pass < (o.editor === false ? 0 : COLD_READS); pass++) lines.edited += await again(together(await coldRead(call, spec), problemsOf(spec)));
-  lines.again = await again(problemsOf(spec));
+  const facts = await makeTrue({
+    call: () => call, spec: () => spec, put, rewrites: REWRITES_FOR_TRUTH, ...(people ? { story: people } : {}),
+    write: (problems) => writeLines(call, spec, { label: "text_again", people, problems }),
+  });
+  lines.again = facts.rewritten;
   enforcePlainText(spec);
-  return { spec: parseSpec(spec), people, words: { before: wordsIn(base), after: wordsIn(spec) }, lines, left: [...problemsOf(spec)].map(([path, why]) => `${path}: ${why.join(" ")}`) };
+  return { spec: parseSpec(spec), people, facts, words: { before: wordsIn(base), after: wordsIn(spec) }, lines, left: [...problemsOf(spec)].map(([path, why]) => `${path}: ${why.join(" ")}`) };
 }

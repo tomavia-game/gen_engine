@@ -16,7 +16,7 @@ const mid = (name: string) => name.replace(/^The\s/, "the ");
 const at = (spec: Spec, place: string, self = "") =>
   !place || place.toLowerCase().replace(/^the /, "") === self.toLowerCase().replace(/^the /, "") ? "" : isLandmarkName(spec, place) ? ` at ${the(place)}` : ` ${inPlace(place)}`;
 const startsWithArticle = (s: string) => /^(the|a|an)\s/i.test(s) || /'s\b/.test(s) || /^\d/.test(s);
-const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
+export const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
 const many = (n: number, name: string, spec?: Spec) => `${n} ${several(name, spec ? thingNames(spec) : [])}`;
 const thingNames = (spec: Spec) => [...spec.items.map((i) => i.name), ...spec.enemies.map((e) => e.name), ...spec.objects.map((o) => o.name ?? "")];
 export const bossSay = (spec: Spec, b: { id: string; name: string }) => bossInSentence(b.name, { person: bossIsPerson(b, spec.npcs) });

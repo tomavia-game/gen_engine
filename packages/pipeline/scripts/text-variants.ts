@@ -43,15 +43,15 @@ async function main() {
       log(`spending cap reached at $${meter.usd.toFixed(2)}; ${name} not written`);
       break;
     }
-    const done = await rewriteText(models, base, { style, seed: base.meta.title, editor: !argv.includes("--no-editor"), log });
+    const done = await rewriteText(models, base, { style, seed: `${base.meta.title}/${name}`, editor: !argv.includes("--no-editor"), log });
     if (!done.lines.rewritten) throw new Error(`${name}: the model wrote no lines, so nothing was saved`);
     writeFileSync(path.join(outDir, `${name}.json`), JSON.stringify({ ...raw, spec: done.spec }));
     writeFileSync(path.join(outDir, `${name}.txt`), dumpText(done.spec));
     writeFileSync(path.join(outDir, `${name}-people.txt`), `${done.people}\n`);
     const key = keys[i];
     if (setDir && key) writeFileSync(path.join(setDir, `${key}.json`), `${JSON.stringify(done.spec, null, 1)}\n`);
-    report.push({ style: name, words: done.words.after, lines: done.lines, issues: done.left, usd: Number(meter.usd.toFixed(3)) });
-    log(`${name}: ${done.words.before} words now ${done.words.after}; ${done.lines.rewritten} lines rewritten, ${done.lines.again} a second time, ${done.lines.edited} changed by the editor; ${done.left.length} problems left; $${meter.usd.toFixed(2)} so far`);
+    report.push({ style: name, words: done.words.after, lines: done.lines, facts: done.facts, issues: done.left, usd: Number(meter.usd.toFixed(3)) });
+    log(`${name}: ${done.words.before} words now ${done.words.after}; ${done.lines.rewritten} lines rewritten, ${done.lines.again} a second time, ${done.lines.edited} changed by the editor; ${done.facts.wrong} false, ${done.facts.dropped} of them left out or put plainly, ${done.facts.unread} not read for facts; ${done.left.length} problems left; $${meter.usd.toFixed(2)} so far`);
   }
   writeFileSync(path.join(outDir, "report.json"), JSON.stringify({ models: [...new Set(meter.calls.map((c) => c.model))], usd: Number(meter.usd.toFixed(3)), calls: meter.calls, variants: report }, null, 2));
   log(`done: $${meter.usd.toFixed(2)} with ${[...new Set(meter.calls.map((c) => c.model))].join(", ")}`);
