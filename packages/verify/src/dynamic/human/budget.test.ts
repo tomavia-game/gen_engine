@@ -75,7 +75,7 @@ describe("what the creator is told", () => {
     const two = structuredClone(spec);
     two.bosses.push({ ...structuredClone(two.bosses[0]!), id: "second", name: "The Second" });
     expect(humanLine(two, "tough", HUMAN.practised, [ok], 0, "unproven", "", ["second"]))
-      .toBe(`Playtested for a tough game: our test player (practised skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat ${name} on the second try in a test fight, but The Second was not tested with that player, and the whole game was not played through.`);
+      .toBe(`Playtested for a tough game: our test player (practised skill), a bot with slow reactions that makes mistakes, beat ${name} on the second try in a test fight, but The Second was not tested with that player, and the whole game was not played through.`);
     const part: HumanBossResult = { ...ok, verdict: "unproven", judged: 1 };
     expect(humanLine(spec, "standard", HUMAN.average, [part], 0, "unproven")).toBe(`Playtested for a balanced game: ${name} was not fully tested for lack of time, and the whole game was not played through.`);
   });
@@ -85,12 +85,12 @@ describe("what the creator is told", () => {
   });
 
   it("says finished only after a won playthrough", () => {
-    expect(humanLine(spec, "standard", HUMAN.average, [ok], 7.3, "ok")).toBe(`Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat ${name} on the second try and finished in about 7 minutes.`);
+    expect(humanLine(spec, "standard", HUMAN.average, [ok], 7.3, "ok")).toBe(`Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat ${name} on the second try and finished in about 7 minutes.`);
   });
 
   it("says what happened when the person gave up or got stuck, and never the word finished", () => {
     const gaveUp = humanLine(spec, "standard", HUMAN.average, [ok], 0, "unproven", `gave up on ${name} after 6 tries when playing the whole game`);
-    expect(gaveUp).toBe(`Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat ${name} on the second try in a test fight, but gave up on ${name} after 6 tries when playing the whole game.`);
+    expect(gaveUp).toBe(`Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat ${name} on the second try in a test fight, but gave up on ${name} after 6 tries when playing the whole game.`);
     const both = humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "unproven", judged: 1 }], 0, "unproven", `gave up on ${name} after 6 tries when playing the whole game`);
     expect(both).toMatch(/gave up on .* when playing the whole game/);
     expect(both).not.toMatch(/not played through/);
@@ -107,7 +107,7 @@ describe("what the creator is told", () => {
 
   it("says so when a fight had to be made easier than written", () => {
     const line = humanLine(spec, "tough", HUMAN.practised, [{ ...ok, eased: true }], 4, "ok");
-    expect(line).toBe(`Playtested for a tough game: our test player (practised skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat ${name} on the second try and finished in about 4 minutes. ${name} was made easier than written, because that player could not beat it as written.`);
+    expect(line).toBe(`Playtested for a tough game: our test player (practised skill), a bot with slow reactions that makes mistakes, beat ${name} on the second try and finished in about 4 minutes. ${name} was made easier than written, because that player could not beat it as written.`);
     expect(humanLine(spec, "tough", HUMAN.practised, [ok], 4, "ok")).not.toMatch(/easier than written/);
   });
 
@@ -126,8 +126,8 @@ describe("what the creator is told", () => {
 
   it("names the test player and what kind once, never a claim about people", () => {
     const line = humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "hard", wonShare: 0 }], 0, "hard", "", ["x"]);
-    expect(line.split("a simulated player").length).toBe(2);
-    expect(line).toMatch(/our test player \(average skill\), a simulated player/);
+    expect(line.split("a bot with slow reactions").length).toBe(2);
+    expect(line).toMatch(/our test player \(average skill\), a bot with slow reactions/);
     expect(line).not.toMatch(/our average player|people/);
   });
 

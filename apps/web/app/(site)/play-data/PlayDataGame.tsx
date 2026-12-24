@@ -12,7 +12,7 @@ import styles from "./play-data.module.css";
 const CAUSE_TEXT: Record<BriefFinding["cause"]["where"], string> = {
   content: "Likely this game's content",
   engine: "Likely the engine",
-  unclear: "Content or engine, not clear yet",
+  unclear: "We can't tell yet whether it is the content or the engine",
 };
 
 function Finding({ f, n }: { f: BriefFinding; n: number }) {

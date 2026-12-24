@@ -30,17 +30,17 @@ function weaponLesson(g: Game, w: Weapon, token: string): string {
     case "melee_thrust":
     case "melee_spin": {
       const verb = w.kind === "melee_swing" ? `swing ${name}` : w.kind === "melee_thrust" ? `thrust with ${name}` : `spin ${name}`;
-      const combo = w.count > 1 ? ` ${capitalize(NUMBER[Math.min(3, w.count)]!)} in a row is a combo.` : "";
+      const combo = w.count > 1 ? ` Press it ${NUMBER[Math.min(3, w.count)]!} quickly for a combo.` : "";
       return `Press ${token} to ${verb}.${combo}`;
     }
     case "ranged_shot":
       return `Press ${token} to fire ${name}.`;
     case "ranged_charge":
-      return `Hold ${token} to charge ${name}. Let go to fire.`;
+      return `Hold ${token} to charge ${name}, and let go to fire.`;
     case "thrown_bomb":
       return `Press ${token} to throw ${name}.`;
     case "boomerang":
-      return `Press ${token} to throw ${name}. It comes back.`;
+      return `Press ${token} to throw ${name}. It comes back to you.`;
     case "orbit":
     case "aura":
       return `${capitalize(name)} hurts enemies near you.`;
@@ -54,17 +54,17 @@ function weaponLesson(g: Game, w: Weapon, token: string): string {
 }
 
 const ABILITY_LESSON: Record<string, (side: boolean) => string> = {
-  dash: (side) => (side ? "Press {dash} to dash through the air." : "Press {dash} to roll through attacks."),
-  double_jump: () => "Press {jump} again in mid-air.",
-  wall_jump: () => "Slide down a wall, then press {jump} to kick off.",
+  dash: (side) => (side ? "Press {dash} to dash, also in the air." : "Press {dash} to roll. Attacks miss you while you roll."),
+  double_jump: () => "Press {jump} again in the air to jump a second time.",
+  wall_jump: () => "Press {jump} while you slide down a wall to jump off it.",
   glide: () => "Hold {jump} while falling to glide.",
-  ground_pound: () => "In the air, hold down and press {attack} to slam.",
+  ground_pound: () => "In the air, hold down and press {attack} to slam into the ground.",
   stomp: () => "Land on an enemy's head to hurt it.",
   sprint: () => "Hold {dash} to sprint.",
-  swim: () => "You can swim now.",
-  shield_block: () => "Hold {special} to block. A late block sends shots back.",
-  magnet: () => "Pickups fly to you from further away.",
-  light: () => "You carry a light now.",
+  swim: () => "You can go into the water now, because you know how to swim.",
+  shield_block: () => "Hold {special} to block. If you block just before a shot hits you, it flies back.",
+  magnet: () => "Items on the ground now come to you from further away.",
+  light: () => "You now carry a light, so you can see in the dark.",
 };
 
 const START_LESSONS = new Set(["dash", "double_jump", "wall_jump", "glide", "ground_pound", "stomp", "sprint", "shield_block"]);
@@ -76,7 +76,7 @@ export function hintText(g: Game, about: string): string {
   const pv = g.d.state.player;
   switch (about) {
     case "move":
-      return g.side ? "{move} to run, {jump} to jump. Hold {jump} to go higher." : "{move} to walk.";
+      return g.side ? "Use {move} to run and {jump} to jump. Hold {jump} to go higher." : "Use {move} to walk.";
     case "jump":
       return "Press {jump} to jump. Hold it to go higher.";
     case "attack": {
@@ -89,7 +89,7 @@ export function hintText(g: Game, about: string): string {
       });
       if (any) return "";
       if (g.side && (g.has("stomp") || g.has("ground_pound"))) return g.has("stomp") ? ABILITY_LESSON.stomp!(true) : ABILITY_LESSON.ground_pound!(true);
-      return "You have no weapon. Keep away from enemies.";
+      return "You have no weapon, so keep away from enemies.";
     }
     case "secondary":
     case "special": {
@@ -102,7 +102,7 @@ export function hintText(g: Game, about: string): string {
     }
     case "low_hp": {
       const id = pv.quickItem;
-      return id ? `Low health. Press {item} to use ${itemOne(k, id)}.` : "";
+      return id ? `Your health is low. Press {item} to use ${itemOne(k, id)}.` : "";
     }
     default: {
       if (about.startsWith("weapon:")) {
@@ -172,7 +172,7 @@ export function lockedText(g: Game, gate: GateSpec, subject: string): string {
     case "boss":
       return `${subject} opens once ${bossName(k, gate.ref)} is defeated.`;
     case "clear":
-      return `${subject} opens when the enemies here are down.`;
+      return `${subject} opens when the enemies here are defeated.`;
     case "tool": {
       const tier = Math.max(1, gate.n);
       const id = toolItem(k.spec, gate.ref, tier);
@@ -186,6 +186,6 @@ export function lockedText(g: Game, gate: GateSpec, subject: string): string {
     case "vehicle":
       return `${subject} needs ${indefinite(gate.ref.replace(/_/g, " "))} to cross.`;
     default:
-      return `${subject} is shut for now.`;
+      return `${subject} cannot be opened yet.`;
   }
 }

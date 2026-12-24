@@ -34,11 +34,11 @@ export function feed(g: Game, e: Entity): FeedResult {
   const c = creatureDef(g, e.ref);
   if (!tamable(c, e)) return "not_tamable";
   if (!(g.d.state.player.inventory[c.food]! > 0)) {
-    say(g, "tame", `${capitalize(definite(c.name))} wants ${itemName(g, c.food)}. You have none.`);
+    say(g, "tame", `${capitalize(definite(c.name))} eats ${itemName(g, c.food)}, and you have none.`);
     return "no_food";
   }
   if (c.kind !== "steed" && keptCount(g) >= CREATURES.tameMax) {
-    say(g, "tame", `You already keep ${CREATURES.tameMax} animals, the most you can look after.`);
+    say(g, "tame", `You already have ${CREATURES.tameMax} animals. You cannot keep more.`);
     return "full";
   }
   takeItem(g, c.food, 1);
@@ -65,7 +65,7 @@ export function tameIt(g: Game, e: Entity, c: Creature): void {
     if (v) {
       adopt(g, v, { key: `${STEED_KEY}${c.id}` });
       const home = homeName(g);
-      g.emit({ t: "toast", text: `${capitalize(definite(c.name))} is yours to ride.${home ? ` Left alone, it goes back to ${home}.` : ""}` });
+      g.emit({ t: "toast", text: `${capitalize(definite(c.name))} lets you ride it.${home ? ` If you leave it, it goes back to ${home}.` : ""}` });
     } else g.warnOnce(`steed:${c.id}`, `steed ${c.id} has no vehicle "${c.vehicle}"`);
   } else {
     const rec: TameRecord = { uid: `tame:${++d.tameN}`, ref: c.id, x: e.x, y: e.y, hx: e.x, hy: e.y, gave: 0 };

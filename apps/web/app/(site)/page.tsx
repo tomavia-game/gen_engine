@@ -8,9 +8,9 @@ import styles from "./home.module.css";
 export const dynamic = "force-dynamic";
 
 const STEPS = [
-  { n: "I", title: "Describe it", text: "A sentence or two: who you are, where you are, what you do." },
-  { n: "II", title: "Shape the design", text: "Pick the feel, the camera and the length, read the plan, change what you like. Or let us surprise you." },
-  { n: "III", title: "Play and share", text: "About six minutes later it's playable here and in the gallery. Send the link to anyone." },
+  { n: "I", title: "Describe it", text: "Write a sentence or two about who you play, where the game is set and what you do in it." },
+  { n: "II", title: "Answer a few questions", text: "You choose things like the difficulty, the length and the camera, or let us choose. You can read the plan and change it before the game is made." },
+  { n: "III", title: "Play it", text: "Making the game takes about six minutes. It is then listed in the gallery, and anyone with the link can play it." },
 ];
 
 export default async function HomePage() {
@@ -20,14 +20,14 @@ export default async function HomePage() {
     <div className="page">
       <ResumeBanner />
       <header className={styles.hero}>
-        <p className="eyebrow">The game workshop</p>
+        <p className="eyebrow">Browser games from a description</p>
         <h1 className={styles.title}>
-          Tell it a story.
+          Describe a game.
           <br />
-          <em>Play it</em> in minutes.
+          <em>Play it</em> in a few minutes.
         </h1>
         <p className={styles.lede}>
-          Describe a game in a sentence or two. We write it, paint it, playtest it, and hand you the controller, right here in the browser.
+          Write one or two sentences about the game you want. We make it, check that it can be finished, and put it on a page where you can play it.
         </p>
       </header>
 
@@ -51,7 +51,7 @@ export default async function HomePage() {
         <section className={styles.recent} aria-labelledby="recent-h">
           <div className={styles.recentHead}>
             <h2 id="recent-h" className={styles.recentTitle}>
-              Fresh from the workshop
+              Newest games
             </h2>
             <Link href="/gallery" className={styles.more}>
               See the gallery →

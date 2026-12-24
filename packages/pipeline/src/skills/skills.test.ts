@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { findProtectedNames } from "@gen/design";
-import { TEXT_LIMITS, textTells, wordCount } from "@gen/spec";
+import { VOICE_CARDS, findProtectedNames, namePool } from "@gen/design";
+import { SENTENCE_LIMITS, splitSentences, wordCount } from "@gen/spec";
+import { beyondRhythm, overusedName, signsIn } from "@gen/verify";
 import { BUNDLE_FILE, readSkillsDir } from "./files";
 import { allSkills, getSkill, skillsBlock } from "./index";
 import { parseSkill, renderBundle } from "./source";
@@ -43,10 +44,27 @@ describe("skills bundle", () => {
   it("shows After lines that keep the house voice", () => {
     for (const s of allSkills()) {
       for (const line of quotedExamples(s.body, "After")) {
-        expect(textTells(line), `${s.name}: ${line}`).toEqual([]);
-        expect(wordCount(line), `${s.name}: ${line}`).toBeLessThanOrEqual(TEXT_LIMITS.lean.byKind.dialogue.words);
+        expect(signsIn(line, { spoken: true }).map((h) => h.sign), `${s.name}: ${line}`).toEqual([]);
+        expect(wordCount(line), `${s.name}: ${line}`).toBeLessThanOrEqual(SENTENCE_LIMITS.lean.byKind.dialogue.words);
       }
     }
+  });
+
+  it("shows voices in lines that keep the house voice too, and none of them clipped", () => {
+    const lines = Object.values(VOICE_CARDS).flatMap((c) => Object.values(c.lines));
+    for (const line of lines) {
+      expect(signsIn(line, { spoken: true }).map((h) => h.sign), line).toEqual([]);
+      expect(splitSentences(line).length, line).toBeLessThanOrEqual(SENTENCE_LIMITS.lean.byKind.dialogue.sentences);
+    }
+    expect(beyondRhythm(lines)).toEqual([]);
+  });
+
+  it("deals no name that our games already use too much", () => {
+    expect(namePool().filter((n) => overusedName(n))).toEqual([]);
+  });
+
+  it("puts the signs of machine writing in front of every stage that writes for the player", () => {
+    for (const st of ["brief", "narrative", "tables", "text_repair", "story", "missions"] as const) expect(stageSkills(st, true), st).toContain('<skill name="signs-of-ai-writing">');
   });
 
   it("quotes nothing from the game the owner judges the variants on", () => {
@@ -56,7 +74,7 @@ describe("skills bundle", () => {
   });
 
   it("keeps each writing skill short", () => {
-    for (const n of WRITING_SKILLS) expect(getSkill(n).body.split(/\s+/).length, n).toBeLessThanOrEqual(520);
+    for (const n of WRITING_SKILLS) expect(getSkill(n).body.split(/\s+/).length, n).toBeLessThanOrEqual(720);
   });
 
   it("has the open-world design skills, each loaded by at least one stage of an open world", () => {

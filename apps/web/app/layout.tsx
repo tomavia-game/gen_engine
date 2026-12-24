@@ -7,8 +7,8 @@ import { siteUrl } from "../lib/site";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
-  title: { default: "gen_engine · the game workshop", template: "%s · gen_engine" },
-  description: "Describe a game in a sentence or two. Play it in your browser a few minutes later, and share it with a link.",
+  title: { default: "gen_engine · make a browser game from a description", template: "%s · gen_engine" },
+  description: "Write one or two sentences about a game, and play it in your browser a few minutes later. Anyone with the link can play it too.",
   openGraph: { siteName: "gen_engine", type: "website" },
   twitter: { card: "summary_large_image" },
 };

@@ -244,7 +244,7 @@ describe("busted", () => {
     const lines = toasts(ev);
     expect(lines.filter((t) => /arrest|Busted|went down|took you down|woke up|You lost/i.test(t))).toHaveLength(1);
     const cur = g.spec.items.find((i) => i.id === g.spec.progression.currency)!.name;
-    expect(lines.find((t) => /^Arrested/.test(t))).toMatch(new RegExp(`^Arrested\\. It cost you ${b[0]!.cost} ${cur}\\. Released at .+\\.$`));
+    expect(lines.find((t) => /^You were arrested/.test(t))).toMatch(new RegExp(`^You were arrested and released at .+\\. It cost you ${b[0]!.cost} ${cur}\\.$`));
   });
 
   it("a lethal hit from the law at two stars is an arrest, not a fall", () => {

@@ -17,7 +17,7 @@ async function handle(request: Request): Promise<Response> {
     return await handleApi(request);
   } catch (err) {
     console.error("[api]", err);
-    return Response.json({ error: "Something went wrong in the workshop. Please try again." }, { status: 500 });
+    return Response.json({ error: "Something went wrong on our side. Please try again." }, { status: 500 });
   }
 }
 

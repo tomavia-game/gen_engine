@@ -29,7 +29,7 @@ describe("mining", () => {
     const pick = all.find((e) => e.t === "pickup" && e.item === "oak_log") as { x: number; y: number };
     expect(pick.x).toBeCloseTo(cx + 1.5);
     expect(all.some((e) => e.t === "shake")).toBe(true);
-    expect(all.filter((e) => e.t === "hint" && /Axe would chop/.test(e.text))).toHaveLength(1);
+    expect(all.filter((e) => e.t === "hint" && /much faster with .*Axe/.test(e.text))).toHaveLength(1);
     expect(n + 1).toBe(blockHits(2, 0, 0, false));
   });
 

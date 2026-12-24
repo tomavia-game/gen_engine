@@ -57,7 +57,7 @@ async function slowScriptCheck() {
     await field.waitFor({ timeout: 30_000 });
     await field.fill(typed);
     const button = slow.locator('button[type="submit"]').first();
-    step("before the page's script runs, Begin cannot be pressed", await button.isDisabled());
+    step("before the page's script runs, Start cannot be pressed", await button.isDisabled());
     const opacity = await button.evaluate((b) => getComputedStyle(b).opacity);
     step("and it looks as it always does", opacity === "1", `opacity ${opacity}`);
     await button.evaluate((b) => b.click());
@@ -67,7 +67,7 @@ async function slowScriptCheck() {
     release();
     await slow.waitForFunction(() => !document.querySelector('button[type="submit"]')?.disabled, undefined, { timeout: 60_000 });
     step("when the script has loaded, what was typed is still there", (await field.inputValue()) === typed, await field.inputValue());
-    step("and Begin can be pressed", !(await button.isDisabled()));
+    step("and Start can be pressed", !(await button.isDisabled()));
   } finally {
     release();
     await slow.close();

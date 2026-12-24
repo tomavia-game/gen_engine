@@ -89,14 +89,14 @@ const OBJECTIVES: Record<string, HowGuide> = {
     const w = rideWords(h.g, rideRef(h));
     return h.driving ? `${w.Go} it to the marker. ${w.wreck ? "Don't crash it" : "Keep it safe"}.` : `Press {interact} beside it to ${w.getIn}.`;
   },
-  destroy: ({ g }) => `${attackWords(g)} until it breaks. Ram vehicles.`,
+  destroy: ({ g }) => `${attackWords(g)}, or ram it if possible.`,
   gather: () => "Hit it with {attack}.",
   craft: ({ name }) => `Press {craft} and make ${name || "it"}.`,
   build: () => "Press {build}, aim at a free spot, then {attack}.",
   drive: enterVehicle,
-  tail: () => "Stay behind them, out of sight. Not too close.",
+  tail: () => "Stay behind them, but not so close they notice.",
   discover: ({ g }) => `Walk or ${rideWords(g).go} somewhere new.`,
-  tame: () => "Bring the food it likes. {interact} to feed it.",
+  tame: () => "Bring food it likes and press {interact} beside it.",
   job: () => "Press {interact} at the job's marker.",
   buy: () => "Press {interact} at the sign.",
 };

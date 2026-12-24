@@ -1,55 +1,54 @@
 ---
 name: writing-objectives
-description: Use when writing quest and mission titles, quest descriptions and stage lines. A title is a name, a stage line is verb and target, a description is one sentence of why.
+description: Use when writing quest and mission titles, quest descriptions and stage lines. A title is what people in the game would call this job, a stage line is a verb and its target, a description is one plain sentence of why.
 ---
 
 # Writing objectives
 
-The engine writes the tracker line itself, from the objective, with the target and the place. The stage line you write is its fallback. The title is what the player will call this job afterwards. The description says why anyone would do it.
-
-## Limits
-
-A bare game's limit is in brackets. The prompt's own limits win if they differ.
-
-- Title: 4 words [3]
-- Stage line: 7 words [5]
-- Quest description: 14 words, one sentence [leave it empty]
+The engine writes the tracker line itself from the objective, with the target and the place. The stage line you write is its fallback. The title is what the player will call this job afterwards. The description says why anyone would do it.
 
 ## Titles
 
-A title is a name, and it needs no verb. Take it from the thing at stake or from what people in the game would call the job. It gives no instruction and no place. Two titles in one game never share a pattern: after "Marla's Pistol", the next is not "Hal's Van".
+Name the job after something in it that no other game would have: the goat, the lemons, the platform, the borrowed fire engine. Say it the way people in the game would. Whole phrases are fine: "The Goat on Platform Two", "Borrow the Fire Engine", "Six Crates of Lemons".
+
+- Never a stock shape: "The Last ...", "Who Holds the ...", "... of Your Own", "The Price of ...", "Old Debts", "No Way Out", or anything with ashes, embers, echoes, shadows or blood in it.
+- No riddle. A player reading the list a week later should know which job it was.
+- No two titles in a game share a pattern. After one that starts with a person's name, the next does not.
 
 ## Stage lines
 
-1. Verb first, then the target: "Burn 4 Crane Stills".
-2. The target is the objective's own, spelled as the game spells it. A check compares the two.
-3. No place, unless the place is the target ("Reach the Fuel Depot"). No reason.
-4. Keep a count, and keep a condition that fails the stage, such as staying unseen. Never add a condition the stage does not have.
+1. Verb first, then the target, spelled as the game spells it. A check compares the two.
+2. English needs its little words: "Fix the Pump", "Burn the 4 Stills".
+3. No place, unless the place is the target. No reason.
+4. Keep a count, and keep a condition that fails the stage, such as staying unseen. Never add a condition the stage lacks.
 5. No full stop.
 
 ## Descriptions
 
-One sentence of why: who wants it, or what goes wrong otherwise. If it could be turned back into the list of stages, it is the wrong sentence. Mention a reward only if the quest gives it.
-
-Titles and descriptions use no names from existing games or stories.
+One ordinary sentence with a reason in it: who wants this, and what is wrong at the moment. If you could turn it back into the list of stages, leave it empty instead. Mention a reward only if the quest gives one.
 
 ## Before and after
 
+The names and facts in these examples are taken. Never use them.
+
 - Title.
-  Before: "Decide Who Gets the Fuel"
-  After: "Whose Fuel"
+  Before: "Whose Fuel"
+  After: "Fuel for the School Bus"
 - Title.
-  Before: "Collect 3 Silver Spoons"
-  After: "The Good Silver"
+  Before: "The Last Lantern"
+  After: "Mrs Abara's Bicycle Lamp"
+- Title.
+  Before: "Roof of Your Own"
+  After: "A Shed Before It Rains"
 - Stage line.
-  Before: "Build the Plank Barricade at the Varga Workshop on Rope Street"
+  Before: "Build the Plank Barricade at the workshop on Rope Street"
   After: "Build a Plank Barricade"
 - Stage line with a condition.
-  Before: "Follow Otis Pike to the Rail Yard without being seen"
-  After: "Tail Otis Pike unseen"
+  Before: "Tail him unseen"
+  After: "Follow the Postman without being seen"
 - Description.
-  Before: "Take the 3 Fuel Cans to the Harbor Office. Choose to give them to Teague or Captain Odile and earn the Ferry Ticket for Pier Twelve Terminal."
-  After: "Teague and Odile both want the fuel."
+  Before: "Pier Six has been dry since Crane took it."
+  After: "The dockers haven't been paid since the new owner came, and their children are at the soup kitchen."
 - Description.
-  Before: "Haul 3 Liquor Crates to Pier Six in Gull Wharf and lose the police in the Foghorn's fog. You earn cash and credit at Iggy's Pawn Shop."
-  After: "Pier Six has been dry since Crane took it."
+  Before: "Both want the fuel."
+  After: "The school and the clinic both need the same twelve cans of fuel."

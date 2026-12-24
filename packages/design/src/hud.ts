@@ -155,6 +155,6 @@ export function hudOf(spec: GameSpec): HudSpec {
 }
 
 export const HUD_SHEET: readonly { id: "auto" | HudKitId; label: string; hint: string }[] = [
-  { id: "auto", label: "Pick for me", hint: "A look that suits the kind of game, its mood and its colours." },
+  { id: "auto", label: "Pick for me", hint: "We choose one that suits the game." },
   ...HUD_AUTO_KITS.map((id) => ({ id, label: HUD_KITS[id].label, hint: HUD_KITS[id].desc })),
 ];

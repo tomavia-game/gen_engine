@@ -72,13 +72,13 @@ const SPEED = Number(process.env.MOCK_API_SPEED ?? "1") || 1;
 
 const STAGE_LABELS: Record<StageId, string> = {
   intake: "Reading your idea",
-  brief: "Drafting the design",
-  skeleton: "Laying out the world",
-  fill: "Writing and painting",
-  assets: "Choosing the art",
+  brief: "Designing the game",
+  skeleton: "Planning the world",
+  fill: "Writing the story and the levels",
+  assets: "Choosing the pictures",
   verify: "Playtesting",
-  repair: "Mending what broke",
-  publish: "Binding the book",
+  repair: "Fixing what the playtest found",
+  publish: "Saving the game",
 };
 
 const T = {
@@ -187,7 +187,7 @@ function intake(prompt: string): MockJob {
   if (themes.length) job.mature = { themes, confirmed: false };
   if (/\[refuse\]/i.test(prompt)) {
     job.refused =
-      "We can't make this one. Games here stay clear of graphic real-world harm, but the heart of your idea might work with a different angle.";
+      "We can't make this one. Please try a different idea.";
   }
   return job;
 }
@@ -226,19 +226,19 @@ function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
           id: "movement",
           text: "How should moving feel?",
           options: [
-            { id: "floaty", label: "Floaty and forgiving", hint: "Long jumps, gentle landings" },
-            { id: "snappy", label: "Snappy and precise", hint: "Tight control, quick turns" },
-            { id: "heavy", label: "Weighty", hint: "Every jump is a commitment" },
+            { id: "floaty", label: "Floaty", hint: "Jumps are long and slow" },
+            { id: "snappy", label: "Quick", hint: "You start, stop and turn at once" },
+            { id: "heavy", label: "Heavy", hint: "You cannot change direction in the air" },
           ],
           default: "snappy",
         }
       : {
           id: "combat",
-          text: "How do you like to fight?",
+          text: "How do you want to fight?",
           options: [
-            { id: "close", label: "Up close", hint: "Swings and combos" },
-            { id: "ranged", label: "From a distance", hint: "Aim and keep moving" },
-            { id: "avoid", label: "Mostly avoid it", hint: "Sneak, explore, talk" },
+            { id: "close", label: "Up close", hint: "You have to get near enemies to hit them" },
+            { id: "ranged", label: "From a distance", hint: "You aim and try to keep enemies away from you" },
+            { id: "avoid", label: "No fighting", hint: "You explore, solve puzzles, sneak past people or talk to them" },
           ],
           default: "close",
         };
@@ -247,27 +247,27 @@ function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
       id: "mood",
       kind: "one",
       group: "Story",
-      help: "Sets the look, the music and the mood of the writing.",
-      text: "What mood are we after?",
+      help: "This sets the colours, the music and how people talk.",
+      text: "What mood should it have?",
       options: [
-        { id: "cozy", label: "Cozy", hint: "Warm, gentle, lots to find" },
+        { id: "cozy", label: "Cozy", hint: "Soft colours and slow music" },
         { id: "adventurous", label: "Adventurous" },
         { id: "eerie", label: "Eerie" },
-        { id: "frantic", label: "Frantic", hint: "Fast and loud" },
+        { id: "frantic", label: "Frantic", hint: "Fast music and a lot of enemies" },
       ],
       default: "adventurous",
     },
-    { ...feel, kind: "one", group: "Play", help: "Decides how it feels in your hands." },
+    { ...feel, kind: "one", group: "Play", help: "This decides how the game controls." },
     {
       id: "difficulty",
       kind: "one",
       group: "Play",
-      help: "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it.",
-      text: "How challenging should it be?",
+      help: "This sets how hard the fights are and how much time you get. We playtest the game at the level you pick.",
+      text: "How hard should it be?",
       options: [
-        { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Gentle enemies, plenty of second chances." },
-        { id: "standard", label: "Balanced", hint: "For someone who plays now and then. A fair challenge most players finish." },
-        { id: "tough", label: "Tough", hint: "For practised players. Hard fights and tricky jumps." },
+        { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Enemies do less damage, and dying costs you very little." },
+        { id: "standard", label: "Balanced", hint: "For someone who plays now and then. Most players can finish it." },
+        { id: "tough", label: "Tough", hint: "For practised players. The fights and jumps are hard." },
       ],
       default: MOCK_HARD.test(prompt) ? "tough" : MOCK_EASY.test(prompt) ? "relaxed" : "standard",
     },
@@ -278,9 +278,9 @@ function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
       help: "The camera the game starts in.",
       text: "How should the camera follow you?",
       options: [
-        { id: "overhead", label: "From above", hint: "A raised view of you and the streets around: the widest view." },
-        { id: "chase", label: "Behind your shoulder", hint: "Third person, just behind you; turn the view with the mouse or right stick." },
-        { id: "first", label: "Through your eyes", hint: "First person: look around with the mouse or right stick and aim where you look." },
+        { id: "overhead", label: "From above", hint: "You see the most of the area around you, which makes driving and building easier." },
+        { id: "chase", label: "Behind your shoulder", hint: "Third person. You turn the camera with the mouse or the right stick." },
+        { id: "first", label: "First person", hint: "You see what your character sees, and look around with the mouse or the right stick." },
       ],
       default: "chase",
     },
@@ -288,13 +288,13 @@ function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
       id: "length",
       kind: "one",
       group: "Play",
-      help: "Sets the play time, and with it the number of places and quests.",
+      help: "A longer game has more places and quests.",
       advanced: true,
-      text: "How long is one sitting?",
+      text: "How long should one playthrough be?",
       options: [
         { id: "short", label: "About 5 minutes" },
         { id: "medium", label: "About 12 minutes" },
-        { id: "long", label: "Half an hour" },
+        { id: "long", label: "About 30 minutes" },
       ],
       default: "medium",
     },
@@ -303,18 +303,18 @@ function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
       kind: "many",
       max: 3,
       group: "Systems",
-      help: "Optional systems. Anything left unticked is left out.",
+      help: "Only the ones you tick are added to the open world.",
       advanced: true,
       text: "Which extra systems should the world have?",
       options: [
         { id: "interiors", label: "Buildings to search", hint: "Ordinary buildings can be entered and searched." },
-        { id: "bystanders", label: "People who talk back", hint: "People in the street answer and react." },
+        { id: "bystanders", label: "People in the street you can talk to", hint: "They also react to what you do." },
         { id: "side_jobs", label: "Side jobs for cash", hint: "Repeatable paid work." },
         { id: "animals", label: "Animals to hunt and tame", hint: "Wild animals, pets and steeds." },
       ],
       default: "interiors,bystanders",
     },
-    { id: "notes", kind: "text", max: PLAN_LIMITS.notesChars, group: "Story", help: "A character, a place, a rule, a twist: we follow it where it fits the game.", text: "Anything else we should know?", options: [], default: "" },
+    { id: "notes", kind: "text", max: PLAN_LIMITS.notesChars, group: "Story", help: "For example a character's name, a place that has to be in the game, or a rule.", text: "Is there anything else you want in the game?", options: [], default: "" },
   ];
 }
 
@@ -433,14 +433,14 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
   const notes: Partial<Record<StageId, string>> = {
     brief: brief.status === "running" ? "Choosing a loop, a fantasy and a twist" : undefined,
     skeleton: skeleton.status === "running" ? "Placing regions, quests and the boss" : undefined,
-    fill: fill.status === "running" ? (t < 11 ? "Writing dialogue and painting the title card" : "Tuning enemy mixes and boss phases") : undefined,
+    fill: fill.status === "running" ? (t < 11 ? "Writing the dialogue" : "Tuning enemy mixes and boss phases") : undefined,
     assets: assets.status === "running" ? "Matching characters and scenery from the library" : undefined,
     verify:
       verify.status === "running"
         ? needsShots
-          ? "Waiting for test photographs from your browser"
+          ? "Waiting for test screenshots from your browser"
           : afterShots >= 0
-            ? "Judging the photographs"
+            ? "Looking at the screenshots"
             : "Bots are playing it start to finish"
         : undefined,
     repair: repair.status === "running" ? "A bot got stuck on a ledge; widening the gap" : undefined,
@@ -571,7 +571,7 @@ export async function handleMockApi(req: Request): Promise<Response> {
         return json({ error: "Enter the access code to make a game.", code: "unauthorized" }, 401);
       }
       if (typeof prompt !== "string" || prompt.trim().length < 3) return json({ error: "Tell us a little more about the game you want." }, 400);
-      if (prompt.length > 600) return json({ error: "That's a lot of idea! Keep it to a couple of sentences." }, 400);
+      if (prompt.length > 600) return json({ error: "Please keep your idea shorter: one or two sentences." }, 400);
       const m = intake(prompt);
       if (model && model !== "default" && mockModels().includes(model)) m.model = model;
       jobs.set(m.id, m);
@@ -682,7 +682,7 @@ const revSeconds = () => Number(process.env.MOCK_API_REVISE_SECONDS ?? "12") || 
 
 const REV_STAGES: { id: StageId; label: string; span: [number, number]; note: string }[] = [
   { id: "intake", label: "Reading your change", span: [0, 0.15], note: "Working out what the request touches" },
-  { id: "fill", label: "Rewriting", span: [0.15, 0.55], note: "Rewriting only the parts you asked about" },
+  { id: "fill", label: "Making the change", span: [0.15, 0.55], note: "Rewriting only the parts you asked about" },
   { id: "verify", label: "Playtesting the new version", span: [0.55, 0.88], note: "Bots are playing it start to finish" },
   { id: "publish", label: "Publishing the new version", span: [0.88, 1], note: "Putting the new version up at the same address" },
 ];
@@ -787,7 +787,7 @@ function revise(g: MockGame, req: Partial<{ editToken: string; prompt: string }>
     return json({ error: "You have asked for a lot of edits to this game today. Try again tomorrow.", code: "rate_limited" }, 429);
   }
   if ((g.jobs ?? 0) >= REVISION_LIMITS.jobsPerGame) {
-    return json({ error: `This game has had the most edit attempts it allows. Edits that were not published did not use your ${REVISION_LIMITS.perGame} edits, but every attempt counts toward this limit.`, code: "revision_broken" }, 409);
+    return json({ error: `This game has had the most edit attempts it allows. Every attempt counts toward this limit, including the ones that were not published and did not use one of your ${REVISION_LIMITS.perGame} edits.`, code: "revision_broken" }, 409);
   }
   if (g.activeRevision) return json({ error: "An edit of this game is already being made. Wait for it to finish.", code: "revision_running" }, 409);
   g.attempts.push(now);

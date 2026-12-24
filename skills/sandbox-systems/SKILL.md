@@ -27,7 +27,7 @@ A sandbox is fun when its systems touch each other. Stealing a car is a crime th
 6. **Every gun has ammo, and shops sell it.** A gun that uses ammo names an ammo item; the armory that sells the gun sells its ammo; an enemy who carries that gun may drop it.
 7. **Prices and rewards are tiers.** Shop prices, vehicle prices and mission rewards are tiers 1 to 5; never write amounts of money.
 8. **Vehicles fit the theme and the distances:** see the traversal-vehicles skill. A city has a bike or car to start, a fast car to earn, a heavy vehicle to steal, the law's cars.
-9. **Rules announce what changed,** in six words or fewer: "Dock Patrol wants you." Use the open-world triggers (`vehicle_entered`, `wanted_changed`, `crime`, `rep_reached`, `job_done`, `property_bought`) for hints and banners, at most three such rules.
+9. **Rules announce what changed,** in a short whole sentence: "The Harbour Police are looking for you." Use the open-world triggers (`vehicle_entered`, `wanted_changed`, `crime`, `rep_reached`, `job_done`, `property_bought`) for hints and banners, at most three such rules.
 10. **Armour is bought, not found.** One item of kind `armor` at tier 2, sold at the armory or a clinic from act one. It soaks hits; say so in its description.
 11. **Money has places to go.** Shops buy items back; side jobs pay; a property is a safehouse that heals, saves and parks a car, and some pay income. The first price the player meets is one the story has already paid for.
 12. **The law arrests before it kills.** At one or two stars the law arrests a player on foot instead of killing them; from three stars it fights. The giver of a mission that adds stars can let slip that the law will come.
@@ -48,10 +48,10 @@ A sandbox is fun when its systems touch each other. Stealing a car is a crime th
 ## Examples
 
 - Before: a law faction with one member and no ranks.
-  After: "Dock Patrol" (`law`): ranks 1 Patrol Officer (`chaser`), 2 Patrol Officer with a Patrol Cruiser, 3 Patrol Gunner (`shooter`) with a Patrol Cruiser, 4 Riot Officer (`shielded`) with a Patrol Van, 5 Patrol Marksman (`sniper`) with a Patrol Van.
+  After: "Harbour Police" (`law`): ranks 1 Patrol Officer (`chaser`), 2 Patrol Officer with a Patrol Cruiser, 3 Patrol Gunner (`shooter`) with a Patrol Cruiser, 4 Riot Officer (`shielded`) with a Patrol Van, 5 Patrol Marksman (`sniper`) with a Patrol Van.
 - Before: two gangs both hostile everywhere.
-  After: "Iron Herons" hold Gull Docks, "Velvet Hand" hold The Mirror Mile and Slag Yards; both start neutral and are rivals; helping the Herons lowers the Velvet Hand's reputation.
+  After: "Quay Union" hold Prawn Quay, "Canteen Boys" hold Exchange Row and Brickworks Road; both start neutral and are rivals; helping the Quay Union lowers the Canteen Boys's reputation.
 - Before: an armory selling a shotgun and no shells.
   After: Ott's Armory sells the Shotgun (price tier 3) and Shells (price tier 1).
 - Before: a companion who joins at the start with a rocket launcher.
-  After: Dix (a fighter with a bat) can come along after story mission four, once you have pulled her out of the gulls' warehouse.
+  After: Dix (a fighter with a bat) can come along after story mission four, once you have pulled her out of the dockers' warehouse.

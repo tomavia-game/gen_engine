@@ -7,23 +7,25 @@ export const PROMPT_STAGES = [
 export type PromptStage = (typeof PROMPT_STAGES)[number];
 
 const PLAIN = "plain-game-language";
+const SIGNS = "signs-of-ai-writing";
+const NAMES = "names-and-titles";
 
 export const STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
-  brief: [PLAIN, "writing-briefings"],
-  skeleton: [PLAIN, "writing-objectives", "writing-feedback-text"],
-  narrative: [PLAIN, "writing-directive-dialogue", "writing-item-and-ability-text"],
-  encounters: [PLAIN, "writing-directive-dialogue"],
-  tables: [PLAIN, "writing-briefings", "writing-item-and-ability-text", "writing-endings"],
-  text_repair: [PLAIN, "writing-objectives", "writing-briefings", "writing-directive-dialogue", "writing-feedback-text", "writing-item-and-ability-text", "writing-endings"],
+  brief: [PLAIN, SIGNS, NAMES, "writing-briefings"],
+  skeleton: [PLAIN, SIGNS, NAMES, "writing-objectives", "writing-feedback-text"],
+  narrative: [PLAIN, SIGNS, "writing-directive-dialogue", "writing-item-and-ability-text"],
+  encounters: [PLAIN, SIGNS, "writing-directive-dialogue"],
+  tables: [PLAIN, SIGNS, "writing-briefings", "writing-item-and-ability-text", "writing-endings"],
+  text_repair: [PLAIN, SIGNS, "writing-objectives", "writing-briefings", "writing-directive-dialogue", "writing-feedback-text", "writing-item-and-ability-text", "writing-endings"],
   comprehension: [],
-  repair: [PLAIN, "writing-objectives", "writing-directive-dialogue"],
-  brief_open: [PLAIN],
-  sandbox: [PLAIN, "writing-item-and-ability-text"],
-  crafting: [PLAIN, "writing-item-and-ability-text"],
-  missions: [PLAIN, "writing-objectives"],
-  story: [PLAIN, "writing-briefings", "writing-endings", "writing-directive-dialogue"],
-  streets: [PLAIN, "writing-directive-dialogue", "writing-item-and-ability-text"],
-  wild: [PLAIN, "writing-item-and-ability-text"],
+  repair: [PLAIN, SIGNS, "writing-objectives", "writing-directive-dialogue"],
+  brief_open: [PLAIN, SIGNS, NAMES],
+  sandbox: [PLAIN, SIGNS, "writing-item-and-ability-text"],
+  crafting: [PLAIN, SIGNS, "writing-item-and-ability-text"],
+  missions: [PLAIN, SIGNS, NAMES, "writing-objectives"],
+  story: [PLAIN, SIGNS, NAMES, "writing-briefings", "writing-endings", "writing-directive-dialogue"],
+  streets: [PLAIN, SIGNS, "writing-directive-dialogue", "writing-item-and-ability-text"],
+  wild: [PLAIN, SIGNS, "writing-item-and-ability-text"],
 };
 
 export const OPEN_STAGE_SKILLS: Record<PromptStage, readonly string[]> = {

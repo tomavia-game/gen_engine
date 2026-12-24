@@ -1,21 +1,21 @@
 import { SIDE, TOP } from "./tuning";
 
 export const SIDE_FEEL_MODELS = {
-  side_crisp: { name: "Tight and exact", desc: "Starts, stops and turns at once. Jumps are quick and easy to place, and a tap gives a small hop. The camera stays on you and barely shakes." },
-  side_floaty: { name: "Light and floaty", desc: "Jumps rise and fall slowly and steer easily. You glide to a stop, and a ledge catches you if you just miss it. The camera trails behind." },
-  side_heavy: { name: "Heavy and grounded", desc: "Slow to get going, with a short stumble after a long fall and a pause after each dash. Hits freeze the game longer and shake the screen more." },
-  side_slick: { name: "Fast and sliding", desc: "Builds up speed, slides to a stop and through turns, and keeps drifting in the air. The camera looks far ahead." },
-  side_punchy: { name: "Quick and hard-hitting", desc: "Quick feet, fast jumps and a dash that is soon ready again. You step into each swing, and a hit freezes the game and throws enemies back." },
+  side_crisp: { name: "Tight and exact", desc: "You start, stop and turn at once. Jumps are quick and it is easy to land where you want, and a tap gives a small jump. The camera barely shakes." },
+  side_floaty: { name: "Light and floaty", desc: "Jumps are slow and easy to steer. You slide a little before you stop, and you still get onto a ledge if you just miss it." },
+  side_heavy: { name: "Heavy and grounded", desc: "You take a moment to get moving, and you stop briefly after a dash or a long fall. The screen shakes more when something is hit." },
+  side_slick: { name: "Fast and sliding", desc: "You build up speed and slide when you turn or stop, as if on ice. The camera shows more of what is ahead of you." },
+  side_punchy: { name: "Quick and hard-hitting", desc: "You move and jump fast, and you can dash again soon after a dash. You step forward when you swing, and your hits push enemies back." },
 } as const;
 export type SideFeelModel = keyof typeof SIDE_FEEL_MODELS;
 export const SIDE_FEEL_MODEL_IDS = Object.keys(SIDE_FEEL_MODELS) as SideFeelModel[];
 
 export const TOP_FEEL_MODELS = {
-  top_crisp: { name: "Sharp and direct", desc: "Moves, stops and turns the moment you press. The dodge ends dead. The camera stays on you and barely shakes." },
-  top_glide: { name: "Smooth and gliding", desc: "Eases up to speed, swings wide through turns and coasts to a stop. The dodge is long and soft. The camera trails behind." },
-  top_heavy: { name: "Heavy and deliberate", desc: "Slow to start and to turn, with a pause after each dodge. Hits freeze the game longer and shove enemies far." },
-  top_scrappy: { name: "Quick and scrappy", desc: "Quick feet, a big step into each swing and a dodge that is soon ready again. A hit freezes the game and shakes the screen." },
-  top_runner: { name: "Builds to a run", desc: "Keep going one way and you speed up to a run. Sharp turns cost the speed. The camera looks further ahead as you go faster." },
+  top_crisp: { name: "Sharp and direct", desc: "You move, stop and turn as soon as you press a key, and you stand still at the end of a dodge. The camera barely shakes." },
+  top_glide: { name: "Smooth and gliding", desc: "You speed up slowly, turn in a wide curve and slide a little before you stop. The dodge is long and the camera follows a little behind you." },
+  top_heavy: { name: "Heavy and deliberate", desc: "You are slow to start and to turn, and you stop briefly after each dodge. Your hits push enemies a long way." },
+  top_scrappy: { name: "Quick and scrappy", desc: "You move fast, take a big step forward when you swing, and can dodge again soon after a dodge. The screen shakes when you hit something." },
+  top_runner: { name: "Builds to a run", desc: "You speed up to a run if you keep going the same way, and you slow down when you turn sharply. The camera shows more of what is ahead as you go faster." },
 } as const;
 export type TopFeelModel = keyof typeof TOP_FEEL_MODELS;
 export const TOP_FEEL_MODEL_IDS = Object.keys(TOP_FEEL_MODELS) as TopFeelModel[];

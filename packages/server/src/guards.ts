@@ -11,7 +11,7 @@ export async function spentTodayUsd(storage: Storage): Promise<number> {
 
 export async function assertBudget(storage: Storage, cfg: Config): Promise<void> {
   if ((await spentTodayUsd(storage)) >= cfg.dailySpendCapUsd) {
-    throw new HttpError(503, "budget_exhausted", "We have reached today's game-making budget. Please come back tomorrow.");
+    throw new HttpError(503, "budget_exhausted", "We can't make any more games today. Please come back tomorrow.");
   }
 }
 

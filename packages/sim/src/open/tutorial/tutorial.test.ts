@@ -192,7 +192,7 @@ describe("offer flow", () => {
 });
 
 describe("plain reasons", () => {
-  it("say what happened after a death, where the player woke and what it cost", () => {
+  it("say where the player is after a death", () => {
     const g = openGame(openSpec(CITY));
     g.inject({ noTutorial: true, items: { chits: 100 } });
     run(g, 5);
@@ -202,8 +202,8 @@ describe("plain reasons", () => {
     expect(g.state.deathTitle).toBe("Knocked down");
     expect(g.state.deathText).toMatch(/ It cost you \d+ Chits\.$/);
     ev = ev.concat(run(g, 1, { ui: { type: "respawn" } }), run(g, 3));
-    const line = toasts(ev).find((t) => /You woke up/.test(t));
-    expect(line).toMatch(/^You went down\. You woke up at .+\. You lost \d+ Chits\.$/);
+    const line = toasts(ev).find((t) => /You are back at/.test(t));
+    expect(line).toMatch(/^You are back at .+\.$/);
   });
 
   it("say when the law is after the player and when they are clear", () => {
@@ -215,7 +215,7 @@ describe("plain reasons", () => {
     expect(toasts(ev).some((t) => /are after you\.$/.test(t))).toBe(true);
     g.inject({ wanted: 0 });
     ev = run(g, 2);
-    expect(toasts(ev).some((t) => /^You lost the /.test(t))).toBe(true);
+    expect(toasts(ev).some((t) => /have stopped looking for you\.$/.test(t))).toBe(true);
   });
 
   it("say what comes out at night and what keeps it away", () => {
@@ -225,6 +225,6 @@ describe("plain reasons", () => {
     g.inject({ hour: 23 });
     const ev = run(g, 3);
     const h = ev.find((e): e is Extract<SimEvent, { t: "hint" }> => e.t === "hint" && e.about === "night_danger");
-    expect(h?.text).toMatch(/^Night\. .* come out in the dark\. Stay near light/);
+    expect(h?.text).toMatch(/^It is night\. .* come out in the dark, so stay near a light/);
   });
 });

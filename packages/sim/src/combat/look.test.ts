@@ -6,7 +6,7 @@ import { inputs, openGame, openSpec } from "../open/core/test-helpers";
 import { spawnEnemy, spawnNpc } from "../spawn";
 import { aimDir } from "./aim";
 
-const GOLDEN: Record<string, number> = { open_saltmarrow: 2713319698, open_sundered_vale: 416662979 };
+const GOLDEN: Record<string, number> = { open_saltmarrow: 3052056358, open_sundered_vale: 416662979 };
 const GOLDEN_PLAY: Record<string, number> = { open_saltmarrow: 1431547529, open_sundered_vale: 792779658 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
