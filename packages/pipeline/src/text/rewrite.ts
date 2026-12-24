@@ -4,6 +4,8 @@ import { castNotes, coldRead, problemsOf, together, wordsIn, placeTips, writeLin
 import { applyTextFixes } from "./keys";
 import { enforcePlainText } from "./templates";
 import { makeTrue, type FactsDone } from "./truth";
+import { keepQuiet } from "./cards";
+import { settleVisits } from "./visits";
 import { OPENING_STEP, settleWhole, spareSlots } from "./whole";
 
 export interface Rewritten {
@@ -39,6 +41,7 @@ export async function rewriteText(models: Models, base: GameSpec, o: RewriteOpti
   const call: EditorCall = { models, timeoutMs: o.timeoutMs ?? 240_000, about: o.about ?? premiseOf(base), ...(o.log ? { log: o.log } : {}) };
   if (limitsOf(spec.meta.text)?.introLines) spec.text.intro = [spec.text.intro.find((l) => l.trim() && !OPENING_STEP.test(l)) ?? spec.meta.synopsis];
   const lines = { rewritten: 0, again: 0, edited: 0, slots: spareSlots(spec) };
+  settleVisits(spec);
   settleWhole(spec, true);
   const { text: people, tips } = await castNotes(call, spec, o.seed);
   placeTips(spec, tips);
@@ -55,6 +58,7 @@ export async function rewriteText(models: Models, base: GameSpec, o: RewriteOpti
     write: (problems) => writeLines(call, spec, { label: "text_again", people, problems }),
   });
   lines.again = facts.rewritten;
+  keepQuiet(base, spec);
   enforcePlainText(spec);
   return { spec: parseSpec(spec), people, facts, words: { before: wordsIn(base), after: wordsIn(spec) }, lines, left: [...problemsOf(spec)].map(([path, why]) => `${path}: ${why.join(" ")}`) };
 }

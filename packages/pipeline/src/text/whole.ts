@@ -1,10 +1,13 @@
 import { bossIsPerson, overLimit, splitSentences, wholeSentences, wordCount, type GameSpec, type Item, type TextKind } from "@gen/spec";
 import {
-  callsToStep, cannotSpeak, dropPlayerName, forEachActionList, gameNames, isFiller, joinedThoughts, nameCounter, namedAgain, namesPhrase, restatesName, retoldLines, signsFor, splitThoughts, startsWithVerb, textKinds, wrongCounts, writtenLimits,
+  callsToStep, cannotSpeak, dropPlayerName, forEachActionList, gameNames, isFiller, joinedThoughts, nameCounter, namedAgain, namesPhrase, restatesName, retoldLines, signsFor, splitThoughts, textKinds, wrongCounts, writtenLimits,
   type KindedText,
 } from "@gen/verify";
 import { setText } from "./keys";
 import { answersFor } from "./phases";
+import { needsCard, openCards, saysNoMore } from "./cards";
+import { engineHints, neverShown, oneTelling, sayWhatIsShown, trackerWords } from "./shown";
+import { slotOf } from "./visits";
 
 type Spec = GameSpec;
 type Dialogue = Spec["dialogues"][number];
@@ -67,7 +70,7 @@ export function plainReply(path: string): string {
 const ENDS = new Set(["", "end"]);
 
 function canDropNode(d: Dialogue, n: Node): boolean {
-  if (n.who === "player" || n.choices.length || n.do.length || n.next === n.id) return false;
+  if (slotOf(n.id) || n.who === "player" || n.choices.length || n.do.length || n.next === n.id) return false;
   const starts = d.starts.filter((s) => s.node === n.id);
   if (!starts.length || !ENDS.has(n.next)) return true;
   return starts.every((s) => s.if.length > 0) && d.starts.some((s) => s.node !== n.id);
@@ -77,6 +80,8 @@ const isHint = (line: KindedText) => line.kind === "sign" && !/^objects\[/.test(
 
 export function canLeaveOut(spec: Spec, line: KindedText): boolean {
   if (isHint(line)) return true;
+  const card = /^quests\[(\d+)\]\.desc$/.exec(line.path);
+  if (card && wholeSentences(spec.meta.text) && needsCard(spec, spec.quests[Number(card[1])]!)) return false;
   const boss = /^bosses\[(\d+)\]\.intro$/.exec(line.path);
   if (boss && bossIsPerson(spec.bosses[Number(boss[1])]!, spec.npcs)) return false;
   if (LEAVE_OUT.has(line.kind) && !NEVER_LEFT_OUT.test(line.path)) return true;
@@ -109,10 +114,6 @@ const RETURN_WORDS = { least: 6, most: 14 } as const;
 
 const amountOf = (spec: Spec): "lean" | "bare" => (spec.meta.text?.density === "bare" ? "bare" : "lean");
 
-function saysNoMore(spec: Spec, title: string): boolean {
-  return !startsWithVerb(title, true) && !nameCounter(spec)(title).length;
-}
-
 function worthReturning(spec: Spec, text: string): boolean {
   const n = wordCount(text);
   return n >= RETURN_WORDS.least && n <= RETURN_WORDS.most && !isFiller(text) && !nameCounter(spec)(text).length && !signsFor("dialogue", text, gameNames(spec), true).length;
@@ -135,7 +136,7 @@ export function spareSlots(spec: Spec): number {
     }
   }
   const keepsWhy = (spec.open?.family === "city" || spec.open?.family === "both") && amountOf(spec) === "lean";
-  for (const q of spec.quests) if (q.desc.trim() && !(keepsWhy && saysNoMore(spec, q.title))) { q.desc = ""; spared++; }
+  for (const q of spec.quests) if (q.desc.trim() && !needsCard(spec, q) && !(keepsWhy && saysNoMore(spec, q.title))) { q.desc = ""; spared++; }
   let strangers = 0;
   for (const n of spec.npcs) {
     if (n.dialogue || !n.barks?.length) continue;
@@ -151,6 +152,7 @@ export function spareSlots(spec: Spec): number {
     strangers += keep;
   }
   dropEmptyText(spec);
+  openCards(spec);
   return spared;
 }
 
@@ -185,6 +187,13 @@ export function dropEmptyText(spec: Spec): void {
     for (let i = acts.length - 1; i >= 0; i--) if (["toast", "banner", "hint", "call"].includes(acts[i]!.do) && !acts[i]!.text?.trim()) acts.splice(i, 1);
   });
   spec.rules = spec.rules.filter((r) => r.do.length);
+}
+
+function stepsAsShown(spec: Spec, put: (path: string, before: string, text: string, why: string) => void): void {
+  spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
+    const own = trackerWords(spec, q, s);
+    if (own) put(`quests[${qi}].stages[${si}].text`, s.text, own, "the tracker's own words");
+  }));
 }
 
 const ASIDE_IN_CHOICE = /\s*\([^)]*\)\s*$/;
@@ -278,9 +287,15 @@ export function settleWhole(spec: Spec, draft = false): string[] {
   const names = gameNames(spec);
   for (const a of answersFor(spec)) put(a.path, a.before, a.text, "the banner says what to do");
   countRight(spec, put);
+  stepsAsShown(spec, put);
+  sayWhatIsShown(spec);
+  engineHints(spec);
+  if (!draft) put("meta.synopsis", spec.meta.synopsis, oneTelling(spec) || spec.meta.synopsis, "the tagline has already said it");
+  if (amountOf(spec) === "bare") spec.quests.forEach((q, i) => { if (q.desc.trim() && !needsCard(spec, q)) put(`quests[${i}].desc`, q.desc, "", "the title and the first step say it"); });
+  const unseen = neverShown(spec);
   for (const l of linesOver(spec, draft)) put(l.path, l.text, "", l.kind === "call" ? "this game has enough calls" : "the opponent has said enough");
   for (const s of textKinds(spec)) {
-    if (!canLeaveOut(spec, s) || (draft && s.kind === "call")) continue;
+    if (unseen.has(s.path) || !canLeaveOut(spec, s) || (draft && s.kind === "call")) continue;
     if (isHint(s)) {
       const parts = splitSentences(s.text);
       const plain = parts.filter((p) => !signsFor("sign", p, names, false).some((h) => h.sign === "mood"));

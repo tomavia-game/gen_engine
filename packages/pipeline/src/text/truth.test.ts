@@ -4,7 +4,7 @@ import { textKinds } from "@gen/verify";
 import type { Models } from "../providers/types";
 import { rowsOf, writeLines, type EditorCall } from "./editor";
 import { applyTextFixes, getText, setText } from "./keys";
-import { momentOf } from "./moment";
+import { EVERY_VISIT, momentOf } from "./moment";
 import { phaseAnswer } from "./phases";
 import { factsRead, makeTrue, plainestTrue, untrueOf } from "./truth";
 import { settleWhole } from "./whole";
@@ -37,12 +37,13 @@ describe("the facts read", () => {
     const read = await factsRead(caller(seen, judge(() => false)), s);
     const rows = rowsOf(s).filter((r) => r.line.text.trim());
     expect(seen.flatMap((c) => asked(c.user)).sort((a, b) => a - b)).toEqual(rows.map((r) => r.n));
-    expect(rows.map((r) => r.line.path)).toEqual(expect.arrayContaining(["win.text", "lose.text"]));
+    expect(rows.map((r) => r.line.path)).toEqual(expect.arrayContaining(["open.story.endings[0].text", "lose.text"]));
     expect(rows.some((r) => r.line.kind === "item")).toBe(true);
     expect([...read.passed].sort()).toEqual([...new Set(rows.map((r) => r.line.text))].sort());
     const line = (path: string) => seen[0]!.user.split("\n").find((l) => l.startsWith(`${rows.find((r) => r.line.path === path)!.n}. `))!;
     expect(line("lose.text")).toContain("the player has LOST");
-    expect(line("win.text")).toContain("the player has WON");
+    expect(rows.map((r) => r.line.path)).not.toContain("win.text");
+    expect(line("open.story.endings[0].text")).toContain("the game is won");
   });
 
   it("does not count a line the model skipped as read", async () => {
@@ -51,12 +52,12 @@ describe("the facts read", () => {
     expect(read.passed.size + read.failed.size).toBe(0);
   });
 
-  it("tells where the two stand, who \"you\" is and what is still ahead", () => {
+  it("tells where the two stand, who \"you\" is and that a greeting is heard on every visit", () => {
     const s = game();
     const jody = s.dialogues.findIndex((d) => d.id === s.npcs.find((n) => n.id === "jody_reed")!.dialogue);
     const where = rowsOf(s).find((r) => r.line.path.startsWith(`dialogues[${jody}]`))!.where;
     expect(where).toContain("Jody Reed and the player are both at the Windmill Lookout");
-    expect(where).toContain("still ahead");
+    expect(where).toContain(EVERY_VISIT);
     expect(momentOf(s, "bosses[0].intro")).toContain(`"you" is ${s.player.name}`);
   });
 });

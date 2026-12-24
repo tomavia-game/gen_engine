@@ -1,12 +1,16 @@
-import { ENEMY_ARCHETYPES, wordCount, type GameSpec } from "@gen/spec";
+import { ENEMY_ARCHETYPES, wholeSentences, wordCount, type GameSpec } from "@gen/spec";
 import { castHand, voiceBlock } from "@gen/design";
-import { callsToStep, hasPlayerName, nameCounter, plainTextIssues, textKinds, writtenLimits, type KindedText } from "@gen/verify";
+import { ENEMY_ANSWERS, callsToStep, foeIn, hasPlayerName, mayWarn, nameCounter, plainTextIssues, plainTip, several, textKinds, writtenLimits, type KindedText } from "@gen/verify";
 import type { Models } from "../providers/types";
 import { stageSkills } from "../prompts/skills";
 import { S, type Infer } from "../schema/builder";
 import { characterBriefing } from "./briefing";
 import { keyForPath } from "./keys";
 import { freedIn, isFirstMeeting, momentOf, opensTalk, standsAt, timeline } from "./moment";
+import { lawName, unwrittenCards } from "./cards";
+import { answersFor } from "./phases";
+import { neverShown, saidOnCard } from "./shown";
+import { settleVisits, unwrittenTalk } from "./visits";
 import { LONG_FORM, goalTemplate, stepPhrase } from "./templates";
 import { canLeaveOut } from "./whole";
 
@@ -22,8 +26,10 @@ const SHARED = `- Use only names from the facts, spelled exactly. Never invent a
 - The player's name is said three times in the whole game at most: in one first meeting, by the opponent, and in one alarm. Everybody else says "you".
 - Most lines state, claim, refuse or accuse; at most one line in four is a question. Nobody recites the step, a price, a button or a place with its district. Nobody talks about their trade, their tools, the weather or a small mishap.
 - The opponent has three or four lines in the whole game. Each one is about the one thing that happened between them and the player, or is a plain threat. They never beg, never say what they did for the player, never talk of trust, and never say how they fight.
-- A first meeting says who is in trouble and what this person wants from the player, clearly enough that a stranger could repeat it.
-- A tip about an enemy is a whole line and nothing else is in it: the enemy, its habit, the answer, in that person's own manner. "The bulls only run straight. Stand somewhere else."
+- A first meeting says who is in trouble and what this person fears or wants, clearly enough that a stranger could repeat it. What they want done goes on the job's card. A line the brackets call heard on every visit is true before, during and after every job, so it never asks for one.
+- A job's card, under its title, says in one plain sentence why the job matters to somebody or what the player gains by it. The step under it says what to do.
+- A line before a choice names the thing being chosen and asks. The reply fits every answer the brackets name.
+- A tip about an enemy is a whole line and nothing else is in it: the enemy, and the habit and the answer the facts give for it, in that person's own manner. Nobody invents a way to beat something. "The bulls only run straight. Stand somewhere else."
 - A call brings news: something has just happened to somebody. A return visit says what has changed for that person. Neither tells the player where to go next. Without news, leave it out.
 - A stage line stays a verb and its target's exact name. The goal stays one sentence. It names the last opponent, or the one thing that wins, and says who is saved or what is stopped by it. It never lists steps, never says who to talk to and never names a district. The choices of one conversation stay easy to tell apart.
 - A title is the name of a job. It is never a sentence about somebody, never a moral and never the player's own choice put as an order.
@@ -89,7 +95,7 @@ Then a card for each person listed:
 - talks: how much: hardly, normally or too much. At least one of each when there are four people or more.
 - way: one way of speaking that nobody else in this game has, chosen from the ways given and fitted to this person. It is a tendency that shows in some lines. Whole sentences, no dialect, no pet words, no whimsy.
 - sounds: the line people will remember this person for: said to the player, about the trouble, clear to a stranger, at most fourteen words. No two people open theirs the same way.
-Then tips: at most three warnings in the whole game, each from one ally about one enemy or boss, once: the enemy, its habit and the moment to hit it, taken from what the facts say it does, in one or two short sentences in that person's manner, not in the facts' wording. Never from an opponent, and never as a question.
+Then tips: at most three warnings in the whole game, each from one ally about one enemy, once, chosen from the warnings listed: the enemy, its habit and the answer the list gives, in one or two short sentences in that person's manner, not in the list's wording. Never as a question, and none when the list is empty.
 No legends, prophecies or mysterious pasts.`;
 
 const linesSchema = () => S.obj({
@@ -122,6 +128,18 @@ export interface Row {
 
 const NEVER_EDITED = /^(?:regions\[\d+\]\.intro|quests\[\d+\]\.stages\[\d+\]\.text)$/;
 
+const waiting = (spec: Spec): string => {
+  const people = spec.npcs.filter((n) => spec.quests.some((q) => q.mission && q.stages.some((s) => s.objective.type === "escort" && s.objective.ref === n.id))).map((n) => n.name);
+  return `before the first job, so nothing on the list has happened yet${people.length ? `: ${people.join(" and ")} can still be met and has not been taken anywhere` : ""}`;
+};
+
+function cardPlace(spec: Spec, q: Spec["quests"][number]): string {
+  const giver = spec.npcs.find((n) => n.id === q.mission?.giver)?.name;
+  const steps = q.stages.map((s) => stepPhrase(spec, s.objective)).join("; ");
+  const law = q.stages.some((s) => s.objective.type === "steal") && lawName(spec);
+  return giver ? `on the job's card when ${giver} offers it, before any of it is done, above the first step: why this job matters or what is at stake, as a plain statement; the job is: ${steps}${law ? `; it does not mention ${law} or the law` : ""}` : `the job: ${steps}`;
+}
+
 const handsOver = (spec: Spec, id: string): string => {
   const item = spec.items.find((i) => i.id === id);
   return `hands over the ${item?.name ?? id}${item?.kind === "currency" ? ", which is money" : ""}`;
@@ -135,15 +153,15 @@ function whereOf(spec: Spec, path: string): string {
     const gives = node.do.filter((a) => a.do === "give_item" && a.ref).map((a) => handsOver(spec, a.ref));
     return [node.id === TIP_NODE ? "a tip and nothing else" : "", standsAt(spec, path), moment, ...gives].filter(Boolean).join("; ");
   }
-  if (path === "meta.tagline" || path === "text.tagline") return "under the title on the gallery card: tells a stranger who they play and what was done to them or theirs, in one plain sentence";
-  if (/synopsis$/.test(path)) return "on the game's page: the story in one breath";
-  if (/^text\.intro/.test(path)) return "the first words on the screen: the last thing somebody did to somebody before play starts";
+  if (path === "meta.tagline" || path === "text.tagline") return `under the title on the gallery card: tells a stranger who they play and what was done to them or theirs, in one plain sentence; ${waiting(spec)}`;
+  if (/synopsis$/.test(path)) return `on the title screen straight under "${spec.meta.tagline}", so it says none of that again; it says in a few words who anybody it names is; ${waiting(spec)}`;
+  if (/^text\.intro/.test(path)) return `the first words on the screen: the last thing somebody did to somebody before play starts; ${waiting(spec)}`;
   if (/^npcs\[\d+\]\.barks/.test(path)) return [`said in passing`, standsAt(spec, path), moment].filter(Boolean).join("; ");
   m = /^quests\[(\d+)\]/.exec(path);
   if (m) {
     const q = spec.quests[Number(m[1])]!;
     if (moment) return moment;
-    return `the job: ${q.stages.map((s) => stepPhrase(spec, s.objective)).join("; ")}`;
+    return /\.desc$/.test(path) ? cardPlace(spec, q) : `the job: ${q.stages.map((s) => stepPhrase(spec, s.objective)).join("; ")}`;
   }
   m = /^text\.hints\[(\d+)\]/.exec(path);
   if (m) return `what the button for "${spec.text.hints[Number(m[1])]!.about.replace(/_/g, " ")}" does`;
@@ -166,7 +184,8 @@ const LABEL: Record<KindedText["kind"], string> = {
 };
 
 export function rowsOf(spec: Spec): Row[] {
-  return textKinds(spec).filter((l) => !NEVER_EDITED.test(l.path)).map((line, i) => ({ n: i + 1, line, key: keyForPath(spec, line.path), where: whereOf(spec, line.path) }));
+  const settled = new Set([...neverShown(spec), ...answersFor(spec).map((a) => a.path)]);
+  return textKinds(spec).filter((l) => !NEVER_EDITED.test(l.path) && !settled.has(l.path)).map((line, i) => ({ n: i + 1, line, key: keyForPath(spec, line.path), where: whereOf(spec, line.path) }));
 }
 
 const LENGTHS = ["one sentence", "one sentence", "one sentence of five to nine words", "two short sentences", "two short sentences", "one sentence of eight to fourteen words"] as const;
@@ -196,14 +215,15 @@ function render(spec: Spec, r: Row, problems?: readonly string[], stays = false)
 export function gameFacts(spec: Spec, about = ""): string {
   const region = (id: string) => spec.regions.find((r) => r.id === id)?.name ?? id;
   const briefing = characterBriefing(spec);
+  const whole = wholeSentences(spec.meta.text);
   return [
     `The game: ${spec.meta.title}. The player is ${spec.player.name}.`,
     about,
     `Winning requires: ${goalTemplate(spec, LONG_FORM)}`,
     `Places: ${spec.regions.map((r) => `${r.name}${r.landmarks.length ? ` (${r.landmarks.map((l) => l.name).join(", ")})` : ""}`).join("; ")}.`,
-    `People: ${spec.npcs.map((n) => { const step = freedIn(spec, n.id); return `${n.name} (${n.role}, ${region(n.region)}${step ? `; the player takes them to safety in ${step}, and before that they are in danger` : ""})`; }).join("; ") || "none"}.`,
+    `People: ${spec.npcs.map((n) => { const step = freedIn(spec, n.id); return `${n.name} (${n.role}, ${region(n.region)}${step ? `; the player can meet them there from the first minute and comes for them in step ${step}, and whatever happens to them happens when that job begins, not before` : ""})`; }).join("; ") || "none"}.`,
     spec.bosses.length ? `Bosses: ${spec.bosses.map((b) => `${b.name}${b.title ? `, ${b.title}` : ""} (looks: ${b.look.tags}; attacks: ${[...new Set(b.phases.flatMap((ph) => ph.attacks.map((a) => a.pattern.replace(/_/g, " "))))].slice(0, 4).join(", ")})`).join("; ")}.` : "",
-    `Enemies, and what each does: ${spec.enemies.map((e) => `${e.name}: ${ENEMY_ARCHETYPES[e.archetype].desc}`).join(" ") || "none"}${spec.factions?.length ? ` Groups: ${spec.factions.map((f) => f.name).join(", ")}.` : ""}`,
+    `Enemies, and what each does: ${spec.enemies.map((e) => `${e.name}: ${ENEMY_ARCHETYPES[e.archetype].desc}${whole ? ` What works: ${ENEMY_ANSWERS[e.archetype].answer}` : ""}`).join(" ") || "none"}${spec.factions?.length ? ` Groups: ${spec.factions.map((f) => f.name).join(", ")}.` : ""}`,
     `Things: ${spec.items.map((i) => i.name).join(", ") || "none"}.${spec.vehicles?.length ? ` Vehicles: ${spec.vehicles.map((v) => v.name).join(", ")}.` : ""}`,
     `Jobs in order, each step with its number:\n${timeline(spec)}`,
     briefing ? `What the screen already shows for each person (never repeat it, never contradict it):\n${briefing}` : "",
@@ -301,7 +321,12 @@ export function problemsOf(spec: Spec): Map<string, string[]> {
     if (!PAID.has(i.code) || !kinds.has(i.path) || NEVER_EDITED.test(i.path)) continue;
     out.set(i.path, [...(out.get(i.path) ?? []), `${i.message} ${i.hint}`]);
   }
-  return together(out, strayTips(spec));
+  return together(out, strayTips(spec), toldTwice(spec), unwrittenCards(spec), unwrittenTalk(spec));
+}
+
+function toldTwice(spec: Spec): Map<string, string[]> {
+  if (!wholeSentences(spec.meta.text) || !saidOnCard(spec).length) return new Map();
+  return new Map([["meta.synopsis", [`The tagline "${spec.meta.tagline}" stands right above it and already says this. Say who else is in the story, or what the player sets out to do.`]]]);
 }
 
 function strayTips(spec: Spec): Map<string, string[]> {
@@ -318,12 +343,19 @@ function strayTips(spec: Spec): Map<string, string[]> {
 export interface Tip { who: string; tip: string }
 export interface CastNotes { text: string; tips: Tip[] }
 
+function warnings(spec: Spec): string {
+  return spec.npcs.flatMap((n) => {
+    const foes = spec.enemies.filter((e) => mayWarn(spec, n.id, e.id));
+    return foes.length ? [`- ${n.name}: ${foes.map((e) => `${several(e.name)} ${ENEMY_ANSWERS[e.archetype].habit}; ${ENEMY_ANSWERS[e.archetype].answer.replace(/\.$/, "").toLowerCase()}`).join(" / ")}`] : [];
+  }).join("\n");
+}
+
 export async function castNotes(call: EditorCall, spec: Spec, seed: string): Promise<CastNotes> {
   const people = [...spec.npcs.map((n) => n.name), ...spec.bosses.filter((b) => !spec.npcs.some((n) => n.name === b.name)).map((b) => b.name)];
   if (!people.length) return { text: "", tips: [] };
   const out = await call.models.json<PeopleOut>({
     role: "mid", label: "text_people", system: PEOPLE_SYSTEM,
-    user: `${gameFacts(spec, call.about)}\n\n${castHand(seed)}\n\nThe people: ${people.join(", ")}. An animal or a machine that cannot talk gets no card.`,
+    user: `${gameFacts(spec, call.about)}\n\n${castHand(seed)}\n\nThe people: ${people.join(", ")}. An animal or a machine that cannot talk gets no card.\n\nWarnings to choose from:\n${warnings(spec) || "none"}`,
     schema: peopleSchema().json, schemaName: "people", effort: "medium", maxTokens: 8000, timeoutMs: call.timeoutMs,
   });
   const cards = (out.people ?? []).filter((p) => people.includes(p.name)).map((p) => `- ${p.name}, ${p.who}. Wants: ${p.wants} About the player, never said aloud: ${p.feels} Talks: ${p.talks}. Tends to: ${p.way}. Sounds like: "${p.sounds}"`);
@@ -342,16 +374,18 @@ export function placeTips(spec: Spec, tips: readonly Tip[]): number {
   if ((writtenLimits(spec)?.turns ?? 0) < 2) return 0;
   let placed = 0;
   for (const t of tips) {
-    const foe = [...spec.enemies, ...spec.bosses].find((e) => t.tip.toLowerCase().includes(e.name.toLowerCase()));
-    const di = spec.dialogues.findIndex((d) => d.id === spec.npcs.find((n) => n.name === t.who)?.dialogue);
+    const foe = foeIn(spec, t.tip);
+    const npc = spec.npcs.find((n) => n.name === t.who);
+    const di = spec.dialogues.findIndex((d) => d.id === npc?.dialogue);
     const d = spec.dialogues[di];
-    if (!foe || !d || d.nodes.some((n) => n.id === TIP_NODE)) continue;
+    if (!foe || !npc || !d || !mayWarn(spec, npc.id, foe.id) || d.nodes.some((n) => n.id === TIP_NODE)) continue;
     const first = d.nodes.find((n, ni) => isFirstMeeting(spec, `dialogues[${di}].nodes[${ni}].text`) && !n.choices.length && (!n.next || n.next === "end"));
     if (!first) continue;
-    d.nodes.push({ ...structuredClone(first), id: TIP_NODE, text: t.tip, do: [], next: "end" });
+    d.nodes.push({ ...structuredClone(first), id: TIP_NODE, text: ENEMY_ANSWERS[foe.archetype].means.test(t.tip) ? t.tip : plainTip(foe), do: [{ do: "set_flag", ref: `told_${npc.id}`.slice(0, 48), n: 0, at: "", text: "" }], next: "end" });
     first.next = TIP_NODE;
     placed++;
   }
+  if (placed) settleVisits(spec);
   return placed;
 }
 

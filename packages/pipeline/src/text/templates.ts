@@ -1,3 +1,4 @@
+import { closeCards } from "./cards";
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, splitSentences, wholeSentences, writtenTextStyle, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
 import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, foeKind, GOAL_VERB, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, keptTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep, several, wrongCounts } from "@gen/verify";
@@ -563,5 +564,6 @@ export function enforcePlainText(spec: Spec): Enforced {
     if (m) set(c.path, stepText(spec, spec.quests[Number(m[1])]!.stages[Number(m[2])]!.objective), "the count the step asks for");
   }
   if (written) rewrites.push(...(wholeSentences(spec.meta.text) ? settleWhole(spec) : cutToStyle(spec)));
+  if (closeCards(spec)) rewrites.push("quests: cards nobody wrote left empty");
   return { rewrites };
 }

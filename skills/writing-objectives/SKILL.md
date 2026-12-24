@@ -1,6 +1,6 @@
 ---
 name: writing-objectives
-description: Use when writing quest and mission titles, quest descriptions and stage lines. A title is what people in the game would call this job, a stage line is a verb and its target, a description is one plain sentence of what happens if nobody does it, or nothing.
+description: Use when writing quest and mission titles, quest descriptions and stage lines. A title is what people in the game would call this job, a stage line is a verb and its target, a description is one plain sentence of what is at stake, or nothing.
 ---
 
 # Writing objectives
@@ -26,7 +26,7 @@ Name the job after the one thing in it no other game would have: "Get Teo Off th
 
 ## Descriptions
 
-**Usually empty.** Write one only when the title does not say who is in trouble: one short sentence, who did what to whom. Never the title again, never the steps.
+**It is the job's card**, shown when somebody offers it. A main job gets one plain sentence of who is in trouble or what is at stake. Never the title again, never the steps.
 
 ## Before and after
 
