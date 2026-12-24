@@ -1,15 +1,6 @@
 {
-  "note": "2026-12-24 round F release: check every published game on the new build, nothing is published",
+  "note": "2026-12-24 round 2 release: cleared so the check can be asked again",
   "deleteGames": [
     "8tbip5hc2yvqnfwm"
-  ],
-  "publishVariants": [
-    "text-gulch",
-    "hud-city",
-    "hud-2d",
-    "feel-city"
-  ],
-  "publishVariantsApply": true,
-  "republish": "all",
-  "republishMark": false
+  ]
 }
