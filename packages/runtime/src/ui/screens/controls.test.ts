@@ -120,7 +120,7 @@ describe("the Controls screen", () => {
     const html = screen(side, c);
     expect(html).toContain("data-gx-ctl-save");
     expect(html).toContain("Save as this game&#x27;s controls");
-    expect(html).toContain("Everyone who plays this game gets these controls. It makes a new version of the game.");
+    expect(html).toContain("This publishes a new version of the game. Everyone who plays it gets these controls.");
   });
 });
 

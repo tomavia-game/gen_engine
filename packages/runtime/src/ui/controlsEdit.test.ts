@@ -90,8 +90,8 @@ describe("rows per kind and device", () => {
     expect(row(kb, "exit")!.labels).toEqual(["E"]);
     expect(row(kb, "handbrake")!.labels).toEqual(["Shift", "Space"]);
     expect(row(kb, "horn")!.labels).toEqual(["G"]);
-    expect(row(kb, "place")!.labels).toEqual(["J", "LMB"]);
-    expect(row(kb, "mine")!.labels).toEqual(["K", "RMB"]);
+    expect(row(kb, "place")!.labels).toEqual(["J", "Left mouse"]);
+    expect(row(kb, "mine")!.labels).toEqual(["K", "Right mouse"]);
     const e = rebind("open", null, null, "keyboard", "exit", 0, "KeyO");
     expect(e.issues).toEqual([]);
     expect(e.player).toEqual({ keyboard: { exit: ["KeyO"] } });
@@ -138,7 +138,7 @@ describe("editing through a ControlsChoice", () => {
     const c = memoryControls("side");
     const e = rebind(c.kind, c.game(), c.player(), "keyboard", "move_up", 0, "Mouse0");
     expect(e.issues.length).toBeGreaterThan(0);
-    expect(e.message).toBe("Move up needs a key, not a mouse button.");
+    expect(e.message).toBe("Move up cannot be on a mouse button. Choose a key.");
     expect(c.set(e.player).length).toBeGreaterThan(0);
     expect(c.player()).toEqual({});
   });
@@ -150,7 +150,7 @@ describe("editing through a ControlsChoice", () => {
     expect(c.set(e.player).map((i) => i.code)).toContain("unbound");
     const ok = unbind(c.kind, c.game(), c.player(), "keyboard", "attack", "Mouse0");
     expect(ok.issues).toEqual([]);
-    expect(ok.message).toBe("Removed LMB from Attack. Attack is now J.");
+    expect(ok.message).toBe("Left mouse was removed from Attack. Attack is now J.");
   });
 
   it("says when the input is already there", () => {
@@ -185,7 +185,7 @@ describe("editing through a ControlsChoice", () => {
   it("touch options and reset", () => {
     const c = memoryControls("top", { game: { touch: { size: "small" } } });
     const e = setTouch(c.kind, c.game(), c.player(), { stick: "right" });
-    expect(e.message).toBe("The stick is on the right, the buttons on the left.");
+    expect(e.message).toBe("The stick is on the right now, and the buttons are on the left.");
     expect(c.set(e.player)).toEqual([]);
     expect(c.resolved().touch).toEqual({ stick: "right", size: "small" });
     expect(c.set(setTouch(c.kind, c.game(), c.player(), { size: "large" }).player)).toEqual([]);
@@ -250,7 +250,7 @@ describe("caps and the inputs under them", () => {
     expect(resolveControls("open", e.player).keyboard.dash).toEqual(["ShiftLeft", "ShiftRight"]);
     const both = unbindAll("open", undefined, undefined, "keyboard", "dash", ["ShiftLeft", "ShiftRight"]);
     expect(resolveControls("open", both.player).keyboard.dash).toEqual(["Space"]);
-    expect(both.message).toBe("Removed Shift from Dash or sprint. Dash or sprint is now Space.");
+    expect(both.message).toBe("Shift was removed from Dash or sprint. Dash or sprint is now Space.");
   });
 });
 
@@ -264,7 +264,7 @@ describe("undo of the last change", () => {
     expect(u).toEqual({ player: {} });
     const back = undoEdit(c.kind, c.game(), u);
     expect(back.issues).toEqual([]);
-    expect(back.message).toBe("Undone. Your controls are as they were before that change.");
+    expect(back.message).toBe("The last change was undone.");
     expect(c.set(back.player)).toEqual([]);
     expect(c.resolved().keyboard.jump).toEqual(["Space"]);
     expect(c.resolved().keyboard.interact).toEqual(["KeyE"]);

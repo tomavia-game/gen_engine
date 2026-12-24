@@ -229,7 +229,7 @@ describe("labels", () => {
   it("reads like a key cap", () => {
     expect(inputLabel("keyboard", "KeyW")).toBe("W");
     expect(inputLabel("keyboard", "Digit3")).toBe("3");
-    expect(inputLabel("keyboard", "Mouse2")).toBe("RMB");
+    expect(inputLabel("keyboard", "Mouse2")).toBe("Right mouse");
     expect(inputLabel("keyboard", "ArrowUp")).toBe("Up arrow");
     expect(inputLabel("gamepad", "Left")).toBe("D-Left");
     expect(inputLabel("gamepad", "RB")).toBe("RB");

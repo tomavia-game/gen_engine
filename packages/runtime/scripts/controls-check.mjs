@@ -364,7 +364,7 @@ async function mainSteps(g) {
     const listsOk = [pauseCaps, helpCaps].every((l) => l.length > 0 && flat(l).includes(g.newCap) && !flat(l).includes(g.oldCap));
     const hintsOk = hints.every((h) => h.includes(g.newCap) && !new RegExp(`\\b${g.oldCap}\\b`).test(h));
     step(G, `4 hints show ${g.newCap}`, listsOk && hintsOk && atOnce.includes(g.newCap) && !atOnce.includes(g.oldCap),
-      `pause list right after Back ${JSON.stringify(atOnce)}, after resuming ${g.name} ${JSON.stringify(pauseCaps)}, What now? ${JSON.stringify(helpCaps)}, token hints on screen ${hints.length ? JSON.stringify(hints) : "none naming it"}`);
+      `pause list right after Back ${JSON.stringify(atOnce)}, after resuming ${g.name} ${JSON.stringify(pauseCaps)}, Help ${JSON.stringify(helpCaps)}, token hints on screen ${hints.length ? JSON.stringify(hints) : "none naming it"}`);
 
     if (g.hint2) {
       const h = g.hint2;
@@ -418,7 +418,7 @@ async function mainSteps(g) {
     await d.resume();
     const r7 = await d.tryKey(g.oldKey);
     const stored7 = await d.P(() => Object.keys(localStorage).filter((k) => k.startsWith("gx.controls:")).length);
-    step(G, `7 reset brings back ${g.oldCap}`, /Back to this game/.test(st7?.text ?? "") && caps7.includes(g.oldCap) && r7.did && stored7 === 0,
+    step(G, `7 reset brings back ${g.oldCap}`, /reset to this game/.test(st7?.text ?? "") && caps7.includes(g.oldCap) && r7.did && stored7 === 0,
       `status "${st7?.text}", row ${JSON.stringify(caps7)}, ${g.oldCap}: ${r7.seen}, stored entries ${stored7}`);
   } catch (e) {
     step(G, "run", false, `stopped: ${e.message.split("\n")[0]}`);
@@ -646,7 +646,7 @@ async function vehicleSteps(g) {
     await page.click('[data-gx-ctl-size="medium"]');
     await page.click('[data-gx-ctl-tab="keyboard"]');
     step(G, "11d Undo after a rebind restores the controls, and goes away on the next change",
-      undoShown && /Undone/.test(stU?.text ?? "") && capsU.join() === v.oldCap && storedU === 0 && goneAfterUndo && stAgain?.kind === "ok" && undoAgain && goneAfterNext,
+      undoShown && /undone/.test(stU?.text ?? "") && capsU.join() === v.oldCap && storedU === 0 && goneAfterUndo && stAgain?.kind === "ok" && undoAgain && goneAfterNext,
       `Undo offered ${undoShown}; status "${stU?.text}"; Get out ${JSON.stringify(capsU)}; stored entries ${storedU}; Undo gone after undoing ${goneAfterUndo}; `
       + `rebound again ("${stAgain?.text}"), Undo offered ${undoAgain}, gone after a touch-size change ${goneAfterNext}`);
     await d.resume();
