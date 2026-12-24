@@ -9,6 +9,7 @@ Every finished game is published, and every published game leaves a **reference 
 - **One publish function.** `publishVersion` (`packages/server/src/publish.ts`) makes the next published version of a game. Job completion, revisions, saved controls, re-balances and the old-drafts script all call it. The version is claimed with a conditional write (`putGameIf`), and only the claimant writes `games/<id>/v<n>/`.
 - **The pipeline builds the card** (`buildReferenceCard` in `reference/card.ts`) and the server stores it at publish. A failed job leaves no game and no card.
 - **Games published before cards existed** get one lazily: a job that loads the library writes cards for a few of them from their bundles (`packages/server/src/references.ts`).
+- **A variant is never a reference.** A game published from a variant set (`variant` on its record) gets no card, and loading the library skips it, so comparison copies of one game cannot steer later games.
 - **The CLI** keeps a library in a folder: `pnpm --filter @gen/pipeline gen "<prompt>" --refs <dir>`.
 
 ## What a card holds
