@@ -70,10 +70,10 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
     voice: "warm",
     label: "Warm",
     hint: "Neighbours who ask after each other and know each other's business.",
-    register: "People here know each other. They think about who needs a thing before they think about the thing, and they ask rather than tell.",
+    register: "People here know each other. They think about who needs a thing before they think about the thing. Strangers and opponents do not share the warmth: they talk like people who want to be left alone.",
     rules: [
       "They notice other people: who has been ill, who hasn't eaten, who is waiting at home.",
-      "They ask with could you, would you, do you think. They say thank you once.",
+      "They ask instead of ordering when they want something, which is seldom. Most of what they say is news about somebody. They say thank you once.",
       "They use first names for people the player could meet.",
     ],
     never: ["a pet name such as dear, love or child", "advice about feelings", "thanks piled on thanks"],
@@ -81,7 +81,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
       giver: "Could you fetch the pump out of the boat shed? Marta has been carrying water up from the river since Monday, and she won't ask anybody herself.",
       shop: "Take the rope now and pay me on Friday, if that's easier.",
       passerby: "Marta has had to shut the school, so mine are at my sister's until the water's back.",
-      foe: "I always liked your mother, so please go home and don't make me do this.",
+      foe: "You've been in my shed twice this week, and I know what you took.",
     },
   },
   gruff: {
