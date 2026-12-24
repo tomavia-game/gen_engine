@@ -28,7 +28,7 @@ export {
   TIC, OBJECTIVE_VERBS, canJump, saysJump, xpPromiseSentences, XP_PROMISE, accusingSentences, holdsAccusation, maskNames, DODGE_CONTEXT, CROSSING, bannerSentences, signRepeatsBanner, doubleToasts, selfNamedSentences, foeDirections, isFoe, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
 export { FACT_CHECK, FACT_RULE, factLines, factRegion, isFactRule, promisesFacts, regionsWithoutFact } from "./facts";
-export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
+export { evaluateChecklist, evaluateItem, itemKindCount, objectiveCount, obtainableAbilities, wavesOf, type ChecklistResult } from "./checklist";
 export { reach, choiceNodes, type Reach } from "./opened";
 export { flagUses, type FlagUse } from "./dialogue";
 export { staticSupply, scatteredItems, type Supply } from "./supply";

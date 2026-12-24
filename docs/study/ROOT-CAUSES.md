@@ -2318,3 +2318,12 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/stages/needed.test.ts`; `packages/sim/src/guide/altar-again.test.ts`. The stored sections run through the whole ladder again keep the altar, all 13 playtests are won, and the last step is "Bring 3 Raft Parts to Raft Dock".
 - **Rule:** no repair removes an object that a story stage, the finale or the prompt's own promise needs; it loosens the gate or the count first.
 - **Not covered:** the last resort `spine` writes a new main quest and may drop such an object; the creator is then told by the ending line.
+
+### #329: a checklist line counted places, not waves
+
+- **Seen in:** white-cell (round F); severity major; area verify
+- **Symptom:** the creator read "the game has no waves of enemies" of a game with ten waves, and a model repair was spent on it.
+- **Root cause:** `has_waves` counted regions that run waves and compared that with the number of waves asked for (1 against 10). `promises.ts` then had one sentence for every miss: none at all. `has_objective` (stages, not things asked for) and `has_item_kind` (definitions, not copies) made the same mistake.
+- **Fix:** `wavesOf`, `objectiveCount` and `itemKindCount` in `packages/verify/src/checklist.ts` count the things. `instead` in `packages/pipeline/src/stages/promises.ts` says how many the game has, also for shops, upgrades and choices.
+- **Check:** `packages/verify/src/checklist.test.ts` (one region with 10 waves passes 10 and fails 11), `packages/pipeline/src/stages/promises.test.ts`. The stored sections verified again: no failed line, 0 model rounds instead of 1.
+- **Rule:** a promise with a number is checked in the unit the promise names, and "none" is said only when there is none.
