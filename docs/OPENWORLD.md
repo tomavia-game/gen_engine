@@ -138,7 +138,7 @@ The reference games carry no simulation version, so add `GEN_ACCEPT_SIM=<version
 - **3D** (`packages/runtime/src/render3d/open/`): terrain, buildings and blocks built per chunk inside a draw radius with fog at the edge; vehicles as directional sprites; day and night from the clock; the camera rig in `rig.ts`.
 - **2D fallback** (`packages/runtime/src/render2d/open/`): top-down chunks, used when WebGL2 is missing.
 - **Input**: movement is rotated by the camera's yaw before it reaches the sim, which stays in world coordinates.
-- **HUD** (`packages/runtime/src/ui/open/`): minimap and map screen, mission cards, wanted meter, weapon wheel, inventory and crafting, build bar, clock and money, vehicle gauge.
+- **HUD** (`packages/runtime/src/ui/open/`): minimap and map screen, mission cards, wanted meter, weapon wheel, inventory and crafting, build bar, clock and money, vehicle gauge. Where each sits and how it is drawn is the game's HUD kit ([HUD.md](HUD.md)); which lessons, hints and event lines are shown, and when, is the message director's decision (`packages/runtime/src/ui/director.ts`).
 
 ## Mature content
 
