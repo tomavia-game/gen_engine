@@ -1555,18 +1555,20 @@ export const REGIONAL_STORED_SETTLES: readonly { finding: string; fix: Fix }[] =
   { finding: "choice.option_no_end", fix: fateFix },
 ];
 
-export function settleStoredRegional(spec: GameSpec, report: VerifyReport): { spec: GameSpec; changes: string[] } {
-  if (spec.open) return { spec, changes: [] };
+export function settleStoredRegional(spec: GameSpec, report: VerifyReport): { spec: GameSpec; changes: string[]; codes: string[] } {
+  if (spec.open) return { spec, changes: [], codes: [] };
   const found = new Set<string>(blocking(report).map((i) => i.code));
   if (spec.brief.checklist.some((c, i) => c.check === CHOICE_NOT_SHOWN && report.checklist[i]?.pass === false)) found.add(CHOICE_NOT_SHOWN);
   let cur = spec;
   const changes: string[] = [];
+  const codes = new Set<string>();
   for (const { finding, fix } of REGIONAL_STORED_SETTLES) {
     if (!found.has(finding)) continue;
     const r = fix.apply(cur);
     cur = r.spec;
     changes.push(...r.changes);
+    if (r.changes.length) codes.add(finding);
   }
-  return { spec: cur, changes };
+  return { spec: cur, changes, codes: [...codes] };
 }
 

@@ -8,6 +8,7 @@ import { playFinalOption } from "@gen/verify/choice-play";
 import { runVerify } from "./adapters/verify";
 import { afterTheDuel, ending } from "./compile/bosschoice.testkit";
 import { broughtForward, reverify, type ReverifyResult } from "./rebalance";
+import { settleStored } from "./revise/settle";
 import { blocking } from "./stages/fixes";
 import { bossChoiceFix, CHOICE_NOT_SHOWN, fateFix, settleStoredRegional } from "./stages/repair";
 
@@ -114,7 +115,13 @@ describe("a republish check mends the endings of a stored regional game", () => 
       regional++;
       const { base, forward } = await broughtForward(spec);
       expect(JSON.stringify(base), names[0]).toBe(JSON.stringify(spec));
-      if (JSON.stringify(forward) === JSON.stringify(spec)) continue;
+      const parsed = parseSpec(structuredClone(spec));
+      const edited = await settleStored(parsed);
+      if (JSON.stringify(forward) === JSON.stringify(spec)) {
+        expect(edited.spec, names[0]).toBe(parsed);
+        continue;
+      }
+      expect(edited.spec, names[0]).toEqual(forward);
       changed.push(...names);
       expect((await broughtForward(forward)).forward, names[0]).toBe(forward);
     }
