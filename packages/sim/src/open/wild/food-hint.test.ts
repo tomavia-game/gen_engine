@@ -10,7 +10,7 @@ describe("the first food's hint", () => {
   it("names hunger only in a game that has it", () => {
     const hungry = structuredClone(vale);
     hungry.open!.needs = { hunger: 3, warmth: 0 };
-    expect(foodHint(hungry, apple)).toBe("Eat Apple with {item}, or from your inventory. Food fills your hunger and heals a little.");
+    expect(foodHint(hungry, apple)).toBe("Eat Apple with {item}, or from your inventory. It makes you less hungry and heals you a little.");
     const none = structuredClone(vale);
     delete none.open!.needs;
     expect(foodHint(none, apple)).toBe("Eat Apple with {item}, or from your inventory, to heal a little.");

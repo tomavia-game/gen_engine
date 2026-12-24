@@ -94,11 +94,13 @@ export function talkTo(g: Game, e: Entity): void {
   }
   const def = g.spec.peds?.find((x) => x.id === e.ref);
   const night = core(g).phase === "night";
-  const pool = def?.lines?.length ? def.lines : night ? NIGHT_TALK : SMALL_TALK;
+  const lines = def?.lines ?? [];
+  const pool = lines.length ? lines : night ? NIGHT_TALK : SMALL_TALK;
   let i = Math.floor(g.rand() * pool.length) % pool.length;
   if (pool.length > 1 && i === e.ai.lfLine) i = (i + 1) % pool.length;
   e.ai.lfLine = i;
-  say(g, e, who(g, e), pool[i]!);
+  const line = pool[i]!;
+  say(g, e, who(g, e), typeof line === "string" ? line : line(g));
   if (st !== "hold" && st !== "follow") setState(e, "talk", LIFE.saySeconds);
 }
 

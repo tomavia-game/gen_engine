@@ -50,18 +50,18 @@ function interactText(g: Game): string {
   if (who && /^Talk to /.test(gd?.instruction ?? "") && g.spec.npcs.some((n) => n.name === who)) {
     return `Press {interact} beside ${who} to talk.`;
   }
-  return "Press {interact} beside people and doors.";
+  return "Press {interact} beside a person to talk, or beside a door to go in.";
 }
 
 const MOVE: Lesson = {
   about: "move",
-  text: () => "{move} to walk. Follow the line.",
+  text: () => "Use {move} to walk. Follow the line to the next goal.",
   done: (g, t) => Math.hypot(g.player.x - t.from.x, g.player.y - t.from.y) >= MOVE_TILES || driving(g),
 };
 
 const LOOK: Lesson = {
   about: "look",
-  text: () => "{camera} to look around.",
+  text: () => "Use {camera} to look around.",
   done: (g, t) => saw(t, "look") || g.d.playTime - t.at >= LOOK_SECONDS,
 };
 
@@ -73,7 +73,7 @@ const INTERACT: Lesson = {
 
 const MAP: Lesson = {
   about: "map",
-  text: () => "Press {map} for the map.",
+  text: () => "Press {map} to open the map.",
   done: (_g, t) => saw(t, "map"),
 };
 
@@ -83,7 +83,7 @@ const DRIVE: Lesson = {
     const v = vehicles(g)[0];
     const what = indefinite(!v || v.kind === "car" || v.kind === "fast_car" || v.kind === "heavy" ? "car" : v.kind === "bike" ? "bike" : v.name);
     const w = rideWords(g, v?.id ?? "");
-    return `Press {interact} beside ${what} to ${w.getIn}. {exit} to ${w.getOut}.`;
+    return `Press {interact} beside ${what} to ${w.getIn}, and press {exit} to ${w.getOut}.`;
   },
   done: (g) => driving(g),
 };
@@ -91,7 +91,7 @@ const DRIVE: Lesson = {
 const WANTED: Lesson = {
   about: "wanted",
   when: (g) => (g.d.state.open?.wanted?.level ?? 0) > 0,
-  text: (g) => `${lawName(g).replace(/^the /, "The ")} are after you. Break their line of sight and leave the search circle.`,
+  text: (g) => `${lawName(g).replace(/^the /, "The ")} are after you. Get out of their sight and leave the circle on the map.`,
   done: (g) => (g.d.state.open?.wanted?.level ?? 0) === 0,
 };
 
@@ -109,7 +109,7 @@ const CRAFT: Lesson = {
   when: (g, t) => t.done.includes("gather") || g.d.playTime > 60,
   text: (g) => {
     const item = firstRecipe(g);
-    return `Press {craft} to craft.${item ? ` Make ${indefinite(item)}.` : ""}`;
+    return `Press {craft} to make things.${item ? ` You can start with ${indefinite(item)}.` : ""}`;
   },
   done: (_g, t) => saw(t, "crafted"),
 };
@@ -119,7 +119,7 @@ const BUILD: Lesson = {
   when: (g) => hasBlockItem(g),
   text: (g) => {
     const b = (g.spec.blocks ?? []).find((x) => x.item && (g.d.state.player.inventory[x.item] ?? 0) > 0);
-    return `Press {build} to hold ${b ? definite(b.name) : "a block"}. {attack} places it.`;
+    return `Press {build} to hold ${b ? definite(b.name) : "a block"}, then {attack} to place it.`;
   },
   done: (_g, t) => saw(t, "block_placed"),
 };

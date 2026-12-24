@@ -26,7 +26,7 @@ describe("death line", () => {
     run(g, 2);
     knockDown(g, spawnEnemy(g, "mill_rat", g.player.x + 2, g.player.y, false)!);
     expect(g.state.mode).toBe("dead");
-    expect(g.state.deathText).toBe("A Mill Rat knocked you down on the Marsh Road. Strike between its attacks.");
+    expect(g.state.deathText).toBe("A Mill Rat knocked you down on the Marsh Road. Wait until it has attacked, then hit it.");
     expect(g.state.deathText).not.toContain("Unread");
   });
 
@@ -34,7 +34,7 @@ describe("death line", () => {
     const g = inRegion("marsh_road");
     run(g, 2);
     knockDown(g, spawnEnemy(g, "paper_wraith", g.player.x + 4, g.player.y, false)!, "shot");
-    expect(g.state.deathText).toMatch(/^A Paper Wraith shot you down on the Marsh Road\. Step off its aim line/);
+    expect(g.state.deathText).toMatch(/^A Paper Wraith shot you down on the Marsh Road\. You can step out of the line it aims along/);
   });
 
   it("keeps the model's lose text in the region of the boss it names while that boss's fight is on", () => {
@@ -70,7 +70,7 @@ describe("death line", () => {
     const g = inRegion("lowmarsh");
     run(g, 2);
     hurtPlayer(g, 9999, { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
-    expect(g.state.deathText).toBe("The spikes knocked you down in Lowmarsh Village. Go around the spikes, or dash over them.");
+    expect(g.state.deathText).toBe("The spikes knocked you down in Lowmarsh Village. Spikes hurt when you touch them, so go around.");
     run(g, 70);
     run(g, 1, { ui: { type: "respawn" } });
     expect(g.state.mode).toBe("playing");
@@ -98,7 +98,7 @@ describe("death line", () => {
     };
     const named = timed(BOSS_LOSE);
     expect(named.mode).toBe("lost");
-    expect(named.text).toMatch(/^Time ran out\./);
+    expect(named.text).toMatch(/^You ran out of time\./);
     expect(named.text).not.toContain("Unread");
     expect(timed("The tide came in before you rang the bell. Run straight for the Bell Tower.").text).toBe("The tide came in before you rang the bell. Run straight for the Bell Tower.");
   });

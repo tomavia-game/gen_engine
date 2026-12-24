@@ -51,7 +51,7 @@ export function cast(g: Game): string {
   const p = g.player;
   d.line = { state: "wait", x: w.x, y: w.y, px: p.x, py: p.y, biteAt: g.d.playTime + wait, endAt: g.d.playTime + wait + NEEDS.biteWindow };
   g.emit({ t: "fish", state: "cast", item: rod.item });
-  g.hint("fishing", "Press {interact} when it bites.");
+  g.hint("fishing", "Press {interact} when a fish bites.");
   return "";
 }
 

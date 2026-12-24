@@ -37,13 +37,13 @@ export const SURVIVAL_GATES: Record<string, GateImpl> = {
 export const SURVIVAL_ITEM_KINDS: Record<string, ItemKindImpl> = {
   tool: {
     gain: (g, item) => {
-      g.hint(`tool:${item.ref}`, `You have ${indefinite(item.name)}. Just hit things: the best tool you carry is used for you.`);
+      g.hint(`tool:${item.ref}`, `You have ${indefinite(item.name)}. You don't have to select a tool, because the best one you carry is always used.`);
       return true;
     },
   },
   block: {
     gain: (g, item) => {
-      g.hint("block_item", `${item.name} can be placed: {build}.`);
+      g.hint("block_item", `You can place ${item.name}. Press {build} to start.`);
       return true;
     },
   },

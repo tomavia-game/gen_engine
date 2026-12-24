@@ -220,7 +220,7 @@ export function offerExtras(g: Game, qd: Quest): string[] {
   for (const r of qd.mission?.rep ?? []) {
     const f = g.spec.factions?.find((x) => x.id === r.faction);
     if (!f || !r.n) continue;
-    out.push(r.n > 0 ? `Goodwill with ${definite(f.name)}` : `Bad blood with ${definite(f.name)}`);
+    out.push(r.n > 0 ? `${capitalize(definite(f.name))} will like you more` : `${capitalize(definite(f.name))} will like you less`);
   }
   return out;
 }

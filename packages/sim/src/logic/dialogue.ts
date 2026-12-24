@@ -17,7 +17,7 @@ export function interactNpc(g: Game, npc: Entity): void {
   if (g.d.state.mode !== "playing") return;
   if (def.dialogue && g.spec.dialogues.some((d) => d.id === def.dialogue)) startDialogue(g, def.dialogue, npc.ref, at);
   else if (def.shop.length) openShop(g, npc.ref);
-  else g.emit({ t: "toast", text: `${def.name} nods.` });
+  else g.emit({ t: "toast", text: `${def.name} has nothing to say.` });
   updateQuests(g);
 }
 

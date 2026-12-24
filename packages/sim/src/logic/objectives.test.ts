@@ -294,7 +294,7 @@ describe("defend counts only while the target is under attack, and can be lost (
     expect(t.hp).toBe(t.maxHp);
     expect(qd(g).stage).toBe(0);
     expect(qd(g).timer).toBeLessThan(0.1);
-    expect(ev.some((e) => e.t === "toast" && e.text === "The Core Pylon fell. Defend it again.")).toBe(true);
+    expect(ev.some((e) => e.t === "toast" && e.text === "The Core Pylon was destroyed. Defend it again.")).toBe(true);
   });
 
   const fell = (g: Game) => {
@@ -317,7 +317,7 @@ describe("defend counts only while the target is under attack, and can be lost (
     });
     const ev = fell(g);
     expect(g.state.mode).toBe("lost");
-    expect(ev.some((e) => e.t === "toast" && e.text.startsWith("The Core Pylon fell. Defend it again"))).toBe(false);
+    expect(ev.some((e) => e.t === "toast" && e.text.startsWith("The Core Pylon was destroyed. Defend it again"))).toBe(false);
     expect(ev.some((e) => e.t === "end" && e.result === "lost" && e.text === text)).toBe(true);
   });
 

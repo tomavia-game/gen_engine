@@ -94,8 +94,8 @@ describe("side jobs, the tutorial and vehicle hints follow the vehicle (#90)", (
 
   it("the driving lesson says get on and get off for an animal", () => {
     const lesson = (g: Game) => lessonsFor(g).find((l) => l.about === "drive")!.text(g);
-    expect(lesson(game(null, all("mount")))).toContain("to get on. {exit} to get off.");
-    expect(lesson(game(null))).toBe("Press {interact} beside a bike to get on. {exit} to get off.");
+    expect(lesson(game(null, all("mount")))).toContain("to get on, and press {exit} to get off.");
+    expect(lesson(game(null))).toBe("Press {interact} beside a bike to get on, and press {exit} to get off.");
     const cars = game(null, (s) => (s.vehicles = s.vehicles!.filter((v) => v.kind !== "bike")));
     expect(lesson(cars)).toBe("Press {interact} beside a car to get in. {exit} to get out.");
   });
@@ -108,8 +108,8 @@ describe("side jobs, the tutorial and vehicle hints follow the vehicle (#90)", (
       rideAt(g, ref, 40, 98);
       return (g.drainEvents().find((e) => e.t === "hint" && e.about === "drive") as { text: string } | undefined)?.text ?? "";
     };
-    expect(hint("sedan")).toMatch(/\{interact\} gets you out\.$/);
-    expect(hint("test_cart")).toMatch(/\{interact\} gets you off\.$/);
-    expect(hint("test_horse")).toMatch(/\{interact\} gets you off\.$/);
+    expect(hint("sedan")).toMatch(/\{interact\} to get out\.$/);
+    expect(hint("test_cart")).toMatch(/\{interact\} to get off\.$/);
+    expect(hint("test_horse")).toMatch(/\{interact\} to get off\.$/);
   });
 });

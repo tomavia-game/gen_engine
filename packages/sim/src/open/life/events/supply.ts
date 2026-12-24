@@ -84,5 +84,5 @@ export const SUPPLY_DROP: EventImpl = {
     return sentence(`A supply crate came down ${whereFrom(g, ev.x, ev.y)}. Get to it${rivals}`);
   },
   doneText: () => "You got the supply crate.",
-  missedText: (g: Game, ev) => (ev.st === "taken" && ev.s.who ? `The ${enemyPlural(g, ev.s.who)} got the crate.` : "Nobody came for the crate in time; it is gone."),
+  missedText: (g: Game, ev) => (ev.st === "taken" && ev.s.who ? `The ${enemyPlural(g, ev.s.who)} got the crate.` : "The supply crate is gone."),
 };

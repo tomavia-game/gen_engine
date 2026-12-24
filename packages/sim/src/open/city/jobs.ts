@@ -113,8 +113,8 @@ export function endJob(g: Game, how: "stopped" | "done" | "failed", why = ""): v
   d.run = null;
   d.cd = JOBS.cooldown;
   const name = job?.name ?? run.job;
-  const tally = run.done ? ` ${run.done} done, ${run.earned} earned.` : "";
-  const text = how === "failed" ? `${name} failed: ${why}${tally}` : `${name} over.${why ? ` ${why}` : ""}${tally}`;
+  const tally = run.done ? ` You completed ${run.done} and earned ${run.earned}.` : "";
+  const text = how === "failed" ? `${name} failed: ${why}${tally}` : `${name} finished.${why ? ` ${why}` : ""}${tally}`;
   g.emit({ t: "job", job: run.job, state: how === "failed" ? "failed" : "done", pay: 0, text: text.trim() });
   g.d.guideDirty = true;
 }

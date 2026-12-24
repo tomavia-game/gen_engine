@@ -38,7 +38,7 @@ describe("how lines of the new objectives and steps", () => {
   it("the systems' lines replace the placeholders the guide started with", () => {
     expect(howLine("job", ctx(g))).toMatch(/\{option\}/);
     expect(howLine("buy", ctx(g))).toMatch(/\{option\}/);
-    expect(howLine("discover", ctx(g, { type: "discover", ref: "secret" }))).toMatch(/glint/);
+    expect(howLine("discover", ctx(g, { type: "discover", ref: "secret" }))).toMatch(/something shiny/);
     expect(howLine("discover", ctx(g, { type: "discover", ref: "" }))).toMatch(/marker/);
   });
 
