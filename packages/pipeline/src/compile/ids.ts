@@ -38,6 +38,18 @@ export class IdTable {
     return this.ids.length;
   }
 
+  exact(ref: unknown, within?: readonly string[]): string {
+    const r = String(ref ?? "").trim();
+    if (!r) return "";
+    const ok = (id: string) => !within || within.includes(id);
+    if (this.nameOf.has(r) && ok(r)) return r;
+    for (const key of [r, r.toLowerCase(), slug(r, "")]) {
+      const hit = this.alias.get(key);
+      if (hit && ok(hit)) return hit;
+    }
+    return "";
+  }
+
   /**
    * Resolve a reference. Returns "" when nothing is close enough. `within`
    * restricts candidates (for example landmarks of one region).
@@ -46,12 +58,9 @@ export class IdTable {
     const r = String(ref ?? "").trim();
     if (!r) return "";
     const ok = (id: string) => !within || within.includes(id);
-    if (this.nameOf.has(r) && ok(r)) return r;
+    const known = this.exact(r, within);
+    if (known) return known;
     const s = slug(r, "");
-    for (const key of [r, r.toLowerCase(), s]) {
-      const hit = this.alias.get(key);
-      if (hit && ok(hit)) return hit;
-    }
     let best = "";
     let bestScore = minScore;
     for (const id of this.ids) {

@@ -2307,7 +2307,7 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** `packages/verify/src/dynamic/`: `bot.ts` reads `SimState.sealFoes`, tries each foe in the room, and climbs to the ledge nearest a flyer (`perchUnder` in `nav-side.ts`) and jumps and strikes from there (not in `side_linear` regions: it made the stored `oasis-keepers` easier to reach its boss in, and the balance pass then eased that boss less than published); a trial goes on while the body climbs or falls; `brain.ts` puts every hunt through `ensure`.
 - **Check:** `packages/verify/src/dynamic/sealed-room.test.ts`: on world seeds 1 to 4 the mid bot now gets from the start to the last region, where the old code stops in Hydro Bay on all four; one case each for the long ladder, the hanging foe and the hunt.
 - **Rule:** a time limit on a trial ends a hop that has stopped, not one that is still on its way.
-- **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too. (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
+- **Not covered:** (1) a `defeat` stage counts only kills made after it begins, and enemies do not come back. On world seed 23758 the player kills both Bloom Brutes on the way to the Grav Boots, then is asked to defeat one, and the guide has no target. A person is stuck there too (since fixed: "a step asked for foes that were already dead" below). (2) A flyer can hover out of reach of a hero whose aim is `facing` (shots go level). In the ladder's first run of this game the last Welder Drone of Cargo Shaft's ambush hangs 4 to 5 tiles above the highest ledge, at the edge of the hero's jump, and the room stays shut. (3) On world seed 7920 the bot and the Shield Drones of Med Lab hold each other off at a two-tile step, three tiles apart, until the softlock limit.
 
 ### #335: the test player could not climb a ladder through a door it holds the card for
 
@@ -2385,3 +2385,23 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/text/lowered-count.test.ts`.
 - **Rule:** a number the game changes is changed wherever the game says it, and "removed" is said only of what is gone.
 - **Not covered:** the item text still says the photos open the road to Hidden Valley, which waits for the Rhino Map. "Owls at Night Camp" still asks for hidden stashes. The written eagle step of that build was not kept, so the test rebuilds it from the change line.
+
+### (no issue yet): a second press on a switch shut the room the player had opened
+
+- **Seen in:** Hollow Orbit (`derelict-nine`), rebuilt; severity major; area sim
+- **Symptom:** the player presses the switch that opens a sealed room, presses it again (or a stray shot hits it), and the door shuts.
+- **Root cause:** every switch toggles its flag. A switch the generator places to open a door (`_lever_`, `_seal_`, `_short_` flags, or a flag gate nothing else sets) has only one use, and the off state only takes back what the player earned.
+- **Fix:** from simulation version 4 (`SIM_SWITCH_STAYS`) such a switch of a regional game stays on while its flag is set (`staysOn`, `packages/sim/src/objects/index.ts`). A switch written in the spec, or counted by an `activate` stage, still turns off.
+- **Check:** `packages/sim/src/objects/switch-stays.test.ts`: a second press and a shot leave the door open; at versions 1 and 3 both still shut or open it.
+- **Rule:** a way the player opened never closes behind a press that has no other purpose.
+- **Not covered:** a switch written in the spec can still shut a door it opened, because a puzzle may want that.
+
+### (no issue yet): a step asked for foes that were already dead
+
+- **Seen in:** Hollow Orbit (`derelict-nine`), rebuilt, world seed 23758; severity blocker for a player who fights everything; area compile and sim
+- **Symptom:** the main quest says "Defeat the Bloom". Both Bloom Brutes are already dead, the step stays at 0 of 1, the guide has no target, and the boss The Bloom comes only in a further step that compile added.
+- **Root cause:** two faults. (1) A reference that may be an enemy or a boss was matched loosely against the enemies before it was matched exactly against the bosses, so `the_bloom`, the boss's own id, became `bloom_brute`; compile then found no step for the final boss and added one. Regions and landmarks, characters and objects, landmarks and objects, and vehicles and enemies had the same order. (2) A `defeat` stage counts only what falls after it begins, and placed foes do not come back.
+- **Fix:** (1) an exact id or name of either kind wins before a loose match of the first (`IdTable.exact` in `compile/ids.ts`, `eitherOf` in `compile/logic.ts`). (2) From simulation version 4 (`SIM_DEFEAT_LEFT`), when fewer are left than a stage asks for and nothing can send more, the ones beaten before it count (`packages/sim/src/logic/foes-left.ts`).
+- **Check:** `packages/pipeline/src/compile/refs.test.ts` (the old code gives `root_warden`, `bloom_brute`, then an added `the_bloom` step), `packages/sim/src/logic/foes-left.test.ts`, and `packages/verify/src/dynamic/foes-left.test.ts` on world seed 23758: version 3 stays on the step, version 4 passes it.
+- **Rule:** a name that is exactly one thing's own is never read as another's; a step never asks for more than the world still holds.
+- **Not covered:** where a conversation can send the same foe, the stage still counts only new kills, so it can still wait. Open worlds are unchanged.
