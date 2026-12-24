@@ -492,5 +492,101 @@
     "existing": null,
     "body": "## What the player sees\nA sign in Kaede Village says \"East: Maple Pass\". The only exit to it is in the north wall, and the guide says \"Take the north exit\".\n\n## Evidence\n- `tribute_shrine_sign` text in the spec; exit `to_maple_pass` at (28,0) in the built world.\n\n## Reproduce\nRed Maple Pass, https://gen-engine-ten.vercel.app/g/p3ujdcwhd7pjtvrf , seed 1356509552, bundle `docs/study/2026-12-23/bundles/ronin-bridge.json`. Read the sign by the Tribute Shrine.\n\n## Expected\nSigns agree with the map, or give no compass direction.\n\n## Cause\nThe model writes the sign before the map exists. I searched `packages/verify/src` and found no check of compass words against the built world.\n\n## Why the build did not catch it\nThere is no such check.\n\n## What a fix must show\nA check that compares \"<direction>: <region>\" in signs with the exit's side and rewrites the text; this bundle flagged.",
     "number": 320
+  },
+  {
+    "key": "f-ramen-run-01",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "Round F: Lantern Broth is a cooking game with no cooking: no bowl, no customers, no days, and the creator is not told",
+    "seen": [
+      "ramen-run-01"
+    ],
+    "games": [
+      "ramen-run"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe prompt asks to gather ingredients each day, cook the bowls people ask for and earn coins. In the game nothing is ever cooked. There is no bowl item, no pot, no customer and no second day. The player opens chests until the list is full, then talks to the critic and reads \"You cooked the festival bowl\". The only \"served bowl\" is handing the noodles from the crate back to Grandpa Taro, who stands five tiles away. None of the three change lines mentions it.\n\n## Evidence\n- The main quest is talk, deliver noodles, collect 3 eggs, collect kelp, collect fish, reach the table, talk (`spec.quests[0]`). No item is a bowl. The eggs, kelp and fish are never handed to anyone.\n- `repro/talk.ts`, last step: Saffron says \"Bring your bowl to the Critic's Table. I am curious to taste it.\" and the game is won in that conversation, mode `won`.\n- `docs/study/2026-12-23/img/ramen-run-06-victory-no-cooking.webp`: the win card after 1:38 of play.\n- The title, goal, tagline, intro, item texts and toasts all speak of cooking and serving.\n- `Job.changes` and the sheet's notice say nothing about it (`docs/study/2026-12-23/data/ramen-run/job.json`).\n\n## Reproduce\nLantern Broth, https://gen-engine-ten.vercel.app/g/iipb5bdgcp8g4t6h , seed 1575145724, bundle `docs/study/2026-12-23/bundles/ramen-run.json`. Play to the end, or run `repro/talk.ts`.\n\n## Expected\nA bowl is made from ingredients at the stall and handed to the person who asked for it, at least once per customer and once for the critic. If the engine cannot do that in this kind of game, the sheet says so before the creator pays.\n\n## Cause\nConfirmed in code for the silence, and by reading the vocabulary for the gap.\n- Cooking (`recipes`, stations, the `hunger` feature) exists only in open worlds. A regional game has no cook or craft stage. A conversation or a rule can take items and give one (`take_item`, `give_item`), which would do for a bowl, and nothing in this spec uses it.\n- `packages/pipeline/src/stages/unsupported.ts`: `PARTIAL` has one entry, for mysteries. Nothing covers cooking or running a shop, so `partialNotice` returns \"\".\n- `packages/pipeline/src/text/loops.ts` (`loopLines`) knows two missing loops, new rooms per run and a choice per room.\n\n## Why the build did not catch it\nThe checklist line \"You serve bowl orders for regulars as quests across the harbour\" was given the check `min_quests 3`, which counts quests. \"There is no boss; the finale is carrying the bowl\" is `manual`, which always passes. No check asks whether a verb in the title and goal (\"cook\", \"serve\") is something the player does.\n\n## What a fix must show\n- This prompt either gets a stage that takes the ingredients and gives a bowl, then a deliver stage for it, or a plain notice on the sheet and a line in `Job.changes`.\n- A test on this bundle: the text says cook and serve, no stage takes the eggs, kelp or fish, and the check fails.",
+    "number": 321
+  },
+  {
+    "key": "f-ramen-run-03",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: Lantern Broth still warns of Gull Pests and Grumpy Goats that were taken out, and two of its four new pictures were painted for them",
+    "seen": [
+      "ramen-run-03"
+    ],
+    "games": [
+      "ramen-run"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe done page says \"the Grumpy Goat and three other creatures that could hurt you were taken out\". Directly below, \"How it looks\" says \"such as Grumpy Goat when hit\" and \"Made 4 new pictures for this game: Grumpy Goat, Captain Wren, Farmer Juno and 1 more\"; the one more is the Puddle Frog, also taken out. In play the pier's banner says \"Watch for Gull Pests.\", Captain Wren says \"sprint past the Gull Pests\" and Farmer Juno says \"Watch for Grumpy Goats, cook.\" There are none. Meanwhile Grandpa Taro has a library picture that does not fit him at all (ramen-run-04).\n\n## Evidence\n- `docs/study/2026-12-23/img/ramen-run-07-done-page.webp`, `docs/study/2026-12-23/img/ramen-run-04-wren-gull-pests.webp`.\n- Four `enemy.unused` and four `text.promise_unkept` warnings in `inspect.md`. `assets.json`: `gen:enemy:grumpy_goat`, `gen:enemy:puddle_frog`.\n- The taking out itself is right and honest: the prompt says no fighting. But the plan card the creator approved a minute earlier promised \"dodging grumpy goats\" and \"slip past swooping gulls and pinching crabs\" (`plan-0.json`).\n\n## Reproduce\nLantern Broth, https://gen-engine-ten.vercel.app/g/iipb5bdgcp8g4t6h , seed 1575145724, bundle `docs/study/2026-12-23/bundles/ramen-run.json`. `repro/leftover.ts` runs the ladder's tidy step and the text pass on the shipped spec.\n\n## Expected\nA creature that is taken out leaves the spec, the text and the picture list. The plan of a game without fighting does not promise creatures that hurt.\n\n## Cause\nConfirmed in code, three parts:\n1. `calmPeace` (`packages/pipeline/src/stages/calm.ts`) empties the regions and leaves the enemies' entries \"for the prune of what nothing names\". It runs at compile. The prune, `tidyLeftovers` (`stages/leftovers.ts`), only removes enemies that were placed in the spec a ladder step started from, so these are never pruned (`usedBefore`). `goneNames` therefore finds nothing gone, and the art step still sees four enemies that need pictures.\n2. With the entries removed by hand the lines still stay: `namesPhrase` (`packages/verify/src/text.ts`) matches \"Gull Pest\" and not \"Gull Pests\".\n3. The `enemy` detector finds all four lines as certain, but it is not in `MECHANIC_REPAIR_ON` (`packages/pipeline/src/text/mechanics.ts`). With it on, all four are dropped and what is left reads well.\n\n## Why the build did not catch it\n`enemy.unused` and `text.promise_unkept` are warnings, and the visual plan counts states per enemy entry, placed or not.\n\n## What a fix must show\n- After `calmPeace` the spec has no unplaced enemy, no picture is made for one, and the done page does not name one as drawn.\n- A test on this bundle: no line names a creature the world does not hold, in singular or plural.\n- Related: #50 (text promises), #61 (where the pictures go).",
+    "number": 322
+  },
+  {
+    "key": "f-ramen-run-05",
+    "owner": "",
+    "area": "sim",
+    "severity": "minor",
+    "title": "Round F: in Lantern Broth the kelp that needs the Swim Ring can be picked up without it: a gate on a pickup does nothing",
+    "seen": [
+      "ramen-run-05"
+    ],
+    "games": [
+      "ramen-run"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nCaptain Wren's part of the story is the Swim Ring: \"Swim there\". The Sea Kelp lies on a dry boardwalk and is taken by walking over it, ring or no ring. The ring's chest is never needed, nor is a word with Wren.\n\n## Evidence\n- Spec: `kelp_pickup` has `gate: { kind: \"ability\", ref: \"swim\" }`. `repro/skip.ts`: the kelp is collected with an empty bag, and the quest moves on.\n- Every bot run and the scripted player took it without the ring. `docs/study/2026-12-23/img/ramen-run-05-kelp-on-the-boards.webp`.\n- Of 156 stored specs I read, 6 have a gated pickup: this one, `museum-night`, `flooded-mine` and three smoke results (two of them open worlds).\n\n## Reproduce\nLantern Broth, https://gen-engine-ten.vercel.app/g/iipb5bdgcp8g4t6h , seed 1575145724, bundle `docs/study/2026-12-23/bundles/ramen-run.json`. `repro/skip.ts`, or walk to the kelp.\n\n## Expected\nA gated pickup cannot be taken until its gate is met, and says what it needs. If a pickup cannot carry a gate, compile puts the item in a chest that can, or in water.\n\n## Cause\nConfirmed in code. `spawnObject` in `packages/sim/src/objects/index.ts` returns `spawnPickup(g, item, x, y, 1)` for a pickup before it reads `props.gate ?? def.gate`, and `updatePickup` tests distance only. The skeleton prompt invites the gate (\"doors and gated objects carry a gate\"). The missing water is a second matter, close to #105 and #244.\n\n## Why the build did not catch it\nThe bots take the item and win, which reads as success. No check asks whether an ability the story hands out is ever needed.\n\n## What a fix must show\n- A sim test: a pickup with an unmet ability gate stays; with the ability it is taken.\n- It changes stored games, so it belongs behind the next `SIM_VERSION`, with the replay gate.",
+    "number": 323
+  },
+  {
+    "key": "f-ramen-run-09",
+    "owner": "",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "Round F: Lantern Broth contradicts itself on prices, places and directions, and a banner stops mid-name",
+    "seen": [
+      "ramen-run-09"
+    ],
+    "games": [
+      "ramen-run"
+    ],
+    "existing": null,
+    "body": "## What the player sees\n- The shop sells the Big Basket for 10 coins; its own text on the same row says \"for 20 Coins\".\n- Farmer Juno: \"Find 3 Farm Eggs in the Kettle Harbour area for me. They are hidden in hay at Clover Farm.\" One egg is in a chest in the harbour town; none is in hay.\n- The Tide Caves banner: \"Catch the Silver Fish at the Silver Fish\".\n- The Harbour Sign: \"East: Clover Farm for eggs. South: Gull Pier for kelp.\" All four exits are in the north wall (#320).\n- Taro repeats \"Bring the Fresh Noodles\" to the end of the game, long after he has them (#138).\n\n## Evidence\n- `docs/study/2026-12-23/img/ramen-run-02-shop-stove-is-a-key.webp`, `docs/study/2026-12-23/img/ramen-run-03-harbour-sign.webp`, `docs/study/2026-12-23/img/ramen-run-01-archer-grandpa-stale-line.webp`.\n- `items[6].desc` against `npcs[1].shop[1].price`; `regions[3].intro`; exits at y 0 in `repro/map.ts`.\n\n## Reproduce\nLantern Broth, https://gen-engine-ten.vercel.app/g/iipb5bdgcp8g4t6h , seed 1575145724, bundle `docs/study/2026-12-23/bundles/ramen-run.json`. Talk to Mabel, Juno and Taro, and read the sign.\n\n## Expected\nText agrees with the shop, the map and the step the player is on, and no line is cut.\n\n## Cause\n- Price: I found no check in `packages/verify/src` (`mechanics.ts`, `promises.ts`, `text.ts`) that reads a number of coins in an item's text against the shop row. Which step made them differ is not known.\n- Banner: 77 characters with a limit of 80 (`packages/verify/src/text.ts`, `regions[i].intro`); \"Spring.\" did not fit. That a clip cut it is a guess that fits the numbers. #93 fixed such cuts elsewhere.\n- Juno: which step wrote \"in the Kettle Harbour area\" is not known.\n\n## Why the build did not catch it\n`plainTextIssues` returns nothing on this spec.\n\n## What a fix must show\n- A check for \"for N coins\" against the shop, repaired from the shop's price.\n- A shortened banner ends at a sentence, not inside a landmark's name.",
+    "number": 324
+  },
+  {
+    "key": "f-ramen-run-10",
+    "owner": "",
+    "area": "sim",
+    "severity": "polish",
+    "title": "Round F: the knock-down card tells a cook with no dash to \"dash over\" the spikes",
+    "seen": [
+      "ramen-run-10"
+    ],
+    "games": [
+      "ramen-run"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nIn the Tide Caves the card reads \"The spikes knocked you down in the Tide Caves. Go around the spikes, or dash over them.\" Suki can walk and sprint. No item in the game gives a dash.\n\n## Evidence\n- `docs/study/2026-12-23/img/ramen-run-08-dash-over-them.webp`. `player.abilities` is `[\"sprint\"]`; the ability items are magnet, swim and light.\n- The scripted player fell here by walking along the lower row of spikes. A person sees them and has a lane two tiles wide.\n\n## Reproduce\nLantern Broth, https://gen-engine-ten.vercel.app/g/iipb5bdgcp8g4t6h , seed 1575145724, bundle `docs/study/2026-12-23/bundles/ramen-run.json`. Stand on the spikes in the Tide Caves (47 to 51, 35) until knocked down.\n\n## Expected\nThe tip names only what the player can do: \"Go around the spikes.\"\n\n## Cause\nConfirmed in code: `packages/sim/src/guide/death.ts` returns the fixed tip for every regional hazard death and does not ask `g.has(\"dash\")`.\n\n## Why the build did not catch it\nThe engine's own lines are not checked against the player's abilities; `death.test.ts` expects this sentence.\n\n## What a fix must show\nA test for each: with the dash the tip keeps it, without it the tip ends at \"Go around the spikes.\"",
+    "number": 325
+  },
+  {
+    "key": "f-ramen-run-11",
+    "owner": "",
+    "area": "worldgen",
+    "severity": "minor",
+    "title": "Round F: a puzzle on Lantern Broth's farm is only a sign in an open field: nothing to solve and nothing shut",
+    "seen": [
+      "ramen-run-11"
+    ],
+    "games": [
+      "ramen-run"
+    ],
+    "existing": null,
+    "body": "## What the player sees\nThe plan promised \"push blocks to open the hen yard\". On Clover Farm a sign in the open grass reads \"The way on answers to something in this room.\" There is no room, block, plate, switch or shut door anywhere on the farm. The eggs lie in open chests.\n\n## Evidence\n- `repro/farm.ts`: the only puzzle object on the farm is `clover_farm_sign_o2` at 57,39, on six seeds out of six.\n- The spec has the beat `puzzle` in `clover_farm`, layout `top_overworld`.\n- Three more places in stored study games are the same (`repro/signs.ts`): The Lantern Girl's Sculpture Garden and Glass Roof, and the dining room of Pearls in the Snow (17 December). Each has the sign and no block, plate or switch.\n\n## Reproduce\nLantern Broth, https://gen-engine-ten.vercel.app/g/iipb5bdgcp8g4t6h , seed 1575145724, bundle `docs/study/2026-12-23/bundles/ramen-run.json`. Walk to 57,39 on Clover Farm, or run `repro/farm.ts`.\n\n## Expected\nA puzzle beat builds a puzzle, or compile moves it to a layout that can, or it is dropped and the creator told. No sign speaks of a room or a puzzle that is not there.\n\n## Cause\nConfirmed in code. The `puzzle` case in `packages/worldgen/src/top/beats.ts` places only the sign, with the comment \"The switch or plate is placed with the gate (see the layout)\". `dungeon.ts` places them; `overworld.ts` and `town.ts` never mention puzzles. #262 is about the sign's wording where a puzzle does exist. This also bears on #296: a puzzle beat kept in open country is still no puzzle.\n\n## Why the build did not catch it\nThe world check passes, since nothing is shut. No check compares the puzzle beats of a spec with the puzzles in the built world, and no line in `Job.changes` can report it, because the beat is still in the spec.\n\n## What a fix must show\n- A worldgen test: `top_overworld` and `top_town` with a `puzzle` beat hold a mechanism that opens something, or no sign.\n- Behind the next `GEN_VERSION`: it changes stored worlds.",
+    "number": 326
   }
 ]

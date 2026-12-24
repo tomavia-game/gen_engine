@@ -9,7 +9,8 @@ Ten games on subjects and kinds the earlier rounds did not cover, made on the li
 | pharaoh-tiles | children's puzzles about Egypt | "The Scribe and the Sun" | 279 s, $1.07 | yes |
 | museum-night | stealth heist with a last choice | "The Lantern Girl" | 135 s, $1.22 | no: looped at a plate, stage 4 of 8 |
 | ronin-bridge | feudal Japan, spare the boss or not | "Red Maple Pass" | 173 s, $0.59 | no: scripted player lost to the boss, 4 of 5 stages |
-| white-cell, ramen-run, engine-nine, palm-castaway, savanna-lens | | to be made | | |
+| ramen-run | a cosy ramen cook in a harbour town | "Lantern Broth" | 144 s, $1.24 | from a saved state only: looped at a plate, step 5 of 7 |
+| white-cell, engine-nine, palm-castaway, savanna-lens | | not made on the live site: its browser check turned the harness away on the second game (24 December, 00:09 UTC). Made with the same pipeline and models by the `pipeline-smoke` workflow instead, on the fixed code | | |
 
 ## Who fixes what
 

@@ -1,0 +1,16 @@
+{
+  "id": "iipb5bdgcp8g4t6h",
+  "title": "Lantern Broth",
+  "tagline": "Gather ingredients, cook ramen bowls and win over the critic at the harbour festival.",
+  "synopsis": "You are Suki, a young cook who has taken over Grandpa Taro's ramen stall in Kettle Harbour. Serve bowls for regulars, gather noodles, eggs, kelp and Silver Fish across the harbour, then carry the festival bowl to Madame Saffron in Lantern Square.",
+  "view": "top",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/iipb5bdgcp8g4t6h/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/iipb5bdgcp8g4t6h/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/iipb5bdgcp8g4t6h/a/cbec6fd05d-titlecard.jpg",
+  "published": true,
+  "createdAt": 1798070795803,
+  "difficulty": "relaxed",
+  "contentVersion": 1
+}
