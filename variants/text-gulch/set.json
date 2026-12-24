@@ -5,8 +5,8 @@
   "base": { "path": "docs/study/2026-12-16/bundles/dry-gulch.json" },
   "title": "Dust and Iron",
   "variants": [
-    { "key": "A", "label": "The first text", "note": "This is the text the game was first written with, and every message, card and hint is shown. It has 2,782 words.", "patch": { "meta": { "text": { "voice": "plain", "density": "full" } } } },
-    { "key": "B", "label": "Old words, paced", "note": "The same words. The game now says one thing at a time and skips what you already did." },
+    { "key": "A", "label": "The first text", "note": "This is the text the game was first written with, 2,782 words. Railhead Yards has more fights than in C to F.", "patch": { "meta": { "text": { "voice": "plain", "density": "full" } } } },
+    { "key": "B", "label": "Old words, paced", "note": "The same words, but the game says one thing at a time. Railhead Yards has more fights than in C to F." },
     { "key": "C", "label": "Plain", "note": "People speak plainly in whole sentences, and story jobs say why they matter. It has 1,126 words; A and B have 2,782.", "spec": "c.json" },
     { "key": "D", "label": "Fewest words", "note": "There is no opening line, job cards have only a title, and people say one or two short sentences. It has 762 words.", "spec": "d.json" },
     { "key": "E", "label": "Gruff", "note": "People are hard on each other and lay blame. New city games get this voice unless you choose one. It has 1,107 words.", "spec": "e.json" },
