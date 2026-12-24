@@ -4,13 +4,13 @@
   "rows": [
     {
       "key": "A",
-      "label": "As it is today",
+      "label": "The old handling",
       "gameId": "v2ux4xgn78pjyim1",
       "outcome": "proved",
-      "seconds": 41,
+      "seconds": 79,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.61, damage x0.18 (average player: ok, usually won at try 2)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
       ]
     },
     {
@@ -18,10 +18,10 @@
       "label": "Heavy and deliberate",
       "gameId": "vvi7mvv0svir2qhu",
       "outcome": "proved",
-      "seconds": 41,
+      "seconds": 71,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 1 and had 9 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.45, damage x0.4 (average player: ok, usually won at try 1)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.48, damage x0.14 (average player: ok, usually won at try 1.5)"
       ]
     },
     {
@@ -29,21 +29,23 @@
       "label": "Fast and loose",
       "gameId": "v3dbi80drblaa9de",
       "outcome": "proved",
-      "seconds": 25,
+      "seconds": 30,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 1 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.86, damage x0.33 (average player: ok, usually won at try 1)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 1 and had 9 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.25, damage x0.17 (average player: ok, usually won at try 1)"
       ]
     },
     {
       "key": "D",
       "label": "Careful and precise",
       "gameId": "vs2iisl9j6g095s7",
-      "outcome": "proved",
-      "seconds": 26,
+      "outcome": "not_proved",
+      "seconds": 24,
+      "codes": [
+        "playtest.open_mission_timeout"
+      ],
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 1 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.46, damage x0.15 (average player: ok, usually won at try 1)"
+        "The re-verified game would not ship: playtest.open_mission_timeout: Mission \"The Glass Queen\" (m6_finale, finale, seed 7307) was not finished within 436.1s of play; the bot was at Nightjar"
       ]
     },
     {
@@ -51,10 +53,10 @@
       "label": "Running and vaulting",
       "gameId": "v95ymf7hjwmx4mr8",
       "outcome": "proved",
-      "seconds": 30,
+      "seconds": 46,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 1 and had 4 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.32, damage x0.16 (average player: trivial, usually won at try 1)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 1 and had 10 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.35, damage x0.22 (average player: ok, usually won at try 1)"
       ]
     },
     {
@@ -62,10 +64,10 @@
       "label": "Slow draw, hard kick",
       "gameId": "vrlhp4wb9dats2hw",
       "outcome": "proved",
-      "seconds": 20,
+      "seconds": 37,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.41, damage x0.16 (average player: ok, usually won at try 1.5)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 1 and had 7 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.33, damage x0.26 (average player: ok, usually won at try 1)"
       ]
     },
     {
@@ -73,10 +75,10 @@
       "label": "Natural and steady",
       "gameId": "v4afcaq068x80muj",
       "outcome": "proved",
-      "seconds": 23,
+      "seconds": 26,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 1 and had 2 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.7, damage x0.1 (average player: ok, usually won at try 1)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 1 and had 11 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.38, damage x0.33 (average player: ok, usually won at try 1)"
       ]
     }
   ]
