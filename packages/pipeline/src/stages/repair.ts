@@ -1182,7 +1182,7 @@ export const endingFix: Fix = settleFix("endings", (s, fix) => {
 /** open.companion_early: a companion joins once the story has met them (compile/open/flesh/cast.ts). */
 export const companionFix: Fix = settleFix("companions", settleCompanionTiming);
 /** open.faction_shared_member: one enemy kind belongs to one faction (compile/open/flesh/cast.ts). */
-export const factionFix: Fix = settleFix("factions", settleFactionMembers);
+export const factionFix: Fix = settleFix("factions", (s, fix) => settleFactionMembers(s, fix, false));
 /** open.district_waves: a district has no waves (compile/open/waves.ts). */
 export const wavesFix: Fix = settleFix("waves", settleDistrictWaves);
 /** open.key_early: a story key's only source is the mission that hands it out (compile/open/keysource.ts). */
@@ -1216,6 +1216,7 @@ const SETTLE_FIXES: [string, Fix][] = [
   ["open.ending_unreachable", endingFix],
   ["open.companion_early", companionFix],
   ["open.faction_shared_member", factionFix],
+  ["open.law_foe", factionFix],
   ["open.district_waves", wavesFix],
   ["open.key_early", keySourceFix],
   ["city.job_unnamed", jobRefFix],
@@ -1493,6 +1494,7 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "open.ending_unreachable", fix: endingFix, line: "The choice that decides the ending is now a step of a story mission, so every ending can be reached." },
   { code: "open.companion_early", fix: companionFix, line: "A companion now joins after the mission in which you meet them." },
   { code: "open.faction_shared_member", fix: factionFix, line: "Fighters that two groups shared now belong to one group only." },
+  { code: "open.law_foe", fix: factionFix, line: "Fighters a mission asks you to beat no longer belong to the law, so beating them is no crime." },
   { code: "open.district_waves", fix: wavesFix, line: "Walking into a building no longer starts waves of enemies." },
   { code: "open.key_early", fix: keySourceFix, line: "A key the story hands out can no longer be found before the mission that gives it." },
   { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
