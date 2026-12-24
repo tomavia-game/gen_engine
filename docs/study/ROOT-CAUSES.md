@@ -2326,3 +2326,13 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** a step back only takes back what was raised. The main run won with harder numbers, so it confirms the easier ones. The line calls a boss easier only when its health or damage multiplier that ships is below 1, and says when a boss was tested at harder numbers than it ships with.
 - **Check:** `packages/verify/src/dynamic/human/stepback-eased.test.ts` (the whole check of Hollow Orbit with both confirming runs stuck) and `packages/verify/src/dynamic/stepback.test.ts`.
 - **Rule:** an easing is never undone, and what the creator reads is written from what ships.
+
+### #54, added case: open-world bosses nobody measured
+
+- **Seen in:** Engine Nine (Vex) and, by the same gap, any open world with a boss outside its missions or with two bosses; severity major; area verify
+- **Symptom:** the study's second check of Engine Nine said Vex ships untested, while the creator's line said our test player beat Vex on try 2.
+- **Root cause:** two checks, two answers. The shipped numbers (health x0.72, damage x0.1) were tested: 2 of 3 seeds won, and the check repeated on an idle machine gives the same line. On a slow machine the mid bot's own balance is cut by the clock, the test player's search then starts from the numbers as written, and it stopped after four rounds with fighting time left, untested. Two real silences were found on the way: the open-world line spoke of the last boss only, and a boss no mission run met got no measurement, no issue and no word.
+- **Fix:** a search that found only too-hard numbers goes on for as many rounds again while fighting time is left (`pressOn`, open worlds only). A boss no run met is `human.boss_unmet`, unproven, no harder than written, and named in the line, as is every earlier boss that was not tested. When the human pass does not run, no boss ships harder than written.
+- **Check:** `packages/verify/src/dynamic/open/unmet.test.ts`.
+- **Rule:** every boss in the game is either measured or named as not measured.
+- **Not covered:** the mid bot's balance of an open world still stops by the clock, so a slow machine can find other numbers than a fast one. A boss no run met is not fought from an injected situation, as a regional game's is.
