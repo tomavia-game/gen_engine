@@ -23,11 +23,11 @@ Everything is in `us-east-2`: an organization policy denies the stack's services
 |---|---|---|
 | `ci.yml` | Every push and pull request | Comment budget, docs check, typecheck, tests, Lambda bundles |
 | `deploy-aws.yml` | A push to `main` touching `packages/`, `infra/` or `library/`; manual dispatch | Builds the bundles, runs `infra/deploy.sh`, prints the outputs and the live health as annotations, commits `infra/outputs.json` |
-| `ops-request.yml` | A push to `main` that changes `infra/ops-request.json` | Deletes games, publishes old drafts, re-verifies or republishes games |
+| `ops-request.yml` | A push to `main` that changes `infra/ops-request.json` | Deletes games, publishes old drafts, re-verifies or republishes games, publishes or takes down variant sets |
 | `logs-request.yml` | A push to `main` that changes `.github/ops/logs-request.json` | Prints requested lines of the live logs into the run's log, masked and read-only |
-| `telemetry-export.yml` | Daily; a push to `main` that changes `telemetry/export-request`; manual dispatch | Folds raw play events into the files under `telemetry/` and commits them |
+| `telemetry-export.yml` | Every four hours; a push to `main` that changes `telemetry/export-request`; manual dispatch | Sends a probe play through the site, folds raw play events into the files under `telemetry/` and commits them, opens or updates one `play-data` issue per game with a serious finding, and fails when a probe sent on an earlier day never arrived |
 | `pipeline-smoke.yml` | A push that changes `packages/pipeline/smoke-request` on a branch the workflow lists; manual dispatch | Runs the real pipeline with Claude and commits the results |
-| `evals.yml` | A push that changes `evals/request`; manual dispatch | Runs each requested eval with the repository's model keys and commits the results |
+| `evals.yml` | A push that changes `evals/request`; manual dispatch | Runs each requested eval with the repository's model keys and commits the run files, not `evals/index.json`. A run is cut at 60 minutes |
 | `verify-secrets.yml` | Manual dispatch; a push that changes the workflow | Checks that the secrets exist and work, without printing them |
 | `deploy-request.yml` | A push to `v1` that changes `infra/deploy-request` | Kept for the history branch; not used for `main` |
 
@@ -35,12 +35,13 @@ Everything is in `us-east-2`: an organization policy denies the stack's services
 
 - Push each in a small push of its own. A path filter reads only the first 300 changed files of a push, so a request inside a large push may not start.
 - `evals/request` and `packages/pipeline/smoke-request` run only on the branch their `@branch <name>` line names. Comment the run lines out again in the commit that records the results: the file travels with merges, and a run costs money.
+- A round of eval runs is made on one `packages/` tree: land the code, then change nothing under `packages/` or in the library manifest until the last run is in. A clean run on newer code leaves every earlier row unranked. A request line takes `--extend` to go on with an unfinished run; the file takes `@parallel N` and `@minutes M` (the header of `evals/request` has the format). After merging results, rebuild the index with `pnpm --filter @gen/evals index`.
 - `infra/ops-request.json` acts only on what changed in the file (`infra/ops-plan.mjs`). A key left in the file does nothing on a later push; to repeat a request, first push the file without it.
 
 | File | What a change does |
 |---|---|
 | `infra/deploy-request` | A dated line redeploys the AWS stack without a code change |
-| `infra/ops-request.json` | `deleteGames` removes games and their reference cards. `publishDrafts` lists or publishes old private drafts. `republish` re-verifies the listed games (`"all"`: every published game, a check that never publishes); `republishApply` publishes what is proved; `republishMark` records the verdict for the creator; `republishSim` (named games only) brings each to the current simulation version |
+| `infra/ops-request.json` | `deleteGames` removes games and their reference cards. `publishDrafts` lists or publishes old private drafts. `republish` re-verifies the listed games (`"all"`: every published game, a check that never publishes); `republishApply` publishes what is proved; `republishMark` records the verdict for the creator; `republishSim` (named games only) brings each to the current simulation version. `publishVariants` (a list of sets, or `"all"`) says what publishing the built variants would do, and does it with `"publishVariantsApply": true`; `unpublishVariants` with `"unpublishVariantsApply": true` takes sets out of the gallery and keeps their records and files |
 | `.github/ops/logs-request.json` | `group` (`worker` or `api`), `pattern` and `minutes` choose the lines; `"record": "<job id>"` adds that job's build record. Set it to `{ "note": "...", "skip": true }` when read |
 | `telemetry/export-request` | A dated line runs the play-data export now |
 
@@ -64,15 +65,19 @@ Repository secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `ANTHROPIC_API
 
 Defaults are in `infra/stack.yaml`. `infra/deploy.sh` maps environment variables to parameters (the list is at the top of the script) and leaves an unset parameter at its current value. In CI, repository variables of the same names take effect on the next deploy.
 
+Two repository variables belong to the play-data export, not the stack: `PLAY_DATA_ISSUES` (`1` lets the export open and update issues; anything else leaves that step a dry run that lists what it would do) and `SITE_URL` (the site the probe play is sent through; the workflow holds a default).
+
 **SubQ Savant.** With the `SUBQ_API_KEY` secret the site offers a model switch and `GET /api/health` lists `"models": ["savant"]`. Delete the secret and deploy to switch it off. A Savant job measures its own pace and stretches its deadline up to the worker's limit; on a slow day it makes an open world as a regional game and says so.
 
 ## Releasing
 
 **The API goes first, then the site.** The API's request schemas are strict, so a newer site can send a field an older API refuses.
 
-1. Push to `main`. Wait for the AWS deploy and read `/api/health`: `"ok": true` and `"telemetry": true`.
+1. Push to `main`. Wait for the AWS deploy and read `/api/health`: `"ok": true`, `"telemetry": true`, and `telemetryCounts` is there.
 2. Push `infra/ops-request.json` with `"republish": "all"` and `"republishMark": false`, in a push of its own. It checks every published game on the new build and publishes nothing. Read every line of the result (the job's log; annotations show only ten). A published game that fails holds the site back until the cause is known.
-3. Deploy the site: `scripts/deploy-vercel.sh` (`--preview` for a preview), with `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` set. It deploys a `git archive` export of `HEAD`, so commit first. If the AWS outputs changed, the site must be redeployed to pick them up.
+3. When a variant set is new or was built again: build it on the released tree and commit its `built/` folder ([`variants/README.md`](../variants/README.md)), then push `infra/ops-request.json` with `"publishVariants"` naming the sets. Read the dry run, then push again with `"publishVariantsApply": true`. A variant whose built file is missing or no longer matches its set is refused.
+4. Deploy the site: `scripts/deploy-vercel.sh` (`--preview` for a preview), with `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` set. It deploys a `git archive` export of `HEAD`, so commit first. If the AWS outputs changed, the site must be redeployed to pick them up.
+5. Prove the play-data path on the live site: the four steps of "Proving the live path" in [TELEMETRY.md](TELEMETRY.md#proving-the-live-path).
 
 Before the push: the replay gate after a change to the simulation, generator, checks, bots or balance (`scripts/replay-gate.sh`), and the browser flows after a change to the site, the player or the server (`scripts/flows.sh`).
 
@@ -98,7 +103,7 @@ gh api repos/{owner}/{repo}/check-runs/<job id>/annotations --jq '.[] | "\(.path
 gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs | grep -E 'FAIL|×|Error' | head -40
 ```
 
-The deploy, ops and smoke workflows write their results as annotations, so the annotations call is usually enough.
+The deploy, ops, export and smoke workflows write their results as annotations, so the annotations call is usually enough.
 
 ## Logs and build records
 
@@ -109,6 +114,7 @@ The deploy, ops and smoke workflows write their results as annotations, so the a
 
 - Every finished game is published when its job finishes, through `publishVersion`. A failed job leaves no game, no listing and no reference card.
 - **Removing a game**: list its id under `deleteGames` in `infra/ops-request.json`. There is no unpublish button.
+- **Variant sets** are published and taken down through the same request file (`publishVariants`, `unpublishVariants`). Each variant is its own gallery game with a fixed id; publishing a rebuilt one makes its next version. A variant has no reference card and no edit token, and is left out of `"republish": "all"`, the old-drafts back-fill, and the lessons and calibration pooled from play data. A set taken down keeps its records and files; `deleteGames` with the ids the take-down prints removes them.
 - **Republishing** (`packages/server/scripts/republish.ts`, normally through the ops request): verifies a stored game again on the current build without a model call and, when asked, publishes what is proved as the next version. A game that is not proved is left exactly as it is. A republish never ships a harder number, and it keeps the simulation version the game holds unless `republishSim` names the game.
 - **Old drafts** stay private unless their creator publishes them or the owner asks for the back-fill (`packages/server/scripts/publish-drafts.ts`).
 
@@ -134,9 +140,13 @@ Only a published edit uses one of the three; every other ending gives it back. T
 
 What is collected, the privacy rules and the export are in [TELEMETRY.md](TELEMETRY.md). For an operator:
 
-- Raw batches are items in the private table, never in the bucket.
+- Raw batches are items in the private table, never in the bucket. They expire after 90 days; the committed files are the lasting record.
 - `TELEMETRY=0` on the API function stops recording. Disabling `telemetry-export.yml` stops the export.
-- Only a run on `main` writes the export's private state; a dispatch on another branch is a dry run.
+- The export runs every four hours and only on `main`: a dispatch on another branch starts a run whose job is skipped.
+- **Is play arriving?** `/api/health` carries `telemetryCounts` (batches stored, repeated and refused, today and yesterday), and the private page `/play-data` on the site (the feedback key) shows the same with the last export, the last probe, and every game's plays and worst finding.
+- **The probe.** Each run sends one marked play through the site and looks for earlier days' probes in the export. A run that fails on "a probe play sent on an earlier day never reached the export" means the path from the play page to `telemetry/` is broken.
+- **A run that stops with "the export's private position ..."** found the committed `telemetry/state.json` and the private position apart. Start the workflow by hand on `main` with its `resume` input set to `next-day`: it goes on from the day after the one in `state.json`, and what arrived later on that day is not counted.
+- **Issues.** With `PLAY_DATA_ISSUES` set to `1` the export keeps one issue per game with a serious finding, labelled `play-data`. An issue quotes the game's title and objective lines to everyone who can read the repository's issues; leave the variable unset to keep the step a dry run.
 
 ## Player feedback
 
