@@ -8,6 +8,7 @@ import { SIM_GUIDE_REACH, SIM_PLATE_BLOCK, Tile, districtAt, placeInSentence, ty
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { gateOpen, type GateSpec } from "../logic/gates";
+import { altarAskedFor } from "../logic/quests";
 import { blockHolds, blockReaches } from "../objects";
 import type { Knowledge, Placement } from "./knowledge";
 import { canGet } from "./reach";
@@ -97,7 +98,7 @@ export class Ctx {
       if (e.kind === "object") {
         const o = e.obj!;
         if (o.hidden) return false;
-        return objectUsable(p.type, o);
+        return objectUsable(p.type, o) || (p.type === "altar" && altarAskedFor(this.g, s.ref));
       }
       return true;
     }
@@ -107,7 +108,7 @@ export class Ctx {
       const o = this.memObj(p.area, s.uid) ?? {};
       const hidden = (s.props?.hidden ?? this.k.objects.get(s.ref)?.hidden ?? false) && !o.revealed;
       if (hidden || o.broken) return false;
-      return objectUsable(p.type, { ...o, flag: s.props?.flag ?? this.k.objects.get(s.ref)?.flag ?? "" });
+      return (p.type === "altar" && altarAskedFor(this.g, s.ref)) || objectUsable(p.type, { ...o, flag: s.props?.flag ?? this.k.objects.get(s.ref)?.flag ?? "" });
     }
     return true;
   }

@@ -931,6 +931,7 @@ export const SIM_GUARD_VIEW = 4;
 export const SIM_PLATE_BLOCK = 4;
 export const SIM_GUIDE_REACH = 4;
 export const SIM_BOSS_ROOM = 4;
+export const SIM_ACTIVATE_FRESH = 4;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),
