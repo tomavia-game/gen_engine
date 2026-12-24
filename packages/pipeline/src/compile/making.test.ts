@@ -70,8 +70,8 @@ describe("a game that asks the player to cook has something cooked (#321)", () =
     const { spec } = build();
     const [eggs, , fish] = main(spec).stages.slice(5, 8);
     expect(eggs!.text).toBe("Bring the Farm Egg to the Cooking Fire at the Ramen Stall");
-    expect(eggs!.then).toEqual([]);
-    expect(fish!.then).toMatchObject([{ do: "give_item", ref: "ramen_bowl" }, { do: "toast", text: "You cooked the Ramen Bowl. Bring it to Madame Saffron." }, { do: "set_flag", ref: "main_lantern_broth_choice_open" }]);
+    expect(eggs!.then).toMatchObject([{ do: "set_flag", ref: "main_lantern_broth_s6_done" }]);
+    expect(fish!.then).toMatchObject([{ do: "give_item", ref: "ramen_bowl" }, { do: "toast", text: "You cooked the Ramen Bowl. Bring it to Madame Saffron." }, { do: "set_flag", ref: "main_lantern_broth_choice_open" }, { do: "set_flag", ref: "main_lantern_broth_s8_done" }]);
     expect(main(spec).stages.at(-1)!.text).toBe("Bring the Ramen Bowl to Madame Saffron at Critic's Table");
   });
 

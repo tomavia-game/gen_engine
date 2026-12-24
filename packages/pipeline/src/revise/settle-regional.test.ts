@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parseSpec, type GameBundle, type GameSpec } from "@gen/spec";
 import { choiceNodes, finalChoices } from "@gen/verify";
 import { playFinalOption } from "@gen/verify/choice-play";
+import { decompile } from "../compile/decompile";
 import { afterTheDuel, ending } from "../compile/bosschoice.testkit";
 import { build, type RepairResult } from "../stages/repair";
 import type { confirmBalance } from "./confirm";
@@ -34,6 +35,28 @@ async function rename(b: GameBundle, from: string, to: string, confirm?: typeof 
 }
 
 const endings = (spec: GameSpec) => [0, 1].map((o) => playFinalOption(spec, finalChoices(spec)[0]!, o));
+
+const placeOwl = (archetype: string, more: Record<string, unknown>[] = []): Record<string, EditAnswer> => ({
+  revise_skeleton_fighters: () => ({ enemies: [{ id: "clockwork_owl", name: "Clockwork Owl", archetype, lookTags: "brass owl", toughness: 2, speed: 3, power: 2, aggression: 3, element: "none", flying: false, minion: "", drops: [] }, ...more] }),
+  revise_encounters: (cur) => {
+    const region = (cur.regions as { region: string; enemies: { enemy: string; weight: number }[] }[]).find((x) => x.region === "grand_galleries")!;
+    return { regions: [{ ...region, enemies: [...region.enemies, { enemy: "clockwork_owl", weight: 2 }] }] };
+  },
+});
+const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]) => {
+  const spec = build(run, sections).spec;
+  return {
+    spec, sections, rounds: 0, degraded: [], compileRepairs: [], changes: [],
+    report: { ok: true, issues: [], playtests: [{ seed: 1, outcome: "won", seconds: 60, kills: 0, damageTaken: 0, questsDone: spec.quests.map((q) => q.id), regionsVisited: spec.regions.map((q) => q.id), bossFights: {} }], balance: {}, checklist: [], ms: 0 },
+    ladder: { path: "first", fullRuns: 1, seeds: [], fixes: [], codes: new Set(), runs: [], steps: [], cut: [], authoredRegions: spec.regions.length },
+  } as unknown as RepairResult;
+};
+const addOwl = async (edits: Record<string, EditAnswer>) => {
+  const s = reviseSetup(museum.spec, "Add a clockwork owl enemy", triageOut({ areas: ["enemies"], adds: true }), edits, { balance: museum.balance });
+  const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, verify: passes });
+  expect(r.debug.path).toBe("sections");
+  return r;
+};
 
 describe("an edit of a stored regional game whose ending is broken", () => {
   it("museum-night: a rename publishes a game that Keep and Give both end, played by the bot, and the creator is told", async () => {
@@ -90,24 +113,30 @@ describe("an edit of a stored regional game whose ending is broken", () => {
   }, 600_000);
 
   it("the section path starts from the mended game too", async () => {
-    const wolf: Record<string, EditAnswer> = {
-      revise_skeleton_fighters: () => ({ enemies: [{ id: "clockwork_owl", name: "Clockwork Owl", archetype: "charger", lookTags: "brass owl", toughness: 2, speed: 3, power: 2, aggression: 3, element: "none", flying: false, minion: "", drops: [] }] }),
-    };
-    const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]) => {
-      const spec = build(run, sections).spec;
-      return {
-        spec, sections, rounds: 0, degraded: [], compileRepairs: [], changes: [],
-        report: { ok: true, issues: [], playtests: [{ seed: 1, outcome: "won", seconds: 60, kills: 0, damageTaken: 0, questsDone: spec.quests.map((q) => q.id), regionsVisited: spec.regions.map((q) => q.id), bossFights: {} }], balance: {}, checklist: [], ms: 0 },
-        ladder: { path: "first", fullRuns: 1, seeds: [], fixes: [], codes: new Set(), runs: [], steps: [], cut: [], authoredRegions: spec.regions.length },
-      } as unknown as RepairResult;
-    };
-    const s = reviseSetup(museum.spec, "Add a clockwork owl enemy", triageOut({ areas: ["enemies"], adds: true }), wolf, { balance: museum.balance });
-    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, verify: passes });
-    expect(r.debug.path).toBe("sections");
+    const r = await addOwl(placeOwl("guard"));
     expect(r.output.outcome, `${r.output.reason} ${JSON.stringify(r.debug.outside)}`).toBe("published");
     expect(r.output.changes.slice(0, 3)).toEqual([ENDING_MENDED, KEEP_ENDS, STEP]);
+    expect(r.output.changes.join(" ")).toContain("Added an enemy: the Clockwork Owl.");
+    expect(r.output.bundle!.spec.regions.find((x) => x.id === "grand_galleries")!.enemies.map((e) => e.enemy)).toEqual(["night_guard", "clockwork_owl"]);
     expect(endings(r.output.bundle!.spec)).toMatchObject([{ mode: "won", ending: KEEP }, { mode: "won", ending: GIVE }]);
     for (const [k, v] of Object.entries(r.output.bundle!.balance ?? {})) expect(v, k).toBeLessThanOrEqual(museum.balance[k] ?? 1);
+  }, 240_000);
+
+  it("a creature that fights is not added to a game that promises no fighting, and the creator reads why", async () => {
+    const r = await addOwl(placeOwl("charger"));
+    expect(r.output.outcome).toBe("unsupported");
+    expect(r.output.reason).toBe("We did not add the Clockwork Owl: your game promises no fighting, and it could hurt the player. Nothing was changed.");
+    expect(r.output.suggestions).toEqual(["Ask for someone to talk to instead."]);
+    expect(r.output.uncounted).toBe(true);
+  }, 240_000);
+
+  it("what else the edit changed is published, and the creature left out is named as not done", async () => {
+    const guard = decompile(parseSpec(museum.spec)).skeleton.enemies.find((e) => e.id === "night_guard")!;
+    const r = await addOwl(placeOwl("charger", [{ ...guard, toughness: 1, speed: 1 }]));
+    expect(r.output.outcome, `${r.output.reason} ${JSON.stringify(r.debug.outside)}`).toBe("published");
+    expect(r.output.changes).toContain("Not done: add the Clockwork Owl: your game promises no fighting, and it could hurt the player.");
+    expect(r.output.changes.join(" ")).not.toContain("Added an enemy");
+    expect(r.output.bundle!.spec.enemies.some((e) => e.name === "Clockwork Owl")).toBe(false);
   }, 240_000);
 });
 

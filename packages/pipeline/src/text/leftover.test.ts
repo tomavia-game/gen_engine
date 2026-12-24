@@ -1,14 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseSpec, type GameBundle, type GameSpec } from "@gen/spec";
+import { createSim } from "../../../sim/src/index";
+import { Button, NO_INPUT, parseSpec, type GameBundle, type GameSpec, type UiCommand } from "@gen/spec";
 import { mechanicPromiseHits, namesPhrase, plainTextIssues, quotedPriceHits, reachableStates, readableText, staticCheck, targetOf } from "@gen/verify";
 import { usedEnemies } from "@gen/verify/structure";
+import { buildWorld } from "@gen/worldgen";
 import { entityNeeds } from "../assets/offline";
 import { ineligible } from "../assets/onscreen";
 import { madeSlots, unseenSprites } from "../assets/placed";
 import { clipBanner } from "../compile/banners";
 import { compile, regionBanner } from "../compile/compile";
 import { decompile } from "../compile/decompile";
+import { withMakePromise } from "../stages/making";
 import { artSpec, peaceFix } from "../stages/promises";
 import { applyTextFixes } from "./keys";
 import { refreshText } from "./stale";
@@ -86,10 +89,12 @@ describe("Lantern Broth: creatures taken out are gone from the game and its text
 });
 
 describe("Lantern Broth: prices, places and a cut banner (#324)", () => {
-  it("covered since #320: both directions of the Harbour Sign are put right", () => {
+  it("covered since #320: both directions of the Harbour Sign are put right, and the gate asks only for what it takes (#86)", () => {
     const s = stored();
+    expect(s.regions.flatMap((r) => r.connections).filter((c) => c.to === "lantern_square").map((c) => c.gate)).toEqual([{ kind: "items", ref: "lantern_charm", n: 5 }]);
+    expect(s.objects.find((o) => o.id === "square_gate")!.gate).toEqual({ kind: "items", ref: "lantern_charm", n: 5 });
     refreshText(s, stored());
-    expect(s.objects[1]!.text).toBe("North: Clover Farm for eggs. North: Gull Pier for kelp. Lantern Square needs the Iron Stove and 5 Lantern Charms.");
+    expect(s.objects[1]!.text).toBe("North: Clover Farm for eggs. North: Gull Pier for kelp. Lantern Square needs 5 Lantern Charms.");
   });
 
   it("a price in an item's text follows the shop, whatever the balance made of it", () => {
@@ -148,5 +153,54 @@ describe("Lantern Broth: prices, places and a cut banner (#324)", () => {
     expect(taro(s).starts.at(-1)!.node).toBe("first");
     const errors = (x: GameSpec) => staticCheck(x).issues.filter((i) => i.severity === "error" && !i.fixed).map((i) => i.code);
     expect(errors(s)).toEqual([]);
+  });
+
+  it("played: the noodles are asked for until they are handed over, then the eggs, then the recipe (#138, #315)", () => {
+    const s = rebuilt();
+    const world = buildWorld(s, s.meta.seed);
+    const sim = createSim({ spec: s, world, seed: s.meta.seed, autostart: true });
+    const step = (buttons = 0, ui?: UiCommand) => sim.step({ ...NO_INPUT, buttons, ...(ui ? { ui } : {}) });
+    const quest = () => sim.state.quests.find((q) => q.id === s.win.ref)!.stage;
+    const visit = () => {
+      const npc = sim.state.entities.find((e) => e.kind === "npc" && e.ref === "grandpa_taro")!;
+      sim.inject({ pos: { x: npc.x + 0.9, y: npc.y + 0.1 } });
+      const heard: string[] = [];
+      for (let i = 0; i < 900; i++) {
+        const d = sim.state.dialogue;
+        if (!d) {
+          if (heard.length) break;
+          step(i % 8 < 4 ? Button.Interact : 0);
+          continue;
+        }
+        if (heard.at(-1) !== d.text) heard.push(d.text);
+        if (i % 30 !== 29) step();
+        else step(0, d.choices.length ? { type: "dialogue_choice", index: 0 } : { type: "dialogue_advance" });
+      }
+      for (let i = 0; i < 60; i++) step();
+      return heard.join(" ");
+    };
+    for (let i = 0; i < 60; i++) step();
+    expect(visit()).toContain("Fresh Noodles");
+    expect(visit()).toContain("Fresh Noodles");
+    expect(quest()).toBe(1);
+    sim.inject({ items: { fresh_noodles: 1 } });
+    visit();
+    expect(quest()).toBe(2);
+    expect(visit()).toBe("Find 3 Farm Eggs at Clover Farm.");
+    sim.inject({ items: { farm_egg: 3, sea_kelp: 1, silver_fish: 1 } });
+    for (let i = 0; i < 60; i++) step();
+    expect(visit()).toContain("Which recipe will you cook for her?");
+    expect(visit()).toBe("Reach the Critic's Table in Lantern Square.");
+  });
+
+  it("a cooking game's longer quest is followed to its end, and a rebuild keeps every line (#138, #321)", () => {
+    const d = decompile(written());
+    const one = compile({ ...d, brief: withMakePromise(d.brief, "cook ramen bowl"), seed: 7 }).spec;
+    const { stages, id } = one.quests[0]!;
+    expect(stages.length).toBe(11);
+    const flags = taro(one).starts.flatMap((x) => x.if.filter((c) => c.ref.startsWith(`${id}_s`)).map((c) => c.ref));
+    expect(flags).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2].map((n) => `${id}_s${n}_done`));
+    const two = compile({ ...decompile(one), seed: 7 }).spec;
+    expect([taro(two), two.quests]).toEqual([taro(one), one.quests]);
   });
 });

@@ -63,7 +63,7 @@ import { buildAccusation } from "./accusation";
 import { adoptAccusation } from "./adopt";
 import { questionBeforeAccusing } from "./questioning";
 import { calmPeace, dropUnplaced } from "../stages/calm";
-import { servedGiverRepeats } from "./repeats";
+import { followStart, servedGiverRepeats } from "./repeats";
 import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
@@ -1692,7 +1692,8 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
   // their written order) and one unconditional entry last. Written the other way round, an unconditional
   // "thank you" line listed first would play every time and the conditional ones never.
   const open = starts.find((s) => !s.if.length);
-  const kept = [...starts.filter((s) => s.if.length).slice(0, inOpenMode() ? OPEN_CAPS.starts : 4), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
+  const written = starts.filter((s) => s.if.length && !followStart(s)).slice(0, inOpenMode() ? OPEN_CAPS.starts : 4);
+  const kept = [...starts.filter((s) => written.includes(s) || (s.if.length && followStart(s))), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
   if (open && starts.indexOf(open) < starts.length - 1 && starts.some((s, i) => i > starts.indexOf(open) && s.if.length)) ctx.repairs.push(`dialogue ${id}: conditional starts moved ahead of the unconditional one`);
   // A first-meeting node nothing starts at: open with it until the player has heard it once.
   const reach = new Set(kept.map((s) => s.node));

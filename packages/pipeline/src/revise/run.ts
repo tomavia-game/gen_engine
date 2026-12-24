@@ -58,6 +58,7 @@ import { namedIds, namedThings, triage, type Triage } from "./triage";
 import { requestLines, trueSuggestions } from "./answer";
 import { GUARD_UNPROVEN, guardLines, wantsGuard } from "./guard";
 import { askedAgainstMade } from "./asked";
+import { leftOutForPeace } from "./peace";
 
 export interface RevisionDeps extends RunDeps {
   /** Replace verification and repair (tests that do not need playtests). */
@@ -717,7 +718,11 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const restored = restoreStrayText(base, after, areas);
   if (restored) run.notes.push(`revise: ${restored} stray text lines put back to their published wording`);
   const made = await askedAgainstMade(run, tri, input.prompt, base, after, { before: input.bundle.balance ?? {}, after: balance });
+  const peace = leftOutForPeace(base, sections, after);
+  const turnedAway = () => done({ outcome: "unsupported", reason: peace!.reason, suggestions: peace!.suggestions, report: rr.report }, { ladder: rr.ladder.path });
+  if (made.none && peace) return turnedAway();
   if (made.none) return done({ outcome: "unsupported", reason: made.none, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+  if (peace) made.lines = [...made.lines.filter((l) => !peace.names.some((n) => l.includes(n))), peace.line];
 
   /* ---------------------------------------------------------- what changed */
   const feel = { bossFeel: bossFeel(bias, carried) };
@@ -735,6 +740,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // Each settle that changed the stored game is named, never folded by the cap; the list is capped once, here.
   const listed = changeList(base, after, { said: [...told.first, ...already], notDone: made.lines, always: [...truth.lines, ...guardLines(base, after), ...told.last, ...(tri.balance.length ? [] : retuneLines(after, input.bundle.balance ?? {}, held.balance)), ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
   const own = listed.changes;
+  if (peace && nothing(own.filter((l) => !settled.lines.includes(l))) && !guardLines(base, after).length) return turnedAway();
   if ((!own.length || nothing(own)) && !guardLines(base, after).length) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
   // creator's edit gone astray: a game whose last fight could be had before the story (open.finale_open) gets its
