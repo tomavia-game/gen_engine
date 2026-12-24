@@ -225,3 +225,14 @@ The change: issues #334, #335, #54, #346, #329, #330, #332, #341, #39, #138, #40
 | `derelict-nine`, `rooftop-post`, `white-cell`, `savanna-lens`, `ramen-run` (new bundles) | | PASS | |
 
 No line that passed fails because of this stream's work. The open-world acceptance run passes 2 of 2 as stored and 2 of 2 with `GEN_ACCEPT_SIM=4`.
+
+## Round F, the three streams together (`f-merged-d675714.tsv`)
+
+| Against | Result |
+|---|---|
+| `m5-be9f3819.tsv`, the released version | 36 unchanged, 16 changed, 0 fixed, 0 broken, 10 new |
+| `f-proving2-85d7577.tsv` | 61 unchanged, 1 changed, 0 broken |
+
+- The 16 changed lines were FAIL before and are FAIL now. They gain `open.law_foe` or `open.ending_overridden`, the checks of #332 and #40, explained in the section above.
+- `a_neon_city_where_you_are_a_courier_who_climbs_r`, seed 24991, loses `playtest.open_mission_timeout`: the mission is finished now. That run depends on the clock of the machine, so it is not claimed as a fix.
+- After this run only the open-world bot's choice of a place for a station changed (`placeSpot`). The reference survival world was played again with it, by generator versions 1 and 3, with and without failed stages, on seeds 1 to 5: every story mission and the finale are done.
