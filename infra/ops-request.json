@@ -1,8 +1,6 @@
 {
-  "note": "2026-12-21 release of player feedback (a form on every play page, a private /feedback list): every published game is checked on the new build before the site follows; nothing is published by this check",
+  "note": "2026-12-24 release (handling models, HUD kits, less text, play data from the first play, variant sets): the previous check is cleared so it can be asked again once this build is deployed; this push asks for nothing",
   "deleteGames": [
     "8tbip5hc2yvqnfwm"
-  ],
-  "republish": "all",
-  "republishMark": false
+  ]
 }
