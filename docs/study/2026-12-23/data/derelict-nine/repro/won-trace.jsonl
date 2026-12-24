@@ -1,0 +1,683 @@
+{"t":0.5,"area":"docking_ring","x":6.9,"y":39,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":1,"area":"docking_ring","x":10.9,"y":39,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":5.5,"area":"docking_ring","x":18.8,"y":26,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":6,"area":"docking_ring","x":22.8,"y":26,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":6.5,"area":"docking_ring","x":26.8,"y":26,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":7,"area":"docking_ring","x":30.8,"y":26,"hp":100,"task":"talk talk to chief_ida_mosk"}
+{"t":7.5,"area":"docking_ring","x":28,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":8,"area":"docking_ring","x":24,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":11,"area":"docking_ring","x":20.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":11.5,"area":"docking_ring","x":24.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":12,"area":"docking_ring","x":28.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":17,"area":"docking_ring","x":40.7,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":17.5,"area":"docking_ring","x":44.7,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":18,"area":"docking_ring","x":48.7,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":18.5,"area":"docking_ring","x":52.7,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":23,"area":"docking_ring","x":62.2,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":23.5,"area":"docking_ring","x":66.2,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":28,"area":"docking_ring","x":75.8,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":28.5,"area":"docking_ring","x":73.8,"y":11.7,"hp":100,"task":"boss defeat vine_warden"}
+{"t":29,"area":"docking_ring","x":72.9,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":29.5,"area":"docking_ring","x":73.5,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":30,"area":"docking_ring","x":73.9,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":30.5,"area":"docking_ring","x":74.3,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":31,"area":"docking_ring","x":74.8,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":31.5,"area":"docking_ring","x":75.3,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":32,"area":"docking_ring","x":76,"y":10.2,"hp":100,"task":"boss defeat vine_warden"}
+{"t":33,"area":"docking_ring","x":77.5,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":33.5,"area":"docking_ring","x":72.4,"y":12,"hp":100,"task":"boss defeat vine_warden"}
+{"t":34.5,"area":"docking_ring","x":75.9,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":35,"area":"docking_ring","x":79.8,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":35.5,"area":"docking_ring","x":83.8,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":36,"area":"docking_ring","x":87.8,"y":13,"hp":100,"task":"boss defeat vine_warden"}
+{"t":38.5,"area":"docking_ring","x":100.7,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":39,"area":"docking_ring","x":103,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":39.5,"area":"docking_ring","x":103.7,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":40,"area":"docking_ring","x":104.4,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":40.5,"area":"docking_ring","x":107.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":41.5,"area":"hydroponics_deck","x":5.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":42,"area":"hydroponics_deck","x":9.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":42.5,"area":"hydroponics_deck","x":13.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":43,"area":"hydroponics_deck","x":17.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":43.5,"area":"hydroponics_deck","x":21.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":44,"area":"hydroponics_deck","x":25.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":44.5,"area":"hydroponics_deck","x":29.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":45,"area":"hydroponics_deck","x":33.6,"y":39,"hp":100,"task":"boss defeat vine_warden"}
+{"t":49.5,"area":"hydroponics_deck","x":33.6,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":50,"area":"hydroponics_deck","x":33.6,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":50.5,"area":"hydroponics_deck","x":33.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":51,"area":"hydroponics_deck","x":31.3,"y":24.4,"hp":100,"task":"boss defeat vine_warden"}
+{"t":51.5,"area":"hydroponics_deck","x":32.3,"y":25.6,"hp":100,"task":"boss defeat vine_warden"}
+{"t":52,"area":"hydroponics_deck","x":28.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":52.5,"area":"hydroponics_deck","x":25.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":53,"area":"hydroponics_deck","x":26.4,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":53.5,"area":"hydroponics_deck","x":24.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":54,"area":"hydroponics_deck","x":20.9,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":54.5,"area":"hydroponics_deck","x":19.7,"y":25.6,"hp":100,"task":"boss defeat vine_warden"}
+{"t":55,"area":"hydroponics_deck","x":19.1,"y":23.3,"hp":100,"task":"boss defeat vine_warden"}
+{"t":55.5,"area":"hydroponics_deck","x":20.8,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":56,"area":"hydroponics_deck","x":20.7,"y":22.9,"hp":100,"task":"boss defeat vine_warden"}
+{"t":56.5,"area":"hydroponics_deck","x":20.4,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":57,"area":"hydroponics_deck","x":20.7,"y":23.4,"hp":100,"task":"boss defeat vine_warden"}
+{"t":57.5,"area":"hydroponics_deck","x":19.4,"y":23.3,"hp":100,"task":"boss defeat vine_warden"}
+{"t":58,"area":"hydroponics_deck","x":17,"y":23.8,"hp":100,"task":"boss defeat vine_warden"}
+{"t":58.5,"area":"hydroponics_deck","x":15.9,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":62,"area":"hydroponics_deck","x":11.5,"y":12.4,"hp":100,"task":"boss defeat vine_warden"}
+{"t":62.5,"area":"hydroponics_deck","x":12.9,"y":12.4,"hp":92,"task":"boss defeat vine_warden"}
+{"t":63,"area":"hydroponics_deck","x":14.5,"y":11.8,"hp":92,"task":"boss defeat vine_warden"}
+{"t":63.5,"area":"hydroponics_deck","x":17.5,"y":13,"hp":91,"task":"boss defeat vine_warden"}
+{"t":64,"area":"hydroponics_deck","x":21.2,"y":13,"hp":91,"task":"boss defeat vine_warden"}
+{"t":64.5,"area":"hydroponics_deck","x":24.7,"y":10.6,"hp":90,"task":"boss defeat vine_warden"}
+{"t":65,"area":"hydroponics_deck","x":23.5,"y":12.4,"hp":90,"task":"boss defeat vine_warden"}
+{"t":65.5,"area":"hydroponics_deck","x":23.4,"y":10.5,"hp":89,"task":"boss defeat vine_warden"}
+{"t":66,"area":"hydroponics_deck","x":23.4,"y":9.5,"hp":89,"task":"boss defeat vine_warden"}
+{"t":66.5,"area":"hydroponics_deck","x":23.4,"y":10.6,"hp":88,"task":"boss defeat vine_warden"}
+{"t":67,"area":"hydroponics_deck","x":23.4,"y":12.8,"hp":88,"task":"boss defeat vine_warden"}
+{"t":67.5,"area":"hydroponics_deck","x":27.4,"y":10.6,"hp":87,"task":"boss defeat vine_warden"}
+{"t":68.5,"area":"hydroponics_deck","x":34.8,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":69,"area":"hydroponics_deck","x":35.4,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":69.5,"area":"hydroponics_deck","x":35.4,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":70,"area":"hydroponics_deck","x":35.4,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":70.5,"area":"hydroponics_deck","x":35.4,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":71,"area":"hydroponics_deck","x":35.8,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":71.5,"area":"hydroponics_deck","x":34.9,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":72,"area":"hydroponics_deck","x":28.8,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":72.5,"area":"hydroponics_deck","x":27.8,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":73,"area":"hydroponics_deck","x":29.6,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":73.5,"area":"hydroponics_deck","x":30.2,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":74,"area":"hydroponics_deck","x":32.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":74.5,"area":"hydroponics_deck","x":31.9,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":75,"area":"hydroponics_deck","x":34.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":75.5,"area":"hydroponics_deck","x":38.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":76,"area":"hydroponics_deck","x":42.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":76.5,"area":"hydroponics_deck","x":46.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":77,"area":"hydroponics_deck","x":50.7,"y":13,"hp":86,"task":"boss defeat vine_warden"}
+{"t":84,"area":"hydroponics_deck","x":96.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":84.5,"area":"hydroponics_deck","x":92.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":85,"area":"hydroponics_deck","x":88.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":85.5,"area":"hydroponics_deck","x":84.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":86,"area":"hydroponics_deck","x":80.5,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":86.5,"area":"hydroponics_deck","x":76.6,"y":26,"hp":100,"task":"boss defeat vine_warden"}
+{"t":87,"area":"hydroponics_deck","x":74.4,"y":25.7,"hp":90,"task":"boss defeat vine_warden"}
+{"t":87.5,"area":"hydroponics_deck","x":71.5,"y":26,"hp":90,"task":"boss defeat vine_warden"}
+{"t":88,"area":"hydroponics_deck","x":67.5,"y":26,"hp":90,"task":"boss defeat vine_warden"}
+{"t":88.5,"area":"hydroponics_deck","x":63.5,"y":26,"hp":90,"task":"boss defeat vine_warden"}
+{"t":89,"area":"hydroponics_deck","x":59.5,"y":26,"hp":90,"task":"boss defeat vine_warden"}
+{"t":93.5,"area":"hydroponics_deck","x":54.6,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":94,"area":"hydroponics_deck","x":54.6,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":94.5,"area":"hydroponics_deck","x":57.4,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":95,"area":"hydroponics_deck","x":61.4,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":95.5,"area":"hydroponics_deck","x":65.4,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":96,"area":"hydroponics_deck","x":69.5,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":96.5,"area":"hydroponics_deck","x":76.1,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":97,"area":"hydroponics_deck","x":79.9,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":97.5,"area":"hydroponics_deck","x":82.1,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":98,"area":"hydroponics_deck","x":85.2,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":98.5,"area":"hydroponics_deck","x":86,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":99,"area":"hydroponics_deck","x":85.7,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":99.5,"area":"hydroponics_deck","x":85.9,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":100,"area":"hydroponics_deck","x":85.7,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":100.5,"area":"hydroponics_deck","x":85.3,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":101,"area":"hydroponics_deck","x":86.3,"y":35.6,"hp":90,"task":"boss defeat vine_warden"}
+{"t":101.5,"area":"hydroponics_deck","x":85.8,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":102,"area":"hydroponics_deck","x":86,"y":36.6,"hp":90,"task":"boss defeat vine_warden"}
+{"t":102.5,"area":"hydroponics_deck","x":84.9,"y":36.5,"hp":90,"task":"boss defeat vine_warden"}
+{"t":103,"area":"hydroponics_deck","x":81.7,"y":37,"hp":90,"task":"boss defeat vine_warden"}
+{"t":103.5,"area":"hydroponics_deck","x":83.4,"y":37,"hp":90,"task":"boss defeat vine_warden"}
+{"t":104,"area":"hydroponics_deck","x":85,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":104.5,"area":"hydroponics_deck","x":84.9,"y":39,"hp":90,"task":"boss defeat vine_warden"}
+{"t":105,"area":"hydroponics_deck","x":86.1,"y":35.6,"hp":90,"task":"boss defeat vine_warden"}
+{"t":105.5,"area":"hydroponics_deck","x":86.7,"y":38.4,"hp":90,"task":"boss defeat vine_warden"}
+{"t":106,"area":"hydroponics_deck","x":86.7,"y":36.7,"hp":90,"task":"boss defeat vine_warden"}
+{"t":106.5,"area":"hydroponics_deck","x":86.7,"y":35.5,"hp":90,"task":"boss defeat vine_warden"}
+{"t":107,"area":"hydroponics_deck","x":86.7,"y":37,"hp":75,"task":"boss defeat vine_warden"}
+{"t":107.5,"area":"hydroponics_deck","x":86.7,"y":36,"hp":75,"task":"boss defeat vine_warden"}
+{"t":108,"area":"hydroponics_deck","x":86.6,"y":38.1,"hp":66,"task":"boss defeat vine_warden"}
+{"t":108.5,"area":"hydroponics_deck","x":86.6,"y":39,"hp":66,"task":"boss defeat vine_warden"}
+{"t":109,"area":"hydroponics_deck","x":86.6,"y":39,"hp":66,"task":"boss defeat vine_warden"}
+{"t":109.5,"area":"hydroponics_deck","x":86.6,"y":37.5,"hp":57,"task":"boss defeat vine_warden"}
+{"t":110,"area":"hydroponics_deck","x":86.3,"y":37.2,"hp":57,"task":"boss defeat vine_warden"}
+{"t":110.5,"area":"hydroponics_deck","x":84.1,"y":36.6,"hp":56,"task":"boss defeat vine_warden"}
+{"t":111,"area":"hydroponics_deck","x":80.2,"y":36.1,"hp":56,"task":"boss defeat vine_warden"}
+{"t":111.5,"area":"hydroponics_deck","x":80.7,"y":34.6,"hp":56,"task":"boss defeat vine_warden"}
+{"t":112,"area":"hydroponics_deck","x":80.6,"y":37,"hp":55,"task":"boss defeat vine_warden"}
+{"t":112.5,"area":"hydroponics_deck","x":80.4,"y":37,"hp":55,"task":"boss defeat vine_warden"}
+{"t":113,"area":"hydroponics_deck","x":79.3,"y":37,"hp":54,"task":"boss defeat vine_warden"}
+{"t":113.5,"area":"hydroponics_deck","x":80.6,"y":35.8,"hp":54,"task":"boss defeat vine_warden"}
+{"t":114,"area":"hydroponics_deck","x":80.4,"y":37,"hp":53,"task":"boss defeat vine_warden"}
+{"t":114.5,"area":"hydroponics_deck","x":83.4,"y":37,"hp":53,"task":"boss defeat vine_warden"}
+{"t":115,"area":"hydroponics_deck","x":85.1,"y":39,"hp":52,"task":"boss defeat vine_warden"}
+{"t":115.5,"area":"hydroponics_deck","x":85.6,"y":39,"hp":52,"task":"boss defeat vine_warden"}
+{"t":116,"area":"hydroponics_deck","x":85.4,"y":39,"hp":52,"task":"boss defeat vine_warden"}
+{"t":116.5,"area":"hydroponics_deck","x":85.7,"y":39,"hp":51,"task":"boss defeat vine_warden"}
+{"t":117,"area":"hydroponics_deck","x":84.2,"y":39,"hp":51,"task":"boss defeat vine_warden"}
+{"t":117.5,"area":"hydroponics_deck","x":83.8,"y":39,"hp":51,"task":"boss defeat vine_warden"}
+{"t":118,"area":"hydroponics_deck","x":85.5,"y":37.2,"hp":51,"task":"boss defeat vine_warden"}
+{"t":118.5,"area":"hydroponics_deck","x":83.4,"y":37.7,"hp":51,"task":"boss defeat vine_warden"}
+{"t":119,"area":"hydroponics_deck","x":83.7,"y":35.9,"hp":51,"task":"boss defeat vine_warden"}
+{"t":119.5,"area":"hydroponics_deck","x":85.3,"y":38.4,"hp":32,"task":"boss defeat vine_warden"}
+{"t":120,"area":"hydroponics_deck","x":81,"y":39,"hp":32,"task":"boss defeat vine_warden"}
+{"t":120.5,"area":"hydroponics_deck","x":77.9,"y":39,"hp":32,"task":"boss defeat vine_warden"}
+{"t":121,"area":"hydroponics_deck","x":71.3,"y":37.8,"hp":32,"task":"boss defeat vine_warden"}
+{"t":121.5,"area":"hydroponics_deck","x":70.3,"y":39,"hp":32,"task":"boss defeat vine_warden"}
+{"t":122,"area":"hydroponics_deck","x":69.3,"y":39,"hp":32,"task":"boss defeat vine_warden"}
+{"t":122.5,"area":"hydroponics_deck","x":70.4,"y":39,"hp":32,"task":"boss defeat vine_warden"}
+{"t":123,"area":"hydroponics_deck","x":71.6,"y":39,"hp":32,"task":"boss defeat vine_warden"}
+{"t":123.5,"area":"hydroponics_deck","x":72.4,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":124,"area":"hydroponics_deck","x":74.1,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":124.5,"area":"hydroponics_deck","x":74.3,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":125,"area":"hydroponics_deck","x":78.5,"y":37.4,"hp":13,"task":"boss defeat vine_warden"}
+{"t":125.5,"area":"hydroponics_deck","x":79.4,"y":37,"hp":13,"task":"boss defeat vine_warden"}
+{"t":126,"area":"hydroponics_deck","x":79.5,"y":37,"hp":13,"task":"boss defeat vine_warden"}
+{"t":126.5,"area":"hydroponics_deck","x":85.2,"y":38.4,"hp":13,"task":"boss defeat vine_warden"}
+{"t":127,"area":"hydroponics_deck","x":83.5,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":127.5,"area":"hydroponics_deck","x":85.6,"y":36.6,"hp":13,"task":"boss defeat vine_warden"}
+{"t":128,"area":"hydroponics_deck","x":86.6,"y":38.8,"hp":13,"task":"boss defeat vine_warden"}
+{"t":128.5,"area":"hydroponics_deck","x":82.2,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":129,"area":"hydroponics_deck","x":81,"y":35.8,"hp":13,"task":"boss defeat vine_warden"}
+{"t":129.5,"area":"hydroponics_deck","x":78.4,"y":37.1,"hp":13,"task":"boss defeat vine_warden"}
+{"t":130,"area":"hydroponics_deck","x":75.2,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":130.5,"area":"hydroponics_deck","x":68.6,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":131,"area":"hydroponics_deck","x":69.1,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":131.5,"area":"hydroponics_deck","x":67.4,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":132,"area":"hydroponics_deck","x":67.4,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":132.5,"area":"hydroponics_deck","x":67.6,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":133,"area":"hydroponics_deck","x":67.5,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":133.5,"area":"hydroponics_deck","x":67.4,"y":35.6,"hp":13,"task":"boss defeat vine_warden"}
+{"t":134,"area":"hydroponics_deck","x":67.4,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":134.5,"area":"hydroponics_deck","x":67.4,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":135,"area":"hydroponics_deck","x":72,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":135.5,"area":"hydroponics_deck","x":73.1,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":136,"area":"hydroponics_deck","x":76.3,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":136.5,"area":"hydroponics_deck","x":77.9,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":137,"area":"hydroponics_deck","x":83,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":137.5,"area":"hydroponics_deck","x":78.5,"y":39,"hp":13,"task":"boss defeat vine_warden"}
+{"t":138,"area":"hydroponics_deck","x":73.3,"y":37.4,"hp":13,"task":"boss defeat vine_warden"}
+{"t":138.5,"area":"hydroponics_deck","x":73.3,"y":37.4,"hp":13,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":139,"area":"hydroponics_deck","x":73.3,"y":38.1,"hp":13,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":139.5,"area":"hydroponics_deck","x":73,"y":39,"hp":13,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":140,"area":"hydroponics_deck","x":71.8,"y":39,"hp":13,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":140.5,"area":"hydroponics_deck","x":69,"y":39,"hp":48,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":141,"area":"hydroponics_deck","x":65,"y":39,"hp":48,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":141.5,"area":"hydroponics_deck","x":61,"y":39,"hp":48,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":146.5,"area":"hydroponics_deck","x":59.8,"y":26,"hp":48,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":147,"area":"hydroponics_deck","x":63.8,"y":26,"hp":48,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":147.5,"area":"hydroponics_deck","x":67.8,"y":26,"hp":48,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":148,"area":"hydroponics_deck","x":71.8,"y":26,"hp":48,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":148.5,"area":"hydroponics_deck","x":72.8,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":149,"area":"hydroponics_deck","x":76.8,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":149.5,"area":"hydroponics_deck","x":80.8,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":150,"area":"hydroponics_deck","x":84.8,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":150.5,"area":"hydroponics_deck","x":88.8,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":151,"area":"hydroponics_deck","x":92.8,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":151.5,"area":"hydroponics_deck","x":96.8,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":156,"area":"hydroponics_deck","x":98.4,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":156.5,"area":"hydroponics_deck","x":94.4,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":157,"area":"hydroponics_deck","x":90.4,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":157.5,"area":"hydroponics_deck","x":86.4,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":158,"area":"hydroponics_deck","x":82.4,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":158.5,"area":"hydroponics_deck","x":78.4,"y":12.4,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":159,"area":"hydroponics_deck","x":80.4,"y":10.5,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":159.5,"area":"hydroponics_deck","x":86.4,"y":10.3,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":161,"area":"hydroponics_deck","x":82.1,"y":11,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":162.5,"area":"hydroponics_deck","x":70.2,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":163,"area":"hydroponics_deck","x":66.2,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":163.5,"area":"hydroponics_deck","x":62.2,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":164,"area":"hydroponics_deck","x":58.2,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":164.5,"area":"hydroponics_deck","x":54.2,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":165,"area":"hydroponics_deck","x":50.2,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":165.5,"area":"hydroponics_deck","x":46.2,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":166,"area":"hydroponics_deck","x":42.2,"y":13,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":171,"area":"hydroponics_deck","x":18.7,"y":22.7,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":171.5,"area":"hydroponics_deck","x":18.3,"y":24.4,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":172,"area":"hydroponics_deck","x":14,"y":24.2,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":172.5,"area":"hydroponics_deck","x":11.2,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":173,"area":"hydroponics_deck","x":11,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":173.5,"area":"hydroponics_deck","x":9.7,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":174,"area":"hydroponics_deck","x":7.4,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":174.5,"area":"hydroponics_deck","x":10,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":175,"area":"hydroponics_deck","x":9.4,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":175.5,"area":"hydroponics_deck","x":10.6,"y":25.7,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":176,"area":"hydroponics_deck","x":7.7,"y":23.5,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":176.5,"area":"hydroponics_deck","x":5.2,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":177,"area":"hydroponics_deck","x":5.6,"y":26,"hp":38,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":177.5,"area":"hydroponics_deck","x":9.6,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":178,"area":"hydroponics_deck","x":13.6,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":178.5,"area":"hydroponics_deck","x":10.5,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":179,"area":"hydroponics_deck","x":11.8,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":179.5,"area":"hydroponics_deck","x":11.1,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":180,"area":"hydroponics_deck","x":10.3,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":180.5,"area":"hydroponics_deck","x":10.8,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":181,"area":"hydroponics_deck","x":8.6,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":181.5,"area":"hydroponics_deck","x":7.2,"y":25,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":182,"area":"hydroponics_deck","x":7.3,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":182.5,"area":"hydroponics_deck","x":9.1,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":183,"area":"hydroponics_deck","x":9.2,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":183.5,"area":"hydroponics_deck","x":13.2,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":184,"area":"hydroponics_deck","x":17.2,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":184.5,"area":"hydroponics_deck","x":21.2,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":185,"area":"hydroponics_deck","x":25.2,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":185.5,"area":"hydroponics_deck","x":29.2,"y":26,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":190.5,"area":"hydroponics_deck","x":34.2,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":191,"area":"hydroponics_deck","x":30.2,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":191.5,"area":"hydroponics_deck","x":26.2,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":192,"area":"hydroponics_deck","x":22.2,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":192.5,"area":"hydroponics_deck","x":18.2,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":193,"area":"hydroponics_deck","x":14.2,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":193.5,"area":"hydroponics_deck","x":10.2,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":194,"area":"hydroponics_deck","x":6.2,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":194.5,"area":"hydroponics_deck","x":2.2,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":195.5,"area":"docking_ring","x":96.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":196,"area":"docking_ring","x":92.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":196.5,"area":"docking_ring","x":88.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":197,"area":"docking_ring","x":84.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":197.5,"area":"docking_ring","x":80.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":198,"area":"docking_ring","x":76.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":198.5,"area":"docking_ring","x":72.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":199,"area":"docking_ring","x":68.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":199.5,"area":"docking_ring","x":64.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":200,"area":"docking_ring","x":60.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":200.5,"area":"docking_ring","x":56.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack: needs key blue_access_card: open the chest with blue_access_card"}
+{"t":201,"area":"docking_ring","x":53.1,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":201.5,"area":"docking_ring","x":56.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":202,"area":"docking_ring","x":60.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":202.5,"area":"docking_ring","x":64.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":203,"area":"docking_ring","x":68.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":203.5,"area":"docking_ring","x":72.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":204,"area":"docking_ring","x":76.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":204.5,"area":"docking_ring","x":80.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":205,"area":"docking_ring","x":84.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":205.5,"area":"docking_ring","x":88.8,"y":39,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":216,"area":"cargo_shaft","x":28.5,"y":150,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":218.5,"area":"cargo_shaft","x":20.5,"y":144,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":223,"area":"cargo_shaft","x":7.3,"y":128,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":223.5,"area":"cargo_shaft","x":11.3,"y":128,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":224,"area":"cargo_shaft","x":15.3,"y":128,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":224.5,"area":"cargo_shaft","x":19.3,"y":128,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":225,"area":"cargo_shaft","x":23.3,"y":128,"hp":73,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":238.5,"area":"cargo_shaft","x":10.9,"y":79,"hp":63,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":246.5,"area":"cargo_shaft","x":20.5,"y":54,"hp":63,"task":"use collect 1 jetpack: open the chest with jetpack"}
+{"t":247,"area":"cargo_shaft","x":16.5,"y":54,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":247.5,"area":"cargo_shaft","x":12.5,"y":54,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":248,"area":"cargo_shaft","x":8.5,"y":54,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":248.5,"area":"cargo_shaft","x":5.6,"y":54,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":249,"area":"cargo_shaft","x":9.6,"y":54,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":249.5,"area":"cargo_shaft","x":13.6,"y":54,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":250,"area":"cargo_shaft","x":17.6,"y":54,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":250.5,"area":"cargo_shaft","x":21.6,"y":54,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":251,"area":"cargo_shaft","x":25.6,"y":54,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":255.5,"area":"cargo_shaft","x":25.4,"y":36,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":256,"area":"cargo_shaft","x":21.4,"y":36,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":256.5,"area":"cargo_shaft","x":17.4,"y":36,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":257,"area":"cargo_shaft","x":13.4,"y":36,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":257.5,"area":"cargo_shaft","x":9.4,"y":36,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":258,"area":"cargo_shaft","x":5.4,"y":36,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":268,"area":"cargo_shaft","x":23,"y":14,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":268.5,"area":"cargo_shaft","x":19,"y":14,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":269,"area":"cargo_shaft","x":15,"y":14,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":274,"area":"cargo_shaft","x":7.3,"y":10,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":274.5,"area":"cargo_shaft","x":3.3,"y":10,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":275.5,"area":"research_lab","x":105.3,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":276,"area":"research_lab","x":101.3,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":276.5,"area":"research_lab","x":97.3,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":277,"area":"research_lab","x":93.3,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":277.5,"area":"research_lab","x":89.3,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":278,"area":"research_lab","x":85.3,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":278.5,"area":"research_lab","x":81.3,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":279,"area":"research_lab","x":77.3,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":283.5,"area":"research_lab","x":67.9,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":284,"area":"research_lab","x":68.8,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":284.5,"area":"research_lab","x":69.7,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":285,"area":"research_lab","x":70.6,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":285.5,"area":"research_lab","x":70.7,"y":39,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":286,"area":"research_lab","x":70.8,"y":37.2,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":286.5,"area":"research_lab","x":72.8,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":287,"area":"research_lab","x":73.9,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":287.5,"area":"research_lab","x":74.2,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":288,"area":"research_lab","x":73.6,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":288.5,"area":"research_lab","x":73.2,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":289,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":289.5,"area":"research_lab","x":73.2,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":290,"area":"research_lab","x":73.2,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":290.5,"area":"research_lab","x":73.2,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":291,"area":"research_lab","x":73.2,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":291.5,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":292,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":292.5,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":293,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":293.5,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":294,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":294.5,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":295,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":295.5,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":296,"area":"research_lab","x":73.3,"y":38,"hp":63,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":297,"area":"research_lab","x":70.1,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":297.5,"area":"research_lab","x":68.1,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":298,"area":"research_lab","x":64.1,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":298.5,"area":"research_lab","x":60.1,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":299,"area":"research_lab","x":58.6,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":299.5,"area":"research_lab","x":58.2,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":300,"area":"research_lab","x":55.3,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":300.5,"area":"research_lab","x":58,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":301,"area":"research_lab","x":58.8,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":301.5,"area":"research_lab","x":59.7,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":302,"area":"research_lab","x":58.1,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":302.5,"area":"research_lab","x":54.4,"y":39,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":306,"area":"research_lab","x":51.8,"y":26,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":306.5,"area":"research_lab","x":51.5,"y":27.4,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":307,"area":"research_lab","x":51.4,"y":38.8,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":310.5,"area":"research_lab","x":51.7,"y":26,"hp":53,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":312,"area":"research_lab","x":55.8,"y":26,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":312.5,"area":"research_lab","x":59.8,"y":26,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":313,"area":"research_lab","x":63.8,"y":26,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":313.5,"area":"research_lab","x":67.8,"y":26,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":314,"area":"research_lab","x":71.8,"y":26,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":318.5,"area":"research_lab","x":71.3,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":319,"area":"research_lab","x":67.3,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":319.5,"area":"research_lab","x":63.3,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":320,"area":"research_lab","x":59.3,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":320.5,"area":"research_lab","x":55.3,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":321,"area":"research_lab","x":51.3,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":321.5,"area":"research_lab","x":47.3,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":322,"area":"research_lab","x":43.3,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":322.5,"area":"research_lab","x":39.3,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":327.5,"area":"research_lab","x":29.8,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":328,"area":"research_lab","x":25.8,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":328.5,"area":"research_lab","x":21.8,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":329,"area":"research_lab","x":17.8,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":329.5,"area":"research_lab","x":14.8,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":330,"area":"research_lab","x":13.8,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":330.5,"area":"research_lab","x":13.8,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":331,"area":"research_lab","x":15.4,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":331.5,"area":"research_lab","x":15.5,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":332,"area":"research_lab","x":16.5,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":332.5,"area":"research_lab","x":17.4,"y":13,"hp":88,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":333,"area":"research_lab","x":18.1,"y":12.8,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":333.5,"area":"research_lab","x":15.4,"y":11.2,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":334,"area":"research_lab","x":17.6,"y":10.9,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":334.5,"area":"research_lab","x":18.5,"y":13,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":335,"area":"research_lab","x":19.1,"y":13,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":335.5,"area":"research_lab","x":20.7,"y":10.8,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":336,"area":"research_lab","x":18,"y":12.7,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":336.5,"area":"research_lab","x":18.5,"y":9.8,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":337,"area":"research_lab","x":16.2,"y":9.9,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":337.5,"area":"research_lab","x":15,"y":13,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":338,"area":"research_lab","x":20.6,"y":13,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":338.5,"area":"research_lab","x":19.6,"y":13,"hp":82,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":339,"area":"research_lab","x":18.8,"y":12.7,"hp":72,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":339.5,"area":"research_lab","x":20.7,"y":10.2,"hp":72,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":340,"area":"research_lab","x":17.8,"y":13,"hp":62,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":340.5,"area":"research_lab","x":17,"y":13,"hp":62,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":341,"area":"research_lab","x":16.6,"y":13,"hp":62,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":341.5,"area":"research_lab","x":17,"y":12.7,"hp":52,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":342,"area":"research_lab","x":20.1,"y":13,"hp":52,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":342.5,"area":"research_lab","x":18.5,"y":13,"hp":42,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":343,"area":"research_lab","x":18.1,"y":13,"hp":42,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":343.5,"area":"research_lab","x":16.9,"y":13,"hp":42,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":344,"area":"research_lab","x":20.5,"y":12,"hp":42,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":344.5,"area":"research_lab","x":19.5,"y":12.4,"hp":36,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":345,"area":"research_lab","x":19.9,"y":13,"hp":36,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":345.5,"area":"research_lab","x":20.6,"y":12.4,"hp":36,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":346,"area":"research_lab","x":19.4,"y":9.9,"hp":36,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":346.5,"area":"research_lab","x":20.7,"y":13,"hp":36,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":347,"area":"research_lab","x":19.9,"y":13,"hp":36,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":347.5,"area":"research_lab","x":13.8,"y":13,"hp":36,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":348,"area":"research_lab","x":13.2,"y":13,"hp":36,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":348.5,"area":"research_lab","x":13.2,"y":12.7,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":349,"area":"research_lab","x":12.7,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":349.5,"area":"research_lab","x":12,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":350,"area":"research_lab","x":11.4,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":350.5,"area":"research_lab","x":10.7,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":351,"area":"research_lab","x":10.1,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":351.5,"area":"research_lab","x":9.5,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":352,"area":"research_lab","x":8.9,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":352.5,"area":"research_lab","x":8.3,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":353,"area":"research_lab","x":7.7,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":353.5,"area":"research_lab","x":7.2,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":354,"area":"research_lab","x":6.6,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":354.5,"area":"research_lab","x":6,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":355,"area":"research_lab","x":5.4,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":355.5,"area":"research_lab","x":4.8,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":356,"area":"research_lab","x":4.1,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":356.5,"area":"research_lab","x":3.5,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":357,"area":"research_lab","x":1.8,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":357.5,"area":"research_lab","x":2.1,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":358,"area":"research_lab","x":1.5,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":358.5,"area":"research_lab","x":1.4,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":359,"area":"research_lab","x":1.4,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":359.5,"area":"research_lab","x":1.4,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":360,"area":"research_lab","x":5.7,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":360.5,"area":"research_lab","x":9.6,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":361,"area":"research_lab","x":13.6,"y":13,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":365.5,"area":"research_lab","x":17.1,"y":26,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":366,"area":"research_lab","x":21.1,"y":26,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":366.5,"area":"research_lab","x":25.1,"y":26,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":367,"area":"research_lab","x":29.1,"y":26,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":368.5,"area":"research_lab","x":32.4,"y":39,"hp":23,"task":"use collect 1 red_access_card: open the chest with red_access_card"}
+{"t":369,"area":"research_lab","x":28.8,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":369.5,"area":"research_lab","x":24.8,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":370,"area":"research_lab","x":20.8,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":370.5,"area":"research_lab","x":17.7,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":371,"area":"research_lab","x":18.9,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":371.5,"area":"research_lab","x":19.8,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":372,"area":"research_lab","x":20.7,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":372.5,"area":"research_lab","x":21.6,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":373,"area":"research_lab","x":22.4,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":373.5,"area":"research_lab","x":23.4,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":374,"area":"research_lab","x":24.2,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":374.5,"area":"research_lab","x":25.1,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":375,"area":"research_lab","x":26,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":375.5,"area":"research_lab","x":27,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":376,"area":"research_lab","x":27.8,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":376.5,"area":"research_lab","x":28.7,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":377,"area":"research_lab","x":29.6,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":377.5,"area":"research_lab","x":30.5,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":378,"area":"research_lab","x":31.4,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":378.5,"area":"research_lab","x":30.4,"y":39,"hp":23,"task":"go reach landmark core_bridge"}
+{"t":379,"area":"research_lab","x":28.9,"y":39,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":379.5,"area":"research_lab","x":24.9,"y":39,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":380,"area":"research_lab","x":20.9,"y":39,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":380.5,"area":"research_lab","x":16.9,"y":39,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":381,"area":"research_lab","x":12.9,"y":39,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":381.5,"area":"research_lab","x":10.3,"y":39,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":382,"area":"research_lab","x":10.3,"y":39,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":382.5,"area":"research_lab","x":7.5,"y":39,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":383,"area":"research_lab","x":3.5,"y":39,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":384,"area":"reactor_core","x":4.5,"y":24,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":388.5,"area":"reactor_core","x":11.4,"y":23,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":389,"area":"reactor_core","x":15.4,"y":23,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":389.5,"area":"reactor_core","x":19.4,"y":23,"hp":13,"task":"go reach landmark core_bridge"}
+{"t":390,"area":"reactor_core","x":23.4,"y":23,"hp":100,"task":"go reach landmark core_bridge"}
+{"t":390.5,"area":"reactor_core","x":27.4,"y":23,"hp":100,"task":"go reach landmark core_bridge"}
+{"t":395.5,"area":"reactor_core","x":38.2,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":396,"area":"reactor_core","x":42.2,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":396.5,"area":"reactor_core","x":46.2,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":401.5,"area":"reactor_core","x":60.8,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":402,"area":"reactor_core","x":61.9,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":402.5,"area":"reactor_core","x":62.2,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":403,"area":"reactor_core","x":65.6,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":403.5,"area":"reactor_core","x":65.8,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":404,"area":"reactor_core","x":65.7,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":404.5,"area":"reactor_core","x":65.9,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":405,"area":"reactor_core","x":65.9,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":405.5,"area":"reactor_core","x":65.9,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":406,"area":"reactor_core","x":65.9,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":406.5,"area":"reactor_core","x":68.7,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":407,"area":"reactor_core","x":66.2,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":407.5,"area":"reactor_core","x":67.2,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":408,"area":"reactor_core","x":71.2,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":408.5,"area":"reactor_core","x":75.2,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":409,"area":"reactor_core","x":79.2,"y":22,"hp":100,"task":"boss defeat hive_heart"}
+{"t":414.5,"area":"reactor_core","x":120,"y":18,"hp":100,"task":"boss defeat hive_heart"}
+{"t":415,"area":"reactor_core","x":120,"y":18,"hp":100,"task":"boss defeat hive_heart"}
+{"t":415.5,"area":"reactor_core","x":115,"y":18.5,"hp":100,"task":"boss defeat hive_heart"}
+{"t":416,"area":"reactor_core","x":114.7,"y":28.8,"hp":100,"task":"boss defeat hive_heart"}
+{"t":416.5,"area":"reactor_core","x":121.5,"y":18,"hp":90,"task":"boss defeat hive_heart"}
+{"t":417,"area":"reactor_core","x":121.3,"y":18,"hp":90,"task":"boss defeat hive_heart"}
+{"t":417.5,"area":"reactor_core","x":121.4,"y":18,"hp":90,"task":"boss defeat hive_heart"}
+{"t":418,"area":"reactor_core","x":121.4,"y":18,"hp":90,"task":"boss defeat hive_heart"}
+{"t":418.5,"area":"reactor_core","x":121.3,"y":18,"hp":90,"task":"boss defeat hive_heart"}
+{"t":419,"area":"reactor_core","x":119.6,"y":18,"hp":90,"task":"boss defeat hive_heart"}
+{"t":419.5,"area":"reactor_core","x":120.3,"y":18,"hp":90,"task":"boss defeat hive_heart"}
+{"t":420,"area":"reactor_core","x":119.4,"y":14.9,"hp":90,"task":"boss defeat hive_heart"}
+{"t":420.5,"area":"reactor_core","x":119.2,"y":18,"hp":90,"task":"boss defeat hive_heart"}
+{"t":421,"area":"reactor_core","x":113.9,"y":21.2,"hp":90,"task":"boss defeat hive_heart"}
+{"t":421.5,"area":"reactor_core","x":119.4,"y":18,"hp":80,"task":"boss defeat hive_heart"}
+{"t":424,"area":"reactor_core","x":134.1,"y":21,"hp":80,"task":"boss defeat hive_heart"}
+{"t":428.5,"area":"reactor_core","x":141,"y":20,"hp":80,"task":"boss defeat hive_heart"}
+{"t":429,"area":"reactor_core","x":145,"y":20,"hp":80,"task":"boss defeat hive_heart"}
+{"t":429.5,"area":"reactor_core","x":149,"y":20,"hp":80,"task":"boss defeat hive_heart"}
+{"t":430,"area":"reactor_core","x":153,"y":20,"hp":80,"task":"boss defeat hive_heart"}
+{"t":430.5,"area":"reactor_core","x":157.1,"y":20,"hp":80,"task":"boss defeat hive_heart"}
+{"t":431,"area":"reactor_core","x":161.1,"y":20,"hp":80,"task":"boss defeat hive_heart"}
+{"t":431.5,"area":"reactor_core","x":165.1,"y":20,"hp":80,"task":"boss defeat hive_heart"}
+{"t":436.5,"area":"reactor_core","x":174.8,"y":18.9,"hp":67,"task":"boss defeat hive_heart"}
+{"t":437,"area":"reactor_core","x":176.7,"y":19,"hp":67,"task":"boss defeat hive_heart"}
+{"t":437.5,"area":"reactor_core","x":178.7,"y":19,"hp":67,"task":"boss defeat hive_heart"}
+{"t":438,"area":"reactor_core","x":178.9,"y":19,"hp":67,"task":"boss defeat hive_heart"}
+{"t":438.5,"area":"reactor_core","x":180,"y":19,"hp":67,"task":"boss defeat hive_heart"}
+{"t":439,"area":"reactor_core","x":178.9,"y":19,"hp":67,"task":"boss defeat hive_heart"}
+{"t":439.5,"area":"reactor_core","x":178.3,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":440,"area":"reactor_core","x":177.9,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":440.5,"area":"reactor_core","x":177.7,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":441,"area":"reactor_core","x":177.8,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":441.5,"area":"reactor_core","x":177.7,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":442,"area":"reactor_core","x":177.6,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":442.5,"area":"reactor_core","x":177.8,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":443,"area":"reactor_core","x":177.8,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":443.5,"area":"reactor_core","x":177.7,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":444,"area":"reactor_core","x":177.5,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":444.5,"area":"reactor_core","x":176.6,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":445,"area":"reactor_core","x":176.2,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":445.5,"area":"reactor_core","x":177.3,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":446,"area":"reactor_core","x":177.2,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":446.5,"area":"reactor_core","x":175.8,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":447,"area":"reactor_core","x":175.7,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":447.5,"area":"reactor_core","x":175.5,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":448,"area":"reactor_core","x":175.2,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":448.5,"area":"reactor_core","x":174.7,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":449,"area":"reactor_core","x":174.2,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":449.5,"area":"reactor_core","x":173.7,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":450,"area":"reactor_core","x":173.8,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":450.5,"area":"reactor_core","x":174,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":451,"area":"reactor_core","x":172.7,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":451.5,"area":"reactor_core","x":172.3,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":452,"area":"reactor_core","x":172.3,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":452.5,"area":"reactor_core","x":172.4,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":453,"area":"reactor_core","x":171.9,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":453.5,"area":"reactor_core","x":170.7,"y":20,"hp":54,"task":"boss defeat hive_heart"}
+{"t":458,"area":"reactor_core","x":171.3,"y":19.6,"hp":54,"task":"boss defeat hive_heart"}
+{"t":462.5,"area":"reactor_core","x":172.1,"y":19,"hp":54,"task":"boss defeat hive_heart"}
+{"t":463,"area":"reactor_core","x":171.1,"y":20,"hp":54,"task":"boss defeat hive_heart"}
+{"t":464,"area":"reactor_core","x":171.9,"y":17.9,"hp":54,"task":"boss defeat hive_heart"}
+{"t":464.5,"area":"reactor_core","x":171,"y":19.4,"hp":54,"task":"boss defeat hive_heart"}
+{"t":465,"area":"reactor_core","x":170.4,"y":20,"hp":54,"task":"boss defeat hive_heart"}
+{"t":469.5,"area":"reactor_core","x":170.7,"y":19.8,"hp":41,"task":"boss defeat hive_heart"}
+{"t":474,"area":"reactor_core","x":172.3,"y":19,"hp":28,"task":"boss defeat hive_heart"}
+{"t":474.5,"area":"reactor_core","x":170.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":479,"area":"reactor_core","x":170.8,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":479.5,"area":"reactor_core","x":169.8,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":480.5,"area":"reactor_core","x":171.7,"y":19,"hp":28,"task":"boss defeat hive_heart"}
+{"t":485,"area":"reactor_core","x":172.7,"y":19,"hp":28,"task":"boss defeat hive_heart"}
+{"t":485.5,"area":"reactor_core","x":170.1,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":490,"area":"reactor_core","x":170.8,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":490.5,"area":"reactor_core","x":169.8,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":495,"area":"reactor_core","x":172.7,"y":19,"hp":28,"task":"boss defeat hive_heart"}
+{"t":495.5,"area":"reactor_core","x":171,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":500,"area":"reactor_core","x":171.5,"y":19.1,"hp":28,"task":"boss defeat hive_heart"}
+{"t":504.5,"area":"reactor_core","x":172.6,"y":19,"hp":28,"task":"boss defeat hive_heart"}
+{"t":505,"area":"reactor_core","x":171.6,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":505.5,"area":"reactor_core","x":171.7,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":506,"area":"reactor_core","x":171.7,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":506.5,"area":"reactor_core","x":171.1,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":507,"area":"reactor_core","x":170,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":508,"area":"reactor_core","x":172,"y":19,"hp":28,"task":"boss defeat hive_heart"}
+{"t":513,"area":"reactor_core","x":170.3,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":513.5,"area":"reactor_core","x":169.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":514,"area":"reactor_core","x":168.9,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":514.5,"area":"reactor_core","x":168.9,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":515,"area":"reactor_core","x":169,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":515.5,"area":"reactor_core","x":168.5,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":516,"area":"reactor_core","x":167.5,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":516.5,"area":"reactor_core","x":167.2,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":517,"area":"reactor_core","x":166.9,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":517.5,"area":"reactor_core","x":166.9,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":518,"area":"reactor_core","x":166.2,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":518.5,"area":"reactor_core","x":165.5,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":519,"area":"reactor_core","x":165.7,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":519.5,"area":"reactor_core","x":165.7,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":520,"area":"reactor_core","x":165.6,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":520.5,"area":"reactor_core","x":164.3,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":521,"area":"reactor_core","x":164,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":521.5,"area":"reactor_core","x":163.9,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":522,"area":"reactor_core","x":163.7,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":522.5,"area":"reactor_core","x":163,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":523,"area":"reactor_core","x":162.2,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":523.5,"area":"reactor_core","x":162,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":524,"area":"reactor_core","x":162,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":524.5,"area":"reactor_core","x":162,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":525,"area":"reactor_core","x":161.1,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":525.5,"area":"reactor_core","x":160.3,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":526,"area":"reactor_core","x":160.1,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":526.5,"area":"reactor_core","x":160.3,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":527,"area":"reactor_core","x":159.8,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":527.5,"area":"reactor_core","x":158.9,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":528,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":528.5,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":529,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":529.5,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":530,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":530.5,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":531,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":531.5,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":532,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":532.5,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":533,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":533.5,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":534,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":534.5,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":535,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":535.5,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":536,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":536.5,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":537,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":537.5,"area":"reactor_core","x":158.4,"y":20,"hp":28,"task":"boss defeat hive_heart"}
+{"t":538,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":538.5,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":539,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":539.5,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":540,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":540.5,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":541,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":541.5,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":542,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":542.5,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":543,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":543.5,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":544,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":544.5,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":545,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":545.5,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":546,"area":"reactor_core","x":158.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":546.5,"area":"reactor_core","x":161.7,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":547,"area":"reactor_core","x":165.4,"y":19.1,"hp":15,"task":"boss defeat hive_heart"}
+{"t":547.5,"area":"reactor_core","x":168,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":548,"area":"reactor_core","x":168,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":548.5,"area":"reactor_core","x":169.7,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":549,"area":"reactor_core","x":169.3,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":549.5,"area":"reactor_core","x":171.7,"y":19.7,"hp":15,"task":"boss defeat hive_heart"}
+{"t":550,"area":"reactor_core","x":171.1,"y":18.3,"hp":15,"task":"boss defeat hive_heart"}
+{"t":550.5,"area":"reactor_core","x":169.8,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":551,"area":"reactor_core","x":171,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":551.5,"area":"reactor_core","x":170.8,"y":19.7,"hp":15,"task":"boss defeat hive_heart"}
+{"t":552,"area":"reactor_core","x":168,"y":17.1,"hp":15,"task":"boss defeat hive_heart"}
+{"t":552.5,"area":"reactor_core","x":171.5,"y":19,"hp":15,"task":"boss defeat hive_heart"}
+{"t":553,"area":"reactor_core","x":169,"y":15.9,"hp":15,"task":"boss defeat hive_heart"}
+{"t":553.5,"area":"reactor_core","x":169.5,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":554,"area":"reactor_core","x":171.4,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":554.5,"area":"reactor_core","x":171.6,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":555,"area":"reactor_core","x":168.8,"y":16.9,"hp":15,"task":"boss defeat hive_heart"}
+{"t":555.5,"area":"reactor_core","x":168.9,"y":15.1,"hp":15,"task":"boss defeat hive_heart"}
+{"t":556,"area":"reactor_core","x":171.7,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":556.5,"area":"reactor_core","x":171.6,"y":20,"hp":15,"task":"boss defeat hive_heart"}
+{"t":557,"area":"reactor_core","x":170.7,"y":20,"hp":15,"task":"boss defeat hive_heart"}

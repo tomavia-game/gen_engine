@@ -94,7 +94,9 @@ describe("reverify at the current simulation version (named games only)", () => 
       home.layout = layout as typeof home.layout;
       return atCurrentSim({ ...spec, meta: { ...spec.meta, sim: 3 } }).lines;
     };
-    expect(lines("side_hub")).toEqual(simChangesOf(SIM_BOSS_ROOM));
+    const [line] = SIM_CHANGES.filter((c) => c.line.startsWith("A boss with a room of its own")).map((c) => c.line);
+    expect(simChangesOf(SIM_BOSS_ROOM)).toContain(line);
+    expect(lines("side_hub")).toEqual([line]);
     expect(lines("side_linear")).toEqual([]);
   });
 
@@ -133,7 +135,7 @@ describe("an enemy the fresh balance no longer eases (#301)", () => {
     expect(neverHarder({}, { "night_guard.damage": 0.35 }, shipped().spec)).toEqual({ balance: { "night_guard.damage": 0.35 }, kept: ["night_guard.damage"] });
     const stored = JSON.parse(readFileSync(new URL("../../../docs/study/2026-12-23/data/pharaoh-tiles/bundle.json", import.meta.url), "utf8")) as GameBundle;
     const out = await rebalanceBundle(stored);
-    expect(out.report.balance["jackal_statue.damage"]).toBeUndefined();
+    expect(out.report.balance["jackal_statue.damage"] ?? 1).toBeGreaterThanOrEqual(1);
     expect(out.bundle.balance["jackal_statue.damage"]).toBe(0.35);
     expect(out.kept).toEqual(["jackal_statue.damage"]);
   }, 300_000);

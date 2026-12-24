@@ -1,0 +1,19 @@
+{
+ "order": 9,
+ "slug": "palm-castaway",
+ "kind": "survival open world on a tropical island, first person, hunger, crafting, building, balanced",
+ "prompt": "I wash up alone on a tropical island after a shipwreck. A survival open world: gather wood, stone and coconuts, craft an axe, a spear and a fire, build a shelter before night, hunt boar and fish in the lagoon, explore a jungle temple and a volcano, and build a raft to sail home.",
+ "answers": {
+  "structure": "open_world",
+  "camera": "first",
+  "size": "M",
+  "difficulty": "standard",
+  "tone": "heroic",
+  "features": "hunger,animals,fishing,secrets"
+ },
+ "controls": {
+  "preset": "wasd"
+ },
+ "revisions": [],
+ "round": "f"
+}
