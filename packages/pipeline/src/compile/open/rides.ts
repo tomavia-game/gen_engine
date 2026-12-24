@@ -23,11 +23,31 @@ type Fix = (m: string) => void;
 export function worldParksARide(spec: GameSpec): boolean {
   if (spec.open?.startVehicle) return true;
   const vehicles = spec.vehicles ?? [];
-  return spec.regions.some((r) => {
-    if (!r.district) return false;
-    if (Math.floor((AMBIENT.cars[r.district.traffic] ?? 0) / 2) <= 0) return false;
-    return vehicles.some((v) => v.kind !== "boat" && !v.siren && v.traffic > 0 && (!v.regions.length || v.regions.includes(r.id)));
-  });
+  return spec.regions.some((r) => districtParksARide(vehicles, r));
+}
+
+function districtParksARide(vehicles: readonly Vehicle[], r: GameSpec["regions"][number]): boolean {
+  if (!r.district) return false;
+  if (Math.floor((AMBIENT.cars[r.district.traffic] ?? 0) / 2) <= 0) return false;
+  return vehicles.some((v) => v.kind !== "boat" && !v.siren && v.traffic > 0 && (!v.regions.length || v.regions.includes(r.id)));
+}
+
+function districtWhereItBegins(spec: GameSpec, q: Quest, si: number): GameSpec["regions"][number] | undefined {
+  const landmark = (id: string) => spec.regions.find((r) => r.landmarks.some((l) => l.id === id));
+  const placeOf = (id: string) => id ? landmark(id) ?? landmark(spec.npcs.find((n) => n.id === id)?.at ?? "") ?? landmark(spec.objects.find((o) => o.id === id)?.at ?? "") : undefined;
+  for (let i = si - 1; i >= 0; i--) {
+    const o = q.stages[i]!.objective;
+    const r = placeOf(o.to) ?? placeOf(o.ref);
+    if (r) return r;
+  }
+  return placeOf(q.mission!.giver) ?? placeOf(q.mission!.at);
+}
+
+function beginsWithNoRide(spec: GameSpec, q: Quest, si: number, own: Vehicle): boolean {
+  const { ref } = q.stages[si]!.objective;
+  if (ref && ref !== own.kind) return false;
+  const r = districtWhereItBegins(spec, q, si);
+  return !!r?.district && !districtParksARide(spec.vehicles ?? [], r);
 }
 
 /** True when an earlier stage of `q` (before `si`) leaves the player on or beside a ride. */
@@ -71,12 +91,15 @@ export function settleRides(spec: GameSpec, fix: Fix): void {
       if (o.type !== "drive") return;
       if ((st.begin ?? []).some((a) => a.do === "give_vehicle" || a.do === "spawn_vehicle")) return;
       if (rideBefore(spec, q, si)) return;
-      if (parked && (!lineNames(st, own!) || opensAtHome(spec, q))) return;
+      const named = !!own && lineNames(st, own);
+      if (parked && (opensAtHome(spec, q) || !(named || beginsWithNoRide(spec, q, si, own!)))) return;
       const v = parked ? own : rideFor(spec, o.ref);
       if (!v) return;
       const calls = (st.begin ?? []).filter((x) => x.do === "call");
       st.begin = [...(st.begin ?? []).filter((x) => x.do !== "call"), { do: "give_vehicle", ref: v.id, n: 1, at: "", text: "" }, ...calls];
-      fix(parked
+      fix(parked && !named
+        ? `mission ${q.id} stage ${si + 1}: "${st.text}" begins in a district where no ride is parked; the stage brings ${v.name} beside the player`
+        : parked
         ? `mission ${q.id} stage ${si + 1}: "${st.text}" names ${v.name}, the only one in the world, which stands wherever the player left it; the stage brings it beside the player`
         : `mission ${q.id} stage ${si + 1}: no ride stands anywhere in the world (no starting ride, no parked ones); the stage gives ${v.id} beside the player at its start`);
     });

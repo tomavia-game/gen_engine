@@ -120,6 +120,18 @@ describe("a drive that names the game's own vehicle has it at hand (#338, the st
     expect(drives(safari(false), "a2_supply_run")).toEqual([]);
   });
 
+  it("a drive that names no vehicle has the jeep when no ride is parked in the district it begins in", () => {
+    const stored = parseSpec(JSON.parse(readFileSync(path.resolve(__dirname, "../../../../../docs/study/2026-12-23/bundles/savanna-lens.json"), "utf8")).spec);
+    const drive = stored.quests.find((q) => q.id === "owls_at_night_camp")!.stages[0]!;
+    expect([drive.text, drive.objective.ref]).toEqual(["Drive to Night Camp in the Riverbend Marsh", ""]);
+    const busy = structuredClone(stored);
+    busy.regions.find((r) => r.id === "acacia_forest")!.district!.traffic = 2;
+    settled(stored);
+    settled(busy);
+    expect(drives(stored, "owls_at_night_camp")).toEqual([{ do: "give_vehicle", ref: "old_jeep", n: 1, at: "", text: "" }]);
+    expect(drives(busy, "owls_at_night_camp")).toEqual([]);
+  });
+
   it("the bot passes the two jeep missions played on their own, with the named animals and without", () => {
     for (const animals of [true, false]) {
       const spec = safari(animals);

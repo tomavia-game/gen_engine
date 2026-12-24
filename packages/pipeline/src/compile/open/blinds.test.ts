@@ -9,6 +9,7 @@ import { compile, type Authoring } from "../compile";
 import { decompile } from "../decompile";
 import { settleGivingAltars } from "./altars";
 import { settleMetStages } from "./met";
+import { settleMissionItems } from "./missions";
 
 const stored = (): GameSpec => parseSpec(JSON.parse(readFileSync(new URL("../../../../../docs/study/2026-12-23/bundles/savanna-lens.json", import.meta.url), "utf8")).spec);
 const again = (s: GameSpec) => compile({ seed: s.meta.seed, ...decompile(s) } as Authoring).spec;
@@ -74,6 +75,19 @@ describe("Golden Hour Safari: the Photo Blinds (#341, #39)", () => {
     s.meta.sim = SIM_ACTIVATE_FRESH;
     expect(unplayedInOneGo(s)).toEqual(["owls_at_night_camp 3"]);
   }, 120_000);
+
+  it("what a use gives is a source: photos are put down only when the blinds give fewer than a step asks", () => {
+    const s = again(stored());
+    const put = (n: number) => {
+      const x = structuredClone(s);
+      const st = x.quests.find((q) => q.id === "eight_for_the_album")!.stages[0]!;
+      st.objective.n = n;
+      for (const q of x.quests) for (const o of q.stages) o.begin = o.begin?.filter((a) => a.do !== "spawn_item");
+      settleMissionItems(x, x.open!.home, () => {});
+      return (st.begin ?? []).filter((a) => a.do === "spawn_item").length;
+    };
+    expect([put(2), put(20)]).toEqual([0, 1]);
+  });
 
   it("an altar of the same item with another name stays an altar that takes it", () => {
     const s = stored();
