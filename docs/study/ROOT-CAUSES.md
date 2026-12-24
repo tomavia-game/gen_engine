@@ -2365,3 +2365,33 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Check:** `packages/pipeline/src/compile/waves.test.ts`, `packages/verify/src/waves-study.test.ts`: compile leaves the ring only in its wave rule, and the check reports the stored spec.
 - **Rule:** a check and the repair for it read the same list.
 - **Not covered:** the Signal Scent stays a treasure near the start: no wave rule gives it.
+
+### #332: putting out fires earned the player stars, because the fires were police (#241 again)
+
+- **Seen in:** `engine-nine` (Engine Nine), round F; severity major; area pipeline. The same fault, with real officers, in 12 more stored crime cities (15 with a mission the check names, `open.law_foe`).
+- **Symptom:** "Defeat 4 Ember Imps" and the fight ends with the police after the player.
+- **Root cause:** two. (1) The writer listed a flame creature and a hooded crew under the police, because the law must have members, and `settleFactionSides` moved a member only when its name named a rival group. Any hit on a law member is a crime, also in a fight a stage asks for. (2) The simulation asks `enemy.faction`, and the settles of #219 and #241 changed only the groups' member lists, so a moved fighter still counted as an officer in play.
+- **Fix:** `settleLawFoes` in `packages/pipeline/src/compile/open/flesh/cast.ts`: a law member a story stage asks the player to beat, or whose look is not a person (and which carries no police word, as a patrol drone does), leaves the law. Its rank sends the rank below. When nobody is left, or the weakest left is stronger than the one the first star sent, code makes an officer. Districts that posted a real officer post the stand-in; an escape after the fight gets the star the fight used to give. Every settle that moves a member now writes `enemy.faction` too.
+- **Check:** `open.law_foe` (error; a known condition in a stored game), `packages/verify/src/open/mutations.test.ts`; `packages/pipeline/src/compile/open/flesh/cast.test.ts` compiles the stored spec again and plays Bakery Blaze: 1 star before, 0 after.
+- **Rule:** what a mission tells the player to do is never a crime. A settle that changes who belongs to a group changes the field the simulation reads.
+- **Not covered:** officers a boss calls into his fight. A stored game whose law would need a new officer keeps the condition in a republish check, which draws no pictures; an edit that compiles the game again repairs it.
+
+### #341: a Photo Blind took a photo instead of giving one
+
+- **Seen in:** `savanna-lens` (Golden Hour Safari), round F, all five blinds; severity major; area pipeline.
+- **Symptom:** "The Tall Grove Photo Blind needs a Wildlife Photo". The player finds a photo in a chest, uses the blind, and has one photo less.
+- **Root cause:** an altar takes its item. `settleGivingAltars` read an altar as a giver only when nothing else gave the item (#169), and here chests did. The one rule meant to give the photo could not fire either: it asked that the altar's own flag is not set, and the altar sets that flag before the rule is asked.
+- **Fix:** `packages/pipeline/src/compile/open/altars.ts`: an altar whose own `interact` rule gives the item it takes is a giver, whatever else gives it, and so are the altars of its kind (same item, same ending of the name). It asks for nothing, its rule no longer asks for its own flag, and one without a rule gets one that gives the item and says where.
+- **Check:** `packages/pipeline/src/compile/open/blinds.test.ts`: the five blinds used one after another leave 0 photos as stored and 1, 2, 3, 4, 5 compiled again. The tests of #169 (real altars keep taking) are unchanged.
+- **Rule:** what an object's own rule says it does outranks what its type would do with the item.
+- **Not covered:** the message names the place, not the animal, unless the writer wrote the rule.
+
+### #39 (again): the last step of the finale passed the moment it began
+
+- **Seen in:** `savanna-lens`, round F: The Cover Shot, Birds from the Lookout and Owls at Night Camp; severity major; areas pipeline, sim and verify.
+- **Symptom:** the player walks to Rhino Wallow and the game is won; the cover photo is never taken.
+- **Root cause:** three. An `activate` stage counts every use there ever was, and an altar can be used once, so a stage on a used altar is met and cannot be played. `met.ts` knew no such stage. The report was a warning also where the game is won without the step.
+- **Fix:** (1) `packages/pipeline/src/compile/open/met.ts`: a story stage on an altar, switch or torch that an earlier story stage used gets an unused one of its kind where the stage before ends, or its own put there; a collect of one item a giver at that place hands out asks for the giver. (2) Simulation version 4, `SIM_ACTIVATE_FRESH`: in an open world a stage that names an altar counts from its own start, and a used altar can be used again while a stage asks for it, taking nothing. This covers an altar the player used on their own, and a repeatable activity. (3) `playtest.open_stage_unplayed` is an error on the finale's last stage from version 4 on, and the ladder gives such a stage its own object before it would drop it.
+- **Check:** `packages/pipeline/src/compile/open/blinds.test.ts` (the three missions played, no stage unplayed), `packages/sim/src/open/missions/activate.test.ts` (both rules), `packages/verify/src/dynamic/open/unplayed.test.ts`, `packages/pipeline/src/stages/open-ladder.test.ts`.
+- **Rule:** a step asks for something the player can still do. What can be used once is asked for once.
+- **Not covered:** a switch or torch the player used on their own before a stage asks for it, and a last stage of another kind than `activate`, which the ladder still drops.

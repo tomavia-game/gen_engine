@@ -296,7 +296,7 @@ A mission stage asks for its act after it begins (stream K, study round A findin
 | defeat of a boss | counts | a dead boss stays dead |
 | buy | counts | property owned is state |
 | destroy | counts | objects already broken stay broken; wrecked vehicles count from the stage's start |
-| activate | counts | uses of the object so far (a one-use switch cannot be used again); a repeat of an object an earlier stage of the same quest used counts from the stage's start |
+| activate | counts | uses of the object so far (a one-use switch cannot be used again); a repeat of an object an earlier stage of the same quest used counts from the stage's start. An altar always counts from the stage's start from simulation version 4 on (`SIM_ACTIVATE_FRESH`): used before, it can be used again while a stage asks for it, and takes nothing |
 | defeat of enemies, deliver, survive, defend, discover, tame, job | from the stage's start | counted from a base taken when it begins, or per stage (unchanged) |
 | chase, race, escort, steal, drive, gather, craft, build, tail | from the stage's start | counters in the stage record, which a retry resets (unchanged) |
 
@@ -375,8 +375,10 @@ Encounters, tables, narrative and rules stages are unchanged; rules may use the 
 - Timers only on route objectives (race, drive, reach, deliver, steal, escort, chase); `time_out` fail added when a timer is set.
 - Begin actions that objectives need: `spawn_vehicle` for chase and steal targets, `give_vehicle` for races when the player owns no fast vehicle. A chase target starts at a named place in an open district other than the one the chase ends in and the one the mission is taken in, and not the home (`chaseStartPlace`); one written elsewhere is moved there, with a fix line.
 - The law faction's ranks from its members sorted by toughness when missing; `open.wanted.faction` set to the first law faction.
+- The law holds only people (or machines named as police) no story mission asks the player to beat (`settleLawFoes`, #332): any other member leaves it, and an officer is made when nobody fit is left. `open.law_foe` reports a story stage that breaks this.
 - One payout per mission: its money is its `reward` tier, shown on the offer card, so a `give_money` among its rewards is dropped (a fine stays).
 - A first stage that only talks to the mission's own giver, or only reaches the place the mission is taken at, is dropped (taking the offer was that talk, and the player is there), and a stage that repeats the stage before it is merged into it (see [What counts in a mission stage](#what-counts-in-a-mission-stage)).
+- A story stage on an altar, switch or torch an earlier story stage used gets another one of its kind where the stage before ends, or its own put there (`compile/open/met.ts`, #39). An altar whose own `interact` rule gives the item it takes, and the altars of its kind, give instead of take (`compile/open/altars.ts`, #341).
 - A district the story says a mission opens (a mission sets a flag and its text says the district opens) is sealed behind that flag on its connection from the neighbour nearest the start, when nothing that can come before the mission needs it (`sealPromised`); a promise that cannot be kept so, or whose gate a repair rung opens, is dropped from the text after the ladder (`dropUnkeptPromises`; verify warns `open.gate_promise`).
 - Shop prices from tiers (`ECONOMY.price`); ammo for every sold gun; one ammo item per gun, and a source for the ammo of every gun the player can get (`compile/open/ammo.ts`).
 - Survival closure: a station block and its recipe for every station a recipe names; a tool item for every tool gate tier; seal blocks for every tool gate; abundance raised where V1's supply estimate is short.

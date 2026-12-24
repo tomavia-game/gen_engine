@@ -30,6 +30,7 @@ export {
 export { FACT_CHECK, FACT_RULE, factLines, factRegion, isFactRule, promisesFacts, regionsWithoutFact } from "./facts";
 export { evaluateChecklist, evaluateItem, itemKindCount, objectiveCount, obtainableAbilities, wavesOf, type ChecklistResult } from "./checklist";
 export { reach, choiceNodes, type Reach } from "./opened";
+export { storyFoes, type StoryFoe } from "./open/cast";
 export { flagUses, type FlagUse } from "./dialogue";
 export { staticSupply, scatteredItems, type Supply } from "./supply";
 export { fightsIn, promisesPeace, playerWeaponIds, HARMLESS_WEAPONS, FIGHT_BEATS, FIGHTING_ROLES, type Fight } from "./peace";

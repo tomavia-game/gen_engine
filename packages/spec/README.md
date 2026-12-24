@@ -78,6 +78,7 @@ To add a version: raise `GEN_VERSION`, add a named constant for the feature, rea
 | 4 | `SIM_GUIDE_REACH` | In a regional game the guide marks only a copy of an item the player can get to now, with blocks as walls for a hero who cannot break them; otherwise the nearest other source (#299) | `packages/sim/src/guide/reach.ts`, `guide/plan.ts` (`copies`) |
 | 4 | `SIM_BOSS_ROOM` | A side-view boss that has a room wakes when the player enters it, not at a distance through a floor or a wall | `packages/sim/src/boss/machine.ts` (the dormant state) |
 | 4 | `SIM_ALTAR_AGAIN` | The guide still points at an altar that was used once while an active quest wants more delivered to it, as the altar itself always allowed (#346) | `packages/sim/src/guide/places.ts` (`takesMore`) |
+| 4 | `SIM_ACTIVATE_FRESH` | In an open world a stage that names an altar counts from its own start, and an altar already used can be used again while a stage asks for it, taking no item (#39). |
 
 `SIM_VERSION` is the newest number. Who writes the field:
 

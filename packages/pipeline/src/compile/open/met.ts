@@ -38,6 +38,7 @@
  */
 import type { Action, GameSpec, Quest, QuestStage } from "@gen/spec";
 import { clip } from "../../util/text";
+import { giveRuleFor, sharedTail } from "./altars";
 import { dropStage } from "./stagedrop";
 
 type Fix = (m: string) => void;
@@ -363,6 +364,83 @@ function emptyChests(f: Facts, q: Quest, fix: Fix): void {
   });
 }
 
+const ONE_USE = new Set(["altar", "switch", "torch"]);
+
+type WorldObject = GameSpec["objects"][number];
+
+const storyKind = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "finale";
+
+function givenBy(s: GameSpec, o: WorldObject): string {
+  for (const r of s.rules) if (r.on === "interact" && r.ref === o.id) for (const a of r.do) if (a.do === "give_item") return a.ref;
+  return "";
+}
+
+const askedToUse = (s: GameSpec, id: string) => s.quests.some((q) => q.stages.some((st) => (st.objective.type === "activate" && st.objective.ref === id) || (st.objective.type === "deliver" && st.objective.to === id)));
+
+function ownObject(s: GameSpec, o: WorldObject, at: string, region: string): WorldObject {
+  const old = lmName(s, o.at || o.region);
+  const place = lmName(s, at);
+  const own = o.name.startsWith(old) ? o.name.slice(old.length).trim() : o.name;
+  const base = `${at}_${own.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || o.type}`.slice(0, 40).replace(/_$/, "");
+  let id = base;
+  for (let n = 2; s.objects.some((x) => x.id === id); n++) id = `${base.slice(0, 37)}_${n}`;
+  const { gate: _gate, ...rest } = structuredClone(o);
+  const made: WorldObject = { ...rest, id, name: clip(`${place} ${own}`.trim(), 40), at, region, item: "", flag: "", text: "", hidden: false };
+  s.objects.push(made);
+  const item = s.items.find((i) => i.id === givenBy(s, o));
+  if (item) s.rules.push(giveRuleFor(s.rules, made, item));
+  return made;
+}
+
+function useAnother(f: Facts, q: Quest, fix: Fix): void {
+  const s = f.spec;
+  q.stages.forEach((st, si) => {
+    const o = s.objects.find((x) => x.id === st.objective.ref);
+    if (st.objective.type !== "activate" || !o || !ONE_USE.has(o.type)) return;
+    const uses = (x: QuestStage) => x.objective.type === "activate" && x.objective.ref === o.id;
+    const by = q.stages.slice(0, si).some(uses) ? q : [...(f.before.get(q.id) ?? [])].map((id) => s.quests.find((x) => x.id === id)).find((x) => x?.stages.some(uses));
+    if (!by) return;
+    const at = [...endsAt(f, q, si - 1)].find((x) => f.lmRegion.has(x)) ?? "";
+    if (!at || at === o.at) return;
+    const spare = s.objects.find((x) => x !== o && x.type === o.type && x.at === at && !x.hidden && !x.gate && !!sharedTail(x.name, o.name) && !askedToUse(s, x.id));
+    const next = spare ?? ownObject(s, o, at, f.lmRegion.get(at)!);
+    st.objective = { ...st.objective, ref: next.id };
+    if (st.text.includes(o.name) || st.text.includes(lmName(s, o.at || o.region))) st.text = clip(`Use the ${next.name}`, 80);
+    fix(`mission ${q.id} stage ${si + 1}: ${o.id} is already used up in mission ${by.id}, so the stage was met when it began; it asks for ${next.id} at ${at}${spare ? "" : ", put there for it"}`);
+  });
+}
+
+export function askForOwnObject(spec: GameSpec, q: Quest, si: number): string {
+  const st = q.stages[si]!;
+  const o = spec.objects.find((x) => x.id === st.objective.ref);
+  if (st.objective.type !== "activate" || !o || !ONE_USE.has(o.type)) return "";
+  const f = facts(spec);
+  const at = [...endsAt(f, q, si - 1)].find((x) => f.lmRegion.has(x)) || o.at;
+  if (!f.lmRegion.has(at)) return "";
+  const made = ownObject(spec, o, at, f.lmRegion.get(at)!);
+  st.objective = { ...st.objective, ref: made.id };
+  st.text = clip(`Use the ${made.name}`, 80);
+  return made.id;
+}
+
+function useTheGiver(f: Facts, q: Quest, fix: Fix): void {
+  const s = f.spec;
+  q.stages.forEach((st, si) => {
+    const o = st.objective;
+    const at = o.type === "collect" && o.n <= 1 ? spawnAt(st, "spawn_item", o.ref) : "";
+    if (!at) return;
+    const giver = s.objects.find((x) => x.type === "altar" && !x.item && !x.hidden && x.at === at && givenBy(s, x) === o.ref);
+    if (!giver || askedToUse(s, giver.id)) return;
+    const earlier = [...(f.before.get(q.id) ?? [])].map((id) => s.quests.find((x) => x.id === id)!).flatMap((x) => x.stages).concat(q.stages.slice(0, si));
+    if (!earlier.some((x) => x.objective.type === "activate" && s.objects.some((y) => y.id === x.objective.ref && givenBy(s, y) === o.ref))) return;
+    st.objective = { type: "activate", ref: giver.id, to: "", n: 1 };
+    st.text = clip(`Use the ${giver.name}`, 80);
+    st.begin = (st.begin ?? []).filter((a) => !(a.do === "spawn_item" && a.ref === o.ref));
+    if (!st.begin.length) delete st.begin;
+    fix(`mission ${q.id} stage ${si + 1}: collect ${o.ref} was met by one the player got before; it asks for ${giver.id}, which gives one at ${at}`);
+  });
+}
+
 /* ------------------------------------------------------------------ drops */
 
 /** Does this person's dialogue have a node with choices? */
@@ -446,6 +524,10 @@ export function settleMetStages(spec: GameSpec, fix: Fix): void {
     convert(f, q, fix);
     talkThenDeliver(f, q, fix);
     emptyChests(f, q, fix);
+    if (storyKind(q)) {
+      useTheGiver(f, q, fix);
+      useAnother(f, q, fix);
+    }
     for (let guard = 0; guard < 8 && dropOne(f, q, fix); guard++);
   }
 }

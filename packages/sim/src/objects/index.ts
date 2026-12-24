@@ -22,7 +22,7 @@ import { gateConsume, gateNeed, gateOpen, type GateSpec } from "../logic/gates";
 import { giveItem, takeItem } from "../logic/items";
 import { startTell } from "../ai/helpers";
 import { interactNpc } from "../logic/dialogue";
-import { deliveryWanted, tryDeliver } from "../logic/quests";
+import { altarAskedFor, deliveryWanted, tryDeliver } from "../logic/quests";
 import { defendFalls } from "../logic/defend";
 import { openSign, requestTransition, setCheckpoint, openCampfire } from "../modes";
 import { setFlagValue } from "../logic";
@@ -399,7 +399,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     },
     // An altar takes its own item once; it also receives whatever an active
     // quest asks to be delivered to it, as often as the delivery needs.
-    canUse: (g, e) => (!e.obj!.used && altarReady(g, e) && !deliveryWanted(g, e.ref, false)) || (gateOpen(g, e.obj!.gate, e) && deliveryWanted(g, e.ref)),
+    canUse: (g, e) => (!e.obj!.used && altarReady(g, e) && !deliveryWanted(g, e.ref, false)) || (gateOpen(g, e.obj!.gate, e) && deliveryWanted(g, e.ref)) || (!!e.obj!.used && altarAskedFor(g, e.ref)),
     use(g, e) {
       const o = e.obj!;
       if (deliveryWanted(g, e.ref)) {
@@ -408,6 +408,12 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
         g.signal("interact", e.ref, 0);
         // The altar's own use (its item, its flag) follows once nothing more is owed to it.
         if (o.used || deliveryWanted(g, e.ref, false) || !altarReady(g, e)) return;
+      }
+      if (o.used) {
+        evt(g, e, "use");
+        countUse(g, e);
+        g.signal("interact", e.ref, 0);
+        return;
       }
       gateConsume(g, o.gate);
       if (o.item) {

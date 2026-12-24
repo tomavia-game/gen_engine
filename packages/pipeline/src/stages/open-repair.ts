@@ -115,6 +115,7 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "city.job_unnamed": "compile/open/flesh/jobref.ts (resolveJobRefs names the job the mission's words point at); jobRefFix in stages/repair.ts re-runs it in the static fixes, the open ladder's settle rung and reverify",
   "open.companion_early": "compile/open/flesh/cast.ts (settleCompanionTiming moves the join to the first mission that meets them); companionFix in stages/repair.ts re-runs it after a ladder step drops a meeting",
   "open.faction_shared_member": "compile/open/flesh/cast.ts (settleFactionMembers keeps a shared kind with the hostile faction); factionFix in stages/repair.ts",
+  "open.law_foe": "compile/open/flesh/cast.ts (settleLawFoes takes a kind the story asks the player to beat out of the law and gives its ranks another officer); factionFix in stages/repair.ts",
   "open.district_waves": "compile/open/waves.ts (settleDistrictWaves removes a district's waves); wavesFix in stages/repair.ts",
   "open.key_early": "compile/open/keysource.ts (settleKeySources shuts an object holding a story key until the mission that gives it; shops and drops stop offering it); keySourceFix in stages/repair.ts",
   "open.ending_unreachable": "compile/open/endings.ts (settleEndingChoices puts the choice an ending reads into a story mission before the end); endingFix in stages/repair.ts, which drops an ending no mission has room for and tells the creator",
