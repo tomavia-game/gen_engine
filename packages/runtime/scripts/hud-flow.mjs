@@ -21,6 +21,8 @@ await mkdir(out, { recursive: true });
 const CHOSEN = arg("kit", "pixel");
 const KITS = ["ghost", "tactical", "arcade", "diegetic", "storybook", "pixel"];
 const PROMPT = "A knight climbs a frozen mountain to wake the forge";
+const MATURE_PROMPT = "A smuggler with a shotgun runs from the police through a frozen harbour";
+const PHONES = [[320, 568], [360, 640], [568, 320]];
 
 let failed = 0;
 let page;
@@ -43,9 +45,9 @@ const expect = (ok, message) => {
   if (!ok) throw new Error(message);
 };
 
-async function sheet() {
+async function sheet(prompt = PROMPT) {
   await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
-  await page.locator("textarea").first().fill(PROMPT);
+  await page.locator("textarea").first().fill(prompt);
   await page.locator('button[type="submit"]').first().click();
   const more = page.getByTestId("more-options");
   await more.waitFor();
@@ -110,6 +112,40 @@ if (asked) {
     return `${id}: no meta.hud, on screen ${worn}`;
   });
 }
+
+await step("the content notice fits a small phone and its button starts the game", async () => {
+  await sheet(MATURE_PROMPT);
+  await page.locator('input[name="mature"]').check();
+  const review = page.locator('input[name="review"]');
+  if ((await review.count()) && (await review.isChecked())) await review.uncheck();
+  await page.getByRole("button", { name: /Generate/ }).click();
+  await page.waitForURL(/\/g\//, { timeout: 240_000 });
+  const notice = page.getByTestId("content-notice");
+  for (const [width, height] of PHONES) {
+    await page.setViewportSize({ width, height });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await notice.waitFor({ timeout: 180_000 });
+    const play = notice.getByRole("button", { name: /Play/ });
+    await play.isEnabled();
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: join(out, `content-notice-${width}x${height}.png`) });
+    const outside = await page.evaluate(([w, h]) => {
+      const box = document.querySelector('[data-testid="content-notice"]');
+      const parts = [box.parentElement.querySelector("h1"), box, box.querySelector("button")];
+      return parts.map((el) => el.getBoundingClientRect()).filter((r) => r.left < 0 || r.top < 0 || r.right > w || r.bottom > h).length;
+    }, [width, height]);
+    expect(outside === 0, `${outside} part(s) of the notice are off a ${width} x ${height} screen`);
+    const covered = await play.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return top && !el.contains(top) ? top.className : "";
+    });
+    expect(!covered, `the Play button is covered by "${covered}" at ${width} x ${height}`);
+  }
+  await notice.getByRole("button", { name: /Play/ }).click();
+  await page.waitForSelector(".gx-root.gk[data-kit]", { timeout: 180_000 });
+  return PHONES.map((p) => p.join(" x ")).join(", ");
+});
 
 await browser.close();
 console.log(failed ? `${failed} step(s) failed` : "all steps passed");
