@@ -97,7 +97,7 @@ The same file holds the patterns the text checks look for (`TEXT_TELLS`) and `VO
 
 | File | Additive fields worth knowing |
 |---|---|
-| `packages/spec/src/api.ts` | `GameRecord.variant` (`VariantMark`: set, key, label, tag, question) marks a published variant; `VariantSetView` is one set on `/variants`. `ApiHealth.telemetryCounts` (`TelemetryDayCounts`: stored, repeated and refused batches, today and yesterday). `PlayDataListResponse` and `PlayDataGameResponse` feed the owner's page. |
+| `packages/spec/src/api.ts` | `GameRecord.variant` (`VariantMark`: set, key, label, tag, question) marks a published variant; `VariantSetView` is one set on `/variants`. `ApiHealth.telemetryCounts` (`TelemetryDayCounts`: batches accepted, sent twice and refused, with the reasons, today and yesterday). `PlayDataListResponse` and `PlayDataGameResponse` feed the owner's page. |
 | `packages/spec/src/telemetry.ts` | The wire format (`TelemetryBatch`, strict: an unlisted field is refused; `TELEMETRY_NEWER_BATCH_FIELDS` and `TELEMETRY_NEWER_EVENTS` are what a page drops when an older API refuses them), the closed word lists (`STUCK_KINDS`, `TELEMETRY_REFUSALS` and others), the floors and caps (`TELEMETRY_LIMITS`), and the committed formats: `GameSummary` (a game's numbers), `GameTraces` and `SessionTrace` (per-play traces), `GameBrief`, `BriefFinding` and `BriefIndex` (briefs; `FINDING_KINDS`, `FINDING_CAUSES`), `ProbeFile`. [TELEMETRY.md](TELEMETRY.md) |
 
 ## What the engine guarantees around a spec
