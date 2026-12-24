@@ -2303,6 +2303,46 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Not a fault: the other 13 of the 17.** They stand in the open area, where the measure does not describe the picture: a building's landmark is a flat front on its wall and not a card, landmarks are drawn at most 4.2 tiles tall, and the camera turns. Each was drawn with the player six tiles away to the north, east, south and west where one can stand there, the camera looking at the person: every one of the 13 is seen whole from at least one side. What hides one from another side is a building, a tree, a cliff, a gate or a free-standing landmark between the player and the person, as in any town. The open area therefore gets no check.
 - **Not covered:** the 2D fallback renderer has no such hole, so stored rooms look there as before; with two hidden people in one room only the nearer one is shown.
 
+### #345: the painted backdrop stopped and a flat slab filled the bottom of the screen
+
+- **Seen in:** `rooftop-post` (Rooftop Express), round F: the Clock Tower, the pits of Harbor Roofs and the Lighthouse Pier; severity minor; area runtime, side view. Any side-view area with the camera low in it.
+- **Symptom:** the fence and houses end in a straight line at 72% of the screen's height, with one flat grey colour from wall to wall below.
+- **Root cause:** in `packages/runtime/src/render2d/sky.ts` a layer moves up with the camera by up to 0.18 of the screen's height, and what lay below it was a white sprite in the layer's tint, which knows nothing of the picture's own colours. The haze over the layer also ended at the same line.
+- **Fix:** below each layer hangs a band that scrolls with it: the picture's own bottom row carried down, evened out to its mean colour and darkened toward the bottom; the haze fades out over the same band. The picture itself is neither moved nor stretched.
+- **Check:** `packages/runtime/src/render2d/sky.test.ts` (from the top to the bottom of a 190-tile area, painted and drawn layers: the band reaches the bottom of the screen and no plain white sprite is on it).
+- **Rule:** what continues a picture is made from that picture, never from a flat colour.
+- **Not covered:** the band is a fade, not more painted city.
+
+### #348: the first frame looked past the first person to talk to
+
+- **Seen in:** `palm-castaway` (Raft Home), round F; severity minor; area runtime, open worlds.
+- **Symptom:** "Talk to Captain Rosa, 2 m" over an empty beach: she stands beside the picture.
+- **Root cause:** the camera's first heading came from the buildings around the start (`bestYaw`, and for chase the free space behind the hero). Nothing asked where the first step is, and the guide is silent through the title and the intro, when that heading is chosen.
+- **Fix:** when play begins, chase and first person turn once to the guide's first target if it is within `FACE_NEAR` tiles and in sight (`faceYaw` in `render3d/open/rig.ts`). Chase keeps its heading when that already shows the target, else takes the nearest free one where the hero does not cover it. `startFace.ts` gives up for good once the player looked round, moved, drove or loaded a game elsewhere. Overhead is unchanged.
+- **Check:** `packages/runtime/src/render3d/open/startFace.test.ts` (the three cameras at the stored positions, on 16:9 and on an upright phone).
+- **Rule:** the first frame of a game shows its first step when that step is near.
+- **Not covered:** a target behind a wall or farther off is not turned to; a landmark card can still cut through a person standing against it.
+
+### #349: a Stone Axe was held as a sword
+
+- **Seen in:** `palm-castaway`, round F; severity minor; area runtime, first person. The same class: every Hand Axe was bare fists ("hand"), an Oar with a "blade" a sword, Brass Knuckles a club, a Throwing Spear a pistol.
+- **Symptom:** a dark sword with an orange crossguard in the hands of a player whose weapon is an axe.
+- **Root cause:** `heldKind` (`packages/runtime/src/render3d/viewmodel.ts`) searched id, name and look words together for "blade", and had no axe for a weapon.
+- **Fix:** the last known noun of the name decides, then the id's, and the look only when both are silent. A weapon can be an axe, a pick or a shovel. The axe's head is turned so that its blade shows; it was drawn edge-on.
+- **Check:** `packages/runtime/src/render3d/viewmodel.test.ts` (the stored weapon, and a table of names whose looks all say "blade").
+- **Rule:** what a thing is comes from its name; look words describe its parts.
+- **Not covered:** a hammer, a wrench and an oar share the club's model.
+
+### #350: the Eat buttons were as big as the food's pictures
+
+- **Seen in:** `palm-castaway`, round F, and every game with hunger whose food has a picture; severity minor; area runtime, HUD. The pay line of a side job (`CityHud`) had the same fault.
+- **Symptom:** pictures 100 pixels high under the Food bar, over the small map and the shell counter, their labels outside their boxes.
+- **Root cause:** a picture in the HUD fills its box (`.gx-img` is 100% wide and high), so each place that shows one must give a size, and `.gx-fl-eat` and `.gx-city-tally` gave none.
+- **Fix:** a size rule for both (`flesh/fleshStyle.ts`, `flesh/cityStyle.ts`).
+- **Check:** `packages/runtime/src/ui/iconSize.test.ts` reads every use of `ItemIcon` and `OwItemIcon` and fails on one without a size rule round it (it names both places on the old styles).
+- **Rule:** every item picture in the HUD stands in an element with a size rule for `.gx-img`.
+- **Not covered:** no machine check measures the boxes with food in the bag (#140); measured by hand at 1280x720, 844x390 and 390x844 nothing meets the small map. On a phone held sideways a hint card still covers the food row while it shows.
+
 ## Round F: proving
 
 ### #291: a side-view hero who starts with no moves crashed the test player at 0 s

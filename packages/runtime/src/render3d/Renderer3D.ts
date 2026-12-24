@@ -39,6 +39,7 @@ import { Weather3 } from "./weather";
 import { OpenWorld3D } from "./open/OpenWorld3D";
 import { parkOnLeave, parkedFate } from "./open/park";
 import { CameraRig } from "./open/rig";
+import { StartFace } from "./open/startFace";
 import { projectPoint } from "./project";
 import { ViewModel } from "./viewmodel";
 import { orderBodies, setHudView } from "./open/flesh/labelFit";
@@ -126,6 +127,7 @@ export class Renderer3D implements Renderer {
   private cameraMode: CameraMode = "overhead";
   /** The rig drawing an interior in chase or first person (null in the open world or overhead). */
   private roomRig: CameraRig | null = null;
+  private startFace = new StartFace();
   /** First-person hands, built when first needed. */
   private vm: ViewModel | null = null;
   private vmSteer = 0;
@@ -564,9 +566,14 @@ export class Renderer3D implements Renderer {
       const foot = drive ? null : this.entities.footZ(playerId);
       rig.lift = foot === null ? 0 : Math.max(0, foot - (open ? open.ground(pp.x, pp.y) : 0));
     }
+    const snapped = this.needSnap;
     if (this.needSnap) {
       this.cam.snap(pp.x, pp.y, bounds, locked);
       this.needSnap = false;
+    }
+    if (rig && state.areaId === area.id) {
+      const first = this.startFace.step(state, area, pp, rig.looked || !!drive);
+      if (first) rig.face(first, snapped);
     }
     this.cam.trauma = Math.max(this.cam.trauma, this.fx.trauma);
     this.fx.trauma = 0;
