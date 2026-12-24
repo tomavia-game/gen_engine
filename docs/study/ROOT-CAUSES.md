@@ -3062,3 +3062,12 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** the first test names a seed on which its premise holds; the stand-in has the method.
 - **Check:** both tests.
 - **Rule:** after a merge the whole suite runs on the merged tree before it is called done; a red test is traced to its cause before its numbers are touched.
+
+### (found by stream Promises, fixed by the lead): taking the fights out of a full region crashed the build
+
+- **Seen in:** five stored specs of 174 (`text-before/a_rowing_adventure_across_foggy_islands_to_reach` and four more) when the repair for "no fighting" is applied; severity blocker for such a game; area pipeline
+- **Symptom:** the job fails with "expected array to have <=16 items".
+- **Root cause:** `peaceFix` put two or three beats where one boss beat stood, and chests for what the foes gave, without asking whether the region had room.
+- **Fix:** `fitBeats` (`packages/pipeline/src/stages/promises.ts`) takes out beats that name nothing, rests first, and keeps at least one challenge where there is a choice. A beat that names a thing is never taken.
+- **Check:** `packages/pipeline/src/stages/promises.test.ts` ("a region that is full of beats").
+- **Rule:** a repair that adds to a list of the spec knows the list's limit; run a new repair over every stored spec once, not only over the game it was written for.

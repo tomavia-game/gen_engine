@@ -113,6 +113,18 @@ describe("no fighting (sky-shepherd-02, -03)", () => {
     expect(errs).toEqual([]);
   });
 
+  it("a region that is full of beats keeps room for the challenge that replaces its boss", () => {
+    const game = JSON.parse(readFileSync(new URL("../../smoke-results/text-before/a_rowing_adventure_across_foggy_islands_to_reach.json", import.meta.url), "utf8"));
+    const before = parseSpec(game.spec);
+    expect(before.regions[0]!.beats).toHaveLength(16);
+    const { spec } = peaceFix(true).apply(before);
+    const beats = spec.regions[0]!.beats;
+    expect(beats.length).toBeLessThanOrEqual(16);
+    expect(beats.some((b) => b.beat === "hazards")).toBe(true);
+    for (const b of before.regions[0]!.beats) if (b.beat === "treasure") expect(beats).toContainEqual(b);
+    expect(fightsIn(spec)).toEqual([]);
+  });
+
   it("a combat: none sheet answer is a promise even when the brief wrote none", () => {
     const s = clone(FIXTURES.top_lanternfox!);
     const r = peaceFix(true).apply(s);

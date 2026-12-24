@@ -234,6 +234,20 @@ function challengeBeats(view: "side" | "top"): { beat: "hazards" | "platforming"
     : [{ beat: "hazards", ref: "" }, { beat: "hazards", ref: "" }];
 }
 
+const MAX_BEATS = 16;
+const SPARE_BEATS = ["rest", "platforming", "hazards", "puzzle"] as const;
+
+function fitBeats(beats: Spec["regions"][number]["beats"]): Spec["regions"][number]["beats"] {
+  const out = [...beats];
+  while (out.length > MAX_BEATS) {
+    const spare = (kind: string) => out.flatMap((b, i) => (b.beat === kind && !b.ref ? [i] : []));
+    const kind = SPARE_BEATS.find((k) => spare(k).length > (k === "rest" ? 0 : 1)) ?? SPARE_BEATS.find((k) => spare(k).length);
+    if (!kind) break;
+    out.splice(spare(kind).at(-1)!, 1);
+  }
+  return out;
+}
+
 export function peaceFix(addPromise: boolean): Fix {
   return {
     name: "peace",
@@ -328,6 +342,7 @@ export function peaceFix(addPromise: boolean): Fix {
         if (hadBoss) changes.push(`region ${r.id}: the boss fight is now hazards to get past`);
         if (!r.beats.some((b) => b.beat === "waves")) delete r.waves;
         if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
+        r.beats = fitBeats(r.beats);
         const cut = n - (r.beats.length - (hadBoss ? challengeBeats(s.meta.view).length - 1 : 0)) - (hadBoss ? 1 : 0);
         if (cut > 0) changes.push(`region ${r.id}: ${cut} fight beats removed`);
         for (const c of r.connections) if (c.gate?.kind === "clear" || c.gate?.kind === "boss") (delete c.gate, changes.push(`region ${r.id}: the way to ${c.to} no longer waits for a fight`));
