@@ -70,8 +70,4 @@ pnpm --filter @gen/telemetry repro v4j0lshaccfvtpff
 
 **Traces** (in `telemetry/traces/v4j0lshaccfvtpff.json`): `9f6837d5e47e`
 
-## About the data
-
-- 1 session stopped sending without a goodbye; when exactly the play ended is not known.
-
 How to go from this brief to a proved fix: `skills/play-data/SKILL.md`.

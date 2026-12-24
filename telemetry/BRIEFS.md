@@ -12,6 +12,7 @@ Data of 2026-12-24. Written by the telemetry export; do not edit.
 | [Last Ferry Out](briefs/r4zx9szfzm9mz7wx.md) `r4zx9szfzm9mz7wx` | 1 | 0 | 1 | 1 of 1 session ended in the first minute of play, or never began (`first_minute`) |
 | [Saltmarrow After Dark](briefs/v4j0lshaccfvtpff.md) `v4j0lshaccfvtpff` | 1 | 0 | 2 | 1 of 1 session ran choppy or loaded very slowly (`performance`) |
 | [Emberwake](briefs/v9aa35oubwmvcgp3.md) `v9aa35oubwmvcgp3` | 1 | 0 | 3 | 1 of 1 session ended without a win on 'Find a way up the Frozen Stair' (quest wake_the_flame, stage 0) (`quit:wake_the_flame:0`) |
+| [Saltmarrow After Dark](briefs/vvi7mvv0svir2qhu.md) `vvi7mvv0svir2qhu` | 1 | 0 | 2 | 1 of 1 session ran choppy or loaded very slowly (`performance`) |
 | [Dust and Iron](briefs/vzcnmojqp1l0knjb.md) `vzcnmojqp1l0knjb` | 1 | 0 | 2 | 1 of 1 session ran choppy or loaded very slowly (`performance`) |
 
 How to go from this brief to a proved fix: `skills/play-data/SKILL.md`.

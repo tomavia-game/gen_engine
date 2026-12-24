@@ -63,5 +63,5 @@
       "sessions": ["9f6837d5e47e"]
     }
   ],
-  "quality": ["1 session stopped sending without a goodbye; when exactly the play ended is not known."]
+  "quality": []
 }

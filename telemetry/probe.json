@@ -1,0 +1,52 @@
+{
+  "v": 1,
+  "generatedAt": "2026-12-24",
+  "sessions": [
+    {
+      "id": "2a74c009f020",
+      "day": "2026-12-24",
+      "gv": 1,
+      "auto": true,
+      "probe": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["3d"],
+      "played": 3,
+      "wall": 3,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-2",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "quit",
+      "acts": {},
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 0 }
+          ]
+        },
+        {
+          "q": 1,
+          "ev": [
+            { "e": "stage", "t": 1, "q": "m1_wheels", "i": 0, "k": "steal", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 2,
+          "ev": [
+            { "e": "quit", "t": 3, "a": "open", "played": 3, "q": "m1_wheels", "i": 0, "k": "steal" }
+          ]
+        }
+      ],
+      "path": [],
+      "cut": 0,
+      "game": "v4afcaq068x80muj"
+    }
+  ],
+  "rotated": 0
+}

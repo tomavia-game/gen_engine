@@ -18,17 +18,17 @@
       "cam": ["first"],
       "scr": "l",
       "load": "ok",
-      "fps": [1, 0, 0, 0, 0],
-      "played": 0.1,
-      "wall": 10.4,
+      "fps": [23, 0, 0, 0, 0],
+      "played": 2,
+      "wall": 32.1,
       "hidden": 0,
       "idle": 0,
       "menu": 0,
-      "seqs": "0",
+      "seqs": "0-2",
       "missing": 0,
       "lost": 0,
       "began": true,
-      "end": "open",
+      "end": "quit",
       "acts": {},
       "rebound": [],
       "b": [
@@ -36,6 +36,12 @@
           "q": 0,
           "ev": [
             { "e": "begin", "t": 9 }
+          ]
+        },
+        {
+          "q": 2,
+          "ev": [
+            { "e": "quit", "t": 32, "a": "open", "played": 2, "x": 138, "y": 144, "how": "closed" }
           ]
         }
       ],

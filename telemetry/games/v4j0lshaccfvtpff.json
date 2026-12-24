@@ -482,7 +482,7 @@
     "rebound": {}
   },
   "cursor": { "day": "2026-12-24", "key": "" },
-  "releases": 1,
+  "releases": 2,
   "automated": {
     "sessions": 1,
     "wins": 0,
@@ -923,7 +923,7 @@
       "1": {
         "acts": {},
         "again": {},
-        "batches": 1,
+        "batches": 3,
         "began": 1,
         "bosses": {},
         "cam": { "first": 1 },
@@ -935,13 +935,13 @@
         "fallBy": {},
         "falls": 0,
         "fallsBoss": 0,
-        "fps": [1, 0, 0, 0, 0],
+        "fps": [23, 0, 0, 0, 0],
         "grid": {
           "open": {
-            "c": { "1055": 1 },
+            "c": { "1055": 3 },
             "cs": 6,
             "h": 43,
-            "n": 1,
+            "n": 3,
             "w": 43
           }
         },
@@ -966,11 +966,11 @@
           "wpn": {}
         },
         "people": 0,
-        "played10": 1,
+        "played10": 20,
         "posHeld": 0,
         "quests": {},
-        "quitHist": {},
-        "quits": 0,
+        "quitHist": { "8": 1 },
+        "quits": 1,
         "r": { "3d": 1 },
         "rebound": {},
         "restarts": 0,
@@ -980,7 +980,7 @@
         "stages": {},
         "stuck": 0,
         "stuckBy": {},
-        "wall10": 104,
+        "wall10": 321,
         "won": 0
       }
     },

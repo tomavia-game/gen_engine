@@ -1,0 +1,70 @@
+{
+  "v": 1,
+  "game": "vvi7mvv0svir2qhu",
+  "title": "Saltmarrow After Dark",
+  "version": 1,
+  "kind": "open_city",
+  "generatedAt": "2026-12-24",
+  "sessions": 0,
+  "people": 0,
+  "automated": 1,
+  "wins": 0,
+  "findings": [
+    {
+      "id": "performance",
+      "kind": "performance",
+      "serious": false,
+      "hurt": 1,
+      "of": 1,
+      "title": "1 of 1 session ran choppy or loaded very slowly",
+      "evidence": ["desktop in 3d: frames slideshow, loading fast (1 session)."],
+      "place": {},
+      "cause": {
+        "where": "engine",
+        "why": [
+          "Faults, frame rates and lost data come from the player, the renderer or the network path, not from a game's content."
+        ]
+      },
+      "read": [
+        "packages/runtime/src/player/controller.ts: the renderer choice and the slow-frame fallback",
+        "packages/runtime/src/render3d/open: the open-world 3D renderer"
+      ],
+      "repro": [],
+      "prove": [
+        "Frame times at the same place are measured before and after on the same machine, and are lower after.",
+        "`scripts/flows.sh` passes after a change to the player (`CLAUDE.md`)."
+      ],
+      "sessions": ["7a013dddb8a1"]
+    },
+    {
+      "id": "first_minute",
+      "kind": "first_minute",
+      "serious": false,
+      "hurt": 1,
+      "of": 1,
+      "title": "1 of 1 session ended in the first minute of play, or never began",
+      "evidence": [
+        "0 never began play; 1 left within 60 seconds of play.",
+        "Loading: fast 1. Device: desktop 1."
+      ],
+      "place": {},
+      "cause": {
+        "where": "unclear",
+        "why": ["The numbers alone do not say why."]
+      },
+      "read": [
+        "packages/runtime/src/player/controller.ts: loading, starting and the renderer choice",
+        "packages/runtime/src/ui/screens: the title and intro screens",
+        "packages/verify/src/dynamic/opening.ts: the check of a game's opening"
+      ],
+      "repro": ["pnpm --filter @gen/telemetry repro vvi7mvv0svir2qhu"],
+      "prove": [
+        "The game opens from the play page to its first objective in a browser, on the device class named in the evidence.",
+        "A test next to the fix fails on the old behaviour and passes on the new one.",
+        "`scripts/flows.sh` passes after a change to the site or the player (`CLAUDE.md`)."
+      ],
+      "sessions": ["7a013dddb8a1"]
+    }
+  ],
+  "quality": ["1 session stopped sending without a goodbye; when exactly the play ended is not known."]
+}
