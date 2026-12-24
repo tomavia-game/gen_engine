@@ -6,7 +6,7 @@
  * not touched. Called by compile and by the ladder's peace repair (stages/promises.ts).
  */
 import type { GameSpec } from "@gen/spec";
-import { mechanicPromiseHits } from "@gen/verify";
+import { mechanicPromiseHits, nameForms, presentEnemyKinds } from "@gen/verify";
 import { guardsKept, hurtingEnemies } from "@gen/verify/peace-enemies";
 import { usedEnemies } from "@gen/verify/structure";
 import { repairMechanicPromises } from "../text/mechanics";
@@ -69,11 +69,20 @@ export function calmPeace(spec: GameSpec, log: (msg: string) => void): void {
   if (guardsKept(spec) && spec.regions.some((r) => r.enemies.length)) log(GUARD_LINE);
 }
 
+function namesPlacedEnemy(spec: GameSpec, sentence: string): boolean {
+  const placed = presentEnemyKinds(spec);
+  return spec.enemies.some((e) => placed.has(e.id) && nameForms(e.name).some((f) => sentence.includes(f.trim().replace(/^the\s+/i, ""))));
+}
+
 export function dropUnplaced(spec: GameSpec, log: (msg: string) => void): void {
   if (spec.open) return;
   const used = usedEnemies(spec);
   if (spec.enemies.every((e) => used.has(e.id))) return;
-  for (const line of repairMechanicPromises(spec, fallback, undefined, new Set(["enemy"])).rewrites) log(line);
+  const untrue = mechanicPromiseHits(spec).filter((h) => h.kind === "enemy" && h.certain);
+  if (untrue.length) {
+    const world = untrue.some((h) => namesPlacedEnemy(spec, h.sentence)) ? undefined : null;
+    for (const line of repairMechanicPromises(spec, fallback, world, new Set(["enemy"])).rewrites) log(line);
+  }
   const said = new Set(mechanicPromiseHits(spec).filter((h) => h.kind === "enemy").map((h) => h.claim));
   for (;;) {
     const gone = spec.enemies.find((e) => !used.has(e.id) && !said.has(e.name) && !JSON.stringify({ ...spec, enemies: spec.enemies.filter((x) => x.id !== e.id) }).includes(`"${e.id}"`));

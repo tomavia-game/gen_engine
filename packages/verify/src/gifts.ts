@@ -1,7 +1,7 @@
 import type { Action, Cond, GameSpec, Item, Quest } from "@gen/spec";
 import type { Ctx } from "./context";
 import { buildModel, type Model, type Source } from "./solver/model";
-import { search } from "./solver/search";
+import { search, type Union } from "./solver/search";
 import { copiesAsked } from "./promises";
 import { forEachActionList } from "./view";
 
@@ -12,6 +12,7 @@ const PAID = new Set(["deliver", "defeat", "activate", "defend", "survive", "cle
 const PLACED = new Set<Source["type"]>(["treasure", "object"]);
 const NEVER = "never_paid";
 const SEARCH_STATES = 4_000;
+const GAME_STATES = 4 * SEARCH_STATES;
 
 export interface Gift {
   item: string;
@@ -113,7 +114,8 @@ export function keysAsked(model: Model, item: string): string[] {
   return (model.keyGates.get(item) ?? []).filter((id) => !opened.has(id) || model.conns.some((c) => c.gateId === id));
 }
 
-function foundBefore(spec: Spec, g: Pick<Gift, "item" | "quest" | "stage">): boolean {
+function foundBefore(spec: Spec, g: Pick<Gift, "item" | "quest" | "stage">, budget: { states: number }): boolean {
+  if (budget.states <= 0) return false;
   const s = structuredClone(spec);
   s.player.items = s.player.items.filter((i) => i.item !== g.item);
   for (const x of [...s.enemies, ...s.bosses]) x.drops = x.drops.filter((d) => d.item !== g.item);
@@ -123,13 +125,17 @@ function foundBefore(spec: Spec, g: Pick<Gift, "item" | "quest" | "stage">): boo
     for (let i = list.length - 1; i >= 0; i--) if (gives(list[i]!, g.item)) list.splice(i, 1);
   });
   s.quests[g.quest]!.stages[g.stage]!.objective = { type: "choice", ref: NEVER, to: "", n: 1 };
-  return (search(buildModel(s), SEARCH_STATES).union.items.get(g.item) ?? 0) > 0;
+  const got = (u: Union) => (u.items.get(g.item) ?? 0) > 0;
+  const r = search(buildModel(s), Math.min(SEARCH_STATES, budget.states), { until: got });
+  budget.states -= r.nodes.length;
+  return got(r.union);
 }
 
 export function doubledGifts(spec: Spec, o: { early?: boolean } = {}): Gift[] {
   if (spec.open) return [];
   const main = mainChain(spec);
   const model = buildModel(spec);
+  const budget = { states: GAME_STATES };
   const out: Gift[] = [];
   for (const it of spec.items) {
     if (!GIFT_KINDS.has(it.kind) || copiesAsked(spec, it.id) > 1 || keysAsked(model, it.id).length > 1) continue;
@@ -143,7 +149,7 @@ export function doubledGifts(spec: Spec, o: { early?: boolean } = {}): Gift[] {
     const first = paid[0];
     if (!first || paid.some((p) => p.quest !== first.quest || p.stage !== first.stage)) continue;
     const g = { item: it.id, quest: first.quest, stage: first.stage, payers: paid.map((p) => p.path), placed };
-    out.push({ ...g, early: o.early !== false && foundBefore(spec, g) });
+    out.push({ ...g, early: o.early !== false && foundBefore(spec, g, budget) });
   }
   return out;
 }

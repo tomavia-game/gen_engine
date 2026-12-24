@@ -266,11 +266,13 @@ function allNames(spec: Spec): string[] {
 }
 
 /** The sentence with every longer name that contains `name` blanked ("Crow Hill" when looking for "Crow"). */
-function maskLonger(sent: string, name: string, names: readonly string[]): string {
-  let out = sent;
-  const longer = names.filter((l) => l.trim().length > name.trim().length && namesPhrase(l, name)).sort((a, b) => b.length - a.length);
-  for (const l of longer) out = out.replace(new RegExp(`(?:the\\s+)?${esc(l.trim().replace(/^the\s+/i, ""))}`, "gi"), "□");
-  return out;
+function maskLonger(sent: string, longer: readonly RegExp[]): string {
+  return longer.reduce((out, re) => out.replace(re, "□"), sent);
+}
+
+function longerNames(name: string, names: readonly string[]): RegExp[] {
+  return names.filter((l) => l.trim().length > name.trim().length && namesPhrase(l, name)).sort((a, b) => b.length - a.length)
+    .map((l) => new RegExp(`(?:the\\s+)?${esc(l.trim().replace(/^the\s+/i, ""))}`, "gi"));
 }
 
 /** The item named right at the start of `rest` (after articles and counts), longest name first. */
@@ -705,16 +707,17 @@ function enemyHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
   const anywhere = placed ? new Set([...placed.values()].flatMap((s) => [...s])) : null;
   // Things also named by a person, a boss or an item are not read as the enemy ("the Night Porter" the NPC).
   const others = [...spec.npcs.map((n) => n.name), ...spec.bosses.map((b) => b.name), ...spec.items.map((i) => i.name)];
-  const kinds = spec.enemies.filter((e) => e.name.trim().length >= 4 && !others.some((o) => namesPhrase(o, e.name)));
   const every = allNames(spec);
+  const kinds = spec.enemies.filter((e) => e.name.trim().length >= 4 && !others.some((o) => namesPhrase(o, e.name)))
+    .map((e) => ({ id: e.id, name: e.name, forms: nameForms(e.name), longer: longerNames(e.name, every) }));
   for (const s of readableText(spec)) {
     if (/^(?:enemies|bosses)\[/.test(s.path) || /^upgrades\[|^items\[\d+\]\.desc$/.test(s.path)) continue;
     const region = regionOfLine(spec, s.path);
     for (const sent of splitSentences(s.text)) {
       for (const e of kinds) {
         // As written and on its own: "Crow" is not "the crow flies" nor "Crow Hill"; "Wolf" is not the "Wolf Den".
-        const masked = maskLonger(sent, e.name, every);
-        if (!nameForms(e.name).some((f) => namedAsWritten(masked, f))) continue;
+        const masked = maskLonger(sent, e.longer);
+        if (!e.forms.some((f) => namedAsWritten(masked, f))) continue;
         const nowhere = !present.has(e.id);
         const unplaced = !!(anywhere && !anywhere.has(e.id));
         const notHere = !!(placed && region && !placed.get(region)?.has(e.id));

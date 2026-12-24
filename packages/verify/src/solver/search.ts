@@ -1213,7 +1213,7 @@ export function objectiveTargets(o: Objective, objId: string): boolean {
   return false;
 }
 
-export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean } = {}): SearchResult {
+export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean; until?: (u: Union) => boolean } = {}): SearchResult {
   const t0 = performance.now();
   const e = new Engine(m, !!opts.paced && !!m.open);
   const states = initialStates(m, e).flatMap((x) => e.closure(x));
@@ -1236,6 +1236,7 @@ export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean } =
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i]!;
     e.record(node.s);
+    if (opts.until?.(e.union)) { complete = false; break; }
     for (const b of e.branches(node.s)) {
       for (const next of b.run(node.s.clone()).flatMap((x) => e.closure(x))) {
         const id = add(next, i, b.label);

@@ -80,22 +80,26 @@ function takeOut(spec: Spec, only?: string, tried = new Set<string>()): { next: 
   }
 }
 
-function keepPaid(spec: Spec, fix: Fix): void {
+interface Known { errors?: string[] }
+
+const known = (spec: Spec, k: Known) => (k.errors ??= errors(spec));
+
+function keepPaid(spec: Spec, fix: Fix, k: Known): void {
   const take = ({ next, said }: ReturnType<typeof takeOut>) => {
     Object.assign(spec, { objects: next.objects, regions: next.regions, rules: next.rules, dialogues: next.dialogues, quests: next.quests });
     said.forEach(fix);
   };
   const all = takeOut(spec);
   if (!all.said.length) return;
-  let before = errors(spec);
-  if (noWorse(before, errors(all.next))) return take(all);
+  const kept = errors(all.next);
+  if (noWorse(known(spec, k), kept)) { k.errors = kept; return take(all); }
   if (all.said.length === 1) return;
   for (const { item } of doubledGifts(spec, { early: false }).slice(0, ONE_BY_ONE)) {
     const one = takeOut(spec, item);
     if (!one.said.length) continue;
     const after = errors(one.next);
-    if (!noWorse(before, after)) continue;
-    before = after;
+    if (!noWorse(known(spec, k), after)) continue;
+    k.errors = after;
     take(one);
   }
 }
@@ -107,23 +111,47 @@ function otherUse(spec: Spec, item: string): boolean {
     || JSON.stringify([spec.rules, spec.quests, spec.dialogues]).includes(`"do":"take_item","ref":"${item}"`);
 }
 
-function handOutOnce(spec: Spec, fix: Fix): void {
-  for (const item of repeatedHandouts(spec).map((h) => h.item)) {
-    const h = repeatedHandouts(spec).find((x) => x.item === item)!;
-    if (otherUse(spec, h.item)) continue;
-    const full = h.handouts.filter((x) => x.n >= h.need).map((x) => x.path);
-    const asks = spec.quests.map((q) => q.stages.findIndex((st) => st.objective.type === "deliver" && st.objective.ref === h.item));
-    if (asks.filter((k) => k >= 0).length !== 1) continue;
-    const quest = asks.findIndex((k) => k >= 0);
-    const byStage = full.find((p) => { const m = /^quests\[(\d+)\]\.stages\[(\d+)\]\.then/.exec(p); return !!m && Number(m[1]) === quest && Number(m[2]) < asks[quest]!; });
-    const atStart = full.find((p) => { const m = /^rules\[(\d+)\]/.exec(p); const r = m && spec.rules[Number(m[1])]; return !!r && r.on === "game_start" && !r.if.length; });
-    const keep = byStage ?? full.find((p) => p.startsWith("player.")) ?? atStart;
-    if (!keep) continue;
-    const next = structuredClone(spec);
-    dropPaths(next, h.handouts.map((x) => x.path).filter((p) => p !== keep));
-    if (!noWorse(errors(spec), errors(next))) continue;
+function oneHandout(spec: Spec, item: string): { next: Spec; line: string } | null {
+  const h = repeatedHandouts(spec).find((x) => x.item === item);
+  if (!h || otherUse(spec, h.item)) return null;
+  const full = h.handouts.filter((x) => x.n >= h.need).map((x) => x.path);
+  const asks = spec.quests.map((q) => q.stages.findIndex((st) => st.objective.type === "deliver" && st.objective.ref === h.item));
+  if (asks.filter((k) => k >= 0).length !== 1) return null;
+  const quest = asks.findIndex((k) => k >= 0);
+  const byStage = full.find((p) => { const m = /^quests\[(\d+)\]\.stages\[(\d+)\]\.then/.exec(p); return !!m && Number(m[1]) === quest && Number(m[2]) < asks[quest]!; });
+  const atStart = full.find((p) => { const m = /^rules\[(\d+)\]/.exec(p); const r = m && spec.rules[Number(m[1])]; return !!r && r.on === "game_start" && !r.if.length; });
+  const keep = byStage ?? full.find((p) => p.startsWith("player.")) ?? atStart;
+  if (!keep) return null;
+  const next = structuredClone(spec);
+  dropPaths(next, h.handouts.map((x) => x.path).filter((p) => p !== keep));
+  return { next, line: `item ${h.item}: handed out ${h.handouts.length} times for ${h.need} needed; now once, at ${keep}` };
+}
+
+function handOutOnce(spec: Spec, fix: Fix, k: Known): void {
+  const take = (next: Spec, lines: string[], now: string[]) => {
     Object.assign(spec, { player: next.player, rules: next.rules, quests: next.quests, dialogues: next.dialogues });
-    fix(`item ${h.item}: handed out ${h.handouts.length} times for ${h.need} needed; now once, at ${keep}`);
+    lines.forEach(fix);
+    k.errors = now;
+  };
+  let next = spec;
+  const lines: string[] = [];
+  const items: string[] = [];
+  for (const { item } of repeatedHandouts(spec)) {
+    const one = oneHandout(next, item);
+    if (!one) continue;
+    next = one.next;
+    lines.push(one.line);
+    items.push(item);
+  }
+  if (!items.length) return;
+  const all = errors(next);
+  if (noWorse(known(spec, k), all)) return take(next, lines, all);
+  if (items.length === 1) return;
+  for (const item of items.slice(0, ONE_BY_ONE)) {
+    const one = oneHandout(spec, item);
+    if (!one) continue;
+    const now = errors(one.next);
+    if (noWorse(known(spec, k), now)) take(one.next, [one.line], now);
   }
 }
 
@@ -151,6 +179,7 @@ function settlePayingAltars(spec: Spec, fix: Fix): void {
 export function settleGifts(spec: Spec, fix: Fix): void {
   if (spec.open) return;
   settlePayingAltars(spec, fix);
-  keepPaid(spec, fix);
-  handOutOnce(spec, fix);
+  const k: Known = {};
+  keepPaid(spec, fix, k);
+  handOutOnce(spec, fix, k);
 }

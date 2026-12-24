@@ -1,4 +1,4 @@
-import { newPlacesAt } from "@gen/verify";
+import { newPlacesAt, PlaceReach } from "@gen/verify";
 import type { GameSpec } from "@gen/spec";
 import { stepPhrase } from "../../text/templates";
 import { clip } from "../../util/text";
@@ -8,11 +8,13 @@ type Fix = (m: string) => void;
 
 export function settleNewPlaces(spec: GameSpec, fix: Fix): void {
   if (!spec.open) return;
+  const reach = new PlaceReach(spec);
   spec.quests.forEach((q, qi) => {
     for (let si = 0; si < q.stages.length; si++) {
-      const at = newPlacesAt(spec, qi, si);
+      const at = newPlacesAt(spec, qi, si, reach);
       if (!at || at.asked <= at.sure) continue;
       const st = q.stages[si]!;
+      reach.changed();
       const line = () => (st.text = clip(stepPhrase(spec, st.objective), 80));
       const why = `the rest are in ${at.shut.join(", ")}, still shut when it begins`;
       if (at.sure > 0) {

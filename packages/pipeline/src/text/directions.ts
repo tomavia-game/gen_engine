@@ -3,17 +3,17 @@ import { directionHits, directionMessage, hasDirections, playedSeeds, type Direc
 import { buildWorld } from "@gen/worldgen";
 import { getText, limits, setText } from "./keys";
 
-function playedWorlds(spec: GameSpec): BuiltWorld[] {
+function playedWorlds(spec: GameSpec, shipped?: BuiltWorld): BuiltWorld[] {
   if (!hasDirections(spec)) return [];
   try {
-    return playedSeeds(spec).map((seed) => buildWorld(spec, seed));
+    return playedSeeds(spec).map((seed) => (shipped && seed === spec.meta.seed ? shipped : buildWorld(spec, seed)));
   } catch {
     return [];
   }
 }
 
-export function fixDirections(spec: GameSpec): string[] {
-  const worlds = playedWorlds(spec);
+export function fixDirections(spec: GameSpec, shipped?: BuiltWorld): string[] {
+  const worlds = playedWorlds(spec, shipped);
   if (!worlds.length) return [];
   const out: string[] = [];
   const max = limits(spec);
@@ -27,8 +27,8 @@ export function fixDirections(spec: GameSpec): string[] {
   return out;
 }
 
-export function directionsLeft(spec: GameSpec): Issue[] {
-  const worlds = playedWorlds(spec);
+export function directionsLeft(spec: GameSpec, shipped?: BuiltWorld): Issue[] {
+  const worlds = playedWorlds(spec, shipped);
   return directionHits(spec, worlds).map((h) => {
     const m = directionMessage(h);
     return { code: "text.wrong_direction", severity: "warn", path: h.path, message: m.message, hint: m.hint };
