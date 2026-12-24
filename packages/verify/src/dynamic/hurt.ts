@@ -1,4 +1,4 @@
-import { Flag, Tile, type EntityView, type Sim, type SimEvent } from "@gen/spec";
+import { Flag, HAZARD_EASE, HUMAN_PASS, SIM_HAZARD_EASE, Tile, type EntityView, type GameSpec, type Sim, type SimEvent } from "@gen/spec";
 import { hurtSource, type HurtSource } from "./human/split";
 import type { RegionStats } from "./types";
 
@@ -135,6 +135,15 @@ export function hazardFalls(r: RegionStats): Partial<Record<HazardKind, number>>
   const out: Partial<Record<HazardKind, number>> = {};
   for (const f of r.hurt?.falls ?? []) if (f.hazard && !f.fight) add(out, f.hazard, 1);
   return out;
+}
+
+export const fallsAllowed = (spec: GameSpec): number => (spec.lose.death === "permadeath" ? 0 : HUMAN_PASS[spec.meta.difficulty ?? "standard"].regionFalls);
+
+export function easeHazards(spec: GameSpec, falls: number, h: Partial<Record<HazardKind, number>>, was: number): number {
+  const over = Math.min(falls - fallsAllowed(spec), sum(h));
+  if ((spec.meta.sim ?? 1) < SIM_HAZARD_EASE || over <= 0) return was;
+  const next = Math.max(HAZARD_EASE.floor, was * Math.min(HAZARD_EASE.least, 1 / (1 + over)));
+  return Math.min(was, Math.round(next * 100) / 100);
 }
 
 const PLACE: Record<HazardKind, string> = { spikes: "on spikes", pits: "into pits", traps: "to traps" };
