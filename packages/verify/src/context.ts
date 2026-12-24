@@ -83,6 +83,7 @@ export interface StaticOptions {
   textFinder?: TextFinder;
   /** Cap on abstract states explored by the progression search. */
   maxStates?: number;
+  gifts?: boolean;
 }
 
 export class Ctx {

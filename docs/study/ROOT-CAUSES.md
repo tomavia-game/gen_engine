@@ -2099,6 +2099,16 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Rule:** a pass that guarantees a source needs a partner that takes out the second one.
 - **Not covered:** `packages/worldgen/src/plan.ts` learns a region's moves from start abilities, treasure beats, object items and quest rewards, not from a stage's `then` or a `quest_stage` rule. Without the chests, the later regions of this game are planned with the wall jump only: it is won, but no ground there is shaped for the dash, the double jump or the glide. Upgrades are left out (they may stack), and so are open worlds.
 
+### The repair for doubled gifts made compile a hundred times slower (found when the streams were merged)
+
+- **Seen in:** a stored fox courier game in the evals suite; area pipeline, compile
+- **Symptom:** compile took 9 s where it took a few hundredths of a second; a test timed out and the whole suite ran longer. A live build compiles more than once, inside a time limit.
+- **Root cause:** `keepPaid` (`packages/pipeline/src/compile/gifts.ts`) ran the whole static check, with its search over every order of play (20,000 states), before and after each gift, and `doubledGifts` searched again for each gift only to fill `early`, which the repair does not read.
+- **Fix:** all gifts go at once with one check before and one after; one by one, at most four, only when that is refused. The check is bounded to 4,000 states and skips the gift findings.
+- **Check:** `compile/gifts.cost.test.ts` counts the checks and their bound on that game.
+- **Rule:** a compile repair that needs the progression search says how many searches it may run and how many states each may see, and a test holds it to that.
+- **Not covered:** a softlock that shows only beyond 4,000 states is left to the ordinary check that follows compile.
+
 ### #343: "The Bakery Mailbox needs the Quick Laces"
 
 - **Seen in:** round F, "Rooftop Express" (`rooftop-post`), four mailboxes; severity minor; area pipeline.

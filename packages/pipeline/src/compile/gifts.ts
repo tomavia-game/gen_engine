@@ -1,5 +1,5 @@
 import type { GameSpec } from "@gen/spec";
-import { buildModel, doubledGifts, paidBy, payPlace, repeatedHandouts, staticCheck, type Gift } from "@gen/verify";
+import { buildModel, createStaticCheck, doubledGifts, paidBy, payPlace, repeatedHandouts, type Gift } from "@gen/verify";
 import { objectUsed } from "@gen/verify/chests";
 import { regionOrder } from "./solver";
 
@@ -7,7 +7,10 @@ type Spec = GameSpec;
 type Action = Spec["rules"][number]["do"][number];
 type Fix = (msg: string) => void;
 
-const errors = (spec: Spec) => staticCheck(structuredClone(spec)).issues.filter((i) => i.severity === "error").map((i) => i.code).sort();
+const ONE_BY_ONE = 4;
+const check = createStaticCheck({ gifts: false, maxStates: 4_000 });
+
+const errors = (spec: Spec) => check(structuredClone(spec)).issues.filter((i) => i.severity === "error").map((i) => i.code).sort();
 const noWorse = (before: string[], after: string[]) => {
   const left = [...before];
   return after.every((c) => { const i = left.indexOf(c); if (i < 0) return false; left.splice(i, 1); return true; });
@@ -51,27 +54,49 @@ function teachAfter(spec: Spec, g: Gift): boolean {
   return true;
 }
 
-function keepPaid(spec: Spec, fix: Fix): void {
-  const tried = new Set<string>();
-  let before: string[] | undefined;
+function onlyPaid(spec: Spec, g: Gift): Spec | null {
+  if (g.placed.some((s) => s.type === "object" && objectUsed(spec, s.object))) return null;
+  const next = structuredClone(spec);
+  if (!teachAfter(next, g)) return null;
+  const objects = new Set(g.placed.flatMap((s) => (s.type === "object" ? [s.object] : [])));
+  next.objects = next.objects.filter((o) => !objects.has(o.id));
+  for (const r of next.regions) r.beats = r.beats.filter((b) => !(b.beat === "treasure" && b.ref === g.item));
+  const keep = g.payers.find((p) => p.startsWith("quests")) ?? g.payers[0]!;
+  dropPaths(next, g.payers.filter((p) => p !== keep));
+  return next;
+}
+
+function takeOut(spec: Spec, only?: string, tried = new Set<string>()): { next: Spec; said: string[] } {
+  let next = spec;
+  const said: string[] = [];
   for (;;) {
-    const g = doubledGifts(spec).find((x) => !tried.has(x.item));
-    if (!g) return;
+    const g = doubledGifts(next, { early: false }).find((x) => !tried.has(x.item) && (!only || x.item === only));
+    if (!g) return { next, said };
     tried.add(g.item);
-    const next = structuredClone(spec);
-    if (g.placed.some((s) => s.type === "object" && objectUsed(spec, s.object))) continue;
-    if (!teachAfter(next, g)) continue;
-    const objects = new Set(g.placed.flatMap((s) => (s.type === "object" ? [s.object] : [])));
-    next.objects = next.objects.filter((o) => !objects.has(o.id));
-    for (const r of next.regions) r.beats = r.beats.filter((b) => !(b.beat === "treasure" && b.ref === g.item));
-    const keep = g.payers.find((p) => p.startsWith("quests")) ?? g.payers[0]!;
-    dropPaths(next, g.payers.filter((p) => p !== keep));
-    before ??= errors(spec);
-    const after = errors(next);
+    const one = onlyPaid(next, g);
+    if (!one) continue;
+    next = one;
+    said.push(`item ${g.item}: "${next.quests[g.quest]!.stages[g.stage]!.text}" pays it; ${g.placed.length === 1 ? "the chest that also held it was" : "the chests that also held it were"} taken out${g.payers.length > 1 ? ", and it is paid once" : ""}`);
+  }
+}
+
+function keepPaid(spec: Spec, fix: Fix): void {
+  const take = ({ next, said }: ReturnType<typeof takeOut>) => {
+    Object.assign(spec, { objects: next.objects, regions: next.regions, rules: next.rules, dialogues: next.dialogues, quests: next.quests });
+    said.forEach(fix);
+  };
+  const all = takeOut(spec);
+  if (!all.said.length) return;
+  let before = errors(spec);
+  if (noWorse(before, errors(all.next))) return take(all);
+  if (all.said.length === 1) return;
+  for (const { item } of doubledGifts(spec, { early: false }).slice(0, ONE_BY_ONE)) {
+    const one = takeOut(spec, item);
+    if (!one.said.length) continue;
+    const after = errors(one.next);
     if (!noWorse(before, after)) continue;
     before = after;
-    Object.assign(spec, { objects: next.objects, regions: next.regions, rules: next.rules, dialogues: next.dialogues, quests: next.quests });
-    fix(`item ${g.item}: "${next.quests[g.quest]!.stages[g.stage]!.text}" pays it; ${g.placed.length === 1 ? "the chest that also held it was" : "the chests that also held it were"} taken out${g.payers.length > 1 ? ", and it is paid once" : ""}`);
+    take(one);
   }
 }
 

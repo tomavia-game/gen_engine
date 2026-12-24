@@ -126,7 +126,7 @@ function foundBefore(spec: Spec, g: Pick<Gift, "item" | "quest" | "stage">): boo
   return (search(buildModel(s), SEARCH_STATES).union.items.get(g.item) ?? 0) > 0;
 }
 
-export function doubledGifts(spec: Spec): Gift[] {
+export function doubledGifts(spec: Spec, o: { early?: boolean } = {}): Gift[] {
   if (spec.open) return [];
   const main = mainChain(spec);
   const model = buildModel(spec);
@@ -143,7 +143,7 @@ export function doubledGifts(spec: Spec): Gift[] {
     const first = paid[0];
     if (!first || paid.some((p) => p.quest !== first.quest || p.stage !== first.stage)) continue;
     const g = { item: it.id, quest: first.quest, stage: first.stage, payers: paid.map((p) => p.path), placed };
-    out.push({ ...g, early: foundBefore(spec, g) });
+    out.push({ ...g, early: o.early !== false && foundBefore(spec, g) });
   }
   return out;
 }
@@ -167,6 +167,7 @@ export function repeatedHandouts(spec: Spec): { item: string; need: number; hand
 }
 
 export function checkGifts(ctx: Ctx): void {
+  if (ctx.options.gifts === false) return;
   const spec = ctx.spec;
   const name = (id: string) => spec.items.find((i) => i.id === id)?.name ?? id;
   for (const g of doubledGifts(spec)) {
