@@ -32,8 +32,8 @@ export default function EvalsPage() {
             <strong>{o.runs}</strong> runs of <strong>{o.subjects}</strong> models and line-ups, newest on <strong>{formatDate(o.newestDate!)}</strong>, for <strong>{formatUsd(o.totalSpendUsd)}</strong> in
             model spend{o.anyEstimated ? " (some of it estimated)" : ""}. Each leaderboard ranks the newest complete run of each model by the mean per item, but only runs with at
             least three repetitions on the newest code and art library; the bracket on each bar and the line under each model are the lowest to the highest repetition mean, and models whose
-            spreads overlap share a rank (“=”). Other runs are listed under “Not ranked” with the reason. <em>n</em> is how many values stand behind each number. Dollars marked <EstTag /> are
-            estimates. The <Link href="/evals/method#ranking">method page</Link> explains how it is done.
+            spreads overlap share a rank (“=”). Other runs are listed under “Not ranked” with the reason. <em>n</em> is how many values stand behind each number. The amounts marked <EstTag /> are
+            estimates. More about how this is done is on the <Link href="/evals/method#ranking">method page</Link>.
           </p>
         ) : (
           <p className={styles.lede}>

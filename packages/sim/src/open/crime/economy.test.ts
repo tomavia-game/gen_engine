@@ -23,7 +23,7 @@ describe("garage", () => {
     expect(gar.flags & 1024).toBeTruthy();
     let ev = tap(g, Button.Interact);
     expect(crime(g).stars).toBe(2);
-    expect(ev.some((e) => e.t === "toast" && /costs/.test(e.text))).toBe(true);
+    expect(ev.some((e) => e.t === "toast" && /charges/.test(e.text))).toBe(true);
     g.inject({ items: { chits: garagePrice() + 10 } });
     run(g, 20);
     ev = tap(g, Button.Interact);

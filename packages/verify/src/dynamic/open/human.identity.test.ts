@@ -8,8 +8,8 @@ import { Human } from "../human/human";
 import { playMission } from "./playtest";
 
 const CASES = [
-  { fixture: "open_saltmarrow", quest: "m5_relays", seconds: 76.6, hash: "aa5eb41be767b4fc" },
-  { fixture: "open_sundered_vale", quest: "q4_iron", seconds: 78, hash: "c50396202c537bb5" },
+  { fixture: "open_saltmarrow", quest: "m5_relays", seconds: 76.6, hash: "4d44ceb02c2e2805" },
+  { fixture: "open_sundered_vale", quest: "q4_iron", seconds: 78, hash: "d702d79d8035dada" },
 ] as const;
 
 describe("the open-world bot with no human", () => {

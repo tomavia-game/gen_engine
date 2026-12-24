@@ -97,7 +97,7 @@ describe("side jobs, the tutorial and vehicle hints follow the vehicle (#90)", (
     expect(lesson(game(null, all("mount")))).toContain("to get on, and press {exit} to get off.");
     expect(lesson(game(null))).toBe("Press {interact} beside a bike to get on, and press {exit} to get off.");
     const cars = game(null, (s) => (s.vehicles = s.vehicles!.filter((v) => v.kind !== "bike")));
-    expect(lesson(cars)).toBe("Press {interact} beside a car to get in. {exit} to get out.");
+    expect(lesson(cars)).toBe("Press {interact} beside a car to get in, and press {exit} to get out.");
   });
 
   it("the first hint in the seat says how to get out, or off", () => {
