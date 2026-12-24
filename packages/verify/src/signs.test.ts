@@ -132,6 +132,8 @@ describe("a whole game's lines", () => {
   it("finds a fact told a second time, and lets two people talk about the same thing", () => {
     const lines = ["They charged me for a dry crate and brought one with a split lid.", "I paid for a dry crate, and the carrier brought one with a split lid.", "The carrier still owes my brother for the wagon he bent in March."];
     expect(retoldLines(lines, [])).toEqual([1]);
+    const hint = ["Vane's men cut my gunner's pay at the yards in June.", "Vane cut my gunner's pay."];
+    expect(retoldLines(hint, ["Vane"], "likely")).toEqual([1]);
     expect(retoldLines(["The Rail Ledger is under my till.", "I want the Rail Ledger before the hearing."], ["Rail Ledger"])).toEqual([]);
   });
 });

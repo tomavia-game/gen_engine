@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { TEXT_RULES, parseSpec, type GameSpec } from "@gen/spec";
-import { forEachActionList, textKinds } from "@gen/verify";
-import { applyTextFixes, keyForPath } from "./keys";
+import { forEachActionList, staticCheck, textKinds } from "@gen/verify";
+import { applyTextFixes, keyForPath, setText } from "./keys";
 import { fallback } from "./stale";
 import { enforcePlainText } from "./templates";
-import { engineItemText, plainReply, settleWhole } from "./whole";
+import { canLeaveOut, engineItemText, plainReply, settleWhole } from "./whole";
 import { bundle, sampleGames, written } from "./written.testkit";
 
 const whole = (spec: GameSpec, density: "lean" | "bare" = "lean"): GameSpec => {
@@ -29,6 +29,18 @@ describe("a game under the whole-sentence rules", () => {
       expect(s.dialogues.flatMap((d) => d.nodes.filter((n) => d.starts.some((x) => x.node === n.id) && !n.text.trim()))).toEqual([]);
       forEachActionList(s, (list) => { for (const a of list as { do: string; text?: string }[]) if (a.do === "toast" || a.do === "call") expect(a.text?.trim()).toBeTruthy(); });
       expect(s.text.intro.length).toBeLessThanOrEqual(density === "lean" ? 1 : 0);
+    }
+  });
+
+  it.each(sampleGames())("%s raises no blocking issue it did not have before", (_name, game) => {
+    const errors = (s: GameSpec) => new Set(staticCheck(s).issues.filter((i) => i.severity === "error").map((i) => i.code));
+    const before = errors(game);
+    for (const density of ["lean", "bare"] as const) {
+      const s = whole(game, density);
+      for (const l of textKinds(s)) if (canLeaveOut(s, l)) setText(s, l.path, "");
+      s.objects.filter((o) => o.type === "sign").forEach((o) => { o.text = ""; });
+      enforcePlainText(s);
+      expect([...errors(s)].filter((c) => !before.has(c))).toEqual([]);
     }
   });
 

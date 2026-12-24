@@ -798,6 +798,30 @@ const cases: Case[] = [
     ],
   },
   {
+    name: "whole-sentence rules: clipped pairs all through, one phrase and one fact in every mouth, a stock title, an item that says its name", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      s.quests[0]!.title = "The Last Lantern";
+      s.items[0]!.name = "Iron Pick";
+      s.items[0]!.desc = "A pick made of iron.";
+      const d = s.dialogues[0]!;
+      d.nodes = Array.from({ length: 50 }, (_, i) => ({ ...d.nodes[0]!, id: `n${i}`, text: `I'd rather you paid. Barge ${i} sank.`, choices: [], do: [], next: i < 49 ? `n${i + 1}` : "end" }));
+      d.nodes[0]!.text = "This changes everything.";
+      d.nodes[1]!.text = "The carrier brought me a dry crate with a split lid on Sunday.";
+      d.nodes[2]!.text = "On Sunday the carrier brought a dry crate with a split lid.";
+      d.starts = [{ node: "n0", if: [] }];
+    },
+    want: [
+      { code: "text.sign", path: "dialogues[0].nodes[0].text", severity: "warn" },
+      { code: "text.retold", path: "dialogues[0].nodes[2].text", severity: "warn" },
+      { code: "text.rhythm", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.even", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.repeats", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.restates", path: "items[0].desc", severity: "warn" },
+      { code: "text.stock_title", path: "quests[0].title", severity: "warn" },
+    ],
+  },
+  {
     name: "no goal sentence; a quest-giver who never names the place", fixture: L,
     mutate: (s) => { s.text.goal = ""; },
     want: [{ code: "text.goal_missing", path: "text.goal" }, { code: "text.quest_giver_vague", path: "dialogues[0]" }],

@@ -5,7 +5,7 @@ description: Use when writing win text, lose text, a boss's defeat line and the 
 
 # Writing endings
 
-The player was there, so they do not need the plot back, and they do not need telling what it meant. An ending is what happened next, told like news to a friend: who has the harbour now, who got on the boat, what they had for breakfast.
+The player was there, so they do not need the plot back, and they do not need telling what it meant. An ending is what happened next, told like news to a friend: who has the harbour now, who got on the boat, who had to stay.
 
 ## Rules
 
@@ -39,7 +39,7 @@ The names and facts in these examples are taken. Never use them.
   After: "The last ferry left on the fifth night, and you and your sister weren't on it."
 - Ending by choice.
   Before: "The gulls run the docks now. You run the gulls."
-  After: "The dockers voted you in as their captain. The first thing they asked for was a new kettle."
+  After: "The dockers voted you in as their captain. Silas has moved in with his sister inland."
 - Defeat line.
   Before: "I was only ever spilled."
   After: "All right, that's enough. Let me sit down a minute."

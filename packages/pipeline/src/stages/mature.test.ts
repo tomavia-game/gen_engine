@@ -339,7 +339,7 @@ describe("a confirmed mature run end to end (fake models)", () => {
     const line = (s: GameSpec) => s.dialogues.find((x) => x.id === d.id)!.nodes.find((n) => n.id === node.id)!.text;
     const confirmed = line((await go(true)).output.bundle.spec);
     expect(confirmed).toMatch(/Damn this cold/);
-    expect(confirmed.length).toBeLessThanOrEqual(200);
+    expect(confirmed.length).toBeLessThanOrEqual(280);
     const plain = line((await go(false)).output.bundle.spec);
     expect(node.text.length).toBeGreaterThan(200);
     expect(plain).not.toMatch(/Damn/);

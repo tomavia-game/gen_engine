@@ -179,7 +179,7 @@ export function overusedTitle(title: string): string {
   return TITLE_SHAPES.find(([, re]) => re.test(title.trim()))?.[0] ?? "";
 }
 
-const FILLER = new Set("a an the of for to and or in on with your my some this that is it used use good simple small old item thing kind one".split(" "));
+const FILLER = new Set("a an the of for to and or in on with your my some this that is it used use good simple small old item thing kind one made".split(" "));
 const stems = (text: string) => text.toLowerCase().replace(/['’]s\b/g, "").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/)
   .filter((w) => w && !FILLER.has(w)).map((w) => w.replace(/(?:ing|ed|es|s)$/, "").replace(/e$/, ""));
 
@@ -218,22 +218,24 @@ export function tooEven(lines: readonly string[]): number[] {
   return [...same(1, EVEN.single), ...same(2, EVEN.pair)].sort((a, b) => a - b);
 }
 
-const RETOLD = [{ shared: 4, share: 0 }, { shared: 3, share: 0.5 }, { shared: 2, share: 0.65 }] as const;
-const COMMON = new Set("have has had was were are been being not but they them their there here what when where who which that this those these from into onto over out off about after before again still just only even much more most some any all one two three can could would should will won't can't don't didn't wasn't isn't it's i'm i've i'd i'll you're you've you'd you'll he's she's they're we're we've get got go going come came say said tell told know knew think want need like make made take took give gave put see saw look back now then than too very because until while with without his her him she he our we us me my your you yours mine if so as by be do did does how why let much many every each other another same own way thing things something anything nothing somebody anybody nobody people day time".split(" "));
+const RETOLD = [{ shared: 4, share: 0.3 }, { shared: 3, share: 0.5 }] as const;
+const HALF_RETOLD = [...RETOLD, { shared: 2, share: 0.65 }] as const;
+const COMMON = new Set("the and for did does its may might must also there's that's let's have has had was were are been being not but they them their there here what when where who which that this those these from into onto over out off about after before again still just only even much more most some any all one two three can could would should will won't can't don't didn't wasn't isn't it's i'm i've i'd i'll you're you've you'd you'll he's she's they're we're we've get got go going come came say said tell told know knew think want need like make made take took give gave put see saw look back now then than too very because until while with without his her him she he our we us me my your you yours mine if so as by be do did does how why let much many every each other another same own way thing things something anything nothing somebody anybody nobody people day time".split(" "));
 
 function facts(text: string, own: ReadonlySet<string>): Set<string> {
   return new Set(text.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, " ").split(/\s+/)
     .filter((w) => w.length > 2 && !COMMON.has(w) && !own.has(w.replace(/'s$/, ""))).map((w) => w.replace(/'s$/, "").replace(/(?:ing|ed|es|s)$/, "").replace(/e$/, "")));
 }
 
-export function retoldLines(lines: readonly string[], names: readonly string[] = []): number[] {
+export function retoldLines(lines: readonly string[], names: readonly string[] = [], rule: "sure" | "likely" = "sure"): number[] {
+  const bars = rule === "sure" ? RETOLD : HALF_RETOLD;
   const own = new Set(names.flatMap((n) => n.toLowerCase().split(/\s+/)));
   const seen: Set<string>[] = [];
   return lines.flatMap((l, i) => {
     const mine = facts(l, own);
     const again = seen.some((before) => {
       const shared = [...mine].filter((w) => before.has(w)).length;
-      return RETOLD.some((r) => shared >= r.shared && shared / Math.max(1, Math.min(mine.size, before.size)) >= r.share);
+      return bars.some((r) => shared >= r.shared && shared / Math.max(1, Math.min(mine.size, before.size)) >= r.share);
     });
     seen.push(mine);
     return again ? [i] : [];
