@@ -1,6 +1,16 @@
 {
-  "note": "2026-12-24 round 2 release: cleared so the check can be asked again",
+  "note": "2026-12-24 round 2 release: check every published game on the new build and list what the six variant sets would publish; nothing is published",
   "deleteGames": [
     "8tbip5hc2yvqnfwm"
+  ],
+  "republish": "all",
+  "republishMark": false,
+  "publishVariants": [
+    "text-gulch",
+    "hud-city",
+    "feel-city",
+    "hud-2d",
+    "feel-side",
+    "feel-top"
   ]
 }
