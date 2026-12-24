@@ -186,7 +186,7 @@ export const CODES = {
   "balance.boss_window": { severity: "warn", desc: "A boss fight stays outside the target time or health window after auto-balance." },
   "balance.failed": { severity: "error", desc: "Even after auto-balance the mid-skill bot cannot finish the game." },
   "balance.applied": { severity: "info", desc: "Auto-balance chose multipliers (see report.balance)." },
-  "balance.stepped_back": { severity: "info", desc: "A confirming run lost after auto-balance made a fight harder in a game the mid-skill bot won as played; what balance raised was set back toward the numbers it won with." },
+  "balance.stepped_back": { severity: "info", desc: "A confirming run lost after auto-balance made a fight harder in a game the mid-skill bot won as played; what balance raised was set back toward the numbers it won with, and what it eased stays." },
 
   /*
    * Open world (V1, docs/OPENWORLD.md "Static checks"). Only games with `open` get these,

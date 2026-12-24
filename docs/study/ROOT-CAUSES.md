@@ -2317,3 +2317,12 @@ Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.m
 - **Fix:** such a cell is drawn as the ladder it is. `doorBlockers` names a shut door that lies on the ladder to an exit, and puts the bot's own list of ladders back after it has planned with every door open.
 - **Check:** `packages/verify/src/dynamic/ladder-door.test.ts`: with the card the bot climbs through without a jump, without it the bot reports the door and stays on the floor; the mid bot reaches the Cargo Shaft with the test player's boss numbers.
 - **Rule:** an opened door shows what lies under it.
+
+### #334: the line said two bosses were made easier, and the game shipped them as written
+
+- **Seen in:** Hollow Orbit (`f-derelict-nine-06`); severity major; area verify
+- **Symptom:** the creator read that Vine Warden and Hive Heart were made easier. The game shipped both at the numbers our test player lost to on every seed.
+- **Root cause:** the last step of `stepBack` (`packages/verify/src/dynamic/balance.ts`) went back to the numbers of the main run, easings included. It was written for fights that had been made harder; here nothing had, and the run was lost to #335. `humanLine` was then written from the records made before the step back.
+- **Fix:** a step back only takes back what was raised. The main run won with harder numbers, so it confirms the easier ones. The line calls a boss easier only when its health or damage multiplier that ships is below 1, and says when a boss was tested at harder numbers than it ships with.
+- **Check:** `packages/verify/src/dynamic/human/stepback-eased.test.ts` (the whole check of Hollow Orbit with both confirming runs stuck) and `packages/verify/src/dynamic/stepback.test.ts`.
+- **Rule:** an easing is never undone, and what the creator reads is written from what ships.
