@@ -382,7 +382,12 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
               <Glyph name="close" size={16} />
             </button>
           </div>
-          <JobNotes groups={jobNoteGroups} className={styles.creatorNotes} />
+          {jobNoteGroups.length ? (
+            <details className={styles.creatorNoteMore}>
+              <summary>{jobNoteGroups.map((g) => g.heading).join(", ")}</summary>
+              <JobNotes groups={jobNoteGroups} className={styles.creatorNotes} />
+            </details>
+          ) : null}
         </div>
       ) : null}
 

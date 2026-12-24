@@ -112,13 +112,13 @@ async function noteInPlay(note) {
   }
   const met = new Set(), over = new Set();
   for (let i = 0; i < 24; i++) {
-    const r = await pageOver(".gx-quests, .gx-objcard, .gx-hint");
+    const r = await pageOver('.gx-quests, .gx-objcard, .gx-hint, [data-el="objective"]');
     r.targets.forEach((t) => met.add(t));
     r.over.forEach((o) => over.add(o));
     if (i === 6) await page.screenshot({ path: join(out, "play-started.png") });
     await page.waitForTimeout(500);
   }
-  step("after Start nothing of the page lies over the goal card or the hint line", met.has("gx-quests") && over.size === 0, [...over].join(", ") || `clear: ${[...met].join(", ") || "no goal card was seen"}`);
+  step("after Start nothing of the page lies over the goal card or the hint line", (met.has("gx-quests") || met.has("gk-el")) && over.size === 0, [...over].join(", ") || `clear: ${[...met].join(", ") || "no goal card was seen"}`);
   step("the note closed itself when play started, and the bar still says In the gallery", !(await note.isVisible()) && (await page.getByTestId("in-gallery").isVisible()));
   await page.locator("[data-gen-player]").focus();
   await page.keyboard.press("Escape");
@@ -197,10 +197,18 @@ try {
   await note.waitFor({ timeout: 60_000 }).catch(() => undefined);
   const noteText = (await note.count()) ? await note.innerText() : "";
   step("creator's note says the game is in the gallery and anyone with the link can play", /in the gallery/i.test(noteText) && /anyone with the link/i.test(noteText), noteText.replace(/\s+/g, " "));
+  const more = note.locator("details");
+  await more.waitFor({ timeout: 20_000 }).catch(() => undefined);
+  const folded = (await more.count()) === 1 && !(await note.getByTestId("job-notes").isVisible());
+  const named = folded ? await more.locator("summary").innerText() : "";
+  if (folded) await more.locator("summary").click();
+  const opened = folded && (await note.getByTestId("job-notes").isVisible());
+  if (opened) await more.locator("summary").click();
+  step("the note folds its details under their names and opens them", folded && opened && named.trim().length > 0, named);
   step("no Private tag", (await page.getByText("Private", { exact: true }).count()) === 0);
   const reuse = page.getByTestId("build-reuse");
-  await reuse.waitFor({ timeout: 10_000 }).catch(() => undefined);
-  const reuseText = (await reuse.count()) ? await reuse.innerText() : "";
+  await reuse.waitFor({ state: "attached", timeout: 10_000 }).catch(() => undefined);
+  const reuseText = (await reuse.count()) ? (await reuse.textContent()) ?? "" : "";
   if (/\[reuse\]/i.test(prompt)) step("the note lists what the game reused", /Built on games like it/.test(reuseText), reuseText.replace(/\s+/g, " "));
   else console.log(`info  reuse lines on the play page: ${reuseText ? reuseText.replace(/\s+/g, " ") : "none (the job reused nothing)"}`);
   await page.waitForTimeout(1500);
@@ -236,8 +244,8 @@ try {
     step("the finished build was picked up on the next answered poll", true, secondId);
     step("a second game of the same kind was made", secondId !== gameId, secondId);
     const reuse2 = page.getByTestId("build-reuse");
-    await reuse2.waitFor({ timeout: 30_000 }).catch(() => undefined);
-    const reuse2Text = (await reuse2.count()) ? (await reuse2.innerText()).replace(/\s+/g, " ") : "";
+    await reuse2.waitFor({ state: "attached", timeout: 30_000 }).catch(() => undefined);
+    const reuse2Text = (await reuse2.count()) ? ((await reuse2.textContent()) ?? "").replace(/\s+/g, " ") : "";
     step("the second game's creator is told what it built on", /Built on games like it/.test(reuse2Text) && /published games? like this one/.test(reuse2Text), reuse2Text || "no reuse lines");
     step("and that the story is new", /story, names and dialogue are new/i.test(reuse2Text));
     await page.waitForTimeout(800);

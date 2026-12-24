@@ -591,6 +591,21 @@ a.variantKey:hover {
   flex: none;
   color: var(--seal-500);
 }
+.creatorNoteMore {
+  margin: 4px 0 0 34px;
+  font-size: 0.86rem;
+}
+.creatorNoteMore summary {
+  padding: 4px 0;
+  overflow: hidden;
+  color: var(--seal-600);
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.creatorNoteMore[open] {
+  margin-left: 0;
+}
 .creatorNotes {
   margin-top: 10px;
   box-shadow: none;
