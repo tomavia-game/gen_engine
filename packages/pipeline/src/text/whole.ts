@@ -1,9 +1,10 @@
 import { wholeSentences, wordCount, type GameSpec, type Item, type TextKind } from "@gen/spec";
-import { dropName, forEachActionList, gameNames, isFiller, namedAgain, namesPhrase, restatesName, signsFor, textKinds, writtenLimits, type KindedText } from "@gen/verify";
+import { dropName, forEachActionList, gameNames, isFiller, namedAgain, namesPhrase, restatesName, retoldLines, signsFor, textKinds, writtenLimits, type KindedText } from "@gen/verify";
 import { setText } from "./keys";
 
 type Spec = GameSpec;
-type Node = Spec["dialogues"][number]["nodes"][number];
+type Dialogue = Spec["dialogues"][number];
+type Node = Dialogue["nodes"][number];
 
 const ABILITY_TEXT: Record<string, string> = {
   double_jump: "Lets you jump a second time in mid-air.",
@@ -51,26 +52,44 @@ function showsNothingNew(spec: Spec, text: string): boolean {
 export const LEAVE_OUT: ReadonlySet<TextKind> = new Set(["questDesc", "actIntro", "item", "bark", "smallTalk", "toast", "banner", "call", "boss", "sign"]);
 const NEVER_LEFT_OUT = /^(?:regions\[\d+\]\.intro|upgrades\[\d+\]\.desc)$/;
 
-const passes = (n: Node) => n.who !== "player" && !n.choices.length && !n.do.length && n.next !== "" && n.next !== "end";
+const PASSING: ReadonlySet<TextKind> = new Set(["bark", "smallTalk", "call"]);
+
+const PLAIN_REPLIES = ["Sorry, I can't stop to talk just now.", "Can we talk later? I've got my hands full here.", "I won't keep you, and I've got work to finish myself."] as const;
+
+export function plainReply(path: string): string {
+  return PLAIN_REPLIES[[...path].reduce((n, c) => n + c.charCodeAt(0), 0) % PLAIN_REPLIES.length]!;
+}
+
+const ENDS = new Set(["", "end"]);
+
+function canDropNode(d: Dialogue, n: Node): boolean {
+  if (n.who === "player" || n.choices.length || n.do.length || n.next === n.id) return false;
+  const starts = d.starts.filter((s) => s.node === n.id);
+  if (!starts.length || !ENDS.has(n.next)) return true;
+  return starts.every((s) => s.if.length > 0) && d.starts.some((s) => s.node !== n.id);
+}
 
 export function canLeaveOut(spec: Spec, line: KindedText): boolean {
   if (LEAVE_OUT.has(line.kind) && !NEVER_LEFT_OUT.test(line.path)) return !(line.kind === "sign" && /^text\.hints/.test(line.path));
   const m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]\.text$/.exec(line.path);
-  const node = m ? spec.dialogues[Number(m[1])]?.nodes[Number(m[2])] : undefined;
-  return !!node && passes(node);
+  const d = m ? spec.dialogues[Number(m[1])] : undefined;
+  const node = d?.nodes[Number(m?.[2])];
+  return !!d && !!node && canDropNode(d, node);
 }
 
 function dropEmptyNodes(spec: Spec): number {
   let dropped = 0;
   for (const d of spec.dialogues) {
-    for (const n of d.nodes.filter((x) => !x.text.trim() && passes(x))) {
-      if (n.next === n.id) continue;
-      const to = (id: string) => (id === n.id ? n.next : id);
+    for (const n of [...d.nodes]) {
+      if (n.text.trim() || !canDropNode(d, n)) continue;
+      const to = (id: string) => (id === n.id ? n.next || "end" : id);
+      if (ENDS.has(n.next)) d.starts = d.starts.filter((s) => s.node !== n.id);
       d.starts.forEach((s) => { s.node = to(s.node); });
       d.nodes.forEach((o) => { o.next = to(o.next); o.choices.forEach((c) => { c.next = to(c.next); }); });
       d.nodes = d.nodes.filter((o) => o !== n);
       dropped++;
     }
+    for (const n of d.nodes) if (!n.text.trim() && n.who !== "player" && d.starts.some((s) => s.node === n.id)) n.text = plainReply(`${d.id}/${n.id}`);
   }
   return dropped;
 }
@@ -114,14 +133,24 @@ export function settleWhole(spec: Spec): string[] {
     if (own !== null) put(`items[${i}].desc`, it.desc, own, own ? "written by the engine" : "left empty, the screen already says it");
     else if (it.desc && (restatesName(it.name, it.desc) || isFiller(it.desc))) put(`items[${i}].desc`, it.desc, "", "left empty, it only said the name again");
   });
+  spec.npcs.forEach((n, i) => {
+    if (!n.barks?.length || !n.dialogue) return;
+    const kept = n.barks.filter((b) => b.if.some((c) => c.test === "flag"));
+    if (kept.length !== n.barks.length) out.push(`npcs[${i}].barks: ${n.barks.length - kept.length} left out, the conversation says it`);
+    n.barks = kept;
+  });
   const names = gameNames(spec);
   for (const s of textKinds(spec)) {
     if (!canLeaveOut(spec, s)) continue;
-    const gone = limits.byKind[s.kind].words === 0 ? "this game leaves it out"
-      : (s.kind === "toast" && showsNothingNew(spec, s.text)) ? "the screen already shows it"
-        : signsFor(s.kind, s.text, names, s.spoken).length && !/^dialogues/.test(s.path) ? "left out, it still read as machine-written" : "";
+    const gone = (PLAIN_REPLIES as readonly string[]).includes(s.text) ? "nothing left for them to say"
+      : limits.byKind[s.kind].words === 0 ? "this game leaves it out"
+        : (s.kind === "toast" && showsNothingNew(spec, s.text)) ? "the screen already shows it"
+          : signsFor(s.kind, s.text, names, s.spoken).length && !/^dialogues/.test(s.path) ? "left out, it still read as machine-written" : "";
     if (gone) put(s.path, s.text, "", gone);
   }
+  const said = textKinds(spec).filter((l) => l.spoken && l.kind !== "choice" && l.text.trim());
+  const talkFirst = [...said.filter((l) => !PASSING.has(l.kind)), ...said.filter((l) => PASSING.has(l.kind))];
+  for (const i of retoldLines(talkFirst.map((l) => l.text), names)) if (PASSING.has(talkFirst[i]!.kind)) put(talkFirst[i]!.path, talkFirst[i]!.text, "", "somebody has already said it");
   for (const s of namedAgain(spec)) put(s.path, s.text, dropName(s.text, spec.player.name), "the player's name said once");
   dropEmptyText(spec);
   return out;

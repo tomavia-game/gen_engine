@@ -159,7 +159,7 @@ function castOf(run: Run): string {
 async function secondLook(run: Run, sections: Sections, first: ReadonlyMap<string, readonly string[]>): Promise<{ sections: Sections; edited: number; again: number }> {
   const people = castOf(run);
   const about = run.story?.premise ?? "";
-  const call = () => ({ models: run.models, timeoutMs: run.deadline.callTimeout(budgetOf(run).textRepairMs), log: run.log, ...(about ? { about } : {}) });
+  const call = () => ({ models: run.models, timeoutMs: run.deadline.callTimeout(budgetOf(run).textEditorMs), log: run.log, ...(about ? { about } : {}) });
   const keep = (from: Sections, fixes: Record<string, string>): Sections => ({ ...from, textFixes: { ...(from.textFixes ?? {}), ...fixes } });
   let next = sections;
   if (first.size) next = keep(next, await timed(run, "text_repair", () => editText(call(), build(run, next, { enforce: false }).spec, "rewrite", { label: "text_repair", people, problems: first })));
@@ -167,7 +167,7 @@ async function secondLook(run: Run, sections: Sections, first: ReadonlyMap<strin
   next = keep(next, edits);
   let again = 0;
   const left = problemsOf(build(run, next, { enforce: false }).spec);
-  if (left.size && run.deadline.has(budgetOf(run).textRepairMinMs)) {
+  if (left.size && run.deadline.has(budgetOf(run).textEditorMinMs - 15_000)) {
     const fixes = await timed(run, "text_again", () => editText(call(), build(run, next, { enforce: false }).spec, "rewrite", { label: "text_again", people, problems: left }));
     again = Object.keys(fixes).length;
     next = keep(next, fixes);
@@ -239,7 +239,8 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
 
   if (!measure) {
     const paid = paidIssues(before, raw);
-    if (wholeSentences(raw.meta.text) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
+    if (wholeSentences(raw.meta.text) && !run.deadline.has(budgetOf(run).textEditorMinMs)) run.notes.push("text editor: skipped, too little time left");
+    else if (wholeSentences(raw.meta.text)) {
       try {
         const listed = withPromiseCandidates(raw, withMissionCandidates(raw, candidates(raw, [], first), missions?.looks ?? [], missions?.judged ?? null));
         const look = await secondLook(run, sections, new Map(listed.filter((c) => c.problems.length).map((c) => [c.path, c.problems])));

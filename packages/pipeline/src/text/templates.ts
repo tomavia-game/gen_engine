@@ -6,7 +6,7 @@ import { getText, limits, setText } from "./keys";
 import { RUN_TRUTH } from "./loops";
 import { openStepName, openStepPhrase } from "./open";
 import { cutToStyle } from "./cut";
-import { canLeaveOut, engineItemText, settleWhole } from "./whole";
+import { engineItemText, plainReply, settleWhole } from "./whole";
 
 type Spec = GameSpec;
 type Objective = Spec["quests"][number]["stages"][number]["objective"];
@@ -364,10 +364,6 @@ export function enforcePlainText(spec: Spec): Enforced {
   const set = (path: string, text: string, why: string) => {
     const before = getText(spec, path);
     const t = clip(text, max.get(path) ?? 240);
-    if (dropsLines && /^dialogues/.test(path) && canLeaveOut(spec, { path, text: before ?? "", kind: "dialogue", spoken: true })) {
-      if (before && setText(spec, path, "")) rewrites.push(`${path}: left out, ${why}`);
-      return;
-    }
     if (!t || before === t) return;
     if (setText(spec, path, t)) rewrites.push(`${path}: ${why}`);
   };
@@ -438,7 +434,7 @@ export function enforcePlainText(spec: Spec): Enforced {
       if (cleaned !== cur && !isFiller(cleaned)) { set(i.path, cleaned, "ellipses and stammers removed"); continue; }
       const o = owner(di);
       const step = stepsGivenBy(spec, spec.dialogues[di]!.id)[0];
-      const useful = step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
+      const useful = dropsLines ? plainReply(i.path) : step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
       if (useful) set(i.path, useful, "filler line replaced with a useful one");
     } else if (i.code === "text.filler_line" && /^text\.intro\[\d+\]$/.test(i.path)) set(i.path, cleanTics(cur), "ellipses removed");
     else if (i.code === "text.wordy" && !/^text\.goal$|^quests\[\d+\]\.title$/.test(i.path) && !isOwnTemplate(spec, i.path, cur)) {
@@ -493,7 +489,7 @@ export function enforcePlainText(spec: Spec): Enforced {
       const di = Number(m[1]);
       const o = owner(di);
       const step = stepsGivenBy(spec, spec.dialogues[di]!.id)[0];
-      const useful = step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
+      const useful = dropsLines ? plainReply(i.path) : step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
       if (useful) set(i.path, useful, "line naming a place the game does not have replaced");
     }
   }

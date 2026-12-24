@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { TEXT_RULES, parseSpec, type GameSpec } from "@gen/spec";
+import { forEachActionList, textKinds } from "@gen/verify";
+import { applyTextFixes, keyForPath } from "./keys";
+import { fallback } from "./stale";
+import { enforcePlainText } from "./templates";
+import { engineItemText, plainReply, settleWhole } from "./whole";
+import { bundle, sampleGames, written } from "./written.testkit";
+
+const whole = (spec: GameSpec, density: "lean" | "bare" = "lean"): GameSpec => {
+  const s = written(spec, density);
+  s.meta.text = { ...s.meta.text!, rules: TEXT_RULES };
+  return s;
+};
+
+const reachable = (spec: GameSpec) => spec.dialogues.every((d) => {
+  const ids = new Set(d.nodes.map((n) => n.id));
+  const ok = (id: string) => id === "" || id === "end" || ids.has(id);
+  return d.starts.every((s) => ids.has(s.node)) && d.nodes.every((n) => ok(n.next) && n.choices.every((c) => ok(c.next)));
+});
+
+describe("a game under the whole-sentence rules", () => {
+  it.each(sampleGames())("%s still parses, keeps every conversation connected and says nothing empty", (_name, game) => {
+    for (const density of ["lean", "bare"] as const) {
+      const s = whole(game, density);
+      enforcePlainText(s);
+      expect(() => parseSpec(s)).not.toThrow();
+      expect(reachable(s)).toBe(true);
+      expect(s.dialogues.flatMap((d) => d.nodes.filter((n) => d.starts.some((x) => x.node === n.id) && !n.text.trim()))).toEqual([]);
+      forEachActionList(s, (list) => { for (const a of list as { do: string; text?: string }[]) if (a.do === "toast" || a.do === "call") expect(a.text?.trim()).toBeTruthy(); });
+      expect(s.text.intro.length).toBeLessThanOrEqual(density === "lean" ? 1 : 0);
+    }
+  });
+
+  it("settles once: a second pass changes nothing", () => {
+    for (const [, game] of sampleGames()) {
+      const s = whole(game);
+      enforcePlainText(s);
+      const once = structuredClone(s);
+      settleWhole(s);
+      expect(s).toEqual(once);
+    }
+  });
+
+  it("never shortens a spoken line", () => {
+    const game = bundle("2026-12-16/bundles/dry-gulch");
+    const before = new Set(textKinds(game).map((l) => l.text));
+    const s = whole(game);
+    settleWhole(s);
+    for (const l of textKinds(s)) if (l.kind === "dialogue" && !/^Sorry|^Can we talk|^I won't keep/.test(l.text) && !l.text.includes("Wade")) expect([...before].some((b) => b.replace(/[’‘]/g, "'").includes(l.text))).toBe(true);
+  });
+
+  it("keeps a passing line of somebody who has a conversation only as a reaction to a choice", () => {
+    const s = whole(bundle("2026-12-16/bundles/dry-gulch"));
+    settleWhole(s);
+    const barks = s.npcs.filter((n) => n.dialogue).flatMap((n) => n.barks ?? []);
+    expect(barks.length).toBeGreaterThan(0);
+    for (const b of barks) expect(b.if.some((c) => c.test === "flag"), b.text).toBe(true);
+  });
+
+  it("writes what an item does from its rule and leaves a plain one empty", () => {
+    const s = whole(bundle("2026-12-16/bundles/dry-gulch"));
+    const text = (kind: string, name: string) => engineItemText(s, s.items.find((i) => i.kind === kind && i.name === name)!);
+    expect(text("consumable", "Canteen")).toBe("Restores 30% of your health.");
+    expect(text("ammo", "Dart Ammo")).toBe("Loads the Dart Revolver.");
+    expect(text("currency", "Silver Dollars")).toBe("");
+    expect(text("quest", "Rail Ledger")).toBeNull();
+  });
+
+  it("lets a line be left out by an empty fix, but not one the conversation needs", () => {
+    const s = whole(bundle("2026-12-16/bundles/dry-gulch"));
+    const di = s.dialogues.findIndex((d) => d.nodes.some((n) => n.choices.length));
+    const ni = s.dialogues[di]!.nodes.findIndex((n) => n.choices.length);
+    const asks = `dialogues[${di}].nodes[${ni}].text`;
+    const pi = s.npcs.findIndex((n) => n.barks?.length);
+    const bark = `npcs[${pi}].barks[0].text`;
+    expect(applyTextFixes(s, { [keyForPath(s, asks)]: "" })).toBe(0);
+    expect(applyTextFixes(s, { [keyForPath(s, bark)]: "" })).toBe(1);
+  });
+
+  it("never lets a person read out a step when their line is lost", () => {
+    const s = whole(bundle("2026-12-16/bundles/dry-gulch"));
+    const line = fallback(s, "dialogues[0].nodes[0].text");
+    expect(line).toBe(plainReply("dialogues[0].nodes[0].text"));
+    expect(fallback(s, "quests[0].desc")).toBe("");
+  });
+});
