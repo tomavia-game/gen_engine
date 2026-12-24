@@ -72,7 +72,7 @@ The brief gives a likely cause and its reasons. It is a guess from numbers; the 
 
 1. Write a test that fails on the old behaviour, next to the code you change. Build the smallest case that shows the fault; do not copy the published bundle into the repository.
 2. Fix the cause, not the one game.
-3. If the change would alter how a stored game builds or plays, put it behind the next `spec.meta.gen` or `spec.meta.sim` version (`CLAUDE.md`, "Generator versions" and "Simulation versions"). A changed guide target or text counts as a change to play.
+3. If the change would alter how a stored game builds or plays, put it behind the next `spec.meta.gen` or `spec.meta.sim` version (`CLAUDE.md`, "Generator and simulation versions"). A changed guide target or text counts as a change to play.
 4. Prove it:
    - the finding's reproduce command (add `--bundle` with a fixed copy outside the repository when the fault was in the content);
    - `scripts/heavy.sh pnpm vitest run packages/<name>` and the typecheck of each package you changed;
