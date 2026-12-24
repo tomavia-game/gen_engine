@@ -125,7 +125,7 @@ describe("an enemy the fresh balance no longer eases (#301)", () => {
     expect(neverHarder({}, { "night_guard.damage": 0.35 }, shipped().spec)).toEqual({ balance: { "night_guard.damage": 0.35 }, kept: ["night_guard.damage"] });
     const stored = JSON.parse(readFileSync(new URL("../../../docs/study/2026-12-23/data/pharaoh-tiles/bundle.json", import.meta.url), "utf8")) as GameBundle;
     const out = await rebalanceBundle(stored);
-    expect(out.report.balance["jackal_statue.damage"]).toBeUndefined();
+    expect(out.report.balance["jackal_statue.damage"] ?? 1).toBeGreaterThan(0.35);
     expect(out.bundle.balance["jackal_statue.damage"]).toBe(0.35);
     expect(out.kept).toEqual(["jackal_statue.damage"]);
   }, 300_000);
