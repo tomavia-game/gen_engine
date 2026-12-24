@@ -1,8 +1,9 @@
+import { MAPS_CSS } from "./maps";
+
 const css = String.raw;
 
 const T = (v: string) => `& .gx-ui[data-title="${v}"]`;
 const P = (v: string) => `& .gx-ui[data-pause="${v}"]`;
-const M = (v: string) => `& .gx-ui[data-map="${v}"]`;
 const D = (v: string) => `& .gx-ui[data-dead="${v}"]`;
 const W = (v: string): string => `& .gx-ui[data-wheel="${v}"]`;
 const FLAT = (v: string): string => `${W(v)} .gx-ow-wheel-ring{display:none}
@@ -124,22 +125,6 @@ ${P("window")} .gx-pause .gx-menu .gx-btn{justify-content:flex-start;background:
 ${P("window")} .gx-pause .gx-menu .gx-btn:focus::before,${P("window")} .gx-pause .gx-menu .gx-btn:hover::before{content:"▶";position:absolute;left:.3em;color:var(--gk-accent)}
 `;
 
-const map = css`
-${M("full")} .gx-ow-mapwrap,${M("frame")} .gx-ow-mapwrap{padding:0;background:rgba(6,8,12,.9)}
-${M("full")} .gx-ow-map,${M("frame")} .gx-ow-map{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;border:0;box-shadow:none;outline:0;
-  padding:calc(var(--gx-et) + .2em) var(--gx-er) var(--gx-eb) var(--gx-el);background:none}
-${M("frame")} .gx-ow-map{background:
-  linear-gradient(var(--gk-accent),var(--gk-accent)) left .5em top .5em/1.4em 1px no-repeat,linear-gradient(var(--gk-accent),var(--gk-accent)) left .5em top .5em/1px 1.4em no-repeat,
-  linear-gradient(var(--gk-accent),var(--gk-accent)) right .5em top .5em/1.4em 1px no-repeat,linear-gradient(var(--gk-accent),var(--gk-accent)) right .5em top .5em/1px 1.4em no-repeat,
-  linear-gradient(var(--gk-accent),var(--gk-accent)) left .5em bottom .5em/1.4em 1px no-repeat,linear-gradient(var(--gk-accent),var(--gk-accent)) left .5em bottom .5em/1px 1.4em no-repeat,
-  linear-gradient(var(--gk-accent),var(--gk-accent)) right .5em bottom .5em/1.4em 1px no-repeat,linear-gradient(var(--gk-accent),var(--gk-accent)) right .5em bottom .5em/1px 1.4em no-repeat}
-${M("window")} .gx-ow-map{width:min(74em,92cqw);height:min(46em,90cqh)}
-${M("device")} .gx-ow-mapwrap{background:rgba(6,8,12,.5);-webkit-backdrop-filter:blur(10px) grayscale(.6);backdrop-filter:blur(10px) grayscale(.6)}
-${M("device")} .gx-ow-map{width:min(76em,94cqw);height:min(46em,90cqh);border-radius:1.6em;border:1px solid rgba(255,255,255,.3);background:rgba(10,14,20,.78);box-shadow:0 0 0 .5em rgba(0,0,0,.35),0 1.4em 4em rgba(0,0,0,.6)}
-${M("sheet")} .gx-ow-mapwrap{background:rgba(48,34,18,.55)}
-${M("sheet")} .gx-ow-map{width:min(74em,93cqw);height:min(46em,90cqh);transform:rotate(-.5deg);border-radius:8px 255px 12px 225px/225px 10px 255px 12px}
-`;
-
 const dead = css`
 & .gx-dead .gx-dead-sub{font-style:normal}
 
@@ -256,4 +241,4 @@ ${W("window")} .gx-ow-wheel-mid{position:static;transform:none;width:auto;order:
 & .gx-ow-bag{height:auto;min-height:0;max-height:min(42em,94cqh)}
 `;
 
-export const SCREENS_CSS = title + pause + map + dead + talk;
+export const SCREENS_CSS = title + pause + MAPS_CSS + dead + talk;

@@ -65,6 +65,37 @@ describe("the kits are different designs", () => {
   });
 });
 
+describe("every kit has a map screen of its own", () => {
+  const ALL = HUD_KIT_IDS.map((id) => KITS[id]);
+  const FIELDS = ["frame", "places", "placesAt", "move", "zoom", "key", "ink"] as const;
+
+  it("no two kits share a map view, and no two share any part of its plan", () => {
+    expect(new Set(ALL.map((k) => k.screens.map)).size).toBe(ALL.length);
+    for (const f of FIELDS) expect(new Set(ALL.map((k) => k.mapScreen[f])).size, f).toBe(ALL.length);
+    expect(Object.keys(KITS.classic.mapScreen).sort()).toEqual([...FIELDS].sort());
+  });
+
+  it("only today's kit keeps the list beside the map", () => {
+    for (const id of AUTO) {
+      expect(KITS[id].screens.map, id).not.toBe("modal");
+      expect(KITS[id].mapScreen.places, id).not.toBe("list");
+      expect(KITS[id].mapScreen.placesAt, id).not.toBe("right");
+    }
+    expect(KITS.classic.screens.map).toBe("modal");
+  });
+
+  it("every map view has its layout in the style sheet, and no old shared map rule is left", () => {
+    for (const id of AUTO) {
+      const at = `data-map="${KITS[id].screens.map}"] .gx-ow-map{`;
+      expect(KIT_CSS, id).toContain(at);
+      const rule = KIT_CSS.slice(KIT_CSS.lastIndexOf(at, KIT_CSS.indexOf("display:", KIT_CSS.indexOf(at))));
+      expect(rule.length, id).toBeGreaterThan(0);
+    }
+    for (const old of ["full", "frame", "window", "sheet"]) expect(KIT_CSS).not.toContain(`data-map="${old}"`);
+    expect(KIT_CSS).not.toMatch(/\.gx-ow-mapbody/);
+  });
+});
+
 describe("every kit is complete", () => {
   const OPEN: readonly ElementId[] = ["health", "objective", "wanted", "money", "weapon", "vehicle", "boss", "wave", "banner", "toasts", "bark", "hint"];
   const FLAT: readonly ElementId[] = ["health", "xp", "counters", "objective", "boss", "wave", "banner", "toasts", "bark", "hint"];

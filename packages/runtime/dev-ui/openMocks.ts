@@ -222,6 +222,7 @@ export function openScenario(name: OpenScenario, game: string | null): OpenSetup
     case "ow_map": {
       s.mode = "menu";
       o.menu = "map";
+      if (!city) break;
       o.markers = cityMarkers("later");
       o.explored = encodeExplored([1, 2, 3, 7, 8, 9, 10, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 31, 32, 33], ALL);
       const q = quest(spec, "m2_hot_cargo", 0, {

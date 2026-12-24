@@ -320,6 +320,13 @@ const OPEN_CSS = css`
   .gx-ow-mapbody{grid-template-columns:minmax(0,1fr) 12.5em}
   .gx-ow-where{display:none}
 }
+@container (max-width:480px){
+  .gx-ow-mapbar{flex-wrap:wrap;gap:.4em}
+  .gx-ow-mapbar .gx-ow-close{margin-left:auto}
+  .gx-ow-mapbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
+  .gx-ow-howto{display:none}
+  .gx-ow-legend{display:none}
+}
 `;
 
 const STYLE_ID = "gx-open-styles";
