@@ -15,6 +15,7 @@
  */
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets, VisualBaseCoverage, VisualBaseHow, VisualBaseItem, VisualBaseOutcome } from "@gen/spec";
 import { landmarkNeeds, type SlotNeed } from "../assets/slots";
+import { itemMismatch } from "../assets/items";
 import { unnamedSight } from "../assets/kind";
 import { openNeeds } from "../assets/open";
 import { POOR_TEXT_SCORE, entityNeeds, rank } from "../assets/offline";
@@ -105,7 +106,7 @@ export function classifyPick(spec: GameSpec, n: SlotNeed, id: string | undefined
   if (id.startsWith("ref:")) return { how: "reused" };
   // The picker's verdict on the job's pick comes first; the report's own check (which asks the same judge) covers
   // stored bundles, which have no job, and adds the setting, the law and one look.
-  const wrong = wrongKind(n, a, o.ctx, nameOf(spec, n.key), o.slotAsset) ?? (o.fit === "wrong_kind" ? "the picker found no asset of the kind the look names" : undefined);
+  const wrong = wrongKind(n, a, o.ctx, nameOf(spec, n.key), o.slotAsset) ?? (a ? itemMismatch(n, a) : undefined) ?? (o.fit === "wrong_kind" ? "the picker found no asset of the kind the look names" : undefined);
   if (wrong) return { how: "wrong_kind", wrong };
   const poor = o.fit ? o.fit === "poor" || o.fit === "none" : offlinePoor(o.manifest, n, id);
   if (poor) return { how: "poor" };
