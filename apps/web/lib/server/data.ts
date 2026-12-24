@@ -23,7 +23,7 @@ export const getGameRecord = cache(async (id: string): Promise<GameRecord | null
 
 export async function listPublished(limit = 24, before?: number): Promise<{ games: GameRecord[]; next?: number; error?: string }> {
   try {
-    const res = await call(`/api/games?limit=${limit}${before ? `&before=${before}` : ""}`);
+    const res = await call(`/api/games?limit=${limit}&variants=0${before ? `&before=${before}` : ""}`);
     if (!res.ok) return { games: [], error: `status ${res.status}` };
     const body = (await res.json()) as { games?: GameRecord[]; next?: number };
     return { games: body.games ?? [], ...(typeof body.next === "number" ? { next: body.next } : {}) };

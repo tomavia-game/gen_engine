@@ -19,11 +19,6 @@ export function GameCard({ game, now, priority = false }: { game: GameRecord; no
             Mature
           </span>
         ) : null}
-        {game.variant ? (
-          <span className={styles.variant} title={`One version of "${game.variant.name}"`} data-testid="card-variant-tag">
-            Variant · {game.variant.tag} {game.variant.key}
-          </span>
-        ) : null}
         {writer ? (
           <span className={styles.writer} title={writer} data-testid="card-model-tag">
             <span className="visually-hidden">Written with </span>

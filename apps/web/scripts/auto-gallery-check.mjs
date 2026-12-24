@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
-import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -11,6 +11,8 @@ const arg = (name, def) => {
 const base = arg("base", "http://localhost:3000").replace(/\/$/, "");
 const out = arg("out", "/tmp/gen-gallery");
 const prompt = arg("prompt", "A lantern fox delivers letters through a sleepy village at night");
+const data = arg("data");
+const SHELF = 24;
 await mkdir(out, { recursive: true });
 
 const results = [];
@@ -72,6 +74,73 @@ async function slowScriptCheck() {
   }
 }
 
+async function shelfUnderVariantsCheck(gameId) {
+  const dir = join(resolve(data), "db", "games");
+  const own = JSON.parse(await readFile(join(dir, `${gameId}.json`), "utf8").catch(() => "null"));
+  if (!own) return step("the flow finds the game's record in the site's data folder", false, dir);
+  const sets = [["flow-hud", "HUD", "Flow HUD set"], ["flow-feel", "Feel", "Flow handling set"], ["flow-text", "Text", "Flow text set"]];
+  const { history: _h, revisions: _r, ...record } = own;
+  const seeded = [];
+  const at = Date.now() + 60_000;
+  try {
+    for (const [s, [set, tag, name]] of sets.entries()) {
+      for (const [k, key] of [..."ABCDEFGHI"].entries()) {
+        const id = `flowv${s}${k}${gameId.slice(0, 9)}`;
+        const when = at + seeded.length;
+        const variant = { set, key, label: `Look ${key}`, tag, name, question: `Which ${name} do you like?` };
+        await writeFile(join(dir, `${id}.json`), JSON.stringify({ ...record, id, title: `${own.title} · ${tag} ${key} · Look ${key}`, createdAt: when, publishedAt: when, updatedAt: when, variant }));
+        seeded.push(id);
+      }
+    }
+    const listed = async (query) => (await (await fetch(`${base}/api/games?limit=${SHELF}${query}`)).json()).games ?? [];
+    const everything = await listed("");
+    step(`with ${seeded.length} newer variants, the newest ${SHELF} published games are all variants`, everything.length === SHELF && everything.every((g) => g.variant), `${everything.filter((g) => g.variant).length} of ${everything.length}`);
+    const ordinary = await listed("&variants=0");
+    step("the listing without variants starts with the ordinary game", ordinary[0]?.id === gameId && !ordinary.some((g) => g.variant), ordinary.map((g) => g.title).slice(0, 3).join(" | "));
+
+    await page.goto(`${base}/gallery`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector('[data-testid="gallery-sets"]', { timeout: 60_000 }).catch(() => undefined);
+    const shelf = await page.locator("article h3 a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+    step("an ordinary game is on the first shelf when more than a page of newer variants exists", shelf[0] === `/g/${encodeURIComponent(gameId)}`, shelf.slice(0, 3).join(" "));
+    step("no variant has a card on the shelf", !seeded.some((id) => shelf.includes(`/g/${id}`)), `${shelf.length} cards`);
+    const rows = await page.locator('[data-testid="gallery-set"]').evaluateAll((els) => els.map((e) => `${e.getAttribute("data-set")} ${e.querySelector("a")?.getAttribute("href")} ${e.textContent.replace(/\s+/g, " ")}`));
+    step("each set is listed once, outside the shelf, with a link to its block", sets.every(([set, , name]) => rows.filter((r) => r.startsWith(`${set} /variants#set-${set} `) && r.includes(name) && r.includes("9 versions")).length === 1), rows.map((r) => r.split(" ").slice(0, 2).join(" ")).join(" | "));
+    const below = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll("article")];
+      const part = document.querySelector('[data-testid="gallery-sets"]');
+      return !!part && cards.every((c) => !part.contains(c) && c.getBoundingClientRect().bottom <= part.getBoundingClientRect().top);
+    });
+    step("the sets are in a part of their own below the shelf", below);
+    await page.screenshot({ path: join(out, "gallery-sets.png"), fullPage: true });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${base}/gallery`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector('[data-testid="gallery-sets"]', { timeout: 60_000 }).catch(() => undefined);
+    const spill = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    step("the gallery fits a phone's width", spill <= 0, `${spill}px wider than the screen`);
+    await page.screenshot({ path: join(out, "gallery-sets-phone.png"), fullPage: true });
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    const recent = await page.locator("article h3 a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+    step("the home page's newest games are ordinary games", recent.length > 0 && !seeded.some((id) => recent.includes(`/g/${id}`)), recent.join(" "));
+
+    await page.goto(`${base}/gallery`, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-testid="gallery-set"][data-set="flow-hud"] a').click();
+    await page.waitForURL(/\/variants#set-flow-hud$/, { timeout: 60_000 }).catch(() => undefined);
+    const block = page.locator('[data-testid="variant-set"][data-set="flow-hud"]');
+    await block.waitFor({ timeout: 60_000 }).catch(() => undefined);
+    await page.waitForFunction(() => window.scrollY > 0, null, { timeout: 10_000 }).catch(() => undefined);
+    const top = (await block.count()) ? await block.evaluate((e) => e.getBoundingClientRect().top) : -1;
+    step("a set's row opens the variants page at that set's block", page.url().endsWith("/variants#set-flow-hud") && top >= 0 && top < 400, `${page.url()} block at ${Math.round(top)}px`);
+    const index = await page.locator('[data-testid="variant-index"] a').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+    step("the variants page starts with an index of its sets", sets.every(([set]) => index.includes(`#set-${set}`)), index.join(" "));
+    await page.screenshot({ path: join(out, "variants-index.png") });
+  } finally {
+    for (const id of seeded) await rm(join(dir, `${id}.json`), { force: true });
+  }
+}
+
 try {
   await slowScriptCheck();
   await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
@@ -129,6 +198,8 @@ try {
   step("gallery copy does not mention publishing", !/publish/i.test(galleryText));
   await page.waitForTimeout(800);
   await page.screenshot({ path: join(out, "gallery.png") });
+  if (data) await shelfUnderVariantsCheck(gameId);
+  else console.log("info  the check of the shelf under newer variants was skipped (pass --data <the site's data folder>)");
 
   const health = await page.evaluate(async () => (await fetch("/api/health")).json()).catch(() => ({}));
   if (health?.pipeline === "fake" && health?.storage) {

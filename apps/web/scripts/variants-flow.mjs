@@ -74,11 +74,19 @@ page.on("pageerror", (e) => errors.push(e.message));
 
 await page.goto(`${base}/gallery`, { waitUntil: "domcontentloaded", timeout: 180_000 });
 await page.waitForSelector('[data-testid="gallery-variants"]', { timeout: 60_000 }).catch(() => undefined);
-const tags = await page.locator('[data-testid="card-variant-tag"]').allTextContents();
-step("the gallery shows each variant as its own game with a Variant mark", ["A", "B", "C"].every((k) => tags.some((t) => t.replace(/\s+/g, " ").includes(`${set.tag} ${k}`))), tags.join(" | "));
-const cards = await page.locator("article h3 a").evaluateAll((els) => els.map((e) => `${e.getAttribute("href")} ${e.textContent.trim()}`));
-step("titled with the set's tag, the key and the label", [a, b, c].every((g) => cards.includes(`/g/${g.id} ${g.title}`)), b.title);
+step("each variant is titled with the set's tag, its key and its label", [a, b, c].every((g) => g.title.endsWith(` · ${set.tag} ${g.variant.key} · ${g.variant.label}`)), b.title);
+const shelf = await page.locator("article h3 a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+step("the gallery keeps the variants off its shelves", ![a, b, c].some((g) => shelf.includes(`/g/${g.id}`)), `${shelf.length} games on the shelf`);
+const row = page.locator(`[data-testid="gallery-set"][data-set="${SET}"]`);
+const rowText = (await row.count()) === 1 ? (await row.innerText()).replace(/\s+/g, " ") : "";
+const rowLink = (await row.count()) === 1 ? await row.locator("a").getAttribute("href") : null;
+step("and lists the set once, with its name, its question and the number of versions", rowText.includes(set.name) && rowText.includes(set.question) && rowText.includes("3 versions"), rowText || `${await row.count()} rows`);
 await page.screenshot({ path: join(out, "gallery.png"), fullPage: true });
+if (rowLink) await row.locator("a").click();
+await page.waitForURL(/\/variants#set-/, { timeout: 60_000 }).catch(() => undefined);
+step("the set's row opens its block on the variants page", rowLink === `/variants#set-${SET}` && page.url().endsWith(`/variants#set-${SET}`), page.url());
+await page.goto(`${base}/gallery`, { waitUntil: "domcontentloaded", timeout: 180_000 });
+await page.waitForSelector('[data-testid="gallery-variants"]', { timeout: 60_000 }).catch(() => undefined);
 
 await page.locator('[data-testid="gallery-variants"]').click();
 await page.waitForURL(/\/variants$/, { timeout: 60_000 }).catch(() => undefined);
@@ -100,7 +108,9 @@ await page.waitForURL(new RegExp(`/g/${b.id}$`), { timeout: 60_000 }).catch(() =
 step("a card opens that variant's own game", new URL(page.url()).pathname === `/g/${b.id}`, page.url());
 await page.waitForSelector('[data-testid="variant-tag"]', { timeout: 60_000 }).catch(() => undefined);
 const barTitle = (await page.locator("header span").first().textContent().catch(() => "")) ?? "";
-step("the play page names the variant and marks it", barTitle.trim() === b.title && (await page.locator('[data-testid="variant-tag"]').count()) === 1, barTitle);
+const mark = page.locator('[data-testid="variant-tag"]');
+step("the play page names the variant and marks it", barTitle.trim() === b.title && (await mark.count()) === 1, barTitle);
+step("the mark links back to the set's block", (await mark.count()) === 1 && (await mark.getAttribute("href")) === `/variants#set-${SET}`);
 const nav = await page.locator('[data-testid="variant-nav"] [aria-current], [data-testid="variant-nav"] a[href^="/g/"]').evaluateAll((els) => els.map((e) => `${e.textContent.trim()}${e.getAttribute("aria-current") ? "*" : ""}`));
 step("and offers the other variants of the set", nav.join(" ") === "A B* C", nav.join(" "));
 
@@ -146,7 +156,6 @@ await page.waitForSelector("h1", { timeout: 60_000 }).catch(() => undefined);
 step("and the variants page no longer shows it", (await page.locator(`[data-testid="variant-set"][data-set="${SET}"]`).count()) === 0);
 await page.goto(`${base}/gallery`, { waitUntil: "domcontentloaded", timeout: 180_000 });
 await page.waitForSelector("h1", { timeout: 60_000 }).catch(() => undefined);
-const left = await page.locator("article h3 a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-step("nor does the gallery", ![a, b, c].some((g) => left.includes(`/g/${g.id}`)), `${left.length} games listed`);
+step("nor does the gallery list the set", (await page.locator(`[data-testid="gallery-set"][data-set="${SET}"]`).count()) === 0);
 
 await finish(browser);
