@@ -4,13 +4,13 @@
   "rows": [
     {
       "key": "A",
-      "label": "Today's HUD",
+      "label": "The first HUD",
       "gameId": "vj4qarkcpaefsacf",
       "outcome": "proved",
-      "seconds": 42,
+      "seconds": 57,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.61, damage x0.18 (average player: ok, usually won at try 2)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
       ]
     },
     {
@@ -18,10 +18,10 @@
       "label": "Ghost",
       "gameId": "vb7dul7hylc4qiul",
       "outcome": "proved",
-      "seconds": 33,
+      "seconds": 43,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.61, damage x0.18 (average player: ok, usually won at try 2)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
       ]
     },
     {
@@ -29,10 +29,10 @@
       "label": "Tactical",
       "gameId": "v4j0lshaccfvtpff",
       "outcome": "proved",
-      "seconds": 34,
+      "seconds": 43,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.61, damage x0.18 (average player: ok, usually won at try 2)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
       ]
     },
     {
@@ -40,10 +40,10 @@
       "label": "In the world",
       "gameId": "vvhljdos3le3l4p3",
       "outcome": "proved",
-      "seconds": 33,
+      "seconds": 44,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.61, damage x0.18 (average player: ok, usually won at try 2)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
       ]
     },
     {
@@ -51,10 +51,10 @@
       "label": "Arcade",
       "gameId": "vtnp35hx207cuw1q",
       "outcome": "proved",
-      "seconds": 32,
+      "seconds": 42,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.61, damage x0.18 (average player: ok, usually won at try 2)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
       ]
     },
     {
@@ -62,10 +62,10 @@
       "label": "Storybook",
       "gameId": "v1glsbxjzsz8t1wy",
       "outcome": "proved",
-      "seconds": 32,
+      "seconds": 42,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.61, damage x0.18 (average player: ok, usually won at try 2)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
       ]
     },
     {
@@ -73,10 +73,10 @@
       "label": "Pixel",
       "gameId": "v0c0t2to0krtgffd",
       "outcome": "proved",
-      "seconds": 32,
+      "seconds": 39,
       "notes": [
-        "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Madame Orrin on try 2 and had 11 seconds to spare on the tightest timer.",
-        "glass_queen: before none, after hp x0.61, damage x0.18 (average player: ok, usually won at try 2)"
+        "Playtested for a balanced game: our test player (average skill), a bot with slow reactions that makes mistakes, beat Madame Orrin on try 2 and had 7 seconds to spare on the tightest timer.",
+        "glass_queen: before none, after hp x0.34, damage x0.11 (average player: ok, usually won at try 1.5)"
       ]
     }
   ]
