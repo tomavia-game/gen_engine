@@ -25,7 +25,7 @@
  * All are warnings: the pipeline rewrites what they find from the final stages
  * (`@gen/pipeline` text/final.ts), so a shipped game never carries them.
  */
-import type { GameSpec, Item, Quest, QuestStage } from "@gen/spec";
+import { splitSentences, type GameSpec, type Item, type Quest, type QuestStage } from "@gen/spec";
 import type { Ctx } from "./context";
 import { obtainableAbilities } from "./checklist";
 import { livingSpec } from "./living";
@@ -362,14 +362,29 @@ export function askedCounts(spec: Spec, id: string, quest?: Quest): number[] {
   return [...out];
 }
 
-export interface CountHit { path: string; text: string; name: string; said: number; asked: number; at: number }
+export interface CountHit { path: string; text: string; name: string; said: number; asked: number; at: number; len: number; say: string }
+
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const THERE_ARE = /\b(?:hidden|scattered|lies?|there are|holds?)\b/i;
+
+function mostAsked(spec: Spec, id: string): { one: number; all: number } {
+  const own = spec.quests.map((q) => Math.max(0, ...askedCounts(spec, id, q)));
+  const one = Math.max(0, ...own);
+  const any = Math.max(0, ...askedCounts(spec, id));
+  return { one: one || any, all: Math.max(any, own.reduce((a, b) => a + b, 0)) };
+}
+
+function sayCount(said: string, asked: number): string {
+  const word = /^\d/.test(said) ? String(asked) : NUMBER_WORDS[asked] ?? String(asked);
+  return /^[A-Z]/.test(said) ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+}
 
 /**
  * A number quoted before an item or foe ("bring me 10 Sparks") that is not the one count the game asks of it (a
  * quest's description: that quest's own count). The same reading as the pipeline's final text pass
  * (`fixQuotedCounts`), which rewrites what this finds: money is left alone, and so is a thing asked in two sizes.
  */
-export function quotedCountHits(spec: Spec): CountHit[] {
+export function quotedCountHits(spec: Spec, was?: Spec): CountHit[] {
   const out: CountHit[] = [];
   const things = [
     ...spec.items.filter((i) => i.kind !== "currency" && i.id !== spec.progression.currency).map((i) => ({ id: i.id, name: i.name })),
@@ -394,16 +409,52 @@ export function quotedCountHits(spec: Spec): CountHit[] {
       const o = p.stage?.objective;
       const own = o ? (COUNTED.has(o.type) && o.ref === t.id ? [Math.max(1, o.n)] : []) : askedCounts(spec, t.id, p.quest);
       const all = p.quest && !p.stage && !own.length ? askedCounts(spec, t.id) : own;
-      if (all.length !== 1) continue;
-      const asked = all[0]!;
+      const most = all.length > 1 && !p.stage ? mostAsked(spec, t.id) : undefined;
+      if (all.length !== 1 && !most) continue;
+      const asked = most ? (own.length === 1 ? own[0]! : most.one) : all[0]!;
       const named = new RegExp(`\\b(\\d+)\\s+(?:more\\s+)?(?:the\\s+)?${escRe(t.name.replace(/^the\s+/i, ""))}(?:e?s)?\\b`, "gi");
       const itself = p.item === t.id ? [...p.text.matchAll(/\ball (\d+)\b(?=\s*(?:$|[.,;:!?]|(?:of them|to|and|for|before)\b))/gi)] : [];
       for (const m of [...p.text.matchAll(named), ...itself]) {
         const at = m.index + m[0].indexOf(m[1]!);
-        if ((found.get(at)?.name.length ?? 0) < t.name.length) found.set(at, { path: p.path, text: p.text, name: t.name, said: Number(m[1]), asked, at });
+        if (most && (Number(m[1]) <= most.all || THERE_ARE.test(splitSentences(p.text).find((x) => x.includes(m[0])) ?? ""))) continue;
+        if ((found.get(at)?.name.length ?? 0) < t.name.length) found.set(at, { path: p.path, text: p.text, name: t.name, said: Number(m[1]), asked, at, len: m[1]!.length, say: String(asked) });
       }
     }
     out.push(...[...found.values()].filter((h) => h.said !== h.asked && h.said <= 999));
+  }
+  return [...out, ...looseCountHits(spec, out, was)];
+}
+
+function looseCountHits(spec: Spec, plain: CountHit[], was?: Spec): CountHit[] {
+  const out: CountHit[] = [];
+  const last = (name: string) => name.trim().split(/\s+/).at(-1)!.toLowerCase();
+  const names = [...spec.items, ...spec.enemies, ...spec.objects, ...spec.npcs, ...(spec.creatures ?? []), ...(spec.blocks ?? [])];
+  for (const it of spec.items) {
+    if (it.kind === "currency" || it.id === spec.progression.currency || it.name.trim().length < 3) continue;
+    const now = askedCounts(spec, it.id);
+    const asked = mostAsked(spec, it.id).one;
+    if (!asked) continue;
+    const wrong = new Set([...plain.filter((h) => h.name === it.name).map((h) => h.said), ...(was ? askedCounts(was, it.id).filter((n) => n > asked) : [])].filter((n) => n > 1 && !now.includes(n)));
+    if (!wrong.size) continue;
+    const numbers = `(${[...wrong].flatMap((n) => [String(n), ...(NUMBER_WORDS[n] ? [NUMBER_WORDS[n]!] : [])]).join("|")})`;
+    const noun = last(it.name);
+    const nouns = [escRe(it.name.replace(/^the\s+/i, "")), ...(noun.length >= 4 && !names.some((x) => x.id !== it.id && last(x.name) === noun) ? [escRe(noun)] : [])];
+    const counted = `\\b${numbers}\\s+(?:more\\s+|of (?:the|your|my)\\s+)?(?:the\\s+)?(?:${nouns.join("|")})(?:e?s)?\\b`;
+    const bare = `\\b(?:collect|find|gather|bring|need|get|all)\\s+${numbers}\\b(?=\\s*(?:$|[.,;:!?]|(?:of them|to|and|for|before)\\b))`;
+    const own = `items[${spec.items.indexOf(it)}].desc`;
+    const about = new Set(spec.quests.flatMap((q, i) => (askedCounts(spec, it.id, q).length ? [`quests[${i}].title`] : [])));
+    for (const { path, text } of readableText(spec)) {
+      const patterns = [counted, ...(path === own ? [bare] : []), ...(about.has(path) ? [`\\b${numbers}\\b`] : [])];
+      for (const m of patterns.flatMap((r) => [...text.matchAll(new RegExp(r, "gi"))])) {
+        const at = m.index + m[0].indexOf(m[1]!);
+        if ([...plain, ...out].some((h) => h.path === path && h.at === at)) continue;
+        const said = /^\d/.test(m[1]!) ? Number(m[1]) : NUMBER_WORDS.indexOf(m[1]!.toLowerCase());
+        const q = /^quests\[(\d+)\]/.exec(path);
+        const mine = q ? askedCounts(spec, it.id, spec.quests[Number(q[1])]) : [];
+        const right = mine.length === 1 ? mine[0]! : asked;
+        out.push({ path, text, name: it.name, said, asked: right, at, len: m[1]!.length, say: sayCount(m[1]!, right) });
+      }
+    }
   }
   return out;
 }

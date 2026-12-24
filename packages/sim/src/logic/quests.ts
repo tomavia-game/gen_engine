@@ -14,6 +14,7 @@ import { takeItem } from "./items";
 import { stageInstruction } from "../guide";
 import { openSignal, openStage } from "../open/systems";
 import { reachedWavesRemain, waveRegions } from "./waves";
+import { defeatedOf } from "./foes-left";
 import { tickDefend } from "./defend";
 
 export interface ObjectiveImpl {
@@ -120,7 +121,7 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
     base: (g, o) => (g.spec.bosses.some((b) => b.id === o.ref) ? 0 : g.d.killsBy[o.ref] ?? 0),
     progress: (g, o, q) => {
       if (g.spec.bosses.some((b) => b.id === o.ref)) return g.d.bossesDown.includes(o.ref) ? o.n : 0;
-      return (g.d.killsBy[o.ref] ?? 0) - q.base;
+      return defeatedOf(g, o.ref, o.n, q.base);
     },
   },
   // What is held, plus what was gained and used up on the spot (armour, a heart, a blueprint: GameData.gained),

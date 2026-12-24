@@ -9,7 +9,7 @@
  * Moving and falling platforms are one-way-from-above solids handled by the
  * collision code through `g.platforms`.
  */
-import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, t5, Tile, type Spawn, type WorldObject } from "@gen/spec";
+import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, SIM_SWITCH_STAYS, t5, Tile, type Spawn, type WorldObject } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
@@ -219,11 +219,12 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       e.obj!.hittable = true;
       setAnim(e, e.obj!.on ? "on" : "off");
     },
-    canUse: () => true,
+    canUse: (g, e) => !staysOn(g, e),
     use(g, e) {
-      toggleSwitch(g, e);
+      if (!staysOn(g, e)) toggleSwitch(g, e);
     },
     hit(g, e) {
+      if (staysOn(g, e)) return false;
       if ((e.obj!.hitT ?? 0) > g.d.playTime) return false;
       e.obj!.hitT = g.d.playTime + 0.4;
       toggleSwitch(g, e);
@@ -694,6 +695,13 @@ function topToFeet(e: Entity): void {
   if (e.obj!.placed) return;
   e.obj!.placed = true;
   e.y += e.h;
+}
+
+function staysOn(g: Game, e: Entity): boolean {
+  const o = e.obj!;
+  return !!o.on && !!o.flag && !g.spec.open && (g.spec.meta.sim ?? 1) >= SIM_SWITCH_STAYS && !!g.d.state.flags[o.flag]
+    && !g.spec.objects.some((x) => x.id === e.ref)
+    && !g.spec.quests.some((q) => q.stages.some((st) => st.objective.type === "activate" && st.objective.ref === e.ref));
 }
 
 function toggleSwitch(g: Game, e: Entity): void {
