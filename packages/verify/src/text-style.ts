@@ -5,7 +5,8 @@ import {
 import { GENERIC_WORDS, namedEntities, type PlainIssue } from "./text";
 import { forEachActionList } from "./view";
 import { goalHurtsInnocent } from "./foes";
-import { opensWithMyself, paperTalk, reasonTails, repeatsSelf, sharedFrames, teachesFight } from "./habits";
+import { joinedThoughts, opensWithMyself, paperTalk, reasonTails, repeatsSelf, sharedFrames, teachesFight } from "./habits";
+import { callsToStep, overnamed, playerNames, tipShares, vaguePhaseBanners, wrongCounts } from "./slips";
 import { beyondRhythm, overusedTitle, repeatedPhrases, tooEven, retoldLines, restatesName, signsHint, signsIn, signsMessage, type Sign, type SignHit } from "./signs";
 
 type Spec = GameSpec;
@@ -182,7 +183,7 @@ const LISTED: ReadonlySet<TextKind> = new Set(["goal", "stage", "note", "item", 
 const LABELLED: ReadonlySet<TextKind> = new Set(["note", "sign"]);
 
 export function signsFor(kind: TextKind, text: string, names: readonly string[], spoken: boolean): SignHit[] {
-  if (NAMED.has(kind)) return [];
+  if (NAMED.has(kind)) return kind === "banner" ? signsIn(text, { names, spoken }).filter((h) => h.sign === "mood") : [];
   const passes = (sign: Sign) => !(LISTED.has(kind) && sign === "triad") && !(LABELLED.has(kind) && (sign === "label" || sign === "dropped" || sign === "clipped"));
   return signsIn(text, { names, spoken }).filter((h) => passes(h.sign));
 }
@@ -191,7 +192,7 @@ const saysOnlyStep = (goal: string, names: readonly string[]) => wordCount(maskT
 
 function introducesSelf(text: string, speaker: string): boolean {
   const names = [speaker, ...speaker.split(/\s+/).filter((w) => w.length > 2)].map((n) => n.replace(/[^\p{L}\p{N} '-]/gu, ""));
-  return new RegExp(`\\b(?:I['’]m|I am|my name is|my name's|name's|it['’]s|this is|call me) (?:${names.join("|")})\\b`, "iu").test(text);
+  return new RegExp(`\\b(?:I['’]m|I am|my name is|my name's|name's|it['’]s|this is|call me) (?:${names.join("|")})\\b|(?:^|[.!?] )(?:${names.join("|")}) here[.,!]`, "iu").test(text);
 }
 
 function lineIssues(spec: Spec, lines: readonly KindedText[], names: readonly string[]): PlainIssue[] {
@@ -210,6 +211,7 @@ function lineIssues(spec: Spec, lines: readonly KindedText[], names: readonly st
   const spoken = said.map((l) => l.text);
   const flag = (code: PlainIssue["code"], rows: readonly number[], is: string, hint: string) => rows.forEach((i) => out.push({ code, path: said[i]!.path, message: `"${spoken[i]}" ${is}`, hint }));
   flag("text.reasons", reasonTails(spoken), "is one more line with its reason attached.", "Leave the reason out. Say what the speaker wants or feels.");
+  flag("text.joined", joinedThoughts(spoken, names), "is one more line that hangs a second thought on a fact with \"and\" or \"but\".", "Say the one thought that matters. If both do, make them two sentences.");
   flag("text.paperwork", paperTalk(spoken, names), "is one more line about papers or an office.", "Say what was done to somebody.");
   flag("text.same_shape", opensWithMyself(spoken), "is one more line that starts with \"I\".", "Start with the player or with the person it is about.");
   flag("text.retold", repeatsSelf(said, names), "says again what the same person has said before.", "Say what has changed for them, or leave the line out.");
@@ -229,6 +231,12 @@ function lineIssues(spec: Spec, lines: readonly KindedText[], names: readonly st
   for (const r of repeatedPhrases(said.map((l) => l.text), names)) {
     for (const i of r.lines.slice(2)) out.push({ code: "text.repeats", path: said[i]!.path, message: `"${r.phrase}" is in ${r.lines.length} spoken lines of this game.`, hint: "Say this one another way." });
   }
+  said.forEach((l, i) => { if (l.kind !== "boss" && tipShares(spec, l.text)) flag("text.tip_shares", [i], "puts a tip about an enemy behind something else.", "Keep the tip and nothing else, in this person's own manner, or keep the other part and drop the tip."); });
+  for (const l of callsToStep(spec, said.filter((x) => x.kind === "call"))) out.push({ code: "text.recites", path: l.path, message: `"${l.text}" calls the player to the next step, which the tracker already shows.`, hint: "Give news: something that has just happened to somebody. Without news there is no call." });
+  for (const b of vaguePhaseBanners(spec)) out.push({ code: "text.phase_banner", path: b.path, message: `The banner "${b.text}" does not say what to do.`, hint: "Start with the verb: what the player hits, breaks or gets away from in this phase." });
+  for (const c of wrongCounts(spec)) out.push({ code: "text.count_mismatch", path: c.path, ...(/^an?$/i.test(c.said)
+    ? { message: `"${c.text}" puts "${c.said}" before a name in the plural.`, hint: "Use the name for one of them, or leave the article out." }
+    : { message: `"${c.text}" says "${c.said}", but the step asks for ${c.asked}.`, hint: `Say ${c.asked}, or leave the number out.` }) });
   const labels = [...spec.items.map((it, i) => ({ path: `items[${i}].desc`, name: it.name, text: it.desc })), ...spec.upgrades.map((u, i) => ({ path: `upgrades[${i}].desc`, name: u.name, text: u.desc }))];
   for (const l of labels) {
     if (restatesName(l.name, l.text)) out.push({ code: "text.restates", path: l.path, message: `"${l.text}" only says the name "${l.name}" again.`, hint: "Say something the name does not, or leave it empty." });
@@ -295,7 +303,8 @@ export function styleIssues(spec: Spec): PlainIssue[] {
     });
   }
   for (const s of namedAgain(spec)) {
-    out.push({
+    if (whole) out.push({ code: "text.same_shape", path: s.path, message: `"${s.text}" says the player's name again.`, hint: "Leave the name out. In the whole game one first meeting, the opponent and one alarm may say it." });
+    else out.push({
       code: "text.same_shape", path: s.path,
       message: `"${s.text}" calls the player ${spec.player.name} again; ${s.speaker} has said the name once already.`,
       hint: "Cut the name.",
@@ -354,6 +363,21 @@ export function callsByName(text: string, name: string): boolean {
   return !!n && new RegExp(`(?:^|[.!?] )${n}, |, ${n}(?=[.!?,]|$)`).test(straight(text));
 }
 
+const HONORIFIC = "(?:Mr|Mrs|Ms|Miss|Dr|Sir|Captain|Officer|Deputy|Sheriff)";
+
+export function dropPlayerName(spec: Spec, text: string): string {
+  const shorter = playerNames(spec).reduce((t, n) => {
+    const said = `(?:${HONORIFIC}\\.? )?${escaped(n)}`;
+    const opens = `(^|(?<!\\b${HONORIFIC})[.!?] )`;
+    return t
+      .replace(new RegExp(`${opens}${said}[.!?] `, "g"), "$1")
+      .replace(new RegExp(`, ${said}(?=[.!?,]|$)`, "g"), "")
+      .replace(new RegExp(`${opens}${said}, (\\w)`, "g"), (_m, lead: string, c: string) => `${lead}${c.toUpperCase()}`)
+      .replace(new RegExp(`, ${said}: `, "g"), ": ");
+  }, straight(text)).trim();
+  return wordCount(shorter) >= 3 ? shorter : text;
+}
+
 export function dropName(text: string, name: string): string {
   const n = escaped(name.trim());
   if (!n) return text;
@@ -363,6 +387,7 @@ export function dropName(text: string, name: string): string {
 }
 
 export function namedAgain(spec: Spec, lines: readonly KindedText[] = textKinds(spec)): KindedText[] {
+  if (wholeSentences(spec.meta.text)) return overnamed(spec, lines);
   const player = spec.player.name;
   const said = new Set<string>();
   const out: KindedText[] = [];

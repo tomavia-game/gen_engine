@@ -19,7 +19,7 @@ export {
   TIC, OBJECTIVE_VERBS, canJump, saysJump, xpPromiseSentences, XP_PROMISE, accusingSentences, holdsAccusation, maskNames, DODGE_CONTEXT, CROSSING, bannerSentences, signRepeatsBanner, doubleToasts, selfNamedSentences, foeDirections, isFoe, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
 export {
-  textKinds, gameNames, questTitles, nameCounter, recitedTitle, tellsFor, signsFor, writtenLimits, longestTurn, styleIssues, callsByName, dropName, namedAgain, sameOpenings, type KindedText, type NameCounter,
+  textKinds, gameNames, questTitles, nameCounter, recitedTitle, tellsFor, signsFor, writtenLimits, longestTurn, styleIssues, callsByName, dropName, dropPlayerName, namedAgain, sameOpenings, type KindedText, type NameCounter,
 } from "./text-style";
 export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
 export { staticSupply, scatteredItems, type Supply } from "./supply";
@@ -56,5 +56,6 @@ export {
   type Sign, type SignHit, type SignOptions, type Rhythm,
 } from "./signs";
 export { forEachActionList } from "./view";
-export { HABIT, reasonTails, paperTalk, opensWithMyself, teachesFight, sharedFrames, repeatsSelf, type SaidBy } from "./habits";
+export { HABIT, reasonTails, joinedThoughts, splitThoughts, paperTalk, opensWithMyself, teachesFight, sharedFrames, repeatsSelf, type SaidBy } from "./habits";
+export { callsToStep, looksPlural, several, tipShares, vaguePhaseBanners, wrongCounts, playerNames, overnamed, hasPlayerName, type WrongCount } from "./slips";
 export { cannotSpeak, foeKind, goalHurtsInnocent, GOAL_VERB, type FoeKind } from "./foes";

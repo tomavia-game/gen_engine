@@ -35,10 +35,10 @@ const TITLE_HABITS = [
 ];
 
 const MISSION_HABITS = [
-  "Mission titles say who is in trouble, and sometimes where they are.",
-  "Mission titles say plainly what the player is about to do to the opponent.",
-  "Mission titles are what the giver would shout after you as you left.",
-  "Mission titles are plain descriptions of what went wrong.",
+  "Mission titles are the name of who or what is in trouble, in two to four words.",
+  "Mission titles say plainly what the player is about to do to the opponent, verb first.",
+  "Mission titles are what people in the place call this job when they talk about it afterwards.",
+  "Mission titles name the thing that is taken, burned, hidden or carried.",
   "Mission titles use a number, a day or an amount whenever the job has one.",
 ];
 
@@ -54,16 +54,16 @@ const FIRST_JOBS = [
 
 const RIVALS = [
   "The main opponent believes they saved this place, and that everybody owes them for it.",
-  "The main opponent was the player's friend, and still talks like one.",
+  "The main opponent once gave the player an order, and the player did not carry it out.",
   "The main opponent used to stand beside somebody the player likes, and turned on them.",
   "The main opponent is frightened of losing what they took, and gets crueller as the player gets closer.",
   "The main opponent keeps every promise, including the terrible ones.",
   "The main opponent did the terrible thing for somebody they love.",
-  "The main opponent wants the player to join them, and is hurt by every refusal.",
+  "The main opponent has offered the player a job before and does not ask twice.",
 ];
 
 const MANNERS = [
-  "asks questions and hardly ever states anything",
+  "answers with a question when a plain answer would cost them something",
   "says one short thing and stops",
   "talks too much, changes direction halfway and has to be stopped",
   "gives orders, even to friends",
@@ -80,10 +80,10 @@ const MANNERS = [
   "says the kind thing badly and the hard thing well",
   "corrects what people say, and is usually right",
   "answers a different question from the one that was asked",
-  "calls everybody by a nickname",
+  "calls people by the job they do",
   "apologises first, then says it anyway",
   "keeps score of who owes whom",
-  "is far too excited and says so",
+  "talks fast and forgets to finish",
   "grumbles, and helps anyway",
   "warns people off everything",
   "is tired of all this and says as little as will do",
@@ -95,13 +95,13 @@ const MANNERS = [
 const OPPONENT_MANNERS = [
   "loses their temper and threatens somebody by name",
   "laughs at the player and calls them small",
-  "is hurt, and talks like someone who has been betrayed",
+  "talks about the player as if they were not in the room",
   "gives the player one last chance and means it",
-  "is afraid of losing, and it shows",
+  "makes an offer once and does not repeat it",
   "says flatly what they will do, with no manners at all",
   "gloats about what they have already taken",
-  "blames the player for everything they did",
-  "is tired of being hunted and wants it over",
+  "keeps coming back to the one thing the player did to them",
+  "says very little and gets to the threat at once",
   "is polite to the point of menace",
 ] as const;
 
@@ -161,7 +161,7 @@ export function namePool(): string[] {
   return PEOPLES.flatMap((p) => [...list(p.given), ...list(p.family)]);
 }
 
-const mannersLine = (v: Variety) => `- Ways of speaking: give each person the one that suits them, and no two people the same one: ${v.manners.join("; ")}. The opponent has one of their own: ${v.opponentManner}.`;
+const mannersLine = (v: Variety) => `- Ways of speaking: give each person the one that suits them, and no two people the same one. It is a tendency that shows in some of their lines, never a rule for all of them: ${v.manners.join("; ")}. The opponent has one of their own: ${v.opponentManner}.`;
 
 export function castHand(seed: string): string {
   const v = dealVariety(seed);

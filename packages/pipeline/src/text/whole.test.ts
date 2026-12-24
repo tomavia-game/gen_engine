@@ -56,10 +56,11 @@ describe("a game under the whole-sentence rules", () => {
 
   it("never shortens a spoken line", () => {
     const game = bundle("2026-12-16/bundles/dry-gulch");
-    const before = new Set(textKinds(game).map((l) => l.text));
+    const plain = (t: string) => t.toLowerCase().replace(/[’‘]/g, "'").replace(/\b(?:and|mr|wade|cutter)\b|[.,]/g, " ").replace(/\s+/g, " ").trim();
+    const before = textKinds(game).map((l) => plain(l.text));
     const s = whole(game);
     settleWhole(s);
-    for (const l of textKinds(s)) if (l.kind === "dialogue" && !/^Sorry|^Can we talk|^I won't keep/.test(l.text) && !l.text.includes("Wade")) expect([...before].some((b) => b.replace(/[’‘]/g, "'").includes(l.text))).toBe(true);
+    for (const l of textKinds(s)) if (l.kind === "dialogue" && !/^Sorry|^Can we talk|^I won't keep/.test(l.text) ) expect(before.some((b) => b.includes(plain(l.text))), l.text).toBe(true);
   });
 
   it("keeps a passing line of somebody who has a conversation only as a reaction to a choice", () => {
@@ -137,5 +138,33 @@ describe("slots spared before a game is written again", () => {
     node.choices[0]!.text = "Keep the fish (extra food, Tomas grows distant)";
     settleWhole(s);
     expect(node.choices[0]!.text).toBe("Keep the fish");
+  });
+
+  it("keeps the opponent to a few lines and the game to a few calls", () => {
+    for (const [name, game] of sampleGames()) for (const density of ["lean", "bare"] as const) {
+      const s = whole(game, density);
+      enforcePlainText(s);
+      const lines = textKinds(s);
+      expect(lines.filter((l) => l.kind === "call").length, name).toBeLessThanOrEqual(density === "lean" ? 3 : 2);
+      for (const b of s.bosses) {
+        const said = lines.filter((l) => l.speaker === b.name && l.spoken && l.kind !== "choice");
+        if (said.some((l) => canLeaveOut(s, l))) expect(said.length, `${name} ${b.name}`).toBeLessThanOrEqual(density === "lean" ? 4 : 3);
+      }
+    }
+  });
+
+  it("says what to do when a boss changes, what the button does in a hint, and the step's own number", () => {
+    const s = whole(bundle("2026-12-16/bundles/tide-knight"));
+    const boss = s.bosses.find((b) => b.phases.length > 1)!;
+    const act = { do: "banner" as const, ref: "", n: 0, at: "", text: "Something old wakes in the deep." };
+    s.rules.push({ id: "phase_two", on: "boss_phase", ref: boss.id, n: 2, if: [], do: [act], once: true });
+    s.quests[0]!.title = "Eight Pearl Lanterns for Ana";
+    s.text.hints = [{ about: "block", text: "Raise the shield. Something waits in the cold." }];
+    settleWhole(s);
+    const banner = s.rules.find((r) => r.id === "phase_two")!.do.find((a) => a.do === "banner")!;
+    expect(banner.text).toBeTruthy();
+    expect(banner.text).not.toContain("wakes");
+    expect(s.text.hints[0]!.text).toBe("Raise the shield.");
+    expect(s.quests[0]!.title).toBe("Three Pearl Lanterns for Ana");
   });
 });

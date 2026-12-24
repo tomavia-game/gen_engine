@@ -9,10 +9,10 @@ The engine writes the tracker line itself from the objective. The stage line you
 
 ## Titles
 
-Name the job after what is at stake or the one thing in it no other game would have. Say it the way people there would: "Get Teo Off the Roof", "The Goat on Platform Two", "Rob the Two O'Clock Train".
+Name the job after the one thing in it no other game would have: "Get Teo Off the Roof", "The Goat on Platform Two", "Rob the Two O'Clock Train". It is a name, never a sentence about somebody ("Teo Is on the Roof"), a moral, or the player's own choice as an order.
 
 - Never a stock shape: "The Last ...", "Who Holds the ...", "... of Your Own", "The Price of ...", "Old Debts", "No Way Out", or anything with ashes, embers, echoes, shadows or blood in it.
-- No riddle, and no paperwork. A player reading the list a week later should know which job it was.
+- No riddle, and no paperwork.
 - No two titles in a game share a pattern.
 
 ## Stage lines
@@ -21,12 +21,12 @@ Name the job after what is at stake or the one thing in it no other game would h
 2. The verb fits the target. You defeat an enemy, free a prisoner, catch a runaway, stop a machine.
 3. English needs its little words: "Fix the Pump", "Burn the 4 Stills".
 4. No place, unless the place is the target. No reason.
-5. Keep a count, and keep a condition that fails the stage, such as staying unseen. Never add a condition the stage lacks.
+5. Keep a condition that fails the stage, such as staying unseen, and the count the objective has, never another.
 6. No full stop.
 
 ## Descriptions
 
-**Usually empty.** Write one only when the title does not say who is in trouble. Then it is one short sentence: who did what to whom, or what happens if nobody goes. If it says the title again, or lists the steps, leave it empty.
+**Usually empty.** Write one only when the title does not say who is in trouble: one short sentence, who did what to whom. Never the title again, never the steps.
 
 ## Before and after
 
@@ -37,7 +37,7 @@ Never use these lines, their names or their facts.
   After: "Hide the Witness"
 - Title.
   Before: "The Last Lantern"
-  After: "Mrs Abara's Boy Is Still Down There"
+  After: "Mrs Abara's Boy"
 - Title.
   Before: "Getting the Radio Working"
   After: "Call the Helicopter Back"

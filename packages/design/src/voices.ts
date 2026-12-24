@@ -20,14 +20,14 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
     rules: [
       "They talk about people first: who is hurt, who did it, who might help.",
       "They say the hard part first.",
-      "A question is as common as a statement.",
+      "They tell more than they ask.",
     ],
     never: ["a turn of phrase", "a remark on the mood", "a list of orders"],
     lines: {
       giver: "Two of my divers are still down there. Will you go?",
       shop: "You can have the rope for nothing if you bring her back.",
-      passerby: "Is it true he's coming here?",
-      foe: "You should have stayed on the boat.",
+      passerby: "Keep your voice down. His cousin is at the bar.",
+      foe: "I told you to leave them on the boat.",
     },
   },
   clipped: {
@@ -42,7 +42,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
     ],
     never: ["radio talk", "a sentence with no verb", "two tiny sentences in a row", "a tough remark"],
     lines: {
-      giver: "They're through the first door and my crew is behind the second.",
+      giver: "They're through the first door. My crew is behind the second.",
       shop: "Take the shotgun, I can't lift it any more.",
       passerby: "Have you seen a little girl in a yellow coat?",
       foe: "I gave you a chance to leave.",
@@ -61,7 +61,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
     never: ["a wisecrack or a one-liner", "understatement by negation", "sarcasm at the player", "things or animals that have opinions"],
     lines: {
       giver: "My husband went in to talk to it. That was Tuesday.",
-      shop: "The last man who bought that sword brought it back himself, which I respected.",
+      shop: "The last man who bought that sword brought it back himself.",
       passerby: "It took the priest first.",
       foe: "I have buried nine of you this year.",
     },
@@ -73,7 +73,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
     register: "People here look after each other and notice when somebody is missing. They let the player in quickly. Opponents do not share the warmth.",
     rules: [
       "They talk about each other: who is ill, who is missing, who is in love.",
-      "They ask instead of ordering, and they say thank you once.",
+      "They ask instead of ordering.",
       "They are brave for other people before themselves.",
     ],
     never: ["a pet name such as dear, love or child", "advice about feelings", "thanks piled on thanks"],
@@ -81,7 +81,7 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
       giver: "Nadia hasn't slept since the boat went out. Could you look for him?",
       shop: "You're soaked! Sit down before you buy anything.",
       passerby: "I think she likes you, you know.",
-      foe: "I was happy here before all of you came.",
+      foe: "You let my dogs out. Go home.",
     },
   },
   gruff: {
@@ -97,9 +97,9 @@ export const VOICE_CARDS: Record<TextVoice, VoiceCard> = {
     never: ["a threat for its own sake", "a tough one-liner", "a sentence with words missing"],
     lines: {
       giver: "You ran last time. Why would I get in a car with you?",
-      shop: "I'll sell you a gun, but I won't tell you it's a good idea.",
+      shop: "I'll sell you the gun. I still say you're wrong.",
       passerby: "He shot old Nabil in front of the whole market.",
-      foe: "I raised you, and you came here to rob me.",
+      foe: "You opened that gate and let my prisoners walk.",
     },
   },
 };

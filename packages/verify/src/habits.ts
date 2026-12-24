@@ -1,4 +1,4 @@
-import { maskTextNames } from "@gen/spec";
+import { maskTextNames, splitSentences, wordCount } from "@gen/spec";
 import { retoldLines } from "./signs";
 
 const LEAST = 10;
@@ -10,7 +10,33 @@ const PAPER = /\b(?:accounts?|ledgers?|deeds?|receipts?|invoices?|paperwork|pape
 const MYSELF = /^(?:well,? |no,? |yes,? |sorry,? |please,? )?I(?:['’](?:m|ve|d|ll))?\b/;
 const COACH = /\b(?:(?:step|jump|stand|stay|move|get) (?:back|clear|aside|over|out of)|sidestep|dodge|duck|when (?:i|it) (?:swing|charge|jump|land|stop|pause)s?|before (?:i|you) (?:strike|swing|hit)|hit me (?:when|after|from)|from behind|my (?:next )?(?:swing|charge|slam|attack|volley)s?)\b/i;
 
-export const HABIT = { tails: 0.08, paper: 0.06, myself: 0.34 } as const;
+export const HABIT = { tails: 0.08, paper: 0.06, myself: 0.34, joined: 0.1 } as const;
+
+const STARTS_CLAUSE = "(?:(?:then|now|if|when|still|even|maybe|yet|soon) )?(?:I|you|he|she|it|we|they|that|this|there|nobody|everybody|everyone|somebody|someone|no one|none|neither|[A-Z][\\w'-]+|(?:my|your|his|her|our|their|its|the|a|an|one|two|half|every|no) (?:[\\w-]+ ){1,3}(?:is|are|was|were|has|have|had|will|won't|can|can't|would|could|did|do|does|don't|didn't|doesn't|wants?|needs?|knows?|\\w+ed|\\w+s))\\b";
+const COMMA_JOINED = new RegExp(`, (?:and|but) ${STARTS_CLAUSE}`);
+const SPLITS = new RegExp(`^(.+?), and (?=${STARTS_CLAUSE})`);
+const LEANS = /^(?:if|when|while|once|as|because|since|after|before|until|unless|although|though)\b/i;
+const OFFERS = /^(?:(?:just|please|now),? )?(?:get|take|bring|find|win|help|steal|buy|pay|fetch|stop|leave|stay|come|go|ride|drive|give|show|follow|keep|say|tell|ask|do|make|let|hand|run|hold|wait|cross|touch|open|burn|beat|catch)\b.*, and .*(?:\bwill\b|\bwon't\b|'ll\b|\bcan\b)/i;
+const plainly = (text: string) => text.replace(/[’‘]/g, "'");
+const joinedAt = (line: string, names: readonly string[]) => splitSentences(plainly(maskTextNames(line, names))).some((s) => COMMA_JOINED.test(s) && !OFFERS.test(s));
+
+export function joinedThoughts(lines: readonly string[], names: readonly string[] = []): number[] {
+  const rows = lines.flatMap((l, i) => (joinedAt(l, names) ? [i] : []));
+  return rows.slice(Math.max(1, Math.ceil(HABIT.joined * lines.length)));
+}
+
+export function splitThoughts(line: string, names: readonly string[] = []): string {
+  return splitSentences(line).map((s) => {
+    if (LEANS.test(s) || OFFERS.test(plainly(s))) return s;
+    const at = SPLITS.exec(plainly(maskTextNames(s, names)))?.[1];
+    if (!at) return s;
+    const cut = s.split(", and ");
+    const k = at.split(", and ").length;
+    const [first, second] = [cut.slice(0, k).join(", and "), cut.slice(k).join(", and ")];
+    if (wordCount(first) < 3 || wordCount(second) < 3) return s;
+    return `${first}. ${second.charAt(0).toUpperCase()}${second.slice(1)}`;
+  }).join(" ");
+}
 
 export const reasonTails = (lines: readonly string[]): number[] => surplus(rowsWith(lines, TAIL), lines.length, HABIT.tails, 2);
 

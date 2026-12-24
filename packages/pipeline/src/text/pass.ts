@@ -153,7 +153,8 @@ const CUT = "Fix the lines that have problems by cutting. Every fix is a cut: a 
 
 function castOf(run: Run, spec: GameSpec): string {
   const cast = run.story?.cast ?? spec.npcs.map((n) => ({ name: n.name, wants: n.bible.wants, relation: n.bible.personality, voice: n.bible.voice }));
-  return cast.length ? `# The cards\n${cast.map((c) => `- ${c.name}: ${c.wants} ${c.relation} Way of speaking, nobody else's: ${c.voice}`).join("\n")}` : "";
+  const event = run.story?.rival?.event ?? "";
+  return cast.length ? `# The cards\n${cast.map((c) => `- ${c.name}: ${c.wants} ${c.relation} Tends to: ${c.voice}`).join("\n")}${event ? `\n- Between the opponent and the player: ${event}` : ""}` : "";
 }
 
 async function secondLook(run: Run, sections: Sections, first: ReadonlyMap<string, readonly string[]>): Promise<{ sections: Sections; edited: number; again: number }> {

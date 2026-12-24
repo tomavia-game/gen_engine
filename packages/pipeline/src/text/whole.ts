@@ -1,6 +1,10 @@
-import { bossIsPerson, wholeSentences, wordCount, type GameSpec, type Item, type TextKind } from "@gen/spec";
-import { cannotSpeak, dropName, forEachActionList, gameNames, isFiller, namedAgain, namesPhrase, restatesName, retoldLines, signsFor, textKinds, writtenLimits, type KindedText } from "@gen/verify";
+import { bossIsPerson, overLimit, splitSentences, wholeSentences, wordCount, type GameSpec, type Item, type TextKind } from "@gen/spec";
+import {
+  callsToStep, cannotSpeak, dropPlayerName, forEachActionList, gameNames, isFiller, joinedThoughts, nameCounter, namedAgain, namesPhrase, restatesName, retoldLines, signsFor, splitThoughts, startsWithVerb, textKinds, wrongCounts, writtenLimits,
+  type KindedText,
+} from "@gen/verify";
 import { setText } from "./keys";
+import { answersFor } from "./phases";
 
 type Spec = GameSpec;
 type Dialogue = Spec["dialogues"][number];
@@ -69,7 +73,10 @@ function canDropNode(d: Dialogue, n: Node): boolean {
   return starts.every((s) => s.if.length > 0) && d.starts.some((s) => s.node !== n.id);
 }
 
+const isHint = (line: KindedText) => line.kind === "sign" && !/^objects\[/.test(line.path);
+
 export function canLeaveOut(spec: Spec, line: KindedText): boolean {
+  if (isHint(line)) return true;
   const boss = /^bosses\[(\d+)\]\.intro$/.exec(line.path);
   if (boss && bossIsPerson(spec.bosses[Number(boss[1])]!, spec.npcs)) return false;
   if (LEAVE_OUT.has(line.kind) && !NEVER_LEFT_OUT.test(line.path)) return true;
@@ -84,24 +91,38 @@ const metFlag = (c: Dialogue["starts"][number]["if"][number]) => c.test === "fla
 export const hasNotMet = (list: Dialogue["starts"][number]["if"]): boolean => list.length > 0 && list.every((c) => metFlag(c) && c.op === "not");
 const onlyRemembers = (d: Dialogue) => d.nodes.every((n) => [...n.do, ...n.choices.flatMap((c) => c.do)].every((a) => a.do === "set_flag"));
 
-function firstWordsAgain(d: Dialogue): number {
+function firstWordsAgain(spec: Spec, d: Dialogue): number {
   const first = d.starts.find((s) => hasNotMet(s.if));
   const later = d.starts.find((s) => !s.if.length);
   const node = d.nodes.find((n) => n.id === later?.node);
-  if (!first || !node || node.choices.length || !ENDS.has(node.next) || !onlyRemembers(d)) return 0;
+  if (!first || !node || node.choices.length || !ENDS.has(node.next) || !onlyRemembers(d) || worthReturning(spec, node.text)) return 0;
   d.starts = [...d.starts.filter((s) => s !== first && s !== later), { ...first, if: [] }];
   if (!d.starts.some((s) => s.node === node.id) && !d.nodes.some((n) => n.next === node.id || n.choices.some((c) => c.next === node.id))) d.nodes = d.nodes.filter((n) => n !== node);
   return 1;
 }
 
-const DONE_LINES = { regional: 1, open: 3 } as const;
-const STRANGERS = 2;
+const DONE_LINES = { regional: 1, open: 2 } as const;
+const STRANGERS = 1;
+const CALLS = { lean: 3, bare: 2 } as const;
+const OPPONENT_LINES = { lean: 4, bare: 3 } as const;
+const RETURN_WORDS = { least: 6, most: 14 } as const;
+
+const amountOf = (spec: Spec): "lean" | "bare" => (spec.meta.text?.density === "bare" ? "bare" : "lean");
+
+function saysNoMore(spec: Spec, title: string): boolean {
+  return !startsWithVerb(title, true) && !nameCounter(spec)(title).length;
+}
+
+function worthReturning(spec: Spec, text: string): boolean {
+  const n = wordCount(text);
+  return n >= RETURN_WORDS.least && n <= RETURN_WORDS.most && !isFiller(text) && !nameCounter(spec)(text).length && !signsFor("dialogue", text, gameNames(spec), true).length;
+}
 
 export function spareSlots(spec: Spec): number {
   let spared = 0;
   const clear = (n: Node) => { n.text = ""; spared++; };
   for (const d of spec.dialogues) {
-    spared += firstWordsAgain(d);
+    spared += firstWordsAgain(spec, d);
     const answers = new Set(d.nodes.flatMap((n) => n.choices.map((c) => c.next)));
     const heads = new Set(d.starts.map((s) => s.node));
     for (const n of d.nodes) if (!heads.has(n.id) && !answers.has(n.id) && canDropNode(d, n)) clear(n);
@@ -113,7 +134,8 @@ export function spareSlots(spec: Spec): number {
       else clear(n);
     }
   }
-  for (const q of spec.quests) if (q.desc.trim()) { q.desc = ""; spared++; }
+  const keepsWhy = (spec.open?.family === "city" || spec.open?.family === "both") && amountOf(spec) === "lean";
+  for (const q of spec.quests) if (q.desc.trim() && !(keepsWhy && saysNoMore(spec, q.title))) { q.desc = ""; spared++; }
   let strangers = 0;
   for (const n of spec.npcs) {
     if (n.dialogue || !n.barks?.length) continue;
@@ -192,7 +214,42 @@ function straighten(spec: Spec): void {
   }
 }
 
-export function settleWhole(spec: Spec): string[] {
+function linesOver(spec: Spec, draft: boolean): KindedText[] {
+  const amount = amountOf(spec);
+  const lines = textKinds(spec);
+  const calls = lines.filter((l) => l.kind === "call");
+  const steps = new Set(draft ? [] : callsToStep(spec, calls).map((l) => l.path));
+  const out = calls.filter((l) => steps.has(l.path));
+  const kept = calls.filter((l) => !steps.has(l.path));
+  const foes = new Set(spec.bosses.map((b) => b.name));
+  kept.sort((a, b) => Number(foes.has(a.speaker ?? "")) - Number(foes.has(b.speaker ?? "")));
+  const mine = new Set<string>();
+  const turn = [...kept.filter((l) => !mine.has(l.speaker ?? "") && mine.add(l.speaker ?? "")), ...kept];
+  const stay = new Set([...new Set(turn)].slice(0, CALLS[amount]));
+  out.push(...kept.filter((l) => !stay.has(l)));
+  const rank = (l: KindedText) => (/\.phases\[/.test(l.path) ? 0 : l.kind === "bark" ? 1 : l.kind === "call" ? 2 : l.kind === "dialogue" ? 3 : 4);
+  for (const b of spec.bosses) {
+    const said = lines.filter((l) => l.spoken && l.kind !== "choice" && l.speaker === b.name && !out.includes(l));
+    const spare = said.filter((l) => canLeaveOut(spec, l)).map((l, i) => ({ l, i })).sort((x, y) => rank(x.l) - rank(y.l) || y.i - x.i);
+    out.push(...spare.slice(0, Math.max(0, said.length - OPPONENT_LINES[amount])).map((x) => x.l));
+  }
+  return out;
+}
+
+const asWord = (n: number) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] ?? String(n);
+
+function countRight(spec: Spec, put: (path: string, before: string, text: string, why: string) => void): void {
+  for (const c of wrongCounts(spec)) {
+    if (/\.stages\[/.test(c.path)) continue;
+    if (/^items\[/.test(c.path)) put(c.path, c.text, splitSentences(c.text).filter((s) => !new RegExp(`\\b${c.said}\\b`).test(s)).join(" "), "a number the game does not ask for");
+    else if (!/^an?$/.test(c.said)) {
+      const n = /^\d/.test(c.said) ? String(c.asked) : asWord(c.asked);
+      put(c.path, c.text, c.text.replace(new RegExp(`\\b${c.said}\\b`), /^[A-Z]/.test(c.said) ? `${n.charAt(0).toUpperCase()}${n.slice(1)}` : n), "the number the step asks for");
+    }
+  }
+}
+
+export function settleWhole(spec: Spec, draft = false): string[] {
   const limits = writtenLimits(spec);
   if (!limits || !wholeSentences(spec.meta.text)) return [];
   const out: string[] = [];
@@ -219,8 +276,17 @@ export function settleWhole(spec: Spec): string[] {
     n.barks = kept;
   });
   const names = gameNames(spec);
+  for (const a of answersFor(spec)) put(a.path, a.before, a.text, "the banner says what to do");
+  countRight(spec, put);
+  for (const l of linesOver(spec, draft)) put(l.path, l.text, "", l.kind === "call" ? "this game has enough calls" : "the opponent has said enough");
   for (const s of textKinds(spec)) {
-    if (!canLeaveOut(spec, s)) continue;
+    if (!canLeaveOut(spec, s) || (draft && s.kind === "call")) continue;
+    if (isHint(s)) {
+      const parts = splitSentences(s.text);
+      const plain = parts.filter((p) => !signsFor("sign", p, names, false).some((h) => h.sign === "mood"));
+      if (plain.length < parts.length) put(s.path, s.text, plain.join(" "), "a hint says what the button does");
+      continue;
+    }
     const gone = (PLAIN_REPLIES as readonly string[]).includes(s.text) ? "nothing left for them to say"
       : limits.byKind[s.kind].words === 0 ? "this game leaves it out"
         : (s.kind === "toast" && showsNothingNew(spec, s.text)) ? "the screen already shows it"
@@ -229,13 +295,19 @@ export function settleWhole(spec: Spec): string[] {
   }
   const said = textKinds(spec).filter((l) => l.spoken && l.kind !== "choice" && l.text.trim());
   const talkFirst = [...said.filter((l) => !PASSING.has(l.kind)), ...said.filter((l) => PASSING.has(l.kind))];
-  for (const i of retoldLines(talkFirst.map((l) => l.text), names, "likely")) if (PASSING.has(talkFirst[i]!.kind)) put(talkFirst[i]!.path, talkFirst[i]!.text, "", "somebody has already said it");
+  for (const i of retoldLines(talkFirst.map((l) => l.text), names, "likely")) if (PASSING.has(talkFirst[i]!.kind) && !(draft && talkFirst[i]!.kind === "call")) put(talkFirst[i]!.path, talkFirst[i]!.text, "", "somebody has already said it");
   spec.objects.forEach((o, i) => {
     if (o.type !== "sign") return;
     const place = spec.regions.find((r) => r.id === o.region)?.name ?? spec.meta.title;
     if (!o.text.trim() || limits.byKind.sign.words === 0 || signsFor("sign", o.text, names, false).length) put(`objects[${i}].text`, o.text, place, "a sign with nothing to say names the place");
   });
-  for (const s of namedAgain(spec)) put(s.path, s.text, dropName(s.text, spec.player.name), "the player's name said once");
+  for (const s of namedAgain(spec)) put(s.path, s.text, dropPlayerName(spec, s.text), "the player's name said too often");
+  const talk = textKinds(spec).filter((l) => l.spoken && l.kind !== "choice");
+  for (const i of joinedThoughts(talk.map((l) => l.text), names)) {
+    const l = talk[i]!;
+    const two = splitThoughts(l.text, names);
+    if (two !== l.text && !overLimit(two, limits.byKind[l.kind]) && !signsFor(l.kind, two, names, true).length) put(l.path, l.text, two, "two thoughts, two sentences");
+  }
   dropEmptyText(spec);
   return out;
 }
