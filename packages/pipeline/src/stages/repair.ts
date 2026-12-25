@@ -63,6 +63,9 @@ import { resolveJobRefs } from "../compile/open/flesh/jobref";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, raceWords, settleConsistency, toolTiers } from "./consistency";
+import { ideaSteps, keepIdea, orderIdeaSteps } from "./idea-ladder";
+import { rewordPower } from "./reword";
+import { readyVocab } from "../idea/switch";
 import { textRepair } from "../text/pass";
 import { openCards } from "../text/cards";
 import { settleVisits } from "../text/visits";
@@ -476,9 +479,10 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
         ladder.path = "simplified";
       }
     }
-    for (const step of done ? [] : bossFirst(steps, blocking(v.report))) {
+    const idea = ideaSteps(spec, () => run.ready ?? readyVocab(run.host.env, spec.meta.view, false));
+    for (const step of done ? [] : orderIdeaSteps(bossFirst(steps, blocking(v.report)), idea, blocking(v.report))) {
       if (done) break;
-      const final = step.fix.name === "spine" || step.fix.name === "single";
+      const final = step.fix.name === "spine" || step.fix.name === "single" || step.fix.name === "no_power";
       if (!final && !run.deadline.has(1)) continue;
       const r = step.fix.apply(cur);
       if (!r.changes.length) {
@@ -489,6 +493,9 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       const tidy = tidyAfterCut(cur, r.spec);
       r.spec = tidy.spec;
       r.changes.push(...tidy.changes);
+      const whole = keepIdea(r.spec);
+      r.spec = whole.spec;
+      r.changes.push(...whole.changes);
       const clean = await cleanStatic(run, r.spec);
       const lost = coreLost(core, clean.spec).filter((l) => !(step.fix.name.startsWith("open_leak") && l === LOCKS_GONE));
       if (lost.length) {
@@ -572,6 +579,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     e.detail = { spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: "structure.core_lost", reason, tried: [...ladder.steps], issues: [`structure.core_lost regions: ${PUZZLES_GONE}`] };
     throw e;
   }
+  v = { ...v, spec: await rewordPower(run, authored, v.spec) };
   await run.progress("repair", "done", 93, { note: "Playtested" });
   run.meter.note(`verification: ${ladder.path === "first" ? "passed full verification first time" : `passed after ${ladder.path.replace("_", " ")} repair`} (${ladder.fullRuns} full runs${ladder.seeds.length ? `, seeds ${ladder.seeds.join("/")}` : ""}${ladder.steps.length ? `, ladder ${ladder.steps.join(" > ")}` : ""})`);
   return finishResult(run, v, sections, rounds, degraded, built, ladder, authored);
