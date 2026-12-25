@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { NpcMemory, type GameSpec } from "@gen/spec";
+import { FIXTURES } from "@gen/spec/fixtures";
+import { Ctx } from "./context";
 import { livingTop } from "./fixtures/living";
+import { checkScarsUsed } from "./people";
 import { buildModel } from "./solver/model";
 import { search } from "./solver/search";
 import { runStatic } from "./static";
@@ -38,6 +41,14 @@ describe("what the checks know about people and lasting changes", () => {
       s.scars!.push({ id: "never", region: "ford", kind: "frozen", text: "" });
     });
     for (const code of ["regard.gift_unearned", "regard.leaves_needed", "regard.forced_theft", "scar.never"]) expect(findIssue(ctx.issues, { code }), code).toBeDefined();
+  });
+
+  it("says that a lasting change leaves the ground of an open world as it was", () => {
+    const s = structuredClone(FIXTURES.open_saltmarrow!);
+    s.scars = [{ id: "fire", region: s.regions[0]!.id, kind: "burned", text: "" }];
+    const ctx = new Ctx(s);
+    checkScarsUsed(ctx);
+    expect(findIssue(ctx.issues, { code: "scar.open_world", path: "scars" })).toBeDefined();
   });
 
   it("finds that a story which waits for loyalty can be lost by hurting the person", () => {
