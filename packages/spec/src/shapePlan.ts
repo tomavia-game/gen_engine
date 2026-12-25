@@ -1,7 +1,7 @@
 import type { GameSpec, Quest, QuestStage, Region } from "./spec";
 import type { CaseShape, ClockShape, HeistShape, HoldShape } from "./shape";
-import { CLOCK_SPAN_SECONDS } from "./shape";
-import { CLOCK_PLAN } from "./shapeTuning";
+import { CLOCK_SPAN_SECONDS, HOLD_CALM_SECONDS } from "./shape";
+import { CLOCK_PLAN, HOLD } from "./shapeTuning";
 import { placeInSentence } from "./words";
 
 export const SHAPE_FLAG = {
@@ -37,6 +37,14 @@ export const holdOf = (spec: ShapeSpec): HoldShape | undefined => (spec.shape?.k
 
 export const clockSpan = (c: ClockShape): number => CLOCK_SPAN_SECONDS[c.span as 1 | 2 | 3 | 4 | 5];
 export const momentAt = (c: ClockShape, at: number): number => (clockSpan(c) * at) / CLOCK_PLAN.parts;
+
+export function shapeStageSeconds(spec: ShapeSpec, flag: string): number {
+  const clock = clockOf(spec);
+  if (clock && (flag === SHAPE_FLAG.clockBroken || flag === SHAPE_FLAG.clockOver)) return clockSpan(clock) * (clock.mode === "loop" ? CLOCK_PLAN.daysToProve : 1);
+  const hold = holdOf(spec);
+  if (hold && flag === SHAPE_FLAG.holdDone) return hold.rounds * (HOLD_CALM_SECONDS[hold.calm as 1 | 2 | 3 | 4 | 5] + HOLD.attackAbout);
+  return 0;
+}
 
 export function momentsInOrder(c: ClockShape): ClockShape["moments"] {
   return [...c.moments].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));

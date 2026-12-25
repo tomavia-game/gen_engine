@@ -22,7 +22,7 @@ export function shapeSites(spec: GameSpec, kit: Omit<SiteKit, "gate">): void {
     });
     heist.intel.forEach((x, i) => {
       need(x, "region", `shape.intel[${i}]`, "region");
-      may(x, "from", `shape.intel[${i}]`, "npc", "the person who knows it");
+      may(x, "from", `shape.intel[${i}]`, "npc_or_object", "who or what tells it");
       may(x, "at", `shape.intel[${i}]`, "landmark", "the landmark it lies at", x.region);
       actions(x.do, `shape.intel[${i}].do`);
     });

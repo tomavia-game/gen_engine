@@ -20,6 +20,7 @@ export const HEIST = {
 
 export const CLOCK_PLAN = {
   parts: 10,
+  daysToProve: 2,
   walkSpeed: 3.4,
   saveMargin: 1.35,
   actSeconds: 8,
@@ -34,7 +35,7 @@ export const CASE = {
 } as const;
 
 export const HOLD = {
-  heartHp: { relaxed: 460, standard: 360, tough: 300 } as ByDifficulty,
+  heartHp: { relaxed: 460, standard: 360, tough: 320 } as ByDifficulty,
   heartMend: { relaxed: 0.25, standard: 0.16, tough: 0.1 } as ByDifficulty,
   start: { relaxed: 18, standard: 14, tough: 12 } as ByDifficulty,
   perKill: 1,
@@ -48,7 +49,7 @@ export const HOLD = {
   spawnGap: 0.9,
   hitGap: 1.1,
   hitReach: 0.45,
-  hitShare: { relaxed: 0.8, standard: 1.1, tough: 1.25 } as ByDifficulty,
+  hitShare: { relaxed: 0.8, standard: 1.1, tough: 1.15 } as ByDifficulty,
   notice: 3.4,
   reachUp: 1.6,
   firstCalm: 1.5,
@@ -60,6 +61,7 @@ export const HOLD = {
   padGap: 2.6,
   pads: { min: 5, max: 9 },
   giveUp: 110,
+  attackAbout: 45,
   trapWear: 3,
   swarm: 1.4,
   heavy: 0.65,
