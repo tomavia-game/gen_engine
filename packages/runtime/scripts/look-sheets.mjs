@@ -21,10 +21,10 @@ const PLAYED = [
   ["play_top", "play", "game=top_lanternfox"],
 ];
 const SCENES = [
-  ["side_start", "flat", "game=side_emberwake&t=2"],
-  ["side_fight", "flat", "game=side_emberwake&t=6"],
-  ["top_town", "flat", "game=top_lanternfox&t=3"],
-  ["top_cellars", "flat", "game=top_lanternfox&area=mill_cellars&t=3"],
+  ["side_start", "flat", "world=real&sim=real&game=side_emberwake&t=2"],
+  ["side_fight", "flat", "world=real&sim=real&game=side_emberwake&t=6"],
+  ["top_town", "flat", "world=real&sim=real&game=top_lanternfox&t=3"],
+  ["top_cellars", "flat", "world=real&sim=real&game=top_lanternfox&area=mill_cellars&t=3"],
 ];
 
 const own = all("shot").map((s) => {
