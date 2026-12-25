@@ -9,6 +9,7 @@ import { planDodge } from "./dodge";
 import type { GateRef } from "./knowledge";
 import { WorldKnowledge } from "./knowledge";
 import { TopNav, type DoorCell } from "./nav-top";
+import { fleeStuff, stuffSignature } from "./stuff";
 import { SideNav } from "./nav-side";
 import { BotRng, SKILLS, type Skill, type SkillLevel } from "./skill";
 import type { Human, Moment } from "./human/human";
@@ -248,6 +249,7 @@ export class Bot {
     const info = this.doorInfo();
     let s = "";
     for (const c of info.list) s += this.sim.solidAt((c % this.area.w) + 0.5, Math.floor(c / this.area.w) + 0.5) ? "1" : "0";
+    s += stuffSignature(this.sim);
     for (const e of this.sim.state.entities) if (e.variant === "push_block") s += `|${Math.floor(e.x)},${Math.floor(e.y)}`;
     return s;
   }
@@ -743,6 +745,11 @@ export class Bot {
         this.say(`task ${this.task.kind}: ${this.task.why}${this.task.kind === "stuck" ? ` (${this.task.note})` : ""}`);
         this.best = { key: k, d: Infinity };
       }
+    }
+    const flee = fleeStuff(this);
+    if (flee) {
+      this.step(flee);
+      return null;
     }
     const task = this.task;
     if (task.kind === "stuck") {

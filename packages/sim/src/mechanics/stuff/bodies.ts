@@ -59,6 +59,16 @@ export function hurtBodies(g: Game, f: StuffField): void {
   }
 }
 
+export function pushedOut(g: Game): void {
+  const p = g.player;
+  hurtPlayer(g, baseHurt(g), { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
+  if (!p.alive) return;
+  p.x = g.d.pl.safeX;
+  p.y = g.d.pl.safeY;
+  p.vx = p.vy = 0;
+  g.emit({ t: "respawn", x: p.x, y: p.y });
+}
+
 export function crush(g: Game, f: StuffField, cells: number[]): boolean {
   const at = new Set(cells);
   const list = g.d.state.entities as Entity[];
@@ -71,6 +81,10 @@ export function crush(g: Game, f: StuffField, cells: number[]): boolean {
   }
   for (const e of hit) damage(g, e, baseHit(g) * STUFF.crush, { source: f.mine ? g.player.id : 0, element: "none", kb: 0, dirX: 0, dirY: 1, kind: "status", noStatus: true });
   return true;
+}
+
+export function someoneIn(g: Game, f: StuffField, cells: readonly number[]): boolean {
+  return (g.d.state.entities as Entity[]).some((e) => !e.gone && e.alive && (e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc") && cellsOf(g, f, e, (i) => cells.includes(i)));
 }
 
 export function footing(g: Game, f: StuffField, e: Entity): { kind: number; i: number } {

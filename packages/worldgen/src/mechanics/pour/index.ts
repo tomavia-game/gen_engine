@@ -1,0 +1,3 @@
+export { POUR_SITES, makeStamp, type SiteKind } from "./table";
+export { siteAlone, siteOf } from "./alone";
+export type { Stamp, StampContext } from "./stamp";

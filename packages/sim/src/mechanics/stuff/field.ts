@@ -4,6 +4,7 @@ export const Role = { Channel: 1, Brittle: 2, Flame: 4, Spark: 8, Spring: 16, Ov
 
 export interface FieldSave {
   acc: number;
+  shape: number;
   steps: number;
   cells: number[];
   wires: number[];
@@ -13,6 +14,13 @@ export interface FieldSave {
   poured: number;
   mine: boolean;
 }
+
+export const SETTLED = 100;
+const inside = (r: { x: number; y: number; w: number; h: number }, i: number, w: number): boolean => {
+  const x = i % w;
+  const y = Math.floor(i / w);
+  return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+};
 
 export class ActiveCells {
   list: number[] = [];
@@ -60,6 +68,7 @@ export class StuffField implements StuffView {
   readonly n: number;
   readonly side: boolean;
   readonly base: Uint8Array;
+  readonly home: Uint8Array;
   readonly role: Uint8Array;
   readonly overTile: Map<number, number>;
   readonly links: readonly StuffLink[];
@@ -79,6 +88,7 @@ export class StuffField implements StuffView {
   readonly timed: ActiveCells;
   tiles: Uint8Array;
   rev = 0;
+  shape = 0;
   acc = 0;
   steps = 0;
   wires: number[];
@@ -89,18 +99,19 @@ export class StuffField implements StuffView {
   mine = false;
   events = 0;
 
-  constructor(readonly area: Area, tiles: Uint8Array) {
+  constructor(readonly area: Area, tiles: Uint8Array, solved: readonly string[] = []) {
+    this.solved = solved.slice();
     const n = (this.n = area.w * area.h);
     this.w = area.w;
     this.h = area.h;
     this.side = area.view === "side";
     this.tiles = tiles;
-    this.base = Uint8Array.from(area.stuff ?? []);
-    if (this.base.length !== n) this.base = new Uint8Array(n);
+    this.base = new Uint8Array(n);
+    this.home = new Uint8Array(n);
     this.role = new Uint8Array(n);
     this.overTile = new Map();
     this.links = area.links ?? [];
-    for (const l of this.links) this.markLink(l);
+    this.dress();
     this.kind = this.base.slice();
     this.under = new Uint8Array(n);
     this.amount = new Uint8Array(n);
@@ -118,6 +129,28 @@ export class StuffField implements StuffView {
     this.wires = this.links.map(() => 0);
     this.hung = this.links.map(() => -1);
     for (let i = 0; i < n; i++) this.baseCell(i);
+  }
+
+  dress(): void {
+    const { area, base, home, role } = this;
+    if (area.stuff?.length === this.n) base.set(area.stuff);
+    home.set(area.tiles);
+    role.fill(0);
+    this.overTile.clear();
+    for (const l of this.links) this.markLink(l);
+    for (const s of area.sites ?? []) {
+      const done = this.solved.includes(s.id);
+      for (const [i, t, phase] of s.cells ?? []) {
+        if (phase) continue;
+        if (!done) home[i] = t;
+        else base[i] = base[i] === Stuff.Water ? Stuff.Ice : home[i] === Tile.Solid && t !== Tile.Solid ? Stuff.Metal : Stuff.None;
+      }
+      if (!done || s.power !== "pour") continue;
+      for (const l of this.links) if (l.kind === "flame") for (const i of l.cells) if (home[i] === Tile.Empty && inside(s.rect, i, this.w)) {
+        base[i] = Stuff.None;
+        role[i] = 0;
+      }
+    }
   }
 
   private markLink(l: StuffLink): void {
@@ -158,12 +191,16 @@ export class StuffField implements StuffView {
   }
 
   flameOut(i: number): boolean {
-    return (this.role[i]! & Role.Flame) !== 0 && this.level[i]! > 0;
+    return (this.role[i]! & Role.Flame) !== 0 && (this.kind[i] === Stuff.Water || (!holdsFluid(this.kind[i]!) && this.level[i]! > 0));
+  }
+
+  damp(i: number): boolean {
+    return this.level[i]! > 0 && !holdsFluid(this.kind[i]!);
   }
 
   drawFire(i: number): void {
     if (this.role[i]! & Role.Flame) {
-      const wait = this.level[i]!;
+      const wait = this.kind[i] === Stuff.Water ? STUFF.relight : this.flameOut(i) ? this.level[i]! : 0;
       this.fire[i] = wait === 0 ? 255 : wait <= STUFF.chargeWarn ? 50 - wait * 8 : 0;
       return;
     }
@@ -224,7 +261,7 @@ export class StuffField implements StuffView {
       cells.push(i, this.kind[i]!, this.under[i]!, this.amount[i]!, this.level[i]!, this.fireT[i]!, this.chargeT[i]!, this.smoke[i]!);
     }
     return {
-      acc: this.acc, steps: this.steps, cells, wires: this.wires.slice(), hung: this.hung.slice(), solved: this.solved.slice(),
+      acc: this.acc, shape: this.shape, steps: this.steps, cells, wires: this.wires.slice(), hung: this.hung.slice(), solved: this.solved.slice(),
       idle: this.idle, poured: this.poured, mine: this.mine,
     };
   }
@@ -245,12 +282,12 @@ export class StuffField implements StuffView {
       this.track(i);
     }
     this.acc = s.acc;
+    this.shape = s.shape;
     this.steps = s.steps;
     this.links.forEach((_, k) => {
       this.wires[k] = s.wires[k] ?? 0;
       this.hung[k] = s.hung[k] ?? -1;
     });
-    this.solved = s.solved.slice();
     this.idle = s.idle;
     this.poured = s.poured;
     this.mine = s.mine;

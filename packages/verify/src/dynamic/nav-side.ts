@@ -3,6 +3,7 @@ import type { Bot } from "./bot";
 import { EnvelopeMemo } from "./envelope";
 import { AStar, LiveGrid } from "./grid";
 import type { GateRef } from "./knowledge";
+import { hotAhead, stuffOf } from "./stuff";
 import type { Drive } from "./types";
 
 interface Seg {
@@ -45,6 +46,7 @@ const BASE: Macro = { takeoff: NaN, jump: true, hold: 40, steer: "toward", dir: 
 const HW = SIDE.bodyW / 2;
 const AIR_BRAKE = 1.5;
 const PAD_LIFT = 2.5;
+const HOT_WAIT = 10 * 60;
 
 export class SideNav {
   grid!: LiveGrid;
@@ -583,7 +585,21 @@ export class SideNav {
     return false;
   }
 
+  private hotT = -1;
+
   drive(tx: number, ty: number, r: number, exit = false): Drive {
+    const d = this.steer(tx, ty, r, exit);
+    const bot = this.bot;
+    if (d.kind !== "move" || !stuffOf(bot.sim) || !d.input.moveX || !(bot.me().flags & Flag.Grounded)) return d;
+    if (!hotAhead(bot, Math.sign(d.input.moveX))) {
+      this.hotT = -1;
+      return d;
+    }
+    if (this.hotT < 0) this.hotT = bot.tick;
+    return bot.tick - this.hotT > HOT_WAIT ? d : { kind: "move", input: NO_INPUT };
+  }
+
+  private steer(tx: number, ty: number, r: number, exit: boolean): Drive {
     this.refresh();
     const bot = this.bot;
     const me = bot.me();
@@ -719,6 +735,7 @@ export class SideNav {
     return { kind: "move", input: { ...NO_INPUT, moveX: Math.abs(dx) < 0.6 ? Math.sign(dx) * 0.5 : Math.sign(dx) } };
   }
 
+  private burns = 0;
   private readonly misses = new Map<string, number>();
 
   private hop(from: number, to: number, tx: number, ty: number): Drive {
@@ -748,6 +765,8 @@ export class SideNav {
     }
     const cands = this.candidates(A, to, goalX, goalY, take);
     const later = new Set(this.route.slice(1));
+    const stuffy = !!stuffOf(bot.sim);
+    let burned = false;
     for (const m of cands) {
       if (bot.trialsLeft <= 0) break;
       const human = bot.human;
@@ -777,13 +796,21 @@ export class SideNav {
           return { kind: "move", input: NO_INPUT };
         }
       }
-      const ok = bot.trial(() => this.runMacro(m, from, to, goalX, later));
+      const ok = bot.trial(() => {
+        const hurt = bot.state.stats.damageTaken;
+        if (!this.runMacro(m, from, to, goalX, later)) return false;
+        if (!stuffy || bot.state.stats.damageTaken === hurt) return true;
+        burned = true;
+        return false;
+      });
       if (ok) {
         this.routeT = -999;
         this.hopFail.delete(key);
         return { kind: "acted" };
       }
     }
+    if (burned && this.burns++ < 20) return { kind: "move", input: NO_INPUT };
+    this.burns = 0;
     this.failedEdges.set(key, bot.tick);
     this.edgeCache.delete(from);
     this.routeT = -999;

@@ -1,13 +1,12 @@
 import { STUFF, Stuff, type StuffView } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
-import { hurtPlayer } from "../../combat/damage";
-import { hazardDamage } from "../../stats";
 import { mechData, type Mechanic } from "../systems";
-import { footing, hurtBodies, slip, trip } from "./bodies";
+import { footing, hurtBodies, pushedOut, slip, trip } from "./bodies";
 import { contacts } from "./contact";
 import { Role, StuffField, type FieldSave } from "./field";
-import { watchSites, resetAll } from "./reset";
+import { smokeHides } from "./sight";
+import { paintHome, resetAll, watchSites } from "./reset";
 import { chargeStep, fireStep, flowStep, linkStep, smokeStep, timedStep } from "./steps";
 import { timeStopped } from "../power/time";
 import { overlapsSolid } from "../../world/collide";
@@ -34,8 +33,9 @@ function load(g: Game, fromSave: boolean): void {
     if (s.stuff) delete s.stuff;
     return;
   }
-  const f = new StuffField(g.area, g.grid.tiles);
   const saved = fromSave ? (held as FieldSave | undefined) : data(g).areas[g.area.id];
+  const f = new StuffField(g.area, g.grid.tiles, saved?.solved);
+  paintHome(g, f);
   if (saved && Array.isArray(saved.cells)) f.decode(saved);
   delete data(g).areas[g.area.id];
   s.stuff = f as StuffView;
@@ -71,12 +71,7 @@ function sink(g: Game, f: StuffField): boolean {
   if (f.side || !p.alive || g.d.pl.dashT > 0 || !overlapsSolid(g.grid, p)) return false;
   const i = Math.floor(p.y) * f.w + Math.floor(p.x);
   if (f.kind[i] !== Stuff.Water && !f.pools.has(i) && f.tiles[i] !== 5) return false;
-  hurtPlayer(g, hazardDamage(g.spec, g.d.state.player.maxHp, g.balance), { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
-  if (!p.alive) return true;
-  p.x = g.d.pl.safeX;
-  p.y = g.d.pl.safeY;
-  p.vx = p.vy = 0;
-  g.emit({ t: "respawn", x: p.x, y: p.y });
+  pushedOut(g);
   return true;
 }
 
@@ -108,22 +103,10 @@ function world(g: Game): void {
   watchSites(g, f, false);
 }
 
-export function smokeHides(g: Game, x0: number, y0: number, x1: number, y1: number): boolean {
+const hidden = (g: Game, x0: number, y0: number, x1: number, y1: number): boolean => {
   const f = fieldOf(g);
-  if (!f || !f.smoky.list.length) return false;
-  const inside = f.smoke[Math.max(0, Math.min(f.n - 1, Math.floor(y1) * f.w + Math.floor(x1)))]!;
-  if (inside >= STUFF.smokeHide) return true;
-  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
-  let sum = 0;
-  for (let k = 0; k <= n; k++) {
-    const x = Math.floor(x0 + ((x1 - x0) * k) / n);
-    const y = Math.floor(y0 + ((y1 - y0) * k) / n);
-    if (x < 0 || y < 0 || x >= f.w || y >= f.h) continue;
-    sum += f.smoke[y * f.w + x]!;
-    if (sum >= STUFF.smokeRay) return true;
-  }
-  return false;
-}
+  return !!f && smokeHides(f, x0, y0, x1, y1);
+};
 
 export const stuffMechanic: Mechanic = {
   id: "stuff",
@@ -133,5 +116,5 @@ export const stuffMechanic: Mechanic = {
   prePlayer,
   postPlayer,
   world,
-  hides: (g: Game, _e: Entity, x0: number, y0: number, x1: number, y1: number) => smokeHides(g, x0, y0, x1, y1),
+  hides: (g: Game, _e: Entity, x0: number, y0: number, x1: number, y1: number) => hidden(g, x0, y0, x1, y1),
 };

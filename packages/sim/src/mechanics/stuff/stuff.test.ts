@@ -336,6 +336,6 @@ describe("saving", () => {
     run(g, 2);
     expect(count(g, Stuff.Ice)).toBe(0);
     expect(f(g).lit.list.length).toBe(0);
-    expect(g.grid.tiles.every((t, i) => t === g.area.tiles[i])).toBe(true);
+    expect(g.grid.tiles.every((t, i) => t === f(g).home[i])).toBe(true);
   });
 });

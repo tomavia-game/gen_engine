@@ -8,7 +8,7 @@ export type Touch = "fire" | "water" | "cold" | "charge";
 type Rule = (g: Game, f: StuffField, i: number) => boolean;
 
 export function ignite(g: Game, f: StuffField, i: number): boolean {
-  if (!burns(f.kind[i]!) || f.fireT[i]! > 0 || f.level[i]! > 0) return false;
+  if (!burns(f.kind[i]!) || f.fireT[i]! > 0 || f.damp(i)) return false;
   f.fireT[i] = 1;
   f.drawFire(i);
   f.lit.add(i);
@@ -73,7 +73,7 @@ export function melt(g: Game, f: StuffField, i: number): boolean {
   f.kind[i] = Stuff.Water;
   f.level[i] = 0;
   f.amount[i] = f.base[i] === Stuff.Water ? STUFF.full : amount;
-  const t = f.area.tiles[i]!;
+  const t = f.home[i]!;
   setTile(g, f, i, f.base[i] === Stuff.Ice && t !== Tile.Water ? Tile.Empty : t);
   if (f.isPool(i)) f.pools.add(i);
   f.rev++;
@@ -140,6 +140,11 @@ function shatter(g: Game, f: StuffField, i: number): boolean {
   return true;
 }
 
+const chill: Rule = (g, f, i) => {
+  if (f.fireT[i]! > 0) return dampen(g, f, i);
+  return false;
+};
+
 export function shock(g: Game, f: StuffField, i: number): boolean {
   if (!conducts(f, i) || f.chargeT[i]! > 0) return false;
   const queue = [i];
@@ -178,15 +183,15 @@ export const REACTIONS: Record<Touch, Partial<Record<number, Rule>>> = {
     [Stuff.Brush]: dampen,
     [Stuff.Timber]: dampen,
     [Stuff.Prop]: dampen,
-    [Stuff.Metal]: quench,
+    [Stuff.Metal]: shatter,
     [Stuff.Water]: wetWater,
   },
   cold: {
     [Stuff.Water]: freeze,
     [Stuff.Metal]: shatter,
-    [Stuff.Brush]: (g, f, i) => f.fireT[i]! > 0 && dampen(g, f, i),
-    [Stuff.Timber]: (g, f, i) => f.fireT[i]! > 0 && dampen(g, f, i),
-    [Stuff.Prop]: (g, f, i) => f.fireT[i]! > 0 && dampen(g, f, i),
+    [Stuff.Brush]: chill,
+    [Stuff.Timber]: chill,
+    [Stuff.Prop]: chill,
     [Stuff.Ice]: (_g, f, i) => {
       if (f.level[i]! > 0) f.level[i] = STUFF.iceTime;
       return false;
@@ -210,10 +215,11 @@ export const TOUCH_OF_SUBSTANCE: Partial<Record<SubstanceId, Touch>> = { fire: "
 
 export const answers = (f: StuffField, i: number, what: Touch): boolean => {
   const k = f.kind[i]!;
-  if (what === "fire") return burns(k) ? f.fireT[i] === 0 && f.level[i] === 0 : k === Stuff.Ice;
-  if (what === "water") return f.fire[i]! > 0 && k !== Stuff.Oil;
-  if (what === "cold") return k === Stuff.Water || (k === Stuff.Metal && f.level[i]! > 0 && (f.role[i]! & Role.Brittle) !== 0);
-  return conducts(f, i) && f.chargeT[i] === 0;
+  if (what === "fire") return burns(k) ? f.fireT[i] === 0 && !f.damp(i) : k === Stuff.Ice;
+  const hot = k === Stuff.Metal && f.level[i]! > 0 && (f.role[i]! & Role.Brittle) !== 0;
+  if (what === "water") return hot || (f.fire[i]! > 0 && k !== Stuff.Oil);
+  if (what === "cold") return hot || k === Stuff.Water || (f.fire[i]! > 0 && k !== Stuff.Oil);
+  return (conducts(f, i) && f.chargeT[i] === 0) || (k === Stuff.Oil && f.fireT[i] === 0);
 };
 
 export const burnOf = (k: number) => BURN[k]!;

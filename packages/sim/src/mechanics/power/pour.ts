@@ -8,7 +8,9 @@ import { hasPower } from "./foes";
 import { registerPower } from "./registry";
 import type { PowerContext } from "./types";
 
-const substanceOf = (c: PowerContext): SubstanceId => c.substance ?? "fire";
+const both = (c: PowerContext): boolean => c.signature.power === "pour" && c.signature.second?.power === "pour" && c.d.second;
+const turn = (c: PowerContext): 1 | 2 => (both(c) && c.d.bag.other ? 2 : 1);
+const substanceOf = (c: PowerContext): SubstanceId => (turn(c) === 2 ? c.signature.second!.substance : c.substance) ?? "fire";
 
 function cast(c: PowerContext, share: number): void {
   const { g } = c;
@@ -76,15 +78,24 @@ registerPower({
     const hold = c.signature.use === "hold";
     cast(c, hold ? POUR_HAND.streamShare : 1);
     c.d.bag.next = POUR_HAND.streamEvery;
+    if (!hold) c.d.bag.other = !c.d.bag.other;
   },
   tick(c) {
     const { g, d } = c;
     if (c.twist === "foes_have_it") lend(g);
-    if (c.signature.use !== "hold" || !d.held || !g.player.alive || g.player.stunT > 0) return;
+    if (c.signature.use !== "hold") return;
+    if (!d.held && d.bag.flowing) d.bag.other = !d.bag.other;
+    d.bag.flowing = d.held;
+    if (!d.held || !g.player.alive || g.player.stunT > 0) return;
     d.bag.next = ((d.bag.next as number) ?? 0) - g.dt;
     if ((d.bag.next as number) > 0) return;
     d.bag.next = POUR_HAND.streamEvery;
     cast(c, POUR_HAND.streamShare);
+  },
+  view(c, v) {
+    v.substance = substanceOf(c);
+    v.state = turn(c);
+    if (both(c)) v.second = { power: "pour", substance: turn(c) === 2 ? c.substance : c.signature.second!.substance };
   },
   frozen: (g, d, e) => e.kind === "enemy" && hasPower(e) && foeThrows(g, e, (d.power === g.spec.signature!.power ? g.spec.signature!.substance : g.spec.signature!.second?.substance) ?? "fire"),
 });

@@ -1,16 +1,18 @@
 import { BURN, STUFF, Stuff, Tile, type StuffLink } from "@gen/spec";
 import type { Game } from "../../game";
-import { Role, burns, holdsFluid, type StuffField } from "./field";
+import { Role, SETTLED, burns, holdsFluid, type StuffField } from "./field";
 import { addFluid, addSmoke, clearFluid, eachNear, isChannel, opened, setTile, tell } from "./cells";
 import { ignite, melt, shock } from "./react";
-import { crush } from "./bodies";
+import { crush, pushedOut, someoneIn } from "./bodies";
+import { smokeHides } from "./sight";
+import { MASK } from "../../world/grid";
 
 const jitter = (i: number) => (Math.imul(i + 7, 2654435761) >>> 0) % 3;
 
 function warm(g: Game, f: StuffField, j: number, age: number): void {
   const k = f.kind[j]!;
   if (burns(k)) {
-    if (f.fireT[j] === 0 && f.level[j] === 0 && age >= BURN[k]!.catchAt + (k === Stuff.Oil ? 0 : jitter(j))) ignite(g, f, j);
+    if (f.fireT[j] === 0 && !f.damp(j) && age >= BURN[k]!.catchAt + (k === Stuff.Oil ? 0 : jitter(j))) ignite(g, f, j);
     return;
   }
   if (k === Stuff.Ice) {
@@ -48,7 +50,7 @@ export function fireStep(g: Game, f: StuffField): void {
   for (let q = 0; q < n; q++) {
     const i = list[q]!;
     if (f.role[i]! & Role.Flame) {
-      if (f.level[i] === 0) eachNear(f, i, (j) => warm(g, f, j, f.steps + 2));
+      if (!f.flameOut(i)) eachNear(f, i, (j) => warm(g, f, j, f.steps + 2));
       continue;
     }
     if (f.fireT[i] === 0) continue;
@@ -84,17 +86,21 @@ export function chargeStep(g: Game, f: StuffField): void {
 function power(g: Game, f: StuffField, i: number): void {
   f.links.forEach((l, k) => {
     if (l.kind !== "wire" || f.wires[k] || !l.from.includes(i)) return;
-    f.wires[k] = 1;
-    for (const c of l.cells) {
-      f.kind[c] = Stuff.None;
-      f.level[c] = 0;
-      setTile(g, f, c, Tile.Empty);
-    }
-    for (const c of l.cells) opened(f, c);
-    f.rev++;
     tell(g, f, "socket", i);
-    if (l.cells.length) tell(g, f, "collapse", l.cells[0]!, l.cells.length);
+    letGo(g, f, l.cells, k);
   });
+}
+
+function letGo(g: Game, f: StuffField, cells: readonly number[], k: number): void {
+  f.wires[k] = 1;
+  for (const c of cells) {
+    f.kind[c] = Stuff.None;
+    f.level[c] = 0;
+    setTile(g, f, c, Tile.Empty);
+  }
+  for (const c of cells) opened(f, c);
+  f.rev++;
+  tell(g, f, "collapse", cells[0]!, cells.length);
 }
 
 const canHold = (f: StuffField, from: number, to: number, kind: number): boolean => {
@@ -273,12 +279,38 @@ function propFalls(g: Game, f: StuffField, i: number): boolean {
 export function linkStep(g: Game, f: StuffField): void {
   for (let k = 0; k < f.links.length; k++) {
     const l = f.links[k]!;
+    if (f.wires[k]! >= SETTLED) continue;
     if (l.kind === "spark") {
       if (f.steps % l.every === 0) for (const c of l.cells) shock(g, f, c);
     } else if (l.kind === "spring") {
       if (f.steps % l.every === 0) for (const c of l.cells) addFluid(f, c, Stuff.Water, 1);
     } else if (l.kind === "hang") hangStep(g, f, l, k);
+    else if (l.kind === "latch") {
+      if (!f.wires[k] && !l.from.some((c) => burns(f.kind[c]!))) letGo(g, f, l.cells, k);
+    } else if (l.kind === "watch") watchStep(g, f, l, k);
   }
+}
+
+function watchStep(g: Game, f: StuffField, l: Extract<StuffLink, { kind: "watch" }>, k: number): void {
+  const p = g.player;
+  const py = g.side ? p.y - p.h / 2 : p.y;
+  const seen = p.alive && l.from.some((c) => {
+    const x = (c % f.w) + 0.5;
+    const y = Math.floor(c / f.w) + 0.5;
+    return Math.hypot(p.x - x, py - y) <= STUFF.eyeRange && !smokeHides(f, x, y, p.x, py) && g.grid.los(x, y, p.x, py, MASK.projectile);
+  });
+  const shut = f.tiles[l.cells[0]!] === Tile.Solid;
+  if (!seen) {
+    f.wires[k] = Math.min(STUFF.eyeBlink, f.wires[k]! + 1);
+    if (!shut || f.wires[k]! < STUFF.eyeBlink) return;
+    for (const c of l.cells) setTile(g, f, c, Tile.Empty);
+  } else {
+    f.wires[k] = 0;
+    if (shut || someoneIn(g, f, l.cells)) return;
+    for (const c of l.cells) setTile(g, f, c, Tile.Solid);
+  }
+  f.rev++;
+  tell(g, f, "socket", l.cells[0]!);
 }
 
 function hangStep(g: Game, f: StuffField, l: Extract<StuffLink, { kind: "hang" }>, k: number): void {
@@ -304,12 +336,17 @@ function hangStep(g: Game, f: StuffField, l: Extract<StuffLink, { kind: "hang" }
     g.shake(0.3);
     return;
   }
-  if (!crush(g, f, down)) return;
+  if (!crush(g, f, down)) {
+    f.wires[k]!++;
+    if (f.wires[k]! >= STUFF.pinned) pushedOut(g);
+    return;
+  }
+  f.wires[k] = 0;
   const kinds = here.map((c) => f.kind[c]!);
   const tiles = here.map((c) => f.tiles[c]!);
   for (const c of here) {
     f.kind[c] = Stuff.None;
-    setTile(g, f, c, f.area.tiles[c] === Tile.Hazard ? Tile.Hazard : Tile.Empty);
+    setTile(g, f, c, f.home[c] === Tile.Hazard ? Tile.Hazard : Tile.Empty);
   }
   next.forEach((c, n) => {
     f.kind[c] = kinds[n]!;

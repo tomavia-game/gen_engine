@@ -13,9 +13,10 @@ export function tell(g: Game, f: StuffField, what: What, i: number, n = 1): void
 
 export function setTile(g: Game, f: StuffField, i: number, t: number): void {
   if (f.tiles[i] === t) return;
+  f.shape = (Math.imul(f.shape, 31) + i * 8 + t) | 0;
   g.grid.set(i % f.w, Math.floor(i / f.w), t);
   const mem = memory(g, f.area.id).tiles;
-  if (f.area.tiles[i] === t) delete mem[i];
+  if (f.home[i] === t) delete mem[i];
   else mem[i] = t;
 }
 
@@ -62,9 +63,11 @@ function spill(f: StuffField, from: number, to: number): void {
 }
 
 export function clearFluid(f: StuffField, i: number): void {
+  const drying = f.kind[i] === Stuff.Water && (f.role[i]! & Role.Flame) !== 0;
   f.kind[i] = f.under[i]!;
   f.under[i] = 0;
-  f.level[i] = 0;
+  f.level[i] = drying ? STUFF.relight : 0;
+  if (drying) f.timed.add(i);
   f.amount[i] = f.kind[i] === Stuff.Water ? STUFF.full : 0;
   f.rev++;
 }
@@ -72,6 +75,8 @@ export function clearFluid(f: StuffField, i: number): void {
 export function addFluid(f: StuffField, i: number, kind: number, n: number): number {
   const k = f.kind[i]!;
   if (f.blocksFlow(i) || n <= 0) return 0;
+  const flame = (f.role[i]! & Role.Flame) !== 0;
+  if (flame && kind === Stuff.Oil) return 0;
   if (kind === Stuff.Water) {
     if (f.tiles[i] === Tile.Water || f.tiles[i] === Tile.Pit) return n;
     if (k === Stuff.Oil || k === Stuff.Ice) return 0;
@@ -94,6 +99,10 @@ export function addFluid(f: StuffField, i: number, kind: number, n: number): num
   f.amount[i] = Math.min(n, STUFF.full);
   f.level[i] = 0;
   f.pools.add(i);
+  if (flame) {
+    if (f.fire[i]) addSmoke(f, i, STUFF.steam);
+    f.drawFire(i);
+  }
   f.rev++;
   return Math.min(n, STUFF.full);
 }

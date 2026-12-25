@@ -20,23 +20,23 @@ export const STUFF = {
   chargeSpeed: 3,
   crush: 2.2,
   creak: 5,
+  pinned: 10,
+  oilSpread: 10,
 
   heatMelt: 4,
   heatMetal: 8,
   metalCool: 60,
-  boil: 5,
   wetTime: 60,
   dryTime: 90,
   iceTime: 110,
-  iceCrack: 25,
   freezeRun: 4,
-  relight: 45,
+  freezeReach: 6,
+  relight: 80,
 
   steam: 90,
   smokeHide: 60,
   smokeRay: 150,
-  smokeThin: 40,
-  smokeFade: 2,
+  smokeFade: 1,
 
   iceGrip: 0.3,
   oilGrip: 0.06,
@@ -44,8 +44,11 @@ export const STUFF = {
   tripEvery: 1.1,
   tripTime: 0.55,
 
-  resetAfter: 60,
-  resetIdle: 80,
+  eyeRange: 15,
+  eyeBlink: 3,
+
+  resetIdle: 60,
+  resetNear: 2.5,
   eventsPerStep: 6,
 } as const;
 
@@ -78,7 +81,7 @@ export const POUR: Record<SubstanceId, PourFeel> = {
   water: { speed: 14, range: 7.5, splash: 1.3, amount: 26, trail: false, element: "none", damage: 0 },
   cold: { speed: 15, range: 8, splash: 1.3, amount: 0, trail: true, element: "ice", damage: 0.25 },
   charge: { speed: 20, range: 9, splash: 1, amount: 0, trail: false, element: "electric", damage: 0.35 },
-  smoke: { speed: 12, range: 7, splash: 2.2, amount: 200, trail: false, element: "none", damage: 0 },
+  smoke: { speed: 12, range: 7, splash: 2.4, amount: 200, trail: false, element: "none", damage: 0 },
   oil: { speed: 13, range: 7.5, splash: 1.2, amount: 2, trail: true, element: "none", damage: 0 },
 };
 

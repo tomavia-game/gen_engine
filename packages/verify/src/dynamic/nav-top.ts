@@ -1,7 +1,8 @@
-import { Button, DT, NO_INPUT, Tile, TOP, type InputFrame } from "@gen/spec";
+import { Button, DT, NO_INPUT, Tile, TOP, type InputFrame, type StuffView } from "@gen/spec";
 import { AStar, LiveGrid } from "./grid";
 import type { GateRef } from "./knowledge";
 import type { Drive, Point } from "./types";
+import { heat, stuffOf } from "./stuff";
 import type { Bot } from "./bot";
 
 export interface DoorCell {
@@ -15,6 +16,9 @@ const BODY_HH = 0.3;
 const HAZARD_COST = 40;
 const NEAR_HAZARD_COST = 2;
 const PUT_BACK = 0.3;
+const HOT_COST = 30;
+const HOT_WAIT = 10 * 60;
+const HOT_REPLAN = 10;
 
 export class TopNav {
   grid!: LiveGrid;
@@ -24,6 +28,10 @@ export class TopNav {
   private goal = { x: NaN, y: NaN, r: 0 };
   private planT = -999;
   private lastPos = { x: 0, y: 0, t: 0 };
+  private heat: StuffView | undefined;
+  private heatRev = -1;
+  private brave = false;
+  private heldT = -1;
   private seenAt: { x: number; y: number; t: number } | null = null;
   private stuckN = 0;
   private avoid = new Map<number, number>();
@@ -63,6 +71,7 @@ export class TopNav {
 
   private cost(i: number, gates: "open" | "any"): number {
     const t = this.grid.t[i]!;
+    if (this.heat && heat(this.heat, i)) return this.brave ? HOT_COST : Infinity;
     const door = this.doorCells.get(i);
     if (door) {
       if (t !== Tile.Solid) return 1;
@@ -151,6 +160,12 @@ export class TopNav {
     const seen = this.seenAt;
     if (seen && Math.hypot(p.x - seen.x, p.y - seen.y) > PUT_BACK + (t - seen.t) * TOP.dashSpeed * DT) this.planT = -999;
     this.seenAt = { x: p.x, y: p.y, t };
+    this.heat = stuffOf(bot.sim);
+    if (this.heat && this.heat.rev !== this.heatRev && t - this.planT > HOT_REPLAN) {
+      this.heatRev = this.heat.rev;
+      this.planT = -999;
+      this.failAt = null;
+    }
     if (this.failAt && Math.abs(this.failAt.x - x) < 0.5 && Math.abs(this.failAt.y - y) < 0.5 && t - this.failAt.t < 45) {
       return dist < 1.6 ? this.straight(x, y) : { kind: "unreachable", note: this.lastNote };
     }
@@ -158,6 +173,7 @@ export class TopNav {
       this.goal = { x, y, r };
       this.planT = t;
       const res = this.plan(x, y, r);
+      if (!res.ok && this.heat && this.waits(x, y, r)) return { kind: "move", input: NO_INPUT };
       if (!res.ok) {
         this.path = [];
         this.lastNote = res.blockers.length ? `blocked by ${res.blockers.map((b) => `${b.kind} ${b.ref}`).join(", ")}` : `no walkable path from ${p.x.toFixed(1)},${p.y.toFixed(1)} to ${x.toFixed(1)},${y.toFixed(1)}`;
@@ -166,6 +182,7 @@ export class TopNav {
         if (dist < 1.6) return this.straight(x, y);
         return { kind: "unreachable", note: this.lastNote };
       }
+      this.heldT = -1;
       bot.reportBlockers([]);
     }
     if (t - this.lastPos.t >= 30) {
@@ -201,6 +218,16 @@ export class TopNav {
       }
     }
     return { kind: "move", input };
+  }
+
+  private waits(x: number, y: number, r: number): boolean {
+    this.brave = true;
+    const through = this.plan(x, y, r).ok;
+    this.brave = false;
+    if (!through) return false;
+    if (this.heldT < 0) this.heldT = this.bot.tick;
+    this.planT = -999;
+    return this.bot.tick - this.heldT < HOT_WAIT;
   }
 
   private straight(x: number, y: number): Drive {

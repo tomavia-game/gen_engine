@@ -109,6 +109,8 @@ export type Signature = z.infer<typeof Signature>;
 export const SITE_ROLES = ["teach", "test", "twist", "finale", "bonus"] as const;
 export type SiteRole = (typeof SITE_ROLES)[number];
 
+export type SiteCell = [index: number, tile: number, phase: number];
+
 export interface SiteStep {
   do: "go" | "jump_to" | "use" | "aim_use" | "want" | "wait" | "act" | "strike";
   x: number;
@@ -128,6 +130,8 @@ export interface Site {
   goal: { x: number; y: number };
   plan: SiteStep[];
   room?: string;
+  entry?: { x: number; y: number };
+  cells?: SiteCell[];
 }
 
 export interface PowerView {
@@ -163,6 +167,10 @@ export interface StuffView {
   amount: ArrayLike<number>;
   under: ArrayLike<number>;
   tiles: ArrayLike<number>;
+  shape: number;
+  links: readonly StuffLink[];
+  wires: ArrayLike<number>;
+  hung: ArrayLike<number>;
 }
 
 export const STUFF_LIVE = 64;
@@ -170,10 +178,12 @@ export const STUFF_LIVE = 64;
 export type StuffLink =
   | { kind: "wire"; from: number[]; cells: number[] }
   | { kind: "hang"; from: number[]; cells: number[] }
+  | { kind: "latch"; from: number[]; cells: number[] }
   | { kind: "brittle"; cells: number[] }
   | { kind: "channel"; cells: number[] }
   | { kind: "over"; cells: number[]; tile: number }
   | { kind: "flame"; cells: number[] }
+  | { kind: "watch"; from: number[]; cells: number[] }
   | { kind: "spark"; cells: number[]; every: number }
   | { kind: "spring"; cells: number[]; every: number };
 
