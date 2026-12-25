@@ -185,7 +185,8 @@
 # match gpt-6.1-terra --extend
 # match gpt-6.1-terra --extend
 
-# 2026-12-25, the claude-fable line-up on whole games, part 1. The owner raised the cap for it from $130 to $160.
+# 2026-12-25, the claude-fable line-up on whole games, in two parts. Part 1 is done (11 of 15 games, $16.42);
+# this is part 2, the other four. The owner raised the cap for it from $130 to $160.
 # The commit that holds this request puts packages/ and library/ back to the tree of 23 December for the time of
 # the run, so that the row ranks beside the six line-ups measured on it.
 @branch claude/kind-brown-w3409o
