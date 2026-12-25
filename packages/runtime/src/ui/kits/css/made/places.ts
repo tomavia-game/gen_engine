@@ -15,6 +15,8 @@ ${at("bottom", ".gk-bottom .gx-pw:has(.gz-dial)>.gx-pw-mark")}{display:none}
 ${at("bottom", ".gk-bottom .gx-pw:has(.gz-dial) .gx-pw-body")}{flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:.8em}
 ${at("bottom", ".gk-bottom .gx-pw:has(.gz-dial) .gx-pw-head")}{flex-direction:column;gap:.1em}
 ${at("bottom", ".gk-bottom .gx-pw:has(.gz-dial) .gx-pw-word")}{margin:0;padding:0}
+${at("bottom", ".gk-bottom>.gk-money")}{overflow:visible}
+${at("bottom", ".gk-bottom .gk-rise")}{left:auto!important;right:-1.6em!important;color:var(--m-good);background:none}
 ${at("bottom", ".gk-bottom>.gk-abilities")}{margin-left:auto}
 ${at("bottom", ".gk-bottom>.gk-weapon")}{margin-left:auto}
 ${at("bottom", ".gk-bottom .gz-dial")}{width:4.9em!important;height:4.9em!important}
@@ -50,6 +52,8 @@ ${at("right", ".gk-tr .gx-counters")}{justify-content:flex-start}
 ${at("left", ".gk-tl :is(.gz-track,.gz-cells,.gz-string)")}{min-width:0;flex:1 1 0}
 ${at("right", ".gk-tr :is(.gz-track,.gz-cells,.gz-string)")}{min-width:0;flex:1 1 0}
 ${at("rim", ".gk-ml")}{left:0;top:50%;transform:translateY(-50%)}
+${at("rim", ".gk-hud[data-open] .gk-ml")}{top:39%}
+${at("rim", ".gk-hud[data-open] .gk-ml :is(.gz-tube,.gz-string,.gz-cells)")}{height:22cqh}
 ${at("rim", ".gk-mr")}{right:0;top:50%;transform:translateY(-50%)}
 ${at("rim", ".gk-ml>.gk-health")}{padding-left:max(.8em,calc(var(--gx-el)*.7));align-items:center}
 ${at("rim", ".gk-mr>.gk-power")}{padding-right:max(.8em,calc(var(--gx-er)*.7))}
@@ -65,6 +69,7 @@ ${at("rim", ".gk-ml .gz-cells i")}{width:100%;max-width:none;height:auto}
 ${at("rim", ".gk-mr .gx-pw")}{flex-direction:column;align-items:flex-end;text-align:right;max-width:9em}
 ${at("rim", ".gk-mr .gx-pw-head")}{flex-direction:column;align-items:flex-end;gap:.1em}
 ${at("rim", ".gk-mr .gx-pw-beat")}{min-width:8em}
+${at("corners", ".gx-ui:not([data-kind=touch]) .gk-flesh")}{--gk-fl-colbottom:18em}
 ${at("rim", ".gk-objective")}{text-align:center}
 ${at("rim", ".gk-objective .gk-obj-line")}{justify-content:center}
 
@@ -83,5 +88,16 @@ ${wide(".gk-hud[data-bar=\"bottom\"]~.sh-build")}{--gk-build:14em}
 & .gx-ui[data-kind="touch"] .gx-pw{font-size:.86em}
 & .gx-ui[data-kind="touch"] .gx-pw-second,& .gx-ui[data-kind="touch"] .gk-health>.gk-k{display:none}
 & .gx-ui[data-kind="touch"] .gk-bc{flex-direction:row;align-items:flex-end;justify-content:center;width:auto;max-width:34cqw;gap:.4em}
-@container (max-aspect-ratio:1/1){& .gx-ui[data-kind="touch"] .gk-bc{max-width:92cqw}}
+& .gx-ui[data-kind="touch"] .gk-bc>.gk-el{flex:none}
+& .gx-ui[data-kind="touch"] .gk-bc .gk-weapon-btn{display:flex;gap:.5em}
+& .gx-ui[data-kind="touch"] .gk-bc .gk-weapon-name,& .gx-ui[data-kind="touch"] .gk-bc .gk-vehicle-name{display:none}
+& .gx-ui[data-kind="touch"] .gk-bc .gk-weapon-ico{order:-1;width:1.6em;height:1.6em}
+& .gx-ui[data-kind="touch"] .gk-bc .gk-vehicle{align-items:center;gap:.5em}
+& .gx-ui[data-kind="touch"] .gk-bc .gk-vehicle-info{min-width:3.4em}
+& .gx-ui[data-kind="touch"] .gk-bc :is(.gk-mag,.gk-speed-n){font-size:1.35em;min-width:2ch}
+@container (max-height:420px){&[data-place="left"] .gx-ui[data-kind="touch"] .gk-hud{--gk-map:5.6em}}
+@container (max-aspect-ratio:1/1){& .gx-ui[data-kind="touch"] .gk-bc{max-width:92cqw}
+&[data-place="left"] .gx-ui[data-kind="touch"] .gk-hud[data-open]{--gk-map:4.8em}
+&[data-place="left"] .gx-ui[data-kind="touch"] .gk-hud[data-open]>.gk-tr{flex-wrap:nowrap;align-items:flex-start;justify-content:space-between}
+&[data-place="left"] .gx-ui[data-kind="touch"] .gk-hud[data-open]>.gk-tr>.gk-menu{order:0;margin:0}}
 `;

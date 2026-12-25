@@ -5,7 +5,7 @@ import { waypointTarget } from "../objectives";
 import { useDirector } from "../screenText";
 import { dodge, formatDistance, hitOf, labelText, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
 
-const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,.gk-r:not(.gk-fx,.gk-aim,.gk-hero)>.gk-el:not(:empty),.gk-hero .gk-health>*,.gk-caption,[data-gx-avoid]";
+const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,.gk-r:not(.gk-fx,.gk-aim,.gk-hero)>.gk-el:not(:empty),.gk-hero .gk-health>*,.gk-caption,[data-kit=\"made\"] :is(.gk-top,.gk-bottom),[data-gx-avoid]";
 
 function rectOf(el: Element, origin: DOMRect): Rect {
   const r = el.getBoundingClientRect();

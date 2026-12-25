@@ -214,22 +214,24 @@ const board = css`
 .sb-clues li.is-lit{border-color:var(--gx-accent)}
 .sb-accuse{display:flex;gap:.6em 1em;align-items:center;justify-content:center;flex-wrap:wrap;border-top:1px solid ${LINE(28)};padding-top:.8em}
 .sb-accuse p{margin:0}
-.sb-hold{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em 1.6em}
-.sb-hold-top{grid-column:1/-1;display:flex;gap:1.2em;align-items:center}
+.sb-hold{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"top top" "coming ground" "menu ground";grid-template-rows:auto auto 1fr;gap:.9em 1.6em}
+.sb-ground{grid-area:ground;display:flex;flex-direction:column;gap:.5em;min-height:0}
+.sb-key{margin:0;display:flex;align-items:center;gap:.4em;font-size:.88em;color:var(--p-bad)}
+.sb-key .gx-icon{width:1.2em;height:1.2em}
+.sb-hold-top{grid-area:top;display:flex;gap:1.2em;align-items:center}
 .sb-hold-top .sh-heart{flex:1;height:.8em}
-.sb-pads{position:relative;min-height:16em;border:1px solid ${LINE(28)};background:repeating-linear-gradient(0deg,${LINE(7)} 0 1px,transparent 1px 2em),repeating-linear-gradient(90deg,${LINE(7)} 0 1px,transparent 1px 2em)}
+.sb-pads{position:relative;flex:1;min-height:16em;border:1px solid ${LINE(28)};background:repeating-linear-gradient(0deg,${LINE(7)} 0 1px,transparent 1px 2em),repeating-linear-gradient(90deg,${LINE(7)} 0 1px,transparent 1px 2em)}
 .sb-pad{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.2em}
 .sb-pad i{position:relative;width:1.8em;height:1.8em;border:2px dashed ${LINE(60)};box-sizing:border-box;overflow:hidden}
 .sb-pad i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--h)*100%);background:currentColor;opacity:.55}
 .sb-pad.is-built i{border-style:solid;border-color:currentColor}
 .sb-pad.is-at i{border-color:var(--gx-accent);box-shadow:0 0 0 .25em color-mix(in srgb,var(--gx-accent) 35%,transparent)}
 .sb-needs{color:var(--p-bad)}
-.sb-coming{margin:0;font-weight:700;line-height:1.35}
+.sb-coming{grid-area:coming;margin:0;font-weight:700;line-height:1.35}
 .sb-from{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.1em;color:var(--p-bad)}
 .sb-from .gx-icon{width:1.3em;height:1.3em}
-.sb-from small{font-size:.76em;white-space:nowrap}
 .sb-pad small{font-size:.8em;white-space:nowrap}
-.sb-menu{display:flex;flex-direction:column;gap:.5em}
+.sb-menu{grid-area:menu;display:flex;flex-direction:column;gap:.5em}
 .sb-people{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(19em,1fr));gap:.7em 1.4em}
 .sb-people li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2em .9em;align-items:center;padding:.5em 0;border-bottom:1px solid ${LINE(22)}}
 .sb-people .sb-face{grid-row:1/3;width:3.8em;height:3.8em}
@@ -247,10 +249,12 @@ const board = css`
 @container (max-width:640px){
   .sb-heist{grid-template-columns:minmax(0,1fr);grid-template-areas:"steps" "ways" "intel"}
   .sb-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .sb-hold{grid-template-columns:minmax(0,1fr)}
+  .sb-hold{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "coming" "ground" "menu";grid-template-rows:auto}
   .sb-hold-top{flex-wrap:wrap}
-  .sb-suspect{width:5.6em;font-size:.9em}
-  .sb-face{width:3.6em;height:3.6em}
+  .sb-suspects{display:grid;grid-template-columns:repeat(auto-fit,minmax(4em,1fr));gap:.5em}
+  .sb-suspect{width:auto;min-width:0;font-size:.9em;padding:.4em .15em}
+  .sb-suspect b{overflow-wrap:anywhere}
+  .sb-face{width:3.3em;height:3.3em}
   .sb-pads{min-height:12em}
 }
 @container (max-height:420px){.sb-board{font-size:.84em}.sb-face{width:3.4em;height:3.4em}.sb-pads{min-height:10em}}

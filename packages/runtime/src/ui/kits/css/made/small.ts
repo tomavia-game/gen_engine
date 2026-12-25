@@ -10,6 +10,9 @@ export const MADE_SMALL = css`
 @container (max-aspect-ratio:1/1){
   & .gx-ui[data-kind="touch"] .gk-bc>.gk-health:not(:only-child){flex:0 1 auto!important;margin-top:0!important}
   & .gx-ui[data-kind="touch"] .gk-top .gx-pw-word{display:none}
+  & .gx-ui[data-kind="touch"] .gk-boss{width:min(24em,80cqw);box-sizing:border-box}
+  & .gx-dead :is(p,h1,h2,.gx-dead-sub,.gx-dead-text){max-width:72cqw}
+  &[data-motif="instrument"] .gx-dead :is(p,.gx-dead-sub){max-width:54cqw}
   & .gx-ui[data-kind="touch"] .gk-top .gx-pw-name{overflow-wrap:normal}
   & .gx-ui[data-kind="touch"] .gk-top>.gk-el{padding-inline:.5em!important}
   & .mt-console,& .mt-folder,& .mt-hoarding{grid-template-columns:minmax(0,1fr)!important}

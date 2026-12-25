@@ -99,6 +99,7 @@ export function KitHud({ quiet, onPause, captions }: { quiet?: boolean; onPause(
     const flesh = fleshRef.current;
     const tc = hudRef.current?.querySelector<HTMLElement>(".gk-tc");
     const tl = hudRef.current?.querySelector<HTMLElement>(".gk-tl");
+    const tr = hudRef.current?.querySelector<HTMLElement>(".gk-tr");
     if (!flesh || !tc || typeof ResizeObserver === "undefined") return;
     const end = (el: HTMLElement | null | undefined) => (el ? Math.round(el.offsetTop + el.offsetHeight) : 0);
     const set = () => {
@@ -108,6 +109,7 @@ export function KitHud({ quiet, onPause, captions }: { quiet?: boolean; onPause(
     const ro = new ResizeObserver(set);
     ro.observe(tc);
     if (tl) ro.observe(tl);
+    if (tr) ro.observe(tr);
     set();
     return () => ro.disconnect();
   }, [layout, open, calm]);

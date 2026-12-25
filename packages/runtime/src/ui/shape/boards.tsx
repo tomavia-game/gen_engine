@@ -181,7 +181,7 @@ export function HoldBoard({ v, onDone }: { v: HoldView; onDone(): void }): React
   const foe = (id: string) => spec.enemies.find((e) => e.id === id)?.name ?? humanize(id);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const names = new Map(v.menu.map((m) => [m.build, m.name]));
-  const place = (n: number, a: number, b: number) => (b - a < 0.5 ? 50 : 8 + ((n - a) / (b - a)) * 84);
+  const place = (n: number, a: number, b: number) => (b - a < 0.5 ? 50 : 10 + ((n - a) / (b - a)) * 78);
   return (
     <div className="sb-hold">
       <div className="sb-hold-top">
@@ -190,13 +190,16 @@ export function HoldBoard({ v, onDone }: { v: HoldView; onDone(): void }): React
         <span><b className="gk-num">{v.material}</b> to build with</span>
       </div>
       {v.coming.length ? <p className="sb-coming">{v.state === "build" ? "Next" : "Now"}: {v.coming.map((c) => `${c.n} × ${foe(c.ref)}`).join(", ")}</p> : null}
+      <div className="sb-ground">
       <div className="sb-pads" aria-label="Places to build">
-        {v.from.map((p, i) => <span key={`from:${i}`} className="sb-from" style={{ left: `${place(p.x, x0, x1)}%`, top: `${place(p.y, y0, y1)}%` }}><Icon name="crit" /><small>They come from here</small></span>)}
+        {v.from.map((p, i) => <span key={`from:${i}`} className="sb-from" style={{ left: `${place(p.x, x0, x1)}%`, top: `${place(p.y, y0, y1)}%` }}><Icon name="crit" /></span>)}
         {v.pads.map((p) => (
           <span key={p.id} className={`sb-pad${p.built ? " is-built" : ""}${p.id === v.at ? " is-at" : ""}`} style={{ left: `${place(p.x, x0, x1)}%`, top: `${place(p.y, y0, y1)}%` }}>
             <i style={{ ["--h" as string]: p.built ? Math.max(0, Math.min(1, p.hp)).toFixed(2) : "0" }} /><small>{p.built ? names.get(p.built) ?? humanize(p.built) : "Empty"}</small>
           </span>
         ))}
+      </div>
+      {v.from.length ? <p className="sb-key"><Icon name="crit" /> They come from here</p> : null}
       </div>
       <div className="sb-menu">
         <h3 className="sb-h">{v.at ? "Build here" : "What you can build"}</h3>

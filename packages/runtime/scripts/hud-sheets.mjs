@@ -71,6 +71,7 @@ const SCENES = {
   hold: "state=playing&extra=hold",
   attack: "state=playing&extra=attack",
   buildpad: "state=playing&extra=build",
+  heistboard: "state=playing&extra=heist",
   clockboard: { query: "state=playing&extra=clock", act: board },
   caseboard: { query: "state=playing&extra=case", act: board },
   holdboard: { query: "state=playing&extra=build", act: board },

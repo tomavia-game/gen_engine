@@ -65,6 +65,7 @@ ${m("stencil", ".gx-card:is(:focus,:hover) .gx-card-icon")}{background:var(--m-p
 ${m("stencil", ".gx-star")}{height:.7em;width:.8em}
 ${m("stencil", ".gx-slider-track")}{height:.8em}
 ${m("stencil", ".gx-slider-thumb")}{height:1.5em;margin-top:-.75em}
+${m("ledger", ".gx-ow-bag")}{padding-left:3.1em!important}
 ${m("ledger", ".gx-cards")}{gap:0;border-block:1px solid var(--m-ink)}
 ${m("ledger", ".gx-card")}{border:0!important}
 ${m("ledger", ".gx-card+.gx-card")}{border-left:1px solid var(--m-line)!important}

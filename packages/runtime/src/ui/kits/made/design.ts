@@ -37,13 +37,13 @@ export const PLACE_LAYOUTS: Readonly<Record<HudPlace, PlaceLayouts>> = {
   corners: {
     open: { tl: ["health", "power", "xp"], tc: ["compass", ...NEWS], tr: ["objective", "shape", "wanted"], ml: ["toasts"], bl: ["map", "clock"], bc: [...TALK, "vehicle"], br: ["counters", "money", "weapon", "abilities"] },
     flat: { tl: ["health", "power", "xp"], tc: [...NEWS], tr: ["objective", "shape"], ml: ["toasts"], bl: ["counters"], bc: [...TALK], br: ["abilities"] },
-    openTouch: { tl: ["health", "power", "map"], tc: ["objective", "shape", ...ABOVE], tr: ["menu", "wanted", "money", "weapon", "vehicle"] },
+    openTouch: { tl: ["health", "power", "map"], tc: ["objective", "shape", ...ABOVE], tr: ["menu", "wanted", "money"], bc: ["weapon", "vehicle"] },
     flatTouch: { tl: ["health", "power", "shape", "xp"], tc: ["objective", ...ABOVE], tr: ["menu", "counters"] },
   },
   top: {
     open: { top: ["health", "power", "compass", "money", "clock"], tl: ["objective", "shape"], tc: [...NEWS], tr: ["wanted", "xp", "counters"], mr: ["toasts"], bl: ["map"], bc: [...TALK, "vehicle"], br: ["weapon", "abilities"] },
     flat: { top: ["health", "power", "xp", "counters"], tl: ["objective"], tr: ["shape"], tc: [...NEWS], mr: ["toasts"], bc: [...TALK], br: ["abilities"] },
-    openTouch: { top: ["health", "power", "money", "menu"], tl: ["map"], tc: ["objective", "shape", ...ABOVE], tr: ["wanted", "weapon", "vehicle"] },
+    openTouch: { top: ["health", "power", "money", "menu"], tl: ["map"], tc: ["objective", "shape", ...ABOVE], tr: ["wanted"], bc: ["weapon", "vehicle"] },
     flatTouch: { top: ["health", "power", "counters", "menu"], tl: ["objective"], tr: ["shape", "xp"], tc: [...ABOVE] },
   },
   bottom: {
@@ -53,21 +53,21 @@ export const PLACE_LAYOUTS: Readonly<Record<HudPlace, PlaceLayouts>> = {
     flatTouch: { tl: ["objective", "shape"], tc: [...ABOVE], tr: ["menu", "xp", "counters"], bc: ["health", "power"] },
   },
   left: {
-    open: { tl: ["health", "power", "objective", "shape", "xp"], tc: ["compass", ...NEWS], tr: ["wanted"], mr: ["toasts"], bl: ["money", "counters", "clock"], bc: [...TALK, "vehicle"], br: ["map", "weapon", "abilities"] },
+    open: { tl: ["health", "power", "objective", "shape", "xp"], tc: ["compass", ...NEWS], tr: ["wanted", "toasts"], bl: ["money", "counters", "clock"], bc: [...TALK, "vehicle"], br: ["map", "weapon", "abilities"] },
     flat: { tl: ["health", "power", "objective", "shape"], tc: [...NEWS], mr: ["toasts"], bl: ["abilities", "counters", "xp"], bc: [...TALK] },
-    openTouch: { tl: ["health", "power", "objective"], tc: ["shape", ...ABOVE], tr: ["menu", "map", "wanted", "money", "weapon", "vehicle"] },
+    openTouch: { tl: ["health", "power", "wanted", "objective"], tc: ["shape", ...ABOVE], tr: ["menu", "map"], bc: ["money", "weapon", "vehicle"] },
     flatTouch: { tl: ["health", "power", "objective"], tc: ["shape", ...ABOVE], tr: ["menu", "counters", "xp"] },
   },
   right: {
     open: { tl: ["wanted", "money"], tc: ["compass", ...NEWS], tr: ["objective", "shape", "health", "power", "xp", "counters"], ml: ["toasts"], bl: ["weapon", "vehicle", "abilities"], bc: [...TALK], br: ["map", "clock"] },
     flat: { tl: ["counters"], tc: [...NEWS], tr: ["objective", "shape", "health", "power", "xp"], ml: ["toasts"], bc: [...TALK], br: ["abilities"] },
-    openTouch: { tl: ["map", "money"], tc: ["objective", "shape", ...ABOVE], tr: ["menu", "health", "power", "wanted", "weapon", "vehicle"] },
+    openTouch: { tl: ["map", "money"], tc: ["objective", "shape", ...ABOVE], tr: ["menu", "health", "power", "wanted"], bc: ["weapon", "vehicle"] },
     flatTouch: { tl: ["counters", "shape"], tc: ["objective", ...ABOVE], tr: ["menu", "health", "power", "xp"] },
   },
   rim: {
     open: { tl: ["shape", "money", "wanted"], tc: ["objective", "compass", ...NEWS], tr: ["counters", "clock", "xp"], ml: ["health"], mr: ["power", "toasts"], bl: ["map"], bc: [...TALK, "vehicle"], br: ["weapon", "abilities"] },
     flat: { tl: ["shape"], tc: ["objective", ...NEWS], tr: ["counters", "xp"], ml: ["health"], mr: ["power", "toasts"], bc: [...TALK], br: ["abilities"] },
-    openTouch: { tl: ["health", "shape", "map"], tc: ["objective", ...ABOVE], tr: ["menu", "power", "wanted", "money", "weapon", "vehicle"] },
+    openTouch: { tl: ["health", "shape", "map"], tc: ["objective", ...ABOVE], tr: ["menu", "power", "wanted", "money"], bc: ["weapon", "vehicle"] },
     flatTouch: { tl: ["health", "shape", "xp"], tc: ["objective", ...ABOVE], tr: ["menu", "power", "counters"] },
   },
 };
