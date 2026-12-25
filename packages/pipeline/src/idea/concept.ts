@@ -1,0 +1,90 @@
+import {
+  ART_FAMILIES, ENDING_TONES, FINALES, HUD_FACES, HUD_GAUGES, HUD_MOTIFS, HUD_MOTIONS, HUD_PLACES, OBJECTIVES, POWERS, POWER_LIMITS, POWER_PRICES, POWER_USES, SCAR_KINDS,
+  SHAPES, SUBSTANCES, TALLIES, type ArtFamily, type View,
+} from "@gen/spec";
+import { vocabFor } from "@gen/design";
+import type { ReadyVocab } from "@gen/verify";
+import { S, type Infer } from "../schema/builder";
+
+const ids = <T extends object>(t: T) => Object.keys(t) as (keyof T & string)[];
+const some = (xs: readonly string[]) => (xs.length ? xs : ["none"]);
+
+export const conceptSchema = (view: View, open: boolean, ready: ReadyVocab) =>
+  S.obj({
+    concepts: S.arr(S.obj({
+      name: S.str("A working title: two to six ordinary words."),
+      familiar: S.str("What a player recognises at once, in one short sentence."),
+      surprise: S.str("The one big thing nobody expects here, in one short sentence a friend would repeat."),
+      minute: S.str("What the player's hands and head do in an ordinary minute, in one sentence."),
+      onlyHere: S.str("Why this could not be another game with new names, in one sentence."),
+      power: S.obj({
+        id: S.en(["none", ...ready.powers]),
+        substance: S.en(["none", ...ready.substances]),
+        use: S.en(ids(POWER_USES).filter((u) => POWER_USES[u].enabled !== false)),
+        limit: S.en(ids(POWER_LIMITS)),
+        price: S.en(ids(POWER_PRICES)),
+        strength: S.int("tier 1-5"),
+        name: S.str("What people in this world call it, one to three words."),
+        rule: S.str("What it does, as the player is told once: one plain sentence."),
+        lesson: S.str("What the player works out for themselves later, or \"\"."),
+        finale: S.en(ids(FINALES)),
+      }),
+      shape: S.en(some(ready.shapes)),
+      shapeHow: S.str("How the shape runs in this story, in one or two sentences: the job and what goes wrong, the hours and what happens in them, the crime and who did it, or the place and what attacks it."),
+      steps: S.arr(S.en(vocabFor(OBJECTIVES, view, open)), "The kind of each step of the main story, in order. No kind twice in a row."),
+      opening: S.str("What the player is doing in the first half minute. Already in the middle of something."),
+      finale: S.str("The last stretch, and what it asks that nothing before it asked."),
+      boss: S.str("Who the player fights and why the idea is about that fight, or \"\" when it is not."),
+      endings: S.arr(S.obj({
+        title: S.str(),
+        tone: S.en(ENDING_TONES),
+        when: S.en(["otherwise", "choice", ...ids(TALLIES)]),
+        side: S.en(["few", "many"]),
+        what: S.str("What has happened to whom, in one sentence."),
+      }), "Two to four, the most demanding first and \"otherwise\" last."),
+      changes: S.arr(S.obj({
+        where: S.str("A place in this world."),
+        kind: S.en(ids(SCAR_KINDS)),
+        why: S.str("What the player does or fails to do that causes it."),
+      }), "Places that change for good because of the player."),
+      people: S.str("Who remembers what the player does, and what they do about it."),
+      look: S.obj({
+        family: S.en(ids(ART_FAMILIES)),
+        ground: S.str("#rrggbb"), dark: S.str("#rrggbb"), light: S.str("#rrggbb"), accent: S.str("#rrggbb"), second: S.str("#rrggbb"),
+        grain: S.int("0-5"), line: S.int("0-5"),
+      }),
+      screen: S.obj({
+        motif: S.en(ids(HUD_MOTIFS)), gauge: S.en(HUD_GAUGES), face: S.en(HUD_FACES), place: S.en(HUD_PLACES), motion: S.en(HUD_MOTIONS),
+        ink: S.str("#rrggbb, the lettering"), paper: S.str("#rrggbb, behind it"), accent: S.str("#rrggbb"),
+        health: S.str("This world's word for health, one word"), power: S.str("Its word for the power"), goal: S.str("Its word for the goal"),
+      }),
+    })),
+  });
+
+export type ConceptsOut = Infer<ReturnType<typeof conceptSchema>>;
+export type Concept = ConceptsOut["concepts"][number];
+
+export const hasPower = (c: Pick<Concept, "power">): boolean => c.power.id !== "none" && Object.hasOwn(POWERS, c.power.id);
+
+export function conceptBlock(c: Concept, open = false): string {
+  const p = c.power;
+  const lines = [
+    `Familiar: ${c.familiar}`,
+    `The surprise: ${c.surprise}`,
+    `An ordinary minute: ${c.minute}`,
+    `Why it is this game and no other: ${c.onlyHere}`,
+    hasPower(c)
+      ? `Signature power: ${p.name} (${p.id}${p.id === "pour" ? ` ${p.substance}` : ""}, use ${p.use}, limit ${p.limit}, price ${p.price}). ${p.rule} The engine builds it, its controls and the places that need it. Everything else in the game is there to give it something to do: never add a second big idea.`
+      : "",
+    open ? "" : `Shape: ${c.shape} (${SHAPES[c.shape as keyof typeof SHAPES]?.desc ?? ""}) ${c.shapeHow}`,
+    `Main story steps, in order: ${c.steps.join(", ")}`,
+    `Opening: ${c.opening}`,
+    `Finale: ${c.finale}`,
+    c.boss ? `Boss: ${c.boss}` : "Boss: none. Nobody waits at the end to be fought: leave every boss list empty and use no boss beat, boss gate or defeat-the-boss step.",
+    c.endings.length > 1 ? `Endings: ${c.endings.map((e) => `"${e.title}" (${e.tone}; ${e.when === "otherwise" ? "otherwise" : e.when === "choice" ? "decided by a choice" : `${e.side} ${e.when}`}): ${e.what}`).join(" | ")}` : "",
+    c.changes.length ? `Places that change for good: ${c.changes.map((x) => `${x.where} is ${x.kind}: ${x.why}`).join(" | ")}` : "",
+    c.people ? `People remember: ${c.people}` : "",
+    `Look: ${ART_FAMILIES[c.look.family as ArtFamily]?.label ?? c.look.family}. ${ART_FAMILIES[c.look.family as ArtFamily]?.desc ?? ""}`,
+  ];
+  return `The concept this game was built around (binding; serve it, and where it disagrees with the player's own words the player's words win):\n${lines.filter(Boolean).map((l) => `- ${l}`).join("\n")}`;
+}

@@ -1,5 +1,5 @@
 import {
-  REVISION_LIMITS, TEST_PLAYER, bossInSentence, capChangeLines, parseSpec, placeInSentence, writtenTextStyle, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
+  REVISION_LIMITS, TEST_PLAYER, bossInSentence, capChangeLines, isDrawn, parseSpec, placeInSentence, writtenTextStyle, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
 } from "@gen/spec";
 import { decompile } from "../compile/decompile";
 import { keepHud } from "../compile/hud";
@@ -101,7 +101,7 @@ function prepare(input: RevisionInput, host: PipelineHost, deps: RunDeps) {
   const run: Run = {
     host, models, meter, clock, deadline, log, axes, preferences: [],
     textMode: host.env.PIPELINE_TEXT_PASS === "measure" ? "measure" : "fix",
-    prompt: input.prompt, gameId: input.gameId, seed: spec.meta.seed,
+    prompt: input.prompt, gameId: input.gameId, seed: spec.meta.seed, drawn: isDrawn(spec),
     timings: {}, notes: [],
     ...(family ? { open: family } : {}),
     creatorNotes: [...earlier, input.prompt].map((c) => `Change asked for: ${c}`).join("\n"),
@@ -121,7 +121,7 @@ export function sectionsOf(spec: GameSpec): Sections {
   const d = decompile(spec);
   return {
     brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}),
-    sim: d.sim, runs: d.runs, feel: d.feel, hud: d.hud, text: d.text,
+    sim: d.sim, runs: d.runs, feel: d.feel, hud: d.hud, text: d.text, ...(d.idea ? { idea: d.idea } : {}),
   };
 }
 

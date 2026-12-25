@@ -9,7 +9,7 @@ import { OPEN_SKELETON_PARTS, BRIEF_EXTRA_KEYS } from "../src/authoring/schemas"
 import { intakeSchema } from "../src/authoring/intake";
 import { loosen, pick, schemaSize, type JsonSchema } from "../src/schema/builder";
 
-const [outDir = "smoke-results", model = "claude-sonnet-5-5"] = process.argv.slice(2);
+const [outDir = "smoke-results", model = "claude-sonnet-5-6"] = process.argv.slice(2);
 const client = new Anthropic({ maxRetries: 0 });
 
 async function probe(name: string, schema: JsonSchema): Promise<{ name: string; size: number; chars: number; ok: boolean; error?: string }> {

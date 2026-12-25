@@ -1,5 +1,6 @@
 export interface Budget {
   deadlineMs: number;
+  conceptMs: number;
   verifyReserveMs: number;
   skeletonPartMs: number;
   openPartMs: number;
@@ -25,6 +26,7 @@ export const WALL_SLACK_MS = 30_000;
 
 export const REGIONAL_BUDGET: Budget = {
   deadlineMs: 170_000,
+  conceptMs: 90_000,
   verifyReserveMs: 20_000,
   skeletonPartMs: 100_000,
   openPartMs: 90_000,
@@ -48,6 +50,7 @@ export const REGIONAL_BUDGET: Budget = {
 
 export const OPEN_BUDGET: Budget = {
   deadlineMs: 360_000,
+  conceptMs: 45_000,
   verifyReserveMs: 120_000,
   skeletonPartMs: 120_000,
   openPartMs: 110_000,

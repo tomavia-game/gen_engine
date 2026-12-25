@@ -1,10 +1,10 @@
 import {
-  FEATURE_OPTIONS, GENRES, OPEN_LENGTH_MINUTES, ONBOARDING_AXES, axisById, defaultFeatures, designSheet, featuresFor, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
+  FEATURE_OPTIONS, GENRES, OPEN_LENGTH_MINUTES, ONBOARDING_AXES, axisById, defaultFeatures, designSheet, featuresFor, impliedBy, isArtFamily, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
   type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
 import {
   ANY_FEEL_MODEL_IDS, CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, TEXT_VOICES, flatFeelView, isHudKit,
-  type AnyFeelModel, type CameraMode, type HudKitId, type OnboardingQuestion, type OpenFeature, type TextDensity, type TextVoice, type View,
+  type AnyFeelModel, type ArtFamily, type CameraMode, type HudKitId, type OnboardingQuestion, type OpenFeature, type TextDensity, type TextVoice, type View,
 } from "@gen/spec";
 import type { IntakeOut } from "./intake";
 import { clamp, clip, num, slug, str } from "../util/text";
@@ -33,6 +33,7 @@ export interface Axes {
   size?: "S" | "M" | "L";
   features?: OpenFeature[];
   hud?: HudKitId;
+  look?: ArtFamily;
   notes?: string;
   mature?: boolean;
   decided?: SheetId[];
@@ -346,6 +347,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   let size: DesignChoices["size"];
   let features: OpenFeature[] | undefined;
   let hud: HudKitId | undefined;
+  let look: ArtFamily | undefined;
   let voice: TextVoice | undefined;
   let words: "lean" | "bare" | undefined;
   let text = "";
@@ -389,6 +391,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
       handling = model;
     } else {
       if (target === "hud" && isHudKit(opt.id)) hud = opt.id;
+      if (target === "look" && isArtFamily(opt.id)) (look = opt.id), decided.add(target);
       continue;
     }
     decided.add(target);
@@ -425,6 +428,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     ...(open && size ? { size } : {}),
     ...(open && features ? { features } : {}),
     ...(hud ? { hud } : {}),
+    ...(look ? { look } : {}),
     ...(note ? { notes: note } : {}),
     ...(voice || words ? { text: { ...(voice ? { voice } : {}), ...(words ? { density: words } : {}) } } : {}),
     decided: [...decided],

@@ -93,7 +93,7 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
   const { spec, repairs } = compile({
     seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open,
     ...(elements ? { elements } : {}), ...(s.sim !== undefined ? { sim: s.sim } : {}), ...(s.runs !== undefined ? { runs: s.runs } : {}),
-    ...(feel !== undefined ? { feel } : {}), ...(s.hud !== undefined ? { hud: s.hud } : {}), ...(s.text !== undefined ? { text: s.text } : {}),
+    ...(feel !== undefined ? { feel } : {}), ...(s.hud !== undefined ? { hud: s.hud } : {}), ...(s.text !== undefined ? { text: s.text } : {}), ...(s.idea ? { idea: s.idea } : {}),
   });
   if (!s.revision) {
     settleVisits(spec);

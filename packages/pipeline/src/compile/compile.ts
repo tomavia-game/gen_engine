@@ -43,6 +43,7 @@ import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion, settleOpenGenVersion } from "./gen";
 import { joinChoiceFlags, settleBossChoice } from "./bosschoice";
 import { settleHud } from "./hud";
+import { attachIdea, bossless, buildIdea, madeHud, openIdea, type IdeaSection } from "./idea/index";
 import { attachOrphans, dropHollowChoices, sourceNeededItems } from "./orphans";
 import { guardPylons } from "./guard";
 import { oneBossPerArena } from "./bossarena";
@@ -101,6 +102,7 @@ import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, isIn, 
 
 export interface Authoring {
   seed: number;
+  idea?: IdeaSection | null;
   axes: Axes;
   brief: Partial<BriefOut> | null;
   skeleton: Partial<SkeletonOut> | null;
@@ -149,6 +151,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const enc = o(a.encounters);
   const tab = o(a.tables);
   const combatOn = a.axes.combat !== "none";
+  const noBoss = !oc && bossless(a.idea);
 
   let rawRegions = list(sk.regions).slice(0, 8);
   if (!rawRegions.length) {
@@ -172,7 +175,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const weaponIds = rawWeapons.map((w, i) => t.weapon.add(w.id, w.name, `weapon_${i + 1}`));
   const rawEnemies = orBrief(list(sk.enemies), list(brief.enemies), (e, i) => ({ id: e.name, name: e.name, archetype: e.archetype, lookTags: e.concept || e.name, toughness: 1 + Math.min(3, i), speed: 3, power: 2 })).slice(0, 16);
   const enemyIds = rawEnemies.map((e, i) => t.enemy.add(e.id, e.name, `enemy_${i + 1}`));
-  const rawBosses = orBrief(list(sk.bosses), list(brief.bosses), (b) => ({ id: b.name, name: b.name, title: b.title, lookTags: b.concept || b.name, toughness: 3 })).slice(0, 8);
+  const rawBosses = noBoss ? [] : orBrief(list(sk.bosses), list(brief.bosses), (b) => ({ id: b.name, name: b.name, title: b.title, lookTags: b.concept || b.name, toughness: 3 })).slice(0, 8);
   const bossIds = rawBosses.map((b, i) => t.boss.add(b.id, b.name, `boss_${i + 1}`));
   const rawNpcs = orBrief(list(sk.npcs), list(brief.cast), (c) => ({ id: c.name, name: c.name, role: c.role, lookTags: c.name, personality: c.concept, region: c.region })).slice(0, oc ? OPEN_CAPS.npcs : 12);
   const npcIds = rawNpcs.map((n, i) => t.npc.add(n.id, n.name, `npc_${i + 1}`));
@@ -198,6 +201,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const rawBehaviors = list(enc.behaviors).slice(0, 4);
   const behaviorIds = rawBehaviors.map((b, i) => t.behavior.add(b.id, "", `behavior_${i + 1}`));
 
+  openIdea(a.idea, ctx);
   const start = t.region.resolve(sk.start) || regionIds[0]!;
 
   const items: Item[] = rawItems.map((x, i) => {
@@ -328,7 +332,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const toughness = tier(b.toughness, 3);
     let phases = normPhases(list(e.phases), ctx, enemies.length ? weakestEnemy() : "");
     if (!phases.length) {
-      phases = defaultPhases(id, toughness, weakestEnemy());
+      phases = defaultPhases(id, toughness, weakestEnemy(), { seed: num(a.seed, 1), movement: str(b.movement), element: rawEnemies.map((x) => str(x.element)).find((x) => x && x !== "none") ?? "none" });
       fix(`boss ${id}: no phase design arrived; used default telegraphed phases`);
     }
     const bb = briefBosses.find((x) => slug(x.name) === slug(b.name)) ?? {};
@@ -405,7 +409,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const land = oc ? null : settleNamedLand(str(r.name), biomeFor(r.biome), vocab(WEATHER, r.weather, "none"));
     const biome = land?.biome ?? biomeFor(r.biome);
     if (land?.changed) fix(`region ${regionIds[i]}: named for ${land.biome} land but written as ${biomeFor(r.biome)}; drawn as ${land.biome}`);
-    let layout = layoutFor(view, r.layout, view === "side" ? (i === n - 1 && n > 1 ? "side_arena" : "side_linear") : "top_overworld") as Region["layout"];
+    let layout = layoutFor(view, r.layout, view === "side" ? (i === n - 1 && n > 1 && !noBoss ? "side_arena" : "side_linear") : "top_overworld") as Region["layout"];
     if (oc) layout = openLayout(layout, id === start) as Region["layout"];
     if (layout === "side_hub" && !wantsBacktracking) {
       layout = "side_linear";
@@ -443,7 +447,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
 
   rawRegions.forEach((r, i) => {
     const region = regions[i]!;
-    region.beats = normBeats(list(r.beats), region, ctx, landmarksOf.get(region.id)!);
+    region.beats = normBeats(noBoss ? list(r.beats).filter((x) => slug(x.beat, "") !== "boss") : list(r.beats), region, ctx, landmarksOf.get(region.id)!);
   });
   const rush = !oc && isBossRush(a.axes);
   if (rush) bossRushBeats(regions, fix);
@@ -873,6 +877,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
   if (openFinale) finaleOnlyWins(quests, fix);
+  const idea = a.idea ? buildIdea(a.idea, { start, regions, items, npcs, objects, bosses, quests, rules, dialogues }, ctx, { view, open: !!oc }, fix) : null;
 
   const started = new Set<string>();
   const scanStarts = (acts: { do: string; ref: string }[]) => acts.forEach((x) => x.do === "start_quest" && started.add(x.ref));
@@ -1007,7 +1012,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const usedCheck = new Set<string>();
   for (const c of list(brief.checklist).slice(0, 16)) {
     const item = normCheck(c, ctx, bosses);
-    if (!item) continue;
+    if (!item || (noBoss && (item.check === "has_boss" || item.check === "boss_min_phases"))) continue;
     const id = uniqueSlug(slug(`c_${item.check}_${item.ref || item.n || checklist.length}`), usedCheck);
     checklist.push({ ...item, id });
   }
@@ -1017,7 +1022,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const has = (check: string) => checklist.some((c) => c.check === check);
     if (!has("min_enemies")) checklist.push({ id: "c_engaging_enemies", text: "Enemies to fight or dodge across the game.", check: "min_enemies", ref: "", n: 3 });
     const bosslessGenres = ["precision_platformer", "stealth_puzzle", "collectathon", "cozy_exploration", "survivor_arena"];
-    if (!has("has_boss") && !has("boss_min_phases") && !bosslessGenres.includes(a.axes.genre)) checklist.push({ id: "c_engaging_boss", text: "A boss fight as the climax.", check: "has_boss", ref: "", n: 0 });
+    if (!a.idea && !has("has_boss") && !has("boss_min_phases") && !bosslessGenres.includes(a.axes.genre)) checklist.push({ id: "c_engaging_boss", text: "A boss fight as the climax.", check: "has_boss", ref: "", n: 0 });
     checklist.splice(16);
   }
 
@@ -1077,6 +1082,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     (spec.meta as GameSpec["meta"]).runs = runs;
     if (a.runs === undefined) fix(`meta: ${runs} run worlds: after a fall the next run starts in rebuilt rooms`);
   }
+  if (idea) attachIdea(spec as unknown as GameSpec, idea, !!a.idea?.fields, fix);
+  else if (a.axes.look) (spec as unknown as GameSpec).look.art = { family: a.axes.look };
+  const shaped = !!idea?.shape && idea.shape.kind !== "journey";
   if (ow) resolveJobRefs(spec as unknown as GameSpec, fix);
   if (ow) resolveTameRefs(spec as unknown as GameSpec, fix);
   if (ow) settleBoatRides(spec as unknown as GameSpec, fix);
@@ -1120,13 +1128,13 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow) joinChoiceFlags(spec as unknown as GameSpec, fix);
   if (!ow) settleBossChoice(spec as unknown as GameSpec, fix);
   if (!ow) attachOrphans(spec as unknown as GameSpec, fix);
-  if (!ow) dropHollowChoices(spec as unknown as GameSpec, fix);
-  if (!ow) adoptAccusation(spec as unknown as GameSpec, fix);
-  if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
-  if (!ow) settleChoiceAfterWin(spec as unknown as GameSpec, fix);
+  if (!ow && !shaped) dropHollowChoices(spec as unknown as GameSpec, fix);
+  if (!ow && !shaped) adoptAccusation(spec as unknown as GameSpec, fix);
+  if (!ow && !shaped) buildAccusation(spec as unknown as GameSpec, fix);
+  if (!ow && !shaped) settleChoiceAfterWin(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (!ow) endEveryOption(spec as unknown as GameSpec, fix);
-  if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
+  if (!ow && !shaped) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   if (!ow) sourceNeededItems(spec as unknown as GameSpec, fix);
   if (!ow && a.sim === undefined) settleGifts(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
@@ -1140,7 +1148,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   placeFacts(spec as unknown as GameSpec, list(sk.facts).map((x) => ({ region: t.region.resolve(x.region), fact: str(x.fact) })), fix);
   if (!ow) placeReadings(spec as unknown as GameSpec, list(sk.readings).map((x) => ({ item: t.item.resolve(x.item), texts: arr(x.texts).map(str) })), fix);
   if (!ow) servedGiverRepeats(spec as unknown as GameSpec, fix);
-  settleHud(spec as unknown as GameSpec, { genre: a.axes.genre, mature: a.axes.mature, kit: a.axes.hud, stored: a.hud });
+  settleHud(spec as unknown as GameSpec, { genre: a.axes.genre, mature: a.axes.mature, kit: a.axes.hud, stored: a.hud !== undefined ? a.hud : a.idea?.concept ? madeHud(spec as unknown as GameSpec, a.idea.concept, a.axes.hud) : undefined });
   const built = parseSpec(spec);
   if (!ow && promisesPeace(built)) dropUnplaced(built, fix);
   settleFeel(built, a.feel, a.axes.handling);

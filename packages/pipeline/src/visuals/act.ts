@@ -25,7 +25,7 @@ const failedSprites = (run: Run) => {
 function baseInput(run: Run, job: AssetJob): BaseInput {
   const v = job.planView();
   const failed = failedSprites(run);
-  const off = run.host.env.PIPELINE_NO_IMAGES === "1";
+  const off = run.host.env.PIPELINE_NO_IMAGES === "1" || !!run.drawn;
   const late = run.notes.some((n) => n.startsWith("custom sprites skipped"));
   const noImageWhy = off ? "images are switched off for this job"
     : late ? "custom sprites were skipped: behind schedule"

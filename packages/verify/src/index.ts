@@ -78,3 +78,4 @@ export { ENEMY_ANSWERS, foeIn, mayWarn, plainTip, wrongAdvice } from "./advice";
 export { sameSentence } from "./slips";
 export { shieldHolder, callsToStep, looksPlural, several, tipShares, vaguePhaseBanners, wrongCounts, playerNames, overnamed, hasPlayerName, type WrongCount } from "./slips";
 export { cannotSpeak, foeKind, goalHurtsInnocent, GOAL_VERB, type FoeKind } from "./foes";
+export { builtVocab, namedVocab, type ReadyVocab } from "./ready";

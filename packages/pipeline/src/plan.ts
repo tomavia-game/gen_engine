@@ -16,6 +16,7 @@ import { storedContext } from "./context/stored";
 import { withReferenceBlock } from "./reference/block";
 import { intake } from "./stages/intake";
 import { isPlanState, type PlanState } from "./stages/plan-state";
+import { chooseConcept } from "./stages/concept";
 import { stageStory } from "./stages/story";
 import { RefusalError } from "./util/retry";
 import { clip } from "./util/text";
@@ -37,6 +38,7 @@ export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, 
     if (!check.ok) {
       return { ok: false, refusal: check.refusal ?? "That change can't be made here.", plan: gamePlanOf(before, run), state: before, cost: addCost(meter.total(), check.cost) };
     }
+    await chooseConcept(run, before.concept ?? null);
     const brief = await reviseBrief(run, before, changes);
     run.creatorNotes = [run.creatorNotes, ...changes.map((c) => `Change asked for: ${c}`)].filter(Boolean).join("\n");
     if (run.open) await run.progress("brief", "running", PLAN_PCT.story, { note: "Revising the story" });
@@ -49,6 +51,7 @@ export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, 
 
   let brief: BriefOut;
   try {
+    await chooseConcept(run);
     brief = await stageBrief(run);
   } catch (err) {
     if (err instanceof RefusalError) throw new PipelineError("This idea can't be made into a game here. Try a different one?");
@@ -58,7 +61,7 @@ export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, 
   if (run.open) await run.progress("brief", "running", PLAN_PCT.story, { note: "Writing the story" });
   const story = run.open ? await stageStory(run, brief) : null;
   await run.progress("brief", "done", PLAN_PCT.ready, { note: "Plan ready" });
-  const next: PlanState = { v: 1, intake: state, answers: input.answers ?? {}, ...(run.creatorNotes ? { notes: run.creatorNotes } : {}), brief, story, changes: [] };
+  const next: PlanState = { v: 1, intake: state, answers: input.answers ?? {}, ...(run.creatorNotes ? { notes: run.creatorNotes } : {}), brief, concept: run.concept ?? null, story, changes: [] };
   return { ok: true, plan: gamePlanOf(next, run), state: next, cost: meter.total() };
 }
 

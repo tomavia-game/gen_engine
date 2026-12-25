@@ -30,3 +30,4 @@ export * from "./shape";
 export * from "./living";
 export * from "./drawing";
 export * from "./fingerprint";
+export * from "./endingTuning";

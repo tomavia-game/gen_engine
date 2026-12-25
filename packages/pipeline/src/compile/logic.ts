@@ -1,5 +1,5 @@
 import {
-  ABILITIES, ACTIONS, CONDITIONS, CRIMES, GATE_KINDS, LIGHTING, MUSIC_MOODS, OBJECTIVES, POI_KINDS, QUEST_STAGES_MAX, TOOL_KINDS, TRIGGERS, VEHICLE_KINDS, WEATHER, WORLD_EVENTS, available,
+  ABILITIES, ACTIONS, CONDITIONS, CRIMES, GATE_KINDS, LIGHTING, MUSIC_MOODS, OBJECTIVES, POI_KINDS, QUEST_STAGES_MAX, TALLIES, TOOL_KINDS, TRIGGERS, VEHICLE_KINDS, WEATHER, WORLD_EVENTS, available,
   ids, type Action, type Cond, type Gate, type Objective, type View,
 } from "@gen/spec";
 import { abilityFor, isIn } from "./view";
@@ -28,6 +28,7 @@ export interface Tables {
   creature: IdTable;
   job: IdTable;
   property: IdTable;
+  scar: IdTable;
 }
 
 export interface Ctx {
@@ -62,10 +63,11 @@ export const newTables = (): Tables => ({
   creature: new IdTable("creature"),
   job: new IdTable("job"),
   property: new IdTable("property"),
+  scar: new IdTable("scar"),
 });
 
 type RefKind = keyof Tables | "flag" | "var" | "ability" | "mood" | "weather" | "lighting" | "none" | "any_enemy" | "enemy_or_boss" | "region_or_landmark" | "npc_or_object"
-  | "tool_kind" | "vehicle_kind" | "vehicle_or_kind" | "vehicle_or_enemy" | "crime" | "landmark_or_object" | "object_or_vehicle" | "world_event" | "discover" | "landmark_or_discover";
+  | "tool_kind" | "vehicle_kind" | "vehicle_or_kind" | "vehicle_or_enemy" | "crime" | "landmark_or_object" | "object_or_vehicle" | "world_event" | "discover" | "landmark_or_discover" | "tally";
 
 function eitherOf(first: IdTable, second: IdTable, r: string): string {
   return first.exact(r) || second.exact(r) || first.resolve(r, undefined, 0.6) || second.resolve(r) || first.resolve(r);
@@ -105,6 +107,8 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
       return ctx.t.vehicle.exact(r) || ctx.t.enemy.exact(r) || ctx.t.vehicle.resolve(r, undefined, 0.6) || ctx.t.enemy.resolve(r, undefined, 0.6) || ctx.t.vehicle.resolve(r) || ctx.t.enemy.resolve(r);
     case "crime":
       return pickKey([...CRIMES], r);
+    case "tally":
+      return pickKey(ids(TALLIES), r);
     case "world_event":
       return pickKey(available(WORLD_EVENTS), r);
     case "discover": {
@@ -152,15 +156,16 @@ const ACTION_REF: Record<string, RefKind> = {
   add_rep: "faction", give_vehicle: "vehicle", spawn_vehicle: "vehicle", unlock_recipe: "recipe", fail_quest: "quest",
   call: "npc", set_ending: "ending",
   recruit: "npc", world_event: "world_event", give_property: "property",
+  scar: "scar", regard: "npc",
 };
 const ACTION_OPTIONAL_REF: Record<string, RefKind> = { dismiss: "npc" };
 const ACTION_NEEDS_TEXT = new Set(["toast", "banner", "hint", "win", "lose", "call"]);
 const ACTION_N: Record<string, [number, number, number]> = {
   give_item: [1, 1, 99], take_item: [1, 1, 99], spawn_enemy: [1, 1, 8], heal: [50, 1, 100], hurt: [20, 1, 100],
   shake: [2, 1, 5], slow_time: [1, 0.2, 5], buff_enemies: [25, 1, 200], add_var: [1, -999, 999], set_var: [0, -9999, 9999],
-  add_wanted: [1, -5, 5], add_rep: [1, -3, 3], give_money: [1, -5, 5], spawn_vehicle: [1, 1, 4],
+  add_wanted: [1, -5, 5], add_rep: [1, -3, 3], regard: [1, -3, 3], give_money: [1, -5, 5], spawn_vehicle: [1, 1, 4],
 };
-const WHOLE_N = new Set(["add_wanted", "add_rep", "give_money", "spawn_vehicle", "set_time"]);
+const WHOLE_N = new Set(["regard", "add_wanted", "add_rep", "give_money", "spawn_vehicle", "set_time"]);
 
 export function normAction(a: unknown, ctx: Ctx, defaults: { winText?: string } = {}): Action | null {
   const x = (a ?? {}) as Record<string, unknown>;
@@ -204,7 +209,7 @@ const COND_REF: Record<string, RefKind> = {
   flag: "flag", var: "var", has_item: "item", quest: "quest", in_region: "region", has_ability: "ability",
   hp_pct: "none", chance: "none",
   rep: "faction", knows_recipe: "recipe", wanted: "none", hour: "none", night: "none",
-  owns: "property", act: "none",
+  owns: "property", act: "none", regard: "npc", scarred: "scar", tally: "tally",
 };
 const COND_OPTIONAL_REF: Record<string, RefKind> = { has_companion: "npc" };
 const COMPARE_OPS = ["eq", "ne", "lt", "le", "gt", "ge"];
@@ -234,6 +239,12 @@ export function normCond(c: unknown, ctx: Ctx): Cond | null {
       if (!COMPARE_OPS.includes(op)) op = "ge";
       n = test === "wanted" ? clamp(Math.round(n), 0, 5) : test === "hour" ? clamp(Math.round(n), 0, 23) : test === "act" ? clamp(Math.round(n), 1, 5) : clamp(Math.round(n), -100, 100);
       break;
+    case "tally":
+    case "regard":
+      if (!COMPARE_OPS.includes(op)) op = "ge";
+      n = test === "regard" ? clamp(Math.round(n), -3, 3) : clamp(Math.round(n), 0, 9999);
+      break;
+    case "scarred":
     case "flag":
     case "in_region":
     case "has_ability":
@@ -294,6 +305,8 @@ const TRIGGER_REF: Record<string, { kind: RefKind; required: boolean }> = {
   mission_failed: { kind: "quest", required: false },
   rep_reached: { kind: "faction", required: true },
   tamed: { kind: "creature", required: false },
+  scarred: { kind: "scar", required: false },
+  regard_reached: { kind: "npc", required: true },
   job_done: { kind: "job", required: false },
   property_bought: { kind: "property", required: false },
   entered_building: { kind: "landmark", required: false },
@@ -315,6 +328,8 @@ export function normTrigger(on: unknown, ref: unknown, n: unknown, ctx: Ctx): { 
   if (kind === "time_of_day") nn = clamp(Math.round(nn), 0, 23);
   if (kind === "wanted_changed") nn = clamp(Math.round(nn), 0, 5);
   if (kind === "night_began" || kind === "day_began") nn = clamp(Math.round(nn), 0, 99);
+  if (kind === "regard_reached") nn = clamp(Math.round(nn), -3, 3);
+  if (kind === "power_used") nn = clamp(Math.round(nn), 0, 99);
   if (kind === "rep_reached") nn = clamp(Math.round(nn), -100, 100);
   return { on: kind, ref: r, n: nn };
 }
