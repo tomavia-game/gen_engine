@@ -1,5 +1,5 @@
 import {
-  CASE, SHAPE_FLAG, caseClueFlag, caseOf, heistKnowFlag, heistOf, heistOpenFlag, type CaseShape, type HeistShape, type DialogueView, type GameSpec, type SimState, type UiCommand,
+  CASE, SHAPE_FLAG, caseClueFlag, caseOf, clockLostFlag, clockOf, heistKnowFlag, heistOf, heistOpenFlag, momentsInOrder, type CaseShape, type ClockShape, type HeistShape, type DialogueView, type GameSpec, type SimState, type UiCommand,
 } from "@gen/spec";
 import type { Bot } from "./bot";
 import type { Brain } from "./brain";
@@ -10,6 +10,16 @@ export interface ShapeStyle {
   hasty?: boolean;
   allClues?: boolean;
   way?: string;
+  save?: readonly string[];
+  idleDays?: number;
+}
+
+export const CLOCK_WAIT = "let the clock run";
+export const clockWaits = (t: Task): boolean => t.kind === "hold" && t.why === CLOCK_WAIT;
+
+export function shapeWants(spec: GameSpec, style: ShapeStyle, flag: string): boolean {
+  const c = clockOf(spec);
+  return !!c && (c.keep.includes(flag) || c.moments.some((m) => m.saved === flag && (!style.save || style.save.includes(m.id))));
 }
 
 export function nearestTask(brain: Brain, tasks: readonly Task[]): Task | null {
@@ -84,9 +94,31 @@ function heistTask(brain: Brain, h: HeistShape, flag: string, depth: number, why
   return null;
 }
 
+function clockTask(brain: Brain, c: ClockShape, flag: string, depth: number, why: string): Task | null {
+  const v = brain.st.shape;
+  const at = brain.playerPos();
+  const wait: Task = { kind: "hold", area: brain.st.areaId, x: at.x, y: at.y, why: CLOCK_WAIT };
+  if (c.moments.some((m) => clockLostFlag(m.id) === flag)) return wait;
+  if (flag !== SHAPE_FLAG.clockOver && flag !== SHAPE_FLAG.clockBroken) return null;
+  if (v?.kind === "clock" && v.round <= (brain.host.style.idleDays ?? 0)) return wait;
+  const want = brain.host.style.save;
+  const open = momentsInOrder(c).filter((m) => m.saved && !(v?.kind === "clock" && v.moments.some((x) => x.id === m.id && x.state !== "ahead")));
+  const order = want ? open.filter((m) => want.includes(m.id)).sort((a, b) => want.indexOf(a.id) - want.indexOf(b.id)) : open;
+  const learn = c.keep.filter((k) => !brain.st.flags[k] && !brain.has(k)).map((k) => ({ flag: k, why: `${why}: learn ${k}` }));
+  const saves = order.map((m) => ({ flag: m.saved, why: `${why}: in time for ${m.id}` }));
+  const lost = v?.kind === "clock" && v.moments.some((m) => m.state === "happened");
+  for (const x of lost ? [...learn, ...saves] : [...saves, ...learn]) {
+    const t = brain.spec.items.some((i) => i.id === x.flag) ? brain.acquire(x.flag, 1, depth + 1, x.why) : brain.setFlag(x.flag, depth + 1, x.why);
+    if (t.kind !== "stuck" && !clockWaits(t)) return t;
+  }
+  return wait;
+}
+
 export function shapeTask(brain: Brain, flag: string, depth: number, why: string): Task | null {
   const heist = heistOf(brain.spec);
   if (heist) return heistTask(brain, heist, flag, depth, why);
+  const clock = clockOf(brain.spec);
+  if (clock) return clockTask(brain, clock, flag, depth, why);
   const mystery = caseOf(brain.spec);
   if (mystery) {
     if (flag === SHAPE_FLAG.caseReady) return clueTask(brain, mystery, depth, why);
@@ -118,6 +150,7 @@ export function shapeCommand(bot: Bot): UiCommand | null {
   const v = bot.state.shape;
   if (!v) return null;
   if (v.kind === "heist") return chooseTheWay(bot);
+  if (v.kind === "clock") return v.mode === "loop" && clockWaits(bot.task) && v.moments.some((m) => m.state === "happened") ? { type: "begin_round" } : null;
   if (v.kind === "case") {
     return v.ready && v.here && !v.named && !unsure(caseOf(bot.spec)!, bot.state, bot.style) ? { type: "accuse", npc: suspect(bot) } : null;
   }

@@ -1,9 +1,9 @@
-import type { UiCommand } from "@gen/spec";
+import type { Cond, UiCommand } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
+import { conditionsHold } from "../../logic";
 import { endDialogue } from "../../logic/dialogue";
-import type { Plan } from "../../guide/plan";
-import type { Planner } from "../../guide/plan";
+import type { Plan, Planner } from "../../guide/plan";
 
 export interface Say {
   id: string;
@@ -66,4 +66,21 @@ export function cheapest(p: Planner, plans: readonly (Plan | null)[]): Plan | nu
 
 export function say(text: string, extra: string): string {
   return extra ? `${text.replace(/\s+$/, "")} ${extra}` : text;
+}
+
+export function wayToFlag(p: Planner, flag: string): Plan | null {
+  const plan = p.setFlag(flag);
+  if (plan) return plan;
+  const holds = (c: Cond) => conditionsHold(p.g, [c]);
+  for (const d of p.g.spec.dialogues)
+    for (const n of d.nodes)
+      for (const c of n.choices) {
+        if (!c.do.some((a) => a.do === "set_flag" && a.ref === flag)) continue;
+        const missing = c.if.filter((x) => !holds(x));
+        const need = missing[0];
+        if (!need || missing.length > 1) continue;
+        const first = need.test === "has_item" ? p.acquire(need.ref, Math.max(1, need.n)) : need.test === "flag" && need.op !== "not" ? p.setFlag(need.ref) : null;
+        if (first) return first;
+      }
+  return null;
 }

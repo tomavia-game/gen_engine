@@ -2,7 +2,7 @@ import { Flag, SIM_PICKUP_GATE, type Action, type Cond, type GameSpec, type Obje
 import { buildModel, type Model } from "../solver/model";
 import type { GateRef, Placement, WorldKnowledge } from "./knowledge";
 import type { Task } from "./types";
-import { shapeTask, type ShapeStyle } from "./shape";
+import { shapeTask, shapeWants, type ShapeStyle } from "./shape";
 
 export interface PlanHints {
   flags: Set<string>;
@@ -466,7 +466,7 @@ export class Brain {
 
   private actionScore(a: Action): number {
     switch (a.do) {
-      case "set_flag": return this.hints.flags.has(a.ref) ? 3 : -2;
+      case "set_flag": return this.hints.flags.has(a.ref) || shapeWants(this.spec, this.host.style, a.ref) ? 3 : -2;
       case "give_item": case "grant_ability": case "grant_upgrade": case "start_quest": case "heal": return 1;
       case "lose": case "hurt": return -5;
       default: return 0;

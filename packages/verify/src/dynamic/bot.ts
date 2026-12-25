@@ -6,7 +6,7 @@ import { createSim } from "@gen/sim";
 import { Brain, taskKey, type PlanHints } from "./brain";
 import { Combat } from "./combat";
 import { planDodge } from "./dodge";
-import { shapeChoice, shapeCommand, type ShapeStyle } from "./shape";
+import { clockWaits, shapeChoice, shapeCommand, type ShapeStyle } from "./shape";
 import type { GateRef } from "./knowledge";
 import { WorldKnowledge } from "./knowledge";
 import { TopNav, type DoorCell } from "./nav-top";
@@ -461,6 +461,14 @@ export class Bot {
         case "dialogue":
           if (e.state === "close") this.dirty = true;
           break;
+        case "shape":
+          this.say(`${e.what} ${e.id}: ${e.text}`);
+          this.progress();
+          if (e.what === "round" && this.spec.shape?.kind === "clock") {
+            this.consumed.clear();
+            this.failed.clear();
+          }
+          break;
         default:
           break;
       }
@@ -755,6 +763,7 @@ export class Bot {
       return null;
     }
     const task = this.task;
+    if (clockWaits(task)) this.progress();
     if (task.kind === "stuck") {
       if (this.stuckSince < 0) this.stuckSince = st.tick;
       if (st.tick - this.stuckSince > 5 * 60) return task.note || task.why;

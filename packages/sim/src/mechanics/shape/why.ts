@@ -8,9 +8,9 @@ import { tallyData, tallyOf } from "./tally";
 
 const NAMES_MOST = 3;
 
-function named(list: readonly string[], n: number): string {
+function named(list: readonly string[], n: number, thing = false): string {
   if (!list.length || list.length < n) return "";
-  const shown = list.slice(0, NAMES_MOST).map((x) => (/^the /i.test(x) ? `the${x.slice(3)}` : x));
+  const shown = list.slice(0, NAMES_MOST).map((x) => (/^the /i.test(x) ? `the${x.slice(3)}` : thing ? definite(x) : x));
   return list.length > NAMES_MOST ? `${shown.join(", ")} and ${list.length - NAMES_MOST} more` : listOf(shown);
 }
 
@@ -28,10 +28,14 @@ function tallyLine(g: Game, id: TallyId): string {
       return n ? `You helped ${named(names.helped, n) || `${n} ${n === 1 ? "person" : "people"}`}.` : "You helped nobody on the way.";
     case "harmed":
       return n ? `You did wrong by ${named(names.harmed, n) || `${n} ${n === 1 ? "person" : "people"}`}.` : "You did wrong by nobody.";
-    case "saved":
-      return n ? `You were in time for ${named(names.saved, n) || `${n} of the things that happened`}.` : "You were in time for nothing.";
-    case "lost":
-      return n ? `You were too late for ${named(names.lost, n) || `${n} of the things that happened`}.` : "You were too late for nothing.";
+    case "saved": {
+      const did = clockOf(g.spec) ? "stopped" : "saved";
+      return n ? `You ${did} ${named(names.saved, n, !!clockOf(g.spec)) || `${n} of the things that could be ${did}`}.` : `You ${did} nothing.`;
+    }
+    case "lost": {
+      const stop = clockOf(g.spec) ? "stop" : "save";
+      return n ? `You were too late to ${stop} ${named(names.lost, n, !!clockOf(g.spec)) || `${n} of the things that could be lost`}.` : "You were never too late.";
+    }
     case "seconds": {
       const m = Math.max(1, Math.round(n / 60));
       return `It took you ${m} ${m === 1 ? "minute" : "minutes"}.`;
@@ -78,9 +82,9 @@ function flagLine(g: Game, flag: string): string {
   if (intel) return `You found out about ${definite(intel.name)}.`;
   const clock = clockOf(g.spec);
   const kept = clock?.moments.find((m) => m.saved === flag || clockSavedFlag(m.id) === flag);
-  if (kept) return `You were in time for ${named([kept.name], 1)}.`;
+  if (kept) return tallyLine(g, "saved");
   const gone = clock?.moments.find((m) => clockLostFlag(m.id) === flag);
-  if (gone) return `You were too late for ${named([gone.name], 1)}.`;
+  if (gone) return tallyLine(g, "lost");
   const clue = caseOf(g.spec)?.clues.find((c) => caseClueFlag(c.id) === flag);
   if (clue) return `You found this clue: ${clue.name}.`;
   if (flag === SHAPE_FLAG.caseRight || flag === SHAPE_FLAG.caseNamed) return tallyLine(g, "right");
@@ -117,9 +121,16 @@ function condLine(g: Game, c: Cond): string {
     }
     case "regard":
       return regardLine(g, c.ref);
+    case "var":
+      return c.ref === CLOCK_DAY_VAR ? dayLine(g) : "";
     default:
       return "";
   }
+}
+
+function dayLine(g: Game): string {
+  const day = g.d.state.vars[CLOCK_DAY_VAR] ?? 1;
+  return day > 1 ? `It took you ${day} days.` : "You needed only one day.";
 }
 
 function regardLine(g: Game, npc: string): string {
@@ -137,8 +148,7 @@ function shapeLines(g: Game): string[] {
       return [way ? `You went in this way: ${way.name}.` : "", tallyLine(g, "alarms")];
     }
     case "clock": {
-      const day = g.d.state.vars[CLOCK_DAY_VAR] ?? 1;
-      if (s.mode === "loop") return [day > 1 ? `It took you ${day} days.` : "You needed only one day."];
+      if (s.mode === "loop") return [dayLine(g)];
       return [tallyOf(g, "saved") ? tallyLine(g, "saved") : "", tallyOf(g, "lost") ? tallyLine(g, "lost") : ""];
     }
     case "case":
