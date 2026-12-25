@@ -71,7 +71,7 @@ export function pieceOfStamp(spec: GameSpec, s: Stamp, e: Pick<SiteEnv, "role" |
   const n = powerNumbers(spec.signature!, "pour", e.twist === "faster");
   const pause = spec.signature!.limit === "cooldown" ? n.wait : 0.5;
   return {
-    kind: s.kind, role: e.role, w: s.w, up: s.ground, down: s.h - 1 - s.ground,
+    kind: s.kind, role: e.role, w: s.w, up: s.ground, down: s.h - 1 - s.ground, lingers: true,
     seconds(run) {
       let t = 0;
       let last = s.entry;

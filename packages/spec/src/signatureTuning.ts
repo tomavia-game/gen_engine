@@ -30,8 +30,8 @@ export const SIZE_TUNING = {
 export const SWITCH_REST = 0.12;
 
 export const SITE_TUNING = { goalReach: 0.9, trapped: 3.5, stuckHint: 25, blockedMargin: 1.5 } as const;
-export const DUEL_TUNING = { hp: [4, 5, 5, 6, 7] as Five, open: 2.6, speed: [2.2, 2.5, 2.9, 3.3, 3.7] as Five } as const;
-export const ESCAPE_TUNING = { grace: 2.5, gap: 6, slack: 1.9 } as const;
+export const DUEL_TUNING = { hp: [4, 5, 5, 6, 7] as Five, rounds: 4, open: 2.2, rest: 1.4, arm: 2, walk: 6, speed: [2.2, 2.5, 2.9, 3.3, 3.7] as Five, faster: 0.15 } as const;
+export const ESCAPE_TUNING = { grace: 2.5, gap: 6, slack: 1.9, wait: 1.4, shake: 0.12 } as const;
 
 const USES: Record<PowerId, readonly PowerUse[]> = {
   gravity_flip: ["tap", "hold"],

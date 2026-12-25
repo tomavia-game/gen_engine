@@ -1,7 +1,7 @@
 import { STUFF_DRESS, Stuff, Tile, dressFor, type Area, type StuffLink, type SubstanceId } from "@gen/spec";
 import type { Rng } from "../../rng";
 
-const SPACED = { exit: 3, start: 3, person: 2, object: 1.5, site: 1, edge: 3 } as const;
+const SPACED = { exit: 3, start: 3, person: 2, object: 1.5, site: 1, edge: 3, boss: 12 } as const;
 
 function quiet(area: Area): Uint8Array {
   const off = new Uint8Array(area.w * area.h);
@@ -13,6 +13,11 @@ function quiet(area: Area): Uint8Array {
   for (const p of Object.values(area.anchors)) round(p, SPACED.start);
   for (const s of area.spawns) if (s.kind === "npc") round(s, SPACED.person);
     else if (s.kind === "object") round(s, SPACED.object + (s.props?.w ?? 1) / 2);
+  for (const b of area.spawns) if (b.kind === "boss") {
+    const room = area.rooms.find((r) => r.id === b.room || (b.x >= r.rect.x && b.x < r.rect.x + r.rect.w && b.y >= r.rect.y && b.y <= r.rect.y + r.rect.h));
+    if (room) mark(room.rect.x, room.rect.y, room.rect.x + room.rect.w, room.rect.y + room.rect.h + 1);
+    round(b, SPACED.boss);
+  }
   for (const s of area.sites ?? []) mark(s.rect.x - SPACED.site, s.rect.y - SPACED.site, s.rect.x + s.rect.w + SPACED.site, s.rect.y + s.rect.h + SPACED.site);
   return off;
 }

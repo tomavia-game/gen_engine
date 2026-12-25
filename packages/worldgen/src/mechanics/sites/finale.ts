@@ -26,6 +26,8 @@ function duelRoom(spec: GameSpec, region: string, e: SiteEnv, foes: string[]): C
   const c = new Cut(e, foes.length > 1 ? "siege" : "duel");
   c.room(4);
   const h = 7;
+  const gate = c.hall(1);
+  c.thing("door", gate + 0.5, c.mid, c.side ? { w: 1, h: 4 } : { w: 1, h: 3 });
   const x = c.side ? c.hall(DUEL_ROOM, h) : c.w;
   if (!c.side) {
     c.block(x, -7, DUEL_ROOM - 6, 15, Tile.Empty);
@@ -54,7 +56,7 @@ function finalePieces(spec: GameSpec, region: string, kind: FinaleKind, rng: Rng
   };
   if (kind === "duel" || kind === "siege") {
     const e = siteEnv(spec, { power: s.power, region, role: "finale", rng: rng.fork("duel") });
-    const foes = e.fights ? duelFoes(spec, region, kind === "siege" ? 3 : 1) : [];
+    const foes = e.fights ? duelFoes(spec, region, kind === "siege" ? 2 : 1) : [];
     if (foes.length) {
       add(1);
       out.push(pieceOf(duelRoom(spec, region, e, foes)));
@@ -99,6 +101,9 @@ export function buildFinale(built: BuiltWorld, spec: GameSpec, seed: number, reg
   return area;
 }
 
+const waitingGap = (pieces: Piece[], run: number, speed: number): number =>
+  Math.max(0, ...pieces.map((p) => (p.lingers ? Math.ceil(speed * p.seconds(run) * ESCAPE_TUNING.wait) : 0)));
+
 function addChase(area: Area, spec: GameSpec, pieces: Piece[]): void {
   const side = area.view === "side";
   const start = area.anchors.start!;
@@ -107,5 +112,8 @@ function addChase(area: Area, spec: GameSpec, pieces: Piece[]): void {
   const seconds = pieces.reduce((t, p) => t + p.seconds(run), 0) * ESCAPE_TUNING.slack;
   const from = side ? start.x - ESCAPE_TUNING.gap : start.y + ESCAPE_TUNING.gap;
   const to = side ? end.x : end.y;
-  area.sites![0]!.chase = { axis: side ? "x" : "y", from, to, speed: Math.round((Math.abs(to - from) / seconds) * 100) / 100 };
+  const speed = Math.round((Math.abs(to - from) / seconds) * 100) / 100;
+  const chase = { axis: side ? "x" as const : "y" as const, from, to, speed };
+  const gap = waitingGap(pieces, run, speed);
+  area.sites![0]!.chase = gap > ESCAPE_TUNING.gap ? { ...chase, from: side ? start.x - gap : start.y + gap, gap } : chase;
 }

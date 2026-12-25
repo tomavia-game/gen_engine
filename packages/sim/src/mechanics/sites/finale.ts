@@ -1,11 +1,12 @@
-import { ESCAPE_TUNING, type Site } from "@gen/spec";
+import { ESCAPE_TUNING, Tile, type Site, type SiteChase } from "@gen/spec";
+import { memory } from "../../area";
 import { hurtPlayer } from "../../combat/damage";
 import type { Game } from "../../game";
 import { endGame, requestTransition } from "../../modes";
 import { hazardDamage } from "../../stats";
 import { timeStopped } from "../power/time";
 import { currentSite, sitesData } from "./state";
-import { putBack } from "./back";
+import { putBack, repaint } from "./back";
 
 export const finaleArea = (g: Game): string => {
   for (const id in g.world.areas) if (g.world.areas[id]!.sites?.some((s) => s.role === "finale")) return id;
@@ -38,7 +39,9 @@ export function finaleTick(g: Game): void {
   if (f.state === "wait") {
     if (g.area.id !== to) return requestTransition(g, to, "start");
     f.state = "in";
-    const b = FINALE_BANNER[g.spec.signature!.finale]!;
+    const kind = g.spec.signature!.finale;
+    const fought = g.area.sites!.some((x) => x.duel);
+    const b = FINALE_BANNER[(kind === "duel" || kind === "siege") && !fought ? "mastery" : kind]!;
     g.emit({ t: "banner", text: b.text, sub: b.sub.replace("{name}", g.spec.signature!.name) });
   }
   if (g.area.id !== to || !g.player.alive) return;
@@ -50,16 +53,18 @@ export function finaleTick(g: Game): void {
 
 export function chaseTick(g: Game): void {
   const d = sitesData(g);
-  const lead = g.area.sites?.find((s) => s.chase);
+  const lead = chaseOf(g);
   if (!lead?.chase || !g.player.alive) return;
   const c = lead.chase;
   const toward = c.to >= c.from ? 1 : -1;
-  if (d.front === null) return startFront(g, c.from);
+  if (d.front === null) return startFront(g, c.from, c);
   if (!g.area.sites!.some((s) => !d.solved.includes(`${g.area.id}/${s.id}`))) return;
   if (timeStopped(g)) return;
   d.frontT += g.dt;
   if (d.frontT < ESCAPE_TUNING.grace) return;
+  const was = d.front;
   d.front += c.speed * toward * g.dt;
+  if (Math.floor(was) !== Math.floor(d.front)) fallAway(g, c, d.front);
   const at = c.axis === "x" ? g.player.x : g.player.y;
   if ((d.front - at) * toward < 0) return;
   hurtPlayer(g, hazardDamage(g.spec, g.d.state.player.maxHp, g.balance), { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
@@ -67,13 +72,45 @@ export function chaseTick(g: Game): void {
   const here = currentSite(g, 1) ?? lead;
   putBack(g, here);
   const entry = here.entry!;
-  startFront(g, (c.axis === "x" ? entry.x : entry.y) - toward * ESCAPE_TUNING.gap);
+  startFront(g, (c.axis === "x" ? entry.x : entry.y) - toward * (c.gap ?? ESCAPE_TUNING.gap), c);
 }
 
-export function startFront(g: Game, at: number): void {
+const lineOf = (g: Game, c: SiteChase, at: number): number[] => {
+  const { w, h } = g.area;
+  const k = Math.floor(at);
+  if (k < 1 || k >= (c.axis === "x" ? w : h) - 1) return [];
+  return Array.from({ length: c.axis === "x" ? h : w }, (_, j) => (c.axis === "x" ? j * w + k : k * w + j));
+};
+
+function fallAway(g: Game, c: SiteChase, at: number): void {
+  const mem = memory(g, g.area.id).tiles;
+  const gone = g.side ? Tile.Empty : Tile.Pit;
+  const cells = lineOf(g, c, at);
+  for (const i of cells) mem[i] = g.grid.tiles[i] = gone;
+  if (!cells.length) return;
+  g.grid.touch();
+  g.shake(ESCAPE_TUNING.shake);
+  const k = Math.floor(at) + 0.5;
+  const p = g.player;
+  g.emit({ t: "object", id: 0, ref: "tile", type: "breakable", state: "break", x: c.axis === "x" ? k : p.x, y: c.axis === "x" ? p.y : k });
+}
+
+export function startFront(g: Game, at: number, c: SiteChase): void {
   const d = sitesData(g);
   d.front = at;
   d.frontT = 0;
+  const mem = memory(g, g.area.id).tiles;
+  const toward = c.to >= c.from ? 1 : -1;
+  let any = false;
+  for (let k = Math.floor(at) + toward; k > 0 && k < (c.axis === "x" ? g.area.w : g.area.h); k += toward)
+    for (const i of lineOf(g, c, k)) if (mem[i] !== undefined) {
+      delete mem[i];
+      g.grid.tiles[i] = g.area.tiles[i]!;
+      any = true;
+    }
+  if (!any) return;
+  g.grid.touch();
+  repaint(g);
 }
 
 export const chaseOf = (g: Game): Site | undefined => g.area.sites?.find((s) => s.chase);

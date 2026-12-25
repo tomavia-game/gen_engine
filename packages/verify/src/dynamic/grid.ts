@@ -22,6 +22,7 @@ export class LiveGrid {
   readonly w: number;
   readonly h: number;
   readonly t: Uint8Array;
+  readonly ahead = new Set<number>();
   constructor(readonly area: Area, sim: Sim) {
     this.w = area.w;
     this.h = area.h;
@@ -39,7 +40,10 @@ export class LiveGrid {
     for (const s of unpassed(area, sim)) {
       if (s.power === "pour" && me && inSite(area, s, me.x, me.y)) continue;
       for (let y = s.rect.y; y < s.rect.y + s.rect.h; y++)
-        for (let x = s.rect.x; x < s.rect.x + s.rect.w; x++) this.t[y * this.w + x] = area.tiles[y * this.w + x]!;
+        for (let x = s.rect.x; x < s.rect.x + s.rect.w; x++) {
+          this.t[y * this.w + x] = area.tiles[y * this.w + x]!;
+          this.ahead.add(y * this.w + x);
+        }
     }
   }
   private stuffIn(sim: Sim): void {

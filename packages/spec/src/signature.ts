@@ -145,6 +145,7 @@ export interface SiteChase {
   from: number;
   to: number;
   speed: number;
+  gap?: number;
 }
 
 export interface SiteDuel {

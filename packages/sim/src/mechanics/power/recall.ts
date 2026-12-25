@@ -49,6 +49,7 @@ function snap(c: PowerContext): boolean {
   const p = g.player;
   const m = markAt(g, d);
   if (!m || Math.hypot(m.x - p.x, m.y - p.y) < 1) return false;
+  d.bag.from = [r2(p.x), r2(p.y)];
   p.x = m.x;
   p.y = m.y;
   p.vx = p.vy = 0;
@@ -98,3 +99,8 @@ registerPower({
 });
 
 export const recallMark = (g: Game, d: PowerData) => markAt(g, d);
+
+export const recalledFrom = (d: PowerData): { x: number; y: number } | null => {
+  const at = d.power === "recall" ? (d.bag.from as number[] | undefined) : undefined;
+  return at ? { x: at[0]!, y: at[1]! } : null;
+};

@@ -71,7 +71,7 @@ export class TopNav {
 
   private cost(i: number, gates: "open" | "any"): number {
     const t = this.grid.t[i]!;
-    if (this.heat && heat(this.heat, i)) return this.brave ? HOT_COST : Infinity;
+    if (this.heat && !this.grid.ahead.has(i) && heat(this.heat, i)) return this.brave ? HOT_COST : Infinity;
     const door = this.doorCells.get(i);
     if (door) {
       if (t !== Tile.Solid) return 1;

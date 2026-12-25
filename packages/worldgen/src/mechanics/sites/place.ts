@@ -9,6 +9,7 @@ export interface Piece {
   w: number;
   up: number;
   down: number;
+  lingers?: boolean;
   seconds(run: number): number;
   place(area: Area, frame: Frame, at: number, id: string): Site;
 }

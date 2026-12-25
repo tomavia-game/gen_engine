@@ -1,4 +1,4 @@
-import { Button, Flag, NO_INPUT, STUFF_LIVE, Tile, type InputFrame, type Sim, type Site, type SiteStep, type StuffView } from "@gen/spec";
+import { Button, Flag, NO_INPUT, STUFF_LIVE, Tile, type InputFrame, type Sim, type SimEvent, type Site, type SiteStep, type StuffView } from "@gen/spec";
 import type { Bot } from "./bot";
 import type { LiveGrid } from "./grid";
 
@@ -48,6 +48,9 @@ const standsAt = (bot: Bot, g: LiveGrid, x: number, y: number): boolean => {
   const floor = g.at(cx, Math.round(y));
   return floor === Tile.Solid || floor === Tile.OneWay || floor === Tile.Breakable;
 };
+
+export const burnedIn = (events: readonly SimEvent[], player: number): boolean =>
+  events.some((e) => e.t === "hit" && e.target === player && e.source === 0 && (e.element === "fire" || e.element === "shock"));
 
 export function fleeStuff(bot: Bot): InputFrame | null {
   if (!stuffOf(bot.sim)) return null;

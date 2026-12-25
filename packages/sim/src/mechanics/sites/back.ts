@@ -1,13 +1,21 @@
 import type { Site } from "@gen/spec";
 import type { Game } from "../../game";
-import { paintSites } from "./state";
-import { removeSite, spawnSite } from "./spawn";
+import { powerData } from "../power/core";
+import { hasPhases, paintPhase } from "../power/phase";
+import { openSites, paintSites } from "./state";
+import { removeSite, restoreSite, spawnSite } from "./spawn";
 
 export function resetSite(g: Game, s: Site): void {
   removeSite(g, s);
   g.compact();
   paintSites(g);
   spawnSite(g, s);
+}
+
+export function repaint(g: Game): void {
+  paintSites(g);
+  if (hasPhases(g)) paintPhase(g, powerData(g).on);
+  for (const s of openSites(g)) restoreSite(g, s);
 }
 
 export function putBack(g: Game, s: Site): void {

@@ -145,6 +145,9 @@ export class Bot {
   private prevButtons = 0;
   private trialDepth = 0;
   private trialEvents: SimEvent[] = [];
+  get trialLog(): readonly SimEvent[] {
+    return this.trialEvents;
+  }
   private meCache: EntityView | null = null;
   private meTick = -1;
   private lastAcc = { tick: 0, dmg: 0, deaths: 0 };

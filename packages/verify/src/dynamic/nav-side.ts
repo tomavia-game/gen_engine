@@ -3,7 +3,7 @@ import type { Bot } from "./bot";
 import { EnvelopeMemo } from "./envelope";
 import { AStar, LiveGrid } from "./grid";
 import type { GateRef } from "./knowledge";
-import { hotAhead, stuffOf } from "./stuff";
+import { burnedIn, hotAhead, stuffOf } from "./stuff";
 import type { Drive } from "./types";
 
 interface Seg {
@@ -797,9 +797,8 @@ export class SideNav {
         }
       }
       const ok = bot.trial(() => {
-        const hurt = bot.state.stats.damageTaken;
         if (!this.runMacro(m, from, to, goalX, later)) return false;
-        if (!stuffy || bot.state.stats.damageTaken === hurt) return true;
+        if (!stuffy || !burnedIn(bot.trialLog, bot.me().id)) return true;
         burned = true;
         return false;
       });
