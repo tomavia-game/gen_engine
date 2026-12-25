@@ -7,6 +7,7 @@ import { blocks, MASK } from "../world/grid";
 import { spawnShot, type ShotOpts } from "../combat/projectiles";
 import { hurtPlayer } from "../combat/damage";
 import { angDiff } from "../math";
+import { mechHides } from "../mechanics/systems";
 
 export function sense(e: Entity, g: Game): void {
   const p = g.player;
@@ -21,7 +22,7 @@ export function sense(e: Entity, g: Game): void {
     return;
   }
   if ((g.d.state.tick + e.id) % 6 === 0 || e.ai.see === undefined) {
-    e.ai.see = e.ai.pdist < 24 && g.grid.los(ex, ey, p.x, py, MASK.projectile);
+    e.ai.see = e.ai.pdist < 24 && g.grid.los(ex, ey, p.x, py, MASK.projectile) && !mechHides(g, e, ex, ey, p.x, py);
   }
 }
 

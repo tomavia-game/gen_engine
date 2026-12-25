@@ -151,11 +151,27 @@ export interface StuffView {
   rev: number;
   w: number;
   h: number;
-  kind: number[];
-  fire: number[];
-  charge: number[];
-  smoke: number[];
+  kind: ArrayLike<number>;
+  fire: ArrayLike<number>;
+  charge: ArrayLike<number>;
+  smoke: ArrayLike<number>;
+  level: ArrayLike<number>;
+  amount: ArrayLike<number>;
+  under: ArrayLike<number>;
+  tiles: ArrayLike<number>;
 }
+
+export const STUFF_LIVE = 64;
+
+export type StuffLink =
+  | { kind: "wire"; from: number[]; cells: number[] }
+  | { kind: "hang"; from: number[]; cells: number[] }
+  | { kind: "brittle"; cells: number[] }
+  | { kind: "channel"; cells: number[] }
+  | { kind: "over"; cells: number[]; tile: number }
+  | { kind: "flame"; cells: number[] }
+  | { kind: "spark"; cells: number[]; every: number }
+  | { kind: "spring"; cells: number[]; every: number };
 
 export interface SignatureProof {
   uses: number;
