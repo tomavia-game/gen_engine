@@ -1,4 +1,5 @@
 import type { SubstanceId } from "./signature";
+import type { BiomeId } from "./vocab";
 import { Stuff } from "./signature";
 
 export const STUFF = {
@@ -89,3 +90,38 @@ export const POUR_HAND = { assist: 0.62, streamEvery: 0.14, streamShare: 0.4 } a
 export const POUR_FOE = { oneIn: 2, every: 4.2, tell: 0.8, near: 2.2, far: 7.5, damage: 0.6 } as const;
 
 export const POUR_STRENGTH: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 0.75, 2: 0.88, 3: 1, 4: 1.15, 5: 1.3 };
+
+export const STUFF_DRESS = { most: 14, topEvery: 170, sideEvery: 24, platforms: 0.6, ponds: 10, arrivals: 6 } as const;
+
+type Dressing = readonly [kind: number, weight: number];
+
+const { Brush, Timber, Oil, Water, Metal } = Stuff;
+const GREEN: readonly Dressing[] = [[Brush, 5], [Timber, 1], [Water, 2]];
+const WET: readonly Dressing[] = [[Water, 5], [Brush, 2], [Metal, 1], [Oil, 1]];
+const STEEL: readonly Dressing[] = [[Metal, 5], [Oil, 2], [Water, 2]];
+const STONE: readonly Dressing[] = [[Brush, 2], [Timber, 2], [Oil, 1], [Water, 1], [Metal, 1]];
+const ROCK: readonly Dressing[] = [[Water, 3], [Metal, 2], [Brush, 1]];
+
+const DRESS: Record<BiomeId, readonly Dressing[]> = {
+  forest: GREEN, meadow: GREEN, autumn_woods: GREEN, jungle: GREEN, farm: GREEN, village: GREEN, suburbs: GREEN, haunted: GREEN, sky_islands: GREEN, alien: GREEN, candyland: GREEN,
+  swamp: WET, beach: WET, sewer: WET, underwater: WET, harbor: WET,
+  factory: STEEL, lab: STEEL, space_station: STEEL, downtown: STEEL, city: STEEL,
+  library: STONE, castle: STONE, dungeon: STONE, crypt: STONE, temple: STONE, ruins: STONE, desert: STONE,
+  snow: ROCK, mountain: ROCK, cave: ROCK, crystal_cave: ROCK, volcano: [[Metal, 3], [Oil, 3], [Brush, 1]],
+};
+
+const ANSWERS: Record<SubstanceId, Partial<Record<number, number>>> = {
+  fire: { [Brush]: 3, [Timber]: 3, [Oil]: 2, [Metal]: 0.2, [Water]: 0.6 },
+  water: { [Metal]: 1, [Oil]: 1, [Water]: 0.4 },
+  cold: { [Water]: 5, [Metal]: 0.2, [Oil]: 0.4 },
+  charge: { [Metal]: 4, [Water]: 3, [Oil]: 1.5 },
+  smoke: {},
+  oil: { [Brush]: 2, [Timber]: 1.5, [Oil]: 2 },
+};
+
+export function dressFor(biome: string, substances: readonly SubstanceId[]): Dressing[] {
+  const base = DRESS[biome as BiomeId] ?? STONE;
+  const own = new Map(base);
+  for (const s of substances) for (const [k, n] of Object.entries(ANSWERS[s])) if (n! > 1.5 && !own.has(Number(k))) own.set(Number(k), 1);
+  return [...own].map(([k, n]) => [k, n * Math.max(...substances.map((s) => ANSWERS[s][k] ?? 1))] as const);
+}

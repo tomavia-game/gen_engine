@@ -61,10 +61,12 @@ export function hurtBodies(g: Game, f: StuffField): void {
 
 export function pushedOut(g: Game): void {
   const p = g.player;
+  const site = g.area.sites?.find((s) => s.entry && s.power === "pour" && p.x >= s.rect.x && p.x < s.rect.x + s.rect.w && p.y > s.rect.y && p.y <= s.rect.y + s.rect.h);
+  const to = site?.entry ?? { x: g.d.pl.safeX, y: g.d.pl.safeY };
   hurtPlayer(g, baseHurt(g), { source: 0, element: "none", kb: 0, dirX: 0, dirY: 0, kind: "hazard" });
   if (!p.alive) return;
-  p.x = g.d.pl.safeX;
-  p.y = g.d.pl.safeY;
+  p.x = g.d.pl.safeX = to.x;
+  p.y = g.d.pl.safeY = to.y;
   p.vx = p.vy = 0;
   g.emit({ t: "respawn", x: p.x, y: p.y });
 }
