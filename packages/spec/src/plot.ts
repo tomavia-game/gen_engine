@@ -57,6 +57,7 @@ export function plotPeople(spec: GameSpec): Set<string> {
     const spoken = r.on === "interact" && people.has(r.ref) ? [`person:${r.ref}`] : [];
     add(r.do.flatMap(ofAction), [...from, ...spoken, ...r.if.flatMap(ofCond)]);
   }
+  for (const n of spec.npcs) if (n.memory?.gift) add([`item:${n.memory.gift}`, `opened:${n.memory.gift}`], [`person:${n.id}`]);
   for (const n of spec.npcs) for (const s of n.shop) add([`item:${s.item}`], [`person:${n.id}`]);
   for (const i of spec.items) if (i.kind === "ability") add([`ability:${i.ref}`], [`item:${i.id}`]);
   for (const o of spec.objects) add([...(o.flag ? [`flag:${o.flag}`] : []), ...(o.item ? [`item:${o.item}`] : [])], [`object:${o.id}`]);
@@ -82,4 +83,12 @@ export function plotPeople(spec: GameSpec): Set<string> {
       }
   }
   return new Set([...seen].filter((t) => t.startsWith("person:")).map((t) => t.slice(7)).filter((id) => people.has(id)));
+}
+
+export function questGiver(spec: GameSpec, quest: string): string {
+  const q = spec.quests.find((x) => x.id === quest);
+  if (q?.mission?.giver) return q.mission.giver;
+  const starts = (list: readonly { do: string; ref: string }[]) => list.some((a) => a.do === "start_quest" && a.ref === quest);
+  const talk = spec.dialogues.find((d) => d.nodes.some((n) => starts(n.do) || n.choices.some((c) => starts(c.do))));
+  return talk ? spec.npcs.find((n) => n.dialogue === talk.id)?.id ?? "" : "";
 }

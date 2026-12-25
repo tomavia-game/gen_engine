@@ -700,6 +700,7 @@ export const REGARD = {
   sight: 8,
   hostileNear: 6,
   priceTimes: { hates: 1.5, cold: 1.2, even: 1, warm: 0.9, loyal: 0.75 },
+  partingSeconds: 3,
   standHealPct: 50,
   standBelowPct: 40,
   standBehind: 2.5,

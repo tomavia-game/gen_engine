@@ -7,6 +7,7 @@ export interface Mechanic {
   order: number;
   on(spec: GameSpec): boolean;
   load?(g: Game, fromSave: boolean): void;
+  restore?(g: Game): void;
   prePlayer?(g: Game): void;
   postPlayer?(g: Game): void;
   frozen?(g: Game, e: Entity): boolean;
@@ -44,6 +45,10 @@ export function mechData<T extends object>(g: Game, id: string, init: () => T): 
 
 export function mechLoad(g: Game, fromSave: boolean): void {
   for (const m of g.mechanics) m.load?.(g, fromSave);
+}
+
+export function mechRestore(g: Game): void {
+  for (const m of g.mechanics) m.restore?.(g);
 }
 
 export function mechPrePlayer(g: Game): void {

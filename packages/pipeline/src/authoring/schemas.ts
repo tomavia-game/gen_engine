@@ -95,7 +95,7 @@ const action = (open = false) =>
   });
 const cond = (open = false) =>
   S.obj({
-    test: S.en(vocabFor(CONDITIONS, undefined, open)),
+    test: S.en(vocabFor(CONDITIONS, undefined, open).filter((k) => CONDITIONS[k]!.prompt !== false)),
     ref: S.str(),
     op: S.en(OPS),
     n: S.num(),

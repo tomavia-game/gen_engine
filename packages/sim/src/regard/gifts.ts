@@ -36,6 +36,19 @@ export function giveGift(g: Game, npc: string): void {
   else if (kind === "way") ACTION_IMPLS.open!(g, { do: "open", ref, n: 0, at: "", text: "" });
 }
 
+export function partingGift(g: Game): void {
+  if (g.d.state.mode !== "playing") return;
+  const people = data(g).people;
+  for (const id in people) {
+    const met = people[id]!.met;
+    if (met === undefined || g.d.playTime - met > REGARD.partingSeconds) continue;
+    const kind = giftDue(g, id);
+    if (!kind) continue;
+    giveGift(g, id);
+    g.emit({ t: "toast", text: `${npcOf(g, id)!.name}: ${GIFT_LINES[kind]}` });
+  }
+}
+
 const STANDS = "stands:";
 
 function placeBeside(g: Game): { x: number; y: number } {

@@ -4,7 +4,7 @@ import type { Game } from "../game";
 import { ACTION_IMPLS, COND_IMPLS, TRIGGER_IMPLS } from "../logic";
 import { registerMechanic, type Greeting } from "../mechanics/systems";
 import { blows, deliveries, hear, killed, mess, questDone, theft, wordBroken } from "./deeds";
-import { GIFT_LINES, giftDue, giveGift, standBy } from "./gifts";
+import { GIFT_LINES, giftDue, giveGift, partingGift, standBy } from "./gifts";
 import { data, inPlot, isBound, isGone, move, npcOf, person, regardOfNpc, regardOn, regardWord, REGARD_ID } from "./state";
 
 const marks = new WeakMap<Game, number>();
@@ -41,6 +41,7 @@ function greet(g: Game, id: string): Greeting | undefined {
   const gift = giftDue(g, id);
   const changed = p.greeted !== now;
   p.greeted = now;
+  p.met = g.d.playTime;
   if (gift) {
     giveGift(g, id);
     return { text: line ? `${line} ${GIFT_LINES[gift]}` : GIFT_LINES[gift], refuses: false };
@@ -76,6 +77,7 @@ registerMechanic({
     theft(g);
     deliveries(g);
     hear(g);
+    partingGift(g);
     leave(g);
     clearGone(g, false);
     standBy(g);

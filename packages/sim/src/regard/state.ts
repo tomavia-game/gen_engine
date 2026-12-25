@@ -10,6 +10,7 @@ export interface Person {
   gone: boolean;
   gift: "" | "given" | "stands" | "stood";
   last: Partial<Record<Deed, number>>;
+  met?: number;
 }
 
 export interface Word {

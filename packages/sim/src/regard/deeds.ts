@@ -1,4 +1,4 @@
-import { REGARD, Tile, type Deed } from "@gen/spec";
+import { REGARD, Tile, questGiver, type Deed } from "@gen/spec";
 import { memory } from "../area";
 import { overlap } from "../combat/damage";
 import { inShape } from "../combat/weapons";
@@ -114,23 +114,15 @@ export function killed(g: Game, enemy: string): void {
   for (const n of g.spec.npcs) if (n.faction === faction && minds(g, n.id, "killing")) did(g, n.id, "killing");
 }
 
-const asks = (g: Game, quest: string): string => {
-  const q = g.spec.quests.find((x) => x.id === quest);
-  if (q?.mission?.giver) return q.mission.giver;
-  const starts = (list: readonly { do: string; ref: string }[]) => list.some((a) => a.do === "start_quest" && a.ref === quest);
-  const talk = g.spec.dialogues.find((d) => d.nodes.some((n) => starts(n.do) || n.choices.some((c) => starts(c.do))));
-  return talk ? g.spec.npcs.find((n) => n.dialogue === talk.id)?.id ?? "" : "";
-};
-
 export function questDone(g: Game, quest: string): void {
-  const who = asks(g, quest);
+  const who = questGiver(g.spec, quest);
   if (!who) return;
   const brought = g.spec.quests.find((q) => q.id === quest)!.stages.some((s) => s.objective.type === "deliver" && s.objective.to === who);
   if (!brought) helped(g, who);
 }
 
 export function wordBroken(g: Game, quest: string): void {
-  const who = asks(g, quest);
+  const who = questGiver(g.spec, quest);
   if (who) did(g, who, "broken_word");
 }
 
