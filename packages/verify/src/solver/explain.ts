@@ -301,6 +301,7 @@ export class Explainer {
       case "recipe": return this.recipe(s.recipe);
       case "block": return this.mine(s.block);
       case "reward": return this.quest(s.quest);
+      case "gift": return this.npc(s.npc) ?? { steps: [`${s.npc} gives it only to a player they are loyal to, and nothing raises their regard that far`], cycle: false };
     }
   }
 
@@ -479,6 +480,7 @@ export function describeSource(s: Source): string {
     case "recipe": return `recipe ${s.recipe}`;
     case "block": return `mining ${s.block}`;
     case "reward": return `mission ${s.quest}'s reward`;
+    case "gift": return `${s.npc}'s gift`;
   }
 }
 
