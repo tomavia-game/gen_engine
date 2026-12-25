@@ -10,6 +10,8 @@ import { clockWaits, shapeChoice, shapeCommand, type ShapeStyle } from "./shape"
 import type { GateRef } from "./knowledge";
 import { WorldKnowledge } from "./knowledge";
 import { TopNav, type DoorCell } from "./nav-top";
+import { pourSiteHere } from "./grid";
+import { fleeStuff, stuffSignature } from "./stuff";
 import { SideNav } from "./nav-side";
 import { BotRng, SKILLS, type Skill, type SkillLevel } from "./skill";
 import type { Human, Moment } from "./human/human";
@@ -146,6 +148,9 @@ export class Bot {
   private prevButtons = 0;
   private trialDepth = 0;
   private trialEvents: SimEvent[] = [];
+  get trialLog(): readonly SimEvent[] {
+    return this.trialEvents;
+  }
   private meCache: EntityView | null = null;
   private meTick = -1;
   private lastAcc = { tick: 0, dmg: 0, deaths: 0 };
@@ -255,6 +260,8 @@ export class Bot {
     const info = this.doorInfo();
     let s = "";
     for (const c of info.list) s += this.sim.solidAt((c % this.area.w) + 0.5, Math.floor(c / this.area.w) + 0.5) ? "1" : "0";
+    s += stuffSignature(this.sim);
+    if (this.sites) s += pourSiteHere(this.area, this.sim);
     for (const e of this.sim.state.entities) if (e.variant === "push_block") s += `|${Math.floor(e.x)},${Math.floor(e.y)}`;
     const sites = this.sites?.passedHere();
     if (sites) s += `/${sites}`;
@@ -764,8 +771,9 @@ export class Bot {
     if (!this.turnsBack() && this.sites?.play()) return null;
     if (this.dirty || st.tick - this.taskT > 30) {
       const prevKey = taskKey(this.task);
-      const n = this.forced ? { task: this.forced, label: "forced" } : this.brain.next();
-      if (!this.forced) this.noteWant();
+      const own = this.sites?.task ?? this.forced;
+      const n = own ? { task: own, label: "forced" } : this.brain.next();
+      if (!own) this.noteWant();
       this.task = n.task;
       this.taskLabel = n.label;
       this.dirty = false;
@@ -775,6 +783,11 @@ export class Bot {
         this.say(`task ${this.task.kind}: ${this.task.why}${this.task.kind === "stuck" ? ` (${this.task.note})` : ""}`);
         this.best = { key: k, d: Infinity };
       }
+    }
+    const flee = fleeStuff(this);
+    if (flee) {
+      this.step(flee);
+      return null;
     }
     const order = this.spec.shape ? shapeCommand(this) : null;
     if (order) {

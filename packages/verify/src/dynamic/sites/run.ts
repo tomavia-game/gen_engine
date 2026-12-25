@@ -3,6 +3,8 @@ import type { Bot } from "../bot";
 import { duelInput } from "./duel";
 import { findLeap, leap } from "./jump";
 import { around, clearLine } from "./path";
+import { PourRunner } from "./pour";
+import type { Task } from "../types";
 
 export type SitePlayer = (bot: Bot, site: Site) => boolean;
 
@@ -44,9 +46,18 @@ export class SiteRunner {
   private slips = 0;
   private pauseUntil = -1;
   off = false;
+  asleep = false;
   uses = 0;
 
-  constructor(private readonly bot: Bot) {}
+  private readonly pours: PourRunner;
+
+  constructor(private readonly bot: Bot) {
+    this.pours = new PourRunner(bot, () => this.off);
+  }
+
+  get task(): Task | null {
+    return this.asleep ? null : this.pours.task;
+  }
 
   private get power(): PowerView {
     return this.bot.state.power!;
@@ -68,9 +79,12 @@ export class SiteRunner {
   }
 
   play(): boolean {
+    if (this.asleep) return false;
     const bot = this.bot;
     const s = this.power ? this.current() : undefined;
     this.settle();
+    const thrown = s?.power === "pour" && !s.duel;
+    if (!thrown) this.pours.leave();
     if (!s) {
       this.site = undefined;
       this.hold = false;
@@ -79,6 +93,11 @@ export class SiteRunner {
     const key = this.key(s);
     const t = this.tries.get(key) ?? { id: s.id, kind: s.kind, role: s.role, region: bot.know.regionOf(bot.state.areaId), passed: false, behind: this.behind(s), tries: 1, seconds: 0, note: "" };
     this.tries.set(key, t);
+    if (thrown) {
+      this.site = undefined;
+      this.hold = false;
+      return this.fend(s) || this.pours.play(s, t);
+    }
     if (this.site !== s) {
       this.site = s;
       this.relocate(s);
@@ -128,7 +147,7 @@ export class SiteRunner {
 
   private atRest(): boolean {
     const v = this.power;
-    return v.power === "recall" || v.use === "land" || v.use === "beat" || v.state === this.rest;
+    return v.power === "recall" || v.power === "pour" || v.use === "land" || v.use === "beat" || v.state === this.rest;
   }
 
   private fend(s: Site): boolean {

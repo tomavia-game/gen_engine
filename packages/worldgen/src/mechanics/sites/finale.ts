@@ -108,6 +108,9 @@ export function buildFinale(built: BuiltWorld, spec: GameSpec, seed: number, reg
   return area;
 }
 
+const waitingGap = (pieces: Piece[], run: number, speed: number): number =>
+  Math.max(0, ...pieces.map((p) => (p.lingers ? Math.ceil(speed * p.seconds(run) * ESCAPE_TUNING.wait) : 0)));
+
 function addChase(area: Area, spec: GameSpec, pieces: Piece[]): void {
   const side = area.view === "side";
   const start = area.anchors.start!;
@@ -116,5 +119,8 @@ function addChase(area: Area, spec: GameSpec, pieces: Piece[]): void {
   const seconds = pieces.reduce((t, p) => t + p.seconds(run), 0) * ESCAPE_TUNING.slack;
   const from = side ? start.x - ESCAPE_TUNING.gap : start.y + ESCAPE_TUNING.gap;
   const to = side ? end.x : end.y;
-  area.sites![0]!.chase = { axis: side ? "x" : "y", from, to, speed: Math.round((Math.abs(to - from) / seconds) * 100) / 100 };
+  const speed = Math.round((Math.abs(to - from) / seconds) * 100) / 100;
+  const chase = { axis: side ? "x" as const : "y" as const, from, to, speed };
+  const gap = waitingGap(pieces, run, speed);
+  area.sites![0]!.chase = gap > ESCAPE_TUNING.gap ? { ...chase, from: side ? start.x - gap : start.y + gap, gap } : chase;
 }

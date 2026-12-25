@@ -8,3 +8,7 @@ import "./shape/heist";
 import "./shape/clock";
 import "./shape/hold";
 import "./shape/endings";
+import { stuffMechanic } from "./stuff";
+import { registerMechanic } from "./systems";
+
+registerMechanic(stuffMechanic);

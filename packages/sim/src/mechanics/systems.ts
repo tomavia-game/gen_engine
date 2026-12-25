@@ -17,6 +17,7 @@ export interface Mechanic {
   ui?(g: Game, cmd: UiCommand): boolean;
   inject?(g: Game, inj: Injection): void;
   signal?(g: Game, type: string, ref: string, n: number): void;
+  hides?(g: Game, e: Entity, x0: number, y0: number, x1: number, y1: number): boolean;
   event?(g: Game, ev: SimEvent): void;
   holdEnd?(g: Game, result: "won" | "lost", text: string): boolean;
   guide?(g: Game): GuideView | undefined;
@@ -64,6 +65,11 @@ export function mechPostPlayer(g: Game): void {
 
 export function mechFrozen(g: Game, e: Entity): boolean {
   for (const m of g.mechanics) if (m.frozen?.(g, e)) return true;
+  return false;
+}
+
+export function mechHides(g: Game, e: Entity, x0: number, y0: number, x1: number, y1: number): boolean {
+  for (const m of g.mechanics) if (m.hides?.(g, e, x0, y0, x1, y1)) return true;
   return false;
 }
 

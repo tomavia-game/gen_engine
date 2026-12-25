@@ -88,10 +88,12 @@ function approach(area: Area, x: number, y: number): { x: number; y: number } {
 
 function standNear(area: Area, x: number, y: number): { x: number; y: number } {
   const side = area.view === "side";
+  const loose = new Set((area.sites ?? []).flatMap((s) => (s.cells ?? []).map(([i]) => i)));
   for (const d of [5, -5, 4, -4, 6, -6, 3, -3, 8, -8]) {
     const px = x + d;
     const cx = Math.floor(px);
     if (cx < 1 || cx >= area.w - 1) continue;
+    if ((side ? [Math.round(y), Math.round(y) - 1] : [Math.floor(y)]).some((r) => loose.has(r * area.w + cx))) continue;
     if (side) {
       const row = Math.round(y);
       const below = area.tiles[row * area.w + cx];
@@ -127,11 +129,18 @@ function standable(area: Area, x: number, y: number): boolean {
 
 const wayStart = (area: Area, exit: string) => (exit.startsWith("way_") ? area.anchors[`way:${exit.slice(4)}`] : undefined);
 
+const straight = <T extends { bot: Bot }>(made: T): T => {
+  if (made.bot.sites) made.bot.sites.asleep = true;
+  return made;
+};
+
 const endsTheGame = (spec: GameSpec, world: BuiltWorld, seed: number, at: Injection, hints: PlanHints) => {
   if (!spec.shape) return false;
   const { sim } = fresh(spec, world, seed, at, hints);
-  for (let i = 0; i < 60 && sim.state.mode === "playing"; i++) sim.step(NO_INPUT);
-  return sim.state.mode === "won";
+  const last = Object.values(world.areas).find((a) => a.id !== at.area && a.sites?.some((s) => s.role === "finale"))?.id;
+  const on = () => sim.state.mode === "playing" || (!!last && sim.state.mode === "transition");
+  for (let i = 0; i < (last ? 180 : 60) && on() && sim.state.areaId !== last; i++) sim.step(NO_INPUT);
+  return sim.state.mode === "won" || (!!last && sim.state.areaId === last);
 };
 
 export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, lim = INJECT_LIMITS, budgetEnd = Infinity): InjectResult {
@@ -204,11 +213,11 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       const task: Task = { kind: "go", area: e.toArea, x: 0, y: 0, r: 1e9, why: `leave through ${e.id}` };
       const base: Injection = { area: areaId, pos: start, godMode: true, clearEnemies: true };
       if (endsTheGame(spec, world, seed, { ...base, ...req }, hints)) continue;
-      const without = fresh(spec, world, seed, base, hints);
+      const without = straight(fresh(spec, world, seed, base, hints));
       without.sim.inject({ items: gate.kind === "key" || gate.kind === "items" ? { [gate.ref]: 0 } : undefined });
       without.bot.runUntil(() => left(without.sim), lim.gateSeconds, { kind: "go", area: areaId, x: e.rect.x + e.rect.w / 2, y: e.rect.y + e.rect.h / 2, r: 0.2, why: "walk into the exit" });
       const leaked = left(without.sim);
-      const withReq = fresh(spec, world, seed, { ...base, ...req }, hints);
+      const withReq = straight(fresh(spec, world, seed, { ...base, ...req }, hints));
       withReq.bot.runUntil(() => left(withReq.sim), lim.gateSeconds * 2, task);
       const opened = left(withReq.sim);
       const label = `${gate.kind} gate (${gate.ref}) on the exit from ${areaId} to ${e.toArea}`;

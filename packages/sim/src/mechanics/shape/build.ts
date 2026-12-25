@@ -15,6 +15,7 @@ export interface PadData {
 }
 
 export interface HoldData {
+  reached?: boolean;
   round: number;
   state: "build" | "attack" | "done";
   left: number;
