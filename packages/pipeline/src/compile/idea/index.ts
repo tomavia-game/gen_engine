@@ -1,6 +1,7 @@
-import type { GameSpec, View } from "@gen/spec";
+import { ACTIONS, type GameSpec, type View } from "@gen/spec";
 import type { IdeaParts } from "../../idea/parts";
 import type { Ctx } from "../logic";
+import { isIn } from "../view";
 import { endingsOf } from "./endings";
 import { late } from "./late";
 import { attachScars, memoryOf, registerScars, scarsOf } from "./living";
@@ -35,7 +36,7 @@ export function buildIdea(idea: IdeaSection, w: IdeaWorld, ctx: Ctx, o: { view: 
   const signature = signatureOf(c, parts, w, ctx, o.view, fix);
   const shape = shapeOf(c, parts, w, ctx, fix);
   const memory = memoryOf(parts, w, ctx);
-  const scars = parts.scars ? scarsOf(c, parts, ctx, fix) : undefined;
+  const scars = parts.scars && isIn(ACTIONS, "scar") ? scarsOf(c, parts, ctx, fix) : undefined;
   if (main) shapeQuest(shape, main, w, o.view, fix);
   const endings = parts.endings ? endingsOf(c, parts, { shape, power: !!signature, scars: (scars ?? []).map((s) => s.id), memory: Object.keys(memory ?? {}) }, w, ctx, fix) : undefined;
   return withFlags({

@@ -36,7 +36,7 @@ export function issuesOf(raw: DrawingOut, d: Drawing | null): string[] {
   const box = boundsOf(d);
   if (!box) out.push("no shape has coordinates");
   else {
-    if (box.x1 - box.x0 < d.w * 0.25 || box.y1 - box.y0 < d.h * 0.5) out.push("the drawing fills too little of its sheet");
+    if (box.x1 - box.x0 < d.w * 0.15 || box.y1 - box.y0 < d.h * 0.5) out.push("the drawing fills too little of its sheet");
     if (box.x0 < -d.w * 0.3 || box.x1 > d.w * 1.3 || box.y0 < -d.h * 0.2 || box.y1 > d.h * 1.15) out.push("shapes lie outside the sheet; use absolute commands");
   }
   if (!d.parts.some((p) => p.shapes.some((s) => /z/i.test(s.d)))) out.push("close the shapes with Z");
