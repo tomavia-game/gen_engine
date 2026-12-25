@@ -65,6 +65,7 @@ export interface ScarChange {
   tiles: [index: number, tile: number][];
   hide: string[];
   mat: [index: number, material: number][];
+  floor?: [index: number, material: number][];
   spawns: Spawn[];
   decor?: Decor[];
   hideDecor?: number[];
