@@ -40,7 +40,7 @@ export function isFleshVocab(table: Table, id: string): boolean {
   return FLESH.get(table)?.includes(id) ?? false;
 }
 
-export const DISABLED_ELSEWHERE: readonly string[] = ["neon", "tally", "regard", "scarred", "power_used", "regard_reached", "scar"];
+export const DISABLED_ELSEWHERE: readonly string[] = ["neon", "tally", "power_used"];
 
 const EXTRA = new Map<Table, readonly string[]>(OPEN_ADDITIONS);
 for (const t of OPEN_TABLES) EXTRA.set(t, ids(t).filter((id) => !isFleshVocab(t, id)));

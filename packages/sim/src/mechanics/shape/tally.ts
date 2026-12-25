@@ -1,4 +1,4 @@
-import { clockOf, type GameSpec, type TallyId } from "@gen/spec";
+import { clockOf, questGiver, type GameSpec, type TallyId } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { COND_IMPLS, compare } from "../../logic";
@@ -12,6 +12,7 @@ export interface TallyData {
   flags: string[];
 }
 
+const FELT = 2;
 const FLAG_NAMED = /^(helped|harmed|saved|lost)_(.+)$/;
 
 export const talliesOn = (spec: GameSpec): boolean => !spec.open && (!!spec.endings?.length || (!!spec.shape && spec.shape.kind !== "journey"));
@@ -61,14 +62,6 @@ function countFlag(g: Game, flag: string): void {
   addTally(g, m[1] as Named, 1, nameFor(g, m[2]!));
 }
 
-function giverOf(g: Game, quest: string): string {
-  for (const n of g.spec.npcs) {
-    const dlg = g.spec.dialogues.find((x) => x.id === n.dialogue);
-    if (dlg?.nodes.some((x) => [...x.do, ...x.choices.flatMap((c) => c.do)].some((a) => a.do === "start_quest" && a.ref === quest))) return n.name;
-  }
-  return "";
-}
-
 function countAlarms(g: Game): void {
   for (const e of g.d.state.entities as Entity[]) {
     if (e.kind !== "enemy" || !e.sight) continue;
@@ -92,12 +85,16 @@ registerMechanic({
   on: talliesOn,
   world: countAlarms,
   sync: syncTally,
-  signal(g, type, ref) {
+  signal(g, type, ref, n) {
     if (type === "flag_set") countFlag(g, ref);
+    else if (type === "regard_reached" && Math.abs(n) === FELT) countFlag(g, `${n > 0 ? "helped" : "harmed"}_${ref}`);
     else if (type === "power_used") addTally(g, "powers");
     else if (type === "quest_done") {
       const q = g.spec.quests.find((x) => x.id === ref);
-      if (q && !q.main) addTally(g, "helped", 1, giverOf(g, ref));
+      if (!q || q.main) return;
+      const who = questGiver(g.spec, ref);
+      if (who) countFlag(g, `helped_${who}`);
+      else addTally(g, "helped");
     }
   },
 });

@@ -1,3 +1,5 @@
+import "../regard";
+import "../scars";
 import "./shape/tally";
 import "./shape/case";
 import "./shape/heist";

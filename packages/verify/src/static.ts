@@ -22,6 +22,7 @@ import { checkUnneededAbilities } from "./unneeded";
 import { checkShieldElsewhere } from "./shield";
 import { checkRules } from "./rules";
 import { checkPlainTextRules, checkTextRules } from "./text";
+import { checkPeople, checkScarsUsed } from "./people";
 import { checkPromises } from "./promises";
 import { checkProgress } from "./progress";
 import { checkWinLose } from "./winlose";
@@ -71,6 +72,8 @@ export const CHECK_PASSES: Pass[] = [
   { name: "shield", run: checkShieldElsewhere },
   { name: "waves", run: checkWaves },
   { name: "rules", run: checkRules },
+  { name: "people", run: checkPeople },
+  { name: "scars", run: checkScarsUsed },
   { name: "open", run: checkOpen },
   { name: "fairness", run: checkFairness },
   { name: "winlose", run: checkWinLose },

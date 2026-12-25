@@ -289,8 +289,8 @@ export type ObjectiveType = keyof typeof OBJECTIVES;
 
 export const TRIGGERS = v({
   power_used: { desc: "The player uses the signature power. n = every n uses (0 = each).", enabled: false },
-  scarred: { desc: "A place changes for good. ref = lasting change id (empty = any).", enabled: false },
-  regard_reached: { desc: "NPC ref comes to feel n (-3..3) about the player, from either side.", enabled: false },
+  scarred: { desc: "A place changes for good. ref = lasting change id (empty = any).", prompt: false },
+  regard_reached: { desc: "NPC ref comes to feel n (-3..3) about the player, from either side.", prompt: false },
   game_start: { desc: "Once when play begins." },
   enter_region: { desc: "The player enters a region. ref = region id." },
   enter_landmark: { desc: "The player reaches a landmark. ref = landmark id." },
@@ -335,8 +335,8 @@ export type TriggerType = keyof typeof TRIGGERS;
 
 export const CONDITIONS = v({
   tally: { desc: "How the game was played so far: tally ref (deaths, kills, helped, harmed, saved, lost, powers, clues, alarms, built, right) compared to n with op.", prompt: false, reserve: true },
-  regard: { desc: "How NPC ref feels about the player, from -3 (hates) to 3 (loyal), compared to n with op.", enabled: false },
-  scarred: { desc: "Lasting change ref has happened (op 'is') or not (op 'not').", enabled: false },
+  regard: { desc: "How NPC ref feels about the player, from -3 (hates) to 3 (loyal), compared to n with op.", prompt: false },
+  scarred: { desc: "Lasting change ref has happened (op 'is') or not (op 'not').", prompt: false },
   flag: { desc: "Flag ref is set (op 'is') or not set (op 'not')." },
   var: { desc: "Variable ref compared to n with op." },
   has_item: { desc: "Count of item ref compared to n with op." },
@@ -358,8 +358,8 @@ export const CONDITIONS = v({
 export type ConditionType = keyof typeof CONDITIONS;
 
 export const ACTIONS = v({
-  scar: { desc: "Change a place for good: lasting change ref happens.", enabled: false },
-  regard: { desc: "NPC ref thinks better (n > 0) or worse (n < 0) of the player and remembers why. text = why, in a few plain words.", enabled: false },
+  scar: { desc: "Change a place for good: lasting change ref happens.", prompt: false },
+  regard: { desc: "NPC ref thinks better (n > 0) or worse (n < 0) of the player and remembers why. text = why, in a few plain words.", prompt: false },
   set_flag: { desc: "Set flag ref." },
   clear_flag: { desc: "Clear flag ref." },
   set_var: { desc: "Set variable ref to n." },

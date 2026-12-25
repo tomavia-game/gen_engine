@@ -282,7 +282,7 @@ describe("rules: actions", () => {
     const g = topGame();
     runActions(g, [{ do: "lose", ref: "", n: 0, at: "", text: "" }]);
     expect(g.state.mode).toBe("lost");
-    expect(Object.keys(ACTION_IMPLS).filter((id) => !OPEN_ACTION_IDS.has(id)).length).toBe(32);
+    expect(Object.keys(ACTION_IMPLS).filter((id) => !OPEN_ACTION_IDS.has(id)).length).toBe(34);
     for (const id of Object.keys(ACTION_IMPLS)) expect(ACTIONS[id as keyof typeof ACTIONS], id).toBeDefined();
   });
 });

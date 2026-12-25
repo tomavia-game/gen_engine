@@ -1,6 +1,6 @@
 import {
-  SHAPE_FLAG, caseClueFlag, caseNamedFlag, caseOf, clockLostFlag, clockOf, clockSavedFlag, heistKnowFlag, heistOf, heistOpenFlag, heistWayFlag, holdOf, momentsInOrder,
-  type Action, type CaseShape, type ClockShape, type HeistShape,
+  CLOCK_DAY_VAR, HOLD_ROUND_VAR, SHAPE_FLAG, caseClueFlag, caseNamedFlag, caseOf, clockLostFlag, clockOf, clockSavedFlag, heistKnowFlag, heistOf, heistOpenFlag, heistWayFlag, holdOf, momentsInOrder,
+  type Action, type CaseShape, type ClockShape, type GameSpec, type HeistShape,
 } from "@gen/spec";
 import type { Model } from "./model";
 import type { S } from "./state";
@@ -36,6 +36,24 @@ function heistBranches(e: ShapeHost, s: S, h: HeistShape): Branch[] {
   }));
 }
 
+const DAYS_MOST = 10;
+const asked = new WeakMap<GameSpec, number>();
+
+function lastDayAsked(spec: GameSpec): number {
+  let most = asked.get(spec);
+  if (most !== undefined) return most;
+  most = 0;
+  const walk = (v: unknown): void => {
+    if (!v || typeof v !== "object") return;
+    const o = v as { ref?: unknown; n?: unknown };
+    if (o.ref === CLOCK_DAY_VAR && typeof o.n === "number") most = Math.max(most!, Math.min(DAYS_MOST, o.n + 1));
+    Object.values(v).forEach(walk);
+  };
+  walk([spec.rules, spec.dialogues, spec.quests, spec.shape]);
+  asked.set(spec, most);
+  return most;
+}
+
 const savedNow = (s: S, m: ClockShape["moments"][number]) => !!m.saved && s.flags.has(m.saved);
 
 function clockEager(e: ShapeHost, s: S, c: ClockShape): Step | null {
@@ -49,7 +67,11 @@ function clockEager(e: ShapeHost, s: S, c: ClockShape): Step | null {
     for (const m of c.moments) x.used.delete(done(m.id));
     for (const f of x.flags) if (!c.keep.includes(f)) x.flags.delete(f);
     for (const f of [...x.used]) if (!f.startsWith("vr:")) x.used.delete(f);
+    const day = Math.min(lastDayAsked(e.m.spec), (x.vars.get(CLOCK_DAY_VAR) ?? 1) + 1);
     x.vars.clear();
+    if (day) x.vars.set(CLOCK_DAY_VAR, day);
+    x.regard.clear();
+    for (const id of x.scars) if (!c.keep.includes(id)) x.scars.delete(id);
     x.fired.clear();
     return e.fire(x, { on: "game_start" });
   };
@@ -99,5 +121,7 @@ export function shapeBranches(e: ShapeHost, s: S): Branch[] {
   if (mystery) return caseBranches(e, s, mystery);
   const hold = holdOf(e.m.spec);
   if (!hold || s.flags.has(SHAPE_FLAG.holdDone) || !s.regions.has(hold.region)) return [];
-  return [{ label: "hold out through every attack", run: flagged(e, [SHAPE_FLAG.holdDone]) }];
+  const round = s.vars.get(HOLD_ROUND_VAR) ?? 1;
+  if (round >= hold.rounds) return [{ label: "hold out through the last attack", run: flagged(e, [SHAPE_FLAG.holdDone]) }];
+  return [{ label: `hold out through attack ${round}`, run: (x) => { x.vars.set(HOLD_ROUND_VAR, round + 1); return [x]; } }];
 }

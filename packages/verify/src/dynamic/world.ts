@@ -1,5 +1,5 @@
 import { ECONOMY, PROPERTY, type BuiltWorld, type GameSpec, type Issue, type Spawn } from "@gen/spec";
-import { checkWorld, islandsJoined, type CheckIssue } from "@gen/worldgen";
+import { checkScars, checkWorld, islandsJoined, type CheckIssue } from "@gen/worldgen";
 import type { StageContext, VerifyStage } from "../pipeline";
 import { countWorld, type CountResult, type ReachCache, type Shortfall } from "./count";
 import { dyn, issue, planHints, timed, worldFor } from "./shared";
@@ -178,6 +178,11 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
     }
     issues.push(issue("world.check", ri >= 0 ? `regions[${ri}]` : "", `${tag}The world check flags ${ci.kind} in ${ci.area}: ${ci.what}.`,
       `Usually a generator limit; if a playtest also stalls there, simplify the beats of ${ci.area} near that spot.`));
+  }
+  for (const ci of checkScars(spec, world)) {
+    const ri = spec.regions.findIndex((r) => r.id === ci.area);
+    issues.push(issue("world.scar_breaks", ri >= 0 ? `regions[${ri}]` : "", `${tag}A lasting change breaks ${ci.area}: ${ci.what}.`,
+      "A world generator fault, not the spec's: build again on another seed, and report it if it stays."));
   }
   issues.push(...placementIssues(spec, world, tag));
   for (const j of islandsJoined(spec, world)) {

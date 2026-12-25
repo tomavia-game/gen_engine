@@ -303,6 +303,7 @@ export class Brain {
           const npc = this.model.ix.dialogueOwners.get(s.home.dialogue)?.[0];
           if (npc && !this.recentlyFailed(`talk-for:${npc}:${item}`)) return this.talkTo(npc, `${why}: ask ${npc}`, depth + 1);
         }
+        if (s.type === "gift" && !this.recentlyFailed(`talk-for:${s.npc}:${item}`)) return this.talkTo(s.npc, `${why}: ask ${s.npc}`, depth + 1);
         if (s.type === "shop") {
           const price = s.price;
           const cur = this.spec.progression.currency;

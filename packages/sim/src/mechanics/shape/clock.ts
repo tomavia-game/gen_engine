@@ -9,6 +9,8 @@ import { requestTransition } from "../../modes";
 import { FLAG_GUIDES } from "../../guide/registry";
 import type { Plan, Planner } from "../../guide/plan";
 import { definite } from "../../guide/words";
+import { forgetAll } from "../../regard";
+import { unscar } from "../../scars";
 import { mechData, registerMechanic } from "../systems";
 import { addTally, setTally, tallyData } from "./tally";
 import { planCost, say, wayToFlag } from "./talk";
@@ -78,6 +80,8 @@ function newDay(g: Game, c: ClockShape): void {
   d.delivered = {};
   d.buffs = {};
   d.wave = null;
+  unscar(g, kept);
+  forgetAll(g);
   d.quests = d.quests.map((q) => (g.spec.quests.find((x) => x.id === q.id)?.main ? q : { id: q.id, state: "inactive", stage: 0, progress: 0, timer: 0, base: 0 }));
   const t = tallyData(g);
   t.names.saved = [];

@@ -1,4 +1,4 @@
-import type { Action, GameSpec, Rule } from "@gen/spec";
+import { shapeVars, type Action, type GameSpec, type Rule } from "@gen/spec";
 import type { Ctx } from "./context";
 import { flagUses } from "./dialogue";
 import { usedEnemies } from "./structure";
@@ -9,7 +9,7 @@ const HAZARDS = new Set(["spikes", "saw", "flame_jet", "crusher", "laser_gate", 
 export function checkRules(ctx: Ctx): void {
   const { spec, ix } = ctx;
   const flagsSet = new Set(flagUses(spec).sets.map((s) => s.flag));
-  const varsSet = new Set<string>();
+  const varsSet = new Set<string>(shapeVars(spec));
   forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "set_var" || a.do === "add_var") varsSet.add(a.ref); }));
   const enemies = usedEnemies(spec);
 
@@ -36,6 +36,12 @@ export function checkRules(ctx: Ctx): void {
         break;
       case "var_reached":
         if (r.ref && !varsSet.has(r.ref)) impossible(`nothing sets or adds to variable ${r.ref}`, `Add a set_var or add_var action for ${r.ref}.`);
+        break;
+      case "scarred":
+        if (r.ref && !hasAction(spec, "scar", r.ref)) impossible(`nothing causes the lasting change ${r.ref}`, `Add a scar action for ${r.ref}.`);
+        break;
+      case "regard_reached":
+        if (r.n < -3 || r.n > 3) impossible(`regard ${r.n} is out of -3..3`, "Set n between -3 and 3.");
         break;
       case "interact": {
         const o = ix.objects.get(r.ref);
@@ -93,6 +99,7 @@ function raised(actions: Action[]): string[] {
       case "give_item": case "spawn_item": out.push(`item_collected:${a.ref}`); break;
       case "start_quest": out.push(`quest_started:${a.ref}`); break;
       case "advance_quest": out.push(`quest_stage:${a.ref}`, `quest_done:${a.ref}`); break;
+      case "scar": out.push(`scarred:${a.ref}`); break;
       case "teleport": out.push(`enter_region:${a.ref}`); break;
       case "start_dialogue": out.push(`dialogue_ended:${a.ref}`); break;
       case "set_var": case "add_var": out.push(`var_reached:${a.ref}`); break;

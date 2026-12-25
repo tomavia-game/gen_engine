@@ -60,7 +60,8 @@ export type Source =
   | { type: "scatter"; regions: string[] }
   | { type: "recipe"; recipe: string; path: string }
   | { type: "block"; block: string; path: string }
-  | { type: "reward"; quest: string; path: string };
+  | { type: "reward"; quest: string; path: string }
+  | { type: "gift"; npc: string; path: string };
 
 export const INF = 1_000_000;
 const NON_DAMAGING = new Set(["none", "heal_pulse"]);
@@ -255,6 +256,7 @@ export function buildModel(spec: GameSpec): Model {
   spec.enemies.forEach((e, ei) => e.drops.forEach((d, di) => { if (d.chance > 0) addItem(d.item, { type: "enemy_drop", enemy: e.id, path: `enemies[${ei}].drops[${di}]` }); }));
   spec.bosses.forEach((b, bi) => b.drops.forEach((d, di) => { if (d.chance > 0) addItem(d.item, { type: "boss_drop", boss: b.id, chance: d.chance, path: `bosses[${bi}].drops[${di}]` }); }));
   spec.npcs.forEach((n, ni) => n.shop.forEach((s, si) => addItem(s.item, { type: "shop", npc: n.id, price: s.price, path: `npcs[${ni}].shop[${si}]` })));
+  spec.npcs.forEach((n, ni) => { if (n.memory?.gift && ix.items.has(n.memory.gift)) addItem(n.memory.gift, { type: "gift", npc: n.id, path: `npcs[${ni}].memory.gift` }); });
   forEachActionList(spec, (arr, path) => (arr as Action[]).forEach((a, i) => {
     const p = `${path}[${i}]`;
     if (a.do === "give_item" || a.do === "spawn_item") addItem(a.ref, { type: "action", home: homeOf(path, spec), n: Math.max(1, a.n), path: p });

@@ -53,6 +53,7 @@ export interface HudStore {
   getState(): SimState;
   drainEvents(): SimEvent[];
   subscribe(fn: () => void): () => void;
+  ask?(): void;
 }
 
 export interface HudProps {

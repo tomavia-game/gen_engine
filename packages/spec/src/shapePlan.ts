@@ -50,6 +50,10 @@ export function momentsInOrder(c: ClockShape): ClockShape["moments"] {
   return [...c.moments].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
 }
 
+export function shapeVars(spec: ShapeSpec): string[] {
+  return [...(clockOf(spec) ? [CLOCK_DAY_VAR] : []), ...(holdOf(spec) ? [HOLD_ROUND_VAR] : [])];
+}
+
 export function shapeFlags(spec: ShapeSpec): string[] {
   const heist = heistOf(spec);
   if (heist) return [SHAPE_FLAG.heistWay, SHAPE_FLAG.heistTrouble, SHAPE_FLAG.heistOut, ...heist.approaches.flatMap((a) => [heistWayFlag(a.id), heistOpenFlag(a.id)]), ...heist.intel.map((i) => heistKnowFlag(i.id))];
