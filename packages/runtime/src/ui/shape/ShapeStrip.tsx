@@ -123,7 +123,7 @@ export function BuildMenu(): ReactElement | null {
   if (!v || !live) return null;
   const pad = v.pads.find((p) => p.id === v.at);
   return (
-    <div className="sh-build" role="group" aria-label="Build here">
+    <div className="sh-build" data-gx-avoid="" role="group" aria-label="Build here">
       <span className="sh-build-k">{pad?.built ? "Build something else here" : "Build here"}</span>
       <div className="sh-build-list">
         {v.menu.map((o, i) => (

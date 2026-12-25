@@ -5,6 +5,7 @@ const LINE = (share: number) => `color-mix(in srgb,currentColor ${share}%,transp
 const gauges = css`
 .gx-root .gx-ui{--p-ink:var(--gk-ink,var(--gx-ink));--p-dim:var(--gk-dim,var(--gx-ink-dim));--p-acc:var(--gk-accent,var(--gx-accent));--p-back:var(--gk-back,var(--gx-bar-back));
   --p-good:var(--gk-good,#62d88f);--p-bad:var(--gk-bad,#ff5a5a);--p-warn:var(--gk-warn,#ffbf47);--gz:var(--p-acc)}
+.gx-root[data-kit="classic"]:is([data-theme="parchment"],[data-theme="cozy"]) .gx-ui{--p-good:#2f7a3c;--p-bad:#a8281f;--p-warn:#8a5a00}
 .gz{display:flex;align-items:center;gap:.5em;min-width:0}
 .gz-n{font-weight:700;line-height:1}
 .gz-track{position:relative;display:block;flex:1;min-width:5em;height:.5em;background:var(--p-back);overflow:hidden}
@@ -48,6 +49,10 @@ const gauges = css`
 
 const power = css`
 .gx-pw{display:flex;align-items:center;gap:.6em;color:var(--p-ink);text-align:left;font-size:.92em;max-width:22em}
+.gx-root:not([data-kit="made"],[data-kit="ghost"]) .gx-pw{padding:.35em .65em;background:var(--gx-chip-bg);border-radius:var(--gx-radius)}
+.gx-root .gk-bottom .gx-pw{padding:0;background:none}
+.gx-root[data-kit="ghost"] :is(.sh-strip,.sh-build),.gx-root[data-kit="diegetic"] :is(.sh-strip,.sh-build){--gx-chip-bg:rgba(8,10,14,.58)}
+.gx-root[data-kit="diegetic"] .gx-pw{width:max-content;margin-left:3em;background:rgba(9,14,18,.78);text-shadow:none}
 .gx-pw-mark{position:relative;flex:none;width:2em;height:2em;display:grid;place-items:center;border:1px solid ${LINE(45)};border-radius:50%}
 .gx-pw-mark .gx-icon,.gk-el .gx-pw-mark svg{width:1.25em;height:1.25em}
 .gx-pw.is-on .gx-pw-mark{background:var(--p-acc);border-color:var(--p-acc);color:var(--gx-accent-ink)}
@@ -129,7 +134,13 @@ const strip = css`
 .gx-ui[data-kind="touch"] .sh-build-t small{display:none}
 .gx-ui[data-kind="touch"] .sh-strip{width:min(14em,100%);font-size:.92em}
 .gx-ui[data-now="dialogue"] .sh-go{display:none}
-.gx-ui[data-kind="touch"]:has(.sh-build) :is(.gk-hint,.gk-toasts,.gk-bark,.gk-objective){display:none}
+.gx-ui[data-kind="touch"]:has(.sh-build) :is(.gk-hint,.gk-toasts,.gk-bark,.gk-objective,.gx-quests){display:none}
+.gx-root[data-kit="classic"] .gx-tr:has(.sh-strip){max-width:58cqw}
+.gx-root[data-kit="classic"] .gx-tr>.sh-strip{min-width:13em}
+@container (max-aspect-ratio:3/4){
+  .gx-root[data-kit="classic"] .gx-ui[data-kind="touch"] .gx-tr{flex-wrap:wrap;justify-content:flex-end}
+  .gx-root[data-kit="classic"] .gx-ui[data-kind="touch"] .gx-tr>.sh-strip{order:9}
+}
 @container (max-aspect-ratio:1/1){
   .gx-ui[data-kind="touch"] .sh-build{top:auto;bottom:calc(var(--gx-eb) + min(56cqw,22em))}
   .gx-ui[data-kind="touch"] .sh-build{max-width:92cqw}

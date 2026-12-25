@@ -5,6 +5,8 @@ const m = (motif: string, sel: string): string => `&[data-motif="${motif}"] ${se
 export const MADE_BOARDS = css`
 & .sb-menu>.gx-btn{background:var(--m-acc)!important;color:var(--m-paper)!important;border-color:var(--m-acc)!important}
 & .sb-menu>.gx-btn:is(:focus,:hover){background:var(--m-ink)!important}
+& :is(.is-warm,.is-loyal) .sb-regard i.is-at{background:var(--m-good)}
+& .is-even .sb-regard i.is-at{background:var(--m-dim)}
 & .sb-way{border-radius:0;background:var(--m-lift)}
 & .sb-way-n{color:var(--m-accent)}
 & .sb-way[aria-disabled="true"] .sb-way-n{color:var(--m-dim)}
