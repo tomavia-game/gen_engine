@@ -1,7 +1,8 @@
 import * as THREE from "three";
-import { topWalkSpeed, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
+import { isDrawn, topWalkSpeed, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { hex, mix } from "../assets/color";
+import { handModel } from "../drawn/handModel";
 import { drawnHands } from "../drawn/hands";
 import { isStunned } from "../assets/stateLook";
 import { reloadDip, statusEdge } from "./open/feedback";
@@ -171,9 +172,9 @@ export class ViewModel {
   private neckMat: THREE.MeshLambertMaterial;
   private mountRef = "";
   private gait = 0;
-  private skin: THREE.MeshLambertMaterial;
-  private sleeve: THREE.MeshLambertMaterial;
-  private cuff: THREE.MeshLambertMaterial;
+  readonly skin: THREE.MeshLambertMaterial;
+  readonly sleeve: THREE.MeshLambertMaterial;
+  readonly cuff: THREE.MeshLambertMaterial;
   private metal: THREE.MeshLambertMaterial;
   private dark: THREE.MeshLambertMaterial;
   private wood: THREE.MeshLambertMaterial;
@@ -241,6 +242,7 @@ export class ViewModel {
   }
 
   private arm(side: number, grip: "grip" | "fist" | "open"): THREE.Group {
+    if (isDrawn(this.spec)) return handModel(side, grip, (g, m) => this.part(g, m), this);
     const a = new THREE.Group();
     a.add(this.part(rod(0.04, 0.28, 0.04, 0.036, 9), this.sleeve));
     a.add(this.part(rod(0.041, 0.07, 0.02, 0.041, 9), this.cuff));

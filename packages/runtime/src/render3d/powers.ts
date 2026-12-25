@@ -3,7 +3,7 @@ import { Tile, type Area, type EntityView, type SimState } from "@gen/spec";
 import type { Tones } from "@gen/design";
 import { blockArt, carvedArt, sourceArt, spanArt, type SpanLook } from "../powers/art";
 import { phaseCells, type PhaseCell } from "../powers/live";
-import { motePose, siteMarks, type MotePose, type SiteMark } from "../powers/marks";
+import { motePose, areaMarks, type MotePose, type SiteMark } from "../powers/marks";
 import type { PowerMood } from "../powers/mood";
 import { HeroTrail } from "../powers/trail";
 import { powerTone, type PowerTone } from "../powers/tone";
@@ -15,9 +15,9 @@ import type { Fx3 } from "./fx";
 import type { Lighting } from "./lighting";
 import type { TerrainBuild } from "./terrain";
 
-const FLAT = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-const BOX = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-const STAND = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+const FLAT = upright(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+const BOX = upright(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0));
+const STAND = upright(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0));
 const HEIGHT: Partial<Record<number, number>> = { [Tile.Solid]: WALL_H, [Tile.Breakable]: WALL_H, [Tile.Low]: LOW_H };
 const SHUT = new Set<number>([Tile.Pit, Tile.Water]);
 
@@ -85,7 +85,7 @@ export class PowerLayer3 {
     this.path.renderOrder = 4;
     this.group.add(this.halo.mesh, this.guard.mesh, this.markRing.mesh, this.path);
     this.halo.mesh.visible = this.guard.mesh.visible = this.markRing.mesh.visible = this.path.visible = false;
-    for (const site of area.sites ?? []) this.place(siteMarks(area, ctx.area.tiles, site));
+    for (const m of areaMarks(area, ctx.area.tiles)) this.place(m);
     this.cells();
   }
 
@@ -474,4 +474,10 @@ function trimmed(src: HTMLCanvasElement): HTMLCanvasElement {
   c.width = c.height = 80;
   c.getContext("2d")!.drawImage(src, -8, -8);
   return c;
+}
+
+function upright(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const uv = g.attributes.uv!;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
+  return g;
 }

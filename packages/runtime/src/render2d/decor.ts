@@ -1,5 +1,6 @@
 import { Container, Sprite } from "pixi.js";
-import type { Decor } from "@gen/spec";
+import { isDrawn, type Decor } from "@gen/spec";
+import { standingKind, standingSpawns, unstack } from "../drawn/stack";
 import { hex, mix } from "../assets/color";
 import { decorTint, multiply, scarKey } from "../scars/art";
 import { hashStr } from "../assets/hash";
@@ -21,6 +22,7 @@ export interface DecorItem {
   phase: number;
   front: boolean;
   baseAlpha: number;
+  hidden?: boolean;
 }
 
 export interface DecorBuild {
@@ -54,6 +56,16 @@ export function categoryOf(key: string): string {
   if (/vine|chain|banner/.test(k)) return "hanging";
   if (/sign|grave|post/.test(k)) return "sign";
   return "small";
+}
+
+function settle(items: readonly DecorItem[], area: SceneCtx["area"]): void {
+  const mid = items.filter((it) => it.d.layer === "mid");
+  const list = mid.map((it) => ({ x: (it.x0 + it.x1) / 2, base: it.d.y, w: it.x1 - it.x0, h: it.d.y - it.y0, kind: standingKind(it.d.key, categoryOf(it.d.key)) }));
+  unstack([...list, ...standingSpawns(area)]).slice(0, mid.length).forEach((r, i) => {
+    const it = mid[i]!;
+    if (r.hide) (it.hidden = true), (it.sprite.visible = false);
+    if (r.scale < 1) it.sprite.scale.set(it.sprite.scale.x * r.scale, it.sprite.scale.y * r.scale);
+  });
 }
 
 export let lastPlanStats: DecorPlanStats | null = null;
@@ -113,7 +125,8 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
       sorted.push(s);
     } else mid.addChild(s);
   }
-  const cover: CoverItem[] = items.filter((it) => top && it.d.layer === "mid").map((it) => ({ sprite: it.sprite, box: spriteBox(it.sprite, T), base: it.baseAlpha }));
+  if (top && isDrawn(ctx.spec)) settle(items, ctx.area);
+  const cover: CoverItem[] = items.filter((it) => top && !it.hidden && it.d.layer === "mid").map((it) => ({ sprite: it.sprite, box: spriteBox(it.sprite, T), base: it.baseAlpha }));
   const coverSet = new Set(cover.map((c) => c.sprite));
   const out: DecorBuild = {
     far,
@@ -127,7 +140,7 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
     coverManaged: false,
     update(t, view, player) {
       for (const it of items) {
-        const vis = it.x1 > view.x0 && it.x0 < view.x1 && it.y1 > view.y0 && it.y0 < view.y1;
+        const vis = !it.hidden && it.x1 > view.x0 && it.x0 < view.x1 && it.y1 > view.y0 && it.y0 < view.y1;
         it.sprite.visible = vis;
         if (!vis) continue;
         if (it.sway) it.sprite.skew.x = Math.sin(t * 1.4 + it.phase) * it.sway + Math.sin(t * 2.9 + it.phase * 2) * it.sway * 0.3;

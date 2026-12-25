@@ -11,6 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const arg = (name, def) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : def);
 const all = (name) => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] : []));
+const FLOOR = { path: 0.2, dimmest: 0.13, edge: 0.05, hero: 0.12 };
 const out = arg("out", "/tmp/gen-tape");
 const families = arg("families", "storybook,grit,ink,minimal").split(",");
 const [W, H] = arg("size", "1280x720").split("x").map(Number);
@@ -37,7 +38,13 @@ try {
       if (error) logs.push(error);
       else for (const t of ticks.split(",")) {
         const info = await page.evaluate((n) => window.__to(n), Number(t));
-        await page.screenshot({ path: join(out, `${name}_${t}_${family}.png`), timeout: 180000 });
+        const png = await page.screenshot({ path: join(out, `${name}_${t}_${family}.png`), timeout: 180000 });
+        if (args.includes("--measure")) {
+          const m = await page.evaluate((b) => window.__measure(b), png.toString("base64"));
+          const low = m.path < FLOOR.path || m.dimmest < FLOOR.dimmest || m.edge < FLOOR.edge || m.hero < FLOOR.hero;
+          console.log(`${low ? "LOW " : "ok  "} ${name} ${t} ${family} path ${m.path} dimmest ${m.dimmest} edge ${m.edge} hero ${m.hero} (${m.cells} cells)`);
+          if (low && args.includes("--strict")) bad++;
+        }
         if (args.includes("--say")) console.log(name, family, JSON.stringify(info));
       }
       if (args.includes("--perf")) console.log(name, family, JSON.stringify(await page.evaluate(() => window.__perf(240))));

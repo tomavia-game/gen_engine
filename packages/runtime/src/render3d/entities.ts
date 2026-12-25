@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { BUILD_LOOK, Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
-import type { Palette } from "@gen/design";
+import type { Palette, Tones } from "@gen/design";
+import { isPowerShot, shotColor, shotVisual } from "../powers/shots";
 import { elementColor, hex, lighten, mix } from "../assets/color";
 import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt } from "../assets/placeholders";
@@ -59,6 +60,7 @@ export interface EntEnv {
   ringTex: THREE.Texture;
   markerTex: THREE.Texture;
   darkness: number;
+  tones: Tones;
   ground?: (x: number, y: number) => number;
   deck?: (x: number, y: number) => number | null;
 }
@@ -773,11 +775,17 @@ export class Entities3 {
 
   private drawProjectile(g: Ent, e: EntityView, x: number, y: number, z: number, dt: number): void {
     const env = this.env;
-    const col = elementColor(e.variant, hex(env.palette.accent));
+    const own = isPowerShot(e.variant), held = (e.flags & Flag.Stopped) !== 0;
+    const col = own ? hex(shotColor(e.variant, env.tones)) : elementColor(e.variant, hex(env.palette.accent));
     const hostile = (e.flags & Flag.Hostile) !== 0;
-    const c = hostile ? mix(col, hex(env.palette.accent), 0.35) : col;
+    const c = own ? col : hostile ? mix(col, hex(env.palette.accent), 0.35) : col;
     const size = Math.max(0.3, Math.max(e.w, e.h)) * (e.scale || 1);
     const h = z + 0.55;
+    if (own && g.visualKey !== `shot:${held}`) {
+      g.visual = shotVisual(env.lib, env.tones, e.variant, held);
+      g.frames = env.tex.frames(g.visual, `shot:${e.variant}:${held}`);
+      g.visualKey = `shot:${held}`;
+    }
     if (!g.visualKey) {
       g.visualKey = "proj";
       const v = env.lib.has(`proj:${e.ref}`) ? env.lib.visual(`proj:${e.ref}`, "ph:proj", () => itemArt("orb", c)) : null;
@@ -791,7 +799,7 @@ export class Entities3 {
     else if (f) {
       g.setMap(f.tex);
       g.u.aUvU.value.copy(f.uv);
-      const hh = size * 1.3;
+      const hh = (own ? Math.max(size, 0.6) : size) * 1.3;
       g.mesh.scale.set((hh * f.w) / f.h, hh, 1);
       g.u.aCardU.value.set(0.5, 0.5, Math.cos(e.dir) < 0 ? -1 : 1, 0);
       g.u.uEmissive.value = 0.6;

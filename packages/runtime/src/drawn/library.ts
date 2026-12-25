@@ -1,6 +1,6 @@
 import { Texture } from "pixi.js";
 import { isDrawn, type Area, type ArtFamily, type Asset, type Drawing, type GameSpec, type ResolvedAssets } from "@gen/spec";
-import { blend, drawFallback, wield, type PoseName, type Take, type Tones } from "@gen/design";
+import { blend, drawFallback, lumaOf, wield, type PoseName, type Take, type Tones } from "@gen/design";
 import { AssetLibrary, type SlotChoice, type Visual, type VisualFrame } from "../assets/library";
 import { hash2, hashStr } from "../assets/hash";
 import type { ParticleShape } from "../assets/procedural";
@@ -19,7 +19,7 @@ const BEINGS = new Set(["player", "npc", "ped", "enemy", "boss", "creature"]);
 const RIM: Partial<Record<ArtFamily, Record<string, number>>> = {
   grit: { player: 0.62, enemy: 0.42, boss: 0.42, npc: 0.3 },
   ink: { player: 0.95, enemy: 0.7, boss: 0.7, npc: 0.5 },
-  minimal: { player: 0.35, enemy: 0.22 },
+  minimal: { player: 0.7, enemy: 0.4, boss: 0.4 },
 };
 const ACTS: Record<string, readonly PoseName[]> = { player: ["idle", "run", "walk", "jump", "fall", "attack", "hurt"], enemy: ["idle", "walk", "tell", "attack", "hurt", "dead"], boss: ["idle", "walk", "tell", "attack"], npc: ["idle"], ped: ["idle", "walk"], creature: ["idle", "walk"] };
 const FLAT: Record<string, "floor" | "wall" | "ground" | "path" | "wallTop" | "road" | "roof" | "platform"> = { floor: "floor", wall: "wall", ground: "ground", path: "path", platform: "platform", plaza: "path", sidewalk: "path", road: "road", roof: "roof" };
@@ -167,7 +167,7 @@ export class DrawnLibrary extends AssetLibrary {
     const textures: Texture[] = [];
     const kind = this.kindOf(key);
     const px = kind === "proj" ? 128 : kind === "item" ? 112 : d.tiles > 5 ? 48 : d.tiles > 2.7 ? 68 : 92;
-    const rim = this.rimOf(kind);
+    const rim = this.rimOf(kind, d);
     const sheet = new Sheet(d, this.tones, { px, ...(rim ? { rim } : {}), still: kind === "prop" || kind === "landmark" || kind === "poi" || kind === "weapon" || kind === "proj" || kind === "item" || kind === "block" || kind === "vehicle" }, (t) => textures.push(t), (asked, pose, take) => this.foresee(`${this.sig}|${key}`, kind, asked, pose, take));
     const being = BEINGS.has(kind);
     const frames: Visual["frames"] = {};
@@ -207,8 +207,9 @@ export class DrawnLibrary extends AssetLibrary {
     return e;
   }
 
-  private rimOf(kind: string): { color: string; alpha: number } | null {
+  private rimOf(kind: string, d: Drawing): { color: string; alpha: number } | null {
     const t = this.tones, a = RIM[t.family]?.[kind];
+    if (a && t.family === "minimal" && kind === "player" && lumaOf(d.colors?.cloth ?? "#888888") > 0.45) return { color: blend(t.dark, t.ground, 0.2), alpha: 0.55 };
     return a ? { color: kind === "enemy" || kind === "boss" ? blend(t.accent, t.light, 0.25) : t.light, alpha: a } : null;
   }
 

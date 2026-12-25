@@ -5,7 +5,7 @@ import { hex } from "../assets/color";
 import { noise1 } from "../assets/hash";
 import { blockArt, carvedArt, CELL_PAD, CELL_PX, postArt, POST, sourceArt, spanArt, type SpanLook } from "../powers/art";
 import { phaseCells, type PhaseCell } from "../powers/live";
-import { motePose, siteMarks, type MotePose, type SiteMark } from "../powers/marks";
+import { motePose, areaMarks, type MotePose, type SiteMark } from "../powers/marks";
 import { MOOD, type PowerMood } from "../powers/mood";
 import { HeroTrail } from "../powers/trail";
 import { powerTone, type PowerTone } from "../powers/tone";
@@ -73,6 +73,7 @@ export class PowerLayer2 {
   private sources = new Map<number, { s: Sprite; ring: Graphics }>();
   private spanRoot = new Container();
   private sunk = new Container();
+  private postRoot = new Container();
   private trail = new HeroTrail();
   private pose: MotePose = { dx: 0, dy: 0, a: 1, k: 1 };
   private tone: PowerTone;
@@ -82,6 +83,7 @@ export class PowerLayer2 {
     this.tone = powerTone(mood.view ?? { power: ctx.spec.signature?.power ?? "recall", ...(ctx.spec.signature?.substance ? { substance: ctx.spec.signature.substance } : {}) }, tones);
     this.add.blendMode = "add";
     this.halo.blendMode = "normal";
+    this.under.addChild(this.postRoot);
     this.buildPlaces();
     this.under.addChild(this.sunk, this.spanRoot, this.front);
     this.over.addChild(this.thread, this.echo, this.halo, this.guard);
@@ -96,8 +98,8 @@ export class PowerLayer2 {
 
   private buildPlaces(): void {
     const { area, tones } = this, side = area.view === "side";
-    for (const site of area.sites ?? []) {
-      const mark = siteMarks(area, this.tiles, site), tone = powerTone(site, tones);
+    for (const mark of areaMarks(area, this.tiles)) {
+      const { site } = mark, tone = powerTone(site, tones);
       const id = `${site.power}:${site.substance ?? ""}`;
       const root = new Container(), glow = new Container(), g = new Graphics();
       root.addChild(g);
@@ -116,7 +118,8 @@ export class PowerLayer2 {
         c.anchor.set(0, 1);
         c.position.set(x, s.y * T);
         c.width = w;
-        c.height = (side ? 2.1 : 1.3) * T * s.up;
+        c.height = (side ? 2.1 : 0.9) * T * s.up;
+        c.alpha = side ? 1 : 0.5;
         glow.addChild(c);
       }
       const carved = this.art(`carved:${id}`, () => carvedArt(tones, tone, site.power, site.substance));
@@ -134,7 +137,7 @@ export class PowerLayer2 {
         s.anchor.set(0.5, 1);
         s.scale.set((POST.tiles * T) / POST.h);
         s.position.set(p.x * T, (p.y + 0.04) * T);
-        if (side) this.under.addChildAt(s, 1);
+        if (side) this.postRoot.addChild(s);
         else {
           s.zIndex = p.y * T;
           this.sorted.push(s);
@@ -225,7 +228,7 @@ export class PowerLayer2 {
   }
 
   private drawPlaces(q: PowerScene2, lights: LightLayer, cam: Camera): void {
-    const v = q.view, still = 1 - this.mood.still;
+    const v = q.view, still = 1 - this.mood.still, side = this.area.view === "side";
     for (const p of this.places) {
       const { rect } = p.mark.site;
       const vis = rect.x < v.x1 + 2 && rect.x + rect.w > v.x0 - 2 && rect.y < v.y1 + 4 && rect.y + rect.h > v.y0 - 4;
@@ -237,7 +240,7 @@ export class PowerLayer2 {
       const breathe = 0.78 + 0.22 * Math.sin(q.time * 1.7 * (0.3 + 0.7 * still));
       p.root.alpha = 0.22 + 0.78 * p.a;
       p.glow.alpha = p.a * breathe;
-      if (p.a > 0.05) for (const post of p.posts) lights.add(cam, post.x, post.y - 1.5, 3.6, hex(p.tone.main), 0.85 * p.a, 0, 1);
+      if (p.a > 0.05) for (const post of p.posts) lights.add(cam, post.x, post.y - (side ? 1.5 : 0.6), side ? 3.6 : 2.6, hex(p.tone.main), (side ? 0.85 : 0.4) * p.a, 0, side ? 1 : 0.45);
       for (const { s, m } of p.motes) {
         const o = motePose(p.mark.power, m.h, m.s, q.time, this.pose);
         s.position.set((m.x + o.dx) * T, (m.y + o.dy) * T);

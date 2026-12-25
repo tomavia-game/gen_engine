@@ -124,7 +124,8 @@ export class Camera {
     const t = this.time * 22;
     this.sx = noise1(t, 1) * s * 0.55 * F.shake.amp;
     this.sy = noise1(t, 2) * s * 0.55 * F.shake.amp + this.dip;
-    this.rot = noise1(t, 3) * s * 0.035 * F.shake.turn + this.roll;
+    this.rot = noise1(t, 3) * s * 0.035 * F.shake.turn;
+    if (this.roll) this.rot += this.roll;
   }
 
   update(dt: number, target: { x: number; y: number }, vel: { x: number; y: number }, facing: number, grounded: boolean, bounds: CamBounds | null, dir = 0): void {
@@ -166,7 +167,8 @@ export class Camera {
     const t = this.time * 22;
     this.sx = noise1(t, 1) * s * 0.55;
     this.sy = noise1(t, 2) * s * 0.55;
-    this.rot = noise1(t, 3) * s * 0.035 + this.roll;
+    this.rot = noise1(t, 3) * s * 0.035;
+    if (this.roll) this.rot += this.roll;
   }
 
   floorPad(b: CamBounds): number {

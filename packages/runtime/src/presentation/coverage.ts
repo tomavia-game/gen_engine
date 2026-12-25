@@ -47,8 +47,9 @@ const TAME_SIM = "../../sim/src/open/wild/tame.ts";
 const CITYH = "ui/open/flesh/CityHud.tsx", EXPLH = "ui/open/flesh/ExploreHud.tsx", CLARH = "ui/open/flesh/ClarityHud.tsx";
 
 const FX4 = { r2d: F2, r3d: F3, open3d: F3, open2d: F2 } as const;
-const SOON = G("signature powers and shapes are not drawn yet");
-const SOON4 = { r2d: SOON, r3d: SOON, open3d: SOON, open2d: SOON } as const;
+const NO_OPEN = W("an open world has no signature power");
+const POWER4 = { r2d: F2, r3d: F3, open3d: NO_OPEN, open2d: NO_OPEN } as const;
+const METER = G("the power meter is the HUD's");
 const SCAR4 = {
   r2d: S("scars/index.ts", /scarScene/, "the place is built again with the change on its ground, houses and plants"), r3d: S("scars/index.ts", /scarScene/, "the place is built again with the change on its ground, houses and plants"),
   open3d: W("an open world has no lasting changes"), open2d: W("an open world has no lasting changes"),
@@ -176,11 +177,11 @@ const EVENT_ROWS: Row[] = [
   ev("checkpoint", null, { ...FX4, audio: A, hud: H }),
   ...(["started", "advanced", "done"] as const).map((s) => ev("quest", s, { ...NW4, audio: A, hud: H })),
   ev("toast", null, { ...NW4, audio: A, hud: H }),
-  ...(["on", "off", "use", "empty", "ready", "beat"] as const).map((x) => ev("power", x, { ...SOON4, audio: A, hud: SOON })),
-  ev("stuff", null, { ...SOON4, audio: A, hud: IN_WORLD }),
+  ...(["on", "off", "use", "empty", "ready", "beat"] as const).map((x) => ev("power", x, { ...POWER4, audio: A, hud: METER })),
+  ev("stuff", null, { ...POWER4, audio: A, hud: IN_WORLD }),
   ev("scar", null, { ...SCAR4, audio: A, hud: H }),
   ev("remember", null, { ...NW4, audio: A, hud: H }),
-  ev("shape", null, { ...NW4, audio: A, hud: SOON }),
+  ev("shape", null, { ...NW4, audio: A, hud: METER }),
   ev("banner", null, { ...NW4, audio: A, hud: H }),
   ev("hint", null, { ...NW4, audio: A, hud: H }),
   ...(["open", "node", "close"] as const).map((s) => ev("dialogue", s, { ...NW4, audio: A, hud: S("ui/screens/Dialogue.tsx", /dialogue_advance/, "the dialogue box follows state.dialogue") })),
@@ -357,6 +358,7 @@ function flag(key: string, cells: Cells, entity?: EntityView): Row {
 }
 const ENT = (re: RegExp, note: string) => ({ r2d: S(E2, re, note), r3d: S(E3, re, note), open3d: S(E3, re, note), open2d: S(E2, re, note) });
 const NOHUD = W("a look on the entity");
+const SIDE_ONLY = W("gravity turns over in side view only");
 
 const FLAG_ROWS: Row[] = [
   flag("Invulnerable", { ...ENT(/Flag\.Invulnerable/, "the player blinks"), audio: LOOK, hud: NOHUD }),
@@ -390,6 +392,8 @@ const FLAG_ROWS: Row[] = [
   flag("Ally", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.companions/, "a marker over companions"), open2d: P("look2d", "a green ring and chevron"), audio: LOOK, hud: S(LIFEH, /state\.open\?\.companions/, "the companion list") }, { ...SAMPLE_ENTITY, id: 31, kind: "npc", ref: "rook", flags: Flag.Ally }),
   flag("Tame", { r2d: REG, r3d: REG, open3d: S(WILD3, /Flag\.Tame/, "a collar on a tamed animal"), open2d: P("look2d", "a heart overhead and a pink collar ring"), audio: LOOK, hud: NOHUD }, { ...SAMPLE_ENTITY, id: 32, kind: "creature", ref: "fox_pup", flags: Flag.Tame | Flag.Ally }),
   flag("Sneaking", { r2d: REG, r3d: REG, open3d: S(E3, /const sneak = e\.kind === "player" && \(e\.flags & Flag\.Sneaking\)/, "crouched lower and wider, a slower and smaller step bob, dimmed"), open2d: P("look2d", "dimmed and crouched (entities.ts applies topLook)"), audio: W("quiet by nature"), hud: S(STORYH, /sneaking/, "the notice meter says Sneaking") }, { ...SAMPLE_ENTITY, id: 33, kind: "player", ref: "player", flags: Flag.Sneaking }),
+  flag("Flipped", { r2d: S(E2, /this\.flipOver\(g, e, dt\)/, "the body turns over and stands on the ceiling"), r3d: SIDE_ONLY, open3d: NO_OPEN, open2d: NO_OPEN, audio: W("the power event has the sound"), hud: NOHUD }),
+  flag("Stopped", { r2d: S(E2, /e\.flags & Flag\.Stopped/, "the body holds its frame, drained of colour"), r3d: S(E3, /drawHeld\(g, e, alpha\)/, "the body holds its frame, drained of colour"), open3d: NO_OPEN, open2d: NO_OPEN, audio: W("the power event has the sound"), hud: NOHUD }),
   flag("Raised", { r2d: REG, r3d: REG, open3d: S(E3, /Flag\.Raised/, "drawn at roof height"), open2d: P("look2d", "on the flat-painted roof: a small lift, larger, a drop shadow to the south-east, sorted over street props (entities.ts applies topLook)"), audio: LOOK, hud: NOHUD }, { ...SAMPLE_ENTITY, id: 34, kind: "player", ref: "player", z: 5.8, flags: Flag.Raised }),
 ];
 

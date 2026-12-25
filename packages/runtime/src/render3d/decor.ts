@@ -1,5 +1,7 @@
 import * as THREE from "three";
+import { isDrawn } from "@gen/spec";
 import { hex, mix } from "../assets/color";
+import { standingKind, standingSpawns, unstack, type Settled, type Standing } from "../drawn/stack";
 import { decorTint, multiply, scarKey } from "../scars/art";
 import { hashStr } from "../assets/hash";
 import { objectArt, propArt } from "../assets/placeholders";
@@ -11,13 +13,26 @@ import { col, type Ctx3, type StaticLight } from "./context";
 
 const FOLIAGE = /tree|bush|fern|grass|vine|leaf|leaves|reed|flower|plant|palm|kelp|foliage|tall|hanging|small/;
 
+const PITCH = 0.72;
+
+function settle(ctx: Ctx3): Settled[] {
+  const list = ctx.area.decor.map((d): Standing => {
+    const cat = categoryOf(d.key), v = ctx.lib.has(d.key) ? ctx.lib.visual(d.key, d.key, () => ({ canvas: document.createElement("canvas"), frames: {}, tiles: 1, facing: "none" }), d.x, d.y) : null, f = v?.frames.idle?.[0];
+    const h = v && f ? v.tiles * v.scale * (d.scale || 1) : 0;
+    return { x: d.x, base: d.y, w: f ? (h * f.tex.width) / f.tex.height : 0, h: h * PITCH, kind: d.layer === "mid" ? standingKind(d.key, cat) : "fixed" };
+  });
+  return unstack([...list, ...standingSpawns(ctx.area)]);
+}
+
 export function buildDecor(ctx: Ctx3, cards: CardCollector, glows: CardCollector, blobs: BlobLayer, glowTex: THREE.Texture): StaticLight[] {
   const lights: StaticLight[] = [];
   const haze = col(ctx.palette.haze);
   const scarTint = decorTint(ctx.area);
   const white = new THREE.Color(1, 1, 1);
-  for (const d of ctx.area.decor) {
-    const cat = categoryOf(d.key);
+  const settled = isDrawn(ctx.spec) ? settle(ctx) : null;
+  for (const [i, d] of ctx.area.decor.entries()) {
+    const cat = categoryOf(d.key), fit = settled?.[i];
+    if (fit?.hide) continue;
     if (readsAsLoot(ctx.area, d, cat)) continue;
     const objType = d.key.startsWith("objtype:") ? d.key.split(":")[1]! : "";
     const v = objType
@@ -25,7 +40,7 @@ export function buildDecor(ctx: Ctx3, cards: CardCollector, glows: CardCollector
       : ctx.lib.visual(d.key, `prop:${ctx.area.biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, ctx.look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), d.x, d.y);
     const f = ctx.tex.frames(v, d.key, d.x, d.y).idle?.[0];
     if (!f) continue;
-    const h = v.tiles * v.scale * (d.scale || 1);
+    const h = v.tiles * v.scale * (d.scale || 1) * (fit?.scale ?? 1);
     const w = (h * f.w) / f.h;
     let c = col(scarTint !== 0xffffff && !scarKey(d.key, ctx.area.scarred ?? [], ctx.area.biome) ? multiply(v.tint, scarTint) : v.tint);
     if (d.layer === "far") c = c.clone().lerp(haze, 0.45);

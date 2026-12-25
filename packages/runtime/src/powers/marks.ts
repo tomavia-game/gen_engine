@@ -23,6 +23,18 @@ export interface SiteMark {
 const FIRM = new Set<number>([Tile.Solid, Tile.OneWay, Tile.Breakable]);
 const EVERY = 5;
 
+const POST_GAP = 1.8;
+
+export function areaMarks(area: Area, tiles: ArrayLike<number>): SiteMark[] {
+  const kept: { x: number; y: number }[] = [];
+  return (area.sites ?? []).map((site) => {
+    const m = siteMarks(area, tiles, site);
+    m.posts = m.posts.filter((p) => kept.every((k) => Math.abs(k.x - p.x) > 1.4 || Math.abs(k.y - p.y) > POST_GAP));
+    kept.push(...m.posts);
+    return m;
+  });
+}
+
 export function siteMarks(area: Area, tiles: ArrayLike<number>, site: Site): SiteMark {
   const at = (x: number, y: number) => (x < 0 || y < 0 || x >= area.w || y >= area.h ? Tile.Solid : tiles[y * area.w + x]!);
   const out: SiteMark = { key: siteKey(area, site), site, power: site.power, ...(site.substance ? { substance: site.substance } : {}), strips: [], carved: [], posts: [], motes: [] };

@@ -5,10 +5,12 @@ import { areaLook, areaPalette, areaTones } from "../drawn/look";
 import { scarScene, scarSmoke, type ScarScene } from "../scars";
 import { scarCover } from "./scars";
 import { PowerLayer3 } from "./powers";
+import { StuffLayer3 } from "./stuff";
 import { LiveGround, isPlaced, looseCells } from "../powers/live";
 import { MOOD, PowerMood } from "../powers/mood";
 import { powerTone } from "../powers/tone";
 import { reducedMotion } from "../powers/motion";
+import { StuffPlan, hasStuff } from "../powers/stuffPlan";
 import { makeLibrary } from "../drawn/library";
 import type { Renderer, RendererInit } from "../contracts";
 import type { AssetLibrary } from "../assets/library";
@@ -53,6 +55,7 @@ interface AreaScene {
   cover?: { dispose(): void };
   smoke?: (dt: number, x: number, y: number) => void;
   powers?: PowerLayer3;
+  stuff?: StuffLayer3;
   live?: LiveGround;
 }
 
@@ -174,7 +177,7 @@ export class Renderer3D implements Renderer {
       this.fx.flash(0xeef6ff, 0.55, 6);
       this.fx.addTrauma(0.15);
     };
-    this.telegraphs = new Telegraphs3(hex(palette.accent));
+    this.telegraphs = new Telegraphs3(hex(palette.accent), family);
     this.blobs = new BlobLayer(this.blobTex, 512, new THREE.Color(hex(palette.shadow)).multiplyScalar(0.3), 0.02);
     this.entities = new Entities3(this.entEnv(start));
     this.fx.bodyH = (id) => this.entities.height(id) * 0.55;
@@ -213,6 +216,7 @@ export class Renderer3D implements Renderer {
       ringTex: this.tex.canvas("ring", () => this.lib.mote("ring")),
       markerTex: this.tex.canvas(`marker:${palette.accent}`, () => markerCanvas(palette.accent)),
       darkness: DARKNESS[area.lighting] ?? 0,
+      tones: areaTones(this.spec, area),
     };
   }
 
@@ -222,7 +226,8 @@ export class Renderer3D implements Renderer {
     const scars = scarScene(this.spec, area, this.world.areas[area.id]);
     this.lib.scars = scars?.art ?? null;
     const shown = scars?.area ?? area;
-    const live = !area.open && isPlaced(area) ? new LiveGround(shown, this.passed) : undefined;
+    const plan = !area.open && hasStuff(area) ? new StuffPlan(shown) : null;
+    const live = !area.open && (isPlaced(area) || plan) ? new LiveGround(shown, this.passed, plan) : undefined;
     const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, live ? { ...shown, tiles: live.tiles } : shown);
     if (area.open) return this.buildOpen(area, ctx);
     const cards = new CardCollector();
@@ -236,7 +241,7 @@ export class Renderer3D implements Renderer {
     const cover = scars?.ground ? scarCover(scars.ground, area, terrain.tops) : null;
     if (cover) terrain.group.add(cover.group);
     const batches: THREE.Object3D[] = [
-      ...cards.build(this.shared, { lean: 0.4, castShadow: this.quality === "high", seeThru: true }),
+      ...cards.build(this.shared, { lean: 0.4, castShadow: this.quality === "high", seeThru: true, wide: !!drawnFamily(this.spec) }),
       ...glows.build(this.shared, { lean: 1, castShadow: false, seeThru: false, glow: true }),
     ];
     this.lighting.set(ctx.palette, area.lighting);
@@ -245,8 +250,10 @@ export class Renderer3D implements Renderer {
     this.scene.add(terrain.group, staticBlobs.mesh, ...batches);
     const powers = this.spec.signature ? new PowerLayer3(ctx, shown, areaTones(this.spec, area), this.mood, terrain) : undefined;
     if (powers) this.scene.add(powers.group);
+    const stuff = plan ? new StuffLayer3(ctx, shown, areaTones(this.spec, area), plan) : undefined;
+    if (stuff) this.scene.add(stuff.group);
     this.tintPower();
-    this.cur = { area, ctx, terrain, sky, batches, staticBlobs, lights, ...(powers ? { powers } : {}), ...(live ? { live } : {}), ...(cover ? { cover } : {}), ...(scars?.smoke.length ? { smoke: this.smoke(scars.smoke) } : {}) };
+    this.cur = { area, ctx, terrain, sky, batches, staticBlobs, lights, ...(powers ? { powers } : {}), ...(stuff ? { stuff } : {}), ...(live ? { live } : {}), ...(cover ? { cover } : {}), ...(scars?.smoke.length ? { smoke: this.smoke(scars.smoke) } : {}) };
     this.lightingId = area.lighting;
     this.applyAtmosphere(ctx);
     this.fx.setScene(ctx.palette, ctx.look);
@@ -264,6 +271,7 @@ export class Renderer3D implements Renderer {
     u.uCon!.value = ctx.palette.contrast * 1.03;
     (u.uShadow!.value as THREE.Color).set(hex(ctx.palette.shadow));
     u.uVignette!.value = this.lighting.preset.night ? 0.45 : 0.28;
+    this.post.night(this.lighting.preset.night ? 1 : area.lighting === "dusk" || area.lighting === "interior" ? 0.4 : 0);
     this.needSnap = true;
   }
 
@@ -405,6 +413,7 @@ export class Renderer3D implements Renderer {
     const c = this.cur;
     c.cover?.dispose();
     c.powers?.dispose();
+    c.stuff?.dispose();
     c.terrain?.dispose();
     c.sky?.dispose();
     let kept = false;
@@ -523,6 +532,7 @@ export class Renderer3D implements Renderer {
     if (open) {
       open.prepare(state, events, alpha, dt);
       this.entities.setDarkness(open.day.night * 0.8);
+      this.post.night(open.day.night);
     }
     const mode: CameraMode = this.rig?.mode ?? "overhead";
     const horizon = mode !== "overhead";
@@ -592,6 +602,7 @@ export class Renderer3D implements Renderer {
       this.shared.uSeePerson.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, depth, bh * SEE_PERSON_R);
     } else this.shared.uSeePerson.value.w = 0;
 
+    if (this.cur.stuff && state.stuff && state.areaId === area.id && state.stuff.w === area.w) this.cur.stuff.frame(state.stuff, { time: this.worldTime, dt: wdt, calm: reducedMotion(), hero: { x: this.cam.fx, y: this.cam.fy } }, this.fx, this.lighting);
     if (this.cur.powers) this.framePowers(this.cur, state, pp, pe ? (this.entities.footZ(playerId) ?? 0) : null, dt);
     const preset = this.lighting.preset;
     const footH = (drive ? null : this.entities.footZ(playerId)) ?? pp.z + gz;

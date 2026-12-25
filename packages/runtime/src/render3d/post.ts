@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { ArtFamily } from "@gen/spec";
 import type { Tones } from "@gen/design";
-import { DRAWN_GRADE_GLSL } from "../drawn/grade";
+import { DRAWN_GRADE_GLSL, shadowLift } from "../drawn/grade";
 import { rgb, hex } from "../assets/color";
 import { POWER_GRADE_GLSL } from "../powers/grade";
 import { MOOD, POWER_CODE, type PowerMood } from "../powers/mood";
@@ -25,6 +25,7 @@ uniform float uFlashAmt, uFade;
 uniform float uPost;
 varying vec2 vUv;
 uniform sampler2D uDepth;
+uniform float uLift;
 uniform float uFam, uFarA, uTime, uGrain, uLine, uReach;
 uniform vec3 uInk, uPaper;
 vec3 toSRGB(vec3 c) {
@@ -53,6 +54,7 @@ void main() {
       c = acc / w;
     }
     c = toSRGB(c);
+    if (uLift > 0.0) c = pow(max(c, 0.0), vec3(1.0 - uLift));
     // Grade: contrast around mid grey, saturation, and a tinted lift in the shadows.
     float l = dot(c, vec3(0.299, 0.587, 0.114));
     c = mix(vec3(l), c, uSat);
@@ -63,6 +65,7 @@ void main() {
     c *= 1.0 - uVignette * smoothstep(0.35, 0.85, length(q * vec2(1.1, 1.0)));
   } else {
     c = toSRGB(c);
+    if (uLift > 0.0) c = pow(max(c, 0.0), vec3(1.0 - uLift));
   }
   if (uPower > 0.5) c = powerGrade(clamp(c, 0.0, 1.0), vUv);
   c = mix(c, vec3(0.0), uFade);
@@ -95,6 +98,7 @@ export class Post3 {
         uCon: { value: 1 },
         uShadow: { value: new THREE.Color(0, 0, 0) },
         uVignette: { value: 0.32 },
+        uLift: { value: 0 },
         uFlash: { value: new THREE.Color(1, 1, 1) },
         uFlashAmt: { value: 0 },
         uFade: { value: 0 },
@@ -129,6 +133,10 @@ export class Post3 {
     u.uLine!.value = t.line;
     (u.uInk!.value as THREE.Color).setStyle(t.dark, THREE.LinearSRGBColorSpace);
     (u.uPaper!.value as THREE.Color).setStyle(t.light, THREE.LinearSRGBColorSpace);
+  }
+
+  night(n: number): void {
+    this.mat.uniforms.uLift!.value = this.family ? shadowLift(this.family, n) : 0;
   }
 
   readyForPowers(): void {

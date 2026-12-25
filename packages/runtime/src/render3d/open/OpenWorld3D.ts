@@ -587,7 +587,7 @@ export class OpenWorld3D {
     this.cardBatches = [];
     for (const [t, byNear] of all)
       for (const [near, l] of byNear) {
-        const m = buildBatch(t, l, this.o.shared, { lean: 0.35, castShadow: this.o.quality === "high", seeThru: true, nearFade: CARD_NEAR.on ? near : undefined });
+        const m = buildBatch(t, l, this.o.shared, { lean: 0.35, castShadow: this.o.quality === "high", seeThru: true, nearFade: CARD_NEAR.on ? near : undefined, wide: !!this.drawn });
         this.cardBatches.push(m);
         this.group.add(m);
       }

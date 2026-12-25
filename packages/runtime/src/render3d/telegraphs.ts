@@ -1,8 +1,10 @@
 import * as THREE from "three";
-import type { Telegraph } from "@gen/spec";
+import type { ArtFamily, Telegraph } from "@gen/spec";
 import { darken, lighten } from "../assets/color";
 
 const SHAPES: Record<Telegraph["shape"], number> = { circle: 0, ring: 1, line: 2, rect: 3, cone: 4 };
+
+const STYLES: Partial<Record<ArtFamily, number>> = { grit: 1, ink: 2, minimal: 3 };
 
 const VERT = `
 varying vec2 vL;
@@ -15,9 +17,11 @@ void main() {
 
 const FRAG = `
 varying vec2 vL;
-uniform int uShape;
+uniform int uShape, uStyle;
 uniform float uR, uW, uT, uTime;
 uniform vec3 uAccent, uBright, uDark;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), f.x), f.y); }
 float sdBox(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
 void main() {
   // vL is in tiles, x along the telegraph's direction, y across it.
@@ -67,6 +71,29 @@ void main() {
   a = max(a, under * 0.6);
   c = mix(c, acc, edge);
   a = max(a, edge * 0.95);
+  if (uStyle == 1) {
+    float n = grain(p * 7.0) * 0.6 + grain(p * 19.0) * 0.4;
+    float rough = 1.0 - smoothstep(0.05, 0.15, abs(d + 0.05 + (n - 0.5) * 0.12));
+    float worn = rough * smoothstep(0.2, 0.42, n);
+    c = mix(uDark, acc, f * smoothstep(0.32 - t * 0.2, 0.5, n));
+    a = inside * (0.3 + t * 0.1) + f * n * 0.42;
+    c = mix(c, acc, worn);
+    a = max(a, max(worn * 0.95, rough * 0.55));
+  } else if (uStyle == 2) {
+    float line = fract((p.x + p.y) * 2.6);
+    float hatch = inside * smoothstep(0.0, 0.08, line) * (1.0 - smoothstep(0.42, 0.5, line));
+    float rim = 1.0 - smoothstep(0.07, 0.1, abs(d + 0.08));
+    float gap = 1.0 - smoothstep(0.16, 0.2, abs(d + 0.08));
+    c = mix(uDark * 0.4, acc, max(f, hatch * 0.55));
+    a = inside * 0.5 + f * 0.28 + hatch * 0.12;
+    c = mix(c, uDark * 0.25, gap * (1.0 - rim));
+    c = mix(c, acc, rim);
+    a = max(a, max(gap * 0.9, rim));
+  } else if (uStyle == 3) {
+    float rim = 1.0 - smoothstep(0.045, 0.065, abs(d + 0.045));
+    c = acc;
+    a = max(inside * (0.16 + f * (0.24 + t * 0.16)), rim);
+  }
   if (a < 0.01) discard;
   gl_FragColor = vec4(c, a);
   #include <colorspace_fragment>
@@ -115,7 +142,7 @@ export class Telegraphs3 {
   private signsUsed = 0;
   private signMat: THREE.SpriteMaterial | null = null;
 
-  constructor(accent: number) {
+  constructor(accent: number, private family: ArtFamily | null = null) {
     this.geo.rotateX(-Math.PI / 2);
     this.setAccent(accent);
   }
@@ -165,6 +192,7 @@ export class Telegraphs3 {
           uHalf: { value: new THREE.Vector2(1, 1) },
           uOff: { value: 0 },
           uShape: { value: 0 },
+          uStyle: { value: (this.family && STYLES[this.family]) ?? 0 },
           uR: { value: 1 },
           uW: { value: 1 },
           uT: { value: 0 },

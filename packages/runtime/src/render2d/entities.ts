@@ -1,4 +1,6 @@
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
+import type { Tones } from "@gen/design";
+import { isPowerShot, shotColor, shotVisual } from "../powers/shots";
 import { BUILD_LOOK, Flag, GRAVITY_TUNING, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix, mul } from "../assets/color";
@@ -69,6 +71,7 @@ export interface EntityEnv {
   sight: SightLayer;
   cam: Camera;
   quality: "low" | "high";
+  tones: Tones;
 }
 
 interface Swing {
@@ -947,11 +950,16 @@ export class EntityLayer {
 
   private drawProjectile(g: EntityGfx, e: EntityView, x: number, y: number, z: number, dt: number): void {
     const env = this.env;
-    const col = elementColor(e.variant, hex(env.palette.accent));
+    const own = isPowerShot(e.variant), held = (e.flags & Flag.Stopped) !== 0;
+    const col = own ? hex(shotColor(e.variant, env.tones)) : elementColor(e.variant, hex(env.palette.accent));
     const hostile = (e.flags & Flag.Hostile) !== 0;
-    const c = hostile ? mix(col, hex(env.palette.accent), 0.35) : col;
+    const c = own ? col : hostile ? mix(col, hex(env.palette.accent), 0.35) : col;
     const size = Math.max(0.3, Math.max(e.w, e.h)) * (e.scale || 1);
-    if (!g.visual) {
+    if (own && g.visualKey !== `shot:${held}`) {
+      g.visual = shotVisual(env.lib, env.tones, e.variant, held);
+      g.visualKey = `shot:${held}`;
+    }
+    if (!g.visual && !own) {
       g.visual = env.lib.has(`proj:${e.ref}`) ? env.lib.visual(`proj:${e.ref}`, "ph:proj", () => itemArt("orb", c)) : null;
       g.visualKey = "proj";
       if (!g.visual || g.visual.placeholder) {
@@ -960,7 +968,7 @@ export class EntityLayer {
         g.sprite.blendMode = "add";
       }
     }
-    const real = g.visual && !g.visual.placeholder;
+    const real = g.visual && (own || !g.visual.placeholder);
     const rig = g.visual?.rig;
     if (rig) {
       const f = rig.frame("idle", 0);
@@ -975,7 +983,7 @@ export class EntityLayer {
         g.sprite.texture = f.tex;
         g.sprite.anchor.set(0.5);
       }
-      const k = (size * 1.3 * T) / g.sprite.texture.height;
+      const k = ((own ? Math.max(size, 0.6) : size) * 1.3 * T) / g.sprite.texture.height;
       g.sprite.scale.set(k);
       g.sprite.rotation = e.dir;
       g.sprite.tint = 0xffffff;

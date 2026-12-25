@@ -111,6 +111,36 @@ export function destructSounds(e: Destruct, c: MapContext): SfxCall[] {
   return [placed(c, e.x, e.y, sound, priority, { vol: e.stage === "dented" ? 0.8 : e.stage === "smoking" ? 0.7 : 1 })];
 }
 
+const POWER_ON: Record<string, SoundName> = {
+  gravity_flip: "power_gravity", time_stop: "power_time", recall: "power_recall", world_swap: "power_swap", size_shift: "power_size", pour: "power_pour",
+};
+const POWER_STATES = { off: "power_off", empty: "power_empty", ready: "power_ready", beat: "power_beat" } as const;
+const POWER_LEVEL = { on: 1, use: 0.9, off: 0.7, empty: 0.7, ready: 0.5, beat: 0.45 } as const;
+
+function powerSounds(e: Extract<SimEvent, { t: "power" }>, c: MapContext): SfxCall[] {
+  const sound = e.state === "on" || e.state === "use" ? POWER_ON[e.power] ?? "ability" : POWER_STATES[e.state];
+  const params: SoundParams = e.power === "pour" ? { element: c.state.power?.substance } : {};
+  return [placed(c, e.x, e.y, sound, e.state === "beat" || e.state === "ready" ? 4 : 7, { vol: POWER_LEVEL[e.state], params })];
+}
+
+type StuffEvent = Extract<SimEvent, { t: "stuff" }>;
+const STUFF_SOUNDS: Record<StuffEvent["what"], { sound: SoundName; priority: number; vol: number }> = {
+  ignite: { sound: "stuff_ignite", priority: 5, vol: 0.8 }, douse: { sound: "stuff_douse", priority: 5, vol: 0.8 }, freeze: { sound: "stuff_freeze", priority: 5, vol: 0.8 }, melt: { sound: "stuff_melt", priority: 4, vol: 0.7 },
+  charge: { sound: "stuff_charge", priority: 7, vol: 1 }, socket: { sound: "stuff_socket", priority: 8, vol: 1 }, collapse: { sound: "stuff_collapse", priority: 8, vol: 1 }, smoke: { sound: "stuff_smoke", priority: 3, vol: 0.6 },
+};
+
+function stuffSounds(e: StuffEvent, c: MapContext): SfxCall[] {
+  if (c.batch.find((b) => b.t === "stuff" && b.what === e.what) !== e) return [];
+  if (e.what === "collapse" && e.n === 0) return [placed(c, e.x, e.y, "stuff_creak", 7)];
+  const { sound, priority, vol } = STUFF_SOUNDS[e.what];
+  return [placed(c, e.x, e.y, sound, priority, { vol, params: { strength: Math.min(1, e.n / 8) } })];
+}
+
+const SHAPE_SOUNDS: Record<Extract<SimEvent, { t: "shape" }>["what"], SoundName> = {
+  intel: "shape_find", clue: "shape_find", approach: "shape_moment", trouble: "shape_trouble", moment: "shape_moment", saved: "shape_saved", round: "wave_start",
+  accused: "shape_trouble", raised: "shape_raised", razed: "shape_razed", heart: "shape_trouble",
+};
+
 export const EVENT_SOUNDS: EventSounds = {
   hit: (e, c) => {
     if (e.target === c.playerId) return [];
@@ -167,11 +197,11 @@ export const EVENT_SOUNDS: EventSounds = {
     return [call(e.state === "started" ? "quest_start" : e.state === "advanced" ? "quest_advance" : "quest_done", 8)];
   },
   toast: () => [call("toast", 4)],
-  power: (e, c) => [placed(c, e.x, e.y, e.state === "empty" ? "gun_empty" : "ability", 6, { vol: e.state === "beat" ? 0.4 : 0.8 })],
-  stuff: (e, c) => [placed(c, e.x, e.y, e.what === "collapse" ? "explosion" : "spawn", 4)],
+  power: (e, c) => powerSounds(e, c),
+  stuff: (e, c) => stuffSounds(e, c),
   scar: () => [call("banner", 8)],
   remember: () => [call("hint", 5)],
-  shape: (e) => [call(e.what === "trouble" || e.what === "moment" ? "boss_phase" : "quest_advance", 7)],
+  shape: (e) => [call(SHAPE_SOUNDS[e.what], e.what === "trouble" || e.what === "moment" ? 9 : 7)],
   banner: () => [call("banner", 7)],
   hint: () => [call("hint", 4)],
   dialogue: (e) => [call(e.state === "open" ? "dialogue_open" : e.state === "node" ? "dialogue_node" : "dialogue_close", 5)],

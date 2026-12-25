@@ -1,4 +1,5 @@
 import { Phase, Tile, type Area, type PowerView, type Site } from "@gen/spec";
+import type { StuffPlan } from "./stuffPlan";
 
 export interface PhaseCell {
   x: number;
@@ -20,11 +21,11 @@ export function phaseCells(area: Area): PhaseCell[] {
   return out;
 }
 
-export function groundTiles(area: Area, passed: readonly string[]): number[] {
+export function groundTiles(area: Area, passed: readonly string[], plan?: StuffPlan | null): number[] {
   const tiles = [...area.tiles];
   area.phase?.forEach((p, i) => p !== Phase.Both && (tiles[i] = Tile.Empty));
   for (const s of area.sites ?? []) if (!passed.includes(siteKey(area, s))) for (const [i, t, p] of s.cells ?? []) tiles[i] = p ? Tile.Empty : t;
-  return tiles;
+  return plan ? plan.ground(tiles) : tiles;
 }
 
 export interface CellChange {
@@ -37,8 +38,8 @@ export class LiveGround {
   tiles: number[];
   private seen = "";
 
-  constructor(private area: Area, passed: readonly string[] = []) {
-    this.tiles = groundTiles(area, passed);
+  constructor(private area: Area, passed: readonly string[] = [], private plan: StuffPlan | null = null) {
+    this.tiles = groundTiles(area, passed, plan);
     this.seen = passed.join();
   }
 
@@ -46,7 +47,7 @@ export class LiveGround {
     const passed = p?.passed ?? [], key = passed.join();
     if (key === this.seen) return [];
     this.seen = key;
-    const next = groundTiles(this.area, passed), out: CellChange[] = [];
+    const next = groundTiles(this.area, passed, this.plan), out: CellChange[] = [];
     for (let i = 0; i < next.length; i++) if (next[i] !== this.tiles[i]) out.push({ x: i % this.area.w, y: Math.floor(i / this.area.w), tile: next[i]! });
     this.tiles = next;
     return out;

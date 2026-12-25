@@ -527,6 +527,11 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
   add(mesh, g, m1, m2);
   onTops(g);
 
+  const clear = isDrawn(ctx.spec);
+  const clearNorth = (x: number, y: number) => {
+    for (let k = 1; k <= 6; k++) if (!solid(x, y - k)) return k <= 3 ? 1 : 0.7;
+    return 0.1;
+  };
   const r = rng(w * 977 + h * 31 + area.id.length);
   const shade = new THREE.Color(shadowCol);
   const plant = (cat: string, x: number, y: number, z: number, scale: number, d: number) => {
@@ -551,10 +556,10 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
       const jx = x + 0.5 + (r() - 0.5) * 0.7, jy = y + 0.5 + (r() - 0.5) * 0.6;
       const roll = r();
       let cat = d >= 2 ? (roll < 0.85 ? "tall" : "rock") : roll < 0.5 ? "tall" : roll < 0.78 ? "bush" : "rock";
-      const openNorth = !solid(x, y - 1) || !solid(x, y - 2) ? 1 : !solid(x, y - 3) || !solid(x, y - 4) ? 0.5 : 0;
+      const openNorth = clear ? clearNorth(x, y) : !solid(x, y - 1) || !solid(x, y - 2) ? 1 : !solid(x, y - 3) || !solid(x, y - 4) ? 0.5 : 0;
       if (cat === "tall" && r() < openNorth) cat = roll < 0.55 ? "bush" : "rock";
       const z = H(x, y);
-      if (!plant(cat, jx, jy, z * 0.9, cat === "tall" ? 0.95 + r() * 0.35 : 0.9 + r() * 0.35, d) && cat !== "bush") plant("bush", jx, jy, z, 1, d);
+      if (!plant(cat, jx, jy, z * 0.9, cat === "tall" ? (clear ? 0.78 : 0.95) + r() * 0.35 : 0.9 + r() * 0.35, d) && cat !== "bush") plant("bush", jx, jy, z, 1, d);
     }
   return H;
 }
