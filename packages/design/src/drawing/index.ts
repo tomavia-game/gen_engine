@@ -6,6 +6,7 @@ export * from "./tones";
 export * from "./pose";
 export { figureTraits } from "./words";
 export { posed, rigOf, wield, type Posed, type PosedShape, type Rig } from "./rig";
+export { TURNS, type Turn } from "./turn";
 export { inkDrawing, rigFor, shadeShape, LIGHT, type InkOptions } from "./inker";
 export { drawFallback, drawingFor, isModern } from "./fallback";
 export { propStyle, type PropStyle } from "./build/prop";

@@ -1,6 +1,6 @@
 import type { EntityView } from "@gen/spec";
 import { Flag } from "@gen/spec";
-import { POSES, type PoseName, type Take } from "@gen/design";
+import { POSES, TURNS, type PoseName, type Take } from "@gen/design";
 import type { DrawnRig, RigFrame } from "./frames";
 
 const RUN_AT = 4.2;
@@ -38,7 +38,7 @@ export class Acting {
     this.aimT = AIM_HOLD;
   }
 
-  step(e: EntityView, rig: DrawnRig, view: "side" | "top", dt: number, dying = -1): Acted {
+  step(e: EntityView, rig: DrawnRig, view: "side" | "top", dt: number, dying = -1, turn?: Take["turn"]): Acted {
     const kind = rig.drawing.kind;
     const speed = Math.hypot(e.vx, view === "top" || (e.flags & Flag.Flying) !== 0 ? e.vy : 0);
     const size = Math.max(0.5, rig.tiles / 1.9);
@@ -94,6 +94,7 @@ export class Acting {
       }
       if (want === "attack") take.combo = this.combo;
     }
+    if (turn && kind === "figure" && TURNS.has(want)) take.turn = turn;
     return { frame: rig.frame(want, u, take), pose: want, u };
   }
 }

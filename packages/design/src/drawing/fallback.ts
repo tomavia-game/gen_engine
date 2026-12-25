@@ -40,8 +40,14 @@ export function drawFallback(ref: string, spec: GameSpec): Drawing | null {
   let m = memo.get(spec);
   if (!m) memo.set(spec, (m = new Map()));
   let d = m.get(ref);
-  if (d === undefined) m.set(ref, (d = make(ref, spec)));
+  if (d === undefined) m.set(ref, (d = streetSize(make(ref, spec), ref, spec)));
   return d;
+}
+
+const STREET = 0.84, ON_FOOT = /^(player|npc|ped|enemy|boss):?/;
+
+function streetSize(d: Drawing | null, ref: string, spec: GameSpec): Drawing | null {
+  return d && spec.open && d.kind === "figure" && ON_FOOT.test(ref) ? { ...d, tiles: Math.round(d.tiles * STREET * 100) / 100 } : d;
 }
 
 export function drawingFor(ref: string, spec: GameSpec, own?: Record<string, Drawing>): Drawing | null {

@@ -4,7 +4,9 @@ import { darken, lighten, mix } from "../../assets/color";
 
 export const GLOW = { None: 0, Head: 1, Tail: 2, SirenA: 3, SirenB: 4, Glass: 5, Hover: 6 } as const;
 
-class Builder {
+type Corner = readonly [number, number, number];
+
+export class Builder {
   pos: number[] = [];
   nrm: number[] = [];
   col: number[] = [];
@@ -35,6 +37,17 @@ class Builder {
         this.col.push(this.c.r, this.c.g, this.c.b);
         this.glow.push(glow);
       }
+    }
+  }
+
+  quad(p: Corner, q: Corner, r: Corner, s: Corner, color: number, glow = 0): void {
+    this.c.set(color);
+    const n = new THREE.Vector3().crossVectors(new THREE.Vector3(r[0] - p[0], r[1] - p[1], r[2] - p[2]), new THREE.Vector3(s[0] - q[0], s[1] - q[1], s[2] - q[2])).normalize();
+    for (const pt of [p, q, r, p, r, s]) {
+      this.pos.push(pt[0], pt[1], pt[2]);
+      this.nrm.push(n.x, n.y, n.z);
+      this.col.push(this.c.r, this.c.g, this.c.b);
+      this.glow.push(glow);
     }
   }
 

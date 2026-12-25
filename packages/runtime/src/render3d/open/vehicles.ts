@@ -101,6 +101,7 @@ export class Vehicles3 {
   }
 
   ownColor = 0x7dd3fc;
+  shapeOf: ((kind: string, color: number, siren: boolean, rider: boolean) => THREE.BufferGeometry) | null = null;
   paint: (color: number) => number = (c) => c;
   private ownPulse = new Map<number, number>();
 
@@ -132,7 +133,7 @@ export class Vehicles3 {
   private geometry(kind: string, color: number, siren: boolean, rider: boolean): THREE.BufferGeometry {
     const k = `${kind}|${color}|${siren}|${rider}`;
     let g = this.geos.get(k);
-    if (!g) this.geos.set(k, (g = buildVehicleGeometry(kind, color, siren, rider)));
+    if (!g) this.geos.set(k, (g = this.shapeOf ? this.shapeOf(kind, color, siren, rider) : buildVehicleGeometry(kind, color, siren, rider)));
     return g;
   }
 

@@ -14,8 +14,8 @@ interface Rig {
 }
 
 const RIGS: Partial<Record<ArtFamily, Rig>> = {
-  grit: { high: 34, key: 1.18, fill: 0.84, hue: 0.62, floor: 0.42 },
-  ink: { high: 38, key: 1.35, fill: 0.7, hue: 0.78, floor: 0.4 },
+  grit: { high: 34, key: 1.18, fill: 1.02, hue: 0.62, floor: 0.42 },
+  ink: { high: 38, key: 1.35, fill: 0.95, hue: 0.78, floor: 0.4 },
   minimal: { high: 30, key: 1.02, fill: 1.12, hue: 0.72, floor: 0.62 },
 };
 

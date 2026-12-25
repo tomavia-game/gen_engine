@@ -157,6 +157,11 @@ interface Ped {
   seen: boolean;
 }
 
+const turnOf = (e: EntityView, yaw: number | null) => {
+  const view = yaw === null ? "side" : viewFacing(e.dir, yaw, e.facing).view;
+  return view === "side" ? undefined : view;
+};
+
 export interface PedEnv {
   spec: GameSpec;
   lib: AssetLibrary;
@@ -208,7 +213,7 @@ export class Peds3 {
       const hurt = e.anim === "hurt" ? p.frames.hurt : undefined;
       const list2 = dead ?? hurt ?? (moving && walk?.length ? walk : idle);
       const v = p.visual!;
-      const drawn = v.rig ? (p.actor ??= new CardActor(e.id, lib, tex, this.env.spec)).step(e, v, dt) : null;
+      const drawn = v.rig ? (p.actor ??= new CardActor(e.id, lib, tex, this.env.spec)).step(e, v, dt, false, false, turnOf(e, this.horizonYaw)) : null;
       const f = drawn?.f ?? list2?.[moving && list2 === walk ? Math.floor(p.walk) % list2.length : 0];
       if (!f) continue;
       const hh = drawn?.h ?? v.tiles * v.scale * (e.scale || 1);

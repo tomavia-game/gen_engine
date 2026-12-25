@@ -7,8 +7,11 @@ import type { ThingContext } from "./thing";
 
 export type PlaceForm = "tower" | "shop" | "house" | "ruin" | "cave" | "dock" | "camp" | "statue" | "crane" | "gate" | "tree" | "machine" | "well" | "wreck" | "church";
 
+const FRONTS = new Set(["shop", "armory", "garage", "clinic", "station", "property", "job", "hangout"]);
+
 export function placeForm(text: string, poi?: string): PlaceForm {
   const t = text.toLowerCase();
+  if (poi && FRONTS.has(poi)) return "shop";
   if (/crane/.test(t)) return "crane";
   if (/church|chapel|cathedral|bell/.test(t)) return "church";
   if (/tower|lighthouse|spire|antenna|mast|lookout|silo|chimney/.test(t)) return "tower";

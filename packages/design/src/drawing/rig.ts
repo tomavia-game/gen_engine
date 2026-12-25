@@ -1,5 +1,6 @@
 import type { Drawing, DrawingHold, DrawingPart, DrawingPartId, DrawingShape } from "@gen/spec";
 import { beastPose, blobPose, figurePose, flyerPose, machinePose, reachTo, thingPose, type Limb, type Pose, type PoseName, type Take } from "./pose";
+import { TURNS, foreshorten, turned } from "./turn";
 import { boundsOf, emptyBox, grow, mapPath, parsePath, polygons, type Box, type Map2, type Path } from "./path";
 
 export interface PosedShape {
@@ -148,6 +149,8 @@ export function posed(rig: Rig, name: PoseName, u: number, over: Partial<Take> =
   const take: Take = { hold: rig.hold, ...over };
   const pose = poseFor(rig, name, u, take);
   const figure = d.kind === "figure";
+  const turn3 = figure && take.turn && TURNS.has(name) ? take.turn : null;
+  const short = turn3 ? foreshorten(pose) : null;
   const beast = d.kind === "beast";
   const thing = d.kind === "thing" || d.kind === "place";
   const torso = turn(rig.hip[0], rig.hip[1], pose.body);
@@ -187,7 +190,7 @@ export function posed(rig: Rig, name: PoseName, u: number, over: Partial<Take> =
     armB = { ...armB, a: armB.a - pose.body };
   }
 
-  const shapes: PosedShape[] = [];
+  let shapes: PosedShape[] = [];
   const legJoint = LEG_JOINT, ankle = figure ? ANKLE : 0.92;
   const push = (p: DrawingPart, f: Map2, far: boolean) => {
     const at = f(p.px, p.py);
@@ -263,6 +266,7 @@ export function posed(rig: Rig, name: PoseName, u: number, over: Partial<Take> =
         push(p, both(hangs, breathe), false);
     }
   }
+  if (turn3 && short) shapes = turned(rig, shapes, turn3, short);
   if (thing && rig.part.extra && pose.extra > 0) openExtra(rig, shapes, pose.extra);
 
   let moved: Map2 | null = null;

@@ -28,7 +28,7 @@ const AIMS = 6;
 
 function takeKey(t: Partial<Take> | undefined): string {
   if (!t) return "";
-  return `${t.aim ? Math.round((t.aim / (Math.PI / 2)) * AIMS) : 0}|${t.combo ? t.combo % 2 : 0}|${t.heavy ? 1 : 0}`;
+  return `${t.aim ? Math.round((t.aim / (Math.PI / 2)) * AIMS) : 0}|${t.combo ? t.combo % 2 : 0}|${t.heavy ? 1 : 0}|${t.turn ?? ""}`;
 }
 
 function settled(t: Partial<Take> | undefined): Partial<Take> {

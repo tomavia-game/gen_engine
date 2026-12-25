@@ -40,7 +40,7 @@ export function drawnWorld(spec: GameSpec, area: Pick<Area, "biome" | "palette" 
   const ground = (part: string, biome: string, n: number): HTMLCanvasElement => {
     const t = tones(biome), l = look(biome);
     const pave = blend(atLuma(t.ground, family === "minimal" ? 0.6 : family === "ink" ? 0.46 : 0.4), t.light, 0.16);
-    const road = blend(atLuma(t.ground, family === "minimal" ? 0.4 : family === "ink" ? 0.2 : 0.22), t.dark, 0.22);
+    const road = blend(atLuma(t.ground, family === "minimal" ? 0.4 : family === "ink" ? 0.34 : 0.27), t.dark, 0.18);
     const urban = biome === "downtown" || biome === "city";
     const pick: [Matter, string] = part === "road" ? ["asphalt", road] : part === "sidewalk" ? ["slab", pave] : part === "plaza" ? ["plaza", pave]
       : part === "path" ? [l.pathStyle === "tiles" ? "cobble" : l.pathStyle, css(l.path)]
@@ -104,10 +104,13 @@ function facade(t: Tones, biome: string, variant: number, seed: string, n: numbe
   const walls = facadeWalls(style), f = t.family, k = n / 256;
   const raw = css(walls[Math.floor(r() * walls.length)]!), l = lumaOf(raw);
   const wall = f === "minimal" ? atLuma(blend(mute(raw, 0.7), t.ground, 0.5), 0.36 + l * 0.42)
-    : f === "ink" ? atLuma(blend(mute(raw, 0.8), t.ground, 0.55), 0.17 + l * 0.4)
-      : atLuma(mute(blend(raw, t.ground, 0.35), 0.55), 0.17 + l * 0.32);
+    : f === "ink" ? atLuma(blend(mute(raw, 0.8), t.ground, 0.55), 0.27 + l * 0.42)
+      : atLuma(mute(blend(raw, t.ground, 0.35), 0.6), 0.23 + l * 0.34);
   const [c, g] = makeCanvas(n, n);
-  g.drawImage(materialCanvas(t, MATTER[style], wall, n, `${seed}:${variant}`), 0, 0);
+  if (f === "minimal") {
+    g.fillStyle = wall;
+    g.fillRect(0, 0, n, n);
+  } else g.drawImage(materialCanvas(t, MATTER[style], wall, n, `${seed}:${variant}`), 0, 0);
   const pale = blend(wall, t.light, 0.45), deep = blend(sink(wall, 0.5), t.dark, 0.45), glass = blend(f === "minimal" ? sink(t.ground, 0.45) : t.dark, t.second, f === "minimal" ? 0.25 : 0.16);
   const rect = (x: number, y: number, w: number, h: number, color: string, a = 1) => {
     g.fillStyle = a < 1 ? fade(color, a) : color;

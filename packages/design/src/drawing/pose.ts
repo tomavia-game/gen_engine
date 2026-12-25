@@ -39,6 +39,7 @@ export interface Take {
   aim?: number;
   heavy?: number;
   combo?: number;
+  turn?: "back" | "front";
 }
 
 export const POSES: Record<PoseName, { n: number; loop: boolean; seconds: number }> = {

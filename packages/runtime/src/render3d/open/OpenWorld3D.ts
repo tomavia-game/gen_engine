@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { CAMERA, DRAWN_FX, Flag, OPEN_FAIR, PAINTED_ROAD_STYLES, slot, topWalkSpeed, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { paletteById, type Palette } from "@gen/design";
+import { drawnVehicle } from "../../drawn/car";
 import { drawnWorld, type DrawnWorld } from "../../drawn/facade";
+import { litWindows } from "../../drawn/windows";
 import { drawnDay, drawnFamily } from "../../drawn/light";
 import type { BiomeLook } from "../../assets/biomes";
 import type { AssetLibrary } from "../../assets/library";
@@ -144,7 +146,7 @@ export class OpenWorld3D {
     this.skyVoid = SkyVoid.of(area, this.heights);
     this.layers = new LayerSet(o.quality === "high" ? 256 : 128, this.layerSpecs(), o.lib, o.anisotropy);
     this.wu.uLayers.value = this.layers.tex;
-    this.worldMat = makeWorldMaterial(o.shared, this.wu);
+    this.worldMat = makeWorldMaterial(o.shared, this.wu, litWindows(drawnFamily(spec)));
     const look = this.lookOf(area.biome);
     this.water = {
       uTime: { value: 0 },
@@ -203,6 +205,8 @@ export class OpenWorld3D {
     });
     if (this.skyVoid) o.fx.noWater = (x, y) => skyAt(this.skyVoid!.mask, area, x, y);
     this.vehicles.ownColor = ownMarkColor(hex(this.paletteAt(0, 0).accent));
+    const family = drawnFamily(spec);
+    if (family) this.vehicles.shapeOf = (k, c, s, r) => drawnVehicle(k, c, s, r, family);
     this.vehicles.paint = (c) => this.drawn?.paint(c) ?? c;
     this.vehicles.lampsAt = () => this.chunks.values();
     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));

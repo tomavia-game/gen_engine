@@ -416,7 +416,7 @@ export class Entities3 {
     }
     const objType = e.kind === "object" ? this.objectType(e) : "";
     const fits = !!objType && FIT_TYPES.test(objType);
-    const drawn = v.rig ? (g.actor ??= new CardActor(e.id, env.lib, env.tex, env.spec)).step(e, v, dt, false, fits) : null;
+    const drawn = v.rig ? (g.actor ??= new CardActor(e.id, env.lib, env.tex, env.spec)).step(e, v, dt, false, fits, vf && vf.view !== "side" ? vf.view : undefined) : null;
     if (drawn) f = drawn.f;
     if (!f) {
       g.mesh.visible = false;
