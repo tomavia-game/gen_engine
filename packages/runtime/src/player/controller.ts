@@ -12,6 +12,7 @@ import { cameraModes, initialCamera, loadCameraPref, nextCamera, saveCameraPref 
 import { createAudio } from "../audio";
 import { FixedStep } from "./loop";
 import { HudStoreImpl } from "./hudStore";
+import { RouteVeil } from "../ui/veil";
 import { SlowFrameWatch, initialRenderer, loadRendererPref, resolveBuildWorld, resolveCreateSim, saveRendererPref, type RendererKind } from "./deps";
 import { createFallbackInput } from "./fallbackInput";
 import { runShots } from "./shots";
@@ -36,6 +37,7 @@ export class PlayerController {
   private input: InputSource | null = null;
   private audio: AudioEngine | null = null;
   private store: HudStoreImpl | null = null;
+  private readonly veil: RouteVeil;
   private clock = new FixedStep();
   private raf = 0;
   private last = 0;
@@ -66,6 +68,7 @@ export class PlayerController {
 
   constructor(private host: HTMLElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
     this.seed = props.seed ?? props.spec.meta.seed;
+    this.veil = new RouteVeil(props.spec);
     this.cameraMode = initialCamera(props.spec, loadCameraPref(props.spec, props.gameId));
     this.canvas = this.newCanvas();
   }
@@ -115,7 +118,8 @@ export class PlayerController {
     try {
       await renderer.init({ canvas, spec, world, assets, quality: this.props.quality ?? guessQuality() });
       const areaId = this.sim?.state.areaId;
-      if (areaId && areaId !== world.startArea && world.areas[areaId]) await renderer.setArea(world.areas[areaId]!);
+      const here = areaId ? this.sim!.world.areas[areaId] : undefined;
+      if (here && here !== world.areas[world.startArea]) await renderer.setArea(here);
     } catch (e) {
       renderer.destroy();
       if (canvas !== prev) canvas.remove();
@@ -253,7 +257,7 @@ export class PlayerController {
     }
     this.setupControls();
     this.audio = createAudio(spec);
-    this.store = new HudStoreImpl(this.sim.state);
+    this.store = new HudStoreImpl(this.veil.view(this.sim.state), undefined, this.veil.ask);
     this.watchPage();
     this.startTelemetry();
     this.cb.onHud({ store: this.store, input: this.input });
@@ -335,8 +339,8 @@ export class PlayerController {
     }
     for (const e of events) {
       if (e.t === "hit" && e.source === sim.state.player.entity) this.lastHit = { at: now, kill: e.killed };
-      if (e.t === "area") {
-        const area = this.world!.areas[e.to];
+      if (e.t === "area" || e.t === "scar") {
+        const area = sim.world.areas[e.t === "area" ? e.to : sim.state.areaId];
         if (area) void renderer.setArea(area);
       } else if (e.t === "end" && !this.ended) {
         this.ended = true;
@@ -345,7 +349,7 @@ export class PlayerController {
     }
     const shown = sim.state.areaId;
     if (shown && shown !== this.areaShown) {
-      const area = this.world!.areas[shown];
+      const area = sim.world.areas[shown];
       if (area && this.areaShown && !events.some((e) => e.t === "area")) void renderer.setArea(area);
       this.areaShown = shown;
     }
@@ -355,8 +359,10 @@ export class PlayerController {
     }
     this.saves?.handle(events);
     this.audio!.handle(events, sim.state);
-    this.store!.publish(sim.state, events, false);
-    renderer.frame(sim.state, events, alpha, this.paused || this.hidden ? 0 : dt);
+    this.veil.step(sim.state, events);
+    const seen = this.veil.view(sim.state);
+    this.store!.publish(seen, this.veil.events(sim.state, events), false);
+    renderer.frame(seen, events, alpha, this.paused || this.hidden ? 0 : dt);
     if (this.loadSeconds === undefined) this.tellLoaded();
   };
 
@@ -391,7 +397,7 @@ export class PlayerController {
     this.clock.reset();
     this.audio?.setPaused(p || this.hidden);
     this.audio?.ui("pause");
-    if (this.sim && this.store) this.store.publish(this.sim.state, [], true);
+    if (this.sim && this.store) this.store.publish(this.veil.view(this.sim.state), [], true);
     this.cb.onPaused(p);
   }
 
@@ -420,10 +426,10 @@ export class PlayerController {
     this.clock.reset();
     if (fresh) void this.remount();
     else {
-      const start = world.areas[this.sim.state.areaId || world.startArea];
+      const start = this.sim.world.areas[this.sim.state.areaId || world.startArea];
       if (start) void this.renderer.setArea(start);
     }
-    this.store?.publish(this.sim.state, [], true);
+    this.store?.publish(this.veil.view(this.sim.state), [], true);
     this.setPaused(false);
   };
 
@@ -465,9 +471,9 @@ export class PlayerController {
     if (!sim || !this.world || !this.renderer) return;
     this.ended = false;
     this.clock.reset();
-    const area = this.world.areas[sim.state.areaId || this.world.startArea];
+    const area = sim.world.areas[sim.state.areaId || this.world.startArea];
     if (area) void this.renderer.setArea(area);
-    this.store?.publish(sim.state, [], true);
+    this.store?.publish(this.veil.view(sim.state), [], true);
   };
 
   get builtWorld(): BuiltWorld | null {
