@@ -27,6 +27,7 @@ export async function buildReference(bundle: GameBundle, env: Record<string, str
   const card = buildReferenceCard({ bundle, ...(previous ? { previous } : {}) });
   return card.what.embedding ? card : withEmbedding(card, env);
 }
+export { fingerprint } from "@gen/design";
 export { buildReferenceCard, referenceCheck, buildPack, queryOf, similarity, closest, REFERENCE_TUNING } from "./reference/index";
 export { rebalanceBundle, reverify, atCurrentSim, SIM_CHANGES, type ReverifyOptions, RebalanceError, BIAS_PREFIX, type ReverifyResult, sameBalance, sameHuman, type RebalanceOptions, type RebalanceResult, type RebalanceCode } from "./rebalance";
 export { verifyKeeping } from "./keep";
