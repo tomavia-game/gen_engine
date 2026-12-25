@@ -18,6 +18,8 @@ import { settlePushBlocks } from "./top/push";
 import { peopleSeen, showPeople } from "./top/people";
 import { buildTopInterior, roomPeopleSeen } from "./open/interior";
 import { keepOneCopy } from "./single";
+import { worldMechanicsOf } from "./mechanics/systems";
+import "./mechanics/register";
 
 export const GENERATORS: Record<string, LayoutFn> = {
   side_linear: buildSideLinear,
@@ -49,19 +51,22 @@ export function buildWorld(spec: GameSpec, seed: number = spec.meta.seed): Built
 function buildRegions(spec: GameSpec, seed: number, world: WorldPlan): BuiltWorld {
   const areas: Record<string, Area> = {};
   const view = spec.meta.view;
+  const mechanics = worldMechanicsOf(spec);
   for (const plan of world.ordered) {
     const region = plan.region;
     const layout = region.layout.startsWith(view + "_") && GENERATORS[region.layout] ? region.layout : FALLBACK[view];
     const info = { ...areaInfo(spec, plan), layout };
     const rng = new Rng(hashSeed(seed >>> 0, "region", region.id));
-    const area = GENERATORS[layout]!({ spec, world, plan, rng, info });
+    let area = GENERATORS[layout]!({ spec, world, plan, rng, info });
     if (peopleSeen(spec)) showPeople(area, spec);
     settlePushBlocks(area, spec);
+    for (const m of mechanics) area = m.area?.(area, { spec, world, plan, rng: new Rng(hashSeed(seed >>> 0, m.id, region.id)) }) ?? area;
     ensureAnchors(area, plan.incoming, plan.from, region.id === world.ordered[0]!.region.id);
     areas[region.id] = area;
   }
   const built: BuiltWorld = { seed, areas, startArea: world.ordered[0]!.region.id, startAnchor: "start" };
   keepOneCopy(spec, built);
+  for (const m of mechanics) m.world?.(built, spec, seed);
   return built;
 }
 
@@ -94,7 +99,9 @@ function buildOpen(spec: GameSpec, seed: number): BuiltWorld {
     if (joined || [plan.from, ...plan.incoming].some((r) => districts.has(r))) area.parent = "open";
     areas[region.id] = area;
   }
-  return { seed, areas, startArea: "open", startAnchor: "start", blocks: res.blocks };
+  const built: BuiltWorld = { seed, areas, startArea: "open", startAnchor: "start", blocks: res.blocks };
+  for (const m of worldMechanicsOf(spec)) m.world?.(built, spec, seed);
+  return built;
 }
 
 function ensureAnchors(area: Area, incoming: string[], from: string, isStart: boolean) {

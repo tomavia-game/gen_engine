@@ -7,6 +7,7 @@ import { spawnBoss } from "./boss/machine";
 import { spawnEnemy, spawnNpc, spawnPickup, spawnPlayer } from "./spawn";
 import { restoreObject, spawnObject } from "./objects";
 import { openLoad } from "./open/systems";
+import { mechLoad } from "./mechanics/systems";
 
 export function memory(g: Game, areaId: string) {
   return (g.d.areas[areaId] ??= { gone: [], objs: {}, tiles: {}, visited: false });
@@ -33,6 +34,7 @@ export function loadArea(g: Game, areaId: string, anchor: string, pos: { x: numb
     g.platforms = list.filter((e) => e.obj?.platform);
     for (const e of list) if (e.kind === "object") restoreObject(g, e);
     openLoad(g, true);
+    mechLoad(g, true);
     return;
   }
   let j = 0;
@@ -69,6 +71,7 @@ export function loadArea(g: Game, areaId: string, anchor: string, pos: { x: numb
   }
   mem.visited = true;
   openLoad(g, false);
+  mechLoad(g, false);
 }
 
 export function spawnFrom(g: Game, sp: Spawn, woken: boolean): Entity | null {

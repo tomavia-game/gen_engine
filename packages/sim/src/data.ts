@@ -145,6 +145,7 @@ export interface GameData {
   hintQ?: string[];
   hintT?: number;
   ow?: Record<string, unknown>;
+  mx?: Record<string, unknown>;
   fl?: FeelData;
   f2?: FlatData;
 }

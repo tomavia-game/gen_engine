@@ -30,6 +30,8 @@ import { refreshGuide } from "./guide";
 import { hintText, openingLessons, pumpHints, queueHint } from "./guide/hints";
 import { openBlockAt, openEntity, openInject, openModes, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
 import "./open/register";
+import { mechEntity, mechFrozen, mechInject, mechPostPlayer, mechPrePlayer, mechSync, mechUi, mechWorld, mechanicsOf, type Mechanic } from "./mechanics/systems";
+import "./mechanics/register";
 import { feelView } from "./handling/arms";
 import { flatStop } from "./handling/flat";
 
@@ -43,6 +45,7 @@ export class Game implements Sim {
   readonly sideFeel: SideHandling | null;
   readonly topFeel: TopHandling | null;
   readonly flatImpact: FlatImpactFeel | null;
+  readonly mechanics: readonly Mechanic[];
   d: GameData;
   area!: Area;
   grid!: Grid;
@@ -70,6 +73,7 @@ export class Game implements Sim {
     this.sideFeel = sideHandlingOf(o.spec);
     this.topFeel = topHandlingOf(o.spec);
     this.flatImpact = (this.sideFeel ?? this.topFeel)?.impact ?? null;
+    this.mechanics = mechanicsOf(o.spec);
     this.d = this.freshData(o.seed);
     this.mods = computeMods(this.spec, this.d.state.player.upgrades);
     const start = this.world.areas[this.world.startArea];
@@ -304,6 +308,7 @@ export class Game implements Sim {
 
   step(input: InputFrame): void {
     if (input.ui && this.spec.open && openUi(this, input.ui)) input = { ...input, ui: undefined };
+    if (input.ui && mechUi(this, input.ui)) input = { ...input, ui: undefined };
     this.input = input;
     const d = this.d;
     const s = d.state;
@@ -354,13 +359,16 @@ export class Game implements Sim {
 
     for (let i = 0; i < this.platforms.length; i++) updatePlatform(this, this.platforms[i]!);
     const driven = openPrePlayer(this);
+    mechPrePlayer(this);
     if (!driven) updatePlayer(this);
+    mechPostPlayer(this);
     updateWeapons(this);
     if (!driven) interactPass(this);
     const n = list.length;
     for (let i = 0; i < n; i++) {
       const e = list[i]!;
       if (e.gone || !e.active || e === this.player) continue;
+      if (mechFrozen(this, e)) continue;
       e.t += dt;
       e.animT++;
       e.hurtT++;
@@ -384,13 +392,14 @@ export class Game implements Sim {
           updateObject(this, e);
           break;
         default:
-          openEntity(this, e);
+          if (!mechEntity(this, e)) openEntity(this, e);
       }
       if (e.alive && (e.burnT > 0 || e.chillT > 0 || e.poisonT > 0 || e.stunT > 0 || e.invulnT > 0)) tickStatus(this, e);
     }
     tickStatus(this, this.player);
     contactDamage(this);
     openWorld(this);
+    mechWorld(this);
     logicTick(this);
     updateCamera(this);
     this.compact();
@@ -412,6 +421,7 @@ export class Game implements Sim {
     syncQuestViews(this);
     refreshGuide(this);
     openSync(this);
+    mechSync(this);
     if (this.handling) s.feel = feelView(this, this.handling);
   }
 
@@ -424,6 +434,7 @@ export class Game implements Sim {
   inject(inj: Injection): void {
     doInject(this, inj);
     openInject(this, inj);
+    mechInject(this, inj);
     this.d.guideDirty = true;
     this.compact();
     this.syncViews();

@@ -19,6 +19,7 @@ import { pumpHints } from "../guide/hints";
 import { rideWords } from "../guide/ride";
 import { capitalize } from "../guide/words";
 import { timeUpLine } from "../guide/death";
+import { mechSignal } from "../mechanics/systems";
 
 export type Trigger = keyof typeof TRIGGERS;
 
@@ -322,6 +323,7 @@ export function signal(g: Game, type: Trigger, ref: string, n: number): void {
   const s = g.d.state.mode;
   if (s === "won" || s === "lost") return;
   questSignal(g, type, ref, n);
+  mechSignal(g, type, ref, n);
   const impl = TRIGGER_IMPLS[type];
   if (!impl || impl.poll) return;
   for (const rule of g.spec.rules) {
