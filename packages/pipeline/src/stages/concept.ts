@@ -1,11 +1,11 @@
 import type { ArtFamily, GameFingerprint } from "@gen/spec";
-import { fittingUse, isFingerprint, powerWords } from "@gen/design";
+import { fittingUse, isFingerprint, powerWords, settleOpenPlan, type OpenPlan } from "@gen/design";
 import type { ReadyVocab } from "@gen/verify";
-import { conceptSchema, type Concept, type ConceptsOut } from "../idea/concept";
+import { conceptSchema, openWish, type Concept, type ConceptsOut } from "../idea/concept";
 import { partsSchema, partsNeeded, type IdeaParts } from "../idea/parts";
 import { pickConcept, settleConcept, type PickContext } from "../idea/pick";
 import { conceptOn, readyVocab } from "../idea/switch";
-import { conceptSystem, conceptUser, partsSystem, partsUser, withConceptBlock } from "../prompts/concept";
+import { conceptSystem, conceptUser, partsSystem, partsUser, withConceptBlock, withWorldShape } from "../prompts/concept";
 import { hash } from "../util/text";
 import { RefusalError } from "../util/retry";
 import { timed, type Run } from "./context";
@@ -102,9 +102,17 @@ export async function stageIdeaParts(run: Run, briefJson: string, plan: string):
   }
 }
 
+export const worldShapeOf = (run: Pick<Run, "seed" | "prompt" | "open" | "axes">, c: Concept | null | undefined): OpenPlan =>
+  settleOpenPlan(c ? openWish(c) : null, { seed: hash(`${run.seed}|${run.prompt}|world`), family: run.open || "core", length: run.axes.length, fights: run.axes.combat !== "none" });
+
 export async function chooseConcept(run: Run, planned?: Concept | null): Promise<void> {
   const c = planned === undefined ? await stageConcept(run) : planned;
   run.drawn = familyDrawn(c?.look.family ?? run.axes.look);
+  if (run.open) {
+    run.world = worldShapeOf(run, c);
+    run.models = withWorldShape(run.models, run.world);
+    run.notes.push(`world: ${run.world.districts} districts, story missions by act ${run.world.acts.join("+")}, finale ${run.world.finale}${run.world.boss ? " with a boss" : ", no boss"}`);
+  }
   if (!c) return;
   run.concept = c;
   run.ready ??= readyVocab(run.host.env, run.axes.view, !!run.open);

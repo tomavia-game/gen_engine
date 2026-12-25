@@ -1,7 +1,7 @@
 import type { OpenFamily } from "@gen/spec";
 import { decidedSize, type Axes } from "../../authoring/axes";
 import { writesCrafting, writesSandbox, type OpenSections } from "../../authoring/open";
-import { openFamilyFor } from "@gen/design";
+import { openFamilyFor, type OpenPlan } from "@gen/design";
 import { IdTable } from "../ids";
 import { fleshPlan, type FleshPlan, type FleshSettings } from "../../authoring/flesh";
 import { prepareFlesh, registerFlesh, type FleshRaw } from "./flesh/prepare";
@@ -23,6 +23,7 @@ export interface OpenCtx {
   wild: Rec;
   settings?: FleshSettings;
   plan: FleshPlan;
+  world?: OpenPlan;
   flesh?: FleshRaw;
   outputs?: Map<number, string>;
   raw: { vehicles: Rec[]; factions: Rec[]; peds: Rec[]; blocks: Rec[]; recipes: Rec[] };
@@ -43,6 +44,7 @@ export function openContext(open: Partial<OpenSections> | null | undefined, axes
     wild: o(open.wild),
     ...(open.settings ? { settings: open.settings } : {}),
     plan: fleshPlan(family, axes),
+    ...(open.world ? { world: open.world } : {}),
     raw: { vehicles: [], factions: [], peds: [], blocks: [], recipes: [] },
   };
 }

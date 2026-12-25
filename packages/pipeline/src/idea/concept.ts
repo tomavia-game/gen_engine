@@ -2,7 +2,7 @@ import {
   ART_FAMILIES, ENDING_TONES, FINALES, HUD_FACES, HUD_GAUGES, HUD_MOTIFS, HUD_MOTIONS, HUD_PLACES, OBJECTIVES, POWERS, POWER_LIMITS, POWER_PRICES, POWER_USES, SCAR_KINDS,
   SHAPES, SUBSTANCES, TALLIES, type ArtFamily, type View,
 } from "@gen/spec";
-import { vocabFor } from "@gen/design";
+import { FINALE_FORMS, FINALE_FORM_IDS, OPEN_PLAN, vocabFor, type OpenPlanWish } from "@gen/design";
 import type { ReadyVocab } from "@gen/verify";
 import { S, type Infer } from "../schema/builder";
 import { SHAPES_IN_OPEN_WORLDS } from "./switch";
@@ -30,6 +30,13 @@ export const conceptSchema = (view: View, open: boolean, ready: ReadyVocab) =>
         lesson: S.str("What the player works out for themselves later, or \"\"."),
         finale: S.en(ids(FINALES)),
       }),
+      ...(open ? {
+        world: S.obj({
+          districts: S.int(`How many districts this story needs, ${OPEN_PLAN.districts.min}-${OPEN_PLAN.districts.max}. A chase through one quarter needs few; a land to cross needs many.`),
+          acts: S.arr(S.int("Story missions in this act."), `One entry per act, ${OPEN_PLAN.acts.min}-${OPEN_PLAN.acts.max} acts, ${OPEN_PLAN.missions.min}-${OPEN_PLAN.missions.max} story missions in all. The acts are not all the same length.`),
+          finale: S.en(FINALE_FORM_IDS, `How the story ends. ${FINALE_FORM_IDS.map((f) => `${f}: ${FINALE_FORMS[f].desc}`).join(" ")}`),
+        }),
+      } : {}),
       shape: S.en(some(ready.shapes)),
       shapeHow: S.str("How the shape runs in this story, in one or two sentences: the job and what goes wrong, the hours and what happens in them, the crime and who did it, or the place and what attacks it."),
       steps: S.arr(S.en(vocabFor(OBJECTIVES, view, open)), "The kind of each step of the main story, in order. No kind twice in a row."),
@@ -63,7 +70,16 @@ export const conceptSchema = (view: View, open: boolean, ready: ReadyVocab) =>
   });
 
 export type ConceptsOut = Infer<ReturnType<typeof conceptSchema>>;
-export type Concept = ConceptsOut["concepts"][number];
+export type ConceptWorld = { districts: number; acts: number[]; finale: string };
+export type Concept = ConceptsOut["concepts"][number] & { world?: ConceptWorld };
+
+const LEADS_MOST = 3;
+export function openWish(c: Pick<Concept, "world" | "steps" | "boss">): OpenPlanWish {
+  const count = new Map<string, number>();
+  for (const s of c.steps) if (s !== "reach" && s !== "talk") count.set(s, (count.get(s) ?? 0) + 1);
+  const lead = [...count].sort((a, b) => b[1] - a[1]).map(([s]) => s).slice(0, LEADS_MOST);
+  return { ...(c.world ?? {}), lead, boss: !!c.boss.trim() };
+}
 
 export const hasPower = (c: Pick<Concept, "power">): boolean => c.power.id !== "none" && Object.hasOwn(POWERS, c.power.id);
 

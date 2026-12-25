@@ -55,7 +55,7 @@ export const briefSchema = (view: View, open = false) =>
       purpose: S.str("What it teaches or tests and its signature moment, at most 20 words."),
       gateIn: S.str("What the player needs to enter (an ability, a key, a boss beaten), or \"\" for open."),
       landmarks: S.arr(S.str(), "1-3 named set pieces in this region (where NPCs stand, quests point, the boss waits)."),
-    }), "In play order, 2-6 regions."),
+    }), "In play order, 2-6 regions; an open world has as many as the shape of its world gives."),
     enemies: S.arr(S.obj({
       name: S.str(),
       archetype: S.en(vocabFor(ENEMY_ARCHETYPES, view, open)),

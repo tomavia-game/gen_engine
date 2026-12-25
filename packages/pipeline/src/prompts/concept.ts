@@ -1,7 +1,7 @@
 import {
   ART_FAMILIES, FINALES, HUD_MOTIFS, POWERS, POWER_LIMITS, POWER_PRICES, POWER_USES, SCAR_KINDS, SHAPES, SIGNATURE_TWISTS, SUBSTANCES, TALLIES, type GameFingerprint, type View,
 } from "@gen/spec";
-import { fingerprintLine } from "@gen/design";
+import { fingerprintLine, worldShapeText, type OpenPlan } from "@gen/design";
 import type { ReadyVocab } from "@gen/verify";
 import type { Axes } from "../authoring/axes";
 import type { JsonRequest, Models } from "../providers/types";
@@ -123,8 +123,10 @@ export function partsUser(prompt: string, c: Concept, briefJson: string, plan: s
 
 const SERVES = /^(?:brief|skeleton_(?!idea)|narrative|rules|encounters|tables|story|missions|sandbox|crafting|streets|wild|plan_revise|repair_)/;
 
-export function withConceptBlock(models: Models, c: Concept, open: boolean): Models {
-  const block = conceptBlock(c, open);
+export const withConceptBlock = (models: Models, c: Concept, open: boolean): Models => withBlock(models, conceptBlock(c, open));
+export const withWorldShape = (models: Models, plan: OpenPlan): Models => withBlock(models, worldShapeText(plan));
+
+function withBlock(models: Models, block: string): Models {
   return {
     json: <T>(req: JsonRequest) => models.json<T>(SERVES.test(req.label) ? { ...req, user: `${block}\n\n${req.user}` } : req),
     vision: (req) => models.vision(req),

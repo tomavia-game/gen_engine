@@ -178,7 +178,7 @@ export function openRepair(run: Run, sections: Sections, spec: GameSpec, errors:
         }
         let current = open.missions!.missions;
         await Promise.all([...byAct].map(async ([act, issues]) => {
-          const schema = pick(missionsSchema({ act, acts }).json, ["missions"]);
+          const schema = pick(missionsSchema({ act, acts, missions: current.filter((m) => (m.act ?? 1) === act && m.kind === "story").length }).json, ["missions"]);
           const cur = { missions: current.filter((m) => (m.act ?? 1) === act) };
           try {
             const out = await timed(run, `repair_missions_act${act}`, () =>

@@ -10,6 +10,7 @@ import type { Models } from "../providers/types";
 import type { Clock, Deadline } from "../util/clock";
 import type { ReadyVocab } from "@gen/verify";
 import type { IdeaSection } from "../compile/idea/index";
+import type { OpenPlan } from "@gen/design";
 import type { Concept } from "../idea/concept";
 
 export interface Sections {
@@ -42,6 +43,7 @@ export interface Run {
   seed: number;
   axes: Axes;
   concept?: Concept;
+  world?: OpenPlan;
   drawn?: boolean;
   ready?: ReadyVocab;
   recent?: GameFingerprint[];
