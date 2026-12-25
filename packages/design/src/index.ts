@@ -14,3 +14,5 @@ export * from "./feel2d";
 export * from "./hud";
 export * from "./voices";
 export * from "./variety";
+export * from "./contrast";
+export * from "./hudDesign";
