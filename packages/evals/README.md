@@ -28,7 +28,7 @@ pnpm --filter @gen/evals index                                      # rebuild ev
   |---|---|---|
   | `claude` | Haiku 5.5, Sonnet 5.5, Opus 5.5 | the router's defaults |
   | `claude-next` | Haiku 5.5, Sonnet 5.6, Opus 5.6 | |
-  | `claude-fable` | Haiku 5.5, Sonnet 5.6, Fable 5.2 | registered, never run |
+  | `claude-fable` | Haiku 5.5, Sonnet 5.6, Fable 5.2 | |
   | `openai` | GPT-6 Luna, GPT-6.2 Sol, GPT-6.2 Astra | the router's fallback without a Claude key |
   | `openai-next` | GPT-6 Luna, GPT-6.1 Terra, GPT-6.3 Astra | |
   | `savant` | SubQ Savant 1.4 in every role | `MODEL_PRESET=savant` |
