@@ -8,9 +8,10 @@ import { ARCADE_CSS } from "./css/arcade";
 import { DIEGETIC_CSS } from "./css/diegetic";
 import { STORYBOOK_CSS } from "./css/storybook";
 import { PIXEL_CSS } from "./css/pixel";
+import { MADE_CSS } from "./css/made";
 
 const SKINS: Record<Exclude<HudKitId, "classic">, string> = {
-  ghost: GHOST_CSS, tactical: TACTICAL_CSS, arcade: ARCADE_CSS, diegetic: DIEGETIC_CSS, storybook: STORYBOOK_CSS, pixel: PIXEL_CSS, made: TACTICAL_CSS,
+  ghost: GHOST_CSS, tactical: TACTICAL_CSS, arcade: ARCADE_CSS, diegetic: DIEGETIC_CSS, storybook: STORYBOOK_CSS, pixel: PIXEL_CSS, made: MADE_CSS,
 };
 
 const ROOT = ".gx-root.gk";

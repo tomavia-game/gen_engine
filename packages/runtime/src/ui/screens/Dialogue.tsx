@@ -7,6 +7,7 @@ import { useMenu, useNavHandler, NAV_ATTR } from "../nav";
 import { Glyph } from "../Glyph";
 import { Icon } from "../icons";
 import { UI_ATTR } from "../../input/dom";
+import { Dress } from "../kits/made/Dress";
 
 const CPS = 52;
 const PAUSES: Record<string, number> = { ",": 0.07, ";": 0.1, ":": 0.1, ".": 0.2, "!": 0.2, "?": 0.2, "…": 0.25 };
@@ -77,7 +78,7 @@ export function initial(name: string): string {
   return (word[0] ?? "?").toUpperCase();
 }
 
-function Portrait({ who, name }: { who: string; name: string }): ReactElement {
+export function Portrait({ who, name }: { who: string; name: string }): ReactElement {
   const { assets } = useHud();
   const painted = resolveSlot(assets, `portrait:${who}`);
   if (painted) return <div className="gx-portrait"><SpriteImg img={painted} /></div>;
@@ -161,6 +162,7 @@ function DialoguePanel({ d, active, onPause }: { d: DialogueView; active: boolea
           </div>
         ) : null}
         <div className="gx-panel gx-dlg-box">
+          <Dress at="talk" />
           {name && !narrator ? <div className="gx-dlg-name gx-display">{name}</div> : null}
           <p className="gx-dlg-text">
             <span className="gx-sr">{d.text}</span>

@@ -7,6 +7,7 @@ import { TOUCH_TUNING } from "../input/bindings";
 import { actionName, interactTarget } from "./labels";
 import { ItemIcon } from "./play/Status";
 import type { Action } from "../input/bindings";
+import { PowerIcon, powerFill } from "./play/Power";
 import { stickSides, touchButtonStyle, touchFitSize, touchOptions, type TouchLayoutOptions } from "./touchPlace";
 
 const STICK_R_EM = 4.2;
@@ -96,6 +97,7 @@ interface BtnSpec {
   badge?: number;
   hidden?: boolean;
   context?: boolean;
+  on?: boolean;
 }
 
 export function useTouchOptions(): TouchLayoutOptions {
@@ -125,7 +127,8 @@ function TouchButton({ b, at, big, primary, touch }: { b: BtnSpec; at: [number, 
   return (
     <button
       type="button"
-      className={`gx-tbtn${big ? " is-big" : ""}${primary ? " is-primary" : ""}${down ? " is-down" : ""}${cooling ? " is-cool" : ""}${b.context ? " is-context" : ""}`}
+      className={`gx-tbtn${big ? " is-big" : ""}${primary ? " is-primary" : ""}${down ? " is-down" : ""}${cooling ? " is-cool" : ""}${b.context ? " is-context" : ""}${b.on ? " is-lit" : ""}`}
+      data-action={b.action}
       style={fitStyle(touchButtonStyle(at, !!big, touch), touch, !!game?.twinStick)}
       aria-label={b.label}
       onPointerDown={(e) => {
@@ -154,8 +157,8 @@ export function fitStyle(style: Record<string, string>, touch: TouchLayoutOption
 }
 
 export const BIG_SLOTS: [number, number][] = [[4.4, 4.4], [10.0, 2.9]];
-export const SMALL_SLOTS: [number, number][] = [[3.0, 10.2], [7.9, 8.6], [12.6, 7.0], [15.3, 2.9], [17.2, 8.2]];
-export const TWIN_SLOTS: [number, number][] = [[2.8, 12.6], [7.4, 11.6], [11.9, 10.4], [15.9, 8.4], [17.0, 3.6]];
+export const SMALL_SLOTS: [number, number][] = [[3.0, 10.2], [7.9, 8.6], [12.6, 7.0], [15.3, 2.9], [17.2, 8.2], [16.8, 12.6]];
+export const TWIN_SLOTS: [number, number][] = [[2.8, 12.6], [7.4, 11.6], [11.9, 10.4], [15.9, 8.4], [17.0, 3.6], [11.6, 14.4]];
 
 export function TouchControls(): ReactElement | null {
   const { game, relevant, state, spec, view } = useHud();
@@ -178,19 +181,23 @@ export function TouchControls(): ReactElement | null {
       action: "item", bit: Button.Item, icon: p.quickItem ? <ItemIcon item={p.quickItem} /> : icon("potion"),
       label: "Item", badge: p.quickItem ? p.inventory[p.quickItem] ?? 0 : 0, hidden: !p.quickItem,
     },
+    power: {
+      action: "power", bit: Button.Power, icon: <PowerIcon power={state.power?.power ?? spec.signature?.power ?? ""} />, label: actionName("power", spec, p),
+      fill: powerFill(state.power), badge: state.power?.charges?.n, on: state.power?.on,
+    },
   };
 
   let bigs: BtnSpec[];
   let smalls: Action[];
   if (twin) {
     bigs = [];
-    smalls = ["dash", "secondary", "special", "interact", "item"];
+    smalls = ["power", "dash", "secondary", "special", "interact", "item"];
   } else if (view === "side") {
     bigs = [all.attack, all.jump].filter((b) => has(b.bit));
-    smalls = ["secondary", "dash", "special", "interact", "item"];
+    smalls = ["power", "secondary", "dash", "special", "interact", "item"];
   } else {
     bigs = [all.attack, all.dash].filter((b) => has(b.bit));
-    smalls = ["jump", "secondary", "special", "interact", "item"];
+    smalls = ["power", "jump", "secondary", "special", "interact", "item"];
   }
   const bigActions = new Set(bigs.map((b) => b.action));
   const smallSpecs = smalls

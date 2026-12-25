@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type R
 import type { CameraMode } from "@gen/spec";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
-import { Glyph, GlyphFor, ACTION_ICON, type GlyphAction } from "../Glyph";
+import { Glyph, GlyphFor, actionIcon, type GlyphAction } from "../Glyph";
 import { OpenControls } from "../open/Controls";
 import { Icon, type IconName } from "../icons";
 import { actionName } from "../labels";
@@ -11,6 +11,8 @@ import { ControlsScreen } from "./Controls";
 import { ACTION_BUTTON, type Action } from "../../input/bindings";
 import type { TelemetryChoice } from "../../contracts";
 import { TelemetryRow } from "./TelemetryRow";
+import { Dress } from "../kits/made/Dress";
+import { boardName, hasBoard } from "../shape/Board";
 
 const VOLUME_KEY = "gx.volume";
 
@@ -91,7 +93,7 @@ function Slider({ label, icon, value, onChange }: { label: string; icon: IconNam
   );
 }
 
-const ORDER: Action[] = ["jump", "attack", "secondary", "special", "dash", "interact", "item"];
+const ORDER: Action[] = ["power", "jump", "attack", "secondary", "special", "dash", "interact", "item"];
 
 export function ControlsReference(): ReactElement {
   const { kind, view, relevant, spec, state, game } = useHud();
@@ -117,7 +119,7 @@ export function ControlsReference(): ReactElement {
             {kind === "touch" ? (
               r.action === "move" ? <em>drag on the left</em>
                 : r.action === "aim" ? <em>drag on the right</em>
-                : <span className="gx-tapicon" style={{ background: "var(--gx-accent-soft)", color: "inherit", borderColor: "currentColor" }}><Icon name={ACTION_ICON[r.action]} /></span>
+                : <span className="gx-tapicon" style={{ background: "var(--gx-accent-soft)", color: "inherit", borderColor: "currentColor" }}><Icon name={actionIcon(r.action, spec)} /></span>
             ) : (
               <GlyphFor action={r.action} kind={kind} view={view} all />
             )}
@@ -131,7 +133,7 @@ export function ControlsReference(): ReactElement {
 export const CAMERA_NAMES: Record<CameraMode, string> = { overhead: "From above", chase: "Behind", first: "First person" };
 
 export function PauseMenu({ onResume, onRestart, onVolume, telemetry }: { onResume(): void; onRestart(): void; onVolume(m: number, s: number): void; telemetry?: TelemetryChoice }): ReactElement {
-  const { sound, graphics, cameraChoice, controls, kind } = useHud();
+  const { sound, graphics, cameraChoice, controls, kind, state, openBoard } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const [gfx, setGfx] = useState<"2d" | "3d">(() => graphics?.current() ?? "3d");
   const [cam, setCam] = useState<CameraMode>(() => cameraChoice?.current() ?? "overhead");
@@ -155,6 +157,7 @@ export function PauseMenu({ onResume, onRestart, onVolume, telemetry }: { onResu
   return (
     <div className="gx-screen gx-scrim" style={{ zIndex: 3 }}>
       <div className="gx-panel gx-modal gx-pause" ref={ref} role="dialog" aria-label="Paused">
+        <Dress at="sheet" />
         <div className="gx-modal-head">
           <h2 className="gx-modal-title gx-display">Paused</h2>
         </div>
@@ -164,6 +167,11 @@ export function PauseMenu({ onResume, onRestart, onVolume, telemetry }: { onResu
             <button type="button" className="gx-btn" {...(fromControls ? {} : { "data-gx-autofocus": "" })} {...{ [NAV_ATTR]: "" }} onClick={() => { sound("ui_select"); onResume(); }}>
               <Icon name="play" /> Resume {kind === "touch" ? null : <Glyph action="back" />}
             </button>
+            {openBoard && hasBoard(state) && state.mode === "playing" ? (
+              <button type="button" className="gx-btn" data-gx-board="" {...{ [NAV_ATTR]: "" }} onClick={openBoard}>
+                <Icon name="plan" /> {boardName(state)}
+              </button>
+            ) : null}
             <button
               type="button"
               className={`gx-btn${confirming ? " gx-confirm" : ""}`}

@@ -9,6 +9,7 @@ import { resolveSlot } from "../assets";
 import { SpriteImg } from "../SlotImage";
 import { ItemIcon } from "./Status";
 import { useDirector } from "../screenText";
+import { MadeBoss } from "../kits/made/MadeBoss";
 
 export function pickQuests(quests: readonly QuestView[], flash: Record<string, number>, sides = 2): QuestView[] {
   const all = activeQuests(quests, flash);
@@ -78,9 +79,10 @@ export function QuestTracker(): ReactElement | null {
 }
 
 export function BossBar(): ReactElement | null {
-  const { state } = useHud();
+  const { state, kit } = useHud();
   const b = state.boss;
   if (!b) return null;
+  if (kit?.design) return <MadeBoss motif={kit.design.motif} boss={b} />;
   const pct = b.maxHp > 0 ? Math.max(0, Math.min(100, (b.hp / b.maxHp) * 100)) : 0;
   const remaining = Math.max(1, b.phases - b.phase);
   return (

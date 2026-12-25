@@ -6,7 +6,8 @@ import { BleedMap } from "./map/BleedMap";
 import { DeviceMap } from "./map/DeviceMap";
 import { FoldedMap } from "./map/FoldedMap";
 import { GridMap } from "./map/GridMap";
-import { MAP_INKS } from "./map/inks";
+import { MAP_INKS, madeInk } from "./map/inks";
+import { MadeMap } from "./map/MadeMap";
 import type { MapViewProps } from "./map/model";
 import { ModalMap } from "./map/ModalMap";
 import { ScopeMap } from "./map/ScopeMap";
@@ -20,10 +21,12 @@ export const MAP_VIEWS: Record<KitScreens["map"], ComponentType<MapViewProps>> =
   device: DeviceMap,
   folded: FoldedMap,
   grid: GridMap,
+  made: MadeMap,
 };
 
 export function MapScreen({ active }: { active: boolean }): ReactElement {
-  const def = useHud().kit?.def ?? KITS.classic;
+  const kit = useHud().kit;
+  const def = kit?.def ?? KITS.classic;
   const View = MAP_VIEWS[def.screens.map];
-  return <View active={active} ink={MAP_INKS[def.mapScreen.ink]} />;
+  return <View active={active} ink={kit?.design ? madeInk(kit.design) : MAP_INKS[def.mapScreen.ink]} />;
 }

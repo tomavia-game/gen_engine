@@ -1,4 +1,5 @@
 import { themeCss } from "./themes";
+import { PARTS_CSS } from "./parts";
 
 const DISPLAY = "var(--gx-font-display, var(--gx-t-font-display))";
 const BODY = "var(--gx-font-body, var(--gx-t-font-body))";
@@ -574,7 +575,7 @@ const responsive = css`
 }
 `;
 
-export const HUD_CSS = [themeCss(), core, play, screens, guidance, touch, responsive].join("\n");
+export const HUD_CSS = [themeCss(), core, play, screens, PARTS_CSS, guidance, touch, responsive].join("\n");
 
 const STYLE_ID = "gx-hud-styles";
 

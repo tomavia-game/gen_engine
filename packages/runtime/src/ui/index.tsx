@@ -1,7 +1,7 @@
 import {
   useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement,
 } from "react";
-import type { GameSpec, SimEvent, UiCommand } from "@gen/spec";
+import { controlKind, type GameSpec, type SimEvent, type SimState, type UiCommand } from "@gen/spec";
 import type { HudProps, HudStore, InputKind, InputSource } from "../contracts";
 import { isGameInput } from "../input/dom";
 import { relevantButtons } from "../input/relevance";
@@ -19,6 +19,10 @@ import { DeadScreen, EndScreen, LevelUpScreen, ShopScreen } from "./screens/Menu
 import { PauseMenu, loadVolume } from "./screens/Pause";
 import { Icon } from "./icons";
 import { HelpPanel } from "./screens/Help";
+import { BoardPanel, hasBoard } from "./shape/Board";
+import { BuildMenu } from "./shape/ShapeStrip";
+import { boardKey } from "./shape/keys";
+import { designStyle, designTone } from "./kits/made/design";
 import { HELP_PAD_BUTTON, HELP_PAD_HOLD_BUTTON, isHelpKey } from "./HelpGlyph";
 import { BACK_HOLD_MS } from "../input/openBindings";
 import { OpenScreen, OpenTitle, OpenTouch } from "./open";
@@ -168,6 +172,56 @@ function useHelpControls(
   }, [rootRef, notices, openWorld]);
 }
 
+const BOARD_PAD_BUTTON = 8;
+
+interface BoardControls {
+  ready: boolean;
+  open: boolean;
+  openBoard(): void;
+  closeBoard(): void;
+}
+
+function useBoardControls(b: BoardControls, spec: GameSpec, state: SimState): void {
+  const ref = useRef(b);
+  ref.current = b;
+  const has = hasBoard(state);
+  const flat = !spec.open;
+  useEffect(() => {
+    if (!has) return;
+    const flip = () => (ref.current.open ? ref.current.closeBoard() : ref.current.ready ? ref.current.openBoard() : undefined);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTextEntry(document.activeElement)) return;
+      if (e.code !== boardKey(controlKind(spec)) || (!ref.current.open && !ref.current.ready)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      flip();
+    };
+    window.addEventListener("keydown", onKey, true);
+    let raf = 0;
+    let was = false;
+    const poll = () => {
+      raf = requestAnimationFrame(poll);
+      const down = navigator.getGamepads().some((p) => !!p?.connected && !!p.buttons[BOARD_PAD_BUTTON]?.pressed);
+      if (down && !was) flip();
+      was = down;
+    };
+    if (flat && typeof navigator.getGamepads === "function") raf = requestAnimationFrame(poll);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      cancelAnimationFrame(raf);
+    };
+  }, [has, flat, spec]);
+  const choosing = state.shape?.kind === "heist" && state.shape.step === "choose" && !state.shape.approaches.some((a) => a.chosen);
+  const offered = useRef(false);
+  useEffect(() => {
+    if (!choosing) offered.current = false;
+    else if (!offered.current && b.ready) {
+      offered.current = true;
+      ref.current.openBoard();
+    }
+  }, [choosing, b.ready]);
+}
+
 export function Hud(props: HudProps): ReactElement {
   const { store, spec, assets, input, paused, onPauseToggle, onRestart, onVolume } = props;
   const soundRef = useRef(props.onSound);
@@ -216,8 +270,10 @@ export function Hud(props: HudProps): ReactElement {
   const send = useCallback((cmd: UiCommand) => input.pushUi(cmd), [input]);
 
   const [help, setHelp] = useState(false);
+  const [board, setBoard] = useState(false);
   useEffect(() => {
     if (!paused) setHelp(false);
+    if (!paused) setBoard(false);
   }, [paused]);
   const live = useRef({ paused, help, mode: state.mode, onPauseToggle });
   live.current = { paused, help, mode: state.mode, onPauseToggle };
@@ -234,6 +290,20 @@ export function Hud(props: HudProps): ReactElement {
     setHelp(false);
     if (live.current.paused) live.current.onPauseToggle();
   }, []);
+  const openBoard = useCallback(() => {
+    const l = live.current;
+    if (l.mode !== "playing") return;
+    notices.dismissSeenBriefing();
+    sound("ui_select");
+    setHelp(false);
+    setBoard(true);
+    if (!l.paused) l.onPauseToggle();
+  }, [notices, sound]);
+  const closeBoard = useCallback(() => {
+    setBoard(false);
+    if (live.current.paused) live.current.onPauseToggle();
+  }, []);
+  useBoardControls({ ready: !paused && state.mode === "playing", open: board, openBoard, closeBoard }, spec, state);
   useHelpControls(rootRef, notices, { open: openHelp, close: closeHelp, live }, spec);
   useControlsVersion(props.controls);
 
@@ -248,7 +318,7 @@ export function Hud(props: HudProps): ReactElement {
   const ctx: HudCtx = {
     kit,
     spec, assets, state, input, game, kind, view: spec.meta.view, notices, director, relevant, send, paused,
-    sound, store, project: props.project, drawnTop: props.drawnTop, openHelp, world: props.world, camera: props.view, saves: props.saves, graphics: props.graphics,
+    sound, store, project: props.project, drawnTop: props.drawnTop, openHelp, openBoard, world: props.world, camera: props.view, saves: props.saves, graphics: props.graphics,
     cameraChoice: props.camera,
     controls: props.controls,
   };
@@ -274,6 +344,7 @@ export function Hud(props: HudProps): ReactElement {
         <>
           {kind === "touch" && !paused && state.mode === "playing" ? (state.open ? <OpenTouch /> : <TouchControls />) : null}
           {hud()}
+          <BuildMenu />
         </>
       );
       break;
@@ -305,12 +376,14 @@ export function Hud(props: HudProps): ReactElement {
     <HudContext.Provider value={ctx}>
       <NavProvider input={input} registry={registry}>
         <div className={classic ? "gx-root" : "gx-root gk"} data-theme={spec.look.uiTheme} data-kit={kit.def.id} data-enter={classic ? undefined : kit.def.motion.enter} ref={rootRef}
-          style={classic ? undefined : ({ ["--gk-game" as string]: kit.hud.accent ?? "#ffd23f", ["--gk-ms" as string]: `${kit.def.motion.ms}ms` })}>
+          {...(kit.design ? { "data-motif": kit.design.motif, "data-place": kit.design.place, "data-gauge": kit.design.gauge, "data-face": kit.design.face, "data-motion": kit.design.motion, "data-tone": designTone(kit.design) } : {})}
+          style={classic ? undefined : ({ ...(kit.design ? designStyle(kit.design) : {}), ["--gk-game" as string]: kit.hud.accent ?? "#ffd23f", ["--gk-ms" as string]: `${kit.def.motion.ms}ms` })}>
           <div className="gx-ui" data-kind={kind} data-mode={state.mode} data-view={spec.meta.view}
             {...(classic ? {} : { "data-title": kit.def.screens.title, "data-pause": kit.def.screens.pause, "data-map": kit.def.screens.map, "data-dead": kit.def.screens.dead, "data-talk": kit.def.screens.talk, "data-wheel": kit.def.screens.wheel, "data-now": state.mode })}>
             {screen}
             {paused && help ? <HelpPanel onClose={closeHelp} /> : null}
-            {paused && !help ? <PauseMenu onResume={onPauseToggle} onRestart={onRestart} onVolume={onVolume} telemetry={props.telemetry} /> : null}
+            {paused && !help && board ? <BoardPanel onClose={closeBoard} /> : null}
+            {paused && !help && !board ? <PauseMenu onResume={onPauseToggle} onRestart={onRestart} onVolume={onVolume} telemetry={props.telemetry} /> : null}
             <RotateHint />
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { Fragment, type ReactElement } from "react";
 import { useHud } from "./context";
-import { GlyphFor, ACTION_ICON } from "./Glyph";
+import { GlyphFor, actionIcon } from "./Glyph";
 import { Icon } from "./icons";
 import { actionName, interactTarget } from "./labels";
 import { parseTokens, plainText, type ControlToken } from "./tokens";
@@ -13,16 +13,17 @@ export function useTouchLabel(): (t: ControlToken) => string {
     if (t === "interact") return interactTarget(state, spec)?.verb ?? "Use";
     if (t === "item") return "Item";
     if (t === "move") return "Move";
-    if (t === "attack" || t === "secondary" || t === "special" || t === "dash") return actionName(t, spec, state.player);
+    if (t === "attack" || t === "secondary" || t === "special" || t === "dash" || t === "power") return actionName(t, spec, state.player);
     return openBindingLabel(t as OpenAction, "touch")[0] ?? t;
   };
 }
 
 function TouchControl({ token, label }: { token: ControlToken; label: string }): ReactElement {
+  const { spec } = useHud();
   if (token === "move" || token === "steer") return <span className="gx-tokword">left stick</span>;
   return (
     <span className="gx-tokchip">
-      <span className="gx-tapicon"><Icon name={ACTION_ICON[token]} /></span>
+      <span className="gx-tapicon"><Icon name={actionIcon(token, spec)} /></span>
       {label}
     </span>
   );

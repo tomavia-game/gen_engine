@@ -83,6 +83,7 @@ export function actionName(action: Action | "move" | "aim", spec: GameSpec, play
       const it = spec.items.find((i) => i.id === player.quickItem);
       return it ? `Use ${it.name}` : "Use item";
     }
+    case "power": return spec.signature?.name || "Use your power";
     case "pause": return "Pause";
   }
 }
@@ -104,6 +105,7 @@ export function actionForTopic(about: string | undefined): Action | "move" | nul
     case "special": return "special";
     case "secondary": return "secondary";
     case "item": return "item";
+    case "power": return "power";
     default: return null;
   }
 }

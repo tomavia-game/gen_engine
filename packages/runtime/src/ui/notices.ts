@@ -54,6 +54,22 @@ const LANE_IDS = Object.keys(LANES) as Lane[];
 export const BRIEFING_MS = 9000;
 const BRIEFING_COVERS_MS = 2000;
 
+type ShapeNews = Extract<SimEvent, { t: "shape" }>["what"];
+
+export const SHAPE_NOTICE: Readonly<Record<ShapeNews, { lane: "major" | "minor"; sub?: string; tone: NonNullable<NoticeInput["tone"]>; once?: boolean }>> = {
+  intel: { lane: "minor", sub: "You learned something", tone: "good" },
+  approach: { lane: "major", sub: "Your way in", tone: "ability" },
+  trouble: { lane: "major", tone: "boss", once: true },
+  moment: { lane: "major", sub: "It happened", tone: "boss" },
+  saved: { lane: "major", sub: "You stopped it", tone: "good" },
+  round: { lane: "major", tone: "wave", once: true },
+  clue: { lane: "minor", sub: "New clue", tone: "good" },
+  accused: { lane: "major", tone: "default" },
+  raised: { lane: "minor", sub: "Built", tone: "good" },
+  razed: { lane: "minor", sub: "Destroyed", tone: "boss" },
+  heart: { lane: "minor", tone: "boss", once: true },
+};
+
 export const humanize = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 export function cardRank(n: Pick<Notice, "key" | "kind" | "tone">): number {
@@ -404,6 +420,18 @@ export class Notices {
           this.hurtAt = t;
           this.version++;
           break;
+        case "scar":
+          this.push("major", { key: `scar:${e.id}`, title: spec.regions.find((r) => r.id === e.region)?.name ?? humanize(e.region), sub: e.text || undefined, tone: "boss" });
+          break;
+        case "remember":
+          this.push("minor", { key: `remember:${e.npc}`, title: `${e.name || humanize(e.npc)} will remember that`, sub: e.because || undefined, tone: e.n > 0 ? "good" : "default" });
+          break;
+        case "shape": {
+          const said = SHAPE_NOTICE[e.what];
+          const title = e.text || humanize(e.id);
+          if (title) this.push(said.lane, { key: said.once ? `shape:${e.what}` : `shape:${e.what}:${e.id}`, title, ...(said.sub ? { sub: said.sub } : {}), tone: said.tone });
+          break;
+        }
         case "end":
           this.endText = e.text;
           this.endTitle = e.title ?? "";

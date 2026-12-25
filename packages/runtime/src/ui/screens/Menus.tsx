@@ -11,6 +11,8 @@ import { deathScreenText, deathScreenTitle, timesDownText } from "../deathText";
 import { endStats } from "./endStats";
 import { EndGate, type ConfirmKey } from "./endGate";
 import { flowPlan } from "../kits/flow";
+import { Dress } from "../kits/made/Dress";
+import { MadeEnd } from "../kits/made/MadeEnd";
 
 const navAttr = { [NAV_ATTR]: "" };
 
@@ -31,6 +33,7 @@ export function ShopScreen({ active }: { active: boolean }): ReactElement | null
   return (
     <div className="gx-screen gx-scrim">
       <div className="gx-panel gx-modal gx-shop" ref={ref} role="dialog" aria-label={`${npc?.name ?? "Shop"}`}>
+        <Dress at="sheet" />
         <div className="gx-modal-head">
           <div>
             <h2 className="gx-modal-title gx-display">{npc?.name ?? "Shop"}</h2>
@@ -89,6 +92,7 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
   return (
     <div className="gx-screen gx-scrim">
       <div className="gx-panel gx-modal gx-levelup" role="dialog" aria-label="Level up">
+        <Dress at="sheet" />
         <div className="gx-modal-head">
           <div>
             <h2 className="gx-modal-title gx-display">{spec.progression.xp ? `Level ${state.player.level}` : "Your reward"}</h2>
@@ -156,6 +160,7 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
   const down = timesDownText(state.stats.deaths);
   return (
     <div className="gx-screen gx-dead" ref={ref} role="dialog" aria-label={title}>
+      <Dress at="dead" />
       <h2 className="gx-dead-title gx-display">{title}</h2>
       {line ? <p className="gx-dead-sub">{line}</p> : null}
       {spec.lose.death === "permadeath" ? (
@@ -197,31 +202,53 @@ function useEndGate(): () => boolean {
   return () => gate.current.allows(performance.now(), key.current);
 }
 
+export const OTHER_ENDINGS = "This story can end in other ways.";
+
 export function EndScreen({ active, onRestart }: { active: boolean; onRestart(): void }): ReactElement {
-  const { spec, state, notices, sound } = useHud();
+  const { spec, state, notices, sound, kit } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const won = state.mode === "won";
   const canConfirm = useEndGate();
   useMenu(ref, { active, canConfirm });
-  const text = notices.endText || (won ? spec.win.text : spec.lose.text);
+  const ending = state.ending;
+  const text = ending?.text || notices.endText || (won ? spec.win.text : spec.lose.text);
+  const why = ending?.why ?? [];
+  const others = ending && (spec.endings?.length ?? 0) > 1 ? OTHER_ENDINGS : "";
   const stats = endStats(spec, state);
+  const again = (
+    <button type="button" className="gx-btn" {...navAttr} style={{ minWidth: "14em" }} onClick={() => { sound("ui_select"); onRestart(); }}>
+      <Icon name="restart" /> Play again
+    </button>
+  );
+  const motif = kit?.design?.motif;
+  if (motif) {
+    const title = ending?.title || (won ? notices.endTitle || "You did it" : "It is over");
+    return (
+      <div className="gx-screen gx-end-made" data-tone={ending?.tone ?? (won ? "bright" : "dark")}>
+        <TitleBackdrop dim />
+        <div className={`gx-end-host${won ? "" : " is-lost"}`} ref={ref} data-gx-scroll="" role="dialog" aria-label={won ? "Victory" : "Game over"}>
+          <MadeEnd motif={motif} parts={{ won, game: spec.meta.title, title, text, tone: ending?.tone ?? null, why, others, stats, again }} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="gx-screen" style={{ background: "#000" }}>
       <TitleBackdrop dim />
       <div className="gx-screen gx-scrim" style={{ animation: "none" }}>
         <div className={`gx-panel gx-modal gx-end${won ? "" : " is-lost"}`} ref={ref} role="dialog" aria-label={won ? "Victory" : "Game over"}>
-          <span className="gx-end-kicker">{won ? "Victory" : "Game over"}</span>
+          <span className="gx-end-kicker">{ending ? "The end" : won ? "Victory" : "Game over"}</span>
           <h2 className="gx-modal-title gx-display" style={{ fontSize: "2.2em" }}>{spec.meta.title}</h2>
-          {won && notices.endTitle ? <p className="gx-end-title" style={{ margin: 0, fontWeight: 800, fontSize: "1.25em", color: "var(--gx-accent)" }}>{notices.endTitle}</p> : null}
+          {ending?.title || (won && notices.endTitle) ? <p className="gx-end-title" style={{ margin: 0, fontWeight: 800, fontSize: "1.25em", color: "var(--gx-accent)" }}>{ending?.title || notices.endTitle}</p> : null}
           {text ? <p className="gx-end-text">{text}</p> : null}
+          {why.length ? <ul className="en-why">{why.map((w) => <li key={w}>{w}</li>)}</ul> : null}
+          {others ? <p className="en-others">{others}</p> : null}
           <div className="gx-stats">
             {stats.map(([k, v]) => (
               <div key={k} className="gx-stat"><span className="gx-stat-v">{v}</span><span className="gx-stat-k">{k}</span></div>
             ))}
           </div>
-          <button type="button" className="gx-btn" {...navAttr} style={{ minWidth: "14em" }} onClick={() => { sound("ui_select"); onRestart(); }}>
-            <Icon name="restart" /> Play again
-          </button>
+          {again}
         </div>
       </div>
     </div>

@@ -1,0 +1,233 @@
+import { useLayoutEffect, useRef, useState, type ReactElement } from "react";
+import { useHud } from "../context";
+import { Icon } from "../icons";
+import { NAV_ATTR } from "../nav";
+import { humanize } from "../notices";
+import { formatTime } from "../labels";
+import { Portrait } from "../screens/Dialogue";
+import { MomentLine } from "./ShapeStrip";
+import { HEIST_STEP, HEIST_STEPS, REGARD_STEP, REGARD_WORD, clockLeft, cluesShort, heartFill, momentAt, peopleShown, type CaseView, type ClockView, type HeistView, type HoldView } from "./words";
+
+const navAttr = { [NAV_ATTR]: "" };
+
+export function HeistBoard({ v, onDone }: { v: HeistView; onDone(): void }): ReactElement {
+  const { send, sound } = useHud();
+  const at = HEIST_STEPS.indexOf(v.step);
+  const open = v.step === "scout" || v.step === "choose";
+  const chosen = v.approaches.find((a) => a.chosen);
+  return (
+    <div className="sb-heist">
+      <ol className="sb-steps">{HEIST_STEPS.map((s, i) => <li key={s} className={i < at ? "is-done" : i === at ? "is-at" : ""}><i>{i + 1}</i>{HEIST_STEP[s]}</li>)}</ol>
+      <section className="sb-ways">
+        <h3 className="sb-h">{open && !chosen ? "Ways in" : "Your way in"}</h3>
+        <div className="sb-way-list">
+          {v.approaches.filter((a) => open || !chosen || a.chosen).map((a, i) => (
+            <button key={a.id} type="button" className={`sb-way${a.chosen ? " is-on" : ""}`} {...navAttr} aria-pressed={a.chosen} aria-disabled={v.step !== "choose"}
+              {...(i === 0 && v.step === "choose" ? { "data-gx-autofocus": "" } : {})}
+              onClick={() => {
+                if (v.step !== "choose") return;
+                sound("ui_select");
+                send({ type: "approach", id: a.id });
+                onDone();
+              }}>
+              <span className="sb-way-n gk-num">{String.fromCharCode(65 + i)}</span>
+              <span><b>{a.name}</b><small>{a.desc}</small></span>
+              {a.chosen ? <Icon name="check" /> : null}
+            </button>
+          ))}
+        </div>
+        {v.step === "scout" ? <p className="sb-note">You choose when you have looked around.</p> : null}
+        {v.trouble ? <p className="sb-note is-bad">It has gone wrong. Get out.</p> : null}
+      </section>
+      <section className="sb-intel">
+        <h3 className="sb-h">What you know</h3>
+        <ul>
+          {v.intel.map((i) => (
+            <li key={i.id} className={i.found ? "is-found" : "is-blank"}>
+              {i.found ? <><b>{i.name}</b><span>{i.desc}</span></> : <><b>Not known yet</b><span aria-hidden className="sb-redact" /></>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+const MOMENT_WORD = { ahead: "Still to come", saved: "You stopped it", happened: "It happened" } as const;
+
+export function ClockBoard({ v }: { v: ClockView }): ReactElement {
+  return (
+    <div className="sb-clock">
+      <div className="sb-clock-top"><b className="gk-num">{formatTime(clockLeft(v))}</b><span>{v.what}</span></div>
+      <MomentLine v={v} />
+      <ol className="sb-moments">
+        {[...v.moments].sort((a, b) => a.at - b.at).map((m) => (
+          <li key={m.id} className={`is-${m.state}${v.next?.id === m.id ? " is-next" : ""}`} style={{ ["--at" as string]: momentAt(v, m.at).toFixed(3) }}>
+            <i aria-hidden>{m.state === "saved" ? <Icon name="check" /> : m.state === "happened" ? <Icon name="close" /> : null}</i>
+            <b>{m.name}</b>
+            <span>{v.next?.id === m.id ? `In ${formatTime(v.next.in)}` : MOMENT_WORD[m.state]}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+interface Line { key: string; x1: number; y1: number; x2: number; y2: number; clears: boolean; lit: boolean }
+
+function placeIn(host: HTMLElement, selector: string): { x: number; y: number; w: number; h: number } | null {
+  const el = host.querySelector<HTMLElement>(selector);
+  if (!el) return null;
+  let x = 0;
+  let y = 0;
+  for (let at: HTMLElement | null = el; at && at !== host; at = at.offsetParent as HTMLElement | null) {
+    x += at.offsetLeft;
+    y += at.offsetTop;
+  }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+
+export function CaseBoard({ v, onDone }: { v: CaseView; onDone(): void }): ReactElement {
+  const { send, sound } = useHud();
+  const [who, setWho] = useState(v.named);
+  const [sure, setSure] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  const [lines, setLines] = useState<Line[]>([]);
+  const suspect = v.suspects.find((s) => s.npc === who);
+  const nameOf = (npc: string) => v.suspects.find((s) => s.npc === npc)?.name ?? humanize(npc);
+  const short = cluesShort(v);
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const draw = () => {
+      const out: Line[] = [];
+      const top = placeIn(el, "[data-clue]")?.y ?? 0;
+      for (const c of v.clues) {
+        const from = placeIn(el, `[data-clue="${c.id}"]`);
+        if (!from || from.y > top + 4) continue;
+        for (const npc of [c.points, ...c.clears].filter(Boolean)) {
+          const to = placeIn(el, `[data-suspect="${npc}"]`);
+          if (!to) continue;
+          out.push({ key: `${c.id}:${npc}`, clears: npc !== c.points, lit: npc === who, x1: from.x + from.w / 2, y1: from.y, x2: to.x + to.w / 2, y2: to.y + to.h });
+        }
+      }
+      setLines((old) => (JSON.stringify(old) === JSON.stringify(out) ? old : out));
+    };
+    draw();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(draw);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [v.clues, who]);
+  return (
+    <div className="sb-case" ref={host}>
+      <svg className="sb-strings" aria-hidden>{lines.map((l) => (
+        <g key={l.key} className={`${l.clears ? "is-clear" : ""}${l.lit ? " is-lit" : ""}`}><line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} /><circle cx={l.x1} cy={l.y1} r="3" /></g>
+      ))}</svg>
+      <p className="sb-question">{v.question}</p>
+      <div className="sb-suspects">
+        {v.suspects.map((s, i) => (
+          <button key={s.npc} type="button" data-suspect={s.npc} className={`sb-suspect${s.cleared ? " is-cleared" : ""}${who === s.npc ? " is-on" : ""}`} {...navAttr} aria-pressed={who === s.npc}
+            {...(i === 0 ? { "data-gx-autofocus": "" } : {})}
+            onClick={() => { sound("ui_move"); setWho(s.npc); setSure(false); }}>
+            <span className="sb-face"><Portrait who={s.npc} name={s.name} /></span>
+            <b>{s.name}</b>
+            <small>{s.cleared ? "Cleared" : s.points ? `${s.points} against` : "Nothing yet"}</small>
+          </button>
+        ))}
+      </div>
+      <ul className="sb-clues">
+        {v.clues.map((c) => {
+          const lit = !!who && (c.points === who || c.clears.includes(who));
+          return (
+            <li key={c.id} data-clue={c.id} className={who ? (lit ? "is-lit" : "is-dim") : ""}>
+              <b>{c.name}</b>
+              <span>{c.text}</span>
+              {c.points ? <em>Points to {nameOf(c.points)}</em> : null}
+              {c.clears.length ? <em className="is-clear">Clears {c.clears.map(nameOf).join(" and ")}</em> : null}
+            </li>
+          );
+        })}
+        {!v.clues.length ? <li className="is-blank"><span>No clues yet. Ask people and look at things.</span></li> : null}
+      </ul>
+      <div className="sb-accuse">
+        {v.named ? <p>You named {nameOf(v.named)}.</p>
+          : !v.ready ? <p>{short ? `Find ${short} more ${short === 1 ? "clue" : "clues"} before you name somebody.` : "You cannot name anybody yet."}</p>
+          : !suspect ? <p>Pick the person you think did it.</p>
+          : !sure ? <button type="button" className="gx-btn" {...navAttr} onClick={() => { sound("ui_select"); setSure(true); }}>Name {suspect.name}</button>
+          : (
+            <>
+              <p>You only get to do this once, and you may be wrong.</p>
+              <button type="button" className="gx-btn sb-yes" {...navAttr} onClick={() => { sound("ui_select"); send({ type: "accuse", npc: suspect.npc }); onDone(); }}>Yes, {suspect.name} did it</button>
+              <button type="button" className="gx-btn" {...navAttr} onClick={() => { sound("ui_back"); setSure(false); }}>Not yet</button>
+            </>
+          )}
+      </div>
+    </div>
+  );
+}
+
+export function HoldBoard({ v, onDone }: { v: HoldView; onDone(): void }): ReactElement {
+  const { send, sound } = useHud();
+  const f = heartFill(v);
+  const xs = v.pads.map((p) => p.x), ys = v.pads.map((p) => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const names = new Map(v.menu.map((m) => [m.build, m.name]));
+  const place = (n: number, a: number, b: number) => (b - a < 0.5 ? 50 : 8 + ((n - a) / (b - a)) * 84);
+  return (
+    <div className="sb-hold">
+      <div className="sb-hold-top">
+        <b>Round <span className="gk-num">{v.round} of {v.of}</span></b>
+        <span className="sh-heart" role="img" aria-label={`Heart ${Math.round(f * 100)} percent`}><i style={{ width: `${f * 100}%` }} /></span>
+        <span><b className="gk-num">{v.material}</b> to build with</span>
+      </div>
+      <div className="sb-pads" aria-label="Places to build">
+        {v.pads.map((p) => (
+          <span key={p.id} className={`sb-pad${p.built ? " is-built" : ""}${p.id === v.at ? " is-at" : ""}`} style={{ left: `${place(p.x, x0, x1)}%`, top: `${place(p.y, y0, y1)}%` }}>
+            <i style={{ ["--h" as string]: p.built ? Math.max(0, Math.min(1, p.hp)).toFixed(2) : "0" }} /><small>{p.built ? names.get(p.built) ?? humanize(p.built) : "Empty"}</small>
+          </span>
+        ))}
+      </div>
+      <div className="sb-menu">
+        <h3 className="sb-h">{v.at ? "Build here" : "What you can build"}</h3>
+        {v.menu.map((o) => (
+          <button key={o.build} type="button" className="sb-way" {...navAttr} aria-disabled={!v.at || !o.can}
+            onClick={() => {
+              if (!v.at || !o.can) return;
+              sound("ui_select");
+              send({ type: "raise", pad: v.at, build: o.build });
+              onDone();
+            }}>
+            <span className="sb-way-n gk-num">{o.cost}</span>
+            <span><b>{o.name}</b><small>{o.desc}</small></span>
+          </button>
+        ))}
+        {!v.at ? <p className="sb-note">Stand at a building place to build.</p> : null}
+        {v.state === "build" ? <button type="button" className="gx-btn" {...navAttr} onClick={() => { sound("ui_select"); send({ type: "begin_round" }); onDone(); }}>Start round {Math.max(1, v.round)}</button> : null}
+      </div>
+    </div>
+  );
+}
+
+export function PeopleBoard(): ReactElement {
+  const { state, spec } = useHud();
+  const list = peopleShown(state.regard);
+  return (
+    <ul className="sb-people">
+      {list.map((r) => {
+        const name = spec.npcs.find((n) => n.id === r.npc)?.name ?? humanize(r.npc);
+        return (
+          <li key={r.npc} className={`is-${r.regard}${r.gone ? " is-gone" : ""}`}>
+            <span className="sb-face"><Portrait who={r.npc} name={name} /></span>
+            <span className="sb-person">
+              <b>{name}</b>
+              <span>{r.gone ? "Has gone" : REGARD_WORD[r.regard]}</span>
+              {r.because ? <small>{r.because}</small> : null}
+            </span>
+            <span className="sb-regard" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <i key={i} className={i === REGARD_STEP[r.regard] ? "is-at" : ""} />)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
