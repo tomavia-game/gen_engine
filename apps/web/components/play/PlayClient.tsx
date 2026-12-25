@@ -147,9 +147,9 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
   }, []);
 
   useEffect(() => {
-    if (!bundle || !telemetryOn) return;
+    if (!bundle || !telemetryOn || showNotice) return;
     setDataCard(true);
-  }, [bundle, telemetryOn]);
+  }, [bundle, telemetryOn, showNotice]);
   useEffect(() => {
     if (!dataCard) return;
     const stage = stageRef.current;
@@ -173,7 +173,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
 
   async function share() {
     const url = `${window.location.origin}/g/${encodeURIComponent(game.id)}`;
-    const note = game.published ? "" : " Only you can open it until you publish.";
+    const note = game.published ? "" : " Nobody else can open it until you publish it.";
     if (navigator.share) {
       try {
         await navigator.share({ title: game.title, text: game.tagline, url });
@@ -207,8 +207,8 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
       <div className={styles.missing}>
         <div className={`parchment ruled ${styles.missingCard}`}>
           <Emblem size={44} />
-          <h1>This game isn’t public yet</h1>
-          <p>It is an early draft that only its maker can open. You can play other games in the gallery or make your own.</p>
+          <h1>This game is private</h1>
+          <p>Only the person who made it can open it. You can play other games in the gallery or make your own.</p>
           <div className={styles.missingActions}>
             <Link href="/gallery" className="btn btn-seal">
               Browse the gallery
@@ -246,7 +246,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
 
       {!bundle || stageEmpty || showNotice ? (
         <div className={styles.curtain} data-state={loadError ? "error" : showNotice ? "notice" : bundle ? "empty" : "loading"}>
-          <p className={styles.curtainKicker}>{game.open ? "An open-world adventure" : game.view === "side" ? "A side-scrolling adventure" : "A top-down adventure"}</p>
+          <p className={styles.curtainKicker}>{game.open ? "Open-world game" : game.view === "side" ? "Side-scrolling game" : "Top-down game"}</p>
           <h1 className={styles.curtainTitle}>{game.title}</h1>
           <p className={styles.curtainTagline}>{game.tagline}</p>
           {showNotice && !loadError ? (
@@ -266,10 +266,10 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
               </button>
             </div>
           ) : bundle ? (
-            <p className={styles.curtainStatus}>The stage is set, but the player hasn’t arrived. (The game runtime isn’t connected in this build.)</p>
+            <p className={styles.curtainStatus}>The game could not start because this copy of the site was built without the game player.</p>
           ) : (
             <p className={styles.curtainStatus} role="status">
-              <span className="spinner" aria-hidden="true" /> Unrolling the map…
+              <span className="spinner" aria-hidden="true" /> Loading the game…
             </p>
           )}
           {telemetryOn ? (
@@ -298,7 +298,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
           <span className={styles.barName}>{game.title}</span>
           {game.variant ? (
             <nav className={styles.variantNav} aria-label={`Versions of ${game.variant.name}`} data-testid="variant-nav">
-              <Link href="/variants" className={styles.variantTag} title={game.variant.question} data-testid="variant-tag">
+              <Link href={`/variants#set-${game.variant.set}`} className={styles.variantTag} title={game.variant.question} data-testid="variant-tag">
                 Variant
               </Link>
               {(siblings ?? []).map((s) =>
@@ -410,7 +410,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
       {portrait.show ? (
         <div className={styles.rotate} role="note">
           <Glyph name="rotate" size={26} className={styles.rotateIcon} />
-          <span>Turn your phone sideways for the best view.</span>
+          <span>The game is easier to see with your phone turned sideways.</span>
           <button type="button" className={styles.rotateClose} onClick={portrait.dismiss} aria-label="Dismiss">
             <Glyph name="close" size={16} />
           </button>

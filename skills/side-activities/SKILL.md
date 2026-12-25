@@ -25,7 +25,7 @@ Between story missions the world needs small things to do. An activity is a shor
 7. **Rewards feed purchases or recipes:** money reward tier 1 or 2 so a few runs buy a price-tier-3 item; reputation with a gang; `unlock_recipe` for an optional weapon or tool; armour from a shop.
 8. **Require the first story mission,** so they appear after the basics are taught.
 9. **Races give the car when the player may not have one:** a begin action `give_vehicle` of a fast vehicle at the start line.
-10. **Text is a name and a reason.** The title is what the locals call it ("Dockside Sprint"). The description is one sentence of why anyone bothers: "Every courier on the docks claims the record." The engine shows the route, the clock and the pay. A giver offers it in one line.
+10. **Text is a name and a reason, and the reason may be left out.** The title is what the locals call it ("Round the Ice House"). The description is one sentence of why anyone bothers: "Nobody has beaten the foreman yet, and he tells everybody." The engine shows the route, the clock and the pay. A giver offers it in one ordinary sentence.
 
 ## Checklist
 
@@ -35,16 +35,16 @@ Between story missions the world needs small things to do. An activity is a shor
 - [ ] A first safehouse at a low price after the first or second story mission?
 - [ ] Street events that fit the family?
 - [ ] Rewards the player can spend or use; each requires the first story mission?
-- [ ] Title is a name, description is one sentence of why?
+- [ ] Title is a name, description is empty or one short sentence somebody would say?
 
 ## Examples
 
 - Before: five races in one district.
-  After: one race in Gull Docks, the Night Cab job from the Cab Rank in the Lantern Quarter, the Bounty Board on the Mirror Mile.
+  After: one race in Prawn Quay, the Night Cab job from the Cab Rank in Canning Street, the Bounty Board on Exchange Row.
 - Before (activity): "Win races to become a legend."
-  After: "Every courier on the docks claims the record."
+  After: "Nobody has beaten the foreman yet, and he tells everybody."
 - Before (property): the Penthouse at the top price tier, offered at the start.
-  After: "Dock Loft" (price tier 2, a safehouse with a parking spot) after mission two; "Mirror Penthouse" (price tier 4, income tier 2) in act three.
+  After: "Net Loft" (price tier 2, a safehouse with a parking spot) after mission two; "Exchange Row Penthouse" (price tier 4, income tier 2) in act three.
 - Before (survival side mission): "Make the clearing nicer."
   After: a `build` of 6 torches at home that unlocks the iron sword recipe, titled "Six Torches".
-  After (description): "Thistle won't cross the clearing after dark."
+  After (description): "Something took a goat from the yard last night."

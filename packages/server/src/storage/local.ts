@@ -7,7 +7,9 @@ import { dayKey } from "../util";
 import {
   EMPTY_MANIFEST,
   PRIVATE_DOC_NAME,
+  listedBy,
   type PlayData,
+  type PublishedFilter,
   TELEMETRY_DAY_RE,
   telemetryKey,
   telemetryMinute,
@@ -152,18 +154,19 @@ export class LocalStorage implements Storage {
     return cards;
   }
 
-  async listPublishedGames(limit: number, before?: number): Promise<StoredGame[]> {
+  async listPublishedGames(limit: number, before?: number, only?: PublishedFilter): Promise<StoredGame[]> {
     let names: string[];
     try {
       names = await readdir(this.db("games"));
     } catch {
       return [];
     }
+    const listed = listedBy(only);
     const games: StoredGame[] = [];
     for (const name of names) {
       if (!name.endsWith(".json")) continue;
       const g = await this.readJson<StoredGame>(this.db("games", name));
-      if (g?.published && (before === undefined || (g.publishedAt ?? g.createdAt) < before)) games.push(g);
+      if (g?.published && listed(g) && (before === undefined || (g.publishedAt ?? g.createdAt) < before)) games.push(g);
     }
     games.sort((a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0));
     return games.slice(0, limit);

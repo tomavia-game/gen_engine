@@ -35,6 +35,8 @@ export const TACTICAL_CSS = css`
 & .gk-obj-prog .gk-track{height:.35em}
 & .gk-health{gap:.7em;padding:.4em .9em;background:rgba(8,13,18,.6);border-top:1px solid rgba(190,225,232,.35)}
 & .gk-cell{width:.7em;height:1.1em;transform:skewX(-14deg)}
+& .gx-ui[data-kind="touch"] .gx-ow-failed{margin-bottom:calc(var(--gx-eb) + 4.2em)}
+@container (max-aspect-ratio:1/1){& .gx-ui[data-kind="touch"] .gx-ow-failed{margin-bottom:calc(var(--gx-eb) + min(47cqw,18em) + 3.8em)}}
 & .gk-hp-num{font-size:1.15em;font-weight:600}
 & .gk-weapon-btn{display:grid;grid-template-columns:auto auto;grid-template-areas:"name name" "ammo ico" "rounds rounds";gap:.1em .6em;justify-items:end;align-items:end;
   padding:.5em .8em .6em;background:${BRACKETS("rgba(190,225,232,.6)", ".7em")},rgba(8,13,18,.66)}
@@ -47,12 +49,13 @@ export const TACTICAL_CSS = css`
 & .gk-rounds i{width:3px;height:.5em;background:rgba(190,225,232,.2)}
 & .gk-rounds i.is-on{background:var(--gk-accent)}
 & .gk-weapon-key{display:none}
+& .gk-weapon.is-reload .gk-weapon-btn::after,& .gk-weapon.is-swap .gk-weapon-btn::after{content:"";grid-column:1/-1;justify-self:stretch;height:2px;margin-top:.3em;background:linear-gradient(to right,var(--gk-accent) calc(var(--gk-busy,1)*100%),rgba(190,225,232,.2) 0)}
+& .gk-weapon.is-swap .gk-weapon-btn::after{background-image:linear-gradient(to right,var(--gk-warn) calc(var(--gk-busy,1)*100%),rgba(190,225,232,.2) 0)}
 & .gk-vehicle{padding:.4em .8em;background:rgba(8,13,18,.66);border-right:2px solid var(--gk-accent)}
 & .gk-vehicle-name{text-transform:uppercase;letter-spacing:.14em;font-size:.74em;color:var(--gk-dim)}
 & .gk-mini{border:1px solid rgba(190,225,232,.5);background:${BRACKETS("var(--gk-accent)", "1em")}}
 & .gk-mini::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(190,225,232,.08) 1px,transparent 1px) 0 0/100% 25%,linear-gradient(90deg,rgba(190,225,232,.08) 1px,transparent 1px) 0 0/25% 100%}
 & .gk-place,& .gk-route{text-transform:uppercase;letter-spacing:.12em;font-size:.78em}
-& .gk-place::before{content:"LOC ";color:var(--gk-accent);font-family:var(--gk-numf);font-size:.8em}
 & .gk-mark{width:.55em;height:1.05em;transform:skewX(-14deg);background:rgba(190,225,232,.18)}
 & .gk-mark.is-on{background:var(--gk-bad)}
 & .gk-wanted-tip{font-size:.84em;text-transform:uppercase;letter-spacing:.06em}
@@ -87,7 +90,11 @@ export const TACTICAL_CSS = css`
 & .gx-wp-arrow circle{stroke-width:1.4}
 & .gk-r .gx-boss{width:min(24em,32cqw)}
 & .gx-ui[data-kind="touch"] .gk-compass-foot{display:none}
-&~[data-gx-crosshair]>div:nth-child(1){width:22px!important;height:22px!important;margin:-11px 0 0 -11px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(#e6f0f2,#e6f0f2) 50% 0/1px 6px no-repeat,linear-gradient(#e6f0f2,#e6f0f2) 50% 100%/1px 6px no-repeat,linear-gradient(#e6f0f2,#e6f0f2) 0 50%/6px 1px no-repeat,linear-gradient(#e6f0f2,#e6f0f2) 100% 50%/6px 1px no-repeat;filter:drop-shadow(0 0 1px rgba(0,0,0,.9))}
-&~[data-gx-crosshair]>div:nth-child(2){width:2px!important;height:2px!important;margin:-1px 0 0 -1px!important;border-radius:0!important}
-&~[data-gx-crosshair]>div:nth-child(n+3):nth-child(-n+6){height:1px!important;width:9px!important}
+&~[data-gx-crosshair]>[data-part="ring"]{width:calc(22px + var(--gx-gap,0px)*2)!important;height:calc(22px + var(--gx-gap,0px)*2)!important;margin:calc(-11px - var(--gx-gap,0px)) 0 0 calc(-11px - var(--gx-gap,0px))!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(#e6f0f2,#e6f0f2) 50% 0/1px 6px no-repeat,linear-gradient(#e6f0f2,#e6f0f2) 50% 100%/1px 6px no-repeat,linear-gradient(#e6f0f2,#e6f0f2) 0 50%/6px 1px no-repeat,linear-gradient(#e6f0f2,#e6f0f2) 100% 50%/6px 1px no-repeat;filter:drop-shadow(0 0 1px rgba(0,0,0,.9))}
+&~[data-gx-crosshair]>[data-part="dot"]{width:2px!important;height:2px!important;margin:-1px 0 0 -1px!important;border-radius:0!important}
+&~[data-gx-crosshair]>[data-part="tick"]{height:1px!important;width:9px!important}
+&~[data-gx-crosshair][data-sights]>[data-part="ring"]{opacity:.3}
+&~[data-gx-crosshair][data-busy]>[data-part="ring"]{opacity:.35}
+&~[data-gx-crosshair][data-busy]>[data-part="meter"]{display:block!important;width:34px;height:5px;margin:22px 0 0 -17px;border:1px solid #e6f0f2;border-top:0;background:linear-gradient(to right,#e6f0f2 calc(var(--gx-busy,1)*100%),transparent 0) 2px 0/calc(100% - 4px) 2px no-repeat;filter:drop-shadow(0 0 1px rgba(0,0,0,.9))}
+&~[data-gx-crosshair][data-busy="swap"]>[data-part="meter"]{background-image:linear-gradient(to right,#ffbf47 calc(var(--gx-busy,1)*100%),transparent 0)}
 `;

@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 export const HUD_KITS = {
-  classic: { label: "Classic", desc: "Boxed panels in the four corners. The first HUD; never chosen automatically." },
-  ghost: { label: "Ghost", desc: "Almost nothing on screen. Things appear when they change and fade when they do not." },
-  tactical: { label: "Tactical", desc: "Thin lines, a compass strip, corner brackets and monospace numbers." },
-  arcade: { label: "Arcade", desc: "Chunky slanted slabs, big counters and pops when you score." },
-  diegetic: { label: "In the world", desc: "Ammo by the weapon, health shown by the screen itself, prompts beside what they act on." },
-  storybook: { label: "Storybook", desc: "Hand-drawn paper notes, stamps and handwritten type." },
-  pixel: { label: "Pixel", desc: "A status bar along the bottom, pixel frames and bitmap type." },
+  classic: { label: "Classic", desc: "Boxed panels in the four corners of the screen. It is never chosen automatically." },
+  ghost: { label: "Ghost", desc: "Very little on screen. A number appears when it changes and fades out again." },
+  tactical: { label: "Tactical", desc: "Thin lines, a compass along the top and typewriter-style numbers." },
+  arcade: { label: "Arcade", desc: "Large slanted panels and big counters that jump when you score." },
+  diegetic: { label: "In the world", desc: "Your ammo is shown next to your weapon and prompts are shown next to the thing you can use. The edge of the screen changes when you are hurt." },
+  storybook: { label: "Storybook", desc: "Panels drawn like paper notes, with handwritten text." },
+  pixel: { label: "Pixel", desc: "A bar along the bottom of the screen with pixel art and pixel lettering." },
 } as const;
 
 export type HudKitId = keyof typeof HUD_KITS;

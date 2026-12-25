@@ -235,7 +235,7 @@ export function fakeStory(spec: GameSpec): StoryOut {
   return {
     premise: `${spec.brief.fantasy} ${spec.text.goal}`.trim(),
     player: { name: spec.player.name, want: spec.text.goal, flaw: "Trusts too easily." },
-    rival: { name: rival?.name ?? "", want: rival?.bible.wants ?? "", method: "Works through others." },
+    rival: { name: rival?.name ?? "", want: rival?.bible.wants ?? "", event: "", method: "Works through others." },
     cast: spec.npcs.map((n) => ({ name: n.name, role: n.role, wants: n.bible.wants, relation: "Knows the player.", voice: n.bible.voice, region: region(n.region) })),
     acts: [1, 2, 3].map((a) => ({
       title: `Act ${a}`,

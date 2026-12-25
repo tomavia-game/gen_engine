@@ -56,7 +56,7 @@ export function FeedbackDialog({ open, game, onClose, onSent }: { open: boolean;
       >
         <h2 id="feedback-h">How was “{game.title}”?</h2>
         <div className={styles.dialogText}>
-          <p>Tell us what you liked, what was confusing or what broke. Your feedback is read by the people who make the workshop.</p>
+          <p>Tell us what you liked and what did not work. The people who run this site read every message.</p>
         </div>
         <div className={styles.feedbackStars} role="radiogroup" aria-label="Rating">
           {[1, 2, 3, 4, 5].map((n) => (

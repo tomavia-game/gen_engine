@@ -1,6 +1,7 @@
-import type { GameSpec } from "@gen/spec";
-import { collectText, isFactRule } from "@gen/verify";
+import { wholeSentences, type GameSpec } from "@gen/spec";
+import { collectText, isFactRule, textKinds } from "@gen/verify";
 import { clipBanner } from "../compile/banners";
+import { canLeaveOut } from "./whole";
 import { clip } from "../util/text";
 import { isReading } from "./readings";
 
@@ -87,15 +88,20 @@ export function limits(spec: GameSpec): Map<string, number> {
   return new Map(collectText(spec).map((s) => [s.path, s.max]));
 }
 
+function droppable(spec: GameSpec): Set<string> {
+  return wholeSentences(spec.meta.text) ? new Set(textKinds(spec).filter((l) => canLeaveOut(spec, l) || l.kind === "intro").map((l) => l.path)) : new Set();
+}
+
 export function applyTextFixes(spec: GameSpec, fixes: Record<string, string> | undefined): number {
   if (!fixes) return 0;
+  const may = droppable(spec);
   const max = limits(spec);
   const facts = spec.rules.flatMap((r, i) => (isFactRule(spec, r) ? [`rules[${i}].`] : []));
   facts.push(...spec.dialogues.flatMap((d, i) => (isReading(spec, d.id) ? [`dialogues[${i}].`] : [])));
   let n = 0;
   for (const [key, text] of Object.entries(fixes)) {
     const p = pathForKey(spec, key);
-    if (!p || !text.trim() || facts.some((x) => p.startsWith(x))) continue;
+    if (!p || (!text.trim() && !may.has(p)) || facts.some((x) => p.startsWith(x))) continue;
     const region = /^regions\[(\d+)\]\.intro$/.exec(p);
     const name = region ? spec.regions[Number(region[1])]!.name : "";
     const room = max.get(p) ?? 240;

@@ -18,6 +18,7 @@ import { WeaponIcon, useMenuActions } from "../open/common";
 import { ammoLine, ammoWords } from "../open/ammo";
 import { StepExtras } from "../open/flesh/ClarityHud";
 import type { ElementId } from "./types";
+import { feelCue } from "../../feel";
 
 const uiAttr = { [UI_ATTR]: "" };
 const IDLE_MS = 4200;
@@ -72,7 +73,7 @@ export function KitHealth({ form, change }: { form: string; change: boolean }): 
     const lit = frac * CELLS;
     return (
       <El id="health" form="cells" idle={idle} tone={tone}>
-        <span className="gk-k">Vitals</span>
+        <span className="gk-k">Health</span>
         <div className="gk-cells" role="img" aria-label={label}>
           {Array.from({ length: CELLS }, (_, i) => <i key={i} className={`gk-cell${i < Math.ceil(lit - 1e-6) ? " is-on" : ""}`} />)}
         </div>
@@ -126,14 +127,14 @@ function OpenObjective({ form, change }: { form: string; change: boolean }): Rea
   const t = scr.tracker;
   const q = t?.quest ? state.quests.find((x) => x.id === t.quest) ?? null : null;
   const dist = distanceTo(state);
-  const line = t?.line || (scr.density === "full" ? "Find a job: mission markers are on the map." : "Find a job");
+  const line = t?.line || (scr.density === "full" ? "Find a job. The map shows where missions start." : "Find a job");
   const idle = useIdle(`${q?.id ?? ""}|${line}|${q?.progress ?? 0}`, change && scr.stall === 0 && !(q?.timeLeft !== undefined && q.timeLeft >= 0), 7000);
   if (!t || !q) {
     return (
       <El id="objective" form={form} idle={idle} pulse={scr.pulse}>
         <div className="gk-obj-head"><span className="gk-k gk-obj-kind">Next</span></div>
         <Words t={t} line={line} dist={dist} />
-        <div className="gk-obj-more"><StepExtras guide={state.guide} /></div>
+        <div className="gk-obj-more"><StepExtras /></div>
       </El>
     );
   }
@@ -152,8 +153,8 @@ function OpenObjective({ form, change }: { form: string; change: boolean }): Rea
       </div>
       <Words t={t} line={line} dist={dist} />
       {race ? <Meter n={q.progress} of={Math.max(1, q.goal)} text={race} /> : q.goal > 1 ? <Meter n={Math.min(q.progress, q.goal)} of={q.goal} text={`${Math.min(q.progress, q.goal)}/${q.goal}`} /> : null}
-      {t.fails.length ? <ul className="gk-obj-fails" aria-label="The mission fails if you break these">{t.fails.map((f) => <li key={f}>{f}</li>)}</ul> : null}
-      <div className="gk-obj-more"><StepExtras guide={t.detour && state.guide ? { ...state.guide, after: [] } : state.guide} count={!race && q.goal <= 1} /></div>
+      {t.fails.length ? <ul className="gk-obj-fails" aria-label="Mission rules">{t.fails.map((f) => <li key={f}>{f}</li>)}</ul> : null}
+      <div className="gk-obj-more"><StepExtras then={!t.detour} count={!race && q.goal <= 1} /></div>
     </El>
   );
 }
@@ -342,18 +343,21 @@ export function KitWeapon({ form, change }: { form: string; change: boolean }): 
   const a = state.open?.arsenal;
   const id = a ? a.weapons[a.current] ?? a.weapons[0] : undefined;
   const line = a && id ? ammoLine(spec, a, state.player.inventory, id) : null;
-  const key = `${id}|${line?.kind === "rounds" ? `${line.mag}/${line.reserve}` : line?.kind === "left" ? line.n : ""}|${a && a.reload < 1 ? "r" : ""}`;
+  const key = `${id}|${line?.kind === "rounds" ? `${line.mag}/${line.reserve}` : line?.kind === "left" ? line.n : ""}|${a && a.reload < 1 ? "r" : ""}|${state.feel && state.feel.draw < 1 ? "s" : ""}`;
   const idle = useIdle(key, change);
   if (!a || !id) return null;
   const w = spec.weapons.find((x) => x.id === id);
   const reloading = a.reload < 1;
+  const cue = feelCue(spec, state);
+  const swapping = !!cue && !cue.ready;
+  const busy = swapping ? cue.swap : reloading ? a.reload : 1;
   const empty = line?.kind === "rounds" ? line.mag === 0 && line.reserve === 0 : line?.kind === "left" ? line.n === 0 : false;
   const said = ammoWords(line);
   const lowMag = line?.kind === "rounds" && line.magMax > 0 && line.mag / line.magMax <= 0.25;
   return (
-    <El id="weapon" form={form} idle={idle && !lowMag} tone={empty ? "empty" : reloading ? "reload" : lowMag ? "low" : undefined}>
+    <El id="weapon" form={form} idle={idle && !lowMag} tone={swapping ? "swap" : empty ? "empty" : reloading ? "reload" : lowMag ? "low" : undefined}>
       <button type="button" className="gk-weapon-btn" {...uiAttr} onClick={() => act("wheel")} aria-label={`${w?.name ?? id}${said ? `, ${said}` : ""}. Open the weapon wheel.`}
-        style={{ ["--gk-reload" as string]: String(reloading ? a.reload : 1) }}>
+        style={{ ["--gk-busy" as string]: String(busy), ["--gk-busy-step" as string]: String(Math.floor(busy * 4) / 4) }}>
         <span className="gk-ico gk-weapon-ico"><WeaponIcon id={id} /></span>
         <span className="gk-weapon-name">{w?.name ?? id}</span>
         {line?.kind === "rounds" ? (
@@ -398,7 +402,7 @@ export function KitButtons({ onPause }: { onPause(): void }): ReactElement {
   return (
     <El id="buttons">
       <button type="button" className="gk-ibtn gx-pausebtn" {...uiAttr} aria-label="Pause" onClick={onPause}><Icon name="pause" /></button>
-      <button type="button" className="gk-ibtn gx-helpbtn" {...uiAttr} aria-label="What now?" title="What now?" onClick={openHelp}><Icon name="help" /></button>
+      <button type="button" className="gk-ibtn gx-helpbtn" {...uiAttr} aria-label="Help" title="Help" onClick={openHelp}><Icon name="help" /></button>
     </El>
   );
 }
@@ -418,7 +422,7 @@ export function KitMenu({ onPause }: { onPause(): void }): ReactElement {
         </button>
       ))}
       {wheel ? <button type="button" className="gk-ibtn gx-ow-mbtn" {...uiAttr} aria-label="Weapons" onClick={() => act("wheel")}><OwIcon name="wheel" /></button> : null}
-      <button type="button" className="gk-ibtn gx-helpbtn" {...uiAttr} aria-label="What now?" onClick={openHelp}><Icon name="help" /></button>
+      <button type="button" className="gk-ibtn gx-helpbtn" {...uiAttr} aria-label="Help" onClick={openHelp}><Icon name="help" /></button>
       <button type="button" className="gk-ibtn gx-pausebtn" {...uiAttr} aria-label="Pause" onClick={onPause}><Icon name="pause" /></button>
     </El>
   );

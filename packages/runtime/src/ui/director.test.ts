@@ -499,6 +499,29 @@ describe("director: one line for one thing", () => {
   });
 });
 
+describe("director: a step with a count", () => {
+  it("the count stands beside the line and not inside it", () => {
+    for (const line of ["Bring 3 Lost Pages to Pell (1 of 3).", "Bring 3 Lost Pages to Pell (1 so far)."]) {
+      const r = rig(top, "full");
+      r.w.quests = [quest({ progress: 1, goal: 3, instruction: line })];
+      r.w.guide = guide({ instruction: line });
+      r.run(0.1);
+      expect(r.screen().tracker).toMatchObject({ line: "Bring 3 Lost Pages to Pell.", progress: { n: 1, of: 3 } });
+      r.w.quests = [quest({ progress: 1, goal: 3, instruction: line, main: false })];
+      expect(r.d.summary(stateOf(r.w)).quests[0]).toMatchObject({ line: "Bring 3 Lost Pages to Pell.", progress: { n: 1, of: 3 } });
+    }
+  });
+
+  it("a line whose count is not shown beside it keeps it", () => {
+    const line = "Bring 3 Lost Pages to Pell (2 of 3).";
+    const r = rig(top, "full");
+    r.w.quests = [quest({ instruction: line })];
+    r.w.guide = guide({ instruction: line });
+    r.run(0.1);
+    expect(r.screen().tracker?.line).toBe(line);
+  });
+});
+
 describe("director: fail conditions on the tracker", () => {
   const fails = ["Finish before the time runs out", "Do not get knocked out or arrested", "Keep the Ranch Horse in one piece"];
 
@@ -513,15 +536,45 @@ describe("director: fail conditions on the tracker", () => {
   });
 });
 
+describe("director: the same news twice", () => {
+  const twice: SimEvent[] = [
+    { t: "discover", poi: "pier_four", name: "Pier Four", kind: "dock" }, toast("Discovered Pier Four"),
+    { t: "busted", cost: 40 }, toast("You were arrested and released at Pier Four. It cost you 40 Chits."),
+  ];
+
+  it("a found place and an arrest are each told once, in every density", () => {
+    for (const density of ["full", "lean", "bare"] as const) {
+      const r = rig(city, density);
+      r.run(5);
+      r.run(0.1, twice);
+      const said = [...r.titles("minor"), ...r.titles("major")];
+      expect(said.filter((x) => /Pier Four/.test(x)), density).toEqual(["You found Pier Four."]);
+      expect(said.filter((x) => /arrested/.test(x)), density).toEqual(["You were arrested"]);
+    }
+  });
+
+  it("nightfall and morning are left to the clock below full density", () => {
+    const dark: SimEvent[] = [{ t: "clock", phase: "night", day: 1 }, { t: "clock", phase: "dawn", day: 2 }];
+    const spec = structuredClone(city);
+    spec.open!.clock.nights = 2;
+    const lean = rig(spec, "lean");
+    lean.run(5, dark);
+    expect(lean.titles("minor")).toEqual([]);
+    const full = rig(spec, "full");
+    full.run(1, dark);
+    expect(full.titles("minor")).toEqual(["It is night now, so stay near a light.", "It is the morning of day 2."]);
+  });
+});
+
 describe("director: street events", () => {
   const trader = { kind: "trader", text: "A trader has stopped to the southeast, in the Mesa Ranches selling Canteen, which no shop sells. Go and buy one before they move on." };
 
-  it("lean and bare name the event in a few words; full shows the sentence", () => {
+  it("lean and bare name the event in one short sentence; full shows the sentence", () => {
     expect(eventLine("full", trader)).toBe(trader.text);
-    expect(eventLine("lean", trader)).toBe("Trader nearby: Canteen");
-    expect(eventLine("bare", { kind: "ambush", text: "Rattler Bandits are closing in to the north. Fight them off or get away." })).toBe("Rattler Bandits closing in");
-    expect(eventLine("lean", { kind: "stranded", text: "Take them to the Old Mill, southeast, in Mesa Ranches. They pay when you get there." })).toBe("Take them to the Old Mill");
-    expect(eventLine("lean", { kind: "stranded", text: "Someone to the north needs to get to the Old Mill. Go to them and offer to take them there." })).toBe("Someone needs a ride");
+    expect(eventLine("lean", trader)).toBe("A trader nearby sells a Canteen.");
+    expect(eventLine("bare", { kind: "ambush", text: "Rattler Bandits are closing in to the north. Fight them off or get away." })).toBe("Rattler Bandits are closing in.");
+    expect(eventLine("lean", { kind: "stranded", text: "Take them to the Old Mill, southeast, in Mesa Ranches. They pay when you get there." })).toBe("Take them to the Old Mill.");
+    expect(eventLine("lean", { kind: "stranded", text: "Someone to the north needs to get to the Old Mill. Go to them and offer to take them there." })).toBe("Someone nearby needs a ride.");
     expect(eventLine("lean", { kind: "new_kind", text: "A crowd has gathered. Go and look." })).toBe("A crowd has gathered.");
   });
 
@@ -529,7 +582,7 @@ describe("director: street events", () => {
     const r = rig(city, "lean");
     r.w.event = { ...trader, x: 0, y: 0, timeLeft: 30 };
     r.run(0.1);
-    expect(r.screen().event).toBe("Trader nearby: Canteen");
+    expect(r.screen().event).toBe("A trader nearby sells a Canteen.");
   });
 });
 

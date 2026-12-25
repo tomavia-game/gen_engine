@@ -10,6 +10,7 @@ import { SellList, ShopTabs, type ShopTab } from "../open/flesh/CitySell";
 import { deathScreenText, deathScreenTitle, timesDownText } from "../deathText";
 import { endStats } from "./endStats";
 import { EndGate, type ConfirmKey } from "./endGate";
+import { flowPlan } from "../kits/flow";
 
 const navAttr = { [NAV_ATTR]: "" };
 
@@ -51,7 +52,7 @@ export function ShopScreen({ active }: { active: boolean }): ReactElement | null
                 className="gx-btn gx-shop-row"
                 {...navAttr}
                 aria-disabled={!s.affordable}
-                aria-label={`${item?.name ?? s.item}, ${s.price}${s.affordable ? "" : ", not enough"}`}
+                aria-label={`${item?.name ?? s.item}, ${s.price}${s.affordable ? "" : ", you cannot afford it"}`}
                 onClick={() => {
                   if (!s.affordable) return;
                   sound("ui_select");
@@ -60,7 +61,7 @@ export function ShopScreen({ active }: { active: boolean }): ReactElement | null
               >
                 <span className="gx-shop-icon"><ItemIcon item={s.item} /></span>
                 <span style={{ minWidth: 0 }}>
-                  <span className="gx-shop-name">{item?.name ?? humanize(s.item)}{owned ? <span className="gx-owned">owned {owned}</span> : null}</span>
+                  <span className="gx-shop-name">{item?.name ?? humanize(s.item)}{owned ? <span className="gx-owned">you have {owned}</span> : null}</span>
                   {item?.desc ? <span className="gx-shop-desc">{item.desc}</span> : null}
                 </span>
                 <span className={`gx-price${s.affordable ? "" : " is-short"}`}>
@@ -135,8 +136,8 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
   );
 }
 
-export const PERMADEATH_DOWN = "You had one life. The run ends here.";
-export const RUNS_DOWN = "You had one life. The run ends here; the next one starts in rebuilt rooms.";
+export const PERMADEATH_DOWN = "You had one life, so this run is over.";
+export const RUNS_DOWN = "You had one life, so this run is over. The next one has different rooms and enemies.";
 
 export function DeadScreen({ active }: { active: boolean }): ReactElement {
   const { spec, state, send, sound, kit } = useHud();
@@ -149,7 +150,7 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
     sound("ui_select");
     send({ type: "respawn" });
   };
-  useMenu(ref, { active, guardMs: kit?.def.flow.deadGuardMs ?? 600 });
+  useMenu(ref, { active, guardMs: flowPlan(kit).deadGuardMs });
   const title = deathScreenTitle(state);
   const line = deathScreenText(spec, state);
   const down = timesDownText(state.stats.deaths);

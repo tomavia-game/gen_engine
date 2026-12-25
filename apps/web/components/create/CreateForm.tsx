@@ -61,7 +61,7 @@ export function CreateForm() {
 
   async function submit() {
     if (!canSubmit) {
-      if (!busy) setError("Give us a little more to go on: a sentence about who you are and what you do.");
+      if (!busy) setError("Please write a little more: one sentence about who you play and what you do in the game.");
       ref.current?.focus();
       return;
     }
@@ -134,7 +134,7 @@ export function CreateForm() {
           maxLength={MAX}
           rows={3}
           readOnly={busy}
-          placeholder="A lantern-bearer crosses a drowned marsh to deliver the last letters before the fog swallows the village…"
+          placeholder="For example: I'm a bus driver in a city full of zombies and have to get my passengers to the ferry."
           aria-describedby={`${hintId}${error ? ` ${errId}` : ""}`}
           aria-invalid={error ? true : undefined}
           onChange={(e) => {
@@ -166,7 +166,7 @@ export function CreateForm() {
               autoCorrect="off"
               spellCheck={false}
               readOnly={busy}
-              placeholder="Ask whoever shared this site with you"
+              placeholder="Ask the person who sent you here"
               onChange={(e) => {
                 setCode(e.target.value);
                 if (error) setError(null);
@@ -204,7 +204,7 @@ export function CreateForm() {
               {prompt.length}/{MAX}
             </span>
             <span className={styles.keys}>
-              <kbd>Enter</kbd> to begin · <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line
+              <kbd>Enter</kbd> to start · <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line
             </span>
           </p>
           <button type="submit" className={`btn btn-seal btn-lg ${styles.submit}`} disabled={busy || !ready} data-waiting={ready ? undefined : ""}>
@@ -214,7 +214,7 @@ export function CreateForm() {
               </>
             ) : (
               <>
-                Begin <span className="arrow" aria-hidden="true">→</span>
+                Start <span className="arrow" aria-hidden="true">→</span>
               </>
             )}
           </button>
@@ -228,7 +228,7 @@ export function CreateForm() {
 
       <section aria-labelledby="examples-h" className={styles.examples}>
         <h2 id="examples-h" className={styles.examplesTitle}>
-          Or borrow a spark
+          Or start from one of these ideas
         </h2>
         <ul className={styles.cards}>
           {EXAMPLES.map((ex, i) => (

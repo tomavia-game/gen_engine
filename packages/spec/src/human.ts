@@ -11,7 +11,7 @@ export const TEST_PLAYER: Record<HumanProfileId, string> = {
   average: "test player (average skill)",
   practised: "test player (practised skill)",
 };
-export const TEST_PLAYER_NOTE = "a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries";
+export const TEST_PLAYER_NOTE = "a bot with slow reactions that makes mistakes";
 
 export type Learned = readonly [first: number, learned: number];
 

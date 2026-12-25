@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
-import type { GameSpec } from "@gen/spec";
+import { flatFeelView, type GameSpec } from "@gen/spec";
 import { runPipelineDetailed } from "../run";
 import { intake } from "../stages/intake";
 import { CostMeter } from "../providers/cost";
@@ -18,13 +18,14 @@ async function fingerprint(spec: GameSpec, env: Record<string, string>) {
   const requests = models.requests
     .map((q) => sha({ label: q.label, role: q.role, system: q.system, context: q.context, user: q.user, schema: q.schema, schemaName: q.schemaName, effort: q.effort, maxTokens: q.maxTokens }))
     .sort();
-  const { hud, ...meta } = r.output.bundle.spec.meta;
-  return { requests: sha(requests), spec: sha({ ...r.output.bundle.spec, meta }), hud, encounters: models.requests.find((q) => q.label === "encounters") };
+  const { feel, ...rest } = r.output.bundle.spec;
+  const { hud, ...meta } = rest.meta;
+  return { requests: sha(requests), spec: sha({ ...rest, meta }), hud, feel, encounters: models.requests.find((q) => q.label === "encounters") };
 }
 
 const BEFORE: Record<string, { requests: string; spec: string }> = {
-  side_emberwake: { requests: "dfe206e3cd4abf11", spec: "0e3b4ad45c1a1d5d" },
-  top_lanternfox: { requests: "e6146ffa35abb203", spec: "a9b7636d55930a1f" },
+  side_emberwake: { requests: "734f5777a7d4b91e", spec: "f442335726c1e657" },
+  top_lanternfox: { requests: "e218d5caec406c22", spec: "0744424486429464" },
 };
 
 describe("elements switched off leave the pipeline unchanged", () => {
@@ -34,6 +35,9 @@ describe("elements switched off leave the pipeline unchanged", () => {
       const plain = await fingerprint(FIXTURES[name]!, {});
       expect({ requests: plain.requests, spec: plain.spec }).toEqual(BEFORE[name]);
       expect(Object.keys(plain.hud ?? {})).toEqual(["kit"]);
+      expect(flatFeelView(plain.feel?.model ?? "")).toBe(FIXTURES[name]!.meta.view);
+      const unfelt = await fingerprint(FIXTURES[name]!, { PIPELINE_FEEL: "0" });
+      expect({ requests: unfelt.requests, spec: unfelt.spec, feel: unfelt.feel }).toEqual({ ...BEFORE[name], feel: undefined });
       const off = await fingerprint(FIXTURES[name]!, { MODEL_PRESET: "savant", PIPELINE_ELEMENTS: "0" });
       expect({ requests: off.requests, spec: off.spec }).toEqual(BEFORE[name]);
       expect(off.encounters?.context).toBeUndefined();

@@ -44,9 +44,9 @@ const cols = Number(arg("cols", "2"));
 const port = Number(arg("port", "5196"));
 mkdirSync(join(out, "shots"), { recursive: true });
 
-if (games.some((g) => GAMES[g].query.includes("open3d")) && !existsSync(join(root, "dev/dist/open3d/open_saltmarrow.json"))) {
-  execFileSync("npx", ["tsx", "scripts/build-open3d.ts"], { cwd: root, stdio: "inherit" });
-}
+const bundles = new Set(games.flatMap((g) => /open3d\/(\w+)/.exec(GAMES[g].query)?.[1] ?? []));
+const missing = [...bundles].filter((b) => !existsSync(join(root, `dev/dist/open3d/${b}.json`)));
+if (missing.length) execFileSync("npx", ["tsx", "scripts/build-open3d.ts", ...missing], { cwd: root, stdio: "inherit" });
 await import("./build-dev.mjs");
 const server = await serve(port);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });

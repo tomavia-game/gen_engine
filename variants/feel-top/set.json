@@ -1,0 +1,15 @@
+{
+  "name": "Top-view handling",
+  "tag": "Feel",
+  "question": "Which way of moving, turning, dodging and getting hit do you like in a top-view game?",
+  "base": { "path": "variants/feel-top/base.json" },
+  "title": "The Last Lantern Route",
+  "variants": [
+    { "key": "A", "label": "The old movement", "note": "Top-view games made before these models move this way. It is here to compare against." },
+    { "key": "B", "label": "Sharp and direct", "note": "You move the moment you press and stop dead. The camera stays on you.", "patch": { "feel": { "model": "top_crisp" } } },
+    { "key": "C", "label": "Smooth and gliding", "note": "You ease up to speed, swing wide through turns and coast to a stop. The dodge is long and the camera trails behind.", "patch": { "feel": { "model": "top_glide" } } },
+    { "key": "D", "label": "Heavy and deliberate", "note": "You are slow to start and to turn, with a pause after each dodge. Hits freeze the game longer and shove enemies far.", "patch": { "feel": { "model": "top_heavy" } } },
+    { "key": "E", "label": "Quick and scrappy", "note": "You are quick, you can soon dodge again, and you take a big step into each swing. A hit freezes the game for a moment.", "patch": { "feel": { "model": "top_scrappy" } } },
+    { "key": "F", "label": "Builds to a run", "note": "Keep going one way and you speed up to a run. Sharp turns cost the speed. The camera looks ahead as you run.", "patch": { "feel": { "model": "top_runner" } } }
+  ]
+}

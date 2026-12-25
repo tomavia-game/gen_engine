@@ -9,12 +9,12 @@ export type FleshPart = "streets" | "wild";
 const JOB: Record<FleshPart, string> = {
   streets: `# Your job: life on the streets
 Write what makes the districts feel lived in, for the systems listed in the schema only:
-- talk: kinds of passer-by (use the planned pedestrian ids) with short small-talk lines in their own voice about this place and its people; never instructions, never a quest. Nerve says what they do when trouble starts.
+- talk: kinds of passer-by (use the planned pedestrian ids) with two or three small-talk lines each: whole sentences about their own day, which has nothing to do with the player. Never instructions, never a quest, never a wise remark about the town. Nerve says what they do when trouble starts.
 - jobs: repeatable paid work, each starting at a named place in a different district (a planned landmark id, or a short new place name). Taxi work needs a car; courier work carries a parcel; vigilante work is for the law against a gang's members; bounty and rampage hunt a gang's members.
 - properties: places to buy that become safehouses; the first cheap and near home, later ones dearer and paying more.
 - armor: one body-armour item sold by a shopkeeper the plan has.
 - companions: named characters of the brief who would join the player after a story mission in the middle of the chain; never the rival.
-- notes and the collectible: short notes found in buildings and stashes, each a clue about a real place or person of this game; one kind of collectible to hunt around the map.
+- notes and the collectible: a few notes found in buildings and stashes, each written by one person of this game to another for an ordinary reason, and naming a real place or person of this game; one kind of collectible to hunt around the map.
 Reference only ids that exist (listed below) or plain new names where the schema allows.`,
   wild: `# Your job: the wild
 Write the animals, foods and crops of the land, for the systems listed in the schema only:

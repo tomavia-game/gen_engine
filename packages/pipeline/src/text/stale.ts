@@ -1,10 +1,11 @@
-import { inPlace, splitSentences, writtenTextStyle, type GameSpec, type Issue } from "@gen/spec";
+import { inPlace, splitSentences, wholeSentences, writtenTextStyle, type GameSpec, type Issue } from "@gen/spec";
 import { finalBoss } from "../stages/finalboss";
 import { READ_MIN, abilityPhrase, factLines, goneNames, hasSource, livingSpec, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
 import { restoreFacts } from "./facts";
 import { dropReadings, isReading, readingLines, restoreReadings } from "./readings";
 import { getText, limits, setText } from "./keys";
+import { engineItemText, nodeAt, plainTalk } from "./whole";
 import { finalText, questSummary } from "./final";
 import { directionsLeft, fixDirections } from "./directions";
 import { dropLostFight } from "./boss-lines";
@@ -45,10 +46,17 @@ function dedupeIntro(spec: Spec): boolean {
   return true;
 }
 
+const LEFT_EMPTY = /^(?:quests\[\d+\]\.desc|open\.story\.acts\[\d+\]\.intro|npcs\[\d+\]\.barks|peds\[|.*\.(?:begin|then|rewards|do)\[\d+\]\.text$)/;
+
 export function fallback(spec: Spec, path: string): string {
   let m: RegExpMatchArray | null;
   if (path === "text.goal" || path === "meta.tagline") return goalTemplate(spec);
   const written = writtenTextStyle(spec) !== null;
+  if (wholeSentences(spec.meta.text)) {
+    if ((m = path.match(/^dialogues\[(\d+)\]\.nodes\[\d+\]\.text$/))) return isReading(spec, spec.dialogues[Number(m[1])]!.id) ? "" : plainTalk(spec, nodeAt(spec, path));
+    if (LEFT_EMPTY.test(path)) return "";
+    if ((m = path.match(/^items\[(\d+)\]\.desc$/))) return spec.items[Number(m[1])] ? engineItemText(spec, spec.items[Number(m[1])]!) ?? "" : "";
+  }
   if (path === "meta.synopsis" && written) return goalTemplate(spec);
   if (path === "win.text" && written) return wonLine(spec);
   if (path === "lose.text" && written) return "You fell.";

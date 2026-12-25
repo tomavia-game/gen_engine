@@ -202,7 +202,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   }
   const policy = policyFor(input, state);
   if (policy.mature) axes = { ...axes, mature: true };
-  const models = withTextStyle(withContentPolicy(baseModels, policy), styleFor(axes));
+  const models = withTextStyle(withContentPolicy(baseModels, policy), styleFor(axes), `${input.gameId}|${input.seed}`);
   const notes = (planned?.notes ?? input.notes ?? "").trim();
   const lessons = await loadRunLessons(host);
 
@@ -272,6 +272,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     regions: (brief.regions ?? []).map((r) => r.name).slice(0, 8),
     notes: [brief.twist, brief.fantasy].filter(Boolean).map((n) => clip(n, 90)),
   };
+  run.premise = brief.story;
   await run.progress("brief", "done", 20, { reveal });
   await checkAfterBrief(run, pace, startedAt, paceLog);
   const extras = stageBriefExtras(run, brief).then(async (x) => {

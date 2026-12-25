@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Variants",
-  description: "The same game in a few versions, side by side. Play them and say which you like.",
+  description: "The same game in several versions, so you can play them and say which one you like.",
   robots: { index: false },
 };
 
@@ -18,22 +18,41 @@ export default async function VariantsPage() {
     <div className="page">
       <header className={styles.head}>
         <p className="eyebrow left">Variants</p>
-        <h1 className={styles.title}>One game, a few versions</h1>
+        <h1 className={styles.title}>Compare versions of a game</h1>
         <p className={styles.lede}>
           Each block is the same game published several times with one thing changed. Play them and answer with the set's name and the letters you like, for example{" "}
           <code className={styles.code}>{sets[0] ? `${sets[0].set}: ${sets[0].games.slice(0, 2).map((g) => g.variant!.key).join(" and ")}` : "hud-city: B and D"}</code>.
         </p>
       </header>
 
+      {sets.length > 1 ? (
+        <nav className={styles.index} aria-label="Sets on this page" data-testid="variant-index">
+          <ul className={styles.indexList}>
+            {sets.map((set) => (
+              <li key={set.set}>
+                <a href={`#set-${set.set}`} className={styles.indexLink}>
+                  <span className={styles.tag}>{set.tag}</span>
+                  <span className={styles.indexName}>{set.name}</span>
+                  <span className={styles.indexCount}>
+                    {set.games.length}
+                    <span className="visually-hidden"> versions</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+
       {sets.length > 0 ? (
         sets.map((set) => (
-          <section key={set.set} className={styles.set} aria-labelledby={`set-${set.set}`} data-testid="variant-set" data-set={set.set}>
+          <section key={set.set} id={`set-${set.set}`} className={styles.set} aria-labelledby={`set-${set.set}-q`} data-testid="variant-set" data-set={set.set}>
             <div className={styles.setHead}>
               <p className={styles.setId}>
                 <span className={styles.tag}>{set.tag}</span>
                 <code className={styles.code}>{set.set}</code>
               </p>
-              <h2 id={`set-${set.set}`} className={styles.question}>
+              <h2 id={`set-${set.set}-q`} className={styles.question}>
                 {set.question}
               </h2>
               <p className={styles.setName}>{set.name}</p>

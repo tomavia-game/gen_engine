@@ -14,7 +14,7 @@ export const STORYBOOK_CSS = css`
 & .gx-ui{--gk-display:"Gochi Hand","Segoe Print","Bradley Hand","Comic Sans MS",cursive;--gk-body:"Patrick Hand","Segoe Print","Bradley Hand","Comic Sans MS",cursive;
   --gk-numf:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;
   --gk-ink:#4a341c;--gk-dim:#806446;--gk-label:.84em;--gk-value:1.5em;--gk-track:.01em;--gk-caps:none;--gk-fade:.3s;--gk-back:rgba(74,52,28,.25);
-  --gk-accent:#b5432e;--gk-hp:#e0483a;--gk-good:#3f8a4c;--gk-bad:#b5432e;--gk-warn:#b8741a;--gk-map:10em;--gk-fl-top:8.5em;
+  --gk-card-l:22cqw;--gk-card-r:42cqw;--gk-accent:#b5432e;--gk-hp:#e0483a;--gk-good:#3f8a4c;--gk-bad:#b5432e;--gk-warn:#b8741a;--gk-map:10em;--gk-fl-top:8.5em;
   --gk-unit-mask:var(--gk-heart);--gk-mark-mask:var(--gk-star);font-size:clamp(13px,2.45cqmin,23px);line-height:1.2}
 & .gk-health{background:var(--gk-paper);border:.14em solid var(--gk-inkd);border-radius:${WOBBLE2};padding:.3em .8em .25em;box-shadow:.25em .3em 0 rgba(40,26,10,.3);transform:rotate(-1.5deg)}
 & .gk-unit{width:1.35em;height:1.25em;background:linear-gradient(90deg,var(--gk-hp) calc(var(--gk-f)*100%),rgba(74,52,28,.25) 0);filter:none}
@@ -47,6 +47,9 @@ export const STORYBOOK_CSS = css`
 & .gk-mag::before{content:"×";font-size:.7em;margin-right:.1em;opacity:.7}
 & .gk-reserve{display:none}
 & .gk-weapon-key{display:none}
+& .gk-weapon.is-reload .gk-weapon-btn::before{background:conic-gradient(var(--gk-inkd) calc(var(--gk-busy,1)*360deg),rgba(74,52,28,.12) 0)}
+& .gk-weapon.is-swap .gk-weapon-btn{transform:rotate(calc(-1.2deg - (1 - var(--gk-busy,1))*11deg));transform-origin:.8em 50%}
+& .gk-weapon.is-swap .gk-mag,& .gk-weapon.is-reload .gk-mag{opacity:.5}
 & .gk-vehicle{transform:rotate(1deg);align-items:center}
 & .gk-speed-n{font-size:1.7em}
 & .gk-cond{height:.4em;border:.08em solid var(--gk-inkd);background:#fffaf0;border-radius:1em}
@@ -92,7 +95,10 @@ export const STORYBOOK_CSS = css`
 & .gx-wp{--gx-wp:#b5432e}
 & .gx-wp-label{background:var(--gk-paper);color:var(--gk-inkd);border:.12em solid var(--gk-inkd);box-shadow:.15em .2em 0 rgba(40,26,10,.3);text-shadow:none}
 & .gx-wp-arrow circle{fill:var(--gk-paper);stroke:var(--gk-inkd)}
-&~[data-gx-crosshair]>div:nth-child(1){width:22px!important;height:20px!important;margin:-10px 0 0 -11px!important;border:2.5px solid #fff8e8!important;border-radius:58% 42% 55% 45%/48% 56% 44% 52%!important;box-shadow:0 0 0 1.5px rgba(74,52,28,.75)!important;transform:rotate(-8deg)}
-&~[data-gx-crosshair]>div:nth-child(2){background:#fff8e8!important;box-shadow:0 0 0 1.5px rgba(74,52,28,.75)!important}
-&~[data-gx-crosshair]>div:nth-child(n+3):nth-child(-n+6){height:3px!important;border-radius:2px;box-shadow:0 0 0 1.5px rgba(74,52,28,.75)!important}
+&~[data-gx-crosshair]>[data-part="ring"]{width:22px!important;height:20px!important;margin:-10px 0 0 -11px!important;border:2.5px solid #fff8e8!important;border-radius:58% 42% 55% 45%/48% 56% 44% 52%!important;box-shadow:0 0 0 1.5px rgba(74,52,28,.75)!important;transform:rotate(-8deg) scale(var(--gx-open,1))!important;transition:transform .2s ease-out}
+&~[data-gx-crosshair]>[data-part="dot"]{background:#fff8e8!important;box-shadow:0 0 0 1.5px rgba(74,52,28,.75)!important}
+&~[data-gx-crosshair]>[data-part="tick"]{height:3px!important;border-radius:2px;box-shadow:0 0 0 1.5px rgba(74,52,28,.75)!important}
+&~[data-gx-crosshair][data-busy]>[data-part="ring"]{border-style:dotted!important}
+&~[data-gx-crosshair][data-busy]>[data-part="meter"]{display:block!important;width:40px;height:8px;margin:18px 0 0 -20px;background:radial-gradient(circle,transparent 1.6px,rgba(74,52,28,.75) 2px,rgba(74,52,28,.75) 3.2px,transparent 3.6px) 0 50%/8px 8px repeat-x;rotate:-3deg}
+&~[data-gx-crosshair][data-busy]>[data-part="meter"]::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff8e8 2.2px,transparent 2.8px) 0 50%/8px 8px repeat-x;clip-path:inset(0 calc(100% - var(--gx-busy,1)*100%) 0 0)}
 `;

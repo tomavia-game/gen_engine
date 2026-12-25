@@ -32,7 +32,7 @@ Packages are TypeScript source consumed directly; only the Lambda bundles and th
 
 | Package | What it does |
 |---|---|
-| `@gen/spec` | The contracts every package shares: vocabulary, `GameSpec`, `BuiltWorld`, the `Sim` API, tuning tables, asset and API types, the pipeline host seam, HUD kit ids, the text style and its limits, four fixture games. No logic beyond parsing and pure helpers. [SPEC.md](SPEC.md) |
+| `@gen/spec` | The contracts every package shares: vocabulary, `GameSpec`, `BuiltWorld`, the `Sim` API, tuning tables, asset and API types, four fixture games. No logic beyond parsing and pure helpers. [SPEC.md](SPEC.md) |
 | `@gen/design` | Curated data the pipeline designs from: palettes, genre recipes, the design sheet's questions, pattern cards, gameplay elements, voices, protected names; and `chooseHud` and `chooseFeel`, which pick a game's HUD kit and its handling model. |
 | `@gen/sim` | `createSim(options)`: a deterministic simulation in fixed 1/60 s ticks. Player controllers for side and top view, combat, enemies, bosses, objects, quests, dialogue, rules, shops, waves; the open-world systems; the guide that writes instructions. State is one plain-data tree, so saves are JSON. [`packages/sim/ARCHITECTURE.md`](../packages/sim/ARCHITECTURE.md) |
 | `@gen/worldgen` | `buildWorld(spec, seed)`: one `Area` per region for nine regional layouts, or one seamless area for an open world. `checkWorld` proves reachability and that jumps fit the player. |
@@ -45,9 +45,11 @@ Packages are TypeScript source consumed directly; only the Lambda bundles and th
 | `@gen/evals` | Measures models on the engine's own jobs and ranks the runs. `packages/evals/README.md` |
 | `apps/web` | The Next.js site: create, design sheet and progress, play, gallery, variants, evals, and the owner's private play-data page. |
 
-Open worlds (`spec.open`: one seamless world with missions, vehicles, a wanted level, crafting and building) live in `open/` folders of the same packages: [OPENWORLD.md](OPENWORLD.md) and [FLESHOUT.md](FLESHOUT.md). How an open world handles (movement, camera, weapons, the weight of a hit) is one optional field, `spec.feel`, that names a handling model; the simulation (`packages/sim/src/handling/`) and the player both read it, and a game without it handles as before ([FEEL.md](FEEL.md)).
+Open worlds (`spec.open`: one seamless world with missions, vehicles, a wanted level, crafting and building) live in `open/` folders of the same packages: [OPENWORLD.md](OPENWORLD.md) and [FLESHOUT.md](FLESHOUT.md).
 
-A **variant set** (`variants/<set>/`, [`variants/README.md`](../variants/README.md)) is one base game in two to eight versions, each a patch or a whole spec, built and proved like a republish and published as separate games so the owner can compare them. A variant's record carries `variant`; it has no reference card and no edit token and stays out of what is pooled across games.
+How a game handles (movement, camera, weapons, the weight of a hit) is one optional field, `spec.feel`, that names a handling model. Open worlds, side view and top view each have their own models; the simulation and the player both read the field, and a game without it handles as before ([FEEL.md](FEEL.md)).
+
+A **variant set** (`variants/<set>/`, [`variants/README.md`](../variants/README.md)) is one base game in two to eight versions, each a patch or a whole spec, built and proved like a republish and published as separate games so the owner can compare them. A variant has no reference card and no edit token, stays out of what is pooled across games, and is listed on `/variants` and not on the gallery's shelves.
 
 ## Seams
 
@@ -61,8 +63,8 @@ A **variant set** (`variants/<set>/`, [`variants/README.md`](../variants/README.
 A player must always know the goal, the next step and where it is. None of that is left to model prose.
 
 1. **The simulation writes the instructions.** `packages/sim/src/guide/` composes every quest's instruction and target, the next-step guide (`SimState.guide`) with its reason, control hints with device tokens, and the death line (`SimState.deathText`), from the spec's names and the built world. When the way is blocked it works back through closed exits, locks and missing items to the first thing the player can do. A bot that only follows `state.guide` wins the reference games, which is the proof the guide is truthful.
-2. **The HUD shows them, and one place decides how much.** The message director (`packages/runtime/src/ui/director.ts`) takes every line the game could show (tracker, hints, toasts, cards, banners, lessons) and decides which reach the screen and when, by the policy of the game's text density (`MESSAGE_POLICY`): at `lean` the tracker is one short line with a marker on the target, and where and how appear only when the player stalls. HUD components and kits draw what the director hands them. The help panel always has goal, step and controls.
-3. **Model-written text carries what the screen cannot show, in few words.** Goal, intro, dialogue, titles and item text are written in the game's voice inside the limits of its text style (`spec.meta.text`), follow the writing skills in `skills/`, are checked by `plainTextIssues` in `@gen/verify`, and are repaired or rebuilt from templates by `packages/pipeline/src/text/`. After repair the text is read again against the game that ships, so no line names what was cut.
+2. **The HUD shows them, and one place decides how much.** The message director (`packages/runtime/src/ui/director.ts`) takes every line the game could show (tracker, hints, toasts, cards, banners, lessons) and decides which reach the screen and when, by the policy of the game's text density (`MESSAGE_POLICY`). At `lean` the tracker is one short line with a marker on the target, and where and how appear only when the player stalls. The help panel always has goal, step and controls.
+3. **Model-written text carries what the screen cannot show**, in whole sentences and only where it is needed. The pipeline settles what is at stake in the story first, writes a card for each speaker, and has a model read the finished lines cold, as a stranger would. The writing skills in `skills/` hold the rules, `spec.meta.text` the voice and the limits, and `plainTextIssues` in `@gen/verify` checks the result. After repair the text is read again against the game that ships, so no line names what was cut.
 
 ## Where state lives
 
@@ -89,9 +91,8 @@ In production the site runs on Vercel and rewrites `/api/*` to the API Lambda; t
 ## Design decisions
 
 - **A spec and one runtime, not code per game.** A spec in a closed vocabulary can be validated, repaired by code, played by bots and rendered by an engine tuned once by hand. Expressiveness grows by adding vocabulary.
-- **Tiers, not numbers.** Models write tiers 1 to 5 and intent; `packages/spec/src/tuning.ts` turns tiers into values and auto-balance adjusts them from measured fights. Retuning the engine retunes every game.
+- **Tiers, not numbers.** Models write tiers 1 to 5 and intent; `packages/spec/src/tuning.ts` turns tiers into values and auto-balance adjusts them from measured fights.
 - **Flat authoring schemas compiled in code.** Models fill small flat sections with enums; `compile` adds defaults, clamps, ids, references and lock-and-key order deterministically. Small schemas are also what strict structured output accepts.
 - **Library-first art.** One painted style, matched by tags and varied by hue, so most games generate only a title card.
 - **Screenshots come from the creator's browser.** It already has the real renderer. The visual check is optional: if no screenshots arrive in time, the game ships without it.
 - **Code-first repair, then honest failure.** Most problems are fixed by code. Models repair only the sections an issue points at. If the game still fails, a ladder cuts optional content step by step, playing each step, and the creator is shown what was cut (`Job.changes`). A game the bots cannot finish does not ship.
-- **Determinism end to end.** Worldgen and the sim use seeded RNGs only, so the world the bots proved is the world the browser builds.

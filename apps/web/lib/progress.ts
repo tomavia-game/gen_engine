@@ -41,7 +41,7 @@ export function nextPollDelay(job: Pick<Job, "status"> | undefined, consecutiveE
 
 export function pollNotice(error: Pick<ApiError, "message" | "outside">, building: boolean): string {
   if (!error.outside) return `${error.message} Retrying…`;
-  return `${UNREACHABLE} ${building ? "The build goes on without this page. " : ""}This page keeps trying; you can also reload it.`;
+  return `${UNREACHABLE} ${building ? "The build goes on without this page. " : ""}This page keeps trying, and you can also reload it.`;
 }
 
 export function formatClock(ms: number): string {
@@ -101,12 +101,12 @@ export function stageRows(stages: readonly StageStatus[]): StageRow[] {
 }
 
 export function headline(job: Pick<Job, "status" | "stages" | "reveal">): string {
-  if (job.status === "needs_shots") return "Taking test photographs of your game";
-  if (job.status === "review") return "The plan is ready for you";
+  if (job.status === "needs_shots") return "Taking test screenshots of your game";
+  if (job.status === "review") return "The plan is ready";
   if (job.status === "done") return "Your game is ready";
   if (job.status === "failed") return "The build stopped";
   const running = job.stages.filter((s) => s.status === "running");
-  if (running.length === 0) return "Warming up the workshop";
+  if (running.length === 0) return "Starting";
   return running.map((s) => s.label).join(" and ");
 }
 

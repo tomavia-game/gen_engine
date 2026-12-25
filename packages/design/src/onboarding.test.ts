@@ -247,9 +247,9 @@ describe("design sheet", () => {
         const sheet = designSheet({ known: { genre }, choice: choiceOf({ genre, ...extra, difficulty: "tough" }), cameras: ALL_CAMERAS, features: ALL_FEATURES });
         const d = sheet.filter((q) => q.id === "difficulty");
         expect(d, genre).toHaveLength(1);
-        expect(d[0], genre).toMatchObject({ kind: "one", group: "Play", advanced: false, default: "tough", text: "How challenging should it be?" });
+        expect(d[0], genre).toMatchObject({ kind: "one", group: "Play", advanced: false, default: "tough", text: "How hard should it be?" });
         expect(d[0]!.options.map((o) => [o.id, o.label]), genre).toEqual([["relaxed", "Relaxed"], ["standard", "Balanced"], ["tough", "Tough"]]);
-        expect(d[0]!.help).toBe("Sets how forgiving fights and timers are. The game is playtested with this setting before you get it.");
+        expect(d[0]!.help).toBe("This sets how hard the fights are and how much time you get. We playtest the game at the level you pick.");
       }
     }
     for (const o of DIFFICULTY_SHEET) {

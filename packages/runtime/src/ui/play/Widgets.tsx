@@ -4,7 +4,7 @@ import { useHud } from "../context";
 import { Glyph, type GlyphAction } from "../Glyph";
 import { Icon, weaponKindIcon, type IconName } from "../icons";
 import { formatTime, interactTarget } from "../labels";
-import { activeQuests, nextStep, questLine } from "../objectives";
+import { activeQuests } from "../objectives";
 import { resolveSlot } from "../assets";
 import { SpriteImg } from "../SlotImage";
 import { ItemIcon } from "./Status";
@@ -42,35 +42,34 @@ export function QuestTracker(): ReactElement | null {
   const director = useDirector();
   const scr = director.screen(state);
   const shown = pickQuests(state.quests, notices.questFlash, director.policy.tracker.side);
-  const step = nextStep(state);
-  if (!shown.length && !step) return null;
+  if (!shown.length && !scr.tracker) return null;
   const lines = new Map([scr.tracker, ...scr.side].filter((x) => x && x.quest).map((x) => [x!.quest, x!]));
   const now = performance.now();
   const hasMain = shown.some((q) => q.main);
   return (
     <div className="gx-quests" aria-label="Objectives" role="region">
-      {!hasMain && step ? (
+      {!hasMain && scr.tracker && !scr.tracker.quest ? (
         <div className="gx-chip gx-quest is-main">
           <div className="gx-quest-title"><Icon name="flag" />Next</div>
-          <div className="gx-quest-text">{scr.tracker?.line || step.instruction}</div>
-          {(scr.tracker ? scr.tracker.why : step.reason) ? <div className="gx-next-why">{scr.tracker ? scr.tracker.why : step.reason}</div> : null}
+          <div className="gx-quest-text">{scr.tracker.line}</div>
+          {scr.tracker.why ? <div className="gx-next-why">{scr.tracker.why}</div> : null}
         </div>
       ) : null}
       {shown.map((q) => {
         const at = notices.questFlash[q.id] ?? 0;
         const flash = at > 0 && now - at < 2000;
         const t = lines.get(q.id);
-        const detour = q.main && step?.detour && (!t || !!t.next);
+        const detour = q.main && !!t?.next;
         return (
           <div
             key={`${q.id}:${flash ? at : 0}`}
             className={`gx-chip gx-quest${q.main ? " is-main" : " is-side"}${flash ? " is-flash" : ""}${detour ? " is-blocked" : ""}`}
           >
-            {!t || t.title ? <div className="gx-quest-title"><Icon name={q.main ? "flag" : "scroll"} /><span>{q.title}</span></div> : null}
-            <div className="gx-quest-text">{t?.line || questLine(q)}</div>
+            {t?.title ? <div className="gx-quest-title"><Icon name={q.main ? "flag" : "scroll"} /><span>{q.title}</span></div> : null}
+            <div className="gx-quest-text">{t?.line}</div>
             {t && !t.next && t.why ? <div className="gx-next-why">{t.why}</div> : null}
             <Progress q={q} />
-            {detour && step ? <NextLine instruction={step.instruction} reason={step.reason} /> : null}
+            {detour && t ? <NextLine instruction={t.next} reason={t.why} /> : null}
           </div>
         );
       })}
@@ -160,7 +159,7 @@ export function useSlotDefs(): SlotDef[] {
   const name = (id: string, fallback: string) => spec.weapons.find((w) => w.id === id)?.name ?? fallback;
   const out: SlotDef[] = [];
   if (relevant & Button.Dash) out.push({ action: "dash", fill: p.cooldowns.dash, icon: <Icon name="dash" />, label: "Dash" });
-  if (relevant & Button.Secondary) out.push({ action: "secondary", fill: p.cooldowns.secondary, icon: weaponIcon(p.weapons.secondary, "shot"), label: name(p.weapons.secondary, "Secondary") });
+  if (relevant & Button.Secondary) out.push({ action: "secondary", fill: p.cooldowns.secondary, icon: weaponIcon(p.weapons.secondary, "shot"), label: name(p.weapons.secondary, "Second weapon") });
   if (relevant & Button.Special) out.push({ action: "special", fill: p.cooldowns.special, icon: p.weapons.special ? weaponIcon(p.weapons.special, "star") : <Icon name="shield" />, label: name(p.weapons.special, "Special") });
   if (p.quickItem) {
     const it = spec.items.find((i) => i.id === p.quickItem);

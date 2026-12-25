@@ -20,7 +20,7 @@ describe.each(["side_emberwake", "top_lanternfox"])("%s at each difficulty", (na
     }
     expect(report.issues.some((i) => i.code === "human.boss_hard" || i.code === "balance.failed")).toBe(false);
     expect(h.minutes).toBeGreaterThan(0);
-    expect(h.line).toMatch(/^Playtested for a (relaxed|balanced|tough) game: our test player \((beginner|average|practised) skill\), a simulated player .*?, beat /);
+    expect(h.line).toMatch(/^Playtested for a (relaxed|balanced|tough) game: our test player \((beginner|average|practised) skill\), a bot with slow reactions .*?, beat /);
     expect(Object.keys(h.stages).length).toBeGreaterThan(0);
 
   }, 120_000);

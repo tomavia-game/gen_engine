@@ -1,4 +1,5 @@
 import { FEEL_MODEL_IDS, FEEL_MODELS, type FeelModel, type FeelSpec } from "@gen/spec";
+import { chooseFlatFeel, type FlatFeelSignals } from "./feel2d";
 
 export type FeelFamily = "city" | "survival" | "both" | "core";
 
@@ -85,7 +86,8 @@ function tier(base: number, up: boolean, down: boolean): number {
   return Math.max(FEEL_PICK.tierMin, Math.min(FEEL_PICK.tierMax, base + (up ? 1 : 0) - (down ? 1 : 0)));
 }
 
-export function chooseFeel(s: FeelSignals): FeelSpec {
+export function chooseFeel(s: FeelSignals | FlatFeelSignals): FeelSpec {
+  if ("view" in s) return chooseFlatFeel(s);
   const text = s.text.toLowerCase();
   const arms = s.arms.toLowerCase();
   const weight = tier(3, HEAVY_BODY.test(text), LIGHT_BODY.test(text));

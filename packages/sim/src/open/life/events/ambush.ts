@@ -54,6 +54,6 @@ export const AMBUSH: EventImpl = {
   text(g, ev) {
     return sentence(`${enemyPlural(g, ev.s.who ?? "")} are closing in ${whereFrom(g, ev.x, ev.y)}. Fight them off or get away`);
   },
-  doneText: () => "You fought them off.",
-  missedText: () => "You got away from them.",
+  doneText: () => "You beat the attackers.",
+  missedText: () => "You got away from the attackers.",
 };

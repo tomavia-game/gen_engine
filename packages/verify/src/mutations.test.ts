@@ -846,6 +846,77 @@ const cases: Case[] = [
     ],
   },
   {
+    name: "whole-sentence rules: clipped pairs all through, one phrase and one fact in every mouth, a stock title, an item that says its name", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      s.quests[0]!.title = "The Last Lantern";
+      s.items[0]!.name = "Iron Pick";
+      s.items[0]!.desc = "A pick made of iron.";
+      const d = s.dialogues[0]!;
+      d.nodes = Array.from({ length: 50 }, (_, i) => ({ ...d.nodes[0]!, id: `n${i}`, text: `I'd rather you paid. Barge ${i} sank.`, choices: [], do: [], next: i < 49 ? `n${i + 1}` : "end" }));
+      d.nodes[0]!.text = "This changes everything.";
+      d.nodes[1]!.text = "The carrier brought me a dry crate with a split lid on Sunday.";
+      d.nodes[2]!.text = "On Sunday the carrier brought a dry crate with a split lid.";
+      d.starts = [{ node: "n0", if: [] }];
+    },
+    want: [
+      { code: "text.sign", path: "dialogues[0].nodes[0].text", severity: "warn" },
+      { code: "text.retold", path: "dialogues[0].nodes[2].text", severity: "warn" },
+      { code: "text.rhythm", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.even", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.repeats", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.restates", path: "items[0].desc", severity: "warn" },
+      { code: "text.stock_title", path: "quests[0].title", severity: "warn" },
+    ],
+  },
+  {
+    name: "whole-sentence rules: everybody explains, everybody talks about papers, a boss teaches the fight, a goal with nothing to win", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      const d = s.dialogues[0]!;
+      d.nodes = Array.from({ length: 40 }, (_, i) => ({ ...d.nodes[0]!, id: `n${i}`, text: `Crew ${i} left because the receipt was never signed.`, choices: [], do: [], next: i < 39 ? `n${i + 1}` : "end" }));
+      d.starts = [{ node: "n0", if: [] }];
+      s.bosses[0]!.intro = "Step back before my swing lands.";
+      s.text.goal = `Defeat ${s.bosses[0]!.name}.`;
+    },
+    want: [
+      { code: "text.reasons", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.paperwork", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.coaches", path: "bosses[0].intro", severity: "warn" },
+      { code: "text.goal_unfit", path: "text.goal", severity: "warn" },
+    ],
+  },
+  {
+    name: "whole-sentence rules: second thoughts hung on facts, a tip behind a greeting, a boss phase that only sounds good, a count from nowhere", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      const d = s.dialogues[0]!;
+      const say = (id: number, text: string) => ({ ...d.nodes[0]!, id: `n${id}`, text, choices: [], do: [], next: id < 5 ? `n${id + 1}` : "end" });
+      s.enemies[0]!.name = "Marsh Bull";
+      d.nodes = [say(0, "The mill is gone, and you were not there."), say(1, "He took the boat, and she let him."), say(2, "The lamp is out, and nobody will light it."), say(3, "Sit down first. The Marsh Bull charges in a straight line."), say(4, "My son is missing, and you never asked."), say(5, "I built that wall, and he sold it.")];
+      d.starts = [{ node: "n0", if: [] }];
+      s.rules.push({ id: "phase_two", on: "boss_phase", ref: s.bosses[0]!.id, n: 2, if: [], once: true, do: [{ do: "banner", ref: "", n: 0, at: "", text: "The words reach it." }] });
+      const q = s.quests[0]!;
+      q.stages[0]!.objective = { ...q.stages[0]!.objective, type: "collect", ref: s.items[0]!.id, n: 3 };
+      q.stages[0]!.text = `Collect 8 ${s.items[0]!.name}`;
+    },
+    want: [
+      { code: "text.joined", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.tip_shares", path: "dialogues[0].nodes[3].text", severity: "warn" },
+      { code: "text.phase_banner", path: /^rules\[\d+\]\.do\[0\]\.text$/, severity: "warn" },
+      { code: "text.count_mismatch", path: "quests[0].stages[0].text", severity: "warn" },
+    ],
+  },
+  {
+    name: "whole-sentence rules: a losing text that tells of winning", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      s.win.text = "Ana lights the harbour lamp and calls her brother home.";
+      s.lose.text = "Ana lights the harbour lamp, and her brother comes home again.";
+    },
+    want: [{ code: "text.untrue", path: "lose.text", severity: "warn" }],
+  },
+  {
     name: "no goal sentence; a quest-giver who never names the place", fixture: L,
     mutate: (s) => { s.text.goal = ""; },
     want: [{ code: "text.goal_missing", path: "text.goal" }, { code: "text.quest_giver_vague", path: "dialogues[0]" }],

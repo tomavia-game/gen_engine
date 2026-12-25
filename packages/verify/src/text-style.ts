@@ -1,11 +1,16 @@
 import {
-  maskTextNames, TELL_MEANS, TEXT_LIMITS, bossIsPerson, overLimit, plural, splitSentences, textTells, wordCount, writtenTextStyle,
+  maskTextNames, TELL_MEANS, bossIsPerson, limitsOf, overLimit, plural, splitSentences, textTells, wholeSentences, wordCount, writtenTextStyle,
   type GameSpec, type TellHit, type TextKind, type TextLimit, type TextLimits, type TextTell,
 } from "@gen/spec";
 import { GENERIC_WORDS, namedEntities, type PlainIssue } from "./text";
 import { isFactRule } from "./facts";
 import { isReadRule } from "./reading";
 import { forEachActionList } from "./view";
+import { goalHurtsInnocent } from "./foes";
+import { untrueLines } from "./untrue";
+import { joinedThoughts, opensWithMyself, paperTalk, reasonTails, repeatsSelf, sharedFrames, teachesFight } from "./habits";
+import { callsToStep, overnamed, playerNames, tipShares, vaguePhaseBanners, wrongCounts } from "./slips";
+import { beyondRhythm, overusedTitle, repeatedPhrases, tooEven, retoldLines, restatesName, signsHint, signsIn, signsMessage, type Sign, type SignHit } from "./signs";
 
 type Spec = GameSpec;
 
@@ -159,7 +164,7 @@ export function tellsFor(kind: TextKind, text: string, names: readonly string[])
 
 export function writtenLimits(spec: Spec): TextLimits | null {
   const style = writtenTextStyle(spec);
-  return style && style.density !== "full" ? TEXT_LIMITS[style.density] : null;
+  return style ? limitsOf(style) : null;
 }
 
 export function longestTurn(dialogue: Spec["dialogues"][number]): number {
@@ -186,6 +191,78 @@ export function longestTurn(dialogue: Spec["dialogues"][number]): number {
   return longest;
 }
 
+const NAMED: ReadonlySet<TextKind> = new Set(["questTitle", "actTitle", "banner"]);
+const LISTED: ReadonlySet<TextKind> = new Set(["goal", "stage", "note", "item", "sign"]);
+const LABELLED: ReadonlySet<TextKind> = new Set(["note", "sign"]);
+
+export function signsFor(kind: TextKind, text: string, names: readonly string[], spoken: boolean): SignHit[] {
+  if (NAMED.has(kind)) return kind === "banner" ? signsIn(text, { names, spoken }).filter((h) => h.sign === "mood") : [];
+  const passes = (sign: Sign) => !(LISTED.has(kind) && sign === "triad") && !(LABELLED.has(kind) && (sign === "label" || sign === "dropped" || sign === "clipped"));
+  return signsIn(text, { names, spoken }).filter((h) => passes(h.sign));
+}
+
+const saysOnlyStep = (goal: string, names: readonly string[]) => wordCount(maskTextNames(goal, names)) <= 4;
+
+function introducesSelf(text: string, speaker: string): boolean {
+  const names = [speaker, ...speaker.split(/\s+/).filter((w) => w.length > 2)].map((n) => n.replace(/[^\p{L}\p{N} '-]/gu, ""));
+  return new RegExp(`\\b(?:I['’]m|I am|my name is|my name's|name's|it['’]s|this is|call me) (?:${names.join("|")})\\b|(?:^|[.!?] )(?:${names.join("|")}) here[.,!]`, "iu").test(text);
+}
+
+function lineIssues(spec: Spec, lines: readonly KindedText[], names: readonly string[]): PlainIssue[] {
+  const out: PlainIssue[] = [];
+  for (const s of lines) {
+    const hits = signsFor(s.kind, s.text, names, s.spoken);
+    if (hits.length) out.push({ code: "text.sign", path: s.path, message: `"${s.text}" ${signsMessage(hits)}.`, hint: `${signsHint(hits)} Write the whole line again.` });
+  }
+  const said = lines.filter((l) => l.spoken && l.kind !== "choice");
+  for (const s of said) {
+    if (s.speaker && introducesSelf(s.text, s.speaker)) out.push({ code: "text.sign", path: s.path, message: `"${s.text}" gives the speaker's own name, which is printed above the line.`, hint: "Leave the name out and start with what they want to say." });
+  }
+  for (const i of beyondRhythm(said.map((l) => l.text))) {
+    out.push({ code: "text.rhythm", path: said[i]!.path, message: `"${said[i]!.text}" is one more line made of short clipped sentences, and this game has too many of them.`, hint: "Join the thoughts into one ordinary sentence, or say only one of them." });
+  }
+  const spoken = said.map((l) => l.text);
+  const flag = (code: PlainIssue["code"], rows: readonly number[], is: string, hint: string) => rows.forEach((i) => out.push({ code, path: said[i]!.path, message: `"${spoken[i]}" ${is}`, hint }));
+  flag("text.reasons", reasonTails(spoken), "is one more line with its reason attached.", "Leave the reason out. Say what the speaker wants or feels.");
+  flag("text.joined", joinedThoughts(spoken, names), "is one more line that hangs a second thought on a fact with \"and\" or \"but\".", "Say the one thought that matters. If both do, make them two sentences.");
+  flag("text.paperwork", paperTalk(spoken, names), "is one more line about papers or an office.", "Say what was done to somebody.");
+  flag("text.same_shape", opensWithMyself(spoken), "is one more line that starts with \"I\".", "Start with the player or with the person it is about.");
+  flag("text.retold", repeatsSelf(said, names), "says again what the same person has said before.", "Say what has changed for them, or leave the line out.");
+  for (const f of sharedFrames(said, names)) flag("text.same_shape", [f.line], `opens with "${f.frame}", like other people in this game.`, "Let this person start in their own way.");
+  said.forEach((l, i) => { if (l.kind === "boss" && teachesFight(l.text)) flag("text.coaches", [i], "explains the fight.", "Say what this boss wants, fears or resents."); });
+  const goal = lines.find((l) => l.kind === "goal")?.text ?? "";
+  const hurt = goalHurtsInnocent(spec, goal);
+  if (hurt) out.push({ code: "text.goal_unfit", path: "text.goal", message: `The goal "${goal}" has the player defeat ${hurt}, who means no harm.`, hint: "Say catch, calm, save or stop." });
+  else if (goal && saysOnlyStep(goal, names)) out.push({ code: "text.goal_unfit", path: "text.goal", message: `The goal "${goal}" does not say what winning is for.`, hint: "Add who is saved, freed or avenged by it, in the same sentence." });
+  for (const i of retoldLines(said.map((l) => l.text), names)) {
+    out.push({ code: "text.retold", path: said[i]!.path, message: `"${said[i]!.text}" tells again what somebody has already said.`, hint: "Say something nobody has said yet, or leave the line out." });
+  }
+  for (const i of tooEven(said.map((l) => l.text))) {
+    const single = splitSentences(said[i]!.text).length === 1;
+    out.push({ code: "text.even", path: said[i]!.path, message: `"${said[i]!.text}" is one more line of exactly ${single ? "one sentence" : "two sentences"}, like nearly every line in this game.`, hint: single ? "Use two sentences here, the first one short, or five to nine plain words." : "Say only the more useful half of it, as one whole sentence." });
+  }
+  for (const r of repeatedPhrases(said.map((l) => l.text), names)) {
+    for (const i of r.lines.slice(2)) out.push({ code: "text.repeats", path: said[i]!.path, message: `"${r.phrase}" is in ${r.lines.length} spoken lines of this game.`, hint: "Say this one another way." });
+  }
+  said.forEach((l, i) => { if (l.kind !== "boss" && tipShares(spec, l.text)) flag("text.tip_shares", [i], "puts a tip about an enemy behind something else.", "Keep the tip and nothing else, in this person's own manner, or keep the other part and drop the tip."); });
+  for (const l of callsToStep(spec, said.filter((x) => x.kind === "call"))) out.push({ code: "text.recites", path: l.path, message: `"${l.text}" calls the player to the next step, which the tracker already shows.`, hint: "Give news: something that has just happened to somebody. Without news there is no call." });
+  for (const b of vaguePhaseBanners(spec)) out.push({ code: "text.phase_banner", path: b.path, message: `The banner "${b.text}" does not say what to do.`, hint: "Start with the verb: what the player hits, breaks or gets away from in this phase." });
+  for (const c of wrongCounts(spec)) out.push({ code: "text.count_mismatch", path: c.path, ...(/^an?$/i.test(c.said)
+    ? { message: `"${c.text}" puts "${c.said}" before a name in the plural.`, hint: "Use the name for one of them, or leave the article out." }
+    : { message: `"${c.text}" says "${c.said}", but the step asks for ${c.asked}.`, hint: `Say ${c.asked}, or leave the number out.` }) });
+  const shown = new Map(lines.map((l) => [l.path, l.text]));
+  for (const u of untrueLines(spec, lines)) out.push({ code: "text.untrue", path: u.path, message: `"${shown.get(u.path) ?? ""}" ${u.is}`, hint: u.hint });
+  const labels = [...spec.items.map((it, i) => ({ path: `items[${i}].desc`, name: it.name, text: it.desc })), ...spec.upgrades.map((u, i) => ({ path: `upgrades[${i}].desc`, name: u.name, text: u.desc }))];
+  for (const l of labels) {
+    if (restatesName(l.name, l.text)) out.push({ code: "text.restates", path: l.path, message: `"${l.text}" only says the name "${l.name}" again.`, hint: "Say something the name does not, or leave it empty." });
+  }
+  for (const s of lines) {
+    const shape = s.kind === "questTitle" || s.kind === "actTitle" ? overusedTitle(s.text) : "";
+    if (shape) out.push({ code: "text.stock_title", path: s.path, message: `The title "${s.text}" has a shape nearly every generated game uses (${shape}).`, hint: "Name the thing that is particular about this job, in ordinary words." });
+  }
+  return out;
+}
+
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const allowed = (l: TextLimit) => (l.sentences > 1 ? `${l.words} words in ${l.sentences} sentences` : `${l.words} words in one sentence`);
 
@@ -194,6 +271,8 @@ export function styleIssues(spec: Spec): PlainIssue[] {
   if (!limits) return [];
   const out: PlainIssue[] = [];
   const names = gameNames(spec);
+  const whole = wholeSentences(spec.meta.text);
+  if (whole) out.push(...lineIssues(spec, textKinds(spec), names));
   const named = nameCounter(spec);
   const titles = questTitles(spec);
 
@@ -213,10 +292,10 @@ export function styleIssues(spec: Spec): PlainIssue[] {
       out.push({
         code: "text.over_limit", path: s.path,
         message: limit.words ? `"${s.text}" is ${count(wordCount(s.text), "word")} in ${count(splitSentences(s.text).length, "sentence")}; the limit here is ${allowed(limit)}.` : `"${s.text}" should be left out of this game.`,
-        hint: limit.words ? "Cut it. Do not reword it into something longer." : "Leave it empty.",
+        hint: !limit.words ? "Leave it empty." : whole ? "Say a smaller thing in a whole sentence." : "Cut it. Do not reword it into something longer.",
       });
     }
-    const tells = tellsFor(s.kind, s.text, names);
+    const tells = whole ? [] : tellsFor(s.kind, s.text, names);
     if (tells.length) {
       out.push({
         code: "text.tell", path: s.path, message: `"${s.text}" ${tells.map((t) => `${TELL_MEANS[t.tell]} ("${t.match}")`).join("; ")}.`,
@@ -239,7 +318,8 @@ export function styleIssues(spec: Spec): PlainIssue[] {
     });
   }
   for (const s of namedAgain(spec)) {
-    out.push({
+    if (whole) out.push({ code: "text.same_shape", path: s.path, message: `"${s.text}" says the player's name again.`, hint: "Leave the name out. In the whole game one first meeting, the opponent and one alarm may say it." });
+    else out.push({
       code: "text.same_shape", path: s.path,
       message: `"${s.text}" calls the player ${spec.player.name} again; ${s.speaker} has said the name once already.`,
       hint: "Cut the name.",
@@ -298,6 +378,21 @@ export function callsByName(text: string, name: string): boolean {
   return !!n && new RegExp(`(?:^|[.!?] )${n}, |, ${n}(?=[.!?,]|$)`).test(straight(text));
 }
 
+const HONORIFIC = "(?:Mr|Mrs|Ms|Miss|Dr|Sir|Captain|Officer|Deputy|Sheriff)";
+
+export function dropPlayerName(spec: Spec, text: string): string {
+  const shorter = playerNames(spec).reduce((t, n) => {
+    const said = `(?:${HONORIFIC}\\.? )?${escaped(n)}`;
+    const opens = `(^|(?<!\\b${HONORIFIC})[.!?] )`;
+    return t
+      .replace(new RegExp(`${opens}${said}[.!?] `, "g"), "$1")
+      .replace(new RegExp(`, ${said}(?=[.!?,]|$)`, "g"), "")
+      .replace(new RegExp(`${opens}${said}, (\\w)`, "g"), (_m, lead: string, c: string) => `${lead}${c.toUpperCase()}`)
+      .replace(new RegExp(`, ${said}: `, "g"), ": ");
+  }, straight(text)).trim();
+  return wordCount(shorter) >= 3 ? shorter : text;
+}
+
 export function dropName(text: string, name: string): string {
   const n = escaped(name.trim());
   if (!n) return text;
@@ -307,6 +402,7 @@ export function dropName(text: string, name: string): string {
 }
 
 export function namedAgain(spec: Spec, lines: readonly KindedText[] = textKinds(spec)): KindedText[] {
+  if (wholeSentences(spec.meta.text)) return overnamed(spec, lines);
   const player = spec.player.name;
   const said = new Set<string>();
   const out: KindedText[] = [];

@@ -2,8 +2,8 @@
  "version": 1,
  "meta": {
   "title": "Dust and Iron",
-  "tagline": "A drifter, a stolen horse, and a bridge to take.",
-  "synopsis": "You're Wade Cutter, a drifter broke in Dry Gulch. Cornelius Vane wants every town on the rail line, and the Sheriff's Posse wants you.",
+  "tagline": "Vane's men are grabbing every town on the rail line, and they want you gone.",
+  "synopsis": "You are Wade Cutter, a drifter broke in Dry Gulch. Rosa Quill pays for jobs, the Sheriff's Posse wants you, and Cornelius Vane owns the railroad.",
   "seed": 135083790,
   "view": "top",
   "render": "3d",
@@ -13,7 +13,8 @@
   "camera": "first",
   "text": {
    "voice": "gruff",
-   "density": "lean"
+   "density": "lean",
+   "rules": 2
   }
  },
  "brief": {
@@ -418,7 +419,7 @@
        "minion": ""
       }
      ],
-     "bark": "Cane's coming round."
+     "bark": ""
     },
     {
      "untilHpPct": 33,
@@ -445,7 +446,7 @@
        "minion": "iron_guard"
       }
      ],
-     "bark": "Break the pylons, or I stay standing."
+     "bark": ""
     },
     {
      "untilHpPct": 0,
@@ -472,11 +473,11 @@
        "minion": ""
       }
      ],
-     "bark": "Rail cannon's sweeping."
+     "bark": ""
     }
    ],
-   "intro": "My guards shoot better than you ride.",
-   "defeat": "Take the span.",
+   "intro": "I will bury you under this bridge, Cutter.",
+   "defeat": "",
    "drops": [
     {
      "item": "silver_dollars",
@@ -507,34 +508,7 @@
    "shop": [],
    "region": "dry_gulch",
    "at": "rosas_saloon",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "stagecoach_road_job",
-       "op": "done",
-       "n": 0
-      }
-     ],
-     "text": "That strongbox paid a month of lamp oil."
-    },
-    {
-     "if": [
-      {
-       "test": "flag",
-       "ref": "chose_give_rosa",
-       "op": "is",
-       "n": 0
-      }
-     ],
-     "text": "Ledger's mine."
-    },
-    {
-     "if": [],
-     "text": "Whiskey's watered."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "mabel_hatch",
@@ -554,23 +528,7 @@
    "region": "railhead_yards",
    "at": "mabels_depot",
    "faction": "iron_road_company",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "wagon_fire",
-       "op": "done",
-       "n": 0
-      }
-     ],
-     "text": "Four wagons burned."
-    },
-    {
-     "if": [],
-     "text": "Rails don't lay themselves, Cutter."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "otis_pike",
@@ -614,23 +572,7 @@
    ],
    "region": "dry_gulch",
    "at": "pikes_gunsmith",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "powder_for_pike",
-       "op": "done",
-       "n": 0
-      }
-     ],
-     "text": "Lu's corral paid my fence."
-    },
-    {
-     "if": [],
-     "text": "Lean on that counter, you buy it."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "sheriff_amos_brand",
@@ -650,34 +592,7 @@
    "region": "dry_gulch",
    "at": "",
    "faction": "sheriffs_posse",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "flag",
-       "ref": "chose_give_brand",
-       "op": "is",
-       "n": 0
-      }
-     ],
-     "text": "You gave me the Ledger."
-    },
-    {
-     "if": [
-      {
-       "test": "flag",
-       "ref": "chose_give_rosa",
-       "op": "is",
-       "n": 0
-      }
-     ],
-     "text": "Rosa got the Ledger."
-    },
-    {
-     "if": [],
-     "text": "Hands where I see them, Cutter."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "cornelius_vane",
@@ -697,23 +612,7 @@
    "region": "trestle_bridge",
    "at": "high_span",
    "faction": "iron_road_company",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "act",
-       "ref": "",
-       "op": "ge",
-       "n": 2
-      }
-     ],
-     "text": "Double bounty."
-    },
-    {
-     "if": [],
-     "text": "Keep riding."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "jody_reed",
@@ -732,23 +631,7 @@
    "shop": [],
    "region": "mesa_ranches",
    "at": "windmill_lookout",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "the_couriers_trail",
-       "op": "done",
-       "n": 0
-      }
-     ],
-     "text": "Ledger's out."
-    },
-    {
-     "if": [],
-     "text": "Vane's riders hear everything."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "sam_tully",
@@ -767,23 +650,7 @@
    "shop": [],
    "region": "dry_gulch",
    "at": "old_stable",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "get_sam_out",
-       "op": "done",
-       "n": 0
-      }
-     ],
-     "text": "That debt costs me."
-    },
-    {
-     "if": [],
-     "text": "Horses are calm."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "hank_moss",
@@ -803,23 +670,7 @@
    "region": "railhead_yards",
    "at": "water_tower",
    "faction": "iron_road_company",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "wagon_fire",
-       "op": "done",
-       "n": 0
-      }
-     ],
-     "text": "You burned my wagons."
-    },
-    {
-     "if": [],
-     "text": "Another drifter."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "cass_dunn",
@@ -839,23 +690,7 @@
    "region": "red_canyons",
    "at": "rattler_camp",
    "faction": "rattler_gang",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "witness_ride",
-       "op": "done",
-       "n": 0
-      }
-     ],
-     "text": "Echo Pass, alive."
-    },
-    {
-     "if": [],
-     "text": "Canyons are ours."
-    }
-   ]
+   "barks": []
   },
   {
    "id": "lu_fenn",
@@ -874,23 +709,7 @@
    "shop": [],
    "region": "mesa_ranches",
    "at": "horseshoe_corral",
-   "barks": [
-    {
-     "if": [
-      {
-       "test": "quest",
-       "ref": "a1_horseshoe_dash",
-       "op": "done",
-       "n": 0
-      }
-     ],
-     "text": "That Dash still pays me in crowds."
-    },
-    {
-     "if": [],
-     "text": "Fast riders race free."
-    }
-   ]
+   "barks": []
   }
  ],
  "items": [
@@ -902,7 +721,7 @@
     "tags": "stack of shiny silver coins, round, stamped with a star",
     "asset": "itm_coin_stack"
    },
-   "desc": "Shops take it.",
+   "desc": "",
    "ref": "",
    "n": 1
   },
@@ -914,7 +733,7 @@
     "tags": "small iron box, brown leather straps, brass lock",
     "asset": "itm_mysterious_box"
    },
-   "desc": "Stolen cargo.",
+   "desc": "",
    "ref": "",
    "n": 0
   },
@@ -926,7 +745,7 @@
     "tags": "thick green book, gold corners, red ribbon, rail stamp",
     "asset": "itm_account_ledger"
    },
-   "desc": "Proof of Vane's land grab.",
+   "desc": "Proof of Vane's land grab. Whoever you give it to decides the ending.",
    "ref": "",
    "n": 0
   },
@@ -938,7 +757,7 @@
     "tags": "large iron key, rail spike shape, rust and brass",
     "asset": "itm_iron_key"
    },
-   "desc": "Opens the trestle gate.",
+   "desc": "Opens the gate to the Trestle Bridge.",
    "ref": "",
    "n": 0
   },
@@ -950,7 +769,7 @@
     "tags": "round tin water canteen, canvas cover, brown strap",
     "asset": "gen:item:canteen"
    },
-   "desc": "Heals when picked up.",
+   "desc": "Restores 30% of your health.",
    "ref": "",
    "n": 30
   },
@@ -962,7 +781,7 @@
     "tags": "brown leather vest, brass buttons, stitched seams",
     "asset": "itm_leather_armour"
    },
-   "desc": "Soaks up damage from hits.",
+   "desc": "Takes some of the damage for you until it wears out.",
    "ref": "",
    "n": 2
   },
@@ -974,7 +793,7 @@
     "tags": "small box of silver darts, red feather tails",
     "asset": "itm_pistol_ammo"
    },
-   "desc": "Reloads the Dart Revolver.",
+   "desc": "Loads the Dart Revolver.",
    "ref": "dart_revolver",
    "n": 3
   },
@@ -986,7 +805,7 @@
     "tags": "small tin sheriff star, dull silver, six points",
     "asset": "itm_silver_star"
    },
-   "desc": "Eight hidden.",
+   "desc": "",
    "ref": "",
    "n": 0
   },
@@ -998,7 +817,7 @@
     "tags": "long rifle, dark walnut stock, brass barrel bands, blue spark glow",
     "asset": "wpn_sniper_rifle"
    },
-   "desc": "Charged long-range shot.",
+   "desc": "It fires charged long-range shots.",
    "ref": "thunder_rifle",
    "n": 0
   },
@@ -1010,7 +829,7 @@
     "tags": "round clay pot bomb, short fuse, tan dust cloud",
     "asset": "itm_round_bomb"
    },
-   "desc": "Thrown.",
+   "desc": "Restores 50% of your health.",
    "ref": "",
    "n": 50
   },
@@ -1022,7 +841,7 @@
     "tags": "lean black mustang, white blaze, red saddle blanket",
     "asset": "itm_car_keys_red"
    },
-   "desc": "Faster horse.",
+   "desc": "",
    "ref": "ranch_horse",
    "n": 0
   },
@@ -1034,7 +853,7 @@
     "tags": "worn leather boots, fringed cuffs, padded soles",
     "asset": "itm_winged_boots"
    },
-   "desc": "Sneak past guards in Red Canyons.",
+   "desc": "Lets you move quietly, so guards only notice you from close by.",
    "ref": "sneak",
    "n": 0
   },
@@ -1046,7 +865,7 @@
     "tags": "rolled paper deed, red wax seal, twine",
     "asset": "itm_sealed_letter"
    },
-   "desc": "Buys the Old Stable.",
+   "desc": "It pays you silver every day and can hide you from the posse.",
    "ref": "",
    "n": 0
   },
@@ -1070,7 +889,7 @@
     "tags": "folded paper note",
     "asset": "itm_folded_note"
    },
-   "desc": "Watch Mabel at the Depot. She talks about the books.",
+   "desc": "Hank, keep Mabel Hatch away from the books. She's been asking questions.",
    "ref": "read_vane_telegram",
    "n": 0
   },
@@ -1082,7 +901,7 @@
     "tags": "folded paper note",
     "asset": "itm_folded_note"
    },
-   "desc": "Rosa's deed. Covers half the land on Vane's rail line.",
+   "desc": "A land deed in Rosa Quill's name. It covers half the land along Vane's rail line.",
    "ref": "read_rosa_deed",
    "n": 0
   },
@@ -1094,7 +913,7 @@
     "tags": "folded paper note",
     "asset": "itm_map_scrap"
    },
-   "desc": "Cass marked Echo Pass safe. Rattler Camp is two turns past the Bone Arch.",
+   "desc": "Echo Pass is clear. Rattler Camp is two turns past the Bone Arch. Burn this.",
    "ref": "read_bandit_map",
    "n": 0
   }
@@ -1103,7 +922,7 @@
   {
    "id": "tough_hide",
    "name": "Tough Hide",
-   "desc": "More maximum health.",
+   "desc": "Increases your maximum health.",
    "stat": "max_hp",
    "amount": 20,
    "maxStacks": 3
@@ -1111,7 +930,7 @@
   {
    "id": "thick_skin",
    "name": "Thick Skin",
-   "desc": "Less damage taken.",
+   "desc": "Reduces the damage you take.",
    "stat": "armor",
    "amount": 10,
    "maxStacks": 3
@@ -1145,7 +964,7 @@
    "at": "old_stable",
    "item": "",
    "flag": "",
-   "text": "Ride in to clear your bounty.",
+   "text": "Ride in to shake the Posse.",
    "hidden": false
   },
   {
@@ -1160,7 +979,7 @@
    "at": "pikes_gunsmith",
    "item": "",
    "flag": "",
-   "text": "Guns and vests at Pike's.",
+   "text": "Guns and vests at Pike's. Jobs at Rosa's.",
    "hidden": false
   },
   {
@@ -1175,7 +994,7 @@
    "at": "echo_pass",
    "item": "",
    "flag": "",
-   "text": "Hold sneak in the narrow passes.",
+   "text": "Hide in the narrow passes to lose the posse, and sneak to stay hidden.",
    "hidden": false
   },
   {
@@ -1823,12 +1642,12 @@
   {
    "id": "borrowed_horse",
    "title": "Borrowed Horse",
-   "desc": "Rosa pays in a Dart Revolver for a stolen horse.",
+   "desc": "Rosa needs a horse from the Old Stable, and you are broke with the Posse behind you.",
    "main": true,
    "auto": false,
    "stages": [
     {
-     "text": "Steal the Ranch Horse",
+     "text": "Steal the Ranch Horse at the Old Stable",
      "objective": {
       "type": "steal",
       "ref": "ranch_horse",
@@ -1863,7 +1682,7 @@
      ]
     },
     {
-     "text": "Lose the Posse Deputy",
+     "text": "Escape the Sheriff's Posse",
      "objective": {
       "type": "escape",
       "ref": "",
@@ -1878,18 +1697,11 @@
        "n": 2,
        "at": "old_stable",
        "text": ""
-      },
-      {
-       "do": "call",
-       "ref": "sheriff_amos_brand",
-       "n": 0,
-       "at": "",
-       "text": "Horse is gone from the stable. My deputies want you."
       }
      ]
     },
     {
-     "text": "Talk to Rosa Quill",
+     "text": "Talk to Rosa Quill at Rosa's Saloon",
      "objective": {
       "type": "talk",
       "ref": "rosa_quill",
@@ -1913,13 +1725,6 @@
      "n": 3,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "rosa_quill",
-     "n": 0,
-     "at": "",
-     "text": "Strongbox on Stagecoach Road. Fetch it, you eat."
     }
    ],
    "next": "",
@@ -1942,12 +1747,12 @@
   {
    "id": "stagecoach_road_job",
    "title": "Stagecoach Road Job",
-   "desc": "A full Strongbox, and Rosa pays for the trouble.",
+   "desc": "Rosa will pay well for the strongbox that rides on the stagecoach.",
    "main": true,
    "auto": false,
    "stages": [
     {
-     "text": "Reach Stagecoach Road",
+     "text": "Reach Stagecoach Road in Mesa Ranches",
      "objective": {
       "type": "reach",
       "ref": "stagecoach_road",
@@ -1957,7 +1762,7 @@
      "then": []
     },
     {
-     "text": "Defeat 3 Bandit Gunners",
+     "text": "Defeat 3 Bandit Gunners guarding the Stagecoach",
      "objective": {
       "type": "defeat",
       "ref": "bandit_gunner",
@@ -1976,7 +1781,7 @@
      ]
     },
     {
-     "text": "Take the Strongbox",
+     "text": "Take the Strongbox from the Stagecoach",
      "objective": {
       "type": "collect",
       "ref": "strongbox",
@@ -2003,7 +1808,7 @@
      ]
     },
     {
-     "text": "Lose the posse",
+     "text": "Escape the Sheriff's Posse",
      "objective": {
       "type": "escape",
       "ref": "",
@@ -2018,18 +1823,11 @@
        "n": 3,
        "at": "stagecoach_road",
        "text": ""
-      },
-      {
-       "do": "call",
-       "ref": "cornelius_vane",
-       "n": 0,
-       "at": "",
-       "text": "My coach, drifter. The sheriff gets paid to find you."
       }
      ]
     },
     {
-     "text": "Bring the Strongbox to Rosa Quill",
+     "text": "Bring the Strongbox to Rosa Quill at Rosa's Saloon",
      "objective": {
       "type": "deliver",
       "ref": "strongbox",
@@ -2053,13 +1851,6 @@
      "n": -1,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "otis_pike",
-     "n": 0,
-     "at": "",
-     "text": "Pike's got freight needing hauled. Pays fair."
     }
    ],
    "next": "",
@@ -2088,12 +1879,12 @@
   {
    "id": "powder_for_pike",
    "title": "Powder for Pike",
-   "desc": "Pike's cart needs hauling.",
+   "desc": "Pike's powder has to reach the corral, and he won't go near the road.",
    "main": true,
    "auto": false,
    "stages": [
     {
-     "text": "Drive the Supply Wagon",
+     "text": "Drive the Supply Wagon to Horseshoe Corral",
      "objective": {
       "type": "drive",
       "ref": "",
@@ -2120,7 +1911,7 @@
      ]
     },
     {
-     "text": "Talk to Lu Fenn",
+     "text": "Talk to Lu Fenn at Horseshoe Corral",
      "objective": {
       "type": "talk",
       "ref": "lu_fenn",
@@ -2158,13 +1949,6 @@
      "n": 0,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "jody_reed",
-     "n": 0,
-     "at": "",
-     "text": "Vane's courier rides at dusk. Miss him, lose the ledger."
     }
    ],
    "next": "",
@@ -2188,12 +1972,12 @@
   {
    "id": "the_couriers_trail",
    "title": "The Courier's Trail",
-   "desc": "The ledger is worth a bounty.",
+   "desc": "Jody Reed says the Rail Ledger is hidden in a bandit camp, and Vane's men want it too.",
    "main": true,
    "auto": false,
    "stages": [
     {
-     "text": "Talk to Jody Reed",
+     "text": "Talk to Jody Reed at Windmill Lookout",
      "objective": {
       "type": "talk",
       "ref": "jody_reed",
@@ -2211,7 +1995,7 @@
      ]
     },
     {
-     "text": "Reach the Rattler Camp",
+     "text": "Reach the Rattler Camp in the Red Canyons",
      "objective": {
       "type": "reach",
       "ref": "rattler_camp",
@@ -2223,7 +2007,7 @@
      "fail": []
     },
     {
-     "text": "Defeat 3 Rattler Bandits",
+     "text": "Defeat 3 Rattler Bandits at Rattler Camp",
      "objective": {
       "type": "defeat",
       "ref": "rattler_bandit",
@@ -2238,18 +2022,11 @@
        "n": 3,
        "at": "rattler_camp",
        "text": ""
-      },
-      {
-       "do": "call",
-       "ref": "cass_dunn",
-       "n": 0,
-       "at": "",
-       "text": "Wrong camp. It'll cost you blood."
       }
      ]
     },
     {
-     "text": "Take the Rail Ledger",
+     "text": "Take the Rail Ledger from Rattler Camp",
      "objective": {
       "type": "collect",
       "ref": "rail_ledger",
@@ -2275,13 +2052,6 @@
      "n": 2,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "cornelius_vane",
-     "n": 0,
-     "at": "",
-     "text": "My ledger. Your bounty just doubled."
     }
    ],
    "next": "",
@@ -2310,12 +2080,12 @@
   {
    "id": "a1_horseshoe_dash",
    "title": "Horseshoe Dash",
-   "desc": "Silver Dollars for every win.",
+   "desc": "",
    "main": false,
    "auto": false,
    "stages": [
     {
-     "text": "Race to Windmill Lookout",
+     "text": "Race to Windmill Lookout in the Mesa Ranches",
      "objective": {
       "type": "race",
       "ref": "horseshoe_corral",
@@ -2356,13 +2126,13 @@
   },
   {
    "id": "a_roof_of_your_own",
-   "title": "Roof of Your Own",
-   "desc": "Your bounty doubled.",
+   "title": "Buy the Old Stable",
+   "desc": "With your bounty doubled, you need a door the Posse can't walk through.",
    "main": true,
    "auto": false,
    "stages": [
     {
-     "text": "Buy the Old Stable",
+     "text": "Buy the Old Stable in Dry Gulch",
      "objective": {
       "type": "buy",
       "ref": "old_stable",
@@ -2370,18 +2140,10 @@
       "n": 1
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "cornelius_vane",
-       "n": 0,
-       "at": "",
-       "text": "Double bounty, drifter. Every gun in Dry Gulch wants it."
-      }
-     ]
+     "begin": []
     },
     {
-     "text": "Ride to the Old Stable",
+     "text": "Ride to the Old Stable in Dry Gulch",
      "objective": {
       "type": "drive",
       "ref": "",
@@ -2424,13 +2186,6 @@
      "n": -1,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "rosa_quill",
-     "n": 0,
-     "at": "",
-     "text": "Stable's yours. Law loses you inside."
     }
    ],
    "next": "",
@@ -2459,12 +2214,12 @@
   {
    "id": "witness_ride",
    "title": "Witness Ride",
-   "desc": "Mabel can put Vane away if she lives.",
+   "desc": "Mabel Hatch saw what Vane's men did in her yards, and Rosa wants her kept safe.",
    "main": true,
    "auto": false,
    "stages": [
     {
-     "text": "Talk to Mabel Hatch",
+     "text": "Talk to Mabel Hatch at Mabel's Depot",
      "objective": {
       "type": "talk",
       "ref": "mabel_hatch",
@@ -2472,15 +2227,7 @@
       "n": 1
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "rosa_quill",
-       "n": 0,
-       "at": "",
-       "text": "Mabel hangs Vane in court. Lose her, lose everything."
-      }
-     ]
+     "begin": []
     },
     {
      "text": "Escort Mabel Hatch to Echo Pass",
@@ -2515,7 +2262,7 @@
      ]
     },
     {
-     "text": "Defeat 3 Rattler Bandits",
+     "text": "Defeat 3 Rattler Bandits at Echo Pass",
      "objective": {
       "type": "defeat",
       "ref": "rattler_bandit",
@@ -2530,18 +2277,11 @@
        "n": 3,
        "at": "echo_pass",
        "text": ""
-      },
-      {
-       "do": "call",
-       "ref": "cass_dunn",
-       "n": 0,
-       "at": "",
-       "text": "My canyons, Wade. Toll is your hide."
       }
      ]
     },
     {
-     "text": "Talk to Mabel Hatch",
+     "text": "Talk to Mabel Hatch at Mabel's Depot",
      "objective": {
       "type": "talk",
       "ref": "mabel_hatch",
@@ -2565,13 +2305,6 @@
      "n": 3,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "mabel_hatch",
-     "n": 0,
-     "at": "",
-     "text": "Yards are open to you. Brand's waiting at the saloon."
     }
    ],
    "next": "",
@@ -2599,13 +2332,13 @@
   },
   {
    "id": "who_holds_the_ledger",
-   "title": "Who Holds the Ledger",
-   "desc": "The law clears you or Rosa pays you.",
+   "title": "The Rail Ledger",
+   "desc": "Brand wants the Rail Ledger for the law, and Rosa wants it for herself.",
    "main": true,
    "auto": false,
    "stages": [
     {
-     "text": "Ride to Rosa's Saloon",
+     "text": "Ride to Rosa's Saloon in Dry Gulch",
      "objective": {
       "type": "drive",
       "ref": "",
@@ -2613,15 +2346,7 @@
       "n": 1
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "sheriff_amos_brand",
-       "n": 0,
-       "at": "",
-       "text": "Saloon, Wade. Gun stays holstered."
-      }
-     ]
+     "begin": []
     },
     {
      "text": "Talk to Sheriff Amos Brand",
@@ -2634,7 +2359,7 @@
      "then": []
     },
     {
-     "text": "Talk to Sheriff Amos Brand",
+     "text": "Talk to Sheriff Amos Brand in Dry Gulch",
      "objective": {
       "type": "talk",
       "ref": "sheriff_amos_brand",
@@ -2644,7 +2369,7 @@
      "then": []
     },
     {
-     "text": "Talk to Rosa Quill",
+     "text": "Talk to Rosa Quill at Rosa's Saloon",
      "objective": {
       "type": "talk",
       "ref": "rosa_quill",
@@ -2661,13 +2386,6 @@
      "n": 1,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "cornelius_vane",
-     "n": 0,
-     "at": "",
-     "text": "Clever. My men hold Sam Tully now."
     }
    ],
    "next": "",
@@ -2691,12 +2409,12 @@
   {
    "id": "a2_rattler_bounty",
    "title": "Rattler Bounty",
-   "desc": "The board pays Silver Dollars per Rattler.",
+   "desc": "",
    "main": false,
    "auto": false,
    "stages": [
     {
-     "text": "Defeat 4 Rattler Bandits",
+     "text": "Defeat 4 Rattler Bandits at Echo Pass",
      "objective": {
       "type": "defeat",
       "ref": "rattler_bandit",
@@ -2715,7 +2433,7 @@
      ]
     },
     {
-     "text": "Reach Bone Arch",
+     "text": "Reach Bone Arch in Red Canyons",
      "objective": {
       "type": "reach",
       "ref": "bone_arch",
@@ -2752,7 +2470,7 @@
   {
    "id": "wagon_fire",
    "title": "Wagon Fire",
-   "desc": "Burn the wagons and Mabel's rail crews back you.",
+   "desc": "Hank Moss feeds his men from those wagons, and Mabel's crews are locked out.",
    "main": true,
    "auto": false,
    "stages": [
@@ -2772,19 +2490,12 @@
        "n": 3,
        "at": "water_tower",
        "text": "dynamite_tosser"
-      },
-      {
-       "do": "call",
-       "ref": "cornelius_vane",
-       "n": 0,
-       "at": "",
-       "text": "Those wagons cost a fortune. You're getting the bill."
       }
      ],
      "fail": []
     },
     {
-     "text": "Lose the Iron Road guards",
+     "text": "Escape the Sheriff's Posse",
      "objective": {
       "type": "escape",
       "ref": "",
@@ -2803,7 +2514,7 @@
      ]
     },
     {
-     "text": "Reach Mabel's Depot",
+     "text": "Reach Mabel's Depot in the Railhead Yards",
      "objective": {
       "type": "reach",
       "ref": "mabels_depot",
@@ -2820,13 +2531,6 @@
      "n": -2,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "mabel_hatch",
-     "n": 0,
-     "at": "",
-     "text": "Hank has Sam. Come talk."
     }
    ],
    "next": "",
@@ -2855,12 +2559,12 @@
   {
    "id": "get_sam_out",
    "title": "Get Sam Out",
-   "desc": "Sam's in the Powder Shed.",
+   "desc": "Vane's men are holding Sam Tully, the stable hand they dragged out of the Old Stable.",
    "main": true,
    "auto": false,
    "stages": [
     {
-     "text": "Follow Hank Moss unseen",
+     "text": "Follow Hank Moss to the Powder Shed without being seen",
      "objective": {
       "type": "tail",
       "ref": "hank_moss",
@@ -2868,18 +2572,10 @@
       "n": 1
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "mabel_hatch",
-       "n": 0,
-       "at": "",
-       "text": "Hank checks on Sam nightly. Stay back, he leads you."
-      }
-     ]
+     "begin": []
     },
     {
-     "text": "Defeat 3 Iron Guards",
+     "text": "Defeat 3 Iron Guards at the Powder Shed",
      "objective": {
       "type": "defeat",
       "ref": "iron_guard",
@@ -2898,7 +2594,7 @@
      ]
     },
     {
-     "text": "Talk to Sam Tully",
+     "text": "Talk to Sam Tully at the Old Stable",
      "objective": {
       "type": "talk",
       "ref": "sam_tully",
@@ -2939,13 +2635,6 @@
      "n": 1,
      "at": "",
      "text": ""
-    },
-    {
-     "do": "call",
-     "ref": "cornelius_vane",
-     "n": 0,
-     "at": "",
-     "text": "You freed the boy. High Span."
     }
    ],
    "next": "",
@@ -2974,12 +2663,12 @@
   {
    "id": "a3_tin_star_hunt",
    "title": "Tin Star Hunt",
-   "desc": "Silver Dollars for every stash you dig up.",
+   "desc": "",
    "main": false,
    "auto": false,
    "stages": [
     {
-     "text": "Find a Tin Star Badges",
+     "text": "Find a Tin Star Badge",
      "objective": {
       "type": "discover",
       "ref": "collectible",
@@ -2989,7 +2678,7 @@
      "then": []
     },
     {
-     "text": "Collect 8 Tin Star Badges",
+     "text": "Find 6 Tin Star Badges",
      "objective": {
       "type": "collect",
       "ref": "tin_star_badges",
@@ -3020,13 +2709,13 @@
   },
   {
    "id": "showdown_at_the_high_span",
-   "title": "Showdown at Trestle Bridge",
-   "desc": "Vane holds the bridge and the Iron Road with it.",
+   "title": "Showdown at the High Span",
+   "desc": "Vane is waiting on the bridge, and every town on the rail line is his if he lives.",
    "main": true,
    "auto": false,
    "stages": [
     {
-     "text": "Ride to the Trestle Bridge",
+     "text": "Reach the Trestle Bridge",
      "objective": {
       "type": "reach",
       "ref": "trestle_bridge",
@@ -3036,7 +2725,7 @@
      "then": []
     },
     {
-     "text": "Clear the Trestle Bridge",
+     "text": "Clear the Iron Guards on the Trestle Bridge",
      "objective": {
       "type": "clear",
       "ref": "trestle_bridge",
@@ -3056,7 +2745,7 @@
      "then": []
     },
     {
-     "text": "Defeat Cornelius Vane",
+     "text": "Defeat Cornelius Vane on the High Span",
      "objective": {
       "type": "defeat",
       "ref": "cornelius_vane",
@@ -3064,15 +2753,7 @@
       "n": 1
      },
      "then": [],
-     "begin": [
-      {
-       "do": "call",
-       "ref": "cornelius_vane",
-       "n": 0,
-       "at": "",
-       "text": "My bridge, Wade. Nobody leaves owing me."
-      }
-     ]
+     "begin": []
     }
    ],
    "rewards": [
@@ -3081,7 +2762,7 @@
      "ref": "",
      "n": 0,
      "at": "",
-     "text": "Cornelius Vane is dead. The Iron Road is free."
+     "text": "Rosa Quill stands on Vane's land and counts out your pay. Sheriff Brand watches from across the street."
     }
    ],
    "next": "",
@@ -3113,61 +2794,6 @@
    "id": "rosa_quill_talk",
    "starts": [
     {
-     "node": "horse_active",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "borrowed_horse",
-       "op": "active",
-       "n": 0
-      }
-     ]
-    },
-    {
-     "node": "coach_active",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "stagecoach_road_job",
-       "op": "active",
-       "n": 0
-      }
-     ]
-    },
-    {
-     "node": "roof_active",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "a_roof_of_your_own",
-       "op": "active",
-       "n": 0
-      }
-     ]
-    },
-    {
-     "node": "witness_active",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "witness_ride",
-       "op": "active",
-       "n": 0
-      }
-     ]
-    },
-    {
-     "node": "after_ledger",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "who_holds_the_ledger",
-       "op": "done",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -3176,71 +2802,8 @@
     {
      "id": "first",
      "who": "rosa_quill",
-     "text": "Horse out at the ranch. Bring it here, lose the law.",
+     "text": "Sit down if you want work. I pay people who finish what they start.",
      "emote": "smug",
-     "next": "more",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "more",
-     "who": "rosa_quill",
-     "text": "Coach carries a Strongbox. Gunners guard it.",
-     "emote": "neutral",
-     "next": "more2",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "more2",
-     "who": "rosa_quill",
-     "text": "Old stable's for sale. Owning it hides you from the posse.",
-     "emote": "neutral",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "horse_active",
-     "who": "rosa_quill",
-     "text": "Horse still isn't here. Every day costs me a customer.",
-     "emote": "neutral",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "coach_active",
-     "who": "rosa_quill",
-     "text": "No Strongbox yet. Gunners bite.",
-     "emote": "neutral",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "roof_active",
-     "who": "rosa_quill",
-     "text": "Silver Dollars buy the stable. Sam Tully eats a lot.",
-     "emote": "smug",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "witness_active",
-     "who": "rosa_quill",
-     "text": "Mabel knows Vane's books. She wants out.",
-     "emote": "worried",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "after_ledger",
-     "who": "rosa_quill",
-     "text": "Ledger's settled. Vane's not.",
-     "emote": "neutral",
      "next": "end",
      "choices": [],
      "do": []
@@ -3251,7 +2814,7 @@
    "id": "mabel_hatch_talk",
    "starts": [
     {
-     "node": "witness",
+     "node": "visit_witness_ride",
      "if": [
       {
        "test": "quest",
@@ -3262,23 +2825,12 @@
      ]
     },
     {
-     "node": "sam_active",
+     "node": "later_first",
      "if": [
       {
-       "test": "quest",
-       "ref": "get_sam_out",
-       "op": "active",
-       "n": 0
-      }
-     ]
-    },
-    {
-     "node": "wagon_active",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "wagon_fire",
-       "op": "active",
+       "test": "flag",
+       "ref": "told_mabel_hatch",
+       "op": "is",
        "n": 0
       }
      ]
@@ -3292,35 +2844,43 @@
     {
      "id": "first",
      "who": "mabel_hatch",
-     "text": "Burn his wagons, Vane loses cargo. You earn silver.",
+     "text": "Hank Moss took my yards, and Vane gave him the keys. My crews are out in the cold.",
      "emote": "angry",
-     "next": "end",
+     "next": "tip",
      "choices": [],
      "do": []
     },
     {
-     "id": "witness",
+     "id": "visit_witness_ride",
      "who": "mabel_hatch",
-     "text": "Hank's boys watch me. Sam's held there.",
-     "emote": "worried",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "wagon_active",
-     "who": "mabel_hatch",
-     "text": "Wagons still roll. Tossers guard them.",
+     "text": "Moss's men would shoot me for talking to you, so stay close.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
      "do": []
     },
     {
-     "id": "sam_active",
+     "id": "tip",
      "who": "mabel_hatch",
-     "text": "Free Sam, you get the Trestle Key. Get seen, Sam pays.",
-     "emote": "worried",
+     "text": "Iron Guards block everything from the front. Get behind them, or hit them right after they swing.",
+     "emote": "angry",
+     "next": "end",
+     "choices": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "told_mabel_hatch",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ]
+    },
+    {
+     "id": "later_first",
+     "who": "mabel_hatch",
+     "text": "Hank Moss still has my yards. I'll thank you when he's gone.",
+     "emote": "neutral",
      "next": "end",
      "choices": [],
      "do": []
@@ -3331,12 +2891,12 @@
    "id": "otis_pike_talk",
    "starts": [
     {
-     "node": "active",
+     "node": "later_first",
      "if": [
       {
-       "test": "quest",
-       "ref": "powder_for_pike",
-       "op": "active",
+       "test": "flag",
+       "ref": "told_otis_pike",
+       "op": "is",
        "n": 0
       }
      ]
@@ -3350,25 +2910,33 @@
     {
      "id": "first",
      "who": "otis_pike",
-     "text": "My fence money's stuck at a corral. Fetch it, you get paid.",
+     "text": "Sorry to ask, but I need my powder carried to the corral. You won't smoke near it, will you?",
      "emote": "angry",
-     "next": "shop",
+     "next": "tip",
      "choices": [],
      "do": []
     },
     {
-     "id": "shop",
+     "id": "tip",
      "who": "otis_pike",
-     "text": "Ammo, canteen, vest, bombs, rifle, mustang. Silver first.",
-     "emote": "neutral",
+     "text": "Posse Riflemen put a red line on you before they fire. Get off it.",
+     "emote": "angry",
      "next": "end",
      "choices": [],
-     "do": []
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "told_otis_pike",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ]
     },
     {
-     "id": "active",
+     "id": "later_first",
      "who": "otis_pike",
-     "text": "Fence money's still out there. Goods still cost silver.",
+     "text": "Sorry, somebody shot at my window and the Sheriff did nothing.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -3379,17 +2947,6 @@
   {
    "id": "sheriff_amos_brand_talk",
    "starts": [
-    {
-     "node": "choose",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "who_holds_the_ledger",
-       "op": "active",
-       "n": 0
-      }
-     ]
-    },
     {
      "node": "done_brand",
      "if": [
@@ -3413,6 +2970,17 @@
      ]
     },
     {
+     "node": "choose",
+     "if": [
+      {
+       "test": "quest",
+       "ref": "who_holds_the_ledger",
+       "op": "active",
+       "n": 0
+      }
+     ]
+    },
+    {
      "node": "first",
      "if": []
     }
@@ -3421,7 +2989,7 @@
     {
      "id": "first",
      "who": "sheriff_amos_brand",
-     "text": "The Rail Ledger's worth a bounty. Help me, I fix yours.",
+     "text": "You are wanted, but I need you anyway, so do not make me regret it.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -3430,12 +2998,12 @@
     {
      "id": "choose",
      "who": "sheriff_amos_brand",
-     "text": "Ledger goes to me, you're cleared. Rosa, she pays.",
+     "text": "Who gets the Rail Ledger? The law, or Rosa Quill?",
      "emote": "thinking",
      "next": "end",
      "choices": [
       {
-       "text": "Hand it to the sheriff",
+       "text": "Give the Rail Ledger to Sheriff Brand",
        "next": "brand_ok",
        "if": [],
        "do": [
@@ -3449,7 +3017,7 @@
        ]
       },
       {
-       "text": "Sell it to Rosa",
+       "text": "Give the Rail Ledger to Rosa Quill",
        "next": "rosa_ok",
        "if": [],
        "do": [
@@ -3468,7 +3036,7 @@
     {
      "id": "brand_ok",
      "who": "sheriff_amos_brand",
-     "text": "Bounty ends when Vane falls. Not before.",
+     "text": "The law has it now. That's one right thing you've done.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -3477,7 +3045,7 @@
     {
      "id": "rosa_ok",
      "who": "sheriff_amos_brand",
-     "text": "Rosa's coin, then. Don't expect my favors.",
+     "text": "Rosa, then, though I don't like it one bit.",
      "emote": "sad",
      "next": "end",
      "choices": [],
@@ -3486,7 +3054,7 @@
     {
      "id": "done_brand",
      "who": "sheriff_amos_brand",
-     "text": "Vane falls, bounty goes. Till then you owe me.",
+     "text": "Then finish Vane. I will clear your bounty when it is done.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -3495,7 +3063,7 @@
     {
      "id": "done_rosa",
      "who": "sheriff_amos_brand",
-     "text": "Rosa's got the Ledger. Cross me, and I collect.",
+     "text": "Rosa has the Ledger. Stay out of my sights.",
      "emote": "neutral",
      "next": "end",
      "choices": [],
@@ -3507,28 +3075,6 @@
    "id": "cornelius_vane_talk",
    "starts": [
     {
-     "node": "again",
-     "if": [
-      {
-       "test": "flag",
-       "ref": "chose_give_brand",
-       "op": "is",
-       "n": 0
-      }
-     ]
-    },
-    {
-     "node": "again2",
-     "if": [
-      {
-       "test": "flag",
-       "ref": "chose_give_rosa",
-       "op": "is",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -3537,26 +3083,8 @@
     {
      "id": "first",
      "who": "cornelius_vane",
-     "text": "Bridge is mine. My Iron Guards charge by the bullet.",
+     "text": "Ask Sam Tully what it costs to stand in front of my railroad.",
      "emote": "smug",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "again",
-     "who": "cornelius_vane",
-     "text": "Sheriff's got my Ledger. Fine.",
-     "emote": "smug",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "again2",
-     "who": "cornelius_vane",
-     "text": "Rosa's got my Ledger. She'll pay in land.",
-     "emote": "angry",
      "next": "end",
      "choices": [],
      "do": []
@@ -3567,28 +3095,6 @@
    "id": "jody_reed_talk",
    "starts": [
     {
-     "node": "done",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "the_couriers_trail",
-       "op": "done",
-       "n": 0
-      }
-     ]
-    },
-    {
-     "node": "active",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "the_couriers_trail",
-       "op": "active",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -3597,35 +3103,8 @@
     {
      "id": "first",
      "who": "jody_reed",
-     "text": "Find the Ledger in that camp, I pay. Hank rides past soon.",
+     "text": "Keep your voice down. The Posse could be watching us.",
      "emote": "worried",
-     "next": "first2",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "first2",
-     "who": "jody_reed",
-     "text": "Stay behind Hank. Get close, you're dead.",
-     "emote": "worried",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "active",
-     "who": "jody_reed",
-     "text": "Hank's still ahead. Lose him, lose my ticket.",
-     "emote": "thinking",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "done",
-     "who": "jody_reed",
-     "text": "Ledger's in hand. Rosa pays for that.",
-     "emote": "happy",
      "next": "end",
      "choices": [],
      "do": []
@@ -3636,28 +3115,6 @@
    "id": "lu_fenn_talk",
    "starts": [
     {
-     "node": "done",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "a1_horseshoe_dash",
-       "op": "done",
-       "n": 0
-      }
-     ]
-    },
-    {
-     "node": "active",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "a1_horseshoe_dash",
-       "op": "active",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -3666,34 +3123,7 @@
     {
      "id": "first",
      "who": "lu_fenn",
-     "text": "Win the race, collect Silver Dollars. Miss a checkpoint, lose the pot.",
-     "emote": "happy",
-     "next": "first2",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "first2",
-     "who": "lu_fenn",
-     "text": "Crowd pays for speed. Slow riders cost me business.",
-     "emote": "happy",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "active",
-     "who": "lu_fenn",
-     "text": "Skip a checkpoint, no pay. Rules are rules.",
-     "emote": "happy",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "done",
-     "who": "lu_fenn",
-     "text": "You won. Race again, pot's refilled.",
+     "text": "A rider like you would pack my corral. Win my race and the gate money's yours too.",
      "emote": "happy",
      "next": "end",
      "choices": [],
@@ -3705,18 +3135,7 @@
    "id": "sam_tully_talk",
    "starts": [
     {
-     "node": "saved",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "get_sam_out",
-       "op": "done",
-       "n": 0
-      }
-     ]
-    },
-    {
-     "node": "rescued",
+     "node": "visit_get_sam_out",
      "if": [
       {
        "test": "quest",
@@ -3735,26 +3154,17 @@
     {
      "id": "first",
      "who": "sam_tully",
-     "text": "Stable's fed. Buy it, posse can't find you here.",
+     "text": "If the Posse follows you here, they will wreck every stall in this stable.",
      "emote": "happy",
      "next": "end",
      "choices": [],
      "do": []
     },
     {
-     "id": "rescued",
+     "id": "visit_get_sam_out",
      "who": "sam_tully",
-     "text": "I'm scared, but I ride. Stay close, or I'm dead.",
-     "emote": "worried",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "saved",
-     "who": "sam_tully",
-     "text": "Horses need feeding. I owe you for getting back.",
-     "emote": "happy",
+     "text": "Fine, lead on, though I hate leaving these horses behind.",
+     "emote": "neutral",
      "next": "end",
      "choices": [],
      "do": []
@@ -3784,7 +3194,7 @@
     {
      "id": "first",
      "who": "hank_moss",
-     "text": "I take Mabel's job. Your hat pays for it.",
+     "text": "Get off my yards, thief, before I have you thrown off.",
      "emote": "smug",
      "next": "end",
      "choices": [],
@@ -3793,7 +3203,7 @@
     {
      "id": "done",
      "who": "hank_moss",
-     "text": "Those wagons cost me. You'll pay with interest.",
+     "text": "I will hunt you down for those wagons.",
      "emote": "angry",
      "next": "end",
      "choices": [],
@@ -3805,17 +3215,6 @@
    "id": "cass_dunn_talk",
    "starts": [
     {
-     "node": "later",
-     "if": [
-      {
-       "test": "quest",
-       "ref": "witness_ride",
-       "op": "done",
-       "n": 0
-      }
-     ]
-    },
-    {
      "node": "first",
      "if": []
     }
@@ -3824,17 +3223,8 @@
     {
      "id": "first",
      "who": "cass_dunn",
-     "text": "Vane's men ride this trail too. Bandit Gunners shoot from cover.",
+     "text": "Vane's men ride through here too. I let them pass as well.",
      "emote": "neutral",
-     "next": "end",
-     "choices": [],
-     "do": []
-    },
-    {
-     "id": "later",
-     "who": "cass_dunn",
-     "text": "Rattlers own these canyons. Cross us, it costs you.",
-     "emote": "smug",
      "next": "end",
      "choices": [],
      "do": []
@@ -3843,30 +3233,6 @@
   }
  ],
  "rules": [
-  {
-   "id": "posse_alert",
-   "on": "wanted_changed",
-   "ref": "",
-   "n": 3,
-   "if": [],
-   "do": [
-    {
-     "do": "banner",
-     "ref": "",
-     "n": 0,
-     "at": "",
-     "text": "Posse on you."
-    },
-    {
-     "do": "hint",
-     "ref": "",
-     "n": 0,
-     "at": "",
-     "text": "Lose them in Red Canyons."
-    }
-   ],
-   "once": true
-  },
   {
    "id": "vane_phase_two",
    "on": "boss_phase",
@@ -3879,7 +3245,7 @@
      "ref": "",
      "n": 0,
      "at": "",
-     "text": "Destroy 2 pylons."
+     "text": "Defeat the Iron Guards to drop the shield"
     },
     {
      "do": "set_music",
@@ -3910,7 +3276,7 @@
      "ref": "",
      "n": 0,
      "at": "",
-     "text": "Cane's coming round."
+     "text": "Get off the painted line"
     },
     {
      "do": "buff_enemies",
@@ -4139,11 +3505,7 @@
    "regions": [
     "dry_gulch"
    ],
-   "lines": [
-    "Piano plays.",
-    "Dry Gulch was cheaper before the railroad.",
-    "Brand's fair."
-   ],
+   "lines": [],
    "nerve": "flee"
   },
   {
@@ -4156,11 +3518,7 @@
     "dry_gulch",
     "mesa_ranches"
    ],
-   "lines": [
-    "Coach dust ruins grass.",
-    "Lu's races fill the county on Sundays.",
-    "Windmill squeaks."
-   ],
+   "lines": [],
    "nerve": "fight"
   },
   {
@@ -4172,10 +3530,7 @@
    "regions": [
     "railhead_yards"
    ],
-   "lines": [
-    "Yards run on steam and shouting.",
-    "Mabel pays on time."
-   ],
+   "lines": [],
    "nerve": "call"
   }
  ],
@@ -4286,22 +3641,22 @@
    "acts": [
     {
      "title": "Fresh in Dry Gulch",
-     "intro": "You ride in broke."
+     "intro": ""
     },
     {
      "title": "Wanted Man",
-     "intro": "Your bounty doubled, and Mabel Hatch is in Vane's sights."
+     "intro": ""
     },
     {
      "title": "End of the Line",
-     "intro": "Vane's men took Sam Tully."
+     "intro": "Vane's men have taken Sam Tully and hold the Railhead Yards."
     }
    ],
    "endings": [
     {
      "id": "clean_slate",
-     "title": "Clean Slate",
-     "text": "Brand tore up Vane's deeds and your bounty.",
+     "title": "Brand's Pardon",
+     "text": "Sheriff Brand tore up Vane's deeds and your bounty. Sam Tully has the Old Stable gate open again.",
      "if": [
       {
        "test": "flag",
@@ -4314,7 +3669,7 @@
     {
      "id": "rosas_frontier",
      "title": "Rosa's Frontier",
-     "text": "Rosa claimed Vane's land and paid you well. Brand still watches you.",
+     "text": "Rosa Quill stands on Vane's land and counts out your pay. Sheriff Brand watches from across the street.",
      "if": []
     }
    ],
@@ -4340,17 +3695,17 @@
   "kind": "boss",
   "ref": "cornelius_vane",
   "n": 0,
-  "text": "Vane is beaten on the High Span."
+  "text": "Rosa Quill stands on Vane's land and counts out your pay. Sheriff Brand watches from across the street."
  },
  "lose": {
   "death": "respawn",
   "timeLimit": 0,
-  "text": "Vane's guards put you down on the Trestle Bridge."
+  "text": "You went down on the Trestle Bridge."
  },
  "text": {
-  "goal": "Defeat Cornelius Vane on the Trestle Bridge.",
+  "goal": "Defeat Cornelius Vane on the Trestle Bridge and stop his land grab.",
   "intro": [
-   "Vane wants every town on the rail line, and the posse wants you."
+   "You rode into Dry Gulch with no money, and the Posse already had your name."
   ],
   "hints": []
  }

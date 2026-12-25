@@ -20,12 +20,12 @@ import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
 import { assertFeedbackKey, createPlayRoutes } from "./playRoutes";
 import { createTelemetryCounts, createTelemetryRoute } from "./telemetry";
-import { parseAnswers, parseBefore, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText, parseControls, parseStartControls } from "./validate";
+import { parseAnswers, parseBefore, parseFlag, parseLimit, parseListVariants, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText, parseControls, parseStartControls } from "./validate";
 import { saveGameControls } from "./controls/save";
 import { groupVariants, variantGames } from "./variants/list";
 
 export const ATTEMPTS_USED =
-  `This game has had the most edit attempts it allows. Edits that were not published did not use your ${REVISION_LIMITS.perGame} edits, but every attempt counts toward this limit.`;
+  `This game has had the most edit attempts it allows. Every attempt counts toward this limit, including the ones that were not published and did not use one of your ${REVISION_LIMITS.perGame} edits.`;
 
 export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Response>;
 
@@ -364,7 +364,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
   async function listGames(url: URL): Promise<Response> {
     const limit = parseLimit(url.searchParams.get("limit"));
     const before = parseBefore(url.searchParams.get("before"));
-    const found = await storage.listPublishedGames(limit + 1, before);
+    const variants = parseListVariants(url.searchParams.get("variants"));
+    const found = await storage.listPublishedGames(limit + 1, before, variants ? undefined : { variants: false });
     const games = found.slice(0, limit);
     const last = games[games.length - 1];
     return json(200, { games: games.map((g) => publicGame(g)), ...(found.length > limit && last ? { next: last.publishedAt ?? last.createdAt } : {}) });

@@ -31,6 +31,7 @@ export const GHOST_CSS = css`
 & .gk-weapon-ico,& .gk-weapon-key{display:none}
 & .gk-weapon-name{font-size:.64em;letter-spacing:.24em;text-transform:uppercase;opacity:.7;max-width:none}
 & .gk-mag{font-weight:200;font-size:3em}
+& .gk-weapon.is-reload .gk-mag,& .gk-weapon.is-swap .gk-mag{opacity:1;color:transparent;background:linear-gradient(to top,#fff calc(var(--gk-busy,1)*100%),rgba(255,255,255,.28) 0);-webkit-background-clip:text;background-clip:text}
 & .gk-reserve{font-weight:300;font-size:1em}
 & .gk-money{font-weight:300;font-size:1.25em;justify-content:flex-end}
 & .gk-money .gk-ico{width:.85em;height:.85em;opacity:.8}
@@ -85,7 +86,10 @@ export const GHOST_CSS = css`
 & .gx-ui[data-pause="veil"] .gx-pause .gx-menu .gx-btn{border:0!important;border-bottom:1px solid rgba(255,255,255,.16)!important;border-radius:0!important}
 & .gx-ui[data-pause="veil"] .gx-pause .gx-menu .gx-btn:focus,& .gx-ui[data-pause="veil"] .gx-pause .gx-menu .gx-btn:hover{border-bottom-color:var(--gk-accent)!important}
 & .gx-ui[data-dead="fade"] .gx-dead .gx-btn{border:0!important;border-top:1px solid rgba(255,255,255,.5)!important;border-radius:0!important}
-&~[data-gx-crosshair]>div:nth-child(1){display:none}
-&~[data-gx-crosshair]>div:nth-child(2){width:3px!important;height:3px!important;margin:-1.5px 0 0 -1.5px!important;box-shadow:0 0 3px rgba(0,0,0,.9)!important}
-&~[data-gx-crosshair]>div:nth-child(n+3):nth-child(-n+6){height:1px!important;width:8px!important;box-shadow:0 0 2px rgba(0,0,0,.8)!important}
+&~[data-gx-crosshair]>[data-part="ring"]{display:none}
+&~[data-gx-crosshair]>[data-part="dot"]{width:3px!important;height:3px!important;margin:-1.5px 0 0 -1.5px!important;box-shadow:0 0 3px rgba(0,0,0,.9)!important}
+&~[data-gx-crosshair]>[data-part="tick"]{height:1px!important;width:8px!important;box-shadow:0 0 2px rgba(0,0,0,.8)!important}
+&~[data-gx-crosshair][data-open]>[data-part="ring"]{display:block;width:calc(12px + var(--gx-gap,0px)*2)!important;height:calc(12px + var(--gx-gap,0px)*2)!important;margin:calc(-6px - var(--gx-gap,0px)) 0 0 calc(-6px - var(--gx-gap,0px))!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:0 0 2px rgba(0,0,0,.6)!important;transform:none!important}
+&~[data-gx-crosshair][data-busy]>[data-part="dot"]{opacity:.3}
+&~[data-gx-crosshair][data-busy]>[data-part="meter"]{display:block!important;width:26px;height:1px;margin:14px 0 0 -13px;background:linear-gradient(to right,#fff calc(var(--gx-busy,1)*100%),rgba(255,255,255,.25) 0);box-shadow:0 0 2px rgba(0,0,0,.8)}
 `;

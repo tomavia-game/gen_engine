@@ -248,3 +248,7 @@ The tree holds the Promises work since `61d9e82` (the stored settles, the ramen 
 | `f-merged-d675714.tsv` | 62 unchanged |
 
 The 16 changed lines are the ones explained in the two sections above.
+
+## Round F and round 2 merged (`r2-27e3fc51.tsv`; against `f-main-aaee958.tsv`): 62 unchanged, 0 fixed, 0 broken
+
+The merge of round F with the side-view and top-view handling models, the HUD work and the text rules changes no stored game's verdict or codes. The bot that stops backing away after ten seconds in which nobody is hurt is in this run too.

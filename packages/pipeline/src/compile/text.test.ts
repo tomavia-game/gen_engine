@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TEXT_DENSITIES, TEXT_VOICES, parseSpec, type GameSpec } from "@gen/spec";
+import { TEXT_DENSITIES, TEXT_RULES, TEXT_VOICES, parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
@@ -45,7 +45,7 @@ describe("text style (meta.text)", () => {
     const s = FIXTURES.top_lanternfox!;
     const axes = decompile(s).axes;
     const picked = styleFor(axes);
-    expect(asNew(s, { ...axes, text: { voice: "dry" } }).meta.text).toEqual({ voice: "dry", density: picked.density });
-    expect(asNew(s, { ...axes, text: { density: "bare" } }).meta.text).toEqual({ voice: picked.voice, density: "bare" });
+    expect(asNew(s, { ...axes, text: { voice: "dry" } }).meta.text).toEqual({ voice: "dry", density: picked.density, rules: TEXT_RULES });
+    expect(asNew(s, { ...axes, text: { density: "bare" } }).meta.text).toEqual({ voice: picked.voice, density: "bare", rules: TEXT_RULES });
   });
 });

@@ -67,6 +67,10 @@ describe("plural", () => {
     expect(plural("Letter for Fen")).toBe("Letters for Fen");
     expect(plural("Ember Boots")).toBe("Ember Boots");
     expect(plural("Torch")).toBe("Torches");
+    for (const many of ["Tin Star Badges", "Grenades", "Sling Pebbles", "Pesos", "Climbing Gloves"]) expect(plural(many)).toBe(many);
+    expect(plural("Tusk Walrus")).toBe("Tusk Walruses");
+    expect(plural("Spit Mantis")).toBe("Spit Mantises");
+    expect(plural("Canvas")).toBe("Canvases");
   });
 });
 

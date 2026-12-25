@@ -94,9 +94,9 @@ function melee(shape: Swing["shape"]): WeaponImpl {
       slot.comboT = dur + FEEL.comboWindow;
       slot.cd = slot.cdMax = final || max === 1 ? ws.cd * (heft ? heft.swing : 1) : dur * 0.75;
       if (g.side) {
-        if (p.grounded && Math.abs(Math.cos(dir)) > 0.5) p.vx += Math.sign(Math.cos(dir)) * FEEL.lungeSide;
+        if (p.grounded && Math.abs(Math.cos(dir)) > 0.5) p.vx += Math.sign(Math.cos(dir)) * FEEL.lungeSide * (g.flatImpact ? g.flatImpact.lunge : 1);
       } else {
-        const lunge = FEEL.lungeTop * (heft ? heft.lunge : 1);
+        const lunge = FEEL.lungeTop * (heft ? heft.lunge : 1) * (g.flatImpact ? g.flatImpact.lunge : 1);
         p.vx += Math.cos(dir) * lunge;
         p.vy += Math.sin(dir) * lunge;
       }
@@ -168,7 +168,7 @@ function meleeHits(g: Game, sw: Swing): void {
       if (inShape(sw, cx + 0.5 - ox, cy + 0.5 - oy, 0.5)) breakTile(g, cx, cy);
     }
   if (pogo) {
-    p.vy = -g.env.jumpSpeed * FEEL.stompBounceMul;
+    p.vy = -g.jumpSpeed * FEEL.stompBounceMul;
     g.d.pl.jumping = true;
     g.d.pl.cut = false;
     g.d.pl.airDash = 1;

@@ -94,10 +94,16 @@ export function KitHud({ quiet, onPause, captions }: { quiet?: boolean; onPause(
   useLayoutEffect(() => {
     const flesh = fleshRef.current;
     const tc = hudRef.current?.querySelector<HTMLElement>(".gk-tc");
+    const tl = hudRef.current?.querySelector<HTMLElement>(".gk-tl");
     if (!flesh || !tc || typeof ResizeObserver === "undefined") return;
-    const set = () => flesh.style.setProperty("--gk-tc-end", `${Math.round(tc.offsetTop + tc.offsetHeight)}px`);
+    const end = (el: HTMLElement | null | undefined) => (el ? Math.round(el.offsetTop + el.offsetHeight) : 0);
+    const set = () => {
+      flesh.style.setProperty("--gk-tc-end", `${end(tc)}px`);
+      flesh.style.setProperty("--gk-top-end", `${Math.max(end(tc), end(tl))}px`);
+    };
     const ro = new ResizeObserver(set);
     ro.observe(tc);
+    if (tl) ro.observe(tl);
     set();
     return () => ro.disconnect();
   }, [layout, open, calm]);

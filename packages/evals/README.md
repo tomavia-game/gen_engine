@@ -13,7 +13,7 @@ pnpm --filter @gen/evals index                                      # rebuild ev
 - A run writes `evals/runs/<suite>/<model>--<date>-<commit>.json` and rebuilds `evals/index.json`. `EVALS_DIR` moves both.
 - The format is `src/record.ts`. Every summary number carries `n`. Result files are append-only history: never rename or remove a field.
 - A suite lives in `src/suites/<id>/`: `index.ts` (the `Suite`: fixed items, `run`), `metrics.ts` (its columns, pure data). It reaches models only through `ctx.models` and the product's own code paths.
-- Claude models run only in the `evals` workflow (see "Claude runs: the `evals` workflow" below); the runner refuses them without a key, because the pipeline's router would quietly use a stand-in.
+- Claude models run only in the `evals` workflow (last section); the runner refuses them without a key, because the pipeline's router would quietly use a stand-in.
 - `--extend` adds what is missing to the subject's newest run made on the same code, library, runner and repetitions, in that run's own file: other items, or the results a sitting that was cut left out. Every result already there is kept, failures too, so nothing is run or paid for twice. `--minutes N` starts no new item after N minutes and leaves the run unfinished (`complete: false`) for the next `--extend`; an unfinished run is never shown or ranked.
 
 ## Models and line-ups
@@ -42,11 +42,11 @@ pnpm --filter @gen/evals index                                      # rebuild ev
 - Every run records `inputs.code` (the git tree hash of `packages/` at HEAD: unlike the commit, it does not move with docs or results commits), `inputs.library` (sha256 of `library/manifest.json`) and `inputs.dirty` when either had uncommitted changes (`src/provenance.ts`). Dry runs record `"dry"`. The index copies the three.
 - Every summary `Stat` carries the spread across repetitions: `reps` (repetitions that reported the metric), `repMin`, `repMax` (lowest and highest per-repetition mean; ratio metrics take the ratio per repetition).
 - The rule every leaderboard, highlight and rank on the site uses is `src/rank.ts`: each subject's newest complete run; the ranking set is the runs on the code and library of the newest clean run of that suite; a run is ranked on a metric only with `reps >= 3`; rows ordered by mean, and a row whose `[repMin, repMax]` overlaps the row above shares its rank (ties chain down the list). The rest are listed as not ranked, with the reason. Every suite defaults to three repetitions.
-- A clean run on newer code moves the reference, and every run on older code is then listed as not ranked. A round that adds models therefore runs every row it wants ranked on one tree: land the code, then change nothing under `packages/` (this README included) or in the library manifest until the last run is in. The ranked runs of 23 December 2026 were made that way: every text model, image model and line-up above except `claude-fable`.
+- A clean run on newer code moves the reference, and every run on older code is then listed as not ranked. A round that adds models therefore runs every row it wants ranked on one tree: land the code, then change nothing under `packages/` (this README included) or in the library manifest until the last run is in.
 
 ## The match gold set's second labeller
 
-`gold/<game>.json` was labelled by a Claude agent (last relabelled on 23 December 2026, 201 slots); `gold/<game>.second.json` by an OpenAI model that saw the same slots and shortlists (`src/suites/match/labelling.ts`) but not the first labeller's answers. `gold/agreement.json` holds their agreement per game and overall (slots whose acceptable sets overlap, mean Jaccard, Cohen's kappa on every per-candidate decision); the suite's limits and every run's notes quote it, and runs report `goldAgreementSecond` and `goldAgreementBoth` beside `goldAgreement`.
+`gold/<game>.json` was labelled by a Claude agent; `gold/<game>.second.json` by an OpenAI model that saw the same slots and shortlists (`src/suites/match/labelling.ts`) but not the first labeller's answers. `gold/agreement.json` holds their agreement per game and overall (slots whose acceptable sets overlap, mean Jaccard, Cohen's kappa on every per-candidate decision); the suite's limits and every run's notes quote it, and runs report `goldAgreementSecond` and `goldAgreementBoth` beside `goldAgreement`.
 
 ```bash
 OPENAI_API_KEY=proxy-injected NODE_USE_ENV_PROXY=1 pnpm --filter @gen/evals exec tsx scripts/gold-second.ts [--model gpt-6.2-astra] [--games a,b]
@@ -80,7 +80,7 @@ Whole games per line-up (`--lineup <name>`, see "Models and line-ups"): five fix
 - Shipped-only columns of whole games (`SHIPPED_ONLY` in `src/suites/games/metrics.ts`) cover only the games a line-up shipped, so line-ups that shipped different prompts are never ranked on them. The index (`buildIndex`) adds a `common.<id>` copy of each to the latest entries' summaries, over the shipped results of the prompts every compared line-up (newest complete run on the reference code and library) shipped at least once (`src/common.ts`); the copies carry the leaderboard category and are shown as their own block, whose heading on the site names those games. Run files never hold them; with no common game, or one line-up, there are none.
 - `changesTold` counts the lines the build told the creator it changed (`output.changes`, the job's list of changes); shipped games only. The raw record keeps the list as `changes`; older records kept only the `changed: ` notes, from which `changesOf` (`collect.ts`) reads the same list. `scripts/backfill-changes.ts <run file> <raw dir>` adds the column to a finished run from its raw records, with no model call, and refuses to change any other number.
 
-### References on and off (stream F)
+### References on and off
 
 Reuse of earlier games (`docs/REFERENCES.md`) is measured with a fixed library of cards and two arms (`src/suites/games/refs.ts`):
 
@@ -111,7 +111,7 @@ EVALS_DIR=$D/all EVALS_REFS=$D/cards PIPELINE_REFERENCES=all OPENAI_API_KEY=prox
 
 ## Claude runs: the `evals` workflow
 
-Edit `evals/request`, add the line `@branch <your branch>` and push it. The file travels with merges, so the workflow runs a request only on the branch it names and nothing anywhere else; comment the lines out again in the commit that records the results.
+Edit `evals/request`, add the line `@branch <your branch>` and push it. The workflow runs a request only on the branch it names; comment the lines out again in the commit that records the results.
 
 - One run per line: `<suite> <model or line-up> [--reps N] [--items a,b] [--extend]`. `.github/workflows/evals.yml` checks each line (`scripts/request.ts`, `src/request.ts`; anything unknown rejects the line), runs the good ones, uploads `out/raw` as a seven-day artifact and commits the run files under `evals/` and `apps/web/public/eval-samples/` back with `[skip ci]`. It does not commit `evals/index.json`: after merging the results, run `pnpm --filter @gen/evals index` and commit it.
 - `@parallel N` runs up to N lines at a time (1 to 5; default 1), never two of the same suite and subject. `@minutes M` (1 to 50) starts no line and no new item after M minutes; with it, put `--extend` on every line, and repeat the lines that did not finish in the next request. A workflow run is cut at 60 minutes and one game can take 15, so 36 is a safe M.

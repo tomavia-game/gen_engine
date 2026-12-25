@@ -98,7 +98,7 @@ export function decompileStory(spec: GameSpec): StoryOut {
   return {
     premise: spec.brief.fantasy,
     player: { name: spec.player.name, want: spec.text.goal, flaw: "" },
-    rival: { name: rival?.name ?? "", want: rival?.bible.wants ?? "", method: "" },
+    rival: { name: rival?.name ?? "", want: rival?.bible.wants ?? "", event: "", method: "" },
     cast: spec.npcs.map((n) => ({ name: n.name, role: n.role, wants: n.bible.wants, relation: "", voice: n.bible.voice, region: spec.regions.find((r) => r.id === n.region)?.name ?? n.region })),
     acts: story.acts.map((a, i) => ({
       title: a.title, intro: a.intro, turn: "",

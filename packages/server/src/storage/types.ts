@@ -32,6 +32,12 @@ export interface StoredGame extends Omit<GameRecord, "revisions"> {
   revisingJobId?: string;
 }
 
+export interface PublishedFilter {
+  variants?: boolean;
+}
+
+export const listedBy = (only: PublishedFilter | undefined) => (game: Pick<StoredGame, "variant">): boolean => only?.variants !== false || !game.variant;
+
 export interface StoredTelemetry {
   day: string;
   key: string;
@@ -87,7 +93,7 @@ export interface Storage {
   getGame(id: string): Promise<StoredGame | null>;
   putGameIf(game: StoredGame, expected: StoredGame | null): Promise<boolean>;
   putGame(game: StoredGame): Promise<void>;
-  listPublishedGames(limit: number, before?: number): Promise<StoredGame[]>;
+  listPublishedGames(limit: number, before?: number, only?: PublishedFilter): Promise<StoredGame[]>;
 
   listDraftGames(limit: number): Promise<StoredGame[]>;
 

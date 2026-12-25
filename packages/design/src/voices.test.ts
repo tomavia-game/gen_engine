@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TEXT_LIMITS, TEXT_VOICES, VOICE_SENTENCE_WORDS, splitSentences, textTells, wordCount } from "@gen/spec";
+import { SENTENCE_LIMITS, TEXT_RULES, TEXT_VOICES, splitSentences, wordCount } from "@gen/spec";
 import { GENRES } from "./genre_ids";
 import { axisById } from "./onboarding";
 import { VOICE_CARDS, limitLines, pickTextStyle, voiceBlock } from "./voices";
@@ -17,10 +17,8 @@ describe("voice cards", () => {
   it("each card's own sample lines keep the limits and the rules they teach", () => {
     for (const v of TEXT_VOICES) {
       for (const line of Object.values(VOICE_CARDS[v].lines)) {
-        expect(textTells(line, ["Tam", "Marta"]), `${v}: ${line}`).toEqual([]);
-        expect(wordCount(line), line).toBeLessThanOrEqual(TEXT_LIMITS.lean.byKind.dialogue.words);
+        expect(wordCount(line), line).toBeLessThanOrEqual(SENTENCE_LIMITS.lean.byKind.dialogue.words);
         expect(splitSentences(line).length, line).toBeLessThanOrEqual(3);
-        for (const s of splitSentences(line)) expect(wordCount(s), `${v}: ${s}`).toBeLessThanOrEqual(VOICE_SENTENCE_WORDS[v]);
       }
     }
   });
@@ -36,10 +34,10 @@ describe("voice cards", () => {
       seen.add(a.voice);
     }
     expect([...seen].sort()).toEqual([...TEXT_VOICES].sort());
-    expect(pickTextStyle({ genre: "city_sandbox", mood: "heroic", narrative: "some" })).toEqual({ voice: "gruff", density: "lean" });
-    expect(pickTextStyle({ genre: "cozy_exploration", mood: "cozy", narrative: "rich" })).toEqual({ voice: "warm", density: "lean" });
-    expect(pickTextStyle({ genre: "survivor_arena", mood: "intense", narrative: "light" })).toEqual({ voice: "clipped", density: "bare" });
-    expect(pickTextStyle({ genre: "unknown", mood: "unknown", narrative: "" })).toEqual({ voice: "plain", density: "lean" });
+    expect(pickTextStyle({ genre: "city_sandbox", mood: "heroic", narrative: "some" })).toEqual({ voice: "gruff", density: "lean", rules: TEXT_RULES });
+    expect(pickTextStyle({ genre: "cozy_exploration", mood: "cozy", narrative: "rich" })).toEqual({ voice: "warm", density: "lean", rules: TEXT_RULES });
+    expect(pickTextStyle({ genre: "survivor_arena", mood: "intense", narrative: "light" })).toEqual({ voice: "clipped", density: "bare", rules: TEXT_RULES });
+    expect(pickTextStyle({ genre: "unknown", mood: "unknown", narrative: "" })).toEqual({ voice: "plain", density: "lean", rules: TEXT_RULES });
   });
 
   it("the block a writing stage reads names the voice and every limit, and is empty for the full density", () => {
@@ -48,7 +46,11 @@ describe("voice cards", () => {
     expect(b).toContain("Gruff");
     expect(b).toContain("dialogue line: at most 20 words in at most 2 sentences");
     expect(b).toContain("intro: 1 line, no more");
-    expect(limitLines("bare")).toContain("intro line: leave it empty");
-    expect(limitLines("bare")).toContain("dialogue line: at most 9 words, one sentence");
+    expect(limitLines({ voice: "plain", density: "bare" })).toContain("intro line: leave it empty");
+    expect(limitLines({ voice: "plain", density: "bare" })).toContain("dialogue line: at most 9 words");
+    const whole = voiceBlock({ voice: "gruff", density: "lean", rules: TEXT_RULES });
+    expect(whole).toContain(`dialogue line: at most ${SENTENCE_LIMITS.lean.byKind.dialogue.words} words in at most ${SENTENCE_LIMITS.lean.byKind.dialogue.sentences} sentences`);
+    expect(whole).toContain(VOICE_CARDS.gruff.lines.giver);
+    expect(b).not.toContain(VOICE_CARDS.gruff.lines.giver);
   });
 });

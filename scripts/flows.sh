@@ -20,7 +20,7 @@ out="${FLOWS_OUT:-${TMPDIR:-/tmp}/gen-flows}"
 base="${FLOWS_BASE:-http://localhost:$port}"
 
 FLOWS=(
-  "gallery|node apps/web/scripts/auto-gallery-check.mjs --base {base} --out {out}/gallery"
+  "gallery|node apps/web/scripts/auto-gallery-check.mjs --base {base} --out {out}/gallery --data {out}/data"
   "revise|node apps/web/scripts/revise-flow.mjs --base {base} --out {out}/revise"
   "evals|node apps/web/scripts/evals-check.mjs --base {base} --out {out}/evals"
   "state|node packages/runtime/scripts/state-flow.mjs --base {base} --out {out}/state"
@@ -29,6 +29,7 @@ FLOWS=(
   "model|node apps/web/scripts/model-choice-flow.mjs --base {base} --out {out}/model"
   "controls|node apps/web/scripts/controls-flow.mjs --base {base} --out {out}/controls"
   "variants|node apps/web/scripts/variants-flow.mjs --base {base} --out {out}/variants --data {out}/data"
+  "hud|node packages/runtime/scripts/hud-flow.mjs --base {base} --out {out}/hud"
 )
 
 mkdir -p "$out"

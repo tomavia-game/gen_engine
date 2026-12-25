@@ -171,7 +171,7 @@ describe("api client", () => {
   it("uses a friendly message when the error body is not JSON", async () => {
     const { c } = client(async () => respond(404, "nope"));
     const err = (await c.getGame("missing").catch((e: unknown) => e)) as ApiError;
-    expect(err.message).toBe("We couldn't find that.");
+    expect(err.message).toBe("We couldn't find what you asked for.");
   });
 
   it("fetches bundles from absolute CDN URLs as given", async () => {
@@ -220,8 +220,8 @@ describe("api client: answers that are not our API's", () => {
 
   it("the progress page says it in the site's own words and keeps polling, more gently the longer it lasts", async () => {
     const { err } = await failure(403, CHALLENGE);
-    expect(pollNotice(err, true)).toBe("We can't reach the workshop right now. The build goes on without this page. This page keeps trying; you can also reload it.");
-    expect(pollNotice(err, false)).toBe("We can't reach the workshop right now. This page keeps trying; you can also reload it.");
+    expect(pollNotice(err, true)).toBe("We can't reach the server right now. The build goes on without this page. This page keeps trying, and you can also reload it.");
+    expect(pollNotice(err, false)).toBe("We can't reach the server right now. This page keeps trying, and you can also reload it.");
     expect([1, 2, 3, 4, 5, 50].map((n) => nextPollDelay({ status: "running" }, n, err.outside))).toEqual([2_000, 4_000, 8_000, 16_000, 30_000, 30_000]);
     expect(nextPollDelay({ status: "running" }, 0)).toBe(1_000);
   });

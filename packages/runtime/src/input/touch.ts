@@ -47,7 +47,7 @@ export function touchLayout(state: SimState, spec: GameSpec): TouchLayout {
   const crafts = (open?.recipes.length ?? 0) > 0 || (spec.recipes?.length ?? 0) > 0;
   addTop({ id: "craft", label: crafts ? "Craft" : "Bag", icon: crafts ? "campfire" : "gem", intent: "craft" });
   if (mode !== "drive" && heldBlockItems(spec, state).length > 0) addTop({ id: "build", label: mode === "build" ? "Done" : "Build", icon: "plus", intent: "build" });
-  if (mode === "foot" && spec.meta.view !== "side") addTop({ id: "view", label: "View", icon: "center", intent: "view" });
+  if (mode === "foot" && spec.meta.view !== "side") addTop({ id: "view", label: "Camera", icon: "center", intent: "view" });
 
   if (mode === "drive") {
     const armed = !!open?.vehicle?.weapon || (open?.arsenal?.weapons.length ?? 0) > 0;

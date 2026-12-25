@@ -1,4 +1,4 @@
-import { Button, Flag, NO_INPUT, SIDE, Tile, type EntityView, type InputFrame } from "@gen/spec";
+import { Button, Flag, NO_INPUT, SIDE, Tile, sideHandlingOf, type EntityView, type InputFrame } from "@gen/spec";
 import type { Bot } from "./bot";
 import { EnvelopeMemo } from "./envelope";
 import { AStar, LiveGrid } from "./grid";
@@ -43,6 +43,7 @@ interface Macro {
 
 const BASE: Macro = { takeoff: NaN, jump: true, hold: 40, steer: "toward", dir: 0, delay: 0, dashAt: -1, doubleAt: -1, wall: false, drop: false, wait: 0, ladder: -1, plat: "", swim: -1, pound: -1 };
 const HW = SIDE.bodyW / 2;
+const AIR_BRAKE = 1.5;
 const PAD_LIFT = 2.5;
 
 export class SideNav {
@@ -73,8 +74,21 @@ export class SideNav {
   private walkDir = 0;
   lastNote = "";
 
+  private readonly tempo: number;
+  private readonly loose: boolean;
+
   constructor(readonly bot: Bot) {
+    const feel = sideHandlingOf(bot.spec);
+    this.tempo = feel?.move.tempo ?? 1;
+    this.loose = !!feel && feel.move.drift < 1;
     this.refresh(true);
+  }
+
+  private timed(m: Macro): Macro {
+    const k = this.tempo;
+    if (k === 1) return m;
+    const at = (n: number) => (n > 0 ? Math.max(1, Math.round(n * k)) : n);
+    return { ...m, hold: at(m.hold), delay: at(m.delay), dashAt: at(m.dashAt), doubleAt: at(m.doubleAt) };
   }
 
   private readonly envMemo = new EnvelopeMemo();
@@ -936,8 +950,11 @@ export class SideNav {
     return -1;
   }
 
-  private runMacro(m: Macro, from: number, to: number, gx: number, later: Set<number>): boolean {
+  private runMacro(raw: Macro, from: number, to: number, gx: number, later: Set<number>): boolean {
     const bot = this.bot;
+    const m = this.timed(raw);
+    const lock = Math.max(1, Math.round(10 * this.tempo));
+    const away = Math.round(4 * this.tempo);
     let phase: "wait" | "approach" | "air" | "ladder" = m.wait > 0 ? "wait" : m.ladder >= 0 ? "ladder" : "approach";
     let t = 0;
     let airT = 0;
@@ -1052,14 +1069,14 @@ export class SideNav {
           const side = this.wallSide(me);
           if (wallLock > 0) {
             wallLock--;
-            input.moveX = wallLock > 4 ? -this.lastWall : this.lastWall * 0.0;
-          } else if (side !== 0 && me.vy > -3) {
+            input.moveX = wallLock > away ? -this.lastWall : this.lastWall * 0.0;
+          } else if (side !== 0 && me.vy > -3 / this.tempo) {
             if (bot.held & Button.Jump) input.buttons &= ~Button.Jump;
             else {
               input.buttons |= Button.Jump;
               input.moveX = -side;
               this.lastWall = side;
-              wallLock = 10;
+              wallLock = lock;
               held = 1;
             }
           } else if (side === 0 && airT > 4) {
@@ -1083,6 +1100,7 @@ export class SideNav {
           } else return false;
         }
         if (airT > 260 && me.vy <= 0) return false;
+        if (this.loose && !grounded && input.moveX === 0 && Math.abs(me.vx) > AIR_BRAKE) input.moveX = -Math.sign(me.vx);
       }
       bot.step(input);
       t++;

@@ -17,6 +17,7 @@ import { createFallbackInput } from "./fallbackInput";
 import { runShots } from "./shots";
 import { createSaves, type GameSaves } from "./saves";
 import { runAfterRestart, seedOfRun } from "./runs";
+import { feelCue } from "../feel";
 import { browserAskedFirst, createCollector, gameVersion, resolveCreateRecorder, setTelemetryPref, telemetryAllowed, whyNotAllowed, type Collector } from "../telemetry";
 
 export type PlayerStatus = "loading" | "ready" | "nowebgl" | "error" | "lost";
@@ -367,7 +368,15 @@ export class PlayerController {
     const play = !!input && !this.paused && !this.ended && (!isGameInput(input) || input.mode === "game");
     const show = play && !!mode && mode !== "overhead" && !this.sim?.state.open?.vehicle;
     const hint = show && !!input && input.kind === "keyboard" && isGameInput(input) && !input.lookLocked;
-    return { show, hint, hitAge: (performance.now() - this.lastHit.at) / 1000, kill: this.lastHit.kill };
+    const state = show ? this.sim?.state : undefined;
+    return {
+      show,
+      hint,
+      hitAge: (performance.now() - this.lastHit.at) / 1000,
+      kill: this.lastHit.kill,
+      feel: state ? feelCue(this.spec, state) : null,
+      reload: state?.open?.arsenal?.reload,
+    };
   };
 
   private aimFrom(state: SimState): { x: number; y: number } | undefined {

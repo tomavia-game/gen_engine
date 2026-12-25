@@ -20,7 +20,7 @@ export {
   TIC, collectRegions, OBJECTIVE_VERBS, canJump, saysJump, xpPromiseSentences, XP_PROMISE, accusingSentences, holdsAccusation, maskNames, DODGE_CONTEXT, CROSSING, bannerSentences, signRepeatsBanner, doubleToasts, selfNamedSentences, foeDirections, isFoe, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
 export {
-  textKinds, gameNames, questTitles, nameCounter, recitedTitle, tellsFor, writtenLimits, longestTurn, styleIssues, callsByName, dropName, namedAgain, sameOpenings, type KindedText, type NameCounter,
+  textKinds, gameNames, questTitles, nameCounter, recitedTitle, tellsFor, signsFor, writtenLimits, longestTurn, styleIssues, callsByName, dropName, dropPlayerName, namedAgain, sameOpenings, type KindedText, type NameCounter,
 } from "./text-style";
 export { FACT_CHECK, FACT_RULE, factLines, factRegion, isFactRule, promisesFacts, regionsWithoutFact } from "./facts";
 export { evaluateChecklist, evaluateItem, itemKindCount, objectiveCount, obtainableAbilities, wavesOf, type ChecklistResult } from "./checklist";
@@ -68,3 +68,13 @@ export { checkBossFight, type BossCheck } from "./dynamic/human/check";
 export { humanFight, humanAttempt, type HumanFight, type HumanAttempt } from "./dynamic/human/fight";
 export { judgeBoss, triesToMeasure, humanLine } from "./dynamic/human/stage";
 export { Human } from "./dynamic/human/human";
+export {
+  SIGNS, SIGN_MEANS, RHYTHM, signsIn, signsMessage, signsHint, overusedName, overusedTitle, restatesName, rhythmOf, beyondRhythm, repeatedPhrases, tooEven, retoldLines,
+  type Sign, type SignHit, type SignOptions, type Rhythm,
+} from "./signs";
+export { HABIT, reasonTails, joinedThoughts, splitThoughts, paperTalk, opensWithMyself, teachesFight, sharedFrames, repeatsSelf, type SaidBy } from "./habits";
+export { hiddenCount, untrueLines, type Untrue } from "./untrue";
+export { ENEMY_ANSWERS, foeIn, mayWarn, plainTip, wrongAdvice } from "./advice";
+export { sameSentence } from "./slips";
+export { shieldHolder, callsToStep, looksPlural, several, tipShares, vaguePhaseBanners, wrongCounts, playerNames, overnamed, hasPlayerName, type WrongCount } from "./slips";
+export { cannotSpeak, foeKind, goalHurtsInnocent, GOAL_VERB, type FoeKind } from "./foes";

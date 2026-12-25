@@ -7,7 +7,7 @@ description: Use when designing the map of an open-world game (the brief's regio
 
 ## Principle
 
-An open world is one seamless map made of districts. Players find their way by names: "the Lantern Quarter", "Gull Docks", "Flintback Hills". Every district must have its own look, its own danger and at least one named place worth going to, so that "go to Pier Nine in Gull Docks" is something a new player can picture and find. The map grows with the story: each act opens one more district.
+An open world is one seamless map made of districts. Players find their way by names: "Canning Street", "Prawn Quay", "Sheepback Ridge". Every district must have its own look, its own danger and at least one named place worth going to, so that "go to the Customs Shed in Prawn Quay" is something a new player can picture and find. The map grows with the story: each act opens one more district.
 
 ## What it decides
 
@@ -25,7 +25,7 @@ An open world is one seamless map made of districts. Players find their way by n
 3. **Home goes in the start district.** The start district is safe (`safe` on survival homes, a `safehouse` landmark in a city), has the home landmark, the first giver and a service. Its difficulty is 1 or 2.
 4. **Seal one district per act.** A sealed district's incoming connection has a gate the story opens: a `flag` gate set by a story mission's reward in a city or adventure, a `tool` gate (pick tier 2, then 3) in survival, a `key` gate in front of the final lair. Never seal the start district or its first neighbour.
 5. **Two to four named landmarks per district,** each with a point-of-interest kind: a service (`shop`, `armory`, `garage`, `clinic`, `workshop`), a giver's spot (`hangout`, `camp`), a sight (`tower`, `landmark`), and where it fits `dock`, `race_start`, `ruin`, `cave`. The final boss's landmark is a `lair`. Landmarks that are buildings the player enters get an interior.
-6. **Names are plain and distinct.** District names are two or three easy words ("Gull Docks", "The Cinderwaste"); landmark names say what the place is ("Tilly's Garage", "Pier Nine", "Mine Mouth"). No two places share a word that would confuse an instruction.
+6. **Names are plain and distinct.** District names are two or three easy words, called after who built the place or what people do there ("Prawn Quay", "The Burnt Orchard"); landmark names say what the place is ("Dvorak Motors", "the Customs Shed", "the Water Tower"). See names-and-titles. No two places share a word that would confuse an instruction.
 7. **Difficulty climbs with distance from home:** home 1 to 2, neighbours 3 to 4, sealed districts 5 to 7, the finale region 8.
 8. **Traffic and pedestrians match the style:** busy downtown (traffic 4, peds 4), quiet suburbs (2, 2), none in the wilds. Survival worlds have no traffic.
 9. **One district holds each gang's turf at most two;** the home district is nobody's turf.
@@ -38,7 +38,7 @@ An open world is one seamless map made of districts. Players find their way by n
 11. **Roofs need climbing.** Walkable roofs only when the player has `climb` from the start or from an early mission.
 12. **Nothing the story needs goes in a generated building or a stash.** Loot is money, ammo, food, heals or materials, never a key or a quest item. A mission target sits at a named landmark.
 13. **One collectible** (an item of kind `collectible`) hidden around the world and counted on screen: name it as a set ("Brass Gull Pins"), and give it a reward in a side mission or a rule if any.
-14. **Notes are short reads,** items of kind `note` whose description is the text: at most three short sentences in a character's hand that add to the story or point at a place ("Crates come in at dawn. Pay the guard, not the gulls."). A note may set a flag, never hold the only copy of a step.
+14. **Notes are short reads,** items of kind `note` whose description is the text: at most three short sentences in a character's hand that add to the story or point at a place ("The guard on the east gate is my cousin, and he will look away at midnight."). A note may set a flag, never hold the only copy of a step.
 15. **A `discover` stage needs what it asks for:** enough landmarks of the place kind it names (home excluded), or secrets or interiors for `secret`.
 
 ## Checklist
@@ -56,10 +56,10 @@ An open world is one seamless map made of districts. Players find their way by n
 ## Examples
 
 - Before: districts "North", "South", "East", "West", all `downtown`.
-  After: "Lantern Quarter" (`oldtown`, home, safehouse and garage), "Gull Docks" (`harbor`, a gang's turf, a race start), "The Mirror Mile" (`downtown`, the law's station), "Cedar Heights" (`residential`, quiet), "Slag Yards" (`industrial`, sealed by a flag gate after story mission four).
+  After: "Canning Street" (`oldtown`, home, safehouse and garage), "Prawn Quay" (`harbor`, a gang's turf, a race start), "Exchange Row" (`downtown`, the law's station), "Observatory Hill" (`residential`, quiet), "Brickworks Road" (`industrial`, sealed by a flag gate after story mission four).
 - Before: a survival map where every district is open from the start.
-  After: "Mossdale" (`wilds`, home clearing), "Reedmarsh" (`wilds`, swamp side area), "Flintback Hills" (`highlands`, rock and coal), "The Undermine" (sealed by a pick tier 2 `tool` gate), "The Cinderwaste" (sealed by a pick tier 3 `tool` gate), and the boss arena behind a `key` gate.
+  After: "Home Farm" (`wilds`, home clearing), "Osier Marsh" (`wilds`, swamp side area), "Sheepback Ridge" (`highlands`, rock and coal), "Number Four Shaft" (sealed by a pick tier 2 `tool` gate), "The Burnt Orchard" (sealed by a pick tier 3 `tool` gate), and the boss arena behind a `key` gate.
 - Before: a landmark called "The Place Where It Happened".
-  After: "Beacon Point" (`tower`): the player can be told "Drive to Beacon Point in Gull Docks".
+  After: "the Water Tower" (`tower`): the player can be told "Drive to the Water Tower in Prawn Quay".
 - Before (a note): "They know. The water remembers. It always remembers."
-  After (a note): "Crates come in at dawn. Pay the guard, not the gulls."
+  After (a note): "The guard on the east gate is my cousin, and he will look away at midnight."

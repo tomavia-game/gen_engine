@@ -2,16 +2,16 @@
   "name": "First-person city handling",
   "tag": "Feel",
   "question": "Which way of moving, looking and handling a gun do you like in a first-person city game?",
-  "base": { "fixture": "open_saltmarrow" },
+  "base": { "path": "variants/hud-city/base.json" },
   "title": "Saltmarrow",
   "patch": { "meta": { "camera": "first" } },
   "variants": [
-    { "key": "A", "label": "As it is today", "note": "The handling every game had until now: one walk, one camera, weapons that swap at once." },
-    { "key": "B", "label": "Heavy and deliberate", "note": "A slow, weighty walk and a narrow view. Guns come up slowly and only steady when aimed.", "patch": { "feel": { "model": "heavy" } } },
-    { "key": "C", "label": "Fast and loose", "note": "Instant stops, a slide from a sprint, a high jump, a wide view, weapons that swap at once.", "patch": { "feel": { "model": "arcade" } } },
-    { "key": "D", "label": "Careful and precise", "note": "Sights that zoom and steady, recoil that climbs, a lean into strafes, slow weapon changes.", "patch": { "feel": { "model": "tactical" } } },
-    { "key": "E", "label": "Running and vaulting", "note": "Speed that builds as you run, long slides, fast vaults over low walls, a view that widens.", "patch": { "feel": { "model": "momentum" } } },
-    { "key": "F", "label": "Slow draw, hard kick", "note": "A steady walk, a deliberate draw, shots that buck the view, rounds loaded one at a time.", "patch": { "feel": { "model": "gunslinger" } } },
-    { "key": "G", "label": "Natural and steady", "note": "An even walk with a natural bob, a plain jump, sights when you want them.", "patch": { "feel": { "model": "steady" } } }
+    { "key": "A", "label": "The old handling", "note": "Games made before these models handle this way, with one walk, one camera and weapons that swap at once." },
+    { "key": "B", "label": "Heavy and deliberate", "note": "You walk slowly with a narrow view and cannot jump. Guns come up slowly and are only steady when you aim.", "patch": { "feel": { "model": "heavy" } } },
+    { "key": "C", "label": "Fast and loose", "note": "You stop at once, slide out of a sprint and jump high. The view is wide and weapons swap at once.", "patch": { "feel": { "model": "arcade" } } },
+    { "key": "D", "label": "Careful and precise", "note": "The sights zoom in and steady your aim, recoil climbs, you lean when you strafe, and changing weapons is slow.", "patch": { "feel": { "model": "tactical" } } },
+    { "key": "E", "label": "Running and vaulting", "note": "You get faster the longer you run, slide a long way and vault low walls. The view widens as you run.", "patch": { "feel": { "model": "momentum" } } },
+    { "key": "F", "label": "Slow draw, hard kick", "note": "The walk is steady, guns take a moment to draw, every shot bucks the view, and rounds go in one at a time.", "patch": { "feel": { "model": "gunslinger" } } },
+    { "key": "G", "label": "Natural and steady", "note": "The walk is even, the jump is plain, and you can aim down the sights. It changes the least from A.", "patch": { "feel": { "model": "steady" } } }
   ]
 }

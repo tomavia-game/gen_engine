@@ -12,7 +12,7 @@ The optional systems on top (exploration, people who react, hunger and animals, 
 ## The world
 
 - **Districts.** Every region with layout `top_open` is a district of one area with id `"open"`. A district keeps everything a region has and adds `district` settings (style, density, traffic and pedestrian tiers, water, safety, turf faction). Region logic keeps working: `reach`, `clear`, `enter_region` and `in_region` use the district under the player.
-- **Other regions** (`top_interior`, `top_dungeon`, `top_arena`) are separate small areas entered through a door in the district they connect to. They carry `parent` so the map and the guide know where they are.
+- **Other regions** (`top_interior`, `top_dungeon`, `top_arena`) are separate small areas entered through a door in the district they connect to. They carry `parent` so the map and the guide know where they are. A `top_interior` is always drawn as a room (`placeLook` in `packages/runtime/src/assets/biomes.ts`): floor, walls and ceiling, with the district's own floorboards or brick when it has them and never its grass.
 - **Layout.** `open.layout` is `land` (one continuous ground) or `islands` (each district its own island, every connection a bridge).
 - **Size.** `open.size` picks the side length from `OPEN.size`. Worlds are deliberately compact: dense enough to fill a short browser game.
 
@@ -84,8 +84,7 @@ Open-world systems plug into the core through one seam, `packages/sim/src/open/`
 - **Survival.** Mining is the melee swing landing on a block; the best tool of the right kind is used automatically, and each tool tier opens the next. Crafting is instant and needs a station nearby when the recipe names one. A placement that would wall the player in is refused.
 - **Respawn.** A fall respawns at the nearest safe place, costs a share of money, clears the wanted level, keeps items and fails any timed or escort stage with Retry on offer. The death screen says what happened and what to try.
 - **Saving.** The sim emits `save` at safe places, on mission completion and on a timer; the runtime writes one slot and a backup per game and refuses a save whose spec hash or seed differs.
-
-- **Handling.** With `spec.feel` the player's movement on foot, stances, sights, spread, recoil, reloads and the weight of a hit follow the game's handling model (`packages/sim/src/handling/`, [FEEL.md](FEEL.md)); without it they are as they always were. The fairness floors and the mission timers are computed from the model's own walking speed, and nothing a mission needs may require a hop, a slide or a climb over, because the bot makes none on purpose.
+- **Handling.** With `spec.feel` movement on foot, stances, sights, recoil, reloads and the weight of a hit follow the game's handling model ([FEEL.md](FEEL.md)). The fairness floors and the mission timers are computed from the model's own walking speed, and nothing a mission needs may require a hop, a slide or a climb over, because the bot makes none on purpose.
 
 ### Fairness
 
@@ -143,9 +142,4 @@ The reference games carry no simulation version, so add `GEN_ACCEPT_SIM=<version
 - **3D** (`packages/runtime/src/render3d/open/`): terrain, buildings and blocks built per chunk inside a draw radius with fog at the edge; vehicles as directional sprites; day and night from the clock; the camera rig in `rig.ts`.
 - **2D fallback** (`packages/runtime/src/render2d/open/`): top-down chunks, used when WebGL2 is missing.
 - **Input**: movement is rotated by the camera's yaw before it reaches the sim, which stays in world coordinates.
-- **Handling**: the camera (`render3d/open/feelCam.ts`), the held weapon in first person (`render3d/feelHands.ts`) and the look (`input/feelLook.ts`) read the game's handling model, in all three cameras.
 - **HUD** (`packages/runtime/src/ui/open/`): minimap and map screen, mission cards, wanted meter, weapon wheel, inventory and crafting, build bar, clock and money, vehicle gauge. Where each sits and how it is drawn is the game's HUD kit ([HUD.md](HUD.md)); which lessons, hints and event lines are shown, and when, is the message director's decision (`packages/runtime/src/ui/director.ts`).
-
-## Mature content
-
-Violence, guns, crime, police, drugs, gore and strong language are written plainly once the creator confirms they are 18 or older (`job.mature.confirmed`); without it they are toned down. Four limits hold for every game, stated once in `packages/spec/src/content.ts` (`CONTENT_LIMITS`): no sexual content, nothing that sexualises minors, no targeting of real people, no real-world harm instructions. Nothing rephrases, splits or retries a request to get past a provider's refusal.

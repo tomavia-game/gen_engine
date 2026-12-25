@@ -1,5 +1,5 @@
 import { useInsertionEffect, type ReactElement } from "react";
-import type { GuideView, TodoView } from "@gen/spec";
+import type { TodoView } from "@gen/spec";
 import { useHud } from "../../context";
 import { useScreen } from "../../screenText";
 import { TokenText } from "../../TokenText";
@@ -72,17 +72,17 @@ export function ClarityHud({ quiet }: { quiet: boolean }): ReactElement | null {
   );
 }
 
-export function StepExtras({ guide, count = true }: { guide: GuideView | null | undefined; count?: boolean }): ReactElement | null {
+export function StepExtras({ count = true, then = true }: { count?: boolean; then?: boolean }): ReactElement | null {
   useClarityStyles();
   const t = useScreen().tracker;
-  if (!guide) return null;
-  const how = t ? t.how : guide.how?.trim();
-  const after = t ? (guide.after?.some((x) => x.trim()) ? t.then : "") : guide.after?.find((x) => x.trim());
-  const p = count ? guide.progress : undefined;
+  if (!t) return null;
+  const how = t.how;
+  const after = then ? t.then : "";
+  const p = count ? t.count : null;
   if (!how && !after && !p) return null;
   return (
     <>
-      {p && p.of > 1 ? <span className="gx-cl-count" aria-label={`${p.n} of ${p.of}`}>{Math.min(p.n, p.of)} of {p.of}</span> : null}
+      {p ? <span className="gx-cl-count" aria-label={`${p.n} of ${p.of}`}>{Math.min(p.n, p.of)} of {p.of}</span> : null}
       {how ? <div className="gx-cl-how"><b>How</b><span><TokenText text={how} /></span></div> : null}
       {after ? <div className="gx-cl-after" title={after}><b>Then</b>{after}</div> : null}
     </>
@@ -102,7 +102,7 @@ export function TodoList({ max = 6, heading = true }: { max?: number; heading?: 
   };
   return (
     <div className="gx-cl-todo-wrap" {...uiAttr}>
-      {heading ? <div className="gx-cl-todo-h">Also on offer</div> : null}
+      {heading ? <div className="gx-cl-todo-h">Things to do</div> : null}
       <ul className="gx-cl-todo" aria-label="Things to do">
         {list.map((t) => (
           <li key={t.id} className={t.tracked ? "is-tracked" : ""}>

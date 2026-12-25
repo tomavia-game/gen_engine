@@ -5,3 +5,5 @@
 2026-12-24 release proof, step 3: the export must find today's probe play
 2026-12-24 release proof, step 4: a stuck play and a ?probe=1 play of v9aa35oubwmvcgp3 were made on the live site
 2026-12-24 release proof, step 4 continued: the batches that were still settling, the ?probe=1 play among them
+# 2026-12-24 round 2 release: first run, sends today's probe
+# 2026-12-24 round 2 release: second run, reads the ?probe=1 plays made on the new site

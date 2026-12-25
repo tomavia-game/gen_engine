@@ -31,7 +31,7 @@ describe("jobNotes", () => {
     expect(groups.map((g) => g.id)).toEqual(["library"]);
     expect(groups[0]).toMatchObject({ heading: "Earlier games were not checked", lines: [line] });
     expect(groups[0]!.lead).toBeUndefined();
-    expect(JSON.stringify(groups)).not.toMatch(/Built on games like it|played well/);
+    expect(JSON.stringify(groups)).not.toMatch(/Built on games like it|our playtests could finish/);
   });
 
   it("gives every group, in the fixed order, for a job with every field", () => {
@@ -236,7 +236,7 @@ describe("a final look that did not happen is said (issue #185)", () => {
   it("one plain line under \"How it looks\", outside the caps; nothing when it ran or for an older job", () => {
     const skipped = jobNotes(job({ visualCheck: { ran: false, skipped: "late" } }));
     expect(skipped.map((g) => g.id)).toEqual(["visuals"]);
-    expect(skipped[0]!.lines).toEqual(["The final look at the finished game was skipped: this page did not finish drawing the preview in time. The game is as the playtests left it; nothing was checked by eye."]);
+    expect(skipped[0]!.lines).toEqual(["The final look at the finished game was skipped: this page did not finish drawing the preview in time. The playtests ran as usual, but how the game looks was not checked."]);
     expect(visualCheckLine({ visualCheck: { ran: false, skipped: "none" } })[0]).toMatch(/this page could not draw a preview of it/);
     expect(visualCheckLine({ visualCheck: { ran: false, skipped: "behind" } })[0]).toMatch(/the build had no time left for it/);
     expect(visualCheckLine({ visualCheck: { ran: false, skipped: "model" } })[0]).toMatch(/did not answer/);

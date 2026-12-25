@@ -1,6 +1,7 @@
 import { useInsertionEffect, type ReactElement } from "react";
 import type { JobView, PropertyView, UiCommand } from "@gen/spec";
 import { useHud } from "../../context";
+import { useScreen } from "../../screenText";
 import { UI_ATTR } from "../../../input/dom";
 import { promptStack } from "../../../input/prompts";
 import { ItemIcon } from "../../play/Status";
@@ -29,6 +30,7 @@ export function CityHud({ quiet }: { quiet: boolean }): ReactElement | null {
   useInsertionEffect(() => injectCityStyles(), []);
   const open = state.open;
   const job = open?.job ?? null;
+  const line = useScreen().job;
   const playing = state.mode === "playing" && !quiet;
   if (!open || (!job && !state.player.armor)) return null;
   const cur = spec.progression.currency;
@@ -55,7 +57,7 @@ export function CityHud({ quiet }: { quiet: boolean }): ReactElement | null {
               <b className="gx-city-name">{job.name}</b>
               {job.timeLeft >= 0 ? <span className={`gx-city-time${job.timeLeft <= 10 ? " is-low" : ""}`}>{job.timeLeft}s</span> : null}
             </div>
-            <p className="gx-city-step">{job.instruction}</p>
+            <p className="gx-city-step">{line}</p>
             <div className="gx-city-tally">
               <span>{job.done} done</span>
               <span>{cur ? <ItemIcon item={cur} /> : null}{job.earned} earned</span>

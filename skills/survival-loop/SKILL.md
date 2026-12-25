@@ -55,7 +55,7 @@ The survival loop is gather, craft, build, and every turn of it makes the player
 - Before: the stone pick needs 30 stone and 20 logs.
   After: Stone Pick: 3 Stone and 2 Planks at the Workbench.
 - Before: iron ore in the start district, so the second seal means nothing.
-  After: Iron Seam (`ore`, pick tier 2) only in The Undermine, behind the Rootstone Seal (pick tier 2).
+  After: Iron Seam (`ore`, pick tier 2) only in Number Four Shaft, behind the Rootstone Seal (pick tier 2).
 - Before: a furnace recipe at the furnace.
   After: Furnace: 8 Stone at the Workbench; Iron Ingot: 1 Iron Ore and 1 Coal at the Furnace.
 - Before (mission): "Become strong enough."

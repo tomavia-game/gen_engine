@@ -128,8 +128,8 @@ function finishEnter(g: Game, v: Entity): void {
   g.hint(
     "drive",
     st.impl.handbrake
-      ? `Steer with {move}: push where you want to go. Hold {handbrake} to brake hard and drift. {interact} gets you ${off}.`
-      : `Steer with {move}: push where you want to go. Hold {dash} to gallop. {interact} gets you ${off}.`,
+      ? `Push {move} in the direction you want to go. Hold {handbrake} to brake hard and drift. Press {interact} to get ${off}.`
+      : `Push {move} in the direction you want to go. Hold {dash} to gallop. Press {interact} to get ${off}.`,
   );
 }
 
@@ -182,7 +182,7 @@ export function throwRider(g: Game, v: Entity, speed: number): void {
   hurtPlayer(g, Math.max(1, Math.round((p.maxHp * VEHICLE.throwDamagePct) / 100)), {
     source: v.id, element: "none", kb: Math.min(10, speed * 0.5), dirX: v.vx / m, dirY: v.vy / m, kind: "contact",
   });
-  g.hint("thrown", "Hard crashes throw you off. Ease off before corners.");
+  g.hint("thrown", "You fall off if you crash hard, so slow down before corners.");
 }
 
 export function playerVehicleTick(g: Game): boolean {

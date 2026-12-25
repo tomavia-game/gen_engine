@@ -27,6 +27,8 @@ export const DIEGETIC_CSS = css`
 & .gk-rounds i{width:2px;height:.55em;background:rgba(255,255,255,.22);box-shadow:0 0 1px #000}
 & .gk-rounds i.is-on{background:var(--gk-accent)}
 & .gk-ammo em{grid-column:1/-1}
+& .gk-weapon.is-reload .gk-rounds,& .gk-weapon.is-swap .gk-rounds{-webkit-mask-image:linear-gradient(to right,#000 calc(var(--gk-busy,1)*100%),rgba(0,0,0,.25) 0);mask-image:linear-gradient(to right,#000 calc(var(--gk-busy,1)*100%),rgba(0,0,0,.25) 0)}
+& .gk-weapon.is-swap .gk-mag{opacity:.35;text-shadow:none}
 & .gk-map{gap:.5em}
 & .gk-mini{border-radius:1em;border:1px solid rgba(255,255,255,.35);box-shadow:0 0 0 .3em rgba(8,12,16,.55),0 0 1.6em color-mix(in srgb,var(--gk-accent) 35%,transparent);
   transform:perspective(28em) rotateX(34deg) rotateZ(-5deg);transform-origin:50% 100%}
@@ -80,6 +82,10 @@ export const DIEGETIC_CSS = css`
 & .gx-wp-label{background:rgba(12,17,23,.4);border:1px solid rgba(255,255,255,.25);box-shadow:none;letter-spacing:.06em;font-size:.86em}
 & .gx-wp-arrow circle{fill:rgba(12,17,23,.4);stroke-width:1.2}
 & .gx-ui[data-kind="touch"] .gk-wanted[data-form="edge"]{top:calc(var(--gx-et) + 3.6em)}
-&~[data-gx-crosshair]>div:nth-child(1){width:30px!important;height:30px!important;margin:-15px 0 0 -15px!important;border:1px solid rgba(233,241,245,.28)!important;box-shadow:none!important}
-&~[data-gx-crosshair]>div:nth-child(2){width:3px!important;height:3px!important;margin:-1.5px 0 0 -1.5px!important;background:#e9f1f5!important;box-shadow:0 0 6px rgba(233,241,245,.9)!important}
+&~[data-gx-crosshair]>[data-part="ring"]{width:calc(30px + var(--gx-gap,0px)*2)!important;height:calc(30px + var(--gx-gap,0px)*2)!important;margin:calc(-15px - var(--gx-gap,0px)) 0 0 calc(-15px - var(--gx-gap,0px))!important;transform:none!important;border:1px solid rgba(233,241,245,.28)!important;box-shadow:none!important}
+&~[data-gx-crosshair]>[data-part="dot"]{width:3px!important;height:3px!important;margin:-1.5px 0 0 -1.5px!important;background:#e9f1f5!important;box-shadow:0 0 6px rgba(233,241,245,.9)!important}
+&~[data-gx-crosshair][data-sights]>[data-part="ring"]{opacity:0}
+&~[data-gx-crosshair][data-busy]>[data-part="ring"]{border-style:dashed!important;border-color:rgba(233,241,245,.6)!important;animation:gk-halo 1.6s linear infinite}
+&~[data-gx-crosshair][data-busy]>[data-part="dot"]{opacity:.25}
+@keyframes gk-halo{to{rotate:360deg}}
 `;

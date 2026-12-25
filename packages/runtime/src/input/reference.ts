@@ -37,12 +37,12 @@ export function openControlGroups(
   if (has(Button.Attack)) foot.push(row("attack", arsenal ? "Fire" : "Attack"));
   const H = handlingFor(spec);
   const sights = !!H?.weapons.sights && arsenal && !state.player.weapons.secondary;
-  if (has(Button.Secondary)) foot.push(row("secondary", sights ? (blocks ? "Aim down the sights, mine" : "Aim down the sights") : blocks ? "Secondary, mine" : "Secondary"));
+  if (has(Button.Secondary)) foot.push(row("secondary", sights ? (blocks ? "Aim down the sights or mine" : "Aim down the sights") : blocks ? "Second weapon or mine" : "Second weapon"));
   if (has(Button.Special)) foot.push(row("special", "Special"));
   if (has(Button.Dash)) foot.push(row("dash", "Sprint or dodge"));
   foot.push(row("interact", vehicles ? "Talk, use, get in" : "Talk, use"));
   if ((spec.jobs?.length ?? 0) > 0 || (spec.properties?.length ?? 0) > 0 || !!spec.open?.life) {
-    if (kind === "touch") foot.push(row("option", "Other choices: tap the line"));
+    if (kind === "touch") foot.push(row("option", "Tap a line for the other choices"));
     else {
       foot.push(row("option", "Second choice at a prompt"));
       foot.push(row("option2", "Third choice at a prompt"));
@@ -58,7 +58,7 @@ export function openControlGroups(
   if (arsenal) {
     foot.push(row("reload", "Reload"));
     foot.push(row("next", "Next weapon"));
-    if (H && H.weapons.quick !== null && kind !== "touch") foot.push(row("prev", "Last weapon, fast"));
+    if (H && H.weapons.quick !== null && kind !== "touch") foot.push(row("prev", "Last weapon"));
     if (kind !== "touch") foot.push(row("wheel", "Weapon wheel"));
     if (kind === "keyboard") foot.push(row("select", "Pick a weapon"));
   }
@@ -86,7 +86,7 @@ export function openControlGroups(
       row("build", "Build mode"),
       row("place", "Place a block"),
       row("mine", "Mine"),
-      row(looking ? "camera" : "target", looking ? "Look at the cell" : kind === "gamepad" ? "Face the cell to build on" : "Pick the cell"),
+      row(looking ? "camera" : "target", looking ? "Look where to build" : kind === "gamepad" ? "Face where to build" : "Point where to build"),
     ];
     if (heldBlockItems(spec, state).length > 1 || kind !== "touch") build.push(row(kind === "keyboard" ? "select" : "next", "Pick a block"));
     groups.push({ title: "Building", rows: build, current: !!open?.build });

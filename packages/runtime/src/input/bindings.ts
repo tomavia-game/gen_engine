@@ -116,7 +116,7 @@ export function bindingLabel(
     if (kind === "keyboard" && action === "jump") return ["Space", "G"];
     if (kind === "gamepad" && action === "jump") return ["B"];
     if (kind === "touch" && action === "jump") return ["Jump"];
-    if (kind === "keyboard" && action === "special") return ["L", "MMB"];
+    if (kind === "keyboard" && action === "special") return ["L", "Middle mouse"];
     if (kind === "gamepad" && action === "secondary") return ["LT"];
     if (kind === "gamepad" && action === "item") return ["D-Down"];
     if (kind === "gamepad" && action === "pause") return ["Start"];
@@ -126,8 +126,8 @@ export function bindingLabel(
       case "move": return ["WASD", "Arrows"];
       case "aim": return ["Mouse"];
       case "jump": return ["Space"];
-      case "attack": return ["J", "LMB"];
-      case "secondary": return ["K", "RMB"];
+      case "attack": return ["J", "Left mouse"];
+      case "secondary": return ["K", "Right mouse"];
       case "special": return ["L", "Q"];
       case "dash": return ["Shift"];
       case "interact": return ["E"];

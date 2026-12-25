@@ -1,4 +1,5 @@
 import type { HudKitId } from "@gen/spec";
+import type { MapInkId } from "../open/map/inks";
 
 export const REGIONS = ["top", "tl", "tc", "tr", "ml", "mr", "bl", "bc", "br", "bottom", "aim", "hero", "fx"] as const;
 export type Region = (typeof REGIONS)[number];
@@ -29,11 +30,21 @@ export interface KitForms {
 export interface KitScreens {
   title: "foot" | "poster" | "brief" | "splash" | "cinema" | "cover" | "cart";
   pause: "modal" | "veil" | "drawer" | "stack" | "rail" | "book" | "window";
-  map: "modal" | "full" | "frame" | "window" | "device" | "sheet";
+  map: "modal" | "bleed" | "scope" | "stage" | "device" | "folded" | "grid";
   dead: "veil" | "fade" | "band" | "slam" | "blur" | "page" | "box";
   talk: "portrait" | "sub" | "comms" | "pop" | "bubble" | "box";
   offer: "card" | "stinger";
   wheel: "ring" | "list" | "strip" | "cards" | "window";
+}
+
+export interface KitMapPlan {
+  frame: "panel" | "none" | "console" | "cabinet" | "handheld" | "paper" | "window";
+  places: "list" | "pins" | "table" | "ribbon" | "pager" | "notes" | "cursor";
+  placesAt: "right" | "over" | "left" | "below" | "sheet" | "margins" | "popup";
+  move: "list" | "pins" | "sweep" | "ribbon" | "pager" | "margins" | "cursor";
+  zoom: "corner" | "rail" | "stepper" | "pad" | "stack" | "rose" | "menu";
+  key: "side" | "fold" | "strip" | "card" | "tab" | "box" | "menu";
+  ink: MapInkId;
 }
 
 export interface KitType {
@@ -60,6 +71,7 @@ export interface KitDef {
   shape: { panel: "box" | "none" | "line" | "slab" | "glass" | "paper" | "frame"; radius: number; line: number; skew: number };
   motion: { ms: number; enter: "drop" | "fade" | "focus" | "pop" | "draw" | "settle" | "step" };
   screens: KitScreens;
+  mapScreen: KitMapPlan;
   flow: { intro: "pages" | "captions"; deadGuardMs: number };
 }
 

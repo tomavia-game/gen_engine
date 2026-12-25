@@ -29,7 +29,7 @@ export function buyItem(g: Game, item: string): boolean {
   const cur = currency(g);
   const have = s.player.inventory[cur] ?? 0;
   if (have < entry.price) {
-    g.emit({ t: "toast", text: "Not enough to buy that." });
+    g.emit({ t: "toast", text: "You cannot afford that." });
     return false;
   }
   if (entry.price > 0) takeItem(g, cur, entry.price);

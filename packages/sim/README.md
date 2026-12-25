@@ -24,8 +24,8 @@ pnpm --filter @gen/sim perf
 - **Determinism.** Random numbers come from `g.rand()` only. Never read the clock, never call `Math.random`, never import DOM or renderer code.
 - **Every enabled vocabulary id has an implementation**; `src/coverage.test.ts` checks every table.
 - **Numbers** come from `packages/spec/src/tuning.ts` (tiers) or `src/feel.ts` (`FEEL`, the engine's own constants).
-- **Handling** (`src/handling/`, [docs/FEEL.md](../../docs/FEEL.md)): with `spec.feel` an open world's movement on foot, weapons and hits read `Game.handling`, whose numbers are the tables in `packages/spec/src/feel.ts`; without it nothing in that folder runs and the game plays as before.
+- **Handling** (`src/handling/`, [docs/FEEL.md](../../docs/FEEL.md)) is read only with `spec.feel`: an open world through `Game.handling`, a side-view or top-view game through `src/handling/flat.ts`. Without the field nothing in that folder runs. The numbers are in `packages/spec/src/feel.ts` and `packages/spec/src/feel2d.ts`.
 - **Every enemy and boss attack** goes through `startTell` and `endTell`.
 - **Engine sentences** use only spec names and world positions, never a spec id.
-- **A rule every game reads** ships switched on only when no stored game loses a playtest; otherwise it goes behind the next simulation version ([docs/SPEC.md](../../docs/SPEC.md#versions)).
+- **A rule every game reads** ships switched on only when no stored game loses a playtest; otherwise it goes behind the next simulation version ([docs/SPEC.md](../../docs/SPEC.md#versions)). Words the test player reads count as play (`packages/verify/README.md`).
 - **Open-world systems** plug in through `src/open/systems.ts` and never edit the kernel.

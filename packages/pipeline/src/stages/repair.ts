@@ -4,7 +4,7 @@ import { fullVerifyOptions } from "./verify-options";
 import { PipelineError } from "../errors";
 import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
-import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openAbilitiesFix, openFix, plainFix, puzzleKindFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, whereItFailed, type Fix } from "./fixes";
+import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openAbilitiesFix, openFix, plainFix, plainHandlingFix, puzzleKindFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, whereItFailed, type Fix } from "./fixes";
 import { ENGINE_FAULT, ENGINE_FAULT_REASON, engineFault } from "./engine-fault";
 import { refreshText, notReported } from "../text/stale";
 import { ABILITIES_GONE, coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, PUZZLES_GONE, STORY_LOSS, storyFailureReason } from "./core";
@@ -64,6 +64,8 @@ import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFin
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, raceWords, settleConsistency, toolTiers } from "./consistency";
 import { textRepair } from "../text/pass";
+import { openCards } from "../text/cards";
+import { settleVisits } from "../text/visits";
 import { makingLine } from "./making";
 import { readingLine } from "./reading";
 import { verbLines } from "./verbs";
@@ -93,6 +95,10 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
     ...(elements ? { elements } : {}), ...(s.sim !== undefined ? { sim: s.sim } : {}), ...(s.runs !== undefined ? { runs: s.runs } : {}),
     ...(feel !== undefined ? { feel } : {}), ...(s.hud !== undefined ? { hud: s.hud } : {}), ...(s.text !== undefined ? { text: s.text } : {}),
   });
+  if (!s.revision) {
+    settleVisits(spec);
+    openCards(spec);
+  }
   applyTextFixes(spec, s.textFixes);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
   const parsed = parseSpec(spec);
@@ -457,7 +463,20 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     ];
     let cur = spec;
     let done = false;
-    for (const step of bossFirst(steps, blocking(v.report))) {
+    const plain = sections.feel === undefined && run.deadline.has(1) ? plainHandlingFix.apply(spec) : { spec, changes: [] };
+    if (plain.changes.length) {
+      await run.progress("repair", "running", 92, { note: "Trying the standard handling" });
+      const w = await playFull(run, plain.spec, ladder, "handling");
+      if (verdict(w.report).pass) {
+        v = w;
+        done = true;
+        ladder.steps.push("handling");
+        ladder.fixes.push(`handling: ${plain.changes.join("; ")}`);
+        ladder.cut.push(...plain.changes);
+        ladder.path = "simplified";
+      }
+    }
+    for (const step of done ? [] : bossFirst(steps, blocking(v.report))) {
       if (done) break;
       const final = step.fix.name === "spine" || step.fix.name === "single";
       if (!final && !run.deadline.has(1)) continue;

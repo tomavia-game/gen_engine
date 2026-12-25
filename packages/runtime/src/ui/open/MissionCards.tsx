@@ -40,7 +40,7 @@ export function OfferCard({ active }: { active: boolean }): ReactElement | null 
           <div className="gx-ow-reward gx-ow-timed"><b>Time</b><span>{offer.timeText}</span></div>
         ) : null}
         {offer.fails?.length ? (
-          <div className="gx-ow-reward gx-ow-rules"><b>Fails if</b><span>{offer.fails.join(". ")}.</span></div>
+          <div className="gx-ow-reward gx-ow-rules"><b>Rules</b><span>{offer.fails.join(". ")}.</span></div>
         ) : null}
         {rewards.length ? (
           <div className="gx-ow-reward">
@@ -80,12 +80,12 @@ export function FailedCard({ active }: { active: boolean }): ReactElement | null
           {f.canRetry ? (
             <button type="button" className="gx-btn gx-ow-choice gx-ow-primary" data-gx-autofocus {...navAttr} onClick={() => { sound("ui_select"); send({ type: "retry" }); }}>
               <span className="gx-ow-choice-t"><OwIcon name="retry" />Retry</span>
-              <span className="gx-ow-choice-d">Start this step again from where it began.</span>
+              <span className="gx-ow-choice-d">Start this step again.</span>
             </button>
           ) : null}
           <button type="button" className="gx-btn gx-ow-choice" {...navAttr} onClick={() => { sound("ui_back"); send({ type: "abandon" }); }}>
             <span className="gx-ow-choice-t"><OwIcon name="minus" />Abandon</span>
-            <span className="gx-ow-choice-d">Give up for now. You can take it again from its marker on the map.</span>
+            <span className="gx-ow-choice-d">Stop this mission. You can start it again from its marker on the map.</span>
           </button>
         </div>
       </div>
@@ -100,7 +100,7 @@ export function AbandonMission({ onDone }: { onDone(): void }): ReactElement | n
   return (
     <button type="button" className="gx-btn gx-ow-choice gx-ow-abandon" {...navAttr} onClick={() => { sound("ui_back"); send({ type: "abandon" }); onDone(); }}>
       <span className="gx-ow-choice-t"><OwIcon name="minus" />Abandon {m.title || "this mission"}</span>
-      <span className="gx-ow-choice-d">Give up for now. You can take it again from its marker on the map.</span>
+      <span className="gx-ow-choice-d">Stop this mission. You can start it again from its marker on the map.</span>
     </button>
   );
 }

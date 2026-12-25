@@ -24,7 +24,7 @@ export default function EvalsPage() {
         <p className="eyebrow left">Model evals</p>
         <h1 className={styles.title}>How the models do on this engine&apos;s jobs</h1>
         <p className={styles.lede}>
-          We give text and image models the same fixed jobs the engine gives them when it makes a game: drawing art, picking art from the library, combining gameplay elements and writing whole games. We
+          We give text and image models the same fixed jobs the engine gives them when it makes a game. They draw art, pick art from the library, combine gameplay elements and write whole games. We
           measure in code what they produce, what it costs and how long it takes. A few columns are scored by blind judges and are marked <JudgedTag />.
         </p>
         {o.runs > 0 ? (
@@ -32,13 +32,13 @@ export default function EvalsPage() {
             <strong>{o.runs}</strong> runs of <strong>{o.subjects}</strong> models and line-ups, newest on <strong>{formatDate(o.newestDate!)}</strong>, for <strong>{formatUsd(o.totalSpendUsd)}</strong> in
             model spend{o.anyEstimated ? " (some of it estimated)" : ""}. Each leaderboard ranks the newest complete run of each model by the mean per item, but only runs with at
             least three repetitions on the newest code and art library; the bracket on each bar and the line under each model are the lowest to the highest repetition mean, and models whose
-            spreads overlap share a rank (“=”). Other runs are listed under “Not ranked” with the reason. <em>n</em> is how many values stand behind each number. Dollars marked <EstTag /> are
-            estimates. How it is done: <Link href="/evals/method#ranking">method</Link>.
+            spreads overlap share a rank (“=”). Other runs are listed under “Not ranked” with the reason. <em>n</em> is how many values stand behind each number. The amounts marked <EstTag /> are
+            estimates. More about how this is done is on the <Link href="/evals/method#ranking">method page</Link>.
           </p>
         ) : (
           <p className={styles.lede}>
-            {present ? "The results file has no runs yet." : "No results have been recorded yet."} The leaderboards below fill in once the first runs are committed. How it will be done:{" "}
-            <Link href="/evals/method">method</Link>.
+            {present ? "The results file has no runs yet." : "No results have been recorded yet."} The leaderboards below fill in once the first runs are committed. The{" "}
+            <Link href="/evals/method">method page</Link> explains how they are made.
           </p>
         )}
       </header>

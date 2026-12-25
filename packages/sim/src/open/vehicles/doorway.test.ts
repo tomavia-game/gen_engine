@@ -30,7 +30,7 @@ describe("doorways and vehicles (#91)", () => {
       expect(vdata(g).drive).toBe(v.id);
       const hints = ev.filter((e) => e.t === "hint" && e.about === "door_vehicle");
       expect(hints).toHaveLength(1);
-      expect((hints[0] as { text: string }).text).toMatch(ref === "sedan" ? /^Get out to go in\./ : /^Get off to go in\./);
+      expect((hints[0] as { text: string }).text).toMatch(ref === "sedan" ? /^Get out before you go in\./ : /^Get off before you go in\./);
     });
   }
 

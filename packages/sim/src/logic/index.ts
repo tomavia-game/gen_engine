@@ -380,7 +380,7 @@ function checkExits(g: Game): void {
   if (riding) {
     if (d.exitRide !== inside.id) {
       const w = rideWords(g);
-      g.emit({ t: "hint", about: "door_vehicle", text: `${capitalize(w.getOut)} to go in. You cannot ${w.go} inside.` });
+      g.emit({ t: "hint", about: "door_vehicle", text: `${capitalize(w.getOut)} before you go in. You cannot ${w.go} inside.` });
     }
     d.exitRide = inside.id;
     return;

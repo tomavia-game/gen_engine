@@ -10,8 +10,12 @@ export type TextDensity = (typeof TEXT_DENSITIES)[number];
 export const TextStyle = z.object({
   voice: z.enum(TEXT_VOICES),
   density: z.enum(TEXT_DENSITIES),
+  rules: z.number().int().min(1).optional(),
 });
 export type TextStyle = z.infer<typeof TextStyle>;
+
+export const TEXT_RULES = 2;
+export const TEXT_WHOLE_SENTENCES = 2;
 
 export const TEXT_STYLE_DEFAULT: TextStyle = { voice: "plain", density: "lean" };
 
@@ -23,6 +27,9 @@ export function writtenTextStyle(spec: { meta: { text?: TextStyle } }): TextStyl
   const t = spec.meta.text;
   return t && t.density !== "full" ? t : null;
 }
+
+export const wholeSentences = (style: TextStyle | null | undefined): boolean =>
+  !!style && style.density !== "full" && (style.rules ?? 1) >= TEXT_WHOLE_SENTENCES;
 
 export const TEXT_KINDS = [
   "goal", "tagline", "synopsis", "intro", "questTitle", "questDesc", "stage", "dialogue", "choice", "bark", "smallTalk",
@@ -69,6 +76,36 @@ export const TEXT_LIMITS: Record<Exclude<TextDensity, "full">, TextLimits> = {
     anchors: 1,
   },
 };
+
+export const SENTENCE_LIMITS: Record<Exclude<TextDensity, "full">, TextLimits> = {
+  lean: {
+    byKind: {
+      goal: L(22), tagline: L(22), synopsis: L(34, 2), intro: L(20, 2), questTitle: L(7), questDesc: L(18), stage: L(10),
+      dialogue: L(26, 3), choice: L(9), bark: L(14, 2), smallTalk: L(14, 2), banner: L(8), toast: L(12), sign: L(14, 2), item: L(14, 2),
+      boss: L(14, 2), ending: L(22, 2), note: L(26, 3), call: L(20, 2), actTitle: L(6), actIntro: L(16, 2),
+    },
+    introLines: 1,
+    turns: 2,
+    exclaims: 1,
+    anchors: 3,
+  },
+  bare: {
+    byKind: {
+      goal: L(20), tagline: L(18), synopsis: L(26, 2), intro: L(0, 0), questTitle: L(6), questDesc: L(14), stage: L(10),
+      dialogue: L(18, 2), choice: L(8), bark: L(12), smallTalk: L(12), banner: L(8), toast: L(10), sign: L(12), item: L(12),
+      boss: L(12), ending: L(16, 2), note: L(20, 2), call: L(16, 2), actTitle: L(6), actIntro: L(0, 0),
+    },
+    introLines: 0,
+    turns: 1,
+    exclaims: 1,
+    anchors: 2,
+  },
+};
+
+export function limitsOf(style: TextStyle): TextLimits | null {
+  if (style.density === "full") return null;
+  return wholeSentences(style) ? SENTENCE_LIMITS[style.density] : TEXT_LIMITS[style.density];
+}
 
 export const VOICE_SENTENCE_WORDS: Record<TextVoice, number> = { plain: 12, clipped: 6, dry: 12, warm: 12, gruff: 9 };
 

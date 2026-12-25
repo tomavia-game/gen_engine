@@ -37,10 +37,10 @@ export interface ApiClientOptions {
 }
 
 const FRIENDLY: Record<number, string> = {
-  0: "We couldn't reach the workshop. Check your connection and try again.",
-  404: "We couldn't find that.",
+  0: "We couldn't reach the server. Check your connection and try again.",
+  404: "We couldn't find what you asked for.",
   413: "That was too large to send.",
-  429: "The workshop is busy right now. Give it a minute and try again.",
+  429: "The server is busy. Wait a minute and try again.",
 };
 
 const OWN_CODES: Record<ErrorCode, true> = {
@@ -73,13 +73,13 @@ function ownError(body: unknown): { message: string; code?: ErrorCode } | undefi
   return typeof code === "string" && Object.hasOwn(OWN_CODES, code) ? { message: error, code: code as ErrorCode } : undefined;
 }
 
-export const UNREACHABLE = "We can't reach the workshop right now.";
+export const UNREACHABLE = "We can't reach the server right now.";
 
 async function errorFromResponse(res: Response): Promise<ApiError> {
   const status = res.status;
   const own = ownError(await res.json().catch(() => undefined));
   if (own) return new ApiError(own.message, status, isTransientStatus(status), own.code);
-  const message = FRIENDLY[status] ?? (status >= 500 ? "Something went wrong in the workshop. Please try again." : `${UNREACHABLE} Please try again in a moment.`);
+  const message = FRIENDLY[status] ?? (status >= 500 ? "Something went wrong on our side. Please try again." : `${UNREACHABLE} Please try again in a moment.`);
   return new ApiError(message, status, isTransientStatus(status), undefined, true);
 }
 
@@ -126,7 +126,7 @@ export function createApiClient(opts: ApiClientOptions = {}) {
         try {
           return (await res.json()) as T;
         } catch {
-          throw new ApiError("The workshop sent back something we couldn't read.", res.status, false, undefined, true);
+          throw new ApiError("We couldn't read the server's answer. Please try again.", res.status, false, undefined, true);
         }
       }
       lastError = await errorFromResponse(res);

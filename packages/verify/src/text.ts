@@ -134,7 +134,7 @@ export function checkTextRules(ctx: Ctx): void {
   const abilities = new Set([...spec.player.abilities, ...spec.items.filter((i) => i.kind === "ability").map((i) => i.ref)]);
   forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "grant_ability") abilities.add(a.ref); }));
   spec.text.hints.forEach((h, i) => {
-    if (BASIC_MECHANICS.has(h.about) || abilities.has(h.about)) return;
+    if (BASIC_MECHANICS.has(h.about) || abilities.has(h.about) || (h.about === "puzzle" && spec.regions.some((r) => r.beats.some((b) => b.beat === "puzzle")))) return;
     ctx.add("text.hint_about", `text.hints[${i}].about`, `Hint about "${h.about}", which the player never has.`,
       `Use one of move, jump, attack, dash, interact, or an ability the player gets: ${[...abilities].join(", ") || "(none)"}.`);
   });
@@ -447,7 +447,10 @@ export function holdsAccusation(spec: Spec): boolean {
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
   | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise" | "text.run_promise" | "text.draft_promise" | "text.ending_act"
-  | "text.over_limit" | "text.tell" | "text.recites" | "text.long_talk" | "text.same_shape";
+  | "text.over_limit" | "text.tell" | "text.recites" | "text.long_talk" | "text.same_shape"
+  | "text.sign" | "text.rhythm" | "text.repeats" | "text.even" | "text.retold" | "text.restates" | "text.stock_title"
+  | "text.joined" | "text.tip_shares" | "text.phase_banner" | "text.count_mismatch" | "text.untrue"
+  | "text.reasons" | "text.paperwork" | "text.coaches" | "text.goal_unfit";
 
 export interface PlainIssue {
   code: PlainCode;

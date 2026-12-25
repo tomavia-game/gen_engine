@@ -27,7 +27,7 @@ The story missions are the spine of an open world, and the spine has a shape: th
 6. **Alternate loud and quiet.** After a chase, a fight or an escape comes a talk, a delivery, a tail, building at home or a purchase. Never three timed missions in a row.
 7. **One rival.** The rival is a named character who stays alive until the finale. They appear in act one (a scene or a call), cross the player at each turning point, and are beaten or answered in the finale.
 8. **Choices the endings read.** At most two choices in the whole story, each a flag set by a dialogue choice of a named character, and a `choice` stage that waits for it. Later lines, barks and the endings react to the flag, so the choice is seen. Two or three endings (four at most): those that read a flag first, the last with no condition so one always applies. A `set_ending` action names an ending that exists.
-9. **Calls carry the story between missions.** A giver, an ally or the rival may call when a stage begins or a mission ends: one line in the game's voice, news or a warning or a taunt, from someone alive. A call is never the step itself; the engine writes the step. At most one call per mission.
+9. **Calls carry the story between missions.** A giver, an ally or the rival may call when a stage begins or a mission ends: one line in the game's voice, news or a warning or a taunt, from someone alive. A call is never the step itself; the engine writes the step. At most three calls in the whole game.
 10. **Side content waits for mission one and belongs to an act:** one or two side missions or activities per act, each requiring a story mission of that act. Side jobs, properties, companions and animals are never required by a story mission unless a stage names them (`job`, `buy`, `tame`), and then they are open and affordable by that point.
 11. **The finale uses the systems the player learned** and introduces none: reach the finale region through the last gate and defeat the boss or the rival, with the key, the best gun or the fast car the chain gave.
 
@@ -45,10 +45,10 @@ The story missions are the spine of an open world, and the spine has a shape: th
 ## Examples
 
 - Before: six missions all in the start district, each paying only money, no acts.
-  After: Act 1 "Small Change": steal a van next to home (gives a pistol); pick up cargo and lose the patrol; tail a courier to the docks (the rival's crew); turning point: the rival torches your garage. Act 2 "Hot Water": buy the Dock Loft as a new safehouse; chase a runner across downtown; choose whether to hand the ledger to the gulls or the captain; escort a witness (opens the industrial district). Act 3 "Top of the Tower": destroy the relays; sneak into the tower yard; finale: defeat the rival at the top of the tower.
+  After: Act 1 "Paying for the Gearbox": steal a van next to home (gives a pistol); pick up cargo and lose the patrol; tail a courier to the docks (the rival's crew); turning point: the rival torches your garage with your mechanic inside. Act 2 "The Loft": buy the Net Loft as a new safehouse; chase the man who lit the fire across downtown; choose whether to hand him to the dockers or the captain; hide the girl who saw it (opens the industrial district). Act 3 "Forty Floors Up": destroy the relays; sneak into the tower yard; finale: defeat the rival at the top of the tower.
 - Before (endings): one ending, "You won."
-  After: "Gull Captain" (if the flag sided_with_gulls is set): "The gulls run the docks now. You run the gulls." Then "Harbour Boss" (no condition): "You kept the ledger. People knock before they come in."
-- Before (call): the rival calls "Go to Pier Nine and steal the van."
-  After (the rival calls): "I had that van washed yesterday. Enjoy it."
+  After: "The Dockers' Captain" (if the flag sided_with_dockers is set): "The dockers threw him off the pier and made you their captain." Then "I Gave Him to the Police" (no condition): "He went to prison, and the dockers have stopped saying hello."
+- Before (call): the rival calls "Go to the Customs Shed and steal the van."
+  After (the rival calls): "I know it was you. Bring my van back tonight or I start on your friends."
 - Before (survival): the finale asks for the boss before any tool tier.
   After: Act 1: wood tools, a shelter and a bed, the first hunt and a campfire meal; Act 2: stone tools and a furnace, tame a pony, break the stone-tier seal; Act 3: iron tools, break the iron-tier seal and craft the key; finale: open the lair with the key and defeat the boss.

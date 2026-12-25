@@ -1,51 +1,43 @@
 ---
 name: writing-item-and-ability-text
-description: Use when writing descriptions of items, keys, weapons, armour, abilities, upgrades, shop goods and found notes. Say what the thing really does, in a few true words.
+description: Use when writing descriptions of items, keys, weapons, armour, abilities, upgrades, shop goods and found notes. Leave a description empty unless it tells the player something the name, the picture and the numbers do not.
 ---
 
 # Writing item and ability text
 
-The name says what it is and the picture shows it. The shop shows the price. The text has one job left, which is what the thing does. It has to be true.
-
-## Limits
-
-A bare game's limit is in brackets. The prompt's own limits win if they differ.
-
-- Item, ability or upgrade: 9 words, one sentence [5]
-- Found note: 25 words, three sentences [12 words, two sentences]
+The name says what it is, the picture shows it, and the engine shows the price, the damage, the healing and what a key opens. **Most items need no description. Leave it empty** for money, ammunition, food, medicine, keys, papers, materials and anything whose name says it all.
 
 ## Rules
 
-1. Start with the effect: "Heals one heart."
-2. The effect is the one the game gives this item. If it heals over time, don't write "right away". If nothing in the game uses it, don't hint that something will.
-3. A key or tool names what it opens. Leave out the room that door is in, and where the key was found.
-4. An ability says what the player can do now: "Lets you swim in deep water." Never which button does it.
-5. Say the catch when there is one the player would otherwise learn the hard way: slow to load, breaks, better cooked.
-6. Currency says who takes it. A collectible says what the set is, and what it earns if it earns anything.
-7. No second sentence of flavour. The name can carry that ("Marla's Second-Best Pistol").
-8. No real gun makers and no names from existing games.
+1. Write one only for something true the player would not work out: it is slow, it breaks, it scares animals, it does more than the name suggests.
+2. The effect is the one the game gives this item. If nothing in the game uses it, do not hint that something will.
+3. An ability says what the player can do now: "You can swim in deep water." An upgrade says what gets better. Never which button.
+4. A thing that belonged to somebody may say whose it was, if the player will care. One short sentence.
+5. Never repeat the name in other words. Never a slogan, a pun or a boast. No real gun makers, no names from existing games.
 
 ## Found notes
 
-A note is the exception: its text is the note, written by someone who never expected the player to read it. Give it a hand and a reason. It can hold a clue. It never holds the only copy of a step.
+Somebody wrote it in the middle of something, to one person, and never expected the player to read it. One or two short sentences, clear to a stranger, and somebody is frightened, sorry, angry or in love in it. It can hold a clue. It never holds the only copy of a step.
 
 ## Before and after
 
+Never use these lines, their names or their facts.
+
 - Ability.
-  Before: "Lets you swim across deep water in the Sunken Shelves and beyond."
-  After: "Lets you swim in deep water."
-- Key.
-  Before: "Opens Fenn's Cell door in the Salt Reading Rooms."
-  After: "Opens Fenn's cell."
-- Armour.
-  Before: "Soaks up bullet damage until it is worn through. Buy it at Iggy's Pawn Shop."
-  After: "Soaks up bullets until it wears out."
+  Before: "Deep water's no barrier now."
+  After: "You can swim in deep water."
 - Weapon.
-  Before: "Long gun that fires one charged shot from range. Buy it and Rifle Rounds at Iggy's Pawn Shop."
-  After: "One charged shot from a long way off."
-- Currency.
-  Before: "Spend it at Odo's Bindery in Gull Landing to buy gear. Archivists and breakables drop it."
-  After: "Odo takes it as money."
+  Before: "One charged shot from a long way off."
+  After: "It hits hard and takes a while to load."
+- Armour.
+  Before: "Turns bullets into bruises."
+  After: "It stops bullets until it wears out."
+- Keepsake.
+  Before: "This deed records her claim to the land under the freight book."
+  After: "Your captain was wearing this when they took her."
 - Note.
-  Before: "Otis Pike keeps the Cannery Key on him at Cannery Flats. Ma Dolan's payoff is written on page nine."
-  After: "Page nine. Paid Ma Dolan in full for Rourke."
+  Before: "Page nine. Paid Ma Dolan in full."
+  After: "Mum, don't come home. The man from the docks is sitting in our kitchen."
+- Note.
+  Before: "They know. Trust no one. Burn this."
+  After: "The guard on the east gate is my cousin, and he will look away at midnight."

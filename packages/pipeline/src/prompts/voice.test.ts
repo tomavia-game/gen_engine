@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { voiceBlock } from "@gen/design";
+import { varietyBlock, voiceBlock } from "@gen/design";
 import type { JsonRequest, Models } from "../providers/types";
 import { withTextStyle, writesText } from "./voice";
 
@@ -37,6 +37,14 @@ describe("the voice block on writing calls", () => {
       await m.json(req(label));
     }
     for (const q of seen) expect(q.user, q.label).toBe("USER");
+  });
+
+  it("deals names and habits to the calls that name things, and to no other", async () => {
+    const style = { voice: "warm", density: "lean", rules: 2 } as const;
+    const { models, seen } = recorder();
+    const m = withTextStyle(models, style, "game|7");
+    for (const label of ["brief", "story", "skeleton_people", "missions_act1", "narrative", "tables"]) await m.json(req(label));
+    for (const q of seen) expect(q.user.includes(varietyBlock("game|7")), q.label).toBe(!["narrative", "tables"].includes(q.label));
   });
 
   it("changes nothing for a game without a written style or with the full density", () => {

@@ -4,7 +4,7 @@ import { resolveAssetId, resolveSlot } from "../assets";
 import { useNavHandler } from "../nav";
 import { ConfirmPrompt, Glyph } from "../Glyph";
 import { TitleArt } from "./TitleArt";
-import { goalText, introLines } from "../objectives";
+import { useDirector } from "../screenText";
 import { UI_ATTR } from "../../input/dom";
 
 export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
@@ -18,12 +18,12 @@ export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
   return <TitleArt spec={spec} className="gx-title-art" />;
 }
 
-export const PERMADEATH_NOTE = "One life: if you fall, the run ends and starts over from the beginning.";
-export const RUNS_NOTE = "One life: if you fall, the run starts over from the beginning in rebuilt rooms with other foes.";
+export const PERMADEATH_NOTE = "You have one life. If you lose it, you start again from the beginning.";
+export const RUNS_NOTE = "You have one life. If you lose it, you start again from the beginning, and the rooms and enemies are different.";
 
 export function TitleScreen({ active }: { active: boolean }): ReactElement {
   const { spec, send, sound } = useHud();
-  const goal = goalText(spec);
+  const goal = useDirector().opening().goal;
   const sent = useRef(false);
   const start = () => {
     if (sent.current) return;
@@ -48,7 +48,7 @@ export function TitleScreen({ active }: { active: boolean }): ReactElement {
         {spec.meta.synopsis && goal !== spec.meta.synopsis.trim() ? <p className="gx-title-syn">{spec.meta.synopsis}</p> : null}
         {spec.lose.death === "permadeath" ? <p className="gx-title-syn" data-gx-permadeath="">{spec.meta.runs ? RUNS_NOTE : PERMADEATH_NOTE}</p> : null}
         <button type="button" className="gx-prompt" data-gx-autofocus onClick={(e) => { e.stopPropagation(); start(); }}>
-          <span><ConfirmPrompt text="to begin" /></span>
+          <span><ConfirmPrompt text="to start" /></span>
         </button>
       </div>
     </div>
@@ -56,8 +56,9 @@ export function TitleScreen({ active }: { active: boolean }): ReactElement {
 }
 
 export function IntroScreen({ active }: { active: boolean }): ReactElement {
-  const { spec, send, sound } = useHud();
-  const lines = useMemo(() => introLines(spec), [spec]);
+  const { send, sound } = useHud();
+  const director = useDirector();
+  const lines = useMemo(() => director.opening().intro, [director]);
   const [i, setI] = useState(0);
   const done = useRef(false);
   const finish = () => {
@@ -88,7 +89,7 @@ export function IntroScreen({ active }: { active: boolean }): ReactElement {
       <div className="gx-intro-foot">
         <span className="gx-dots" aria-hidden>{lines.map((_, k) => <i key={k} className={k <= i ? "is-on" : ""} />)}</span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: ".4em" }}>
-          <ConfirmPrompt text={i + 1 >= lines.length ? "to start" : "to continue"} />
+          <ConfirmPrompt text={i + 1 >= lines.length ? "to play" : "to continue"} />
         </span>
       </div>
       <button type="button" className="gx-btn gx-skip" onClick={(e) => { e.stopPropagation(); finish(); }}>

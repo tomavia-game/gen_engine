@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { JobFlow } from "../../../../components/make/JobFlow";
 
 export const metadata: Metadata = {
-  title: "In the workshop",
+  title: "Making your game",
   robots: { index: false, follow: false },
 };
 

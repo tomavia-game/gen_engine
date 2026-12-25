@@ -29,7 +29,7 @@ export function GamePlayer(props: GamePlayerProps) {
       onEnd: (r, s) => propsRef.current.onEnd?.(r, s),
       onShots: props.onShots ? (shots) => propsRef.current.onShots?.(shots) : undefined,
       onSaveControls: props.onSaveControls
-        ? (c) => propsRef.current.onSaveControls?.(c) ?? Promise.resolve({ ok: false, message: "Saving controls is not available here." })
+        ? (c) => propsRef.current.onSaveControls?.(c) ?? Promise.resolve({ ok: false, message: "Controls cannot be saved here." })
         : undefined,
     };
     const ctrl = new PlayerController(host, live, {
@@ -99,11 +99,11 @@ export function GamePlayer(props: GamePlayerProps) {
       {status.s === "loading" && <Notice title="Loading" body="" subtle />}
       {status.s === "nowebgl" && (
         <Notice
-          title="This game needs WebGL"
-          body="Your browser or device has graphics acceleration turned off or unavailable. Try another browser, enable hardware acceleration in your browser settings, or play on a different device."
+          title="The game cannot be shown in this browser"
+          body="The game needs graphics acceleration (WebGL), and it is turned off or missing here. Turn on hardware acceleration in your browser settings, or use another browser or device."
         />
       )}
-      {status.s === "lost" && <Notice title="Restoring graphics" body="The graphics device was reset. The game resumes in a moment." />}
+      {status.s === "lost" && <Notice title="Restoring graphics" body="Your device reset its graphics. The game will continue in a moment." />}
       {status.s === "error" && <Notice title="Something went wrong" body={status.msg ?? "The game could not start."} />}
     </div>
   );
@@ -113,7 +113,7 @@ function FallbackNotice({ reason, onBack, onClose }: { reason: "slow" | "failed"
   const btn: CSSProperties = { font: "inherit", fontWeight: 700, color: "inherit", background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.35)", borderRadius: 6, padding: "4px 10px", cursor: "pointer" };
   return (
     <div role="status" data-gen-fallback={reason} data-gx-ui="" style={{ position: "absolute", bottom: 84, left: "50%", transform: "translateX(-50%)", zIndex: 20, display: "flex", alignItems: "center", gap: 10, maxWidth: "calc(100% - 24px)", boxSizing: "border-box", padding: "7px 10px 7px 14px", borderRadius: 8, background: "rgba(16,12,22,0.86)", color: "#f4ecdf", font: "14px/1.3 system-ui, sans-serif", boxShadow: "0 4px 18px rgba(0,0,0,0.35)" }}>
-      <span>{reason === "slow" ? "3D was running slowly here, so the game switched to 2D." : "3D graphics are not available here; playing in 2D."}</span>
+      <span>{reason === "slow" ? "3D was running slowly here, so the game switched to 2D." : "3D graphics are not available here, so the game is in 2D."}</span>
       {onBack && <button type="button" style={btn} onClick={onBack}>Back to 3D</button>}
       <button type="button" aria-label="Dismiss" style={{ ...btn, background: "transparent", border: "none", padding: "4px 6px" }} onClick={onClose}>✕</button>
     </div>

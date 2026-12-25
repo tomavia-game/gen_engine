@@ -178,7 +178,7 @@ export const SIM_CHANGES: SimChange[] = [
   { v: SIM_SWITCH_STAYS, for: hasSwitchDoors, line: "A switch that opened a door stays on: a second press or a stray shot no longer shuts the door again." },
   { v: SIM_DEFEAT_LEFT, for: huntsFoes, line: "A step that asks you to defeat more of a foe than are left now counts the ones you beat before it." },
   { v: SIM_PICKUP_GATE, for: hasGatedPickup, line: "An item that needs something first (an ability, a key, a finished step) now stays where it lies until you have it, and says what it needs." },
-  { v: SIM_GUIDE_REACH, for: (spec) => hasBlocks(spec) && !sendsFoes(spec), line: "The marker shows the nearest rock, tree or item you can walk to now; when there is none, the step says what opens the way." },
+  { v: SIM_GUIDE_REACH, for: (spec) => hasBlocks(spec) && !sendsFoes(spec), line: "The marker shows the nearest rock, tree or item you can walk to now. When there is none, the step says what opens the way." },
   { v: SIM_FOES_POSTED, for: (spec) => hasBlocks(spec) && sendsFoes(spec), line: "The marker shows the nearest rock, tree or item you can walk to now, and the enemies a mission step names wait at that place when you arrive." },
   { v: SIM_FOES_POSTED, for: (spec) => !hasBlocks(spec) && sendsFoes(spec) && !timesDrives(spec), line: "The enemies a mission step names now wait at that place when you arrive, and the person or thing your next step names is the one the Interact key takes." },
   { v: SIM_STEP_PRESS, for: (spec) => !spec.open && spec.meta.view === "top" && spec.npcs.length > 0, line: "When the person or thing your next step names is within reach, the Interact key takes it before anything nearer." },

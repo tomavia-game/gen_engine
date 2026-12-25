@@ -3,9 +3,10 @@ import {
   type GameSpec, type MessagePolicy, type ObjectiveTarget, type QuestView, type SimEvent, type SimState, type TextDensity,
 } from "@gen/spec";
 import { LANES, Notices, type Lane, type Notice, type NoticeInput } from "./notices";
-import { activeQuests, introLines, mainQuest, nextStep, questLine } from "./objectives";
+import { activeQuests, goalText, introLines, mainQuest, nextStep, questLine } from "./objectives";
 import { activeMission } from "./open/missions";
-import { handleOpenEvents } from "./open/status";
+import { handleOpenEvents, looksPlural, saidByCards } from "./open/status";
+import { withArticle } from "./open/crafting";
 
 export type MessageRank = "critical" | "objective" | "feedback" | "instruction" | "ambient";
 
@@ -18,6 +19,7 @@ export interface TrackerText {
   how: string;
   then: string;
   progress: { n: number; of: number } | null;
+  count: { n: number; of: number } | null;
   main: boolean;
   detour: boolean;
   tips: boolean;
@@ -46,20 +48,33 @@ export interface ScreenText {
   stall: 0 | 1 | 2;
   pulse: boolean;
   intro: string[];
+  job: string | null;
+}
+
+export interface SummaryText {
+  goal: string;
+  next: { text: string; why: string; then: string } | null;
+  quests: { id: string; title: string; line: string; main: boolean; progress: { n: number; of: number } | null }[];
+}
+
+export interface OpeningText {
+  goal: string;
+  first: string;
+  intro: string[];
 }
 
 const EVENT_LINE: Record<string, (text: string) => string> = {
   trader: (t) => {
     const m = /selling (.+?), which/.exec(t);
-    return m ? `Trader nearby: ${m[1]}` : "Trader nearby";
+    return m ? `A trader nearby sells ${looksPlural(m[1]!) ? m[1] : withArticle(m[1]!)}.` : "There is a trader nearby.";
   },
-  mugging: () => "Robbery nearby",
+  mugging: () => "Someone nearby is being robbed.",
   ambush: (t) => {
     const m = /^(.+?) are closing in/.exec(t);
-    return m ? `${m[1]} closing in` : "Ambush";
+    return m ? `${m[1]} are closing in.` : "You are being ambushed.";
   },
-  stranded: (t) => (/^Take them to/.test(t) ? t.split(/[,.]/)[0]! : "Someone needs a ride"),
-  supply_drop: () => "Supply crate down",
+  stranded: (t) => (/^Take them to/.test(t) ? `${t.split(/[,.]/)[0]!}.` : "Someone nearby needs a ride."),
+  supply_drop: () => "A supply crate has landed nearby.",
 };
 
 export function eventLine(density: TextDensity, ev: { kind: string; text: string }): string {
@@ -148,6 +163,10 @@ export function rankOf(lane: Lane, n: NoticeInput, key: string): MessageRank {
   if (n.kind === "objective" || n.kind === "briefing" || n.tone === "ability" || n.tone === "wave") return "objective";
   return "feedback";
 }
+
+type Count = { n: number; of: number } | null;
+const questCount = (q: QuestView | null): Count => (q && q.goal > 1 ? { n: Math.min(q.progress, q.goal), of: q.goal } : null);
+const withoutCount = (line: string, p: Count): string => (p ? line.replace(` (${p.n} of ${p.of})`, "").replace(` (${p.n} so far)`, "") : line);
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -279,7 +298,7 @@ export class Director {
     this.lastT = t;
     this.notices.observe(state);
     if (this.full) {
-      if (events.length) this.notices.handle(events, this.spec);
+      if (events.length) this.notices.handle(saidByCards(events, this.spec), this.spec);
       if (events.length) handleOpenEvents(this.notices, events, this.spec, now, state);
       return;
     }
@@ -298,7 +317,7 @@ export class Director {
   private filter(state: SimState, events: readonly SimEvent[], t: number, now: number): SimEvent[] {
     const out: SimEvent[] = [];
     const checkpoint = events.some((e) => e.t === "checkpoint");
-    for (const e of events) {
+    for (const e of saidByCards(events, this.spec)) {
       if (e.t === "toast" && checkpoint && e.text === "Game saved") continue;
       if (e.t === "quest") {
         this.notices.questFlash[e.quest] = now;
@@ -485,16 +504,19 @@ export class Director {
     const stepLine = step ? (wide ? step.instruction : (g?.brief ?? "").trim() || step.instruction) : "";
     const questText = q ? (wide ? questLine(q) : (q.brief ?? "").trim() || questLine(q)) : "";
     const both = this.full && detour;
-    const progress = g?.progress && g.progress.of > 1 ? g.progress : q && q.goal > 1 ? { n: Math.min(q.progress, q.goal), of: q.goal } : null;
+    const own = questCount(q);
+    const progress = g?.progress && g.progress.of > 1 ? g.progress : own;
+    const beside = own && progress && own.n === progress.n && own.of === progress.of ? own : null;
     return {
       quest: q?.id ?? "",
       title: q && p.title ? q.title : "",
-      line: q && (both || !detour) ? questText : stepLine,
+      line: withoutCount(q && (both || !detour) ? questText : stepLine, beside),
       next: both ? step!.instruction : "",
       why: step && (this.full || this.level >= 1 || !q) ? step.reason : "",
       how: p.how === "always" ? (g?.how ?? "").trim() : "",
       then: p.then ? (g?.after?.find((x) => x.trim()) ?? "").trim() : "",
       progress,
+      count: g?.progress && g.progress.of > 1 ? g.progress : null,
       main: q ? q.main : true,
       detour,
       tips: this.full || this.lineUp(),
@@ -523,6 +545,24 @@ export class Director {
       stall: this.lineUp() ? 2 : this.level,
       pulse: this.pulsing,
       intro: introLines(this.spec, this.policy.introLines),
+      job: state.open?.job && state.open.job.state !== "offer" ? state.open.job.instruction : null,
     };
+  }
+
+  summary(state: SimState): SummaryText {
+    const step = nextStep(state);
+    const quests = activeQuests(state.quests, this.notices.questFlash).filter((q) => !(q.main && step && !step.detour));
+    return {
+      goal: goalText(this.spec),
+      next: step ? { text: step.instruction, why: step.reason, then: state.guide?.after?.find((x) => x.trim()) ?? "" } : null,
+      quests: quests.map((q) => {
+        const progress = questCount(q);
+        return { id: q.id, title: q.title, line: withoutCount(questLine(q), progress), main: q.main, progress };
+      }),
+    };
+  }
+
+  opening(state?: SimState): OpeningText {
+    return { goal: goalText(this.spec), first: state ? nextStep(state)?.instruction ?? "" : "", intro: introLines(this.spec) };
   }
 }

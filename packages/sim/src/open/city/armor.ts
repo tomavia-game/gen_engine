@@ -1,5 +1,6 @@
 import { PROPERTY, type Item } from "@gen/spec";
 import type { Game } from "../../game";
+import { definite } from "../../guide/words";
 import type { ItemKindImpl } from "../../logic/items";
 import { tierOf } from "../missions/deps";
 import { city } from "./data";
@@ -10,12 +11,12 @@ export function wearArmor(g: Game, item: Item): boolean {
   const d = city(g);
   const pts = armorPoints(g, item);
   if (pts <= d.armor) {
-    g.emit({ t: "toast", text: "Your armour is already stronger." });
+    g.emit({ t: "toast", text: "The armour you are wearing is stronger." });
     return false;
   }
   d.armor = pts;
   d.armorMax = pts;
-  g.emit({ t: "toast", text: `${item.name} on. +${pts} armour.` });
+  g.emit({ t: "toast", text: `You put on ${definite(item.name)}. It adds ${pts} armour.` });
   return true;
 }
 
@@ -34,7 +35,7 @@ export function absorb(g: Game, dmg: number): number {
   if (d.armor <= 0) {
     d.armor = 0;
     d.armorMax = 0;
-    g.emit({ t: "toast", text: "Armour gone." });
+    g.emit({ t: "toast", text: "Your armour is used up." });
   }
   return dmg - took;
 }

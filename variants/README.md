@@ -24,7 +24,7 @@ The folder name is the set's id: lowercase letters, digits and hyphens, 3 to 24 
   "patch": { "meta": { "camera": "first" } },
   "variants": [
     { "key": "A", "label": "As it is today" },
-    { "key": "B", "label": "Tactical", "note": "Small map, ammo by the crosshair.", "patch": { "meta": { "hud": { "style": "tactical" } } } },
+    { "key": "B", "label": "Tactical", "note": "Small map, ammo by the crosshair.", "patch": { "meta": { "hud": { "kit": "tactical" } } } },
     { "key": "C", "label": "Rewritten", "spec": "c.json" }
   ]
 }
@@ -56,13 +56,14 @@ A variant with neither `patch` nor `spec` is the base as it is, which gives the 
 
 **A patch is a JSON merge patch** (RFC 7386): objects merge key by key, `null` removes a key, and an array replaces the whole array. To change one entry of a list (one NPC's lines, one quest's stages) use a whole `spec` file instead.
 
-The patched spec must parse (`parseSpec`), and every field a patch sets must still be there after parsing: a field the spec does not know is refused, not dropped silently. The `hud` value in the example above is a placeholder; write a field such as `feel`, `meta.hud` or `meta.text` exactly as compile writes it into a new game.
+The patched spec must parse (`parseSpec`), and every field a patch sets must still be there after parsing: a field the spec does not know is refused, not dropped silently. Write a field such as `feel`, `meta.hud` or `meta.text` exactly as compile writes it into a new game.
 
 ## What a published variant is
 
-- Its own game in the gallery, titled `<title> · <tag> <key> · <label>` (`Saltmarrow · HUD B · Tactical`), with a Variant mark on its card and its play page, and a picture that shows the tag and key.
+- Its own published game with its own play page, titled `<title> · <tag> <key> · <label>` (`Saltmarrow · HUD B · Tactical`), with a Variant mark on its play page and a picture that shows the tag and key.
+- Not on the gallery's shelves or the home page. The gallery lists each set once, below the shelves, with a link to the set's block on `/variants`.
 - Its game id is derived from the set's id and the key, so it never changes (`variants list` prints it). Publishing a rebuilt variant makes the next version of the same game; publishing the same build again changes nothing; a new label, note or question updates the game without a new version.
-- Listed on `/variants`, one block per set with the question, the variants in key order.
+- Listed on `/variants`, one block per set with the question, the variants in key order. The page starts with an index of the sets.
 - Never a reference for later games: no reference card is stored or back-filled for it, and its names are not on the list of taken names.
 - Left out of the check of every published game (`"republish": "all"`) and of the old-drafts back-fill. Its proof is its set's build.
 - Play telemetry records it like any game and writes its own file under `telemetry/games/`. The lessons and the calibration pooled from all games leave it out.
@@ -79,15 +80,13 @@ scripts/heavy.sh pnpm --filter @gen/pipeline variants build hud-city --only B,C
 
 For each variant the build makes the spec, parses it, resolves its art against `library/manifest.json`, and verifies it the way a stored game is verified for a republish (`reverify` in `packages/pipeline/src/rebalance.ts`: the static checks, the bots, the balance pass and the test player of the game's difficulty; no model call). A proven variant is written to `built/<key>.json`; one that is not proven is reported with the checks' codes, its old file is removed, and it is never published. The command exits non-zero when any variant is not proven. Commit the `built/` folder.
 
-Build when nothing else heavy runs on the machine. The playtests have wall-clock budgets, so a busy machine cuts them short. A variant the bots finished but the test player had no time to judge is played once more; if that fails too it is reported as `human.unproven` and not written. Build it again later, or pass `--unjudged` to accept it with the line that says it was not played through.
-
-A 2D game takes about 20 seconds per variant and 200 KB; an open world about 70 seconds and 400 KB, most of it art that the set stores once.
+Build when nothing else heavy runs: the playtests have wall-clock budgets. A variant the bots finished but the test player had no time to judge is played once more; if that fails too it is reported as `human.unproven` and not written. Build it again later, or pass `--unjudged` to accept it with the line that says it was not played through.
 
 Each built file records a hash of what it was made from (the base, the patches, the replacement spec). The publish refuses a file whose hash no longer matches its set and asks for a rebuild. The hash does not see a change to the simulation, the generator or the checks, so build every set again on the tree that is released.
 
 ## Text variants written by the default models
 
-`packages/pipeline/scripts/text-variants.ts` rewrites a stored game's text in other styles and writes each as a replacement spec into a set. A build workspace has no Anthropic key, so there the stand-in models write it. To have the default models write it, push `variants/text-request` in a push of its own (`.github/workflows/text-variants.yml`): one line per set, run only on the branch its `@branch` line names, capped by its `@cap` line. The run's annotations name the models, the cost and the word count of each variant, and the workflow commits the specs to the branch. Fetch them, build the set again, and comment the request's lines out in the commit that holds the rebuilt files.
+`packages/pipeline/scripts/text-variants.ts` rewrites a stored game's text in other styles and writes each as a replacement spec into a set. A build workspace has no Anthropic key, so there the stand-in models write it. To have the default models write it, push `variants/text-request` in a push of its own (`.github/workflows/text-variants.yml`): one line per set, run only on the branch its `@branch` line names, capped by its `@cap` line. The key `base` rewrites the set's own `base.json`, which another set may read too (`feel-city` and `feel-side` read the bases of `hud-city` and `hud-2d`). The workflow commits the specs to the branch, and its annotations name the models, the cost and the word count of each variant. Fetch them, build the set again, and comment the request's lines out in the commit that holds the rebuilt files.
 
 ## Publish
 
@@ -122,4 +121,4 @@ publishes them. `"publishVariants": "all"` means every set here that is not an e
 
 `"unpublishVariants"` without `"unpublishVariantsApply": true` is a dry run too. A set taken down leaves the gallery and `/variants`; its records and files stay, so play data already sent is still exported, and publishing it again brings it back at the version it had. `deleteGames` with the ids the take-down prints removes them for good.
 
-Like every ops request, only what changed in the file is acted on: to repeat a request, push the file without the key first.
+To repeat a request, push the file without the key first.

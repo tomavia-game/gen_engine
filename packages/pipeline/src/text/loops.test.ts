@@ -87,12 +87,12 @@ describe("a game that offers the choice after every cleared room (#221)", () => 
 
 describe("a deadline the prompt names (#294)", () => {
   const rooftop = (JSON.parse(readFileSync(path.join(__dirname, "../../../../docs/study/2026-12-23/data/rooftop-post/config.json"), "utf8")) as { prompt: string }).prompt;
-  const LINE = 'You wrote "before the post office closes"; the game has no time limit.';
+  const LINE = 'You wrote "before the post office closes", but the game has no time limit.';
 
   it("is said when the shipped game has no time limit", () => {
     const s = foxFold();
     expect(loopLines(rooftop, s, s)).toContain(LINE);
-    expect(timeLimitLine("Race against the clock to the tower.", s)).toBe('You wrote "against the clock"; the game has no time limit.');
+    expect(timeLimitLine("Race against the clock to the tower.", s)).toBe('You wrote "against the clock", but the game has no time limit.');
   });
 
   it("is not said when the game has one, or none was asked for", () => {

@@ -41,7 +41,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `POST /api/jobs/:id/start` | Answers, notes, `mature`, `review`, `controls`. Returns the edit token, once |
 | `POST /api/jobs/:id/approve` | Builds the reviewed plan, or revises it from a change request |
 | `POST /api/jobs/:id/shots`, `/shots/started` | Screenshots from the creator's browser for the visual check |
-| `GET /api/games`, `GET /api/games/:id` | The gallery and one game. With the edit token, also its revisions |
+| `GET /api/games`, `GET /api/games/:id` | The published games, newest first, in pages (`limit`, `before`; `variants=0` leaves variants out, as the gallery and the home page ask), and one game. With the edit token, also its revisions |
 | `POST /api/games/:id/revise` | A creator's change in their own words |
 | `POST /api/games/:id/controls` | A creator's bindings as the game's own. The token is read from the `x-edit-token` header only |
 | `POST /api/games/:id/publish` | Publishes an old private draft |
@@ -84,7 +84,7 @@ Job status is one of `questions`, `running`, `needs_shots`, `review`, `done`, `f
 - **The model choice is fixed at creation.** `savant` is offered only when the server holds a SubQ key; a choice the server does not offer runs on the default.
 - **Play data**: nothing about the sender is stored with a batch, batch content is never logged, and a draft's play is not stored.
 - **A republish never ships a harder number** and keeps the simulation version a game holds unless asked by name.
-- **A variant is a comparison copy.** A game with `variant` on its record gets no reference card and no edit token, and is left out of `"republish": "all"`, the drafts back-fill and what the play-data export pools across games. Publishing refuses a built file that no longer matches its set.
+- **A variant gets no reference card and no edit token**, and is left out of `"republish": "all"`, the drafts back-fill and what the export pools across games. Publishing refuses a built file that no longer matches its set.
 - Behind a proxy `TRUST_FORWARDED_FOR` must be set, or every user shares one address's daily limit.
 
 ## Configuration

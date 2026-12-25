@@ -68,12 +68,14 @@ export interface MechanicAction {
   detail: string;
 }
 
+const MANNER: ReadonlySet<string> = new Set(["text.sign", "text.rhythm", "text.repeats", "text.even", "text.retold", "text.restates", "text.joined", "text.reasons", "text.recites", "text.same_shape", "text.paperwork"]);
+
 function issuesAt(spec: Spec, path: string): string[] {
   const s = collectText(spec).find((x) => x.path === path);
   const out: string[] = [];
   if (s?.required && !s.text.trim()) out.push("text.empty");
   if (s && s.text.length > s.max) out.push("text.too_long");
-  for (const i of plainTextIssues(spec)) if (i.path === path || path.startsWith(`${i.path}.`)) out.push(i.code);
+  for (const i of plainTextIssues(spec)) if (!MANNER.has(i.code) && (i.path === path || path.startsWith(`${i.path}.`))) out.push(i.code);
   return out;
 }
 

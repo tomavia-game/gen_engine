@@ -36,8 +36,9 @@
   inset: 0;
   z-index: 1;
   display: grid;
-  place-content: center;
+  place-content: safe center;
   justify-items: center;
+  overflow-y: auto;
   gap: 12px;
   padding: calc(80px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom))
     max(24px, env(safe-area-inset-left));
@@ -82,6 +83,37 @@
   border-radius: var(--radius);
   border: 1px dashed rgba(216, 177, 105, 0.35);
   background: rgba(8, 13, 25, 0.5);
+}
+
+@media (max-height: 400px) {
+  .curtain {
+    gap: 5px;
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .curtainTitle {
+    font-size: clamp(1.5rem, 9vh, 2.2rem);
+  }
+  .curtainTagline {
+    font-size: 0.95rem;
+  }
+  .curtain .notice {
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+    align-items: center;
+    gap: 4px 16px;
+    margin-top: 6px;
+    padding: 10px 16px;
+    text-align: left;
+  }
+  .curtain .notice button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .curtain .telemetryNote {
+    margin-top: 4px;
+    font-size: 0.72rem;
+  }
 }
 
 .notice {
@@ -342,6 +374,26 @@ a.variantKey:hover {
   }
   .barName {
     font-size: 1rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .bar {
+    gap: 4px;
+    padding-left: max(6px, env(safe-area-inset-left));
+    padding-right: max(6px, env(safe-area-inset-right));
+  }
+  .tools {
+    gap: 4px;
+  }
+  .tool {
+    min-width: 40px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 380px) {
+  .barTitle {
+    overflow: hidden;
   }
 }
 

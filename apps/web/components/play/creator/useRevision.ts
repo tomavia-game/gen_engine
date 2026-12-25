@@ -175,7 +175,7 @@ export function useRevision(opts: {
         }
         errors += 1;
         outside = err instanceof ApiError && err.outside;
-        setPollError("We lost touch with the workshop for a moment. Still checking on your edit.");
+        setPollError("We lost the connection for a moment. We are still checking on your edit.");
       }
       const delay = nextPollDelay(current, errors, outside) ?? 1_000;
       if (alive) timer = setTimeout(tick, delay);

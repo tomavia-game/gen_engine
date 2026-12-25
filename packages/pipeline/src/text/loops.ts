@@ -18,7 +18,7 @@ const NO_DEADLINE = /\b(?:no|not|never|without)\b[^.,;!?]{0,12}$/i;
 export function timeLimitLine(prompt: string, shipped: GameSpec): string {
   const asked = [...prompt.matchAll(DEADLINE)].find((m) => !NO_DEADLINE.test(prompt.slice(0, m.index)));
   if (!asked || shipped.lose.timeLimit > 0 || shipped.quests.some((q) => q.stages.some((st) => (st.timer ?? 0) > 0))) return "";
-  return `You wrote "${asked[0]}"; the game has no time limit.`;
+  return `You wrote "${asked[0]}", but the game has no time limit.`;
 }
 
 export function loopLines(prompt: string, authored: GameSpec, shipped: GameSpec): string[] {

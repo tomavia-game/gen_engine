@@ -2,7 +2,7 @@
 
 <!-- paths: packages/pipeline/src -->
 
-Prompt to verified game bundle. Model stages write flat authoring sections; code compiles them into a `GameSpec`, verifies and repairs it, resolves its art and returns a `GameBundle`. The host supplies configuration, storage, progress and screenshots through `PipelineHost`. How it works: [docs/PIPELINE.md](../../docs/PIPELINE.md).
+Prompt to verified game bundle. Model stages write flat authoring sections; code compiles them into a `GameSpec`, verifies and repairs it, resolves its art and returns a `GameBundle`. The host supplies the rest through `PipelineHost`. How it works: [docs/PIPELINE.md](../../docs/PIPELINE.md).
 
 ## Entry points (`src/index.ts`)
 
@@ -20,8 +20,8 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 | `src/stages/` | Intake, design (brief, skeleton), fill, repair and the ladder steps (`fixes.ts`), promises, the tidy pass, the creator's list of changes, content review, visual check; open-world stages, repair mapping and ladder (`open*.ts`), story, flesh, consistency |
 | `src/prompts/`, `src/skills/` | System prompts per stage, vocabulary rendering, which skills a stage loads, the mature-content blocks, the voice block (`voice.ts`); the bundled skills |
 | `src/authoring/` | Authoring schemas, design axes and answer handling |
-| `src/compile/` | `compile`, `decompile`, defaults, id and reference repair, the lock-and-key solver, pruning, versions (`gen.ts`, `sim.ts`), controls, the text style (`text.ts`), the HUD kit (`hud.ts`), an open world's handling model (`feel.ts`); `compile/open/` for open worlds |
-| `src/text/` | The text pass: comprehension check, stable text keys, templates, briefings, the cut to a text style's limits (`cut.ts`), text made true of the final game |
+| `src/compile/` | `compile`, `decompile`, defaults, id and reference repair, the lock-and-key solver, pruning, versions (`gen.ts`, `sim.ts`), controls, the text style (`text.ts`), the HUD kit (`hud.ts`), the handling model (`feel.ts`); `compile/open/` for open worlds |
+| `src/text/` | The text pass: comprehension check, stable text keys, templates, briefings, the cold read, the speakers' cards and the line writer (`editor.ts`), rewriting a whole game (`rewrite.ts`), what is left empty (`whole.ts`), the cut to the older limits (`cut.ts`), text made true of the final game |
 | `src/assets/` | The offline resolver, model matching, title card and custom sprites, what kind of thing a look names (`kind.ts`, `trade.ts`), reuse from a reference pack |
 | `src/visuals/` | The visual plan: reach, coverage, the judge of generated images, acting on the plan |
 | `src/reference/` | Reference cards and the reference check ([README](src/reference/README.md)) |
@@ -40,10 +40,10 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 - **Model repair replies merge by id** (`mergeSection`): entries a reply leaves out are kept.
 - **A feature that is off adds nothing.** With no reference pack, no play data, no elements and no controls, every request and the compiled spec are byte-identical; `elements/identity.test.ts` holds two default games to recorded hashes.
 - **Savant lives in its profile.** Its differences are in `SUBQ_PROFILE`, the pace and the plan check before the brief. Never add `if savant` to a stage.
-- **Tiers, not numbers** in prompts and schemas. Keep each schema small enough for strict decoding.
+- **Tiers, not numbers** in prompts and schemas, and schemas small enough for strict decoding.
 - **Skills are bundled.** After editing a `SKILL.md` run the `skills` script, or `skills.test.ts` fails.
 - **A republish never ships a harder number.** `neverHarder` in `rebalance.ts` keeps, per balance key, the lower of the published and the fresh multiplier, with the creator's own bias divided out and put back.
-- **No refusal is worked around.** Nothing rephrases, splits or retries a request a provider refused.
+- **A refusal stays a refusal.** Nothing rephrases, splits or retries a request a provider refused.
 
 ## Commands
 

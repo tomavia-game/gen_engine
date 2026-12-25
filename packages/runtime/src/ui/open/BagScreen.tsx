@@ -30,7 +30,7 @@ function Recipe({ row, auto }: { row: RecipeRow; auto: boolean }): ReactElement 
             </span>
           ))}
         </span>
-        <span className={`gx-ow-rstatus${row.ready ? " is-ok" : ""}`}>{row.status}</span>
+        {row.status ? <span className="gx-ow-rstatus">{row.status}</span> : null}
       </span>
       <span className="gx-ow-make">
         <button type="button" className="gx-btn gx-ow-mk" {...navAttr} {...(auto ? { "data-gx-autofocus": "" } : {})} aria-disabled={!row.ready} aria-label={`Make 1 ${row.name}`}
@@ -67,7 +67,7 @@ function Items(): ReactElement {
   const cells = inventoryCells(spec, state.player.inventory);
   const [sel, setSel] = useState<string | null>(null);
   const cur = cells.find((c) => c.item === sel) ?? cells[0];
-  if (!cells.length) return <p className="gx-ow-empty">Your bag is empty. Things you pick up, mine or make appear here.</p>;
+  if (!cells.length) return <p className="gx-ow-empty">Your bag is empty. It holds the things you pick up, mine and make.</p>;
   return (
     <div className="gx-ow-items">
       <div className="gx-ow-grid" {...{ [SCROLL_ATTR]: "" }}>
@@ -112,7 +112,7 @@ export function BagScreen({ active }: { active: boolean }): ReactElement {
   useMenu(ref, { active, onBack: close, onMove: () => sound("ui_move") });
   return (
     <div className="gx-screen gx-scrim" {...uiAttr}>
-      <div className="gx-panel gx-modal gx-ow-bag" ref={ref} role="dialog" aria-label={menu === "craft" ? "Crafting" : "Items"}>
+      <div className="gx-panel gx-modal gx-ow-bag" ref={ref} role="dialog" aria-label={menu === "craft" ? "Crafting" : "Bag"}>
         <div className="gx-ow-mapbar">
           <MenuTabs current={menu} />
           <span className="gx-ow-where" />

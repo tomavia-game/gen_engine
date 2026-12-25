@@ -212,6 +212,19 @@ describe("AwsStorage", () => {
     expect((await storage.listPublishedGames(5, 40)).map((g) => g.id)).toEqual(["g3", "g2", "g1"]);
   });
 
+  it("lists ordinary games alone when asked, reading past any number of newer variants", async () => {
+    const { storage } = setup();
+    const game = (id: string, at: number) => ({ id, title: "", tagline: "", synopsis: "", view: "side" as const, render: "2d" as const, version: 1, specUrl: "", assetsUrl: "", thumbUrl: "", published: true, createdAt: at, publishedAt: at, editTokenHash: "", jobId: "", draftKey: "", draftAssetsKey: "" });
+    for (let n = 1; n <= 6; n++) await storage.putGame(game(`g${n}`, n * 10));
+    for (let n = 1; n <= 11; n++) await storage.putGame({ ...game(`v${n}`, n === 11 ? 35 : 100 + n), variant: { set: "hud-test", key: `A${n % 10}`, label: "", tag: "HUD", name: "", question: "" } });
+    const ordinary = { variants: false };
+    expect((await storage.listPublishedGames(4, undefined, ordinary)).map((g) => g.id)).toEqual(["g6", "g5", "g4", "g3"]);
+    expect((await storage.listPublishedGames(4, 30, ordinary)).map((g) => g.id)).toEqual(["g2", "g1"]);
+    expect((await storage.listPublishedGames(100, undefined, ordinary)).map((g) => g.id)).toEqual(["g6", "g5", "g4", "g3", "g2", "g1"]);
+    expect((await storage.listPublishedGames(3)).map((g) => g.id)).toEqual(["v10", "v9", "v8"]);
+    expect(await storage.listPublishedGames(100, undefined, { variants: true })).toHaveLength(17);
+  });
+
   it("ignores a shots upload until its marker is written", async () => {
     const { ddb, storage } = setup();
     await storage.putShots("job1", [{ label: "a", dataUrl: SHOT }]);

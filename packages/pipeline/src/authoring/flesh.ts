@@ -136,7 +136,7 @@ function streetsFields(p: FleshPlan): Record<string, Sch<unknown>> {
   if (p.life?.talk) {
     f.talk = S.arr(S.obj({
       who: S.str("pedestrian id from the plan, or a kind of passer-by (\"dock worker\")"),
-      lines: S.arr(S.str("A few words of small talk about the place or the times; never an instruction.")),
+      lines: S.arr(S.str("One whole sentence from this person's own day; never an instruction, never wise.")),
       nerve: S.en(NERVES, "flee: runs from trouble; fight: hits back; call: phones the law"),
     }), "2-4 kinds of passer-by, each with 2-4 lines.");
   }
@@ -186,12 +186,12 @@ function findsFields(p: FleshPlan): Record<string, Sch<unknown>> {
   const f: Record<string, Sch<unknown>> = {};
   if (p.notes) {
     f.notes = S.arr(S.obj({
-      name: S.str("\"Torn Letter\", \"Miner's Journal\""),
-      text: S.str("What it says when read, under 130 chars: a clue about a place or a person of this game."),
+      name: S.str("What it is and whose: \"Shopping list from the boiler house\""),
+      text: S.str("What it says when read, under 130 chars: one person of this game writing to another for an ordinary reason, with a clue in it."),
       flag: S.str("lower_snake_case flag reading it sets, or \"\""),
     }), "2-4 notes hidden in the world.");
   }
-  if (p.collectible) f.collectible = S.obj({ name: S.str("What the player collects around the world: \"Brass Gull\"."), lookTags: S.str() });
+  if (p.collectible) f.collectible = S.obj({ name: S.str("What the player collects around the world: a small ordinary thing people here would really lose or leave behind."), lookTags: S.str() });
   return f;
 }
 

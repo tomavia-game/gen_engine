@@ -8,8 +8,8 @@ import { createSim } from "@gen/sim";
 const RECORDED: Record<string, string> = {
   side_emberwake: "e3edf90259e8f7f9",
   top_lanternfox: "ddbe8c0471151fcc",
-  open_saltmarrow: "84f388823e20c1ee",
-  open_sundered_vale: "94699cdbec04992c",
+  open_saltmarrow: "d5ef208a56d66fdc",
+  open_sundered_vale: "eb0dd0433a2aa2f6",
 };
 
 const BUTTONS = [Button.Attack, Button.Dash, Button.Interact, Button.Jump, Button.Secondary, Button.Special, Button.Next, Button.Prev, Button.Reload, Button.Sneak, Button.Item];

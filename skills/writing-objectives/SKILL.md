@@ -1,55 +1,55 @@
 ---
 name: writing-objectives
-description: Use when writing quest and mission titles, quest descriptions and stage lines. A title is a name, a stage line is verb and target, a description is one sentence of why.
+description: Use when writing quest and mission titles, quest descriptions and stage lines. A title is what people in the game would call this job, a stage line is a verb and its target, a description is one plain sentence of what is at stake, or nothing.
 ---
 
 # Writing objectives
 
-The engine writes the tracker line itself, from the objective, with the target and the place. The stage line you write is its fallback. The title is what the player will call this job afterwards. The description says why anyone would do it.
-
-## Limits
-
-A bare game's limit is in brackets. The prompt's own limits win if they differ.
-
-- Title: 4 words [3]
-- Stage line: 7 words [5]
-- Quest description: 14 words, one sentence [leave it empty]
+The engine writes the tracker line itself from the objective. The stage line you write is its fallback. The title is what the player calls the job afterwards.
 
 ## Titles
 
-A title is a name, and it needs no verb. Take it from the thing at stake or from what people in the game would call the job. It gives no instruction and no place. Two titles in one game never share a pattern: after "Marla's Pistol", the next is not "Hal's Van".
+Name the job after the one thing in it no other game would have: "Get Teo Off the Roof", "The Goat on Platform Two", "Rob the Two O'Clock Train". It is a name, never a sentence about somebody ("Teo Is on the Roof"), a moral, or the player's own choice as an order.
+
+- Never a stock shape: "The Last ...", "Who Holds the ...", "... of Your Own", "The Price of ...", "Old Debts", "No Way Out", or anything with ashes, embers, echoes, shadows or blood in it.
+- No riddle, and no paperwork.
+- No two titles in a game share a pattern.
 
 ## Stage lines
 
-1. Verb first, then the target: "Burn 4 Crane Stills".
-2. The target is the objective's own, spelled as the game spells it. A check compares the two.
-3. No place, unless the place is the target ("Reach the Fuel Depot"). No reason.
-4. Keep a count, and keep a condition that fails the stage, such as staying unseen. Never add a condition the stage does not have.
-5. No full stop.
+1. Verb first, then the target, spelled as the game spells it. A check compares the two.
+2. The verb fits the target. You defeat an enemy, free a prisoner, catch a runaway, stop a machine.
+3. English needs its little words: "Fix the Pump", "Burn the 4 Stills".
+4. No place, unless the place is the target. No reason.
+5. Keep a condition that fails the stage, such as staying unseen, and the count the objective has, never another.
+6. No full stop.
 
 ## Descriptions
 
-One sentence of why: who wants it, or what goes wrong otherwise. If it could be turned back into the list of stages, it is the wrong sentence. Mention a reward only if the quest gives it.
-
-Titles and descriptions use no names from existing games or stories.
+**It is the job's card**, shown when somebody offers it. A main job gets one plain sentence of who is in trouble or what is at stake. Never the title again, never the steps.
 
 ## Before and after
 
+Never use these lines, their names or their facts.
+
 - Title.
-  Before: "Decide Who Gets the Fuel"
-  After: "Whose Fuel"
+  Before: "Two Claims on the Freight Book"
+  After: "Hide the Witness"
 - Title.
-  Before: "Collect 3 Silver Spoons"
-  After: "The Good Silver"
+  Before: "The Last Lantern"
+  After: "Mrs Abara's Boy"
+- Title.
+  Before: "Getting the Radio Working"
+  After: "Call the Helicopter Back"
 - Stage line.
-  Before: "Build the Plank Barricade at the Varga Workshop on Rope Street"
+  Before: "Build the Plank Barricade at the workshop on Rope Street"
   After: "Build a Plank Barricade"
 - Stage line with a condition.
-  Before: "Follow Otis Pike to the Rail Yard without being seen"
-  After: "Tail Otis Pike unseen"
+  Before: "Tail him unseen"
+  After: "Follow the Hitman without being seen"
 - Description.
-  Before: "Take the 3 Fuel Cans to the Harbor Office. Choose to give them to Teague or Captain Odile and earn the Ferry Ticket for Pier Twelve Terminal."
-  After: "Teague and Odile both want the fuel."
+  Before: "Rosa is paying for the box because it contains the money he uses to buy land."
+  After: "He burns one farm a night until the town pays him."
 - Description.
-  Before: "Haul 3 Liquor Crates to Pier Six in Gull Wharf and lose the police in the Foghorn's fog. You earn cash and credit at Iggy's Pawn Shop."
-  After: "Pier Six has been dry since Crane took it."
+  Before: "The ship's papers are scattered, so there isn't a full set at camp."
+  After: "Two divers went in on Friday and only one came out."

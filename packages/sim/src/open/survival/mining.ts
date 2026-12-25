@@ -113,7 +113,7 @@ export function hitCell(g: Game, cell: number): "mined" | "hit" | "refused" | "n
 function slowerHint(g: Game, b: Block, tool: string): void {
   if (tool || b.tool === "hand") return;
   const t = toolFor(g, b);
-  if (t) g.hint(`faster:${b.tool}`, `${capital(indefinite(t.name))} would ${verbFor(b)} ${indefinite(b.name)} much faster.`);
+  if (t) g.hint(`faster:${b.tool}`, `You can ${verbFor(b)} ${indefinite(b.name)} much faster with ${indefinite(t.name)}.`);
 }
 
 const capital = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
