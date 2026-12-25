@@ -4,6 +4,11 @@ import { drawnFamily } from "../drawn/light";
 import { areaLook, areaPalette, areaTones } from "../drawn/look";
 import { scarScene, scarSmoke, type ScarScene } from "../scars";
 import { scarCover } from "./scars";
+import { PowerLayer3 } from "./powers";
+import { LiveGround, isPlaced, looseCells } from "../powers/live";
+import { MOOD, PowerMood } from "../powers/mood";
+import { powerTone } from "../powers/tone";
+import { reducedMotion } from "../powers/motion";
 import { makeLibrary } from "../drawn/library";
 import type { Renderer, RendererInit } from "../contracts";
 import type { AssetLibrary } from "../assets/library";
@@ -47,6 +52,8 @@ interface AreaScene {
   lights: StaticLight[];
   cover?: { dispose(): void };
   smoke?: (dt: number, x: number, y: number) => void;
+  powers?: PowerLayer3;
+  live?: LiveGround;
 }
 
 const DARKNESS: Record<string, number> = { day: 0, dusk: 0.15, interior: 0.3, eerie: 0.5, night: 0.65, dark: 1 };
@@ -81,6 +88,9 @@ export class Renderer3D implements Renderer {
   private blobs!: BlobLayer;
   private numbers!: Numbers3;
   private cur: AreaScene | null = null;
+  private readonly mood = new PowerMood(reducedMotion);
+  private passed: readonly string[] = [];
+  private worldTime = 0;
   private glowTex!: THREE.Texture;
   private blobTex!: THREE.Texture;
 
@@ -146,6 +156,7 @@ export class Renderer3D implements Renderer {
     this.blobTex = this.tex.canvas("blob", blobCanvas);
     const atlas = this.tex.canvas("particles", () => particleAtlas((s) => this.lib.mote(s)));
     this.post = new Post3(r, high);
+    if (init.spec.signature) this.post.readyForPowers();
 
     const start = init.world.areas[init.world.startArea];
     if (!start) throw new Error(`start area ${init.world.startArea} missing`);
@@ -210,14 +221,16 @@ export class Renderer3D implements Renderer {
     this.tex.gen++;
     const scars = scarScene(this.spec, area, this.world.areas[area.id]);
     this.lib.scars = scars?.art ?? null;
-    const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, scars?.area ?? area);
+    const shown = scars?.area ?? area;
+    const live = !area.open && isPlaced(area) ? new LiveGround(shown, this.passed) : undefined;
+    const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, live ? { ...shown, tiles: live.tiles } : shown);
     if (area.open) return this.buildOpen(area, ctx);
     const cards = new CardCollector();
     const glows = new CardCollector();
     const staticBlobs = new BlobLayer(this.blobTex, Math.max(16, area.decor.length + 8), new THREE.Color(hex(ctx.palette.shadow)).multiplyScalar(0.3), 0.015);
     staticBlobs.begin();
     const room = this.roomMode();
-    const terrain = buildTerrain(ctx, cards, { room });
+    const terrain = buildTerrain(ctx, cards, { room, ...(live ? { loose: looseCells(shown, live) } : {}) });
     const lights = [...terrain.lights, ...buildDecor(ctx, cards, glows, staticBlobs, this.glowTex)];
     staticBlobs.end();
     const cover = scars?.ground ? scarCover(scars.ground, area, terrain.tops) : null;
@@ -230,7 +243,10 @@ export class Renderer3D implements Renderer {
     const sky = area.parent ? null : new Sky3(ctx, this.lighting.preset);
     if (sky) this.scene.add(sky.group);
     this.scene.add(terrain.group, staticBlobs.mesh, ...batches);
-    this.cur = { area, ctx, terrain, sky, batches, staticBlobs, lights, ...(cover ? { cover } : {}), ...(scars?.smoke.length ? { smoke: this.smoke(scars.smoke) } : {}) };
+    const powers = this.spec.signature ? new PowerLayer3(ctx, shown, areaTones(this.spec, area), this.mood, terrain) : undefined;
+    if (powers) this.scene.add(powers.group);
+    this.tintPower();
+    this.cur = { area, ctx, terrain, sky, batches, staticBlobs, lights, ...(powers ? { powers } : {}), ...(live ? { live } : {}), ...(cover ? { cover } : {}), ...(scars?.smoke.length ? { smoke: this.smoke(scars.smoke) } : {}) };
     this.lightingId = area.lighting;
     this.applyAtmosphere(ctx);
     this.fx.setScene(ctx.palette, ctx.look);
@@ -388,6 +404,7 @@ export class Renderer3D implements Renderer {
     this.entities.clear();
     const c = this.cur;
     c.cover?.dispose();
+    c.powers?.dispose();
     c.terrain?.dispose();
     c.sky?.dispose();
     let kept = false;
@@ -491,8 +508,15 @@ export class Renderer3D implements Renderer {
       this.weatherId = state.weather;
       this.weather.set(state.weather);
     }
-    const open = this.open;
-    this.lighting.begin(dt);
+    const open = this.open, was = this.mood.power;
+    this.mood.step(state, events, dt);
+    this.passed = state.power?.passed ?? this.passed;
+    if (this.mood.power !== was) this.tintPower();
+    const wdt = dt * (1 - this.mood.still);
+    this.worldTime += wdt;
+    this.entities.playerScale = this.mood.power === "size_shift" ? this.mood.heroScale : 1;
+    this.cam.near = 1 - this.mood.size * MOOD.zoom;
+    this.lighting.begin(wdt);
     this.telegraphs.begin(dt);
     this.sight.begin();
     this.blobs.begin();
@@ -504,7 +528,7 @@ export class Renderer3D implements Renderer {
     const horizon = mode !== "overhead";
     this.entities.view = { mode, yaw: this.rig?.yaw ?? 0, fade: open?.fadeRing ?? null };
     this.telegraphs.upright = horizon;
-    this.shared.uTime.value = this.time;
+    this.shared.uTime.value = this.worldTime;
     if (state.areaId === area.id || !state.areaId) this.entities.sync(open ? open.filterEntities(state.entities, playerId) : state.entities, state.tick, alpha, animDt, playerId);
 
     const pe = state.entities.find((e) => e.id === playerId);
@@ -568,6 +592,7 @@ export class Renderer3D implements Renderer {
       this.shared.uSeePerson.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, depth, bh * SEE_PERSON_R);
     } else this.shared.uSeePerson.value.w = 0;
 
+    if (this.cur.powers) this.framePowers(this.cur, state, pp, pe ? (this.entities.footZ(playerId) ?? 0) : null, dt);
     const preset = this.lighting.preset;
     const footH = (drive ? null : this.entities.footZ(playerId)) ?? pp.z + gz;
     if (pe && preset.lantern > 0) this.lighting.add({ x: pp.x, y: pp.y + 0.35, h: footH + 2.6, r: preset.lantern, color: 0xffd9a8, i: preset.lanternI, prio: 10, flicker: 0.4 });
@@ -578,10 +603,10 @@ export class Renderer3D implements Renderer {
     this.fx.update(dt);
     this.numbers.update(dt);
     this.cur.smoke?.(animDt, this.cam.fx, this.cam.fy);
-    this.particles.update(animDt);
+    this.particles.update(animDt * (1 - 0.94 * this.mood.still));
     this.weather.tint = open ? open.fogObj.color.getHex() : null;
-    this.weather.update(dt, this.cam.fx, this.cam.fy);
-    this.cur.terrain?.update(this.time);
+    this.weather.update(wdt, this.cam.fx, this.cam.fy);
+    this.cur.terrain?.update(this.worldTime);
     this.cur.sky?.update(c.position);
     this.blobs.end();
     this.telegraphs.end();
@@ -597,6 +622,23 @@ export class Renderer3D implements Renderer {
     u.uBlur!.value = horizon ? 0 : 3.2;
     this.updateHands(state, events, mode, pe?.vx ?? 0, pe?.vy ?? 0, dt);
     this.render();
+  }
+
+  private tintPower(): void {
+    const sig = this.spec.signature;
+    if (!sig || !this.cur) return;
+    const t = areaTones(this.spec, this.cur.area);
+    this.post.powerTone(powerTone(this.mood.view ?? sig, t), t.dark, t.light);
+  }
+
+  private framePowers(cur: AreaScene, state: SimState, pp: { x: number; y: number }, foot: number | null, dt: number): void {
+    const changed = cur.live?.follow(state.power);
+    if (changed) for (const c of changed) cur.terrain?.setCell(c.x, c.y, { tile: c.tile });
+    cur.powers!.frame(state, {
+      passed: this.passed, time: this.worldTime + (this.time - this.worldTime) * 0.25, dt, hero: foot === null ? null : { x: pp.x, y: pp.y, foot }, entities: this.entities, playerId: state.player.entity,
+    }, this.fx, this.lighting);
+    this.tmpV.set(pp.x, (foot ?? 0) + 0.8, pp.y).project(this.cam.cam);
+    this.post.power(this.mood, this.tmpV.x * 0.5 + 0.5, this.tmpV.y * 0.5 + 0.5, this.cssW / Math.max(1, this.cssH), reducedMotion());
   }
 
   private updateHands(state: SimState, events: readonly SimEvent[], mode: CameraMode, vx: number, vy: number, dt: number): void {

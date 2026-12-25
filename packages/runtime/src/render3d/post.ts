@@ -2,6 +2,10 @@ import * as THREE from "three";
 import type { ArtFamily } from "@gen/spec";
 import type { Tones } from "@gen/design";
 import { DRAWN_GRADE_GLSL } from "../drawn/grade";
+import { rgb, hex } from "../assets/color";
+import { POWER_GRADE_GLSL } from "../powers/grade";
+import { MOOD, POWER_CODE, type PowerMood } from "../powers/mood";
+import type { PowerTone } from "../powers/tone";
 
 const FAMILY: Partial<Record<ArtFamily, number>> = { grit: 1, ink: 2, minimal: 3 };
 
@@ -28,8 +32,10 @@ vec3 toSRGB(vec3 c) {
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
 ${DRAWN_GRADE_GLSL}
+${POWER_GRADE_GLSL}
 void main() {
-  vec3 c = texture2D(uScene, vUv).rgb;
+  vec2 at = uPower > 0.5 ? clamp(powerBend(vUv), 0.001, 0.999) : vUv;
+  vec3 c = texture2D(uScene, at).rgb;
   if (uPost > 0.5) {
     // Tilt-shift: blur grows away from the band through the player.
     float d = abs(vUv.y - uFocusY);
@@ -41,7 +47,7 @@ void main() {
         float a = float(i) * 2.39996;
         float rr = sqrt((float(i) + 0.5) / 12.0) * r;
         vec2 o = vec2(cos(a), sin(a)) * rr * uTexel;
-        acc += texture2D(uScene, vUv + o).rgb;
+        acc += texture2D(uScene, at + o).rgb;
         w += 1.0;
       }
       c = acc / w;
@@ -58,6 +64,7 @@ void main() {
   } else {
     c = toSRGB(c);
   }
+  if (uPower > 0.5) c = powerGrade(clamp(c, 0.0, 1.0), vUv);
   c = mix(c, vec3(0.0), uFade);
   c += uFlash * uFlashAmt;
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
@@ -101,6 +108,9 @@ export class Post3 {
         uReach: { value: 60 },
         uInk: { value: new THREE.Color(0, 0, 0) },
         uPaper: { value: new THREE.Color(1, 1, 1) },
+        uPower: { value: 0 }, uPowFrom: { value: 0 }, uPowTo: { value: 0 }, uPowWave: { value: 9 }, uPowRing: { value: 0 }, uPowDark: { value: 0 }, uPowRewind: { value: 0 }, uPowBend: { value: 0 }, uPowUp: { value: 1 },
+        uPowHero: { value: new THREE.Vector2(0.5, 0.5) }, uPowAsp: { value: 1.78 },
+        uPowMain: { value: new THREE.Vector3() }, uPowOther: { value: new THREE.Vector3() }, uPowDeep: { value: new THREE.Vector3() }, uPowPale: { value: new THREE.Vector3() },
       },
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
@@ -121,10 +131,37 @@ export class Post3 {
     (u.uPaper!.value as THREE.Color).setStyle(t.light, THREE.LinearSRGBColorSpace);
   }
 
+  readyForPowers(): void {
+    this.enabled = true;
+  }
+
+  powerTone(t: PowerTone, deep: string, pale: string): void {
+    for (const [k, c] of [["uPowMain", t.main], ["uPowOther", t.other], ["uPowDeep", deep], ["uPowPale", pale]] as const) {
+      const [r, g, b] = rgb(hex(c));
+      (this.mat.uniforms[k]!.value as THREE.Vector3).set(r / 255, g / 255, b / 255);
+    }
+  }
+
+  power(m: PowerMood, x: number, y: number, aspect: number, calm: boolean): void {
+    const u = this.mat.uniforms, on = m.active && !!m.power;
+    u.uPower!.value = on ? POWER_CODE[m.power!] : 0;
+    if (!on) return;
+    const [a, b] = m.span();
+    u.uPowFrom!.value = a;
+    u.uPowTo!.value = b;
+    u.uPowWave!.value = m.wave;
+    u.uPowRing!.value = m.ring;
+    u.uPowDark!.value = m.dark;
+    u.uPowRewind!.value = m.rewind;
+    u.uPowBend!.value = calm ? 0 : MOOD.bend;
+    (u.uPowHero!.value as THREE.Vector2).set(x, y);
+    u.uPowAsp!.value = aspect;
+  }
+
   resize(w: number, h: number): void {
     if (!this.enabled) return;
     if (!this.rt) {
-      this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true });
+      this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.mat.uniforms.uPost!.value ? 4 : 0, depthBuffer: true });
       this.rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
       if (this.family) this.rt.depthTexture = new THREE.DepthTexture(w, h);
     } else this.rt.setSize(w, h);

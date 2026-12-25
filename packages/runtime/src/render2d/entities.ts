@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
-import { BUILD_LOOK, Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
+import { BUILD_LOOK, Flag, GRAVITY_TUNING, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix, mul } from "../assets/color";
 import { flashMemo, flashStep, ghostLook as foeGhost, hitFlash, sizeK, tintedLuma } from "../assets/hitFlash";
@@ -90,6 +90,10 @@ function drawnScale(f: RigFrame, rig: DrawnRig, v: Visual, e: EntityView, fit: b
 }
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const easeInOut = (t: number) => t * t * (3 - 2 * t);
+const HELD = 0xd8f2f8;
+const IN_SCENE: ReadonlySet<string> = new Set(["span", "power_source"]);
+const TURN_S = GRAVITY_TUNING.turn;
 
 class EntityGfx {
   readonly root = new Container();
@@ -145,6 +149,8 @@ class EntityGfx {
   lumaTex: Texture | null = null;
   lumaTint = -1;
   share = 0;
+  turn = 0;
+  heldAt = -1;
 
   constructor(readonly id: number, env: EntityEnv) {
     this.shadow = new Sprite(env.tex.shadow);
@@ -171,6 +177,7 @@ export class EntityLayer {
   private markerTex: Texture;
   private playerId = -1;
   private readonly tl = topLookInit();
+  playerScale = 1;
   casts: CastLayer | null = null;
   view = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
   ghostCover: { wall: number; faded: number; under: number } | null = null;
@@ -289,7 +296,8 @@ export class EntityLayer {
       g.root.visible = vis && !(e.kind === "player" && e.flags & Flag.Driving);
       if (g.bar) g.bar.c.visible = vis && g.bar.c.visible;
       if (g.marker) g.marker.visible = vis && g.marker.visible;
-      if (vis || e.telegraphs.length) this.draw(g, e, alpha, dt);
+      if (IN_SCENE.has(e.variant) && e.kind === "object") g.root.visible = false;
+      else if (vis || e.telegraphs.length) this.drawHeld(g, e, alpha, dt);
       else {
         g.spawnT = 1;
       }
@@ -368,6 +376,40 @@ export class EntityLayer {
     return { f: { tex: v.texture, ax: 0.5, ay: 1 }, procedural: true };
   }
 
+  private drawHeld(g: EntityGfx, e: EntityView, alpha: number, dt: number): void {
+    if (!(e.flags & Flag.Stopped)) {
+      g.heldAt = -1;
+      return this.draw(g, e, alpha, dt);
+    }
+    if (g.heldAt < 0) g.heldAt = this.time;
+    const now = this.time;
+    this.time = g.heldAt;
+    this.draw(g, e, alpha, 0);
+    this.time = now;
+    if (e.kind === "projectile") return;
+    g.rim.visible = true;
+    g.rim.texture = g.sprite.texture;
+    g.rim.anchor.copyFrom(g.sprite.anchor);
+    g.rim.position.set(0, 0);
+    g.rim.scale.set(g.sprite.scale.x * 1.05, g.sprite.scale.y * 1.03);
+    g.rim.tint = HELD;
+    g.rim.alpha = 0.9;
+    g.rim.blendMode = "normal";
+    g.sprite.tint = mul(g.sprite.tint as number, HELD);
+  }
+
+  private flipOver(g: EntityGfx, e: EntityView, dt: number): void {
+    const want = e.flags & Flag.Flipped ? 1 : 0;
+    if (g.turn !== want) g.turn = want > g.turn ? Math.min(1, g.turn + Math.max(dt, 1e-3) / TURN_S) : Math.max(0, g.turn - Math.max(dt, 1e-3) / TURN_S);
+    if (g.turn <= 0) return;
+    const a = Math.PI * easeInOut(g.turn) * (e.facing < 0 ? -1 : 1), cy = (-e.h / 2) * T, b = g.body, dx = b.x, dy = b.y - cy;
+    b.position.set(dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a));
+    b.rotation = a - b.rotation;
+    if (g.turn > 0.5) b.scale.x *= -1;
+    g.shadow.y = -e.h * T - 2;
+    g.shadow.alpha *= Math.abs(g.turn - 0.5) * 2;
+  }
+
   private draw(g: EntityGfx, e: EntityView, alpha: number, dt: number): void {
     const env = this.env;
     const top = env.view === "top";
@@ -411,6 +453,7 @@ export class EntityLayer {
       const h = v.tiles * v.scale * (e.scale || 1) * T;
       sx = sy = h / f.tex.height;
     }
+    if (e.kind === "player" && this.playerScale !== 1) (sx *= this.playerScale), (sy *= this.playerScale);
     const flip = v.facing === "right" ? (e.facing < 0 ? -1 : 1) : 1;
 
     const speed = Math.hypot(e.vx, top ? e.vy : 0);
@@ -515,6 +558,7 @@ export class EntityLayer {
       g.shadow.alpha = (e.kind === "pickup" ? 0.5 : 0.75) * (1 - lift * 0.5) * tl.shadowAlpha;
       g.shadow.position.set(tl.shadowDx * T, top ? tl.shadowDy * T : 2);
     } else g.shadow.visible = false;
+    if (e.flags & Flag.Flipped || g.turn > 0) this.flipOver(g, e, dt);
     if (this.casts && rig && e.kind !== "pickup") {
       const c = (g.cast ??= this.casts.sprite());
       const lift = z * T;
