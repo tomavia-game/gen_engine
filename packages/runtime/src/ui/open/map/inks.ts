@@ -1,3 +1,6 @@
+import { hudPalette, mixHex, rgbOf } from "@gen/design";
+import type { HudDesign } from "@gen/spec";
+
 export type InkBlend = "saturation" | "multiply" | "screen" | "overlay";
 
 export interface MapInk {
@@ -40,6 +43,23 @@ export const MAP_INKS = {
   dither: {
     back: ["#10142a", "#10142a"], fog: ["#10142a", "#10142a"], ownFont: true, caps: true, labels: "few", coarse: 4, grid: 16, marker: "square",
   },
+  made: { back: ["#0f2f57", "#e8dfc9"], fog: ["rgba(15,47,87,.95)", "rgba(200,188,160,.95)"], ownFont: true, labels: "all" },
 } as const satisfies Record<string, MapInk>;
 
 export type MapInkId = keyof typeof MAP_INKS;
+
+const alpha = (hex: string, a: number): string => `rgba(${rgbOf(hex).join(",")},${a})`;
+
+export function madeInk(design: HudDesign): MapInk {
+  const p = hudPalette(design);
+  const fog = alpha(p.dark ? p.sunk : mixHex(p.paper, p.ink, 0.16), 0.95);
+  const wash: MapInk["wash"] = p.dark
+    ? [{ mode: "saturation", color: "#808080", alpha: 0.86 }, { mode: "multiply", color: mixHex(p.paper, "#ffffff", 0.52) }]
+    : [{ mode: "saturation", color: "#808080", alpha: 0.86 }, { mode: "screen", color: mixHex(p.ink, p.paper, 0.4), alpha: 0.8 }, { mode: "multiply", color: p.paper }];
+  return {
+    back: [p.paper, p.paper], fog: [fog, fog], wash, ownFont: true, labels: "all", labelInk: p.ink, labelEdge: alpha(p.paper, 0.9),
+    ...(design.motif === "signal" || design.motif === "instrument" ? { rings: true } : {}),
+    ...(design.motif === "blueprint" ? { grid: 28 } : {}),
+    ...(design.face === "stencil" || design.face === "condensed" || design.face === "wide" ? { caps: true } : {}),
+  };
+}

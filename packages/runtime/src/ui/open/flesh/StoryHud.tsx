@@ -59,7 +59,7 @@ function ActLayer({ act, covered }: { act: NonNullable<OpenView["act"]>; covered
 function CallCard({ call }: { call: NonNullable<OpenView["call"]> }): ReactElement {
   const { send, sound } = useHud();
   return (
-    <div className="gx-panel gx-ow-call" role="status" aria-live="polite" {...uiAttr}>
+    <div className="gx-panel gx-ow-call" data-gx-avoid="" role="status" aria-live="polite" {...uiAttr}>
       <div className="gx-ow-callhead">
         <span className="gx-ow-callicon" aria-hidden="true">&#9742;</span>
         <span className="gx-ow-callname">{call.name}</span>

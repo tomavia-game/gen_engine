@@ -1,8 +1,14 @@
 import { build, context } from "esbuild";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const manifest = JSON.parse(readFileSync(join(here, "../../../library/manifest.json"), "utf8"));
+const cast = Object.fromEntries(Object.values(manifest.assets ?? manifest)
+  .filter((a) => a.kind === "character")
+  .map((a) => [a.id, { w: a.w, h: a.h, file: a.file, frames: { idle: a.frames.idle } }]));
+
 const options = {
   entryPoints: [join(here, "main.tsx")],
   outfile: join(here, "dist/dev.js"),
@@ -11,7 +17,7 @@ const options = {
   target: "es2022",
   jsx: "automatic",
   sourcemap: "inline",
-  define: { "process.env.NODE_ENV": '"development"' },
+  define: { "process.env": "{}", "process.env.NODE_ENV": '"development"', __CAST__: JSON.stringify(cast) },
   logLevel: "info",
 };
 

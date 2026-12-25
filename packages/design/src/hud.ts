@@ -1,8 +1,10 @@
 import { HUD_AUTO_KITS, HUD_KITS, isHudKit, type GameSpec, type HudKitId, type HudNav, type HudSpec } from "@gen/spec";
 import { isGenreId, type GenreId } from "./genre_ids";
+import { designHud } from "./hudDesign";
 import { paletteById } from "./palettes";
+import { stableHash } from "./stableHash";
 
-export type AutoKit = Exclude<HudKitId, "classic">;
+export type AutoKit = Exclude<HudKitId, "classic" | "made">;
 type Weights = Partial<Record<AutoKit, number>>;
 
 export const GENRE_HUD: Readonly<Record<GenreId, Weights>> = {
@@ -88,18 +90,6 @@ export function hudScores(spec: GameSpec, hint?: HudHint): Record<AutoKit, numbe
   return out;
 }
 
-function hash(text: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  h ^= h >>> 15;
-  h = Math.imul(h, 0x2c1b3c6d);
-  h ^= h >>> 12;
-  return h >>> 0;
-}
-
 const BAND = 1.5;
 const MAX_CANDIDATES = 3;
 
@@ -131,7 +121,7 @@ export function chooseHud(spec: GameSpec, hint?: HudHint): HudSpec {
   else {
     const list = hudCandidates(spec, hint);
     const total = list.reduce((n, c) => n + c.weight, 0);
-    let at = (hash(`${spec.start}|${spec.meta.seed}`) / 0x100000000) * total;
+    let at = (stableHash(`${spec.start}|${spec.meta.seed}`) / 0x100000000) * total;
     kit = list[list.length - 1]!.kit;
     for (const c of list) {
       if (at < c.weight) {
@@ -142,6 +132,10 @@ export function chooseHud(spec: GameSpec, hint?: HudHint): HudSpec {
     }
   }
   const out: HudSpec = { kit, accent: hudAccent(spec) };
+  if (kit === "made") {
+    out.design = designHud(spec);
+    out.accent = out.design.accent;
+  }
   const nav = hudNav(kit, spec);
   if (nav) out.nav = nav;
   return out;
@@ -151,10 +145,13 @@ export function hudOf(spec: GameSpec): HudSpec {
   const stored = spec.meta.hud;
   if (!stored) return chooseHud(spec);
   const auto = chooseHud(spec, { kit: stored.kit });
-  return { ...auto, ...stored };
+  const out = { ...auto, ...stored };
+  return stored.kit === "made" && !stored.design && auto.design ? { ...out, design: auto.design } : out;
 }
 
 export const HUD_SHEET: readonly { id: "auto" | HudKitId; label: string; hint: string }[] = [
   { id: "auto", label: "Pick for me", hint: "We choose one that suits the game." },
   ...HUD_AUTO_KITS.map((id) => ({ id, label: HUD_KITS[id].label, hint: HUD_KITS[id].desc })),
 ];
+
+export const HUD_SHEET_MADE: { id: HudKitId; label: string; hint: string } = { id: "made", label: HUD_KITS.made.label, hint: HUD_KITS.made.desc };

@@ -10,6 +10,8 @@ import { WaveMarkers } from "./WaveMarkers";
 import { HelpGlyph } from "../HelpGlyph";
 import { OpenHud } from "../open";
 import { bossSlot } from "./layout";
+import { PowerMeter } from "./Power";
+import { ShapeStrip } from "../shape/ShapeStrip";
 
 export function PauseButton({ onClick }: { onClick(): void }): ReactElement {
   return (
@@ -40,12 +42,14 @@ export function PlayHud({ quiet, onPause }: { quiet?: boolean; onPause(): void }
       {state.open ? <OpenHud quiet={!!quiet || transition} /> : null}
       <div className="gx-tl">
         <Health />
+        <PowerMeter form="bar" />
         <XpBar />
         <Counters />
         {!quiet && !state.open ? <Toasts /> : null}
       </div>
       <div className="gx-tr">
         <QuestTracker />
+        <ShapeStrip />
         {!quiet && !transition ? (
           <div className="gx-trbtns">
             <PauseButton onClick={onPause} />

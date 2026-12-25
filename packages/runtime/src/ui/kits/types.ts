@@ -1,4 +1,4 @@
-import type { HudKitId } from "@gen/spec";
+import type { HudGauge, HudKitId } from "@gen/spec";
 import type { MapInkId } from "../open/map/inks";
 
 export const REGIONS = ["top", "tl", "tc", "tr", "ml", "mr", "bl", "bc", "br", "bottom", "aim", "hero", "fx"] as const;
@@ -6,7 +6,7 @@ export type Region = (typeof REGIONS)[number];
 
 export const ELEMENTS = [
   "health", "xp", "counters", "objective", "map", "compass", "wanted", "clock", "money", "weapon", "vehicle",
-  "abilities", "boss", "wave", "hint", "toasts", "banner", "prompt", "bark", "buttons", "menu",
+  "abilities", "power", "shape", "boss", "wave", "hint", "toasts", "banner", "prompt", "bark", "buttons", "menu",
 ] as const;
 export type ElementId = (typeof ELEMENTS)[number];
 
@@ -17,33 +17,34 @@ export type Show = "always" | "change";
 export type FontId = "jost" | "barlow" | "jetbrains" | "kanit" | "oxanium" | "patrick" | "gochi" | "jersey15" | "pressstart";
 
 export interface KitForms {
-  health: "bar" | "line" | "cells" | "slab" | "hearts" | "pips" | "veil";
-  objective: "card" | "line" | "ticket" | "marquee" | "note" | "box";
+  health: "bar" | "line" | "cells" | "slab" | "hearts" | "pips" | "veil" | "gauge";
+  objective: "card" | "line" | "ticket" | "marquee" | "note" | "box" | "made";
   map: "round" | "square" | "tilt";
   compass: "ticks" | "ruler";
-  weapon: "chip" | "numerals" | "readout" | "slab" | "ticks" | "tag" | "cell";
+  weapon: "chip" | "numerals" | "readout" | "slab" | "ticks" | "tag" | "cell" | "made";
   vehicle: "gauge" | "num" | "readout" | "slab" | "dash" | "tag" | "cell";
   wanted: "stars" | "dots" | "bars" | "edge";
   money: "chip" | "plain" | "readout" | "pop" | "tag" | "cell";
+  power: HudGauge;
 }
 
 export interface KitScreens {
-  title: "foot" | "poster" | "brief" | "splash" | "cinema" | "cover" | "cart";
-  pause: "modal" | "veil" | "drawer" | "stack" | "rail" | "book" | "window";
-  map: "modal" | "bleed" | "scope" | "stage" | "device" | "folded" | "grid";
-  dead: "veil" | "fade" | "band" | "slam" | "blur" | "page" | "box";
-  talk: "portrait" | "sub" | "comms" | "pop" | "bubble" | "box";
+  title: "foot" | "poster" | "brief" | "splash" | "cinema" | "cover" | "cart" | "made";
+  pause: "modal" | "veil" | "drawer" | "stack" | "rail" | "book" | "window" | "made";
+  map: "modal" | "bleed" | "scope" | "stage" | "device" | "folded" | "grid" | "made";
+  dead: "veil" | "fade" | "band" | "slam" | "blur" | "page" | "box" | "made";
+  talk: "portrait" | "sub" | "comms" | "pop" | "bubble" | "box" | "made";
   offer: "card" | "stinger";
-  wheel: "ring" | "list" | "strip" | "cards" | "window";
+  wheel: "ring" | "list" | "strip" | "cards" | "window" | "made";
 }
 
 export interface KitMapPlan {
-  frame: "panel" | "none" | "console" | "cabinet" | "handheld" | "paper" | "window";
-  places: "list" | "pins" | "table" | "ribbon" | "pager" | "notes" | "cursor";
-  placesAt: "right" | "over" | "left" | "below" | "sheet" | "margins" | "popup";
-  move: "list" | "pins" | "sweep" | "ribbon" | "pager" | "margins" | "cursor";
-  zoom: "corner" | "rail" | "stepper" | "pad" | "stack" | "rose" | "menu";
-  key: "side" | "fold" | "strip" | "card" | "tab" | "box" | "menu";
+  frame: "panel" | "none" | "console" | "cabinet" | "handheld" | "paper" | "window" | "sheet";
+  places: "list" | "pins" | "table" | "ribbon" | "pager" | "notes" | "cursor" | "schedule";
+  placesAt: "right" | "over" | "left" | "below" | "sheet" | "margins" | "popup" | "foot";
+  move: "list" | "pins" | "sweep" | "ribbon" | "pager" | "margins" | "cursor" | "schedule";
+  zoom: "corner" | "rail" | "stepper" | "pad" | "stack" | "rose" | "menu" | "slider";
+  key: "side" | "fold" | "strip" | "card" | "tab" | "box" | "menu" | "tabs";
   ink: MapInkId;
 }
 
@@ -68,8 +69,8 @@ export interface KitDef {
   show: Partial<Record<ElementId, Show>>;
   type: KitType;
   fonts: readonly FontId[];
-  shape: { panel: "box" | "none" | "line" | "slab" | "glass" | "paper" | "frame"; radius: number; line: number; skew: number };
-  motion: { ms: number; enter: "drop" | "fade" | "focus" | "pop" | "draw" | "settle" | "step" };
+  shape: { panel: "box" | "none" | "line" | "slab" | "glass" | "paper" | "frame" | "made"; radius: number; line: number; skew: number };
+  motion: { ms: number; enter: "drop" | "fade" | "focus" | "pop" | "draw" | "settle" | "step" | "flicker" | "clunk" };
   screens: KitScreens;
   mapScreen: KitMapPlan;
   flow: { intro: "pages" | "captions"; deadGuardMs: number };

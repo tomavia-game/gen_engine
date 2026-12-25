@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactElement } from "react";
 import type { GameSpec } from "@gen/spec";
+import type { World } from "./worlds";
 import { TitleArt } from "../src/ui/screens/TitleArt";
 
 const SPIKE = "../../../library/_spike";
@@ -23,6 +24,23 @@ function Knight({ x, y, h }: { x: string; y: string; h: string }): ReactElement 
       backgroundImage: `url(${SPIKE}/pose_sheet.webp)`, backgroundSize: "300% 200%", backgroundPosition: "50% 0%",
       transform: "translateX(-50%)", filter: "drop-shadow(0 4px 3px rgba(0,0,0,.35))",
     }} />
+  );
+}
+
+export function WorldScene({ world }: { world: World }): ReactElement {
+  const s = world.scene;
+  const layer = (file: string, bottom: string, height: string, opacity: number) => (
+    <img src={`${SPIKE}/${file}`} alt="" style={{ position: "absolute", left: 0, bottom, width: "100%", height, objectFit: "cover", objectPosition: "50% 0", opacity }} />
+  );
+  return (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: `linear-gradient(180deg,${s.sky},color-mix(in srgb,${s.sky} 55%,#000))` }}>
+      <div style={{ position: "absolute", inset: 0, filter: s.grade }}>
+        {layer(s.far, "44%", "46%", 0.8)}
+        {layer(s.mid, "16%", "62%", 0.95)}
+        {layer(s.near, "-12%", "58%", 1)}
+      </div>
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 45% 55%,rgba(255,240,210,.12),rgba(0,0,0,.42) 85%)" }} />
+    </div>
   );
 }
 

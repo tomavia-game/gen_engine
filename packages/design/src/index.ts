@@ -14,4 +14,6 @@ export * from "./feel2d";
 export * from "./hud";
 export * from "./voices";
 export * from "./variety";
+export { AA_SHAPE, AA_TEXT, INK_FLOOR, contrastOf, farEnd, isDark, luminance, mixHex, readableOn, saturationOf, towardGrey } from "./contrast";
+export * from "./hudDesign";
 export * from "./drawing";

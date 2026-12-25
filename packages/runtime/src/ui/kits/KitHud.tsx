@@ -5,6 +5,8 @@ import { AbilitySlots, BossBar, InteractPrompt, WaveAndTimer } from "../play/Wid
 import { Banners, Bark, HintView, Toasts } from "../play/NoticeViews";
 import { Waypoint } from "../play/Waypoint";
 import { WaveMarkers } from "../play/WaveMarkers";
+import { PowerMeter } from "../play/Power";
+import { ShapeStrip } from "../shape/ShapeStrip";
 import { BuildBar } from "../open/OpenHud";
 import { injectOpenStyles } from "../open/styles";
 import { useMenuActions } from "../open/common";
@@ -14,7 +16,7 @@ import { El, KitButtons, KitClock, KitCompass, KitHealth, KitMap, KitMenu, KitMo
 import { Captions } from "./flow";
 import { REGIONS, type ElementId, type Region } from "./types";
 
-const QUIET: ReadonlySet<ElementId> = new Set(["health", "xp", "counters", "objective", "money"]);
+const QUIET: ReadonlySet<ElementId> = new Set(["health", "xp", "counters", "objective", "money", "power", "shape"]);
 
 function Anchored({ region, children }: { region: "aim" | "hero"; children: ReactElement[] }): ReactElement {
   const { store, project, camera, state } = useHud();
@@ -70,6 +72,8 @@ export function KitHud({ quiet, onPause, captions }: { quiet?: boolean; onPause(
       case "weapon": return <KitWeapon key={id} form={forms.weapon} change={change(id)} />;
       case "vehicle": return <KitVehicle key={id} form={forms.vehicle} />;
       case "abilities": return kind !== "touch" ? <El key={id} id={id}><AbilitySlots /></El> : null;
+      case "power": return state.power ? <El key={id} id={id} form={forms.power} tone={state.power.on ? "on" : undefined}><PowerMeter form={forms.power} label={kit.design?.words?.power} /></El> : null;
+      case "shape": return state.shape ? <El key={id} id={id}><ShapeStrip /></El> : null;
       case "boss": return state.boss ? <El key={id} id={id}><BossBar /></El> : null;
       case "wave": return <El key={id} id={id}><WaveAndTimer /></El>;
       case "hint": return <El key={id} id={id}><HintView /></El>;
@@ -95,6 +99,7 @@ export function KitHud({ quiet, onPause, captions }: { quiet?: boolean; onPause(
     const flesh = fleshRef.current;
     const tc = hudRef.current?.querySelector<HTMLElement>(".gk-tc");
     const tl = hudRef.current?.querySelector<HTMLElement>(".gk-tl");
+    const tr = hudRef.current?.querySelector<HTMLElement>(".gk-tr");
     if (!flesh || !tc || typeof ResizeObserver === "undefined") return;
     const end = (el: HTMLElement | null | undefined) => (el ? Math.round(el.offsetTop + el.offsetHeight) : 0);
     const set = () => {
@@ -104,6 +109,7 @@ export function KitHud({ quiet, onPause, captions }: { quiet?: boolean; onPause(
     const ro = new ResizeObserver(set);
     ro.observe(tc);
     if (tl) ro.observe(tl);
+    if (tr) ro.observe(tr);
     set();
     return () => ro.disconnect();
   }, [layout, open, calm]);

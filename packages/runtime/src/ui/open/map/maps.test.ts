@@ -19,11 +19,11 @@ import { bearingText } from "./model";
 import { nearestToward } from "./spatial";
 
 const MARKS: { [K in Exclude<keyof KitMapPlan, "move" | "ink">]: Record<KitMapPlan[K], string> } = {
-  frame: { panel: "gx-modal", none: "gm-bleed", console: "gm-scope", cabinet: "gm-stage", handheld: "gm-device", paper: "gm-folded", window: "gm-grid" },
-  places: { list: "gx-ow-side", pins: "gm-pins", table: 'role="table"', ribbon: "gm-ribbon", pager: "gm-place-body", notes: "gm-margin", cursor: "gm-statusline" },
-  placesAt: { right: "gx-ow-mapbody", over: "gm-caption", left: "gm-contacts", below: "gm-screen", sheet: "gm-sheet", margins: "is-right", popup: "gm-field" },
-  zoom: { corner: 'class="gx-ow-zoom"', rail: "gm-rail", stepper: "gm-range", pad: "gm-pad", stack: 'class="gm-zoom"', rose: "gm-rose", menu: "gm-cmd" },
-  key: { side: "gx-ow-legend", fold: "gm-foldbar", strip: "gm-codes", card: "gm-keybtn", tab: "gm-segs", box: "gm-keymark", menu: "gm-cmd" },
+  frame: { panel: "gx-modal", none: "gm-bleed", console: "gm-scope", cabinet: "gm-stage", handheld: "gm-device", paper: "gm-folded", window: "gm-grid", sheet: "gm-plan" },
+  places: { list: "gx-ow-side", pins: "gm-pins", table: 'role="table"', ribbon: "gm-ribbon", pager: "gm-place-body", notes: "gm-margin", cursor: "gm-statusline", schedule: "gm-entries" },
+  placesAt: { right: "gx-ow-mapbody", over: "gm-caption", left: "gm-contacts", below: "gm-screen", sheet: "gm-sheet", margins: "is-right", popup: "gm-field", foot: "gm-schedule" },
+  zoom: { corner: 'class="gx-ow-zoom"', rail: "gm-rail", stepper: "gm-range", pad: "gm-pad", stack: 'class="gm-zoom"', rose: "gm-rose", menu: "gm-cmd", slider: "gm-scale" },
+  key: { side: "gx-ow-legend", fold: "gm-foldbar", strip: "gm-codes", card: "gm-keybtn", tab: "gm-segs", box: "gm-keymark", menu: "gm-cmd", tabs: "gm-leaves" },
 };
 
 function ctx(spec: GameSpec, sim: Sim, world: BuiltWorld, kit: HudKitId, kind: InputKind): HudCtx {

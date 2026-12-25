@@ -7,6 +7,7 @@ import { useMenu, useNavHandler, NAV_ATTR } from "../nav";
 import { Glyph } from "../Glyph";
 import { Icon } from "../icons";
 import { UI_ATTR } from "../../input/dom";
+import { Dress } from "../kits/made/Dress";
 
 const CPS = 52;
 const PAUSES: Record<string, number> = { ",": 0.07, ";": 0.1, ":": 0.1, ".": 0.2, "!": 0.2, "?": 0.2, "…": 0.25 };
@@ -77,7 +78,7 @@ export function initial(name: string): string {
   return (word[0] ?? "?").toUpperCase();
 }
 
-function Portrait({ who, name }: { who: string; name: string }): ReactElement {
+export function Portrait({ who, name }: { who: string; name: string }): ReactElement {
   const { assets } = useHud();
   const painted = resolveSlot(assets, `portrait:${who}`);
   if (painted) return <div className="gx-portrait"><SpriteImg img={painted} /></div>;
@@ -100,6 +101,7 @@ function DialoguePanel({ d, active, onPause }: { d: DialogueView; active: boolea
   const hasChoices = d.choices.length > 0;
   const choosing = tw.done && hasChoices;
   const narrator = d.who === "narrator";
+  const thing = d.who === "sign" && d.id !== "sign";
   const name = d.name || (d.who === "player" ? spec.player.name : "");
 
   useEffect(() => {
@@ -151,8 +153,8 @@ function DialoguePanel({ d, active, onPause }: { d: DialogueView; active: boolea
 
   return (
     <div className="gx-screen gx-dlgwrap" {...{ [UI_ATTR]: "" }} onClick={choosing ? undefined : confirm}>
-      <div className={`gx-dlg${narrator ? " is-narrator" : ""}`} role="dialog" aria-label={name ? `${name} says` : "Narration"}>
-        {!narrator ? (
+      <div className={`gx-dlg${narrator ? " is-narrator" : ""}${thing ? " is-thing" : ""}`} role="dialog" aria-label={thing ? name : name ? `${name} says` : "Narration"}>
+        {!narrator && !thing ? (
           <div className="gx-dlg-portrait" data-emote={d.emote}>
             <Portrait key={d.who} who={d.who} name={name} />
             {d.emote && d.emote !== "neutral" && EMOTE_MARK[d.emote] ? (
@@ -161,6 +163,7 @@ function DialoguePanel({ d, active, onPause }: { d: DialogueView; active: boolea
           </div>
         ) : null}
         <div className="gx-panel gx-dlg-box">
+          <Dress at="talk" />
           {name && !narrator ? <div className="gx-dlg-name gx-display">{name}</div> : null}
           <p className="gx-dlg-text">
             <span className="gx-sr">{d.text}</span>

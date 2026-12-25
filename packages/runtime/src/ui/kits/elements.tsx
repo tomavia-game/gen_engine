@@ -19,6 +19,9 @@ import { ammoLine, ammoWords } from "../open/ammo";
 import { StepExtras } from "../open/flesh/ClarityHud";
 import type { ElementId } from "./types";
 import { feelCue } from "../../feel";
+import { Gauge } from "../play/gauge";
+import { Dress } from "./made/Dress";
+import { MadeObjective, type ObjectiveParts } from "./made/MadeObjective";
 
 const uiAttr = { [UI_ATTR]: "" };
 const IDLE_MS = 4200;
@@ -45,7 +48,7 @@ function pct(n: number, of: number): number {
 }
 
 export function KitHealth({ form, change }: { form: string; change: boolean }): ReactElement | null {
-  const { state, notices } = useHud();
+  const { state, notices, kit } = useHud();
   const { hp, maxHp } = state.player;
   const frac = maxHp > 0 ? Math.max(0, Math.min(1, hp / maxHp)) : 0;
   const low = frac <= 0.25 && hp > 0;
@@ -57,6 +60,15 @@ export function KitHealth({ form, change }: { form: string; change: boolean }): 
     return (
       <div className={`gk-veil${low ? " is-low" : ""}${hurt ? " is-hurt" : ""}`} data-el="health" data-form="veil" role="img" aria-label={label}
         style={{ ["--gk-harm" as string]: (1 - frac).toFixed(3) }} />
+    );
+  }
+  if (form === "gauge" && kit?.design) {
+    return (
+      <El id="health" form={kit.design.gauge} idle={idle} tone={tone}>
+        <Dress at="plate" />
+        <span className="gk-k">{kit.design.words?.health || "Health"}</span>
+        <span className="gk-gauge" role="img" aria-label={label}><Gauge form={kit.design.gauge} fill={frac} text={String(Math.ceil(hp))} of={`/${Math.round(maxHp)}`} /></span>
+      </El>
     );
   }
   const units = Math.max(1, Math.round(maxHp / HP_PER_HEART));
@@ -122,13 +134,23 @@ function Words({ t, line, dist }: { t: TrackerText | null; line: string; dist: s
 }
 
 function OpenObjective({ form, change }: { form: string; change: boolean }): ReactElement {
-  const { spec, state } = useHud();
+  const { spec, state, kit } = useHud();
   const scr = useScreen();
   const t = scr.tracker;
   const q = t?.quest ? state.quests.find((x) => x.id === t.quest) ?? null : null;
   const dist = distanceTo(state);
   const line = t?.line || (scr.density === "full" ? "Find a job. The map shows where missions start." : "Find a job");
   const idle = useIdle(`${q?.id ?? ""}|${line}|${q?.progress ?? 0}`, change && scr.stall === 0 && !(q?.timeLeft !== undefined && q.timeLeft >= 0), 7000);
+  const motif = kit?.design?.motif;
+  if (motif) {
+    const count = q && !raceText(spec, q) && q.goal > 1 ? { n: Math.min(q.progress, q.goal), of: q.goal, text: `${Math.min(q.progress, q.goal)}/${q.goal}` } : null;
+    const parts: ObjectiveParts = {
+      kind: q ? KIND_LABEL[q.kind ?? "story"] : "Next", title: q ? t?.title ?? "" : "", step: q ? stepText(spec, q) : "", line, next: t?.next ?? "", why: t?.why ?? "", dist,
+      timer: q ? timerText(q) ?? "" : "", timerLow: !!q && q.timeLeft !== undefined && q.timeLeft >= 0 && q.timeLeft < TIMER_LOW,
+      count, fails: t?.fails ?? [], sides: [], more: <StepExtras then={!t?.detour} count={!!q && !raceText(spec, q) && q.goal <= 1} />,
+    };
+    return <El id="objective" form={motif} idle={idle} tone={q ? `kind-${q.kind ?? "story"}` : undefined} pulse={scr.pulse}><MadeObjective motif={motif} parts={parts} /></El>;
+  }
   if (!t || !q) {
     return (
       <El id="objective" form={form} idle={idle} pulse={scr.pulse}>
@@ -160,12 +182,21 @@ function OpenObjective({ form, change }: { form: string; change: boolean }): Rea
 }
 
 function FlatObjective({ form, change }: { form: string; change: boolean }): ReactElement | null {
-  const { state } = useHud();
+  const { state, kit } = useHud();
   const scr = useScreen();
   const t = scr.tracker;
   const dist = distanceTo(state);
   const idle = useIdle(`${t?.quest ?? ""}|${t?.line ?? ""}|${t?.progress?.n ?? 0}|${scr.side.length}`, change && scr.stall === 0, 7000);
   if (!t && !scr.side.length) return null;
+  const motif = kit?.design?.motif;
+  if (motif) {
+    const parts: ObjectiveParts = {
+      kind: t?.title ? "Goal" : "Next", title: t?.title ?? "", step: "", line: t?.line ?? "", next: t?.next ?? "", why: t?.why ?? "", dist, timer: "", timerLow: false,
+      count: t?.progress ? { n: t.progress.n, of: t.progress.of, text: `${t.progress.n}/${t.progress.of}` } : null, fails: t?.fails ?? [],
+      sides: scr.side.map((x) => ({ key: x.quest, line: x.line, count: x.progress ? `${x.progress.n}/${x.progress.of}` : "" })), more: null,
+    };
+    return <El id="objective" form={motif} idle={idle} pulse={scr.pulse}><MadeObjective motif={motif} parts={parts} /></El>;
+  }
   return (
     <El id="objective" form={form} idle={idle} pulse={scr.pulse}>
       <div className="gk-obj-head" role="region" aria-label="Objectives">

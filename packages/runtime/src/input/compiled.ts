@@ -10,6 +10,7 @@ export const ACTION_BITS: Readonly<Record<string, number>> = {
   dash: Button.Dash,
   interact: Button.Interact,
   item: Button.Item,
+  power: Button.Power,
   reload: Button.Reload,
   next: Button.Next,
   prev: Button.Prev,

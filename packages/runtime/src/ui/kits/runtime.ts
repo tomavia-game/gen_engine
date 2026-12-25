@@ -1,6 +1,7 @@
-import { isHudKit, type GameSpec, type HudKitId, type HudSpec } from "@gen/spec";
+import { isHudKit, type GameSpec, type HudDesign, type HudKitId, type HudSpec } from "@gen/spec";
 import { hudOf } from "@gen/design";
 import { KITS } from "./defs";
+import { designOf, madeDef } from "./made/design";
 import { formsFor, layoutFor, regionOf, type ElementId, type KitDef, type KitForms, type Layout, type Region, type Show } from "./types";
 
 export interface KitRuntime {
@@ -9,6 +10,7 @@ export interface KitRuntime {
   layout: Layout;
   forms: KitForms;
   show: Partial<Record<ElementId, Show>>;
+  design?: HudDesign;
 }
 
 const LEAN: readonly ElementId[] = ["money", "weapon", "counters", "xp", "objective"];
@@ -40,7 +42,8 @@ export function forcedKit(): HudKitId | undefined {
 export function kitRuntime(spec: GameSpec, o: { touch: boolean; force?: HudKitId }): KitRuntime {
   const stored = hudOf(spec);
   const hud: HudSpec = o.force && o.force !== stored.kit ? hudOf({ ...spec, meta: { ...spec.meta, hud: { kit: o.force } } }) : stored;
-  const def = KITS[hud.kit];
+  const design = hud.kit === "made" ? hud.design ?? designOf(spec) : undefined;
+  const def = design ? madeDef(design) : KITS[hud.kit];
   const open = !!spec.open;
   let layout = layoutFor(def, open, o.touch);
   if (open) layout = navLayout(def, layout, hud.nav, o.touch);
@@ -51,5 +54,5 @@ export function kitRuntime(spec: GameSpec, o: { touch: boolean; force?: HudKitId
     show = { ...def.show, ...Object.fromEntries(LEAN.map((e) => [e, "change"])) };
     layout = without(layout, "clock");
   }
-  return { def, hud, layout, forms: formsFor(def, open), show };
+  return { def, hud, layout, forms: formsFor(def, open), show, ...(design ? { design } : {}) };
 }

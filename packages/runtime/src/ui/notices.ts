@@ -55,6 +55,34 @@ export const BRIEFING_MS = 9000;
 const BRIEFING_COVERS_MS = 2000;
 const FEELS: Record<Regard, string> = { hates: "hates you", cold: "does not trust you", even: "has no quarrel with you", warm: "likes you", loyal: "is on your side" };
 
+type ShapeNews = Extract<SimEvent, { t: "shape" }>["what"];
+
+export const SHAPE_NOTICE: Readonly<Record<ShapeNews, { lane: "major" | "minor"; title?: string; named?: boolean; tone: NonNullable<NoticeInput["tone"]>; once?: boolean }>> = {
+  intel: { lane: "minor", tone: "good" },
+  approach: { lane: "major", title: "Your way in", tone: "ability" },
+  trouble: { lane: "major", title: "Trouble", tone: "boss", once: true },
+  moment: { lane: "major", named: true, tone: "boss" },
+  saved: { lane: "major", title: "In time", tone: "good" },
+  round: { lane: "major", tone: "wave", once: true },
+  clue: { lane: "minor", named: true, tone: "good" },
+  accused: { lane: "major", title: "You named somebody", tone: "default" },
+  raised: { lane: "minor", tone: "good" },
+  razed: { lane: "minor", tone: "boss" },
+  heart: { lane: "minor", tone: "boss", once: true },
+};
+
+function shapeName(spec: GameSpec, id: string): string {
+  const s = spec.shape;
+  const list = s?.kind === "clock" ? s.moments : s?.kind === "case" ? s.clues : [];
+  return list.find((x) => x.id === id)?.name ?? "";
+}
+
+export function regardNews(name: string, n: number, because: string): Pick<NoticeInput, "title" | "sub"> {
+  const feels = `${name} ${FEELS[regardOf(n)]}`;
+  if (!because || because.startsWith(`${name} thinks `)) return { title: `${feels}.` };
+  return because.startsWith(`${name} `) ? { title: because } : { title: because, sub: feels };
+}
+
 export const humanize = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 export function cardRank(n: Pick<Notice, "key" | "kind" | "tone">): number {
@@ -387,7 +415,7 @@ export class Notices {
           else this.push("minor", { title: `Wave ${e.n} cleared`, tone: "good" });
           break;
         case "remember":
-          this.push("minor", { key: `remember:${e.npc}`, replace: true, title: e.because, sub: `${e.name} ${FEELS[regardOf(e.n)]}`, tone: e.n > 0 ? "good" : "default" });
+          this.push("minor", { key: `remember:${e.npc}`, replace: true, ...regardNews(e.name, e.n, e.because), tone: e.n > 0 ? "good" : "default" });
           break;
         case "scar": {
           const place = spec.regions.find((r) => r.id === e.region)?.name ?? "";
@@ -414,6 +442,13 @@ export class Notices {
           this.hurtAt = t;
           this.version++;
           break;
+        case "shape": {
+          const said = SHAPE_NOTICE[e.what];
+          const title = said.title ?? (said.named ? shapeName(spec, e.id) : "");
+          const text = e.what === "clue" && title ? "New clue" : e.text;
+          if (title || text) this.push(said.lane, { key: said.once ? `shape:${e.what}` : `shape:${e.what}:${e.id}`, title: title || text, ...(title && text ? (said.lane === "major" ? { body: text } : { sub: text }) : {}), tone: said.tone });
+          break;
+        }
         case "end":
           this.endText = e.text;
           this.endTitle = e.title ?? "";

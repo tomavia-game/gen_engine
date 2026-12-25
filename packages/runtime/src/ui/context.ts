@@ -23,6 +23,7 @@ export interface HudCtx {
   project?: HudProps["project"];
   drawnTop?: HudProps["drawnTop"];
   openHelp(): void;
+  openBoard?(): void;
   sound(name: "ui_move" | "ui_select" | "ui_back" | "blip"): void;
   world?: BuiltWorld;
   camera?: HudProps["view"];

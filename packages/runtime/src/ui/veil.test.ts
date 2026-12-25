@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { REVEAL_POLICY, TICK_HZ, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { Director, memoryLearned } from "./director";
+import { regardNews } from "./notices";
 import { waypointTarget } from "./objectives";
 import { routeGoal } from "./open/geo";
 import { RouteVeil, directionLine } from "./veil";
@@ -148,6 +149,15 @@ describe("a game that shows the goal and hides the route", () => {
     expect(directionLine(0, 20, false, 6)).toBe("Look further down.");
     expect(directionLine(20, -20, false, 6)).toBe("Look up and to the right.");
     expect(directionLine(20, -20, true, 6)).toBe("Look to the north-east.");
+  });
+});
+
+describe("the words about how somebody feels", () => {
+  it("says the feeling once, and never twice in two ways", () => {
+    expect(regardNews("Orla", -1, "Orla thinks less of you.")).toEqual({ title: "Orla does not trust you." });
+    expect(regardNews("Orla", 1, "")).toEqual({ title: "Orla likes you." });
+    expect(regardNews("Orla", -3, "Orla has left for good.")).toEqual({ title: "Orla has left for good." });
+    expect(regardNews("Orla", -3, "You took from her chest.")).toEqual({ title: "You took from her chest.", sub: "Orla hates you" });
   });
 });
 

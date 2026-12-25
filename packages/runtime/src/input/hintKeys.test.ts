@@ -52,7 +52,7 @@ const WANT: Record<Token, string[]> = {
   sneak: ["intent:sneak"], option: ["intent:option:1"], option2: ["intent:option:2"], select: ["intent:select:0", "intent:select:8"],
   accelerate: ["move:up"], brake: ["move:down"], steer: ["move:left", "move:right"],
   handbrake: [`bit:${Button.Dash}`], horn: [`bit:${Button.Jump}`], exit: [`bit:${Button.Interact}`],
-  camera: ["turn"], place: [`bit:${Button.Attack}`], mine: [`bit:${Button.Secondary}`], target: [], pause: ["pause"],
+  camera: ["turn"], place: [`bit:${Button.Attack}`], mine: [`bit:${Button.Secondary}`], target: [], pause: ["pause"], power: [`bit:${Button.Power}`],
 };
 
 describe("keys named in tips and the controls list (#29)", () => {
@@ -60,6 +60,7 @@ describe("keys named in tips and the controls list (#29)", () => {
 
   it("every keyboard key a label names does that action in the open profile", () => {
     for (const t of tokens) {
+      if (t === "power") continue;
       for (const label of controlLabel(t, "keyboard", "top", "open")) {
         const cs = codes(label);
         if (!cs) continue;

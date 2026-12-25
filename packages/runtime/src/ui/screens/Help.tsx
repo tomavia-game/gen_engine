@@ -7,6 +7,7 @@ import { ObjectivesSummary } from "./Summary";
 import { ControlsReference } from "./Pause";
 import { TodoList } from "../open/flesh/ClarityHud";
 import { AbandonMission } from "../open/MissionCards";
+import { Dress } from "../kits/made/Dress";
 
 export function HelpPanel({ onClose }: { onClose(): void }): ReactElement {
   const { sound, kind } = useHud();
@@ -19,6 +20,7 @@ export function HelpPanel({ onClose }: { onClose(): void }): ReactElement {
   return (
     <div className="gx-screen gx-scrim" style={{ zIndex: 3 }}>
       <div className="gx-panel gx-modal gx-help" ref={ref} role="dialog" aria-label="Help">
+        <Dress at="sheet" />
         <div className="gx-modal-head">
           <h2 className="gx-modal-title gx-display">Help</h2>
         </div>

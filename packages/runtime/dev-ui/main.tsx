@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { UI_THEMES, controlKind, handlingOf, type FeelView, type GameSpec } from "@gen/spec";
+import { UI_THEMES, controlKind, controlsOf, handlingOf, type FeelView, type GameSpec } from "@gen/spec";
 import { Hud } from "../src/ui";
 import { Crosshair } from "../src/ui/camera/Crosshair";
 import { feelCue } from "../src/feel";
@@ -11,8 +11,10 @@ import { readFrame } from "../src/input/camera";
 import type { InputKind } from "../src/contracts";
 import { MockSim, PLAYER_AT, SCENARIOS, mockAssets, scenario, type Scenario, type ScenarioSetup } from "./mocks";
 import { OPEN_SCENARIOS, openScenario, openUi, type OpenScenario, type OpenSetup } from "./openMocks";
-import { Scene } from "./Scene";
+import { Scene, WorldScene } from "./Scene";
+import { EXTRAS, dressSetup, withExtra, worldAssets, worldById, WORLDS, type Extra } from "./worlds";
 import { memoryControls } from "./controlsMock";
+import { RealSim, realGame } from "./realGames";
 
 const q = new URLSearchParams(location.search);
 const openName = (OPEN_SCENARIOS as readonly string[]).includes(q.get("state") ?? "") ? (q.get("state") as OpenScenario) : null;
@@ -33,6 +35,16 @@ function withText<T extends ScenarioSetup>(setup: T): T {
   }
   if (synopsis) spec = { ...spec, meta: { ...spec.meta, synopsis } };
   return { ...setup, spec, state };
+}
+
+declare const __CAST__: Parameters<typeof worldAssets>[2];
+const world = worldById(q.get("design"));
+const extraName = (EXTRAS as readonly string[]).includes(q.get("extra") ?? "") ? (q.get("extra") as Extra) : null;
+
+function dressed<T extends ScenarioSetup & Partial<OpenSetup>>(setup: T): T {
+  if (openName) return world ? { ...setup, spec: { ...setup.spec, meta: { ...setup.spec.meta, title: world.title, tagline: world.tagline, hud: { ...setup.spec.meta.hud, kit: "made", accent: world.design.accent, design: world.design } } } } : setup;
+  const own = world ? { ...setup, ...dressSetup(setup, world, name) } : setup;
+  return extraName ? { ...own, ...withExtra(own, world ?? WORLDS[0]!, extraName) } : own;
 }
 
 const CROSS = ["rest", "wide", "reload", "swap", "sights"] as const;
@@ -59,15 +71,21 @@ function App(): ReactElement {
     () => (theme && theme in UI_THEMES ? { ...fixture, look: { ...fixture.look, uiTheme: theme as GameSpec["look"]["uiTheme"] } } : fixture),
     [],
   );
-  const setup: ScenarioSetup & Partial<OpenSetup> = useMemo(() => withText(((): ScenarioSetup & Partial<OpenSetup> => {
+  const real = useMemo(() => realGame(q.get("real"), q.get("moment")), []);
+  const setup: ScenarioSetup & Partial<OpenSetup> = useMemo(() => real ?? dressed(withText(((): ScenarioSetup & Partial<OpenSetup> => {
     if (!openName) return scenario(base, name);
     const o = openScenario(openName, q.get("game"));
     const themed = theme && theme in UI_THEMES ? { ...o.spec, look: { ...o.spec.look, uiTheme: theme as GameSpec["look"]["uiTheme"] } } : o.spec;
     return withCross({ ...o, spec: themed });
-  })()), [base]);
+  })())), [base]);
   const spec = setup.spec;
-  const assets = useMemo(() => replaceRetiredFiles(mockAssets(spec, q.get("card") === "1")), [spec]);
-  const sim = useMemo(() => new MockSim(spec, setup, openName ? openUi : undefined), [spec, setup]);
+  const assets = useMemo(() => {
+    const own = replaceRetiredFiles(mockAssets(spec, q.get("card") === "1" || !!world));
+    if (!world) return own;
+    const cast = openName ? own : worldAssets(own, world, __CAST__);
+    return { ...cast, assets: { ...cast.assets, card: { ...cast.assets.card!, file: `../../packages/runtime/dev-ui/dist/cards/${world.id}.jpg`, w: 1280, h: 720, frames: {} } } };
+  }, [spec]);
+  const sim = useMemo(() => (real ? new RealSim(real) : new MockSim(spec, setup, openName ? openUi : undefined)), [spec, setup]);
   const controls = useMemo(() => {
     const mode = q.get("controls");
     if (!mode) return undefined;
@@ -77,7 +95,7 @@ function App(): ReactElement {
         return { ok: true, message: "Saved. Everyone who plays this game now gets these controls." };
       }
       : undefined;
-    return memoryControls(controlKind(spec), { creator });
+    return memoryControls(controlKind(spec), { creator, game: controlsOf(controlKind(spec), spec) });
   }, [spec, sim]);
   const yaw = setup.yaw ?? 0;
   const camera = useMemo(() => () => ({ yaw }), [yaw]);
@@ -158,8 +176,8 @@ function App(): ReactElement {
         </nav>
       )}
       <div className="dev-game" ref={gameRef}>
-        <Scene spec={spec} />
-        {input ? (
+        {world ? <WorldScene world={world} /> : <Scene spec={spec} />}
+        {input && q.get("scene") !== "1" ? (
           <Hud
             store={sim.store}
             spec={spec}

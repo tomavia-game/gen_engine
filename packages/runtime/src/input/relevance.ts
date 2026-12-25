@@ -9,6 +9,11 @@ function usesButton(spec: GameSpec, weaponId: string): boolean {
   return !w || !PASSIVE_KINDS.has(w.kind);
 }
 
+export function powerPressed(spec: Pick<GameSpec, "signature">): boolean {
+  const s = spec.signature;
+  return !!s && (s.use === "tap" || s.use === "hold");
+}
+
 export function relevantButtons(
   spec: GameSpec,
   player: Pick<PlayerView, "weapons" | "abilities" | "quickItem">,
@@ -20,6 +25,7 @@ export function relevantButtons(
   if (usesButton(spec, player.weapons.special) || player.abilities.includes("shield_block")) bits |= Button.Special;
   if (player.abilities.includes("dash") || player.abilities.includes("sprint")) bits |= Button.Dash;
   if (player.quickItem) bits |= Button.Item;
+  if (powerPressed(spec)) bits |= Button.Power;
   if (spec.open) {
     if (spec.open.arsenal) bits |= Button.Next | Button.Prev | Button.Reload;
     if ((spec.vehicles?.length ?? 0) > 0) bits |= Button.Dash;

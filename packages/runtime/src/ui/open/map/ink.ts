@@ -4,6 +4,7 @@ import { chunkCanvases, drawGround, drawLabel, drawMarker, drawPlayer, drawRoute
 import { MISSION_ICONS, markerStyle } from "../markers";
 import { lockMarkers } from "../locks";
 import { fleshMarkers, restyleMarkers } from "../fleshMarkers";
+import { washGround } from "./wash";
 import { ROUTE_COLOR, WAYPOINT_COLOR } from "../Minimap";
 import type { MapInk } from "./inks";
 
@@ -117,14 +118,7 @@ export function drawMap(s: MapScene): void {
   const bits = full ? null : decodeExplored(o.explored);
   if (ink.coarse) coarseGround(s, bits, ink.fog[tone], ink.coarse);
   else drawGround(ctx, view, cc, bits, ink.fog[tone]);
-  for (const wash of ink.wash ?? []) {
-    ctx.save();
-    ctx.globalCompositeOperation = wash.mode;
-    ctx.globalAlpha = wash.alpha ?? 1;
-    ctx.fillStyle = wash.color === "accent" ? s.accent : wash.color;
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
-  }
+  washGround(ctx, ink, s.accent, w, h);
   if (ink.grid) gridLines(s, ink.grid);
 
   if (o.wanted?.search && o.wanted.level > 0) drawSearch(ctx, view, o.wanted.search, o.wanted.searching);

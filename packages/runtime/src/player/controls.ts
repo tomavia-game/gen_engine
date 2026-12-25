@@ -1,5 +1,5 @@
 import {
-  CONTROL_DEFAULTS, ControlsSpec, controlIssues, controlKind, controlsEmpty, controlsSummary, fitControls, mergeControls, resolveControls,
+  CONTROL_DEFAULTS, ControlsSpec, controlIssues, controlKind, controlsEmpty, controlsOf, controlsSummary, fitControls, hasPower, mergeControls, powerIssues, resolveControls,
   sparseControls, type ControlDevice, type ControlIssue, type ControlKind, type ControlsSummary, type GameSpec, type ResolvedControls,
 } from "@gen/spec";
 import type { ControlsChoice } from "../contracts";
@@ -23,6 +23,11 @@ function browserStorage(): ControlsStorage | null {
   }
 }
 
+function layerIssues(kind: ControlKind, game: ControlsSpec, player: ControlsSpec): ControlIssue[] {
+  const merged = mergeControls(game, player);
+  return [...controlIssues(kind, merged), ...(hasPower(kind, game) ? powerIssues(kind, merged) : [])];
+}
+
 export function fitPlayerControls(kind: ControlKind, game: ControlsSpec, player: unknown): ControlsSpec {
   const parsed = ControlsSpec.safeParse(player ?? {});
   if (!parsed.success) return {};
@@ -32,7 +37,7 @@ export function fitPlayerControls(kind: ControlKind, game: ControlsSpec, player:
     if (own.length) mine[d] = Object.fromEntries(own);
   }
   for (let round = 0; round < 64; round++) {
-    const issues = controlIssues(kind, mergeControls(game, mine));
+    const issues = layerIssues(kind, game, mine);
     if (!issues.length) break;
     let dropped = false;
     for (const i of issues) {
@@ -93,7 +98,7 @@ export class PlayerControls {
 
   constructor(private opts: ControlsStoreOptions) {
     this.kind = controlKind(opts.spec);
-    this.gameLayer = fitControls(this.kind, opts.spec.controls);
+    this.gameLayer = controlsOf(this.kind, opts.spec, fitControls(this.kind, opts.spec.controls));
     this.storage = opts.storage === undefined ? browserStorage() : opts.storage;
     this.key = controlsKey(opts.spec, opts.gameId);
     this.playerLayer = fitPlayerControls(this.kind, this.gameLayer, this.load());
@@ -129,7 +134,7 @@ export class PlayerControls {
   set(player: ControlsSpec): ControlIssue[] {
     const parsed = ControlsSpec.safeParse(player ?? {});
     if (!parsed.success) return [{ code: "bad_input", message: "These controls could not be read." }];
-    const issues = controlIssues(this.kind, mergeControls(this.gameLayer, parsed.data));
+    const issues = layerIssues(this.kind, this.gameLayer, parsed.data);
     if (issues.length) return issues;
     this.playerLayer = sparseOnGame(this.kind, this.gameLayer, parsed.data);
     this.store();

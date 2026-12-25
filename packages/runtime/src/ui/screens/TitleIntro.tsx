@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import type { GameSpec } from "@gen/spec";
 import { useHud } from "../context";
 import { resolveAssetId, resolveSlot } from "../assets";
 import { useNavHandler } from "../nav";
@@ -6,6 +7,7 @@ import { ConfirmPrompt, Glyph } from "../Glyph";
 import { TitleArt } from "./TitleArt";
 import { useDirector } from "../screenText";
 import { UI_ATTR } from "../../input/dom";
+import { MadeTitle } from "../kits/made/MadeTitle";
 
 export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
   const { assets, spec } = useHud();
@@ -21,8 +23,12 @@ export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
 export const PERMADEATH_NOTE = "You have one life. If you lose it, you start again from the beginning.";
 export const RUNS_NOTE = "You have one life. If you lose it, you start again from the beginning, and the rooms and enemies are different.";
 
+export function startPlace(spec: GameSpec): string {
+  return (spec.regions.find((r) => r.id === spec.start) ?? spec.regions[0])?.name ?? "";
+}
+
 export function TitleScreen({ active }: { active: boolean }): ReactElement {
-  const { spec, send, sound } = useHud();
+  const { spec, send, sound, kit } = useHud();
   const goal = useDirector().opening().goal;
   const sent = useRef(false);
   const start = () => {
@@ -35,6 +41,23 @@ export function TitleScreen({ active }: { active: boolean }): ReactElement {
     if (n === "confirm" || n === "pause") start();
     return true;
   }, active);
+  const synopsis = spec.meta.synopsis && goal !== spec.meta.synopsis.trim() ? <p key="syn" className="gx-title-syn">{spec.meta.synopsis}</p> : null;
+  const once = spec.lose.death === "permadeath" ? <p key="once" className="gx-title-syn" data-gx-permadeath="">{spec.meta.runs ? RUNS_NOTE : PERMADEATH_NOTE}</p> : null;
+  const prompt = (
+    <button type="button" className="gx-prompt" data-gx-autofocus onClick={(e) => { e.stopPropagation(); start(); }}>
+      <span><ConfirmPrompt text="to start" /></span>
+    </button>
+  );
+  const motif = kit?.design?.motif;
+  if (motif) {
+    return (
+      <div className="gx-screen gx-title" {...{ [UI_ATTR]: "" }} onClick={start} role="dialog" aria-label={spec.meta.title}>
+        <TitleBackdrop />
+        <div className="gx-title-shade" />
+        <MadeTitle motif={motif} parts={{ name: spec.meta.title, tag: spec.meta.tagline, goal, notes: [synopsis, once].filter(Boolean), prompt, art: <TitleBackdrop />, place: startPlace(spec) }} />
+      </div>
+    );
+  }
   return (
     <div className="gx-screen gx-title" {...{ [UI_ATTR]: "" }} onClick={start} role="dialog" aria-label={spec.meta.title}>
       <TitleBackdrop />
@@ -45,11 +68,9 @@ export function TitleScreen({ active }: { active: boolean }): ReactElement {
         {goal ? (
           <p className="gx-title-goal"><span className="gx-title-goal-k">Your goal</span><span>{goal}</span></p>
         ) : null}
-        {spec.meta.synopsis && goal !== spec.meta.synopsis.trim() ? <p className="gx-title-syn">{spec.meta.synopsis}</p> : null}
-        {spec.lose.death === "permadeath" ? <p className="gx-title-syn" data-gx-permadeath="">{spec.meta.runs ? RUNS_NOTE : PERMADEATH_NOTE}</p> : null}
-        <button type="button" className="gx-prompt" data-gx-autofocus onClick={(e) => { e.stopPropagation(); start(); }}>
-          <span><ConfirmPrompt text="to start" /></span>
-        </button>
+        {synopsis}
+        {once}
+        {prompt}
       </div>
     </div>
   );

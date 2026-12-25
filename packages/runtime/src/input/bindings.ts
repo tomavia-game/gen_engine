@@ -1,7 +1,7 @@
-import { Button, type View } from "@gen/spec";
+import { Button, POWER_BINDINGS, inputLabels, type View } from "@gen/spec";
 import { boundLabels } from "./inForce";
 
-export type Action = "jump" | "attack" | "secondary" | "special" | "dash" | "interact" | "item" | "pause";
+export type Action = "jump" | "attack" | "secondary" | "special" | "dash" | "interact" | "item" | "power" | "pause";
 
 export const ACTION_BUTTON: Record<Exclude<Action, "pause">, number> = {
   jump: Button.Jump,
@@ -11,6 +11,7 @@ export const ACTION_BUTTON: Record<Exclude<Action, "pause">, number> = {
   dash: Button.Dash,
   interact: Button.Interact,
   item: Button.Item,
+  power: Button.Power,
 };
 
 export type NavAction = "up" | "down" | "left" | "right" | "confirm" | "back" | "pause";
@@ -111,6 +112,11 @@ export function bindingLabel(
 ): string[] {
   const bound = boundLabels(action, kind, profile === "open" ? "open" : view);
   if (bound) return bound;
+  if (action === "power") {
+    if (kind === "touch") return ["Power"];
+    const inputs = POWER_BINDINGS[profile === "open" ? "open" : view][kind];
+    return inputs.length ? inputLabels(kind, inputs) : ["RS"];
+  }
   if (profile === "open") {
     if (kind === "keyboard" && action === "dash") return ["Shift", "Space"];
     if (kind === "keyboard" && action === "jump") return ["Space", "G"];

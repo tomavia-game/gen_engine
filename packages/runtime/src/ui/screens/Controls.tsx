@@ -175,7 +175,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
   };
 
   const deviceBody = (device: ControlDevice) => {
-    const groups = controlRows(k, device, resolved, usedActions(spec, relevant));
+    const groups = controlRows(k, device, resolved, usedActions(spec, relevant), { power: spec.signature?.name });
     const match = matchingPreset(k, device, merged);
     return (
       <>

@@ -14,7 +14,15 @@ const arg = (name, fallback) => {
 };
 const flag = (name) => process.argv.includes(`--${name}`);
 
-const KITS = arg("kits", "classic,ghost,tactical,arcade,diegetic,storybook,pixel").split(",");
+const DESIGNS = ["submarine", "heist", "case", "station", "barricade", "smugglers", "temple", "clinic", "racers", "snow"];
+const KITS = arg("kits", ["classic", "ghost", "tactical", "arcade", "diegetic", "storybook", "pixel", ...DESIGNS.map((d) => `made:${d}`)].join(","))
+  .split(",").flatMap((k) => (k === "made" ? DESIGNS.map((d) => `made:${d}`) : [k]));
+const REAL = [
+  "heist_top:start", "heist_side:scouted", "heist_top:ask", "heist_side:job", "heist_top:out", "clock_top:start", "clock_side:late", "loop_top:start",
+  "case_top:start", "case_side:some", "case_top:ready", "hold_top:start", "hold_side:built", "hold_top:menu", "hold_top:attack",
+];
+const realQuery = (k) => `hud=${arg("wear", "made")}&real=${k.split(":")[0]}&moment=${k.split(":")[1]}`;
+const kitQuery = (k) => (k.startsWith("made:") ? `hud=made&design=${k.slice(5)}` : `hud=${k}`);
 const touch = (width, height) => ({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const SIZES = {
   desktop: { viewport: { width: 1280, height: 720 } },
@@ -24,6 +32,7 @@ const SIZES = {
   tall360: touch(360, 640),
 };
 const pause = (page) => page.evaluate(() => window.__dev.setPaused(true));
+const board = (_page, press) => press(".sh-open");
 const SCENES = {
   city: "state=ow_city&game=city",
   drive: "state=ow_drive&game=city",
@@ -50,7 +59,7 @@ const SCENES = {
   won: "state=won",
   shop: "state=shop",
   levelup: "state=levelup",
-  choices: "state=choices",
+  choices: { query: "state=choices", act: (page) => page.keyboard.press("Enter") },
   intro: "state=intro",
   offer: "state=ow_offer&game=city",
   craft: "state=ow_craft&game=survival",
@@ -58,6 +67,25 @@ const SCENES = {
   help: "state=help",
   lost: "state=lost",
   interior: "state=ow_interior&game=city",
+  power: "state=playing&extra=power",
+  beat: "state=playing&extra=beat",
+  clock: "state=playing&extra=clock",
+  heist: "state=playing&extra=heist",
+  job: "state=playing&extra=job",
+  case: "state=playing&extra=case",
+  hold: "state=playing&extra=hold",
+  attack: "state=playing&extra=attack",
+  buildpad: "state=playing&extra=build",
+  heistboard: "state=playing&extra=heist",
+  clockboard: { query: "state=playing&extra=clock", act: board },
+  caseboard: { query: "state=playing&extra=case", act: board },
+  holdboard: { query: "state=playing&extra=build", act: board },
+  people: { query: "state=playing&extra=regard", act: async (page, press) => { await pause(page); await press("[data-gx-board]"); const tab = page.locator(".sb-tab", { hasText: "People" }); if (await tab.count()) await tab.first().click(); } },
+  ending: "state=won&extra=ending",
+  scar: "state=playing&extra=scar",
+  games: { query: "state=playing", real: true },
+  gameboards: { query: "state=playing", real: true, act: async (page, press) => { await page.waitForTimeout(300); if (await page.locator(".gx-dlg-box").count()) return; await press(".sh-open"); } },
+  remember: { query: "state=playing&extra=remember", act: (page) => page.locator(".gx-toast", { hasText: "likes you" }).first().waitFor({ timeout: 12000 }) },
   rotate: { query: "state=playing", keepRotate: true },
 };
 
@@ -156,11 +184,22 @@ const browser = await chromium.launch();
 let failed = 0;
 const report = [];
 
+if (KITS.some((k) => k.startsWith("made:"))) {
+  mkdirSync(join(here, "../dev-ui/dist/cards"), { recursive: true });
+  const cards = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  for (const d of DESIGNS) {
+    await cards.goto(`${page0}?state=playing&design=${d}&scene=1&bare=1`);
+    await cards.waitForTimeout(150);
+    await cards.screenshot({ path: join(here, "../dev-ui/dist/cards", `${d}.jpg`), type: "jpeg", quality: 82 });
+  }
+  await cards.close();
+}
+
 for (const size of sizes) {
   const spec = SIZES[size];
   const vp = spec.viewport;
   const tall = vp.height > vp.width;
-  const cols = Number(arg("cols", tall ? String(KITS.length) : "2"));
+  const cols = Number(arg("cols", tall ? String(Math.min(KITS.length, 10)) : "2"));
   const ctx = await browser.newContext(spec);
   const page = await ctx.newPage();
   const errors = [];
@@ -168,9 +207,9 @@ for (const size of sizes) {
   for (const scene of scenes) {
     const def = typeof SCENES[scene] === "object" ? SCENES[scene] : { query: SCENES[scene] ?? scene };
     const tiles = [];
-    for (const kit of KITS) {
+    for (const kit of def.real ? REAL : KITS) {
       errors.length = 0;
-      await page.goto(`${page0}?${def.query}&hud=${kit}&bare=1${spec.hasTouch ? "&kind=touch" : ""}`);
+      await page.goto(`${page0}?${def.query}&${def.real ? realQuery(kit) : kitQuery(kit)}&bare=1${spec.hasTouch ? "&kind=touch" : ""}`);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(500);
       const press = (sel) => (spec.hasTouch ? page.locator(sel).first().tap({ timeout: 2000 }) : page.locator(sel).first().click({ timeout: 2000 }));
@@ -184,7 +223,7 @@ for (const size of sizes) {
           a.pause();
         }
       });
-      const file = join(out, "shots", `${scene}_${size}_${kit}.png`);
+      const file = join(out, "shots", `${scene}_${size}_${kit.replace(":", "-")}.png`);
       await page.screenshot({ path: file });
       tiles.push({ kit, file });
       if (errors.length) {

@@ -90,6 +90,8 @@ export function boundLabels(action: string, device: Device | "touch", kind: Cont
     case "inventory":
       if (!keys && !(b.inventory ?? []).length) return changed("craft", "inventory") ? own("craft") : null;
       return changed("inventory") ? own("inventory") : null;
+    case "power":
+      return (b.power ?? []).length ? own("power") : null;
     case "map":
       return keys && changed("map") ? own("map") : null;
     case "help":
