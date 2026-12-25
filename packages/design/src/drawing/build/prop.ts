@@ -1,4 +1,5 @@
 import type { ArtFamily, DecorCategory, Drawing, DrawingShape } from "@gen/spec";
+import { broadleaf, puff } from "../foliage";
 import type { Rand } from "../rand";
 import { box, limb, oval, poly, smooth, type Pt } from "../shapes";
 import { sink } from "../tint";
@@ -61,14 +62,16 @@ export function buildProp(biome: string, cat: DecorCategory, r: Rand, family: Ar
         return make(140, 180, r.between(3.6, 4.8), [S("wood", smooth([[60, 180], [66, 120], [64, 70], [68, 32], [76, 32], [75, 72], [79, 120], [78, 180]], 0.5)), frond(3.0, 66, -0.2), frond(0.1, 66, -0.25), frond(-2.6, 58, 0), frond(-0.5, 60, -0.05), frond(2.4, 60, 0.1), frond(0.7, 62, 0.08), frond(-1.6, 34, 0.12)]);
       }
       if (st === "room") return make(90, 150, 2.6, [S("wood", box(4, 0, 82, 150, 2), -0.25), ...[0, 1, 2, 3].flatMap((k) => [S("dark", box(10, 8 + k * 36, 70, 28), 0.05), ...Array.from({ length: 4 }, (_, i) => S(r.pick(["accent", "cloth", "cloth2", "light"] as const), box(12 + i * 17 + j(1), 13 + k * 36 + r.between(0, 6), r.between(8, 14), 23 - r.between(0, 4)), -0.15))])]);
-      const cy = 62;
-      return make(150, 180, r.between(3.6, 4.8), [S("wood", smooth([[62, 180], [68, 130], [60, 96], [74, 84], [90, 96], [84, 132], [94, 180]], 0.4)), S("cloth", clump(52, cy + 22, 42, 32), -0.2), S("cloth", clump(102, cy + 18, 42, 34), -0.14), S("cloth", clump(76, cy - 8, 56, 48, 12)), !plain && S("cloth", clump(62, cy - 24, 28, 18), 0.18), !plain && S("cloth", clump(96, cy - 6, 20, 14), 0.12)]);
+      const tree = broadleaf(80, 178, 172, r, plain, st === "village" || st === "autumn" ? 1.1 : 0.95);
+      const tier = [-0.26, -0.06, 0.05, 0.2];
+      return make(160, 180, r.between(4, 5.4), [S("wood", tree.wood), ...tree.masses.map((m) => S("cloth", m.d, tier[m.tier]))]);
     }
     case "bush":
       if (st === "works" || st === "urban" || st === "lab") return make(100, 66, 1.1, [S("metal", box(4, 10, 92, 56, 2), -0.2), S("metal", box(4, 10, 92, 6, 1), 0.15), ...[0, 1, 2, 3, 4].map((i) => S("dark", box(14, 24 + i * 7, 36, 3))), S("accent", box(62, 26, 24, 10, 1)), S("dark", oval(74, 50, 6))]);
       if (st === "crystal") return make(90, 60, 0.9, [S("cloth", poly([[6, 60], [2, 36], [14, 20], [24, 40], [28, 60]])), S("cloth", poly([[24, 60], [26, 24], [42, 4], [54, 30], [54, 60]]), 0.12), S("cloth", poly([[52, 60], [58, 30], [74, 16], [86, 38], [80, 60]]), -0.12)]);
       if (st === "dry") return make(90, 60, 0.75, Array.from({ length: 9 }, (_, i) => S("cloth", poly([[42 + i * 0.8, 60], [6 + i * 9.8, 10 + Math.abs(4 - i) * 6 + j(3)], [48 + i * 0.8, 60]]), j(0.2))));
-      return make(120, 70, r.between(0.8, 1.2), [S("cloth", clump(30, 48, 28, 24), -0.18), S("cloth", clump(90, 48, 28, 24), -0.1), S("cloth", clump(58, 38, 40, 34, 11)), !plain && S("cloth", clump(48, 26, 20, 13), 0.18), S("hair", poly([[4, 70], [10, 58], [60, 62], [110, 58], [117, 70]]))]);
+      if (plain) return make(120, 70, r.between(0.7, 1.1), [S("cloth", puff(42, 44, 38, 28, r, true), -0.12), S("cloth", puff(80, 48, 34, 24, r, true))]);
+      return make(120, 70, r.between(0.8, 1.2), [S("cloth", puff(28, 50, 26, 22, r, false, 13), -0.24), S("cloth", puff(92, 50, 26, 22, r, false, 13), -0.16), S("cloth", puff(58, 40, 36, 30, r, false, 18)), S("cloth", puff(74, 30, 17, 11, r, false, 10), 0.16), S("cloth", puff(44, 28, 14, 9, r, false, 9), 0.12)]);
     case "rock":
       if (modern) return make(110, 70, 0.9, [S("cloth2", poly([[2, 70], [12, 44], [34, 38], [44, 52], [40, 70]])), S("cloth2", poly([[36, 70], [48, 28], [78, 22], [94, 44], [108, 70]]), 0.08), S("cloth2", poly([[78, 22], [94, 44], [108, 70], [76, 70]]), -0.24), S("metal", limb(58, 30, 1.4, 66, 4, 1.2), -0.2), S("metal", limb(70, 28, 1.4, 84, 8, 1.2), -0.2)]);
       return make(120, 80, r.between(0.8, 1.4), [...boulder(76, 80, 40, 50), ...boulder(34, 80, 32, 66), (st === "cold") && S("light", poly([[14, 30], [30, 14], [50, 22], [40, 34], [26, 30]]), 0.1), (st === "wood" || st === "ruin" || st === "tropic") && S("cloth", smooth([[18, 24], [34, 12], [52, 24], [44, 32], [28, 30]], 0.4))]);
@@ -92,7 +95,14 @@ export function buildProp(biome: string, cat: DecorCategory, r: Rand, family: Ar
     case "hanging":
       if (modern || st === "gothic") return make(60, 110, r.between(1.4, 2.4), [S("metal", box(28, 0, 3, 84), -0.3), ...[0, 1, 2, 3, 4, 5].map((i) => S("metal", oval(29.5, 8 + i * 14, 4, 6), -0.1)), S("metal", smooth([[28, 84], [36, 88], [40, 98], [30, 108], [18, 102], [22, 100], [30, 102], [33, 97], [28, 92]], 0.4))]);
       if (st === "cave" || st === "crystal" || st === "cold" || st === "lava") return make(110, 90, r.between(1, 2), [S("cloth2", poly([[4, 0], [40, 0], [30, 36], [22, 74], [14, 32]])), S("cloth2", poly([[36, 0], [78, 0], [66, 40], [56, 90], [46, 42]]), 0.08), S("cloth2", poly([[74, 0], [106, 0], [96, 28], [90, 56], [82, 26]]), -0.1)]);
-      return make(80, 110, r.between(1.4, 2.6), [0, 1, 2, 3].map((i) => S("cloth", smooth([[8 + i * 18, 0], [16 + i * 18, 0], [14 + i * 18 + j(4), 40], [18 + i * 18 + j(4), 70 + j(20)], [10 + i * 18, 62], [8 + i * 18 + j(3), 36]], 0.5), j(0.2))));
+      return make(80, 110, r.between(1.6, 2.8), Array.from({ length: plain ? 3 : 6 }, (_, i) => {
+        const x = 8 + i * (plain ? 30 : 13) + j(3), L = 45 + r.between(0, 60), q = j(7);
+        const leaves = plain ? "" : Array.from({ length: 5 }, (_, n) => {
+          const y = L * (0.24 + n * 0.17), s = n % 2 ? 1 : -1, cx = x + q * (y / L);
+          return poly([[cx, y], [cx + s * 7, y - 1], [cx + s * 4, y + 5]]);
+        }).join("");
+        return S("cloth", smooth([[x - 1, 0], [x + 1.4, 0], [x + q + 1.4, L * 0.6], [x + q * 1.2, L], [x + q - 0.6, L * 0.6]], 0.5) + leaves, j(0.22));
+      }));
     case "wall":
       if (st === "urban" || st === "village" || st === "room") return make(70, 80, 1.5, [S("wood", box(2, 2, 66, 76, 1), -0.2), S("dark", box(8, 8, 54, 64)), S("skin", box(10, 10, 24, 28), -0.2), S("skin", box(37, 10, 23, 28), -0.1), S("skin", box(10, 41, 24, 29), -0.3), S("skin", box(37, 41, 23, 29), -0.24), S("cloth2", box(0, 74, 70, 6), 0.1)]);
       if (st === "works" || st === "lab") return make(90, 70, 1.3, [S("metal", box(2, 2, 86, 66, 3), -0.3), S("dark", box(8, 8, 74, 54, 2)), ...[0, 1, 2, 3, 4, 5].map((i) => S("metal", box(12, 12 + i * 8, 66, 4), -0.2))]);

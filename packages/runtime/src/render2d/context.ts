@@ -1,8 +1,9 @@
 import { Texture, type Renderer } from "pixi.js";
 import type { Area, GameSpec } from "@gen/spec";
-import { paletteById, type Palette } from "@gen/design";
+import type { Palette } from "@gen/design";
 import { AssetLibrary } from "../assets/library";
-import { placeLook, type BiomeLook } from "../assets/biomes";
+import type { BiomeLook } from "../assets/biomes";
+import { areaLook, areaPalette } from "../drawn/look";
 import { glowCanvas, particleCanvas, shadowCanvas, type ParticleShape } from "../assets/procedural";
 
 export const T = 64;
@@ -48,7 +49,7 @@ export interface SceneCtx {
 }
 
 export function makeSceneCtx(base: Omit<SceneCtx, "area" | "view" | "palette" | "look">, area: Area): SceneCtx {
-  return { ...base, area, view: area.view, palette: paletteById(area.palette), look: placeLook(area) };
+  return { ...base, area, view: area.view, palette: areaPalette(base.spec, area), look: areaLook(base.spec, area) };
 }
 
 export const tileAt = (a: Area, x: number, y: number): number =>

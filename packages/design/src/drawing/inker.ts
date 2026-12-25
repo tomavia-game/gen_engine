@@ -6,7 +6,7 @@ import { posed, rigOf, type Posed, type Rig } from "./rig";
 import { blend, lift, lumaOf, sink } from "./tint";
 import { gradeOf, type Tones } from "./tones";
 
-const TOKEN_HEX: Record<DrawingToken, string> = {
+export const TOKEN_HEX: Record<DrawingToken, string> = {
   dark: "#24201e", light: "#ddd3c0", skin: "#b98a68", hair: "#33261f", cloth: "#5a5348", cloth2: "#3a3833", metal: "#8b8f92", wood: "#6d4c33", accent: "#c4492b", glow: "#ffd98a",
 };
 

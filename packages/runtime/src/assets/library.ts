@@ -1,9 +1,10 @@
 import { Assets, Rectangle, Texture, type Renderer } from "pixi.js";
-import type { AnimName, Asset, ResolvedAssets } from "@gen/spec";
+import type { AnimName, Area, Asset, ResolvedAssets } from "@gen/spec";
 import { MAX_ALTS, assetUrl, chooseSlot, slotEntry, slotPool, usesAlts, type SlotChoice } from "./slots";
 import { hex } from "./color";
 import { bakeRecolor } from "./recolor";
 import type { PlaceholderArt } from "./placeholders";
+import type { DrawnRig } from "../drawn/frames";
 
 export interface VisualFrame {
   tex: Texture;
@@ -23,6 +24,7 @@ export interface Visual {
   placeholder: boolean;
   roles?: string[];
   id: string;
+  rig?: DrawnRig;
 }
 
 export { chooseSlot, type SlotChoice };
@@ -60,6 +62,8 @@ export class AssetLibrary {
   setRenderer(r: Renderer): void {
     this.renderer = r;
   }
+
+  enter(_area: Area): void {}
 
   pool(key: string): Asset[] {
     return slotPool(this.resolved, key).map((id) => this.resolved.assets[id]).filter((a): a is Asset => !!a);

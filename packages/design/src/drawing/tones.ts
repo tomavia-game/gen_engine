@@ -88,6 +88,11 @@ export function gradeOf(t: Tones, hex: string, tok: DrawingToken | null, shade =
   return shaded(c, shade);
 }
 
+const vivid = (c: string, lo: number, hi: number): string => {
+  const [h, s, l] = hslOf(c);
+  return s < 0.03 ? c : fromHsl(h, Math.max(lo, Math.min(hi, s)), l);
+};
+
 const shaded = (c: string, s: number): string => (s > 0 ? lift(c, s * 0.75) : s < 0 ? sink(c, -s * 0.75) : c);
 
 export function drawnPalette(t: Tones, base: Palette, lighting: string): Palette {
@@ -96,9 +101,10 @@ export function drawnPalette(t: Tones, base: Palette, lighting: string): Palette
   const tint = (c: string, by: string, k: number) => blend(c, atLuma(by, lumaOf(c)), k);
   let top: string, low: string, haze: string, far: string, mid: string, near: string;
   if (t.family === "ink") {
-    const wash = lighting === "dusk" ? blend(t.second, t.ground, 0.3) : night ? sink(t.ground, 0.35) : blend(t.ground, t.light, 0.28);
-    top = tint(sink(wash, 0.3), base.sky[0], 0.3);
-    low = tint(blend(wash, t.light, night ? 0.22 : 0.45), base.sky[1], 0.25);
+    const cast = vivid(blend(t.ground, base.sky[0], 0.45), 0.3, 0.55);
+    const wash = lighting === "dusk" ? vivid(blend(t.second, cast, 0.3), 0.4, 0.7) : night ? atLuma(cast, 0.27) : atLuma(cast, 0.5);
+    top = sink(wash, 0.34);
+    low = blend(wash, t.light, night ? 0.24 : 0.5);
     haze = low;
     far = blend(wash, t.dark, 0.35);
     mid = blend(wash, t.dark, 0.68);
@@ -112,13 +118,14 @@ export function drawnPalette(t: Tones, base: Palette, lighting: string): Palette
     mid = blend(haze, t.ground, 0.8);
     near = blend(t.ground, t.dark, 0.45);
   } else {
-    const wash = mute(blend(t.ground, base.sky[0], 0.4), 0.55);
-    top = atLuma(wash, 0.34);
-    low = mute(blend(blend(t.light, t.ground, 0.42), base.sky[1], 0.3), 0.7);
+    const wash = vivid(blend(t.ground, base.sky[0], 0.5), 0.14, 0.27);
+    top = atLuma(wash, 0.36);
+    low = vivid(blend(blend(t.light, t.ground, 0.36), base.sky[1], 0.42), 0.18, 0.36);
     haze = blend(low, t.ground, 0.25);
-    far = blend(haze, atLuma(t.ground, 0.34), 0.55);
-    mid = blend(atLuma(t.ground, 0.27), haze, 0.14);
-    near = blend(atLuma(t.ground, 0.17), t.dark, 0.35);
+    const body = blend(t.ground, wash, 0.45);
+    far = blend(haze, atLuma(body, 0.34), 0.55);
+    mid = blend(atLuma(body, 0.26), haze, 0.14);
+    near = blend(atLuma(body, 0.16), t.dark, 0.35);
   }
   const d = (c: string, k = 1) => blend(c, t.dark, dim * k);
   return {

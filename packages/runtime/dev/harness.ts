@@ -1,3 +1,4 @@
+import { drawnArt } from "./drawnArt";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { Area, BuiltWorld, GameSpec, ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
@@ -64,7 +65,7 @@ async function main(): Promise<void> {
   const area = world.areas[world.startArea]!;
   (window as unknown as { __world: unknown }).__world = world;
   const base: GameSpec = bundle ? bundle.spec : real ? FIXTURES[game]! : area.view === "side" ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!;
-  const spec: GameSpec = { ...base, look: { ...base.look, treatment: (q.get("treatment") ?? base.look.treatment) as GameSpec["look"]["treatment"] } };
+  const spec: GameSpec = { ...base, look: { ...base.look, treatment: (q.get("treatment") ?? base.look.treatment) as GameSpec["look"]["treatment"], ...drawnArt(q) } };
   const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle ? bundle.assets : spikeAssets("/library/");
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   if (q.get("floorfix") === "0") FLOOR_FIX.on = false;

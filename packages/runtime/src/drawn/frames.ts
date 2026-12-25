@@ -1,0 +1,127 @@
+import { Rectangle, Texture } from "pixi.js";
+import { POSES, inkDrawing, rigFor, wield, type PoseName, type Take, type Tones } from "@gen/design";
+import type { AnimName, Drawing, DrawingHold } from "@gen/spec";
+import type { VisualFrame } from "../assets/library";
+import { makeCanvas } from "../assets/procedural";
+import { finish, hatchInto, paintOps } from "./paint";
+
+export interface RigFrame extends VisualFrame {
+  tiles: number;
+  unit: number;
+}
+
+export interface DrawnRig {
+  drawing: Drawing;
+  hold: DrawingHold;
+  tiles: number;
+  frame(pose: PoseName, u: number, take?: Partial<Take>): RigFrame;
+  strip(pose: PoseName, take?: Partial<Take>): RigFrame[];
+  armed(weapon: Drawing | null): DrawnRig;
+}
+
+export interface BakeOptions {
+  px: number;
+  still?: boolean;
+}
+
+const AIMS = 6;
+
+function takeKey(t: Partial<Take> | undefined): string {
+  if (!t) return "";
+  return `${t.aim ? Math.round((t.aim / (Math.PI / 2)) * AIMS) : 0}|${t.combo ? t.combo % 2 : 0}|${t.heavy ? 1 : 0}`;
+}
+
+function settled(t: Partial<Take> | undefined): Partial<Take> {
+  if (!t) return {};
+  return { ...t, ...(t.aim ? { aim: (Math.round((t.aim / (Math.PI / 2)) * AIMS) / AIMS) * (Math.PI / 2) } : {}), ...(t.combo ? { combo: t.combo % 2 } : {}) };
+}
+
+export class Sheet implements DrawnRig {
+  private strips = new Map<string, RigFrame[]>();
+  private arms = new Map<Drawing | null, Sheet>();
+  readonly hold: DrawingHold;
+  readonly tiles: number;
+
+  constructor(readonly drawing: Drawing, private readonly tones: Tones, private readonly o: BakeOptions, private readonly own: (t: Texture) => void) {
+    this.hold = drawing.hold ?? "none";
+    this.tiles = drawing.tiles;
+  }
+
+  armed(weapon: Drawing | null): Sheet {
+    let s = this.arms.get(weapon);
+    if (!s) this.arms.set(weapon, (s = new Sheet(wield(this.drawing, weapon), this.tones, this.o, this.own)));
+    return s;
+  }
+
+  frame(pose: PoseName, u: number, take?: Partial<Take>): RigFrame {
+    const list = this.strip(pose, take);
+    const p = POSES[pose];
+    const n = list.length;
+    const i = p.loop ? Math.floor((((u % 1) + 1) % 1) * n) : Math.min(n - 1, Math.max(0, Math.round(u * (n - 1))));
+    return list[i]!;
+  }
+
+  strip(pose: PoseName, take?: Partial<Take>): RigFrame[] {
+    const k = `${pose}|${takeKey(take)}`;
+    let s = this.strips.get(k);
+    if (!s) this.strips.set(k, (s = this.bake(pose, settled(take))));
+    return s;
+  }
+
+  private bake(pose: PoseName, take: Partial<Take>): RigFrame[] {
+    const d = this.drawing, t = this.tones, P = POSES[pose];
+    const n = this.o.still ? 1 : P.n;
+    const pics = Array.from({ length: n }, (_, i) => inkDrawing(d, t, pose, P.loop ? i / n : n > 1 ? i / (n - 1) : 0, take));
+    const k = (this.o.px * d.tiles) / d.h;
+    const unit = Math.max(d.h, d.w * 0.7) / 120;
+    const pad = 5 * unit + 2 / k;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of pics) {
+      const b = p.posed.box;
+      x0 = Math.min(x0, b.x0);
+      y0 = Math.min(y0, b.y0);
+      x1 = Math.max(x1, b.x1);
+      y1 = Math.max(y1, b.y1);
+    }
+    x0 -= pad;
+    y0 -= pad;
+    x1 += pad;
+    y1 += pad;
+    const fw = Math.max(2, Math.ceil((x1 - x0) * k)), fh = Math.max(2, Math.ceil((y1 - y0) * k));
+    const cols = Math.max(1, Math.min(n, Math.floor(2048 / fw)));
+    const rows = Math.ceil(n / cols);
+    const [c, g] = makeCanvas(fw * cols, fh * rows);
+    pics.forEach((p, i) => {
+      const cx = (i % cols) * fw, cy = Math.floor(i / cols) * fh;
+      g.save();
+      g.beginPath();
+      g.rect(cx, cy, fw, fh);
+      g.clip();
+      g.setTransform(k, 0, 0, k, cx - x0 * k, cy - y0 * k);
+      paintOps(g, p.ops);
+      g.restore();
+      finish(g, cx, cy, fw, fh, t, d.kind === "figure" ? 0.7 : 1);
+      if (t.family === "ink" && d.kind !== "figure" && fh > 90 && d.tiles > 1.4) hatchInto(g, cx, cy, fw, fh, t.dark, 0.5, "left", this.o.px / 96);
+    });
+    const tex = Texture.from(c);
+    this.own(tex);
+    const rig = rigFor(d);
+    const mx = d.kind === "figure" ? rig.hip[0] : d.w / 2;
+    return pics.map((_, i) => ({
+      tex: n === 1 ? tex : new Texture({ source: tex.source, frame: new Rectangle((i % cols) * fw, Math.floor(i / cols) * fh, fw, fh) }),
+      ax: (mx - x0) / (x1 - x0),
+      ay: (rig.foot - y0) / (y1 - y0),
+      tiles: fh / this.o.px,
+      unit: k,
+    }));
+  }
+
+  frames(names: Partial<Record<AnimName, PoseName>>): Partial<Record<AnimName, VisualFrame[]>> {
+    const out: Partial<Record<AnimName, VisualFrame[]>> = {};
+    for (const [a, p] of Object.entries(names) as [AnimName, PoseName][]) {
+      let list: VisualFrame[] | null = null;
+      Object.defineProperty(out, a, { enumerable: true, get: () => (list ??= this.strip(p)) });
+    }
+    return out;
+  }
+}

@@ -1,9 +1,10 @@
 import type { Palette } from "../palettes";
+import { broadleaf, puff } from "./foliage";
 import { parsePath, type Path } from "./path";
 import type { Op, Paint, Pic } from "./pic";
 import { seeded, type Rand } from "./rand";
 import { box, limb, oval, poly, smooth, type Pt } from "./shapes";
-import { blend, lift, sink } from "./tint";
+import { atLuma, blend, lift, lumaOf, sink } from "./tint";
 import type { Tones } from "./tones";
 
 export const SCENE_KINDS = ["city", "suburb", "forest", "jungle", "swamp", "factory", "harbor", "cave", "crystal", "coast", "desert", "snow", "mountain", "interior", "hall", "ruins", "castle", "village", "volcano", "void", "station", "underwater", "sewer"] as const;
@@ -199,13 +200,30 @@ const bareTree = (x: number, base: number, h: number, r: Rand): string => {
   return d;
 };
 
-const crown = (x: number, y: number, rx: number, ry: number, r: Rand): string => {
-  let d = oval(x, y, rx * 0.8, ry * 0.8);
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + r.between(-0.2, 0.2);
-    d += oval(x + Math.cos(a) * rx * 0.58, y + Math.sin(a) * ry * 0.52, rx * r.between(0.36, 0.5), ry * r.between(0.4, 0.54));
+const crown = (x: number, y: number, rx: number, ry: number, r: Rand, plain = false): string => puff(x, y, rx, ry, r, plain, 18);
+
+const grow = (p: Pen, x: number, base: number, h: number, spread = 1): void => {
+  const t = broadleaf(x, base, h, p.r, !p.fine, spread);
+  p.put(t.wood, -0.12);
+  for (const m of t.masses) p.put(m.d, [-0.1, 0, 0.05, 0.13][m.tier]!);
+};
+
+const trunk = (p: Pen, x: number, w: number): void => {
+  const r = p.r, lean = r.between(-40, 40), bend = r.between(-18, 18);
+  p.put(smooth([[x - w * 2.4, 950], [x - w * 0.9, 850], [x - w * 0.62 + bend, 560], [x - w * 0.5 + lean, 200], [x - w * 0.62 + lean * 1.3, -30], [x + w * 0.5 + lean * 1.3, -30], [x + w * 0.42 + lean, 200], [x + w * 0.56 + bend, 560], [x + w * 0.86, 850], [x + w * 2.2, 950]], 0.4));
+  const n = p.fine ? 3 : 1;
+  for (let i = 0; i < n; i++) {
+    const s = i % 2 ? 1 : -1, y = r.between(80, 420), L = r.between(90, 190), bx = x + lean * 0.9;
+    const ex = bx + s * L, ey = y - L * r.between(0.35, 0.8), mx = bx + s * L * 0.55, my = y - L * 0.16;
+    p.put(smooth([[bx, y + 14], [mx, my + 6], [ex, ey], [mx, my - 6], [bx, y - 14]], 0.5));
+    if (p.fine) p.put(smooth([[mx - s * 6, my], [mx + s * L * 0.2, my + L * 0.12], [mx + s * L * 0.42, my + L * 0.04], [mx + s * L * 0.2, my + L * 0.06]], 0.4));
   }
-  return d;
+  if (!p.fine) return;
+  p.put(smooth([[x + w * 0.9, 900], [x + w * 0.2 + bend, 560], [x + w * 0.1 + lean, 200], [x + w * 0.16 + lean * 1.3, -20], [x + w * 0.5 + lean * 1.3, -20], [x + w * 0.42 + lean, 200], [x + w * 0.56 + bend, 560], [x + w * 1.6, 920]], 0.4), -0.34);
+  for (let i = 0; i < 5; i++) {
+    const y = r.between(60, 780), q = r.between(-0.34, 0.1) * w + bend * 0.7;
+    p.put(limb(x + q, y, 1.6, x + q + r.between(-5, 5), y + r.between(30, 90), 0.8), -0.3);
+  }
 };
 
 const forest: Draw = (p) => {
@@ -213,18 +231,14 @@ const forest: Draw = (p) => {
   if (p.d === 0) return void (p.ridge(500, 90, 0.3), p.ridge(560, 50, 0.2, -0.1));
   if (p.d < 3) {
     const base = BASE[p.d]! + 10;
-    across(r, p.d === 1 ? 30 : 62, 0.4, (x) => p.put(conifer(x, base + r.between(-20, 40), (p.d === 1 ? 190 : 330) * r.between(0.65, 1.15), r), r.between(-0.1, 0.06)));
+    if (p.d === 2 && p.t.family !== "minimal") across(r, 270, 0.4, (x) => grow(p, x, base + 60, r.between(330, 440)));
+    across(r, p.d === 1 ? 30 : p.t.family === "minimal" ? 62 : 104, 0.4, (x) => p.put(conifer(x, base + r.between(-20, 40), (p.d === 1 ? 190 : 330) * r.between(0.65, 1.15), r), r.between(-0.1, 0.06)));
     p.ridge(base + 20, 22, 0.2, -0.06);
     return;
   }
-  across(r, 210, 0.36, (x) => {
-    const w = r.between(24, 46), lean = r.between(-26, 26);
-    p.put(smooth([[x - w * 0.9, 940], [x - w * 0.5, 700], [x - w * 0.42 + lean, -20], [x + w * 0.42 + lean, -20], [x + w * 0.5, 700], [x + w, 940]], 0.3));
-    if (p.fine) p.put(poly([[x + w * 0.16, 900], [x + w * 0.2 + lean, 0], [x + w * 0.42 + lean, 0], [x + w * 0.7, 900]]), -0.3);
-    const s = r.chance(0.5) ? 1 : -1, y = r.between(180, 420);
-    p.put(limb(x + lean * 0.5, y, 8, x + s * r.between(90, 150), y - r.between(50, 110), 2));
-  });
-  across(r, 90, 0.4, (x) => p.put(crown(x, 880, r.between(50, 90), r.between(50, 90), r), r.between(-0.08, 0.06)));
+  across(r, 330, 0.4, (x, i) => trunk(p, x, r.between(17, 24) * (i % 2 ? 1 : 1.5)));
+  if (p.fine) across(r, 150, 0.45, (x) => p.put(puff(x, r.between(-50, -10), r.between(90, 170), r.between(60, 110), r, false, 22), r.between(-0.12, 0.05)));
+  across(r, p.fine ? 74 : 260, 0.45, (x) => p.put(crown(x, 900, r.between(50, 110), r.between(50, 110), r, !p.fine), r.between(-0.14, 0.08)));
 };
 
 const jungle: Draw = (p) => {
@@ -234,7 +248,7 @@ const jungle: Draw = (p) => {
   across(r, [0, 90, 150, 260][p.d]!, 0.3, (x) => {
     const h = r.between(260, 430) * (0.7 + p.d * 0.22), w = 9 + p.d * 7;
     p.put(smooth([[x - w * 1.6, base + 200], [x - w * 0.6, base], [x - w * 0.4, base - h], [x + w * 0.4, base - h], [x + w * 0.6, base], [x + w * 1.6, base + 200]], 0.4));
-    for (let i = 0; i < 3; i++) p.put(crown(x + r.between(-60, 60) * (0.6 + p.d * 0.3), base - h + r.between(-30, 40), r.between(50, 90) * (0.7 + p.d * 0.25), r.between(28, 48) * (0.7 + p.d * 0.25), r), r.between(-0.1, 0.1));
+    for (let i = 0; i < 3; i++) p.put(crown(x + r.between(-60, 60) * (0.6 + p.d * 0.3), base - h + r.between(-30, 40), r.between(50, 90) * (0.7 + p.d * 0.25), r.between(28, 48) * (0.7 + p.d * 0.25), r, !p.fine), r.between(-0.1, 0.1));
   });
   if (p.d >= 2) across(r, 120, 0.4, (x) => p.put(smooth([[x, -10], [x + 5, -10], [x + 12, r.between(140, 260)], [x + 4, r.between(280, 420)], [x + 2, 200]], 0.5), -0.05));
   across(r, 70, 0.4, (x) => {
@@ -465,7 +479,7 @@ const hall: Draw = (p) => {
   if (p.d === 0) p.put(box(0, -4, SCENE_W, 910), 0.04);
   if (p.d < 3) across(r, step, 0, (x) => {
     const w = step * 0.3, top = 250 - p.d * 70;
-    const arch = smooth([[x - w, base], [x - w, top + w], [x - w * 0.7, top + w * 0.28], [x, top], [x + w * 0.7, top + w * 0.28], [x + w, top + w], [x + w, base]], 0.44);
+    const arch = `M${x - w} ${base}L${x - w} ${top + w * 1.2}C${x - w} ${top + w * 0.6} ${x - w * 0.45} ${top + w * 0.2} ${x} ${top}C${x + w * 0.45} ${top + w * 0.2} ${x + w} ${top + w * 0.6} ${x + w} ${top + w * 1.2}L${x + w} ${base}Z`;
     if (p.d === 0) {
       p.light(arch, blend(p.haze, p.t.light, 0.35), 0.9);
       p.put(box(x - 4, top, 8, base - top) + box(x - w, top + w * 0.9, w * 2, 6), -0.1);
@@ -497,7 +511,12 @@ const ruins: Draw = (p) => {
       col(x + 60 * k, h);
       p.put(poly([[x - 92 * k, base - h - 6], [x + 90 * k, base - h - 8], [x + 96 * k, base - h - 40 * k], [x + 20 * k, base - h - 46 * k], [x - 10 * k, base - h - 34 * k], [x - 96 * k, base - h - 38 * k]]));
     } else if (q === 1) col(x, h * r.between(0.4, 0.8));
-    else p.put(smooth([[x - 90 * k, base + 200], [x - 88 * k, base - h * 0.6], [x - 50 * k, base - h], [x + 30 * k, base - h * 1.04], [x + 40 * k, base - h * 0.8], [x - 26 * k, base - h * 0.76], [x - 52 * k, base - h * 0.4], [x - 54 * k, base + 200]], 0.24));
+    else {
+      const W = 74 * k, H = h * 0.9;
+      const xs = [-1, -0.94, -0.7, -0.3, 0.1, 0.44].map((q) => q * W);
+      p.put(poly([[x - W - 24 * k, base + 200], [x - W - 24 * k, base - H * 0.5], [x - W * 0.8, base - H * 0.86], [x - W * 0.3, base - H - 14 * k], [x + W * 0.2, base - H - 12 * k], [x + W * 0.42, base - H + 6 * k], [x + W * 0.36, base - H + 26 * k], [x + xs[4]!, base - H + 20 * k], [x + xs[3]!, base - H * 0.8], [x + xs[2]!, base - H * 0.62], [x + xs[1]!, base - H * 0.4], [x + xs[0]!, base + 200]]));
+      p.put(poly([[x + W, base + 200], [x + W, base - H * 0.34], [x + W + 10 * k, base - H * 0.42], [x + W + 26 * k, base - H * 0.3], [x + W + 26 * k, base + 200]]));
+    }
   });
   p.ridge(base + 20, 20, 0.7);
 };
@@ -537,7 +556,7 @@ const village: Draw = (p) => {
   across(r, 200 * k, 0.34, (x, i) => {
     if (i % 2) {
       const h = r.between(80, 130) * k;
-      p.put(box(x - 4 * k, base - h * 0.6, 8 * k, h) + crown(x, base - h, 38 * k, 44 * k, r), -0.08);
+      grow(p, x, base + 14, h * 1.9);
       return;
     }
     const w = r.between(70, 110) * k, h = r.between(50, 70) * k;
@@ -569,8 +588,8 @@ const volcano: Draw = (p) => {
 const voidScene: Draw = (p) => {
   const r = p.r;
   if (p.d === 0) {
-    p.light(oval(1120, 330, 190), blend(p.c, p.t.second, 0.4));
-    p.light(`M1120 140A190 190 0 0 1 1120 520A230 230 0 0 0 1120 140Z`, sink(blend(p.c, p.t.second, 0.4), 0.3));
+    p.light(oval(1120, 330, 190), blend(p.t.second, p.t.light, 0.15));
+    p.light(`M1120 140A190 190 0 0 1 1120 520A230 230 0 0 0 1120 140Z`, blend(p.t.second, p.t.dark, 0.5));
     if (p.fine) p.light(smooth([[840, 376], [1130, 330], [1400, 268], [1412, 282], [1140, 352], [848, 394]], 0.4), blend(p.t.light, p.c, 0.35), 0.8);
     return;
   }
@@ -659,13 +678,20 @@ const sewer: Draw = (p) => {
 
 const DRAWS: Record<SceneKind, Draw> = { city, suburb, forest, jungle, swamp, factory, harbor, cave, crystal, coast, desert, snow, mountain, interior, hall, ruins, castle, village, volcano, void: voidScene, station, underwater, sewer };
 
+const drowned = (p: Palette): Palette => {
+  const wet = (c: string, k: number) => blend(c, atLuma("#2f8088", lumaOf(c)), k);
+  return { ...p, sky: [wet(p.sky[0], 0.75), wet(p.sky[1], 0.7)], haze: wet(p.haze, 0.7), far: wet(p.far, 0.6), mid: wet(p.mid, 0.6), near: wet(p.near, 0.5) };
+};
+
 export function makeScene(kind: SceneKind, t: Tones, pal: Palette, lighting: string, seed: string): Scene {
   const r = seeded(`${kind}:${seed}`);
+  if (kind === "underwater") pal = drowned(pal);
   const night = lighting === "night" || lighting === "dark" || kind === "void";
   const closed = ENCLOSED.has(kind);
   const sky = skyPic(kind, t, pal, lighting, r, closed, night);
   const back = closed ? blend(pal.mid, pal.far, 0.45) : blend(pal.haze, pal.far, 0.62);
-  const tones = [back, blend(pal.far, pal.mid, closed ? 0.62 : 0.34), blend(pal.mid, pal.near, 0.3), blend(pal.near, t.dark, 0.35)];
+  const lifted = kind === "factory" && night ? 0.2 : 0;
+  const tones = [lift(back, lifted), blend(pal.far, pal.mid, closed ? 0.62 : 0.34), blend(pal.mid, pal.near, 0.3), blend(pal.near, t.dark, 0.35)];
   const depth = [0.08, 0.17, 0.3, 0.5];
   const layers = tones.map((c, d): SceneLayer => {
     const p = pen(seeded(`${kind}:${seed}:${d}`), t, c, closed ? blend(pal.mid, pal.haze, 0.35) : pal.haze, d, night, 120 + d * 90);
@@ -678,7 +704,8 @@ export function makeScene(kind: SceneKind, t: Tones, pal: Palette, lighting: str
 function skyPic(kind: SceneKind, t: Tones, pal: Palette, lighting: string, r: Rand, closed: boolean, night: boolean): Pic {
   const ops: Op[] = [];
   const all = parsePath(box(0, 0, SCENE_W, SCENE_H));
-  const top = closed ? sink(pal.mid, 0.25) : pal.sky[0], low = closed ? blend(pal.mid, pal.haze, 0.3) : pal.sky[1];
+  const deep = kind === "void";
+  const top = closed ? sink(pal.mid, 0.25) : deep ? blend(pal.sky[0], t.dark, 0.86) : pal.sky[0], low = closed ? blend(pal.mid, pal.haze, 0.3) : deep ? blend(pal.sky[0], t.dark, 0.5) : pal.sky[1];
   ops.push({ p: all, fill: { x0: 0, y0: 0, x1: 0, y1: SCENE_H * 0.78, stops: t.family === "minimal" ? [[0, top, 1], [1, low, 1]] : [[0, top, 1], [0.55, blend(top, low, 0.45), 1], [1, low, 1]] } });
   if (closed) return { w: SCENE_W, h: SCENE_H, ops };
   const sx = r.between(420, 1180), sy = lighting === "dusk" ? 470 : r.between(190, 290);

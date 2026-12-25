@@ -12,3 +12,6 @@ export { propStyle, type PropStyle } from "./build/prop";
 export { showcase } from "./build/thing";
 export * from "./scene";
 export * as shapes from "./shapes";
+export { drawingIssues, DRAWING_CHECK } from "./issues";
+export { DRAWING_EXAMPLE, DRAWING_GUIDE } from "./guide";
+export { coverSvg, hasDrawnCover, iconSvg, portraitSvg, svgUrl, type CoverOptions } from "./cover";
