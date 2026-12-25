@@ -60,7 +60,7 @@ export class DrawnLibrary extends AssetLibrary {
     this.area = area;
     this.tones = areaTones(this.spec, area);
     this.room = isRoom(area) || areaLook(this.spec, area).indoor || /dungeon|chambers/.test(area.layout);
-    this.sig = `${this.room ? "room" : ""}${this.tones.ground}${this.tones.dark}${this.tones.light}${this.tones.accent}${this.tones.key}`;
+    this.sig = `${this.room ? "room" : ""}${(area.scarred ?? []).join("+")}${this.tones.ground}${this.tones.dark}${this.tones.light}${this.tones.accent}${this.tones.key}`;
   }
 
   drawing(key: string, variant = 0): Drawing | null {
@@ -72,7 +72,7 @@ export class DrawnLibrary extends AssetLibrary {
       }
       return own;
     }
-    if (this.room && /^prop:[^:]+:(light|tall|bush)$/.test(key)) key = `${key}:room`;
+    if (this.room && /^(prop:[^:]+:(light|tall|bush|structure)|landmark:[^:]+)$/.test(key)) key = `${key}:room`;
     return drawFallback(variant ? `${key}#${variant}` : key, this.spec);
   }
 
@@ -145,6 +145,8 @@ export class DrawnLibrary extends AssetLibrary {
   }
 
   override visual(key: string, fallbackKey: string, fallback: () => PlaceholderArt, hx?: number, hy?: number, force?: string): Visual {
+    const scarred = this.scarVisual(key, hx, hy);
+    if (scarred) return scarred;
     if (!this.drawable(key)) return super.visual(key, fallbackKey, fallback, hx, hy);
     return this.entry(key, this.pick(key, hx, hy, force))?.visual ?? super.visual(key, fallbackKey, fallback, hx, hy);
   }

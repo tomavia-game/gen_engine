@@ -7,6 +7,8 @@ import { isRoom, type BiomeLook } from "../assets/biomes";
 import { makeLibrary } from "../drawn/library";
 import { areaLook, areaPalette } from "../drawn/look";
 import { DrawnSky } from "../drawn/sky";
+import { scarScene, scarSmoke, type ScarScene } from "../scars";
+import { scarSprite } from "./scars";
 import { buildDrawnTop } from "../drawn/top";
 import { buildDrawnSide } from "../drawn/side";
 import { hex, luma, mix } from "../assets/color";
@@ -39,6 +41,7 @@ interface AreaScene {
   containers: Container[];
   open?: OpenScene;
   cover?: { fader: CoverFader; wall(b: CoverBox): number };
+  smoke?: (dt: number, x: number, y: number) => void;
 }
 
 export function areaSlotKeys(spec: GameSpec, area: Area): Set<string> {
@@ -237,7 +240,9 @@ export class Renderer2D implements Renderer {
   private build(area: Area): void {
     this.teardownArea();
     this.entities.casts = null;
-    const ctx = makeSceneCtx({ renderer: this.r, lib: this.lib, spec: this.spec, quality: this.quality, tex: this.tex }, area);
+    const scars = scarScene(this.spec, area, this.world.areas[area.id]);
+    this.lib.scars = scars?.art ?? null;
+    const ctx = makeSceneCtx({ renderer: this.r, lib: this.lib, spec: this.spec, quality: this.quality, tex: this.tex }, scars?.area ?? area);
     const view = area.view;
     this.cam.setView(view);
     const feel = area.open ? null : cameraFeelFor(this.spec, view);
@@ -262,6 +267,7 @@ export class Renderer2D implements Renderer {
     } else if (view === "side") {
       const t = drawn ? buildDrawnSide(ctx) : buildSideTerrain(ctx);
       terrain = t;
+      if (scars?.ground) t.main.addChild(scarSprite(scars.ground));
       containers.push(decor.far, t.back, decor.back, t.main, decor.mid);
       containers.push(this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, t.front, decor.front);
     } else {
@@ -272,12 +278,13 @@ export class Renderer2D implements Renderer {
       this.entities.casts = dt?.casts ?? null;
       for (const s of t.sorted) this.entities.layer.addChild(s);
       for (const s of decor.sorted) this.entities.layer.addChild(s);
+      if (scars?.ground) t.ground.addChild(scarSprite(scars.ground));
       containers.push(t.ground, decor.far, decor.back, decor.mid, this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
       cover = { fader: new CoverFader([...t.cover, ...(decor.cover ?? [])]), wall: (b) => t.wallCover(b) };
       decor.coverManaged = !this.debugOff.has("cover");
     }
     for (const c of containers) this.worldRoot.addChild(c);
-    this.cur = { area, ctx, sky, terrain, decor, containers, open, cover };
+    this.cur = { area, ctx, sky, terrain, decor, containers, open, cover, ...(scars?.smoke.length ? { smoke: this.smoke(scars.smoke) } : {}) };
     this.fx.setScene(ctx.palette, ctx.look, view);
     this.telegraphs.setAccent(treatmentAccent(ctx.palette, this.treatment));
 
@@ -295,6 +302,14 @@ export class Renderer2D implements Renderer {
     this.fx.clear();
     this.configurePost(ctx);
     this.needSnap = true;
+  }
+
+  private smoke(spots: ScarScene["smoke"]): (dt: number, x: number, y: number) => void {
+    return scarSmoke(spots, (p) => {
+      const o = this.particles.reset();
+      Object.assign(o, { tex: this.tex.particle.smoke, x: p.x, y: p.y, vx: p.drift, vy: -0.9 - p.shade * 0.5, life: p.life, size: p.size, size1: p.size * 3, color: mix(0x4a4440, 0x8f867e, p.shade), alpha: 0.42, alpha1: 0, rot: p.shade * 6, vr: 0.3 });
+      this.particles.emit(o);
+    });
   }
 
   private configurePost(ctx: SceneCtx): void {
@@ -459,6 +474,7 @@ export class Renderer2D implements Renderer {
     this.skyDim.visible = this.lights.active && !this.lights.silhouette;
     this.lightApply.enabled = this.lights.active && !this.debugOff.has("lights");
 
+    this.cur.smoke?.(animDt, this.cam.x, this.cam.y);
     this.particles.update(animDt);
     this.fx.update(dt);
     this.weather.update(dt, this.cam.x, this.cam.y, ppt, this.cssW, this.cssH);

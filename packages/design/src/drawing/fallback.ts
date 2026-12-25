@@ -8,8 +8,11 @@ import { buildProp } from "./build/prop";
 import { buildItem, buildObject, buildShot, showcase, type ThingContext } from "./build/thing";
 import { buildWeapon } from "./build/weapon";
 import { hashText, seeded, type Rand } from "./rand";
+import { mapPath, parsePath, toD } from "./path";
 import { wield } from "./rig";
 import { figureTraits } from "./words";
+import { buildScar, isScarKind } from "./build/scar";
+import { buildFitting, fittingOf } from "./build/fitting";
 import { buildPlace } from "./build/place";
 
 type Look = { tags?: string } | undefined;
@@ -40,8 +43,27 @@ export function drawFallback(ref: string, spec: GameSpec): Drawing | null {
   let m = memo.get(spec);
   if (!m) memo.set(spec, (m = new Map()));
   let d = m.get(ref);
-  if (d === undefined) m.set(ref, (d = streetSize(make(ref, spec), ref, spec)));
+  if (d === undefined) m.set(ref, (d = withinLimits(streetSize(make(ref, spec), ref, spec))));
   return d;
+}
+
+const LIMIT = { side: 200, tiles: 0.3, path: 600 } as const;
+
+function withinLimits(d: Drawing | null): Drawing | null {
+  if (!d) return d;
+  const long = d.parts.some((p) => p.shapes.some((s) => s.d.length > LIMIT.path));
+  const k = Math.min(1, LIMIT.side / d.w, LIMIT.side / d.h), low = Math.max(0, d.h * k * (LIMIT.tiles / d.tiles - 1));
+  if (k === 1 && !low && !long) return d;
+  const move = (x: number, y: number): readonly [number, number] => [x * k, y * k + low];
+  const text = (path: string): string => {
+    const at = mapPath(parsePath(path), move), out = toD(at);
+    return out.length > LIMIT.path ? toD(at.map(Math.round)) : out;
+  };
+  const one = (n: number) => Math.round(n * 10) / 10;
+  return {
+    ...d, w: one(d.w * k), h: one(d.h * k + low), tiles: Math.max(LIMIT.tiles, d.tiles),
+    parts: d.parts.map((p) => ({ ...p, px: one(p.px * k), py: one(p.py * k + low), shapes: p.shapes.map((s) => ({ ...s, d: text(s.d) })) })),
+  };
 }
 
 const STREET = 0.84, ON_FOOT = /^(player|npc|ped|enemy|boss):?/;
@@ -122,8 +144,12 @@ function make(ref: string, spec: GameSpec): Drawing | null {
       return buildProp(id, more as DecorCategory, seeded(`${key}:${place}:${state ?? ""}`), family, place === "room");
     case "landmark": {
       const l = spec.regions.flatMap((g) => g.landmarks.map((k) => ({ ...k, biome: g.biome }))).find((x) => x.id === id);
+      const fitting = l && !l.poi ? fittingOf(l.name, l.tags, more === "room") : null;
+      if (fitting) return buildFitting(fitting, r, c.modern);
       return buildPlace(words(l?.name, l?.tags), l?.poi, l?.biome ?? "forest", r, c);
     }
+    case "scar":
+      return isScarKind(id) ? buildScar(id, more, r, c.modern && place !== "old") : null;
     case "poi":
       return buildPlace(id, id, more, r, c);
     case "block": {

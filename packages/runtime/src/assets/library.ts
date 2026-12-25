@@ -5,6 +5,7 @@ import { hex } from "./color";
 import type { Surface } from "./biomes";
 import { bakeRecolor } from "./recolor";
 import type { PlaceholderArt } from "./placeholders";
+import type { ScarArt } from "../scars/art";
 import type { DrawnRig } from "../drawn/frames";
 
 export interface VisualFrame {
@@ -65,6 +66,13 @@ export class AssetLibrary {
   }
 
   enter(_area: Area): void {}
+
+  scars: ScarArt | null = null;
+
+  protected scarVisual(key: string, hx?: number, hy?: number): Visual | null {
+    const s = this.scars?.resolve(key, hx, hy);
+    return s ? this.placeholder(s.id, s.make, null) : null;
+  }
 
   surfaceArt(_style: Surface, _color: number, _seed: string, _size: number): HTMLCanvasElement | null {
     return null;
@@ -152,6 +160,8 @@ export class AssetLibrary {
   }
 
   visual(key: string, fallbackKey: string, fallback: () => PlaceholderArt, hx?: number, hy?: number, force?: string): Visual {
+    const scarred = this.scarVisual(key, hx, hy);
+    if (scarred) return scarred;
     const choice = chooseSlot(this.resolved, key, hx, hy, force);
     if (choice) {
       const url = this.urlFor(choice);
@@ -217,7 +227,7 @@ export class AssetLibrary {
     const have = this.visuals.get(k);
     if (have) return have;
     const art = make();
-    const tex = Texture.from(art.canvas);
+    const tex = Texture.from(art.canvas, true);
     this.owned.push(tex);
     const frames: Partial<Record<AnimName, VisualFrame[]>> = {};
     for (const [name, list] of Object.entries(art.frames) as [AnimName, NonNullable<PlaceholderArt["frames"][AnimName]>][]) {

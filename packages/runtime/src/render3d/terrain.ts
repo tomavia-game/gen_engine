@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Tile } from "@gen/spec";
+import { Tile, isDrawn, type ScarKind } from "@gen/spec";
 import { darken, hex, lighten, mix } from "../assets/color";
 import { hash01, rng } from "../assets/hash";
 import { surfaceCanvas } from "../assets/procedural";
@@ -13,6 +13,7 @@ export interface TerrainBuild {
   update(t: number): void;
   breakAt(x: number, y: number): void;
   heightAt(x: number, y: number): number;
+  tops?: THREE.BufferGeometry;
   dispose(): void;
 }
 
@@ -25,9 +26,12 @@ interface SurfTex {
   real: boolean;
 }
 
+const REPAINTED: ReadonlySet<ScarKind> = new Set(["burned", "frozen", "overgrown"]);
+
 function surface(ctx: Ctx3, keys: (string | undefined)[], style: Surface, color: number, span: number, salt: string): SurfTex {
+  const repainted = !isDrawn(ctx.spec) && !!ctx.area.scarred?.some((k) => REPAINTED.has(k));
   for (const k of keys) {
-    if (!k) continue;
+    if (!k || (repainted && !k.endsWith(":wall"))) continue;
     const s = ctx.tex.surface(k);
     if (s) return { tex: s.tex, span: s.tiles, real: true };
   }
@@ -402,7 +406,8 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     }
 
   let moundH: ((x: number, y: number) => number) | null = null;
-  if (natural) moundH = buildNatural(ctx, add, cards, shared, wallFace, floorS);
+  const mound: Pick<TerrainBuild, "tops"> = {};
+  if (natural) moundH = buildNatural(ctx, add, cards, shared, wallFace, floorS, (g) => (mound.tops = g));
 
   return {
     group,
@@ -420,6 +425,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
         }
       }
     },
+    ...mound,
     heightAt(x, y) {
       const cx = Math.floor(x), cy = Math.floor(y);
       const v = at(cx, cy);
@@ -439,7 +445,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   };
 }
 
-function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): void }[]) => void, cards: CardCollector, shared: SharedUniforms, wallFace: SurfTex, floorS: SurfTex): (x: number, y: number) => number {
+function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): void }[]) => void, cards: CardCollector, shared: SharedUniforms, wallFace: SurfTex, floorS: SurfTex, onTops: (g: THREE.BufferGeometry) => void): (x: number, y: number) => number {
   const { area, look, palette } = ctx;
   const w = area.w, h = area.h;
   const S = SKIRT, EW = w + 2 * S, EH = h + 2 * S;
@@ -492,6 +498,7 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
   const mesh = new THREE.Mesh(g, [m1, m2]);
   mesh.receiveShadow = true;
   add(mesh, g, m1, m2);
+  onTops(g);
 
   const r = rng(w * 977 + h * 31 + area.id.length);
   const shade = new THREE.Color(shadowCol);

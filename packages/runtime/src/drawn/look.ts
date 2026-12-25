@@ -2,8 +2,9 @@ import { isDrawn, type Area, type GameSpec } from "@gen/spec";
 import { atLuma, blend, drawnPalette, hexOf, lumaOf, mute, paletteById, tonesOf, type Palette, type Tones } from "@gen/design";
 import { placeLook, type BiomeLook } from "../assets/biomes";
 import { hex } from "../assets/color";
+import { scarredLook } from "../scars/tints";
 
-type Place = Pick<Area, "biome" | "palette" | "lighting" | "layout">;
+type Place = Pick<Area, "biome" | "palette" | "lighting" | "layout"> & Pick<Partial<Area>, "scarred">;
 
 export const css = (n: number): string => hexOf((n >> 16) & 255, (n >> 8) & 255, n & 255);
 
@@ -15,14 +16,14 @@ export function areaPalette(spec: GameSpec, area: Place): Palette {
 }
 
 export function areaLook(spec: GameSpec, area: Place): BiomeLook {
-  const look = placeLook(area);
+  const look = scarredLook(placeLook(area), area.scarred);
   return isDrawn(spec) ? drawnLook(areaTones(spec, area), look) : look;
 }
 
 const memo = new Map<string, BiomeLook>();
 
 export function drawnLook(t: Tones, look: BiomeLook): BiomeLook {
-  const key = [t.family, t.ground, t.dark, t.light, look.ground, look.floor, look.wall, look.wallTop, look.water, look.cap, look.path].join("|");
+  const key = [t.family, t.ground, t.dark, t.light, look.ground, look.floor, look.wall, look.wallTop, look.water, look.cap, look.path, look.capKind, look.floorStyle, look.foliage, look.wood, look.rock].join("|");
   const have = memo.get(key);
   if (have) return have;
   const at = (n: number, keep: number, lo: number, hi: number, lean = 0.4) => {

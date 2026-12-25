@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { Tile, type Area, type BuiltWorld, type CameraMode, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
 import { drawnFamily } from "../drawn/light";
 import { areaLook, areaPalette, areaTones } from "../drawn/look";
+import { scarScene, scarSmoke, type ScarScene } from "../scars";
+import { scarCover } from "./scars";
 import { makeLibrary } from "../drawn/library";
 import type { Renderer, RendererInit } from "../contracts";
 import type { AssetLibrary } from "../assets/library";
@@ -24,7 +26,7 @@ import { Sky3 } from "./sky";
 import { Sight3 } from "./sight";
 import { Telegraphs3 } from "./telegraphs";
 import { ROOM_H, buildTerrain, type TerrainBuild } from "./terrain";
-import { TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
+import { PCELL, TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
 import { Weather3 } from "./weather";
 import { OpenWorld3D } from "./open/OpenWorld3D";
 import { parkOnLeave, parkedFate } from "./open/park";
@@ -43,6 +45,8 @@ interface AreaScene {
   batches: THREE.Object3D[];
   staticBlobs: BlobLayer;
   lights: StaticLight[];
+  cover?: { dispose(): void };
+  smoke?: (dt: number, x: number, y: number) => void;
 }
 
 const DARKNESS: Record<string, number> = { day: 0, dusk: 0.15, interior: 0.3, eerie: 0.5, night: 0.65, dark: 1 };
@@ -204,7 +208,9 @@ export class Renderer3D implements Renderer {
   private build(area: Area): void {
     this.teardownArea(area);
     this.tex.gen++;
-    const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, area);
+    const scars = scarScene(this.spec, area, this.world.areas[area.id]);
+    this.lib.scars = scars?.art ?? null;
+    const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, scars?.area ?? area);
     if (area.open) return this.buildOpen(area, ctx);
     const cards = new CardCollector();
     const glows = new CardCollector();
@@ -214,6 +220,8 @@ export class Renderer3D implements Renderer {
     const terrain = buildTerrain(ctx, cards, { room });
     const lights = [...terrain.lights, ...buildDecor(ctx, cards, glows, staticBlobs, this.glowTex)];
     staticBlobs.end();
+    const cover = scars?.ground ? scarCover(scars.ground, area, terrain.tops) : null;
+    if (cover) terrain.group.add(cover.group);
     const batches: THREE.Object3D[] = [
       ...cards.build(this.shared, { lean: 0.4, castShadow: this.quality === "high", seeThru: true }),
       ...glows.build(this.shared, { lean: 1, castShadow: false, seeThru: false, glow: true }),
@@ -222,7 +230,7 @@ export class Renderer3D implements Renderer {
     const sky = area.parent ? null : new Sky3(ctx, this.lighting.preset);
     if (sky) this.scene.add(sky.group);
     this.scene.add(terrain.group, staticBlobs.mesh, ...batches);
-    this.cur = { area, ctx, terrain, sky, batches, staticBlobs, lights };
+    this.cur = { area, ctx, terrain, sky, batches, staticBlobs, lights, ...(cover ? { cover } : {}), ...(scars?.smoke.length ? { smoke: this.smoke(scars.smoke) } : {}) };
     this.lightingId = area.lighting;
     this.applyAtmosphere(ctx);
     this.fx.setScene(ctx.palette, ctx.look);
@@ -241,6 +249,14 @@ export class Renderer3D implements Renderer {
     (u.uShadow!.value as THREE.Color).set(hex(ctx.palette.shadow));
     u.uVignette!.value = this.lighting.preset.night ? 0.45 : 0.28;
     this.needSnap = true;
+  }
+
+  private smoke(spots: ScarScene["smoke"]): (dt: number, x: number, y: number) => void {
+    return scarSmoke(spots, (p) => {
+      const o = this.particles.make();
+      Object.assign(o, { cell: PCELL.smoke, x: p.x, y: p.y + 1.2, z: 0.8, vx: p.drift, vz: 0.9 + p.shade * 0.5, max: p.life, size: p.size, size1: p.size * 3, color: mix(0x4a4440, 0x8f867e, p.shade), alpha: 0.42, alpha1: 0, rot: p.shade * 6, vr: 0.3, add: false });
+      this.particles.emit(o);
+    });
   }
 
   private buildOpen(area: Area, ctx: Ctx3): void {
@@ -371,6 +387,7 @@ export class Renderer3D implements Renderer {
     }
     this.entities.clear();
     const c = this.cur;
+    c.cover?.dispose();
     c.terrain?.dispose();
     c.sky?.dispose();
     let kept = false;
@@ -560,6 +577,7 @@ export class Renderer3D implements Renderer {
 
     this.fx.update(dt);
     this.numbers.update(dt);
+    this.cur.smoke?.(animDt, this.cam.fx, this.cam.fy);
     this.particles.update(animDt);
     this.weather.tint = open ? open.fogObj.color.getHex() : null;
     this.weather.update(dt, this.cam.fx, this.cam.fy);

@@ -11,6 +11,7 @@ export { inkDrawing, rigFor, shadeShape, LIGHT, type InkOptions } from "./inker"
 export { drawFallback, drawingFor, isModern } from "./fallback";
 export { propStyle, type PropStyle } from "./build/prop";
 export { showcase } from "./build/thing";
+export { SCAR_PIECES, buildScar } from "./build/scar";
 export * from "./scene";
 export * as shapes from "./shapes";
 export { drawingIssues, DRAWING_CHECK } from "./issues";

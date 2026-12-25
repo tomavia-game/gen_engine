@@ -1,5 +1,6 @@
 import { drawnArt } from "./drawnArt";
 import { FIXTURES } from "@gen/spec/fixtures";
+import { scarredFor } from "./scarred";
 import type { Area, BuiltWorld, GameSpec, ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
 import { replaceRetiredFiles } from "../src/assets/retired";
@@ -83,6 +84,8 @@ async function main(): Promise<void> {
   for (const f of (q.get("off") ?? "").split(",")) if (f) r.debugOff.add(f);
   if (r.debugOff.size) r.setTreatment(spec.look.treatment);
   await r.init({ canvas, spec, world, assets: replaceRetiredFiles(assets), quality: (q.get("quality") as "high" | "low") ?? "high" });
+  const scarred = scarredFor(area, q);
+  if (scarred) await r.setArea(scarred);
   let sim: Driver;
   if (realSim) {
     const createSim = resolveCreateSim();

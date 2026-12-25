@@ -3,6 +3,7 @@ import { broadleaf, puff } from "../foliage";
 import type { Rand } from "../rand";
 import { box, limb, oval, poly, smooth, type Pt } from "../shapes";
 import { sink } from "../tint";
+import { buildFitting } from "./fitting";
 import { S, drawing, part } from "./kit";
 
 export type PropStyle = "wood" | "autumn" | "dry" | "cold" | "cave" | "crystal" | "lava" | "ruin" | "gothic" | "village" | "urban" | "works" | "lab" | "alien" | "sea" | "room" | "tropic";
@@ -85,6 +86,7 @@ export function buildProp(biome: string, cat: DecorCategory, r: Rand, family: Ar
       if (st === "cave" || st === "lava" || st === "gothic" || st === "cold") return make(60, 24, 0.3, [S("cloth2", poly([[2, 24], [8, 10], [20, 8], [26, 24]])), S("cloth2", poly([[26, 24], [34, 14], [46, 16], [56, 24]]), -0.14)]);
       return make(60, 40, r.between(0.4, 0.62), Array.from({ length: 8 }, (_, i) => S("cloth", poly([[23 + i * 2, 40], [6 + i * 6.8 + j(3), 4 + Math.abs(3.5 - i) * 4 + j(3)], [28 + i * 2, 40]]), j(0.18))));
     case "structure":
+      if (built) return buildFitting(r.pick(modern ? ["shelf", "machine", "case"] : ["shelf", "table", "case", "picture"]), r, modern);
       if (st === "works" || st === "lab") return make(170, 150, 3.4, [S("metal", box(10, 50, 100, 100, 3), -0.15), S("metal", box(10, 50, 100, 8, 1), 0.14), S("dark", box(24, 72, 46, 30, 3)), S("metal", box(82, 0, 20, 52), -0.3), S("metal", box(110, 96, 50, 54, 2), -0.3), S("metal", smooth([[100, 20], [140, 20], [150, 32], [150, 98], [138, 98], [138, 34], [100, 32]], 0.24), -0.05), S("accent", box(10, 124, 100, 8)), S("dark", oval(90, 84, 9)), S("light", oval(90, 84, 6))], [S("glow", box(28, 76, 38, 22, 2))]);
       if (st === "urban") return make(150, 130, 3, [S("cloth2", box(10, 22, 130, 108, 1), -0.1), S("dark", box(22, 52, 66, 56, 1)), S("skin", box(26, 56, 58, 48), -0.3), S("accent", poly([[4, 30], [146, 30], [138, 48], [12, 48]])), S("light", poly([[26, 30], [46, 30], [44, 48], [27, 48]])), S("light", poly([[68, 30], [88, 30], [88, 48], [68, 48]])), S("light", poly([[110, 30], [130, 30], [125, 48], [106, 48]])), S("dark", box(100, 56, 28, 74), 0.1), S("metal", oval(122, 94, 2.4))], [S("glow", box(30, 60, 50, 14, 1))]);
       if (st === "village" || st === "wood" || st === "autumn" || st === "tropic") return make(170, 150, 3.6, [S("light", box(26, 72, 118, 78), -0.2), S("wood", box(26, 72, 6, 78)), S("wood", box(138, 72, 6, 78)), S("wood", box(82, 72, 5, 78)), S("wood", box(26, 104, 118, 5)), S("cloth2", poly([[8, 78], [50, 12], [122, 12], [162, 78]]), -0.1), S("cloth2", poly([[8, 78], [50, 12], [58, 12], [20, 78]]), 0.2), S("cloth2", box(112, 0, 14, 34), 0.1), S("dark", box(98, 108, 26, 42)), S("wood", box(100, 110, 22, 40), -0.2)], [S("glow", box(44, 84, 24, 16))]);
