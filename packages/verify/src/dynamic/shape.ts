@@ -1,4 +1,6 @@
-import { CASE, SHAPE_FLAG, caseClueFlag, caseOf, type CaseShape, type DialogueView, type SimState, type UiCommand } from "@gen/spec";
+import {
+  CASE, SHAPE_FLAG, caseClueFlag, caseOf, heistKnowFlag, heistOf, heistOpenFlag, type CaseShape, type HeistShape, type DialogueView, type GameSpec, type SimState, type UiCommand,
+} from "@gen/spec";
 import type { Bot } from "./bot";
 import type { Brain } from "./brain";
 import type { Task } from "./types";
@@ -7,6 +9,7 @@ export interface ShapeStyle {
   accuse?: string;
   hasty?: boolean;
   allClues?: boolean;
+  way?: string;
 }
 
 export function nearestTask(brain: Brain, tasks: readonly Task[]): Task | null {
@@ -48,7 +51,42 @@ export function unsure(s: CaseShape, st: SimState, style: ShapeStyle): boolean {
   return (rank[0] ?? 0) < CASE.minOnCulprit || rank[0] === rank[1];
 }
 
+function intelTask(brain: Brain, h: HeistShape, depth: number, why: string): Task | null {
+  if (brain.host.style.hasty) return null;
+  const left = h.intel.filter((i) => !brain.st.flags[heistKnowFlag(i.id)]);
+  return nearestTask(brain, left.map((i) => {
+    if (i.from) return brain.spec.npcs.some((n) => n.id === i.from) ? brain.talkTo(i.from, why, depth) : brain.useObject(i.from, why, depth);
+    return goTo(brain, i.at, why, depth) ?? brain.forObjective({ type: "reach", ref: i.region, to: "", n: 1 }, depth);
+  }));
+}
+
+export function wantedWay(spec: GameSpec, style: ShapeStyle): HeistShape["approaches"][number] {
+  const list = heistOf(spec)!.approaches;
+  return list.find((a) => a.id === style.way) ?? list.find((a) => !a.item) ?? list[0]!;
+}
+
+function heistTask(brain: Brain, h: HeistShape, flag: string, depth: number, why: string): Task | null {
+  if (flag === SHAPE_FLAG.heistOut) {
+    if (!brain.st.flags[SHAPE_FLAG.heistTrouble]) return brain.acquire(h.target, 1, depth + 1, why);
+    return brain.forObjective({ type: "reach", ref: h.out, to: "", n: 1 }, depth + 1);
+  }
+  if (flag !== SHAPE_FLAG.heistWay && !h.approaches.some((a) => heistOpenFlag(a.id) === flag)) return null;
+  if (brain.st.flags[SHAPE_FLAG.heistWay]) return null;
+  const way = wantedWay(brain.spec, brain.host.style);
+  if (way.item && !brain.has(way.item)) return brain.acquire(way.item, 1, depth + 1, why);
+  const intel = intelTask(brain, h, depth, why);
+  if (intel) return intel;
+  for (const [area, a] of Object.entries(brain.host.know.world.areas)) {
+    const e = area === h.place ? undefined : a.exits.find((x) => x.gate?.ref === heistOpenFlag(way.id));
+    const at = e && (a.anchors[`way:${way.id}`] ?? a.anchors[`to:${h.place}`]);
+    if (at) return brain.ensure({ kind: "go", area, x: at.x, y: at.y, r: 1.5, why }, depth);
+  }
+  return null;
+}
+
 export function shapeTask(brain: Brain, flag: string, depth: number, why: string): Task | null {
+  const heist = heistOf(brain.spec);
+  if (heist) return heistTask(brain, heist, flag, depth, why);
   const mystery = caseOf(brain.spec);
   if (mystery) {
     if (flag === SHAPE_FLAG.caseReady) return clueTask(brain, mystery, depth, why);
@@ -65,9 +103,21 @@ function suspect(bot: Bot): string {
   return [...(left.length ? left : v.suspects)].sort((a, b) => b.points - a.points)[0]!.npc;
 }
 
+function chooseTheWay(bot: Bot): UiCommand | null {
+  const h = heistOf(bot.spec)!;
+  const way = wantedWay(bot.spec, bot.style);
+  if (bot.state.flags[SHAPE_FLAG.heistWay] || bot.state.areaId === h.place) return null;
+  if (way.item && !(bot.state.player.inventory[way.item]! > 0)) return null;
+  if (!bot.style.hasty && h.intel.some((i) => !bot.state.flags[heistKnowFlag(i.id)])) return null;
+  const a = bot.know.world.areas[bot.state.areaId]!;
+  const at = a.exits.some((e) => e.gate?.ref === heistOpenFlag(way.id)) && (a.anchors[`way:${way.id}`] ?? a.anchors[`to:${h.place}`]);
+  return at && Math.hypot(at.x - bot.brain.playerPos().x, at.y - bot.brain.playerPos().y) < 3 ? { type: "approach", id: way.id } : null;
+}
+
 export function shapeCommand(bot: Bot): UiCommand | null {
   const v = bot.state.shape;
   if (!v) return null;
+  if (v.kind === "heist") return chooseTheWay(bot);
   if (v.kind === "case") {
     return v.ready && v.here && !v.named && !unsure(caseOf(bot.spec)!, bot.state, bot.style) ? { type: "accuse", npc: suspect(bot) } : null;
   }
@@ -75,6 +125,7 @@ export function shapeCommand(bot: Bot): UiCommand | null {
 }
 
 export function shapeChoice(bot: Bot, d: DialogueView): number | null {
+  if (d.id === "approach") return chooseTheWay(bot) && d.name === wantedWay(bot.spec, bot.style).name && d.choices[0]!.enabled ? 0 : d.choices.length - 1;
   if (d.id === "accuse") {
     if (unsure(caseOf(bot.spec)!, bot.state, bot.style)) return d.choices.length - 1;
     const i = caseOf(bot.spec)?.suspects.indexOf(suspect(bot)) ?? -1;

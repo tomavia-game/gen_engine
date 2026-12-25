@@ -125,7 +125,7 @@ export interface ClueView {
 }
 
 export type ShapeView =
-  | { kind: "heist"; step: "scout" | "choose" | "job" | "out"; intel: { id: string; name: string; desc: string; found: boolean }[]; approaches: { id: string; name: string; desc: string; chosen: boolean }[]; trouble: boolean }
+  | { kind: "heist"; step: "scout" | "choose" | "job" | "out"; intel: { id: string; name: string; desc: string; found: boolean }[]; approaches: { id: string; name: string; desc: string; chosen: boolean; open: boolean; can: boolean; needs: string }[]; trouble: boolean }
   | { kind: "clock"; what: string; t: number; of: number; round: number; next: { id: string; name: string; in: number } | null; moments: { id: string; name: string; at: number; state: "ahead" | "saved" | "happened" }[] }
   | { kind: "case"; question: string; suspects: { npc: string; name: string; points: number; cleared: boolean }[]; clues: ClueView[]; need: number; ready: boolean; named: string; here: boolean }
   | { kind: "hold"; round: number; of: number; state: "build" | "attack" | "done"; left: number; heart: { hp: number; maxHp: number; entity: number }; material: number; pads: { id: string; x: number; y: number; built: string; hp: number }[]; at: string; menu: { build: string; name: string; desc: string; cost: number; can: boolean }[] };

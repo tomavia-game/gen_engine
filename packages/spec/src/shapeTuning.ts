@@ -14,6 +14,8 @@ export const HEIST = {
   guardsAwayMost: 0.6,
   alarmSquad: { relaxed: 1, standard: 2, tough: 3 } as ByDifficulty,
   alarmDistance: 8,
+  askNear: 1.4,
+  askAgain: 3,
 } as const;
 
 export const CLOCK_PLAN = {
