@@ -107,3 +107,24 @@ it("a clue the player could only pick up is found where it lay", () => {
   expect(after.clues.some((c) => c.from === "thing" && c.ref === object.id)).toBe(false);
   expect(after.clues.length).toBe(mystery.clues.length);
 });
+
+it("what nobody can prevent stays that way, and an ending never waits for a change that always comes", () => {
+  const { spec } = invented(shapeFixtures.clock_top(), (p) => ({
+    ...p, clock: { ...p.clock, moments: (p.clock!.moments as { saved: string }[]).map((m, i, all) => ({ ...m, saved: i === all.length - 1 ? "" : m.saved })) },
+    scars: [{ id: "yard_flooded", region: "valley_road", kind: "flooded", text: "The yard is under water." }],
+    endings: [{ title: "Under Water", tone: "dark", text: "The yard is a lake.", when: "scarred", side: "many", ref: "yard_flooded" }, ...p.endings!],
+  }));
+  const clock = spec.shape as Extract<NonNullable<GameSpec["shape"]>, { kind: "clock" }>;
+  expect(clock.moments.filter((m) => !m.saved).length).toBeGreaterThanOrEqual(1);
+  expect(spec.endings!.some((e) => e.title === "Under Water")).toBe(false);
+  expect(spec.endings!.length).toBeGreaterThan(1);
+});
+
+it("no last task waits for the fall of what is held, because the game ends there", () => {
+  const steps = [{ text: "Talk to Wim Dekker", do: "talk" as const, ref: "wim", to: "" }];
+  const { spec } = invented(shapeFixtures.hold_top(), (p) => ({ ...p, finales: [
+    { when: "flag", side: "few", ref: "hold_lost", title: "Word at the Bench", steps }, { when: "otherwise", side: "few", ref: "", title: "The Last Approach", steps },
+  ] }));
+  expect(spec.quests.filter((q) => q.main).map((q) => q.id)).toEqual(["main_story"]);
+  expect(errors(spec)).toEqual([]);
+});

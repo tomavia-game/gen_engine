@@ -1,4 +1,4 @@
-import { FINALE_FLAG, routeFinales, type FinaleRoute, type GameSpec } from "@gen/spec";
+import { FINALE_FLAG, SHAPE_FLAG, routeFinales, type Cond, type FinaleRoute, type GameSpec } from "@gen/spec";
 import type { IdeaParts } from "../../idea/parts";
 import { arr, slug, str } from "../../util/text";
 import type { Ctx } from "../logic";
@@ -13,6 +13,7 @@ const MOST = 3;
 const LAST_STEPS = 2;
 const ROUTE = /^finale_route_\d+$/;
 const ROUTED = "finale_routed";
+const gameOver = (c: Cond): boolean => c.test === "flag" && c.ref === SHAPE_FLAG.holdLost;
 
 export const finaleId = (title: string, i: number): string => `last_${slug(title, `task_${i + 1}`)}`.slice(0, 48);
 const written = (parts: IdeaParts | undefined): Finale[] => arr(parts?.finales as unknown).filter((f): f is Finale => !!f && typeof f === "object" && !!str((f as Finale).title) && arr((f as Finale).steps).length > 0).slice(0, MOST);
@@ -34,7 +35,7 @@ export function finalesFor(parts: IdeaParts, w: IdeaWorld, d: Deciders, ctx: Ctx
   const routes: FinaleRoute[] = live.flatMap((x) => {
     const cond = x === plain ? null : condition(x.f, w, d, ctx);
     const key = JSON.stringify(cond);
-    if (!cond || seen.has(key)) return [];
+    if (!cond || gameOver(cond) || seen.has(key)) return [];
     seen.add(key);
     return [{ if: [cond], quest: x.quest }];
   });
@@ -63,7 +64,7 @@ export function keepRoutes(spec: GameSpec, settled: boolean): string {
   if (!routes.length) return "";
   const d = decidersOf(spec, settled);
   for (const r of routes) nearFlags(r.if, d);
-  const kept = routes.filter((r, i) => spec.quests.some((q) => q.id === r.quest) && (i === routes.length - 1 || (r.if.length > 0 && r.if.every((c) => decides(c, spec, d)))));
+  const kept = routes.filter((r, i) => spec.quests.some((q) => q.id === r.quest) && (i === routes.length - 1 || (r.if.length > 0 && r.if.every((c) => !gameOver(c) && decides(c, spec, d)))));
   const whole = kept.length === routes.length && spec.quests.some((q) => q.main && !routes.some((r) => r.quest === q.id));
   if (whole) {
     takeRoutes(spec, kept);

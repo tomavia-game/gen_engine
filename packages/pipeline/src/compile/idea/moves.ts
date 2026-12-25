@@ -1,5 +1,6 @@
 import { ENDING_TALLY, shapeFlags, type Cond, type GameSpec } from "@gen/spec";
 import { flagUses } from "@gen/verify";
+import { forEachActionList } from "@gen/verify/view";
 
 export type Counted = Pick<GameSpec, "shape" | "npcs" | "regions" | "quests"> & Pick<Partial<GameSpec>, "signature" | "scars">;
 
@@ -11,9 +12,19 @@ export interface Deciders {
   settled: boolean;
 }
 
+function chosenScars(spec: GameSpec): Set<string> {
+  const known = new Set((spec.scars ?? []).map((s) => s.id));
+  const always = new Set(spec.quests.flatMap((q, i) => (q.main && q.auto ? q.stages.map((_, k) => `quests[${i}].stages[${k}].then`) : [])));
+  const out = new Set<string>();
+  forEachActionList(spec, (list, path) => {
+    if (!always.has(path)) for (const a of list as { do: string; ref: string }[]) if (a.do === "scar" && known.has(a.ref)) out.add(a.ref);
+  });
+  return out;
+}
+
 export function decidersOf(spec: GameSpec, settled = true): Deciders {
   return {
-    flags: new Set([...flagUses(spec).sets.map((s) => s.flag), ...shapeFlags(spec)]), power: !!spec.signature, scars: new Set((spec.scars ?? []).map((s) => s.id)),
+    flags: new Set([...flagUses(spec).sets.map((s) => s.flag), ...shapeFlags(spec)]), power: !!spec.signature, scars: settled ? chosenScars(spec) : new Set((spec.scars ?? []).map((s) => s.id)),
     memory: new Set(spec.npcs.filter((n) => n.memory).map((n) => n.id)), settled,
   };
 }

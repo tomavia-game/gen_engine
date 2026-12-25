@@ -42,8 +42,9 @@ const BUILD: Record<Exclude<ShapeId, "journey">, (r: Rec, w: IdeaWorld, ctx: Ctx
     };
   },
   clock(r, _w, ctx) {
+    const spared = list(r.moments).some((m) => !!str(m.saved).trim());
     const moments = named(list(r.moments), 8)
-      .map((m) => ({ id: m.id, at: int(m.at, 5, 1, 10), name: clip(m.name, 50), text: clip(m.text, 140), saved: m.saved ? slug(m.saved, "") : `saved_${m.id}`.slice(0, 48), do: acts(m.do, ctx, 4) }))
+      .map((m) => ({ id: m.id, at: int(m.at, 5, 1, 10), name: clip(m.name, 50), text: clip(m.text, 140), saved: m.saved ? slug(m.saved, "") : spared ? "" : `saved_${m.id}`.slice(0, 48), do: acts(m.do, ctx, 4) }))
       .sort((a, b) => a.at - b.at);
     return { kind: "clock", mode: r.mode === "loop" ? "loop" : "once", span: tier(r.span), what: clip(r.what, 60), moments, keep: uniq(arr(r.keep).map((x) => slug(x, "")).filter(Boolean)).slice(0, 8) };
   },

@@ -78,7 +78,7 @@ const SHAPE_PARTS: Record<Exclude<ShapeId, "journey">, () => Record<string, Sch<
       mode: S.en(["once", "loop"]),
       span: S.int("tier 1-5"),
       what: S.str("What is coming, a few plain words."),
-      moments: S.arr(S.obj({ id: S.str(), at: S.int("1-10, how far through the time"), name: S.str("The bad thing itself, two or three words: School Flood."), text: S.str("What happens, one short sentence."), saved: S.str("flag set when the player prevented it"), do: S.arr(act()) }), "Three to six things that happen whether the player is there or not, in different places."),
+      moments: S.arr(S.obj({ id: S.str(), at: S.int("1-10, how far through the time"), name: S.str("The bad thing itself, two or three words: School Flood."), text: S.str("What happens, one short sentence."), saved: S.str("flag set when the player prevented it, or \"\" when nobody can"), do: S.arr(act()) }), "Three to six things that happen whether the player is there or not, in different places."),
       keep: S.arr(S.str("flag"), "For a loop: the flags of what people tell the player, which the next day keeps. Else empty."),
       task: line("while the time runs"),
     }),
