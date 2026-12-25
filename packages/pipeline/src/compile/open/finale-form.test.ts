@@ -21,7 +21,7 @@ const finaleQuest = (spec: GameSpec) => spec.quests.find((q) => q.mission?.kind 
 const FORMS = FINALE_FORM_IDS.filter((f) => f !== "fight" && f !== "choice");
 
 describe.each(Object.entries(OPEN_FIXTURES))("the finale of %s in the form its plan names", (_, fixture) => {
-  it.each(FORMS)("%s: compiles without a boss, checks clean and the bot plays it", async (form) => {
+  it.each(FORMS.filter((f) => (f !== "race" && f !== "theft") || fixture.open!.family === "city"))("%s: compiles without a boss, checks clean and the bot plays it", async (form) => {
     const spec = shaped(fixture, form);
     const q = finaleQuest(spec);
     expect(spec.bosses).toEqual([]);

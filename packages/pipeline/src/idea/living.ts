@@ -7,7 +7,7 @@ const TABLES: readonly [string, Record<string, VocabEntry>][] = [["trigger", TRI
 
 type Living = Pick<GameSpec, "scars" | "npcs" | "shape" | "endings" | "open">;
 
-const isCounted = (spec: Living): boolean => !spec.open && ((spec.endings?.length ?? 0) > 1 || (!!spec.shape && spec.shape.kind !== "journey"));
+const isCounted = (spec: Living): boolean => (spec.endings?.length ?? 0) > 1 || (!!spec.shape && spec.shape.kind !== "journey");
 
 export const livingIds = (spec: Living): string[] => [
   ...(spec.scars?.length ? SCARS : []),
@@ -32,10 +32,16 @@ export function shapeWork(spec: Living): string {
 
 function shapeLines(spec: Living): string[] {
   const heist = heistOf(spec), clock = clockOf(spec), mystery = caseOf(spec), hold = holdOf(spec);
-  const engine = "The engine writes the main quest and its steps: no rule or conversation starts, advances or ends it.";
+  const engine = spec.open
+    ? "The engine writes the steps of the finale mission: no rule or conversation starts, advances or ends it."
+    : "The engine writes the main quest and its steps: no rule or conversation starts, advances or ends it.";
   if (heist) return [
     engine,
     `The engine sets ${heist.intel.map((i) => heistKnowFlag(i.id)).join(", ") || "a flag for each thing learned"} when the player learns it, ${heist.approaches.map((a) => heistWayFlag(a.id)).join(", ")} for the way they took and ${SHAPE_FLAG.heistTrouble} when it goes wrong. Never set these. Let what people say and what happens in ${heist.place} depend on them.`,
+  ];
+  if (clock && spec.open) return [
+    ...clock.moments.filter((m) => m.saved).map((m) => `"${m.name}" is prevented by finishing a mission in time: its reward sets ${m.saved}. Whoever gives that mission says what is at stake, once.`),
+    `The engine runs the clock over the whole story and sets ${clock.moments.map((m) => clockLostFlag(m.id)).join(", ")} when it was too late. People talk differently after each.`,
   ];
   if (clock) return [
     engine,

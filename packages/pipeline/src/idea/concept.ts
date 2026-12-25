@@ -5,7 +5,6 @@ import {
 import { FINALE_FORMS, FINALE_FORM_IDS, OPEN_PLAN, vocabFor, type OpenPlanWish } from "@gen/design";
 import type { ReadyVocab } from "@gen/verify";
 import { S, type Infer } from "../schema/builder";
-import { SHAPES_IN_OPEN_WORLDS } from "./switch";
 
 const ids = <T extends object>(t: T) => Object.keys(t) as (keyof T & string)[];
 const some = (xs: readonly string[]) => (xs.length ? xs : ["none"]);
@@ -91,9 +90,17 @@ const SHAPE_NEEDS: Record<string, string> = {
   hold: `What the shape needs: ${ENGINE_QUEST} One object of type pylon is what must stand. The material to build with is an item. The place that is attacked names three kinds of enemy that move differently, one of them tough, and has no boss beat.`,
 };
 
+const OPEN_FINALE = "The engine writes the steps of the finale mission: plan it with its title, its giver and a single step. Every story mission before it is yours, and gives the player something the last one uses.";
+const OPEN_SHAPE_NEEDS: Record<string, string> = {
+  heist: `What the shape needs: ${OPEN_FINALE} The place to break into is a special region, not a district, and no earlier mission goes inside it. What is taken lies only there. The people and things the player learns from stand in different districts, and the way out leads to a named place in a district.`,
+  clock: "What the shape needs: The clock runs over the whole story. Each thing that happens strikes a different district, and one mission, more often a side mission than a story one, prevents it when it is finished in time. No player can prevent them all.",
+  case: `What the shape needs: ${OPEN_FINALE} There are three to five suspects and one more person who wants the answer. The clues lie in different districts, with people, at places, and on things that stay where they are and can be looked at (object type sign or chest), never on something the player picks up.`,
+  hold: `What the shape needs: ${OPEN_FINALE} The place that is attacked is a special region with layout top_arena, and no earlier mission goes there. One object of type pylon stands in it. The material to build with is an item. That region names three kinds of enemy that move differently, one of them tough, and has no boss beat.`,
+};
+
 export function conceptBlock(c: Concept, open = false): string {
   const p = c.power;
-  const needs = open && !SHAPES_IN_OPEN_WORLDS ? "" : SHAPE_NEEDS[c.shape] ?? "";
+  const needs = (open ? OPEN_SHAPE_NEEDS : SHAPE_NEEDS)[c.shape] ?? "";
   const lines = [
     `Familiar: ${c.familiar}`,
     `The surprise: ${c.surprise}`,
@@ -102,8 +109,9 @@ export function conceptBlock(c: Concept, open = false): string {
     hasPower(c)
       ? `Signature power: ${p.name} (${p.id}${p.id === "pour" ? ` ${p.substance}` : ""}, use ${p.use}, limit ${p.limit}, price ${p.price}). ${p.rule} The engine builds it, its controls and the places that need it. Everything else in the game is there to give it something to do: never add a second big idea.`
       : "",
-    open && !SHAPES_IN_OPEN_WORLDS ? "" : `Shape: ${c.shape} (${SHAPES[c.shape as keyof typeof SHAPES]?.desc ?? ""}) ${c.shapeHow}`,
-    needs || `Main story steps, in order: ${c.steps.join(", ")}`,
+    `Shape: ${c.shape} (${SHAPES[c.shape as keyof typeof SHAPES]?.desc ?? ""}) ${c.shapeHow}`,
+    needs,
+    needs && !open ? "" : `Main story steps, in order: ${c.steps.join(", ")}`,
     `Opening: ${c.opening}`,
     `Finale: ${c.finale}`,
     c.boss ? `Boss: ${c.boss}` : "Boss: none. Nobody waits at the end to be fought: leave every boss list empty and use no boss beat, boss gate or defeat-the-boss step.",

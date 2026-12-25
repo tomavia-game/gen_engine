@@ -146,6 +146,30 @@ function closeGround(s: Work): boolean {
   return false;
 }
 
+function openGround(s: Work): boolean {
+  const { w } = s.area;
+  const [lo, hi] = SCAR.clearing;
+  const filled = s.own.reduce<number[]>((out, v, i) => {
+    const t = s.area.tiles[i];
+    if (v && !s.taken[i] && (t === Tile.Solid || t === Tile.Low) && [i - 1, i + 1, i - w, i + w].some((k) => s.lived.has(s.base[0]![k]!))) out.push(i);
+    return out;
+  }, []);
+  for (let t = 0; t < SCAR.tries * 2 && filled.length; t++) {
+    const i = s.rng.pick(filled);
+    const bw = s.rng.int(lo, hi), bh = s.rng.int(lo, hi);
+    const x = (i % w) - Math.floor(bw / 2), y = Math.floor(i / w) - Math.floor(bh / 2);
+    const cells = Array.from({ length: bw * bh }, (_, k): [number, number] => [x + (k % bw), y + Math.floor(k / bw)])
+      .filter(([cx, cy]) => s.own[cy * w + cx] && (at(s, cx, cy) === Tile.Solid || at(s, cx, cy) === Tile.Low) && !s.taken[cy * w + cx]);
+    if (cells.length < lo) continue;
+    if (attempt(s, () => {
+      for (const [cx, cy] of cells) put(s, cx, cy, Tile.Empty);
+      s.opens.push({ what: "way", x: (i % w) + 0.5, y: Math.floor(i / w) + 0.5 });
+      return true;
+    })) return true;
+  }
+  return false;
+}
+
 function crosses(area: Area, e: RoadEdge, band: readonly number[]): boolean {
   const cells = new Set(band);
   let hit = false;
@@ -307,7 +331,7 @@ function change(s: Work, item: string): void {
   if (kind === "frozen") freeze(s);
   if (kind === "rebuilt") clearGround(s);
   raze(s, SCAR.razed[kind], kind === "emptied" || kind === "flooded" ? item : "");
-  if (!s.opens.length) shortcut(s, false) || pocket(s, item);
+  if (!s.opens.length) shortcut(s, false) || pocket(s, item) || openGround(s);
   if (CLOSES.has(kind)) closeRoad(s) || closeGround(s);
   const small = (): [number, number] => rng.pick([[1, 1], [2, 1], [1, 2], [2, 2]] as const) as [number, number];
   const [lo, hi] = SCAR.poolSize;

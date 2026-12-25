@@ -73,8 +73,30 @@ export interface Trip {
   at: string;
 }
 
-export function errandTimes(spec: GameSpec): (flag: string, from: string) => Trip | null {
-  const errands = flagErrands(spec);
+export function missionTimes(spec: GameSpec): (flag: string, from: string) => Trip | null {
+  const byId = new Map(spec.quests.map((q) => [q.id, q]));
+  const chain = (id: string): number => {
+    const seen = new Set<string>();
+    const todo = [id];
+    for (const at of todo) {
+      if (seen.has(at)) continue;
+      seen.add(at);
+      for (const r of byId.get(at)?.mission?.requires ?? []) if (r.kind === "quest") todo.push(r.ref);
+    }
+    return seen.size;
+  };
+  const talk = errands(spec);
+  return (flag, from) => {
+    const by = spec.quests.filter((q) => [q.rewards, ...q.stages.map((s) => s.then)].some((list) => list.some((a) => a.do === "set_flag" && a.ref === flag)));
+    if (!by.length) return talk(flag, from);
+    return { seconds: Math.min(...by.map((q) => chain(q.id))) * CLOCK_PLAN.missionSeconds, at: from };
+  };
+}
+
+export const errandTimes = (spec: GameSpec): ((flag: string, from: string) => Trip | null) => (spec.open ? missionTimes(spec) : errands(spec));
+
+function errands(spec: GameSpec): (flag: string, from: string) => Trip | null {
+  const known = flagErrands(spec);
   const gap = hops(spec);
   const walk = (at: Trip, to: string): Trip => {
     if (!to) return at;
@@ -83,7 +105,7 @@ export function errandTimes(spec: GameSpec): (flag: string, from: string) => Tri
   };
   const least = (list: (Trip | null)[]) => list.reduce<Trip | null>((a, b) => (b && Number.isFinite(b.seconds) && (!a || b.seconds < a.seconds) ? b : a), null);
   const toFlag = (flag: string, at: Trip, depth: number): Trip | null =>
-    depth > DEPTH ? null : least((errands.get(flag) ?? []).map((e) => {
+    depth > DEPTH ? null : least((known.get(flag) ?? []).map((e) => {
       let t: Trip | null = at;
       for (const n of e.needs) t = t && (n.item ? least(itemRegions(spec, n.item).map((r) => walk(t!, r))) : toFlag(n.flag!, t, depth + 1));
       return t && walk(t, e.region);

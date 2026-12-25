@@ -21,6 +21,7 @@ export interface IdeaSection {
 export type IdeaWorld = Pick<GameSpec, "start" | "player" | "regions" | "items" | "npcs" | "objects" | "enemies" | "bosses" | "quests" | "rules" | "dialogues" | "win"> & {
   meta: Pick<GameSpec["meta"], "view" | "title">;
   shape?: GameSpec["shape"];
+  open?: GameSpec["open"];
 };
 
 export type Fix = (msg: string) => void;

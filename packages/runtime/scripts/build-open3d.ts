@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
-import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { OPEN_FIXTURES, OPEN_SHAPE_FIXTURES } from "@gen/spec/fixtures";
 import { listSlots } from "@gen/worldgen";
 import type { SlotNeed } from "@gen/pipeline/assets/slots";
 import { referencedAssets, resolveAssetsOffline, resolveNeeds } from "@gen/pipeline/assets/offline";
@@ -31,9 +31,9 @@ function worldNeeds(keys: string[]): SlotNeed[] {
 }
 
 const sp = process.argv.indexOf("--spec");
-const specs: Record<string, GameSpec> = { ...OPEN_FIXTURES };
 const flesh = process.argv.includes("--flesh");
 let want = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const specs: Record<string, GameSpec> = { ...OPEN_FIXTURES, ...(want.length ? OPEN_SHAPE_FIXTURES : {}) };
 if (sp >= 0) {
   const raw = JSON.parse(readFileSync(process.argv[sp + 1]!, "utf8")) as { spec?: GameSpec } & GameSpec;
   const name = process.argv[sp + 2] ?? "generated";

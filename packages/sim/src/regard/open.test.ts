@@ -18,12 +18,12 @@ const MEMORY = { minds: [], tells: [], leaves: false, gift: "", lines: [] };
 
 function game(): { g: Game; story: GameSpec["quests"][number]; side: GameSpec["quests"][number]; friend: string } {
   let friend = "";
-  const spec = openSpec("open_saltmarrow", true, (s) => {
+  const spec = openSpec("open_saltmarrow", false, (s) => {
     const side = s.quests.find((q) => q.mission?.kind === "side" && q.mission.giver)!;
     const main = s.quests.find((q) => q.mission?.kind === "story" && q.mission.giver)!;
     main.mission!.requires = [];
     side.mission!.requires = [];
-    if (side.mission!.giver === main.mission!.giver) side.mission!.giver = s.npcs.find((n) => !s.quests.some((q) => q.mission?.giver === n.id))!.id;
+    if (s.quests.some((q) => q !== side && q.mission?.giver === side.mission!.giver)) side.mission!.giver = s.npcs.find((n) => !s.quests.some((q) => q.mission?.giver === n.id))!.id;
     const [a, b] = [side.mission!.giver, main.mission!.giver];
     const far = s.npcs.find((n) => n.id !== a && n.id !== b && n.region !== s.npcs.find((x) => x.id === a)!.region)!;
     friend = far.id;
@@ -69,7 +69,8 @@ describe("people remember across an open world", () => {
 
   it("nobody travels with a player they hate", () => {
     const { g, friend } = game();
-    regardDeed(g, friend, "theft");
+    for (const q of g.d.quests) q.state = "done";
+    for (const deed of ["theft", "harm"] as const) regardDeed(g, friend, deed);
     expect(recruit(g, friend)).toBe(false);
     expect(run(g, 1).some((e) => e.t === "toast" && e.text.endsWith("will not come with you."))).toBe(true);
   });

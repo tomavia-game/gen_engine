@@ -64,6 +64,15 @@ describe("a game that shows the goal and hides the route", () => {
     expect(seen.open!.markers.map((m) => m.id)).toEqual(["shop"]);
   });
 
+  it("names who has the next job in an open world while no job is on, and still hides where the mark is", () => {
+    const { veil, s } = rig();
+    const state = stateOf(s, true);
+    const asks = { ...state, quests: [], guide: { ...state.guide!, instruction: "Talk to Osk at the Locks in Lowgate." } } as SimState;
+    const seen = veil.view(asks);
+    expect(seen.guide).toMatchObject({ instruction: "Talk to Osk at the Locks in Lowgate.", reason: "", target: null });
+    expect(waypointTarget(seen)).toBeNull();
+  });
+
   it.each(["full", "lean", "bare"] as const)("shows the goal and not the step on a %s screen", (density) => {
     const spec = { ...goalGame, meta: { ...goalGame.meta, text: { voice: "plain", density } } } as GameSpec;
     const d = new Director({ spec, now: () => 1000, learned: memoryLearned() });

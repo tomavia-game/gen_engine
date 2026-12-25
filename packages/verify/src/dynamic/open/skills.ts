@@ -4,6 +4,7 @@ import type { Goal } from "./types";
 import { fishable, tameGoal } from "./wild";
 import { exploreGoal } from "./explore";
 import { tailGoal } from "./tail";
+import { defendGoal, shapeGoal } from "./shapes";
 
 export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | null {
   const st = bot.state;
@@ -12,6 +13,8 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
   const s = bot.survival;
   const ex = exploreGoal(bot, o);
   if (ex) return ex;
+  const shaped = shapeGoal(bot, o) ?? defendGoal(bot, o);
+  if (shaped) return shaped;
   const buying = bot.shopping.some((p) => st.areaId.startsWith("int_") && bot.body.know.placements(p.npc, "npc").some((pl) => pl.area === st.areaId));
   if (s && !buying && (o.type === "gather" || o.type === "craft" || o.type === "build" || (o.type === "collect" && s.have(o.ref) < Math.max(1, o.n)))) {
     const out = bot.wayOut();

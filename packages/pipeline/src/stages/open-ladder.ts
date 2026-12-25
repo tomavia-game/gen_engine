@@ -15,6 +15,9 @@ import { blocking } from "./fixes";
 import { raceWords } from "./consistency";
 import { plainFinale, quietWorld } from "./open-optional";
 import { dropUnreachableEndings } from "../compile/open/endings";
+import { shapeFlags } from "@gen/spec";
+import { dropScarsFix, ideaPartOf, journeyFix, oneEndingFix } from "./idea-ladder";
+import { keepIdeaRefs } from "../compile/idea/refs";
 
 const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
 
@@ -96,6 +99,7 @@ const finish = (spec: GameSpec, plain: boolean, changes: string[]): GameSpec => 
     changes.push(...same, ...rw.changes);
   }
   pruneDangling(s, () => {});
+  if (s.shape || s.endings || s.scars) changes.push(...keepIdeaRefs(s));
   changes.push(...healCuts(s));
   settleFinale(s, { plain });
   return parseSpec(s);
@@ -205,6 +209,27 @@ function missionPlace(spec: GameSpec, q: Quest): string {
   return giver?.at || q.mission?.at || spec.open?.home || "";
 }
 
+const SHORT_DEFENCE = 20;
+
+function plainShape(spec: GameSpec): string | null {
+  const r = journeyFix.apply(spec);
+  if (!r.changes.length) return null;
+  Object.assign(spec, r.spec);
+  return `the last mission is told plainly: ${r.changes.join("; ")}`;
+}
+
+export function mendIdea(s: GameSpec, report: VerifyReport): string[] {
+  const parts = new Set(blocking(report).filter((i) => !i.code.startsWith("playtest.")).map(ideaPartOf));
+  const broken = blocking(report).filter((i) => i.code === "world.scar_breaks").flatMap((i) => s.regions[Number(/^regions\[(\d+)\]/.exec(i.path)?.[1])]?.id ?? []);
+  const out: string[] = [];
+  for (const [part, step] of [["scars", dropScarsFix(broken)], ["shape", journeyFix], ["endings", oneEndingFix]] as const) {
+    if (!parts.has(part)) continue;
+    const r = step.apply(s);
+    if (r.changes.length) (Object.assign(s, r.spec), out.push(...r.changes));
+  }
+  return out;
+}
+
 function simplify(spec: GameSpec, q: Quest, k: number, lost = true): string | null {
   const st = q.stages[k]!;
   const o = st.objective;
@@ -312,6 +337,23 @@ function simplify(spec: GameSpec, q: Quest, k: number, lost = true): string | nu
         }
       }
       break;
+    case "choice":
+      if (shapeFlags(spec).includes(o.ref)) return plainShape(spec);
+      break;
+    case "defend":
+    case "survive":
+      if (o.type === "defend" && o.n > SHORT_DEFENCE) {
+        const was = o.n;
+        o.n = Math.max(SHORT_DEFENCE, Math.floor(o.n / 2));
+        return `defend ${o.ref} ${was} -> ${o.n} seconds`;
+      }
+      if (q.stages.length < 2) {
+        const at = spec.objects.find((x) => x.id === o.ref)?.at || missionPlace(spec, q);
+        if (!at) break;
+        Object.assign(o, { type: "reach", ref: at, to: "", n: 1 });
+        return `${o.type} became a walk to ${at}`;
+      }
+      break;
     default:
       break;
   }
@@ -347,7 +389,7 @@ function usedLater(spec: GameSpec, item: string): boolean {
   return spec.quests.some((q) => q.stages.some((st) => st.objective.type !== "gather" && st.objective.type !== "craft" && st.objective.ref === item));
 }
 
-const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive", "destroy", "chase", "race", "escort", "steal", "tail", "tame", "discover", "job", "buy"]);
+const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive", "destroy", "chase", "race", "escort", "steal", "tail", "tame", "discover", "job", "buy", "defend", "survive", "choice"]);
 
 export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
   const out: string[] = [];
@@ -440,6 +482,8 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
     const order = ["none", "soften", "simplify", "boss", "cut_side", "quiet", "plain", "cut_story"];
     if (order.indexOf(k) > order.indexOf(kind)) kind = k;
   };
+  const mended = mendIdea(s, report);
+  if (mended.length) changes.push(...mended), set("simplify");
   const before = new Map(s.quests.map((q) => [q.id, q.stages.length]));
   const dropped = dropUnplayed(s, report);
   if (dropped.length) changes.push(...dropped), set("simplify");
@@ -658,7 +702,7 @@ export function stripStatic(s: GameSpec, report: VerifyReport): string[] {
 
 export function stripStep(spec: GameSpec, report: VerifyReport): OpenStep {
   const s = clone(spec);
-  const changes = stripStatic(s, report);
+  const changes = [...mendIdea(s, report), ...stripStatic(s, report)];
   if (!changes.length) return { spec, changes, kind: "none" };
   return { spec: finish(s, false, changes), changes, kind: "strip" };
 }

@@ -1,4 +1,4 @@
-import type { Action, GameSpec } from "@gen/spec";
+import { shapeFlags, type Action, type GameSpec } from "@gen/spec";
 import type { Ctx } from "../context";
 import type { MissionPlan } from "./plan";
 
@@ -8,7 +8,7 @@ const actionsOf = (q: GameSpec["quests"][number]): Action[] => [...q.rewards, ..
 
 export function checkPlanSources(ctx: Ctx, spec: GameSpec, plan: MissionPlan): void {
   if (!plan.won) return;
-  const flagFree = new Set<string>();
+  const flagFree = new Set<string>(shapeFlags(spec));
   for (const o of spec.objects) if (o.flag && FLAG_OBJECTS.has(o.type)) flagFree.add(o.flag);
   for (const d of spec.dialogues) for (const n of d.nodes) for (const a of [...n.do, ...n.choices.flatMap((c) => c.do)]) if (a.do === "set_flag") flagFree.add(a.ref);
   for (const r of spec.rules) for (const a of r.do) if (a.do === "set_flag") flagFree.add(a.ref);

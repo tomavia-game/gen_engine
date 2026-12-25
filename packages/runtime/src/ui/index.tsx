@@ -173,18 +173,32 @@ function useMapHold(spec: GameSpec, store: HudStore): void {
   useEffect(() => {
     if (spec.meta.guidance !== "goal" || !spec.open) return;
     let timer = 0;
-    const release = () => window.clearTimeout(timer);
+    let since = -1;
+    const isMap = (e: KeyboardEvent) => boundInputs(controlKind(spec), "keyboard", "map").includes(e.code);
+    const answer = () => {
+      window.clearTimeout(timer);
+      if (since < 0) return;
+      since = -1;
+      store.ask?.();
+    };
     const down = (e: KeyboardEvent) => {
-      if (e.repeat || !boundInputs(controlKind(spec), "keyboard", "map").includes(e.code) || isTextEntry(document.activeElement)) return;
-      release();
-      timer = window.setTimeout(() => store.ask?.(), BACK_HOLD_MS);
+      if (e.repeat || !isMap(e) || isTextEntry(document.activeElement)) return;
+      window.clearTimeout(timer);
+      since = e.timeStamp;
+      timer = window.setTimeout(answer, BACK_HOLD_MS);
+    };
+    const up = (e: KeyboardEvent) => {
+      if (!isMap(e)) return;
+      if (since >= 0 && e.timeStamp - since >= BACK_HOLD_MS) return answer();
+      window.clearTimeout(timer);
+      since = -1;
     };
     window.addEventListener("keydown", down, true);
-    window.addEventListener("keyup", release, true);
+    window.addEventListener("keyup", up, true);
     return () => {
-      release();
+      window.clearTimeout(timer);
       window.removeEventListener("keydown", down, true);
-      window.removeEventListener("keyup", release, true);
+      window.removeEventListener("keyup", up, true);
     };
   }, [spec, store]);
 }

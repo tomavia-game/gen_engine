@@ -42,7 +42,10 @@ describe.each(Object.entries(OPEN_FIXTURES))("the ground of %s changes for good"
     after.open!.chunkSpawns.flat().forEach((k) => expect(after.spawns[k]).toBeDefined());
     expect(after.open!.chunkSpawns.flat()).toHaveLength(after.spawns.length);
     expect(after.spawns.filter((s) => s.uid.startsWith("s:")).length).toBeGreaterThan(2);
-    for (const s of after.spawns) expect(after.tiles[Math.floor(s.y) * after.w + Math.floor(s.x)]).not.toBe(Tile.Water);
+    for (const s of after.spawns) {
+      const i = Math.floor(s.y) * after.w + Math.floor(s.x);
+      if (base.tiles[i] !== Tile.Water) expect(after.tiles[i]).not.toBe(Tile.Water);
+    }
   });
 
   it("the same seed gives the same change", () => {

@@ -13,6 +13,15 @@ export interface ShapeHost {
   fire(s: S, t: { on: string; ref?: string }): S[];
 }
 
+const askedFor = (e: ShapeHost, s: S, ...flags: string[]): boolean =>
+  !e.m.spec.open || e.m.spec.quests.some((q) => {
+    const o = q.stages[s.quests.get(q.id) ?? q.stages.length]?.objective;
+    return o?.type === "choice" && flags.includes(o.ref);
+  });
+
+const regionOf = (spec: GameSpec, place: string): string =>
+  spec.open ? spec.regions.find((r) => r.id === place || r.landmarks.some((l) => l.id === place))?.id ?? place : place;
+
 type Step = (x: S) => S[];
 type Branch = { label: string; run: Step };
 
@@ -24,12 +33,12 @@ const done = (id: string) => `clock:${id}`;
 function heistEager(e: ShapeHost, s: S, h: HeistShape): Step | null {
   for (const i of h.intel) if (!s.flags.has(heistKnowFlag(i.id)) && s.regions.has(i.region)) return flagged(e, [heistKnowFlag(i.id)], i.do);
   if (s.flags.has(SHAPE_FLAG.heistWay) && !s.flags.has(SHAPE_FLAG.heistTrouble) && s.count(h.target)) return flagged(e, [SHAPE_FLAG.heistTrouble], h.trouble.do);
-  if (s.flags.has(SHAPE_FLAG.heistTrouble) && !s.flags.has(SHAPE_FLAG.heistOut) && s.regions.has(h.out)) return flagged(e, [SHAPE_FLAG.heistOut]);
+  if (s.flags.has(SHAPE_FLAG.heistTrouble) && !s.flags.has(SHAPE_FLAG.heistOut) && s.regions.has(regionOf(e.m.spec, h.out))) return flagged(e, [SHAPE_FLAG.heistOut]);
   return null;
 }
 
 function heistBranches(e: ShapeHost, s: S, h: HeistShape): Branch[] {
-  if (s.flags.has(SHAPE_FLAG.heistWay)) return [];
+  if (s.flags.has(SHAPE_FLAG.heistWay) || !askedFor(e, s, SHAPE_FLAG.heistWay)) return [];
   return h.approaches.filter((a) => !a.item || s.count(a.item)).map((a) => ({
     label: `choose the way in ${a.id}`,
     run: (x: S) => flagged(e, [heistOpenFlag(a.id), heistWayFlag(a.id), SHAPE_FLAG.heistWay], a.do)(x).flatMap((y) => e.enter(y, h.place)),
@@ -96,7 +105,7 @@ function caseEager(e: ShapeHost, s: S, c: CaseShape): Step | null {
 
 function caseBranches(e: ShapeHost, s: S, c: CaseShape): Branch[] {
   const hearer = e.m.ix.npcs.get(c.hearer);
-  if (!s.flags.has(SHAPE_FLAG.caseReady) || s.flags.has(SHAPE_FLAG.caseNamed) || !hearer || !s.regions.has(hearer.region)) return [];
+  if (!s.flags.has(SHAPE_FLAG.caseReady) || s.flags.has(SHAPE_FLAG.caseNamed) || !hearer || !s.regions.has(hearer.region) || !askedFor(e, s, SHAPE_FLAG.caseReady, SHAPE_FLAG.caseNamed)) return [];
   return c.suspects.map((id) => ({
     label: `name ${id}`,
     run: flagged(e, [caseNamedFlag(id), ...(id === c.culprit ? [SHAPE_FLAG.caseRight] : []), SHAPE_FLAG.caseNamed]),
@@ -120,7 +129,7 @@ export function shapeBranches(e: ShapeHost, s: S): Branch[] {
   const mystery = caseOf(e.m.spec);
   if (mystery) return caseBranches(e, s, mystery);
   const hold = holdOf(e.m.spec);
-  if (!hold || s.flags.has(SHAPE_FLAG.holdDone) || !s.regions.has(hold.region)) return [];
+  if (!hold || s.flags.has(SHAPE_FLAG.holdDone) || !s.regions.has(hold.region) || !askedFor(e, s, SHAPE_FLAG.holdDone)) return [];
   const round = s.vars.get(HOLD_ROUND_VAR) ?? 1;
   if (round >= hold.rounds) return [{ label: "hold out through the last attack", run: flagged(e, [SHAPE_FLAG.holdDone]) }];
   return [{ label: `hold out through attack ${round}`, run: (x) => { x.vars.set(HOLD_ROUND_VAR, round + 1); return [x]; } }];

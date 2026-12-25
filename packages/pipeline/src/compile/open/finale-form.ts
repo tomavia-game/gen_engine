@@ -59,7 +59,7 @@ function raceStage(w: FormWorld, q: Quest): QuestStage | null {
 }
 
 function theftStages(w: FormWorld): QuestStage[] {
-  const wheels = w.spec.vehicles.filter((v) => !v.siren && v.kind !== "boat").sort((a, b) => b.price - a.price || a.id.localeCompare(b.id))[0];
+  const wheels = w.spec.vehicles.filter((v) => !v.siren && v.kind !== "boat" && v.kind !== "mount").sort((a, b) => b.price - a.price || a.id.localeCompare(b.id))[0];
   if (wheels) return [stage(`Steal the ${wheels.name} and bring it to ${homeName(w)}`, "steal", wheels.id, w.home)];
   const thing = w.spec.items.find((i) => i.kind === "quest" && !w.spec.npcs.some((n) => n.shop.some((s) => s.item === i.id)));
   const p = farthest(w, "");

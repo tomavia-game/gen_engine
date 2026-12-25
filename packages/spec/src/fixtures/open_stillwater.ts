@@ -6,7 +6,7 @@ export const openStillwater: z.input<typeof GameSpec> = {
   meta: {
     title: "The Savings of Stillwater", tagline: "The bank closed its doors with everybody's money inside.",
     synopsis: "Castell Bank shut on Friday with the savings of four streets behind its doors. Nell Arkwright fixes roofs. She knows three ways into any building in town.",
-    seed: 4411, view: "top", render: "3d", tone: "plain, dry and warm", minutes: 15, difficulty: "standard", sim: 4, gen: 3,
+    seed: 4411, view: "top", render: "3d", guidance: "goal", tone: "plain, dry and warm", minutes: 15, difficulty: "standard", sim: 4, gen: 3,
   },
   brief: { loop: "Learn how the bank works, pick a way in, get the money out.", fantasy: "The roofer who robs a bank back.", twist: "What people tell you empties the halls you walk through.", checklist: [] },
   look: { treatment: "painted", uiTheme: "minimal", sfxKit: "soft", health: "bar", music: { title: "tense", explore: "mechanical", combat: "frantic", boss: "epic" } },

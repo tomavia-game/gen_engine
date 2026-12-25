@@ -8,8 +8,9 @@ type Stage = Quest["stages"][number];
 const stage = (text: string, type: Stage["objective"]["type"], ref: string, n = 1): Stage => ({ text: clip(text, 80), objective: { type, ref, to: "", n }, then: [] });
 const nameIn = (xs: readonly { id: string; name: string }[], id: string) => xs.find((x) => x.id === id)?.name ?? id;
 const LEAD = 3;
+const HOLD_SECONDS = 40;
 
-function journeySteps(shape: NonNullable<GameSpec["shape"]>, authored: readonly Stage[], w: Pick<GameSpec, "regions" | "npcs" | "items">): Stage[] | null {
+function journeySteps(shape: NonNullable<GameSpec["shape"]>, authored: readonly Stage[], w: Told): Stage[] | null {
   const lead = (stop: (s: Stage) => boolean) => {
     const at = authored.findIndex(stop);
     return (at < 0 ? [...authored] : authored.slice(0, at)).filter((s) => s.objective.type !== "defeat").slice(0, LEAD);
@@ -32,6 +33,10 @@ function journeySteps(shape: NonNullable<GameSpec["shape"]>, authored: readonly 
       stage(`Tell ${nameIn(w.npcs, shape.hearer)} who did it`, "talk", shape.hearer),
     ];
   }
+  if (shape.kind === "hold" && w.open) return [
+    stage(`Get to ${nameIn(w.regions, shape.region)}`, "reach", shape.region),
+    stage(`Protect ${nameIn(w.objects, shape.heart)}`, "defend", shape.heart, HOLD_SECONDS),
+  ];
   if (shape.kind === "hold") {
     return [
       ...lead((s) => s.objective.type === "survive" || s.objective.type === "defend"),
@@ -42,12 +47,12 @@ function journeySteps(shape: NonNullable<GameSpec["shape"]>, authored: readonly 
   return null;
 }
 
-type Told = Pick<GameSpec, "quests" | "win" | "regions" | "npcs" | "items" | "objects" | "bosses" | "enemies">;
+type Told = Pick<GameSpec, "quests" | "win" | "regions" | "npcs" | "items" | "objects" | "bosses" | "enemies" | "open">;
 const lives = (s: Told, ref: string) => !ref || [s.regions, s.npcs, s.items, s.objects, s.bosses, s.enemies].some((xs) => xs.some((x) => x.id === ref)) || s.regions.some((r) => r.landmarks.some((l) => l.id === ref));
 
 export function plainQuest(s: Told, shape: GameSpec["shape"]): void {
   const main = s.quests.find((q) => q.id === s.win.ref && q.main) ?? s.quests.find((q) => q.main);
-  if (!shape || shape.kind === "journey" || !main) return;
+  if (!shape || shape.kind === "journey" || !main || (shape.kind === "clock" && s.open)) return;
   const flags = new Set(shapeFlags({ shape }));
   const kept = main.stages.filter((x) => !(x.objective.type === "choice" && flags.has(x.objective.ref)));
   const last = s.regions[s.regions.length - 1]!;

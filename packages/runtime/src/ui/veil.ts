@@ -119,8 +119,9 @@ export class RouteVeil {
     if (!this.on || this.level === 2) return state;
     const main = this.leading(state);
     const target = state.guide?.target ?? main?.target ?? null;
+    const between = !!state.open && !state.quests.some((q) => q.state === "active");
     const guide: GuideView | null = state.guide && {
-      instruction: this.goalOf(main),
+      instruction: between ? state.guide.instruction : this.goalOf(main),
       reason: this.level === 1 ? this.toward(state) : "",
       target: null,
       ...(state.guide.progress ? { progress: state.guide.progress } : {}),

@@ -3,6 +3,8 @@ import type { Ctx } from "../context";
 import { fromMission } from "./keys";
 import { forEachActionList } from "../view";
 
+export const openEndings = (spec: GameSpec): readonly { id: string; if: Cond[] }[] => spec.endings ?? spec.open?.story?.endings ?? [];
+const endingsPath = (spec: GameSpec) => (spec.endings ? "endings" : "open.story.endings");
 const storyKind = (k: string | undefined) => k === "story" || k === "finale";
 const FOLLOW = 12;
 
@@ -109,7 +111,7 @@ export interface EndingReach {
 }
 
 export function unreachableEndings(spec: GameSpec): EndingReach[] {
-  const endings = spec.open?.story?.endings ?? [];
+  const endings = openEndings(spec);
   if (!endings.length) return [];
   const setters = choiceSetters(spec);
   const other = otherSetters(spec);
@@ -131,7 +133,7 @@ export interface ForcedEnding {
 }
 
 export function forcedEndings(spec: GameSpec): ForcedEnding[] {
-  const endings = spec.open?.story?.endings ?? [];
+  const endings = openEndings(spec);
   if (endings.length < 2) return [];
   const asked = choiceSetters(spec);
   const reads = (conds: Cond[]) => conds.some((c) => c.test === "flag" && asked.has(c.ref));
@@ -206,7 +208,7 @@ export function checkEndingReach(ctx: Ctx): void {
   checkForcedEndings(ctx);
   for (const r of unreachableEndings(spec)) {
     const where = r.sites.length ? ` It is set only in ${r.sites.map((s) => `${s.dialogue} (${s.node})`).join(", ")}, which no story mission makes the player go through before the end.` : " Nothing sets it.";
-    ctx.add("open.ending_unreachable", `open.story.endings[${r.index}].if`,
+    ctx.add("open.ending_unreachable", `${endingsPath(spec)}[${r.index}].if`,
       `The ending ${r.ending} waits on ${r.unmet.join(" and ")}, which the player is never asked to choose before the story ends, so it can never show.${where}`,
       `Make the choice a stage of a story mission before the finale's last stage: a choice stage on a flag every option sets, or a talk with the person whose dialogue, while that mission runs, opens on the choice.`);
   }

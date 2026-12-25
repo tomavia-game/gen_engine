@@ -881,8 +881,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
   if (openFinale) finaleOnlyWins(quests, fix);
-  const world: IdeaWorld = { start, player, regions, items, npcs, objects, enemies, bosses, quests, rules, dialogues, win: { kind: winKind, ref: winRef, n: winN, text: "" }, meta: { view, title: str(brief.title) } };
-  const idea = a.idea ? buildIdea(a.idea, world, ctx, { open: !!oc }, fix) : null;
+  const world: IdeaWorld = { start, player, regions, items, npcs, objects, enemies, bosses, quests, rules, dialogues, win: { kind: winKind, ref: winRef, n: winN, text: "" }, meta: { view, title: str(brief.title) }, ...(ow ? { open: ow.open } : {}) };
+  const idea = a.idea ? buildIdea(a.idea, world, ctx, fix) : null;
   if (idea) (winKind = world.win.kind), (winRef = world.win.ref), (winN = world.win.n);
 
   const started = new Set<string>();

@@ -36,6 +36,8 @@ export type FinaleForm = keyof typeof FINALE_FORMS;
 export const FINALE_FORM_IDS = Object.keys(FINALE_FORMS) as FinaleForm[];
 export const isFinaleForm = (x: string): x is FinaleForm => Object.hasOwn(FINALE_FORMS, x);
 
+const provedForm = (family: OpenFamily, form: FinaleForm): FinaleForm => ((form === "race" || form === "theft") && family !== "city" ? "escape" : form);
+
 export interface OpenPlan {
   districts: number;
   acts: number[];
@@ -104,7 +106,7 @@ export function dealOpenPlan(ctx: OpenPlanContext): OpenPlan {
   const between = ([lo, hi]: readonly [number, number]) => lo + deal(hi - lo + 1);
   const total = between(missions);
   const forms = FINALE_FORM_IDS.filter((f) => ctx.fights || (f !== "fight" && f !== "defence"));
-  const finale = forms[deal(forms.length)]!;
+  const finale = provedForm(ctx.family, forms[deal(forms.length)]!);
   const leads = LEADS[ctx.family === "both" ? "survival" : ctx.family].map((l) => l.filter((t) => ctx.fights || !FIGHTING.has(t)));
   return {
     districts: between(districts), acts: actsOf(total, clamp(1 + deal(4), Math.ceil(total / OPEN_PLAN.perAct.max), Math.min(OPEN_PLAN.acts.max, Math.floor(total / 2))), deal),
@@ -126,7 +128,8 @@ export function settleOpenPlan(wish: OpenPlanWish | null | undefined, ctx: OpenP
   if (!wish) return dealt;
   const acts = trimActs(wish.acts ?? []);
   const asked = wish.finale && isFinaleForm(wish.finale) ? wish.finale : wish.boss ? "fight" : dealt.finale;
-  const finale = !ctx.fights && (asked === "fight" || asked === "defence") ? (dealt.finale === "fight" ? "race" : dealt.finale) : asked;
+  const wanted = !ctx.fights && (asked === "fight" || asked === "defence") ? (dealt.finale === "fight" ? "race" : dealt.finale) : asked;
+  const finale = provedForm(ctx.family, wanted);
   const lead = [...new Set(wish.lead ?? [])].filter((t) => ctx.fights || !FIGHTING.has(t)).slice(0, OPEN_PLAN.lead) as ObjectiveType[];
   return {
     districts: wish.districts ? clamp(wish.districts, OPEN_PLAN.districts.min, OPEN_PLAN.districts.max) : dealt.districts,

@@ -6,7 +6,7 @@ export const openHighfold: z.input<typeof GameSpec> = {
   meta: {
     title: "The Highfold Pass", tagline: "Everybody is coming up the road, and so is what is behind them.",
     synopsis: "The valley burned in one night. The people who got out are walking up to Highfold Pass, and the riders who lit the fires are walking behind them. Somebody has to keep the pass fire burning until they are through.",
-    seed: 5150, view: "top", render: "3d", tone: "cold, plain and tired", minutes: 14, difficulty: "standard", sim: 4, gen: 3,
+    seed: 5150, view: "top", render: "3d", guidance: "goal", tone: "cold, plain and tired", minutes: 14, difficulty: "standard", sim: 4, gen: 3,
   },
   brief: { loop: "Fetch who and what you can, then stand at the pass.", fantasy: "The last one at the gate.", twist: "What you brought up the hill is what you defend it with.", checklist: [] },
   look: { treatment: "painted", uiTheme: "minimal", sfxKit: "soft", health: "bar", music: { title: "serene", explore: "serene", combat: "tense", boss: "epic" } },
@@ -35,7 +35,6 @@ export const openHighfold: z.input<typeof GameSpec> = {
   items: [
     { id: "beam", name: "Beam", kind: "quest", look: { tags: "squared timber beam" } },
     { id: "pass_horn", name: "Pass Horn", kind: "quest", look: { tags: "long brass horn" } },
-    { id: "bandage", name: "Bandage", kind: "consumable", look: { tags: "roll of white bandage" }, n: 50 },
   ],
   objects: [
     { id: "pass_fire", type: "pylon", name: "Pass Fire", region: "highfold_gate", at: "fire_ring" },
@@ -70,7 +69,7 @@ export const openHighfold: z.input<typeof GameSpec> = {
         { id: "old_toll", name: "Old Toll House", tags: "roofless toll house beside a mountain road", poi: "ruin" },
         { id: "horn_rock", name: "Horn Rock", tags: "flat rock over the valley", poi: "landmark" },
       ],
-      connections: [{ to: "ford_meadow" }, { to: "highfold_gate" }], district: { style: "highlands", density: 3 },
+      connections: [{ to: "ford_meadow" }, { to: "highfold_gate", gate: { kind: "quest", ref: "h2_horn" } }], district: { style: "highlands", density: 3 },
     },
     {
       id: "highfold_gate", name: "The Pass Gate", biome: "mountain", layout: "top_arena", size: "S", difficulty: 3, palette: "misty_morning", lighting: "dusk",
@@ -85,7 +84,7 @@ export const openHighfold: z.input<typeof GameSpec> = {
     {
       id: "h1_ebbe", title: "Forty and One Road", desc: "Ebbe will not leave the inn until she knows the road is open.", main: true,
       stages: [
-        { text: "Look down the valley from the Watch Oak", objective: { type: "reach", ref: "watch_oak" } },
+        { text: "Go up to the Watch Oak and look down the valley", objective: { type: "reach", ref: "watch_oak" } },
         { text: "Tell Ebbe what you saw", objective: { type: "talk", ref: "ebbe" } },
       ],
       mission: { kind: "story", giver: "ebbe", act: 1 },
@@ -100,7 +99,7 @@ export const openHighfold: z.input<typeof GameSpec> = {
       mission: { kind: "story", giver: "ebbe", requires: [{ kind: "quest", ref: "h1_ebbe" }], act: 1 },
     },
     {
-      id: "h3_gate", title: "Until They Are Through", desc: "The last carts are an hour from the top. The riders are closer.", main: true,
+      id: "h3_gate", title: "Hold the Pass Gate", desc: "The last carts are an hour from the top. The riders are closer.", main: true,
       stages: [{ text: "Keep the Pass Fire standing through 3 attacks", objective: { type: "choice", ref: "hold_done" } }],
       mission: { kind: "finale", giver: "sorrel", requires: [{ kind: "quest", ref: "h2_horn" }], act: 1 },
     },

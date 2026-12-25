@@ -718,6 +718,7 @@ export const DISTRICT_SCARS = {
   lamps: { rebuilt: 24, occupied: 8 },
   bandDepth: 3,
   barrier: [8, 14],
+  clearing: [4, 8],
   edgeMin: 8,
   doorClear: 7,
   holders: 8,

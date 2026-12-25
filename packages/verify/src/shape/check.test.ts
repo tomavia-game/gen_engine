@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyShape, clockSpan, momentAt, type CaseShape, type ClockShape, type GameSpec, type HeistShape, type HoldShape } from "@gen/spec";
+import { OPEN_SHAPE_FIXTURES } from "@gen/spec/fixtures";
 import { shapeFixtures } from "@gen/spec/fixtures/shapes";
 import { CODES } from "../codes";
 import { staticCheck } from "../static";
@@ -119,6 +120,34 @@ describe("endings", () => {
   it("never hide behind one without conditions, and ask only for counts the game keeps", () => {
     const r = changed("hold_top", (s) => { s.endings = [s.endings![2]!, { ...s.endings![1]!, if: [{ test: "tally", ref: "jokes", op: "ge", n: 1 }] }]; });
     expect(left(r)).toEqual(expect.arrayContaining(["ending.never", "ending.tally"]));
+  });
+});
+
+describe("a shape in an open world", () => {
+  const open = (name: string, change: (spec: GameSpec) => void) => {
+    const spec = structuredClone(OPEN_SHAPE_FIXTURES[name]!);
+    change(spec);
+    const r = staticCheck(spec);
+    for (const i of r.issues) met.add(i.code);
+    return r;
+  };
+  it.each(Object.keys(OPEN_SHAPE_FIXTURES))("%s has no fault and can be finished", (name) => {
+    const { issues } = open(name, () => {});
+    expect(issues.filter((i) => i.severity === "error").map((i) => `${i.code} ${i.path}: ${i.message}`)).toEqual([]);
+  });
+  it("breaks into and holds a place with an edge, never a district", () => {
+    expect(left(open("open_stillwater", (s) => { heist(s).place = "bankside"; }))).toContain("shape.heist_place");
+    expect(left(open("open_highfold", (s) => { hold(s).region = "blackpine"; }))).toContain("shape.hold_place");
+  });
+  it("is the finale's own stages, with one list of endings", () => {
+    expect(left(open("open_highfold", (s) => { s.quests.find((q) => q.mission?.kind === "finale")!.mission!.kind = "story"; }))).toContain("shape.open_finale");
+    expect(left(open("open_highfold", (s) => { s.open!.story!.endings = [{ id: "old", title: "Old", text: "It is over.", if: [] }]; }))).toContain("ending.two_lists");
+  });
+  it("never repeats the day, which would take back finished missions", () => {
+    const r = open("open_stillwater", (s) => {
+      s.shape = { kind: "clock", mode: "loop", span: 3, keep: [], moments: [{ id: "tide", at: 30, name: "Tide", text: "The water is in the street.", saved: "", do: [] }, { id: "van", at: 60, name: "Van", text: "They have found the van.", saved: "", do: [] }] } as never;
+    });
+    expect(mended(r)).toContain("shape.clock_open");
   });
 });
 

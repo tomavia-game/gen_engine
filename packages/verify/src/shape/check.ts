@@ -8,6 +8,8 @@ import { errandTimes, itemRegions } from "./times";
 
 const STOPS = new Set(["wall", "turret", "trap"]);
 const costOf = (tier: number) => BUILD_COST[tier as 1 | 2 | 3 | 4 | 5];
+const shapeStageFlags = (kind: string): string[] =>
+  kind === "heist" ? [SHAPE_FLAG.heistWay, SHAPE_FLAG.heistOut] : kind === "case" ? [SHAPE_FLAG.caseReady, SHAPE_FLAG.caseNamed] : kind === "hold" ? [SHAPE_FLAG.holdDone] : [];
 const said = (n: number) => `${Math.round(n)} seconds`;
 
 function rightRegion(ctx: Ctx, holder: { region: string }, region: string | undefined, path: string, what: string): void {
@@ -67,7 +69,10 @@ function fixHeist(ctx: Ctx, h: HeistShape): void {
   });
 }
 
+const special = (spec: GameSpec, id: string) => spec.regions.some((r) => r.id === id && r.layout !== "top_open");
+
 function checkHeist(ctx: Ctx, h: HeistShape): void {
+  if (ctx.spec.open && !special(ctx.spec, h.place)) ctx.add("shape.heist_place", "shape.place", `${h.place} is a district, and the player can walk into a district from anywhere.`, "Break into a special region: layout top_dungeon or top_interior.");
   if (h.place === h.out) ctx.add("shape.heist_place", "shape.out", `The way out of ${h.place} leads to ${h.out} itself, so there is no getting out.`, "Name another region in out.");
   if (h.place === ctx.spec.start) ctx.add("shape.heist_place", "shape.place", `The player starts inside ${h.place}, the place to break into.`, "Start the game in a region outside it.");
   h.approaches.forEach((a, i) => {
@@ -83,8 +88,8 @@ function checkHeist(ctx: Ctx, h: HeistShape): void {
   });
 }
 
-function partFor(c: ClockShape, seconds: number): number {
-  return Math.ceil((seconds * CLOCK_PLAN.saveMargin * CLOCK_PLAN.parts) / clockSpan(c));
+function partFor(c: ClockShape, seconds: number, open: boolean): number {
+  return Math.ceil((seconds * CLOCK_PLAN.saveMargin * CLOCK_PLAN.parts) / clockSpan(c, open));
 }
 
 function daySeconds(spec: GameSpec, c: ClockShape): number {
@@ -101,24 +106,26 @@ function daySeconds(spec: GameSpec, c: ClockShape): number {
 }
 
 function fixClock(ctx: Ctx, c: ClockShape): void {
+  const open = !!ctx.spec.open;
   const time = errandTimes(ctx.spec);
   const trips = c.moments.map((m) => (m.saved ? time(m.saved, ctx.spec.start) : null));
   const day = c.mode === "loop" ? daySeconds(ctx.spec, c) * CLOCK_PLAN.dayMargin : 0;
   const longest = Math.max(day, ...trips.map((t) => (t ? t.seconds * CLOCK_PLAN.saveMargin : 0)));
   const was = c.span;
-  while (clockSpan(c) < longest && c.span < 5) c.span++;
+  while (clockSpan(c, open) < longest && c.span < 5) c.span++;
   if (c.span !== was) ctx.fixed("shape.clock_time", "shape.span", `What the player has to do takes about ${said(longest)} with some room, longer than span ${was}; raised to ${c.span}.`);
-  if (clockSpan(c) < longest) return;
+  if (clockSpan(c, open) < longest) return;
   c.moments.forEach((m, i) => {
     const t = trips[i];
-    if (!t || t.seconds * CLOCK_PLAN.saveMargin <= momentAt(c, m.at)) return;
-    const at = Math.min(CLOCK_PLAN.parts, partFor(c, t.seconds));
-    ctx.fixed("shape.clock_time", `shape.moments[${i}].at`, `${m.id} came after ${said(momentAt(c, m.at))}, but stopping it takes about ${said(t.seconds)}; moved from ${m.at} to ${at}.`);
+    if (!t || t.seconds * CLOCK_PLAN.saveMargin <= momentAt(c, m.at, open)) return;
+    const at = Math.min(CLOCK_PLAN.parts, partFor(c, t.seconds, open));
+    ctx.fixed("shape.clock_time", `shape.moments[${i}].at`, `${m.id} came after ${said(momentAt(c, m.at, open))}, but stopping it takes about ${said(t.seconds)}; moved from ${m.at} to ${at}.`);
     m.at = at;
   });
 }
 
 function checkClock(ctx: Ctx, c: ClockShape): void {
+  const open = !!ctx.spec.open;
   const set = new Set(flagUses(ctx.spec).sets.map((s) => s.flag));
   const time = errandTimes(ctx.spec);
   c.moments.forEach((m, i) => {
@@ -126,15 +133,16 @@ function checkClock(ctx: Ctx, c: ClockShape): void {
     const path = `shape.moments[${i}]`;
     if (!set.has(m.saved)) return void ctx.add("shape.clock_unsavable", `${path}.saved`, `${m.id} is stopped by flag ${m.saved}, which nothing sets.`, `Add { do: "set_flag", ref: "${m.saved}" } to what the player does to stop it, or leave saved empty.`);
     const t = time(m.saved, ctx.spec.start);
-    if (t && t.seconds * CLOCK_PLAN.saveMargin > momentAt(c, m.at)) {
-      ctx.add("shape.clock_time", `${path}.at`, `Stopping ${m.id} takes about ${said(t.seconds)}, and it comes after ${said(momentAt(c, m.at))} of the longest night there is.`, "Put what stops it nearer to the start.");
+    if (t && t.seconds * CLOCK_PLAN.saveMargin > momentAt(c, m.at, open)) {
+      ctx.add("shape.clock_time", `${path}.at`, `Stopping ${m.id} takes about ${said(t.seconds)}, and it comes after ${said(momentAt(c, m.at, open))} of the longest night there is.`, "Put what stops it nearer to the start.");
     }
   });
   if (!c.moments.some((m) => m.saved && set.has(m.saved))) ctx.add("shape.clock_unsavable", "shape.moments", "Nothing the player does stops any of the moments, so there is nothing to choose.", "Give at least two moments a saved flag that a choice or a switch sets.");
   if (c.mode !== "loop") return;
+  if (open) return void ctx.add("shape.clock_open", "shape.mode", "In an open world the clock runs once over the whole story; a day that repeats would take back finished missions.", 'Set mode to "once".');
   if (!c.keep.length) ctx.add("shape.clock_keep", "shape.keep", "The day repeats, but nothing the player learns is kept from one day to the next.", "Name in keep the flags for what people tell the player.");
   const day = daySeconds(ctx.spec, c);
-  if (day * CLOCK_PLAN.dayMargin > clockSpan(c)) ctx.add("shape.clock_time", "shape.span", `Stopping everything in one day takes about ${said(day)}, and the day lasts ${said(clockSpan(c))}.`, "Leave out a moment, or put them nearer to each other.");
+  if (day * CLOCK_PLAN.dayMargin > clockSpan(c, open)) ctx.add("shape.clock_time", "shape.span", `Stopping everything in one day takes about ${said(day)}, and the day lasts ${said(clockSpan(c, open))}.`, "Leave out a moment, or put them nearer to each other.");
 }
 
 function fixHold(ctx: Ctx, h: HoldShape): void {
@@ -157,12 +165,23 @@ function fixHold(ctx: Ctx, h: HoldShape): void {
 }
 
 function checkHold(ctx: Ctx, h: HoldShape): void {
+  if (ctx.spec.open && !special(ctx.spec, h.region)) ctx.add("shape.hold_place", "shape.region", `${h.region} is a district, which has no edge to hold.`, "Hold a special region with layout top_arena.");
   if (!ctx.spec.enemies.length) ctx.add("shape.hold_enemies", "enemies", "The game has no enemies, so nothing attacks.", "Add three enemies that differ, one of them tough.");
   const region = ctx.spec.regions.find((r) => r.id === h.region);
   if (ctx.spec.enemies.length && region && new Set(region.enemies.map((e) => e.enemy)).size < 2) {
     ctx.add("shape.hold_enemies", "shape.region", `${h.region} names fewer than two kinds of enemy, so every attack is the same.`, "Name three in its enemies, one of them tough.", "warn");
   }
   if (!h.builds.some((b) => STOPS.has(b.kind))) ctx.add("shape.hold_builds", "shape.builds", "Nothing the player can build stops or hurts an attacker.", "Add a wall, a turret or a trap.");
+}
+
+function checkOpenFinale(ctx: Ctx): void {
+  const { spec } = ctx;
+  if (!spec.open || !spec.shape || spec.shape.kind === "journey") return;
+  if (spec.open.story?.endings.length && spec.endings?.length) ctx.add("ending.two_lists", "open.story.endings", "The game has two lists of endings, and only the one at the top is read.", "Move every ending to endings and leave open.story.endings empty.");
+  const flags = new Set(shapeStageFlags(spec.shape.kind));
+  if (!flags.size) return;
+  const at = spec.quests.filter((q) => q.stages.some((s) => s.objective.type === "choice" && flags.has(s.objective.ref)));
+  if (at.length !== 1 || at[0]!.mission?.kind !== "finale") ctx.add("shape.open_finale", "shape.kind", `The ${spec.shape.kind} must be the finale's own stages, and ${at.length ? `it is in ${at.map((q) => q.id).join(", ")}` : "no mission has them"}.`, "Give the story one finale mission.");
 }
 
 function checkEndings(ctx: Ctx): void {
@@ -177,6 +196,10 @@ function checkEndings(ctx: Ctx): void {
 
 export function fixShape(ctx: Ctx): void {
   const { spec } = ctx;
+  if (spec.open && clockOf(spec)?.mode === "loop") {
+    clockOf(spec)!.mode = "once";
+    ctx.fixed("shape.clock_open", "shape.mode", "In an open world the clock runs once over the whole story; it no longer repeats.");
+  }
   const heist = heistOf(spec), clock = clockOf(spec), mystery = caseOf(spec), hold = holdOf(spec);
   if (heist) fixHeist(ctx, heist);
   if (clock) fixClock(ctx, clock);
@@ -191,5 +214,6 @@ export function checkShape(ctx: Ctx): void {
   if (clock) checkClock(ctx, clock);
   if (mystery) checkCase(ctx, mystery);
   if (hold) checkHold(ctx, hold);
+  checkOpenFinale(ctx);
   checkEndings(ctx);
 }
