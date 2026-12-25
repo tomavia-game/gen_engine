@@ -246,7 +246,7 @@ export class AssetLibrary {
     const k = `c|${key}`;
     const have = this.visuals.get(k);
     if (have) return have.texture;
-    const tex = Texture.from(make());
+    const tex = Texture.from(make(), true);
     this.owned.push(tex);
     this.visuals.set(k, { texture: tex, frames: {}, tiles: 1, facing: "none", tint: 0xffffff, scale: 1, placeholder: true, id: k });
     return tex;

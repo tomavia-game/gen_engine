@@ -221,7 +221,7 @@ export class DrawnLibrary extends AssetLibrary {
     if (!m) {
       const c = this.material(part, key.split(":")[1]!);
       if (!c) return null;
-      const tex = Texture.from(c);
+      const tex = Texture.from(c, true);
       tex.source.style.addressMode = "repeat";
       this.mats.set(id, (m = { tex, key }));
     }

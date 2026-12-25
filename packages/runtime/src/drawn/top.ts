@@ -57,7 +57,7 @@ export function buildDrawnTop(ctx: SceneCtx): DrawnTop {
   const casts = new CastLayer(t, look.indoor);
 
   const fill = (matter: Matter, color: string, seed: string, span = SPAN) => {
-    const tex = Texture.from(materialCanvas(t, matter, color, 1024, seed));
+    const tex = Texture.from(materialCanvas(t, matter, color, 1024, seed), true);
     tex.source.style.addressMode = "repeat";
     tex.source.autoGenerateMipmaps = true;
     own.push(tex);
@@ -195,7 +195,7 @@ function mottle(area: Area, t: Tones, own: Texture[]): Sprite {
     im.data[i + 3] = Math.min(1, Math.abs(n)) * (n > 0 ? 0.13 : t.family === "ink" ? 0.3 : 0.26) * 255;
   }
   g.putImageData(im, 0, 0);
-  const tex = Texture.from(c);
+  const tex = Texture.from(c, true);
   own.push(tex);
   const s = new Sprite(tex);
   s.width = area.w * T;
@@ -244,7 +244,7 @@ function scatter(ctx: SceneCtx, t: Tones, own: Texture[], floor: string, baseMat
   const { area, look } = ctx, out = new Container();
   const leafy = look.floorStyle === "grass" || look.capKind === "grass" || look.capKind === "moss" || look.capKind === "leaves";
   const art = DECALS.flatMap((k) => [0, 1].map((n) => {
-    const tex = Texture.from(decal(k === "tuft" && !leafy ? "stones" : k, n, t, floor, leafy));
+    const tex = Texture.from(decal(k === "tuft" && !leafy ? "stones" : k, n, t, floor, leafy), true);
     own.push(tex);
     return tex;
   }));
@@ -286,7 +286,7 @@ function water(area: Area, outer: Pt[], holes: Pt[][], col: string, glow: boolea
       g.stroke();
     }
   }
-  const tex = Texture.from(cv);
+  const tex = Texture.from(cv, true);
   tex.source.style.addressMode = "repeat";
   own.push(tex);
   const ts = new TilingSprite({ texture: tex, width: (x1 - x0) * T, height: (y1 - y0) * T });

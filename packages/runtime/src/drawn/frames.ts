@@ -103,7 +103,7 @@ export class Sheet implements DrawnRig {
       finish(g, cx, cy, fw, fh, t, d.kind === "figure" ? 0.7 : 1);
       if (t.family === "ink" && d.kind !== "figure" && fh > 90 && d.tiles > 1.4) hatchInto(g, cx, cy, fw, fh, t.dark, 0.5, "left", this.o.px / 96);
     });
-    const tex = Texture.from(c);
+    const tex = Texture.from(c, true);
     this.own(tex);
     const rig = rigFor(d);
     const mx = d.kind === "figure" ? rig.hip[0] : d.w / 2;

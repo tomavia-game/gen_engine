@@ -22,7 +22,7 @@ export class CellAtlas {
     let p = this.pages[this.pages.length - 1];
     if (!p || p.n >= PER * PER) {
       const [c, g] = makeCanvas(SIDE, SIDE);
-      const tex = Texture.from({ resource: c, autoGenerateMipmaps: true });
+      const tex = Texture.from({ resource: c, autoGenerateMipmaps: true }, true);
       this.pages.push((p = { g, tex, n: 0 }));
     }
     const x = (p.n % PER) * CELL, y = Math.floor(p.n / PER) * CELL;

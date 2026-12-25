@@ -241,7 +241,7 @@ function lowMap(area: Area, own: Texture[], color: string, alphaAt: (x: number, 
       im.data[i + 3] = Math.max(0, Math.min(1, alphaAt(Math.floor(x / Q), Math.floor(y / Q), (x + 0.5) / Q, (y + 0.5) / Q))) * 255;
     }
   g.putImageData(im, 0, 0);
-  const tex = Texture.from(c);
+  const tex = Texture.from(c, true);
   own.push(tex);
   const s = new Sprite(tex);
   s.width = area.w * T;
@@ -317,7 +317,7 @@ function pool(area: Area, layer: Container, animated: ((t: number) => void)[], o
   gr.addColorStop(1, fade(blend(color, t.dark, hot ? 0.5 : f === "minimal" ? 0.25 : 0.75), Math.min(1, a0 + 0.2)));
   g.fillStyle = gr;
   g.fillRect(0, 0, 4, 128);
-  const tex = Texture.from(c);
+  const tex = Texture.from(c, true);
   own.push(tex);
   const body = new Sprite(tex);
   body.position.set(x, y + (top ? 0.16 * T : 0));
@@ -327,7 +327,7 @@ function pool(area: Area, layer: Container, animated: ((t: number) => void)[], o
   if (!top) return;
   for (const [i, [amp, speed, alpha, dy]] of ([[5, 13, 1, 0], [4, -9, 0.6, 9]] as const).entries()) {
     if (f === "minimal" && i) continue;
-    const wt = Texture.from(waveArt(t, color, amp, hot, i === 1));
+    const wt = Texture.from(waveArt(t, color, amp, hot, i === 1), true);
     own.push(wt);
     const s = new TilingSprite({ texture: wt, width: w, height: 24 });
     s.position.set(x, y + dy);

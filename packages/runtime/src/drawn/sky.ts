@@ -37,7 +37,7 @@ export class DrawnSky {
     const bake = (pic: Pic, grain: number): Texture => {
       const c = picCanvas(pic, k);
       finish(c.getContext("2d")!, 0, 0, c.width, c.height, areaTones(ctx.spec, ctx.area), grain);
-      const t = Texture.from(c);
+      const t = Texture.from(c, true);
       this.own.push(t);
       return t;
     };

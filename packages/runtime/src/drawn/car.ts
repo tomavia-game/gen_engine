@@ -113,7 +113,8 @@ export function drawnVehicle(kind: string, color: number, siren: boolean, rider:
     b.box(fx - 0.03, ly, s * fw * 0.72 - 0.085, fx + 0.02, ly + 0.09, s * fw * 0.72 + 0.085, 0xfff3d2, GLOW.Head);
     b.box(bx - 0.02, ry, s * bw * 0.72 - 0.095, bx + 0.03, ry + 0.08, s * bw * 0.72 + 0.095, 0xb3202a, GLOW.Tail);
   }
-  return b.geometry().scale(DRAWN_VEHICLE, DRAWN_VEHICLE, DRAWN_VEHICLE);
+  const k = kind === "heavy" ? 1.2 : DRAWN_VEHICLE;
+  return b.geometry().scale(k, k, k);
 }
 
 function bike(color: number, siren: boolean, rider: boolean, family: ArtFamily): THREE.BufferGeometry {

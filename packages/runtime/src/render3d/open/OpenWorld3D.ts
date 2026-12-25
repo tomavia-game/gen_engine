@@ -163,6 +163,7 @@ export class OpenWorld3D {
       heights: this.heights,
       sky: this.skyVoid,
       layer: (id) => this.layers.layer(id),
+      roofLayer: (b) => (this.drawn ? this.layers.layer(`roof:${b.facade.startsWith("terrain:") ? b.facade.split(":")[1]! : area.biome}`) : null),
       tileAt: (i) => this.tileOv.get(i) ?? area.tiles[i]!,
       blockAt: (i) => this.blockOv.get(i) ?? area.open!.block[i] ?? 0,
       blockDef: (b) => this.blockDefs[b],
@@ -383,7 +384,8 @@ export class OpenWorld3D {
       const v = facadeVariant(b);
       const fb = biome(b.facade);
       add({ id: `facade:${b.facade}:${v}`, slot: b.facade, roles: ["facade"], repeatX: FACADE_REPEAT, make: (n) => facadeCanvas(n, n, fb, v, b.facade) }, (d, n) => d.facade(fb, v, b.facade, n));
-      add({ id: b.roof, slot: b.roof, roles: ["roof"], make: (n) => roofCanvas(n, b.roof, fb === "downtown" ? 0x55565a : fb === "harbor" ? 0x6a5a52 : 0x5e5450) }, (d, n) => d.roof(b.roof, fb, n));
+      if (drawn) add({ id: `roof:${fb}`, make: (n) => drawn.roof(`roof:${fb}`, fb, n) });
+      else add({ id: b.roof, slot: b.roof, roles: ["roof"], make: (n) => roofCanvas(n, b.roof, fb === "downtown" ? 0x55565a : fb === "harbor" ? 0x6a5a52 : 0x5e5450) });
     }
     for (const id of world.blocks ?? []) {
       const def = id ? spec.blocks?.find((b) => b.id === id) : undefined;
