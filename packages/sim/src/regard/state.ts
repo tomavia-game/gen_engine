@@ -26,6 +26,7 @@ export interface RegardData {
   words: Word[];
   taken: string[];
   helped: string[];
+  let?: string[];
 }
 
 export const REGARD_ID = "regard";
@@ -57,10 +58,22 @@ export function person(g: Game, id: string): Person {
 
 export const regardOfNpc = (g: Game, id: string): number => (regardOn(g.spec) ? data(g).people[id]?.n ?? 0 : 0);
 export const regardWord = (g: Game, id: string): Regard => regardOf(regardOfNpc(g, id));
+export const refuses = (g: Game, id: string): boolean => regardOn(g.spec) && regardWord(g, id) === "hates" && !isBound(g, id);
 export const isGone = (g: Game, id: string): boolean => regardOn(g.spec) && !!data(g).people[id]?.gone;
+
+const STORY = new Set(["story", "finale"]);
+
+function neededByOpenStory(g: Game, id: string): boolean {
+  return g.spec.quests.some((q) => {
+    const state = g.d.quests.find((x) => x.id === q.id)?.state ?? "inactive";
+    if (state === "done" || (state !== "active" && !STORY.has(q.mission?.kind ?? "story"))) return false;
+    return q.mission?.giver === id || q.stages.some((s) => s.objective.ref === id || s.objective.to === id);
+  });
+}
 
 export function isBound(g: Game, id: string): boolean {
   if (inPlot(g, id)) return true;
+  if (g.spec.open) return neededByOpenStory(g, id);
   return g.spec.quests.some((q) => {
     const state = g.d.quests.find((x) => x.id === q.id)?.state ?? "inactive";
     if (state === "done") return false;

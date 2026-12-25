@@ -5,7 +5,7 @@ import { ACTION_IMPLS, COND_IMPLS, TRIGGER_IMPLS } from "../logic";
 import { registerMechanic, type Greeting } from "../mechanics/systems";
 import { blows, deliveries, hear, killed, mess, questDone, theft, wordBroken } from "./deeds";
 import { GIFT_LINES, giftDue, giveGift, partingGift, standBy } from "./gifts";
-import { data, inPlot, isBound, isGone, move, npcOf, person, regardOfNpc, regardOn, regardWord, REGARD_ID } from "./state";
+import { data, inPlot, isBound, isGone, move, npcOf, person, regardOfNpc, refuses, regardOn, regardWord, REGARD_ID } from "./state";
 
 const marks = new WeakMap<Game, number>();
 
@@ -37,7 +37,7 @@ function greet(g: Game, id: string): Greeting | undefined {
   const p = person(g, id);
   const now = regardOf(p.n);
   const line = npc.memory?.lines.find((l) => l.regard === now)?.text ?? "";
-  if (now === "hates" && !isBound(g, id)) return { text: line || REFUSES, refuses: true };
+  if (refuses(g, id)) return { text: line || REFUSES, refuses: true };
   const gift = giftDue(g, id);
   const changed = p.greeted !== now;
   p.greeted = now;
@@ -86,7 +86,7 @@ registerMechanic({
     if (type === "enter_region") hear(g, ref);
     else if (type === "enemy_defeated") killed(g, ref);
     else if (type === "quest_done") questDone(g, ref);
-    else if (type === "mission_failed" || type === "mission_abandoned") wordBroken(g, ref);
+    else if (type === "mission_failed" || type === "mission_abandoned") wordBroken(g, ref, type === "mission_abandoned");
   },
   greet,
   price,
@@ -114,4 +114,4 @@ export function forgetAll(g: Game): void {
 
 export type { Regard };
 export { did as regardDeed } from "./deeds";
-export { isGone as npcGone, regardOfNpc, regardOn } from "./state";
+export { isGone as npcGone, refuses as npcRefuses, regardOfNpc, regardOn } from "./state";

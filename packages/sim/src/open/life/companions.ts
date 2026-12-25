@@ -10,6 +10,7 @@ import { steer } from "../../ai/helpers";
 import { ensureLive, onScreen, pin, unpin, walkable } from "../core";
 import { missions, stageDef } from "../missions/data";
 import { followOrRide, hostileTouch } from "../missions/escort";
+import { refuses as npcRefuses } from "../../regard/state";
 import { playerVehicle } from "../vehicles/player";
 import { life, type CompanionRec } from "./data";
 import { face, say } from "./say";
@@ -40,6 +41,10 @@ export function recruit(g: Game, npc: string): boolean {
   const d = life(g);
   if (d.comps.some((c) => c.npc === npc)) return false;
   if (d.comps.length >= 4) return false;
+  if (npcRefuses(g, npc)) {
+    g.emit({ t: "toast", text: `${npcName(g, npc)} will not come with you.` });
+    return false;
+  }
   const rec: CompanionRec = { npc, state: "follow", id: 0, hp: companionMaxHp(), downT: 0, cd: 0, wx: 0, wy: 0, lost: false };
   d.comps.push(rec);
   const e = resolve(g, rec);
@@ -242,8 +247,14 @@ function seatsFree(g: Game): number {
   return Math.max(0, (g.spec.vehicles?.find((x) => x.id === v.ref)?.seats ?? 2) - 1);
 }
 
+function walkOuts(g: Game): void {
+  if (!g.spec.npcs.some((n) => n.memory)) return;
+  for (const rec of [...life(g).comps]) if (npcRefuses(g, rec.npc) && calm(g)) dismiss(g, rec.npc);
+}
+
 export function tickCompanions(g: Game): void {
   if (!g.area.open || !g.d.ow?.life) return;
+  walkOuts(g);
   const d = life(g);
   if (!d.comps.length) return;
   const p = g.player;
