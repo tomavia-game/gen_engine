@@ -75,7 +75,7 @@ export class Weather {
   onLightning: (() => void) | null = null;
   private r = rng(1234);
 
-  constructor(private tex: SharedTextures, private palette: Palette, private look: BiomeLook, private quality: "low" | "high", private open: boolean) {
+  constructor(private tex: SharedTextures, private palette: Palette, private look: BiomeLook, private quality: "low" | "high", private open: boolean, private drawn = false) {
     this.over.blendMode = "add";
   }
 
@@ -88,6 +88,7 @@ export class Weather {
     this.ps = [];
     this.def = weatherDef(id, this.palette, this.look, this.open);
     if (!this.def) return;
+    if (this.drawn && id === "fog") Object.assign(this.def, { count: 12, alpha: [0.07, 0.15] });
     const d = this.def;
     const n = Math.round(d.count * (this.quality === "low" ? 0.4 : 1));
     for (let i = 0; i < n; i++) {

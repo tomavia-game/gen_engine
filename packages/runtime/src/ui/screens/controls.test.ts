@@ -54,7 +54,7 @@ describe("pause menu and the Controls button", () => {
 });
 
 describe("the power among the controls", () => {
-  const signed = { ...side, signature: { name: "Ceiling Walk", rule: "", power: "gravity_flip", use: "tap", limit: "cooldown" } } as unknown as GameSpec;
+  const signed = { ...side, signature: { name: "Ceiling Walk", rule: "", power: "gravity_flip", use: "tap", limit: "cooldown", twists: [], finale: "mastery", strength: 3 } } as unknown as GameSpec;
   const touch = (spec: GameSpec) => {
     const c = ctx(spec, undefined, "touch", { twinStick: false, touch: {} });
     return renderToStaticMarkup(createElement(HudContext.Provider, { value: { ...c, relevant: relevantButtons(spec, c.state.player) } }, createElement(TouchControls)));

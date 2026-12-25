@@ -35,6 +35,8 @@ export class Camera {
   hudBottom = 0;
   limit: CamBounds | null = null;
   zoom = 1;
+  weight = 1;
+  roll = 0;
   feel: FlatCameraFeel | null = null;
   private dip = 0;
   private cssW = 960;
@@ -96,7 +98,7 @@ export class Camera {
     this.lookX += (leadX - this.lookX) * kl;
     this.lookY += (leadY - this.lookY) * kl;
     let wantX = target.x + this.lookX;
-    let wantY = target.y + this.lookY - (side ? this.viewH * (0.12 + 0.1 * this.solidBelow) : 0.4);
+    let wantY = target.y + this.lookY - (side ? this.viewH * (0.12 + 0.1 * this.solidBelow) * this.weight : 0.4);
     const dx = wantX - this.x, dy = wantY - this.y;
     wantX = Math.abs(dx) > F.dead.x ? wantX - Math.sign(dx) * F.dead.x : this.x;
     wantY = Math.abs(dy) > F.dead.y ? wantY - Math.sign(dy) * F.dead.y : this.y;
@@ -123,6 +125,7 @@ export class Camera {
     this.sx = noise1(t, 1) * s * 0.55 * F.shake.amp;
     this.sy = noise1(t, 2) * s * 0.55 * F.shake.amp + this.dip;
     this.rot = noise1(t, 3) * s * 0.035 * F.shake.turn;
+    if (this.roll) this.rot += this.roll;
   }
 
   update(dt: number, target: { x: number; y: number }, vel: { x: number; y: number }, facing: number, grounded: boolean, bounds: CamBounds | null, dir = 0): void {
@@ -138,7 +141,7 @@ export class Camera {
     this.lookX += (leadX - this.lookX) * kl;
     this.lookY += (leadY - this.lookY) * kl;
     let wantX = target.x + this.lookX;
-    let wantY = target.y + this.lookY - (side ? this.viewH * (0.12 + 0.1 * this.solidBelow) : 0.4);
+    let wantY = target.y + this.lookY - (side ? this.viewH * (0.12 + 0.1 * this.solidBelow) * this.weight : 0.4);
     const dzX = side ? 1.2 : 0.9, dzY = side ? 1.6 : 0.9;
     const dx = wantX - this.x, dy = wantY - this.y;
     wantX = Math.abs(dx) > dzX ? wantX - Math.sign(dx) * dzX : this.x;
@@ -165,6 +168,7 @@ export class Camera {
     this.sx = noise1(t, 1) * s * 0.55;
     this.sy = noise1(t, 2) * s * 0.55;
     this.rot = noise1(t, 3) * s * 0.035;
+    if (this.roll) this.rot += this.roll;
   }
 
   floorPad(b: CamBounds): number {

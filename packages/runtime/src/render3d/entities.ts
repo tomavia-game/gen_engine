@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { BUILD_LOOK, Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
-import type { Palette } from "@gen/design";
+import type { Palette, Tones } from "@gen/design";
+import { isPowerShot, shotColor, shotVisual } from "../powers/shots";
 import { elementColor, hex, lighten, mix } from "../assets/color";
 import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt } from "../assets/placeholders";
@@ -59,6 +60,7 @@ export interface EntEnv {
   ringTex: THREE.Texture;
   markerTex: THREE.Texture;
   darkness: number;
+  tones: Tones;
   ground?: (x: number, y: number) => number;
   deck?: (x: number, y: number) => number | null;
 }
@@ -148,6 +150,7 @@ class Ent {
   luma = 0.5;
   lumaKey = "";
   share = 0;
+  heldAt = -1;
   actor: CardActor | null = null;
   x = 0; y = 0; z = 0;
 
@@ -186,7 +189,53 @@ class Ent {
   }
 }
 
+export class Shadow3 {
+  private card: { mesh: THREE.Mesh; mat: THREE.Material; u: CardUniforms };
+  private base = new THREE.Color();
+
+  constructor(geo: THREE.BufferGeometry, shared: SharedUniforms, map: THREE.Texture, tint: THREE.Color, group: THREE.Group) {
+    const m = makeBillboardMaterial({ map, shared, lean: 0.4, transparent: true, lit: false });
+    (m.mat as THREE.MeshBasicMaterial).fog = false;
+    this.base.copy(tint);
+    (m.mat as THREE.MeshBasicMaterial).color.copy(tint);
+    const mesh = new THREE.Mesh(geo, m.mat);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 6;
+    m.u.uFlashColor.value.copy(tint);
+    m.u.uFlash.value = 0.55;
+    this.card = { mesh, mat: m.mat, u: m.u };
+    group.add(mesh);
+  }
+
+  at(x: number, h: number, y: number): void {
+    this.card.mesh.position.set(x, h, y);
+  }
+
+  fade(a: number): void {
+    (this.card.mat as THREE.MeshBasicMaterial).opacity = a;
+    this.card.mesh.visible = a > 0.01;
+  }
+
+  dress(from: Entities3, id: number): void {
+    const l = from.lookOf(id);
+    if (!l) return;
+    (this.card.mat as THREE.MeshBasicMaterial).map = l.map;
+    this.card.mesh.scale.copy(l.scale);
+    this.card.u.aUvU.value.copy(l.u.aUvU.value);
+    this.card.u.aCardU.value.copy(l.u.aCardU.value);
+  }
+
+  dispose(): void {
+    this.card.mesh.removeFromParent();
+    this.card.mat.dispose();
+  }
+}
+
+const IN_SCENE: ReadonlySet<string> = new Set(["span", "power_source"]);
+const HELD = new THREE.Color(0xd8f2f8);
+
 export class Entities3 {
+  playerScale = 1;
   readonly group = new THREE.Group();
   private ents = new Map<number, Ent>();
   private geo = cardGeometry();
@@ -214,6 +263,19 @@ export class Entities3 {
     const g = this.ents.get(id);
     if (!g) return null;
     return { x: g.px + (g.cx - g.px) * alpha, y: g.py + (g.cy - g.py) * alpha, z: g.pz + (g.cz - g.pz) * alpha };
+  }
+
+  lookOf(id: number): { map: THREE.Texture; scale: THREE.Vector3; u: CardUniforms } | null {
+    const g = this.ents.get(id), map = g && (g.mat as THREE.MeshLambertMaterial).map;
+    return g && map ? { map, scale: g.mesh.scale, u: g.u } : null;
+  }
+
+  shadowOf(id: number, tint: THREE.Color): Shadow3 | null {
+    const l = this.lookOf(id);
+    if (!l) return null;
+    const s = new Shadow3(this.geo, this.env.shared, l.map, tint, this.group);
+    s.dress(this, id);
+    return s;
   }
 
   footZ(id: number): number | null {
@@ -291,7 +353,9 @@ export class Entities3 {
         g.cz = e.z;
         g.tick = tick;
       }
-      this.draw(g, e, alpha, dt);
+      if (e.kind === "object" && IN_SCENE.has(e.variant)) g.mesh.visible = false;
+      else if (e.flags & Flag.Stopped) this.drawHeld(g, e, alpha);
+      else (g.heldAt = -1), this.draw(g, e, alpha, dt);
     }
     for (const [id, g] of this.ents) {
       if (g.seen) continue;
@@ -376,6 +440,17 @@ export class Entities3 {
     return { mesh: g.aura, u: g.auraU! };
   }
 
+  private drawHeld(g: Ent, e: EntityView, alpha: number): void {
+    if (g.heldAt < 0) g.heldAt = this.time;
+    const now = this.time;
+    this.time = g.heldAt;
+    this.draw(g, e, alpha, 0);
+    this.time = now;
+    if (e.kind === "projectile") return;
+    g.u.uFlashColor.value.copy(HELD);
+    g.u.uFlash.value = 0.4;
+  }
+
   private draw(g: Ent, e: EntityView, alpha: number, dt: number): void {
     const env = this.env;
     const x = g.px + (g.cx - g.px) * alpha;
@@ -437,6 +512,7 @@ export class Entities3 {
       hh = v.tiles * v.scale * (e.scale || 1);
       ww = (hh * f.w) / f.h;
     }
+    if (e.kind === "player") (hh *= this.playerScale), (ww *= this.playerScale);
     const flip = vf ? (useDirs ? vf.flip && vf.index > 0 && vf.index < 4 : v.facing === "right" && vf.flip) : v.facing === "right" && e.facing < 0;
 
     const speed = Math.hypot(e.vx, e.vy);
@@ -699,11 +775,17 @@ export class Entities3 {
 
   private drawProjectile(g: Ent, e: EntityView, x: number, y: number, z: number, dt: number): void {
     const env = this.env;
-    const col = elementColor(e.variant, hex(env.palette.accent));
+    const own = isPowerShot(e.variant), held = (e.flags & Flag.Stopped) !== 0;
+    const col = own ? hex(shotColor(e.variant, env.tones)) : elementColor(e.variant, hex(env.palette.accent));
     const hostile = (e.flags & Flag.Hostile) !== 0;
-    const c = hostile ? mix(col, hex(env.palette.accent), 0.35) : col;
+    const c = own ? col : hostile ? mix(col, hex(env.palette.accent), 0.35) : col;
     const size = Math.max(0.3, Math.max(e.w, e.h)) * (e.scale || 1);
     const h = z + 0.55;
+    if (own && g.visualKey !== `shot:${held}`) {
+      g.visual = shotVisual(env.lib, env.tones, e.variant, held);
+      g.frames = env.tex.frames(g.visual, `shot:${e.variant}:${held}`);
+      g.visualKey = `shot:${held}`;
+    }
     if (!g.visualKey) {
       g.visualKey = "proj";
       const v = env.lib.has(`proj:${e.ref}`) ? env.lib.visual(`proj:${e.ref}`, "ph:proj", () => itemArt("orb", c)) : null;
@@ -717,7 +799,7 @@ export class Entities3 {
     else if (f) {
       g.setMap(f.tex);
       g.u.aUvU.value.copy(f.uv);
-      const hh = size * 1.3;
+      const hh = (own ? Math.max(size, 0.6) : size) * 1.3;
       g.mesh.scale.set((hh * f.w) / f.h, hh, 1);
       g.u.aCardU.value.set(0.5, 0.5, Math.cos(e.dir) < 0 ? -1 : 1, 0);
       g.u.uEmissive.value = 0.6;

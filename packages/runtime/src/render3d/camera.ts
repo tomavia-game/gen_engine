@@ -15,6 +15,7 @@ export class Cam3 {
   private lookX = 0;
   private lookY = 0;
   trauma = 0;
+  near = 1;
   private time = 0;
   pitch = 50;
   dist = 19;
@@ -81,7 +82,7 @@ export class Cam3 {
     const pr = (this.pitch * Math.PI) / 180;
     const s = this.trauma * this.trauma;
     const sx = noise1(this.time * 18, 1) * s * 0.5, sy = noise1(this.time * 18, 2) * s * 0.4, rz = noise1(this.time * 14, 3) * s * 0.03;
-    const back = this.dist * Math.cos(pr), up = this.dist * Math.sin(pr);
+    const far = this.dist * this.near, back = far * Math.cos(pr), up = far * Math.sin(pr);
     this.cam.position.set(this.fx + sx, up + sy, this.fy + back);
     this.cam.lookAt(this.fx + sx, 0.6, this.fy);
     this.cam.rotateZ(rz);

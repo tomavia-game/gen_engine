@@ -4,6 +4,7 @@ import { elementColor, hex, lighten, mix } from "../assets/color";
 import { rng } from "../assets/hash";
 import type { BiomeLook } from "../assets/biomes";
 import { PCELL } from "./textures";
+import { powerReaction, stuffReaction, type Strokes } from "../powers/reactions";
 import type { Particles } from "./particles";
 import { crashLook, rearWheels, skidMarks, type SkidMark } from "./open/feedback";
 
@@ -339,9 +340,25 @@ export class Fx3 {
     else this.explosion(x, y, r, element);
   }
 
+  private readonly strokes: Strokes = {
+    sparks: (x, y, c, n, speed) => this.sparks(x, y, 0.6, c, n, speed),
+    ring: (x, y, c, a, b, life) => this.ring(x, y, 0.06, c, a, b, life),
+    glow: (x, y, c, r, life, a) => this.glow(x, y, 0.6, c, r, life, a),
+    stars: (x, y, c, n, spread) => this.stars(x, y, 0.6, c, n, spread),
+    debris: (x, y, c, n) => this.debris(x, y, c, n),
+    droplets: (x, y, c, n) => this.droplets(x, y, c, n),
+    puff: (x, y, c, size, life, a, rise) => this.puff(x, y, 0.5, size, Math.max(0.2, rise), life, c, a),
+    light: (x, y, r, color, life) => this.lights.push({ x, y, h: 1.2, r, color, life: 0, max: life }),
+    shake: (n) => this.addTrauma(n),
+  };
+
   handle(ev: SimEvent): void {
     const accent = hex(this.palette.accent);
     switch (ev.t) {
+      case "power":
+        return powerReaction(ev, this.strokes);
+      case "stuff":
+        return stuffReaction(ev, this.strokes);
       case "hit": {
         const c = elementColor(ev.element);
         const n = Math.min(16, 5 + Math.round(ev.dmg / 6));

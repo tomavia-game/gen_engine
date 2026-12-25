@@ -8,6 +8,7 @@ import { T, type SharedTextures } from "./context";
 import type { Particles } from "./particles";
 import type { Camera } from "./camera";
 import { FEEL_FX } from "./feel2d";
+import { powerReaction, stuffReaction, type Strokes } from "../powers/reactions";
 
 interface Num {
   t: BitmapText;
@@ -371,8 +372,26 @@ export class Fx {
     }
   }
 
+  private strokes(): Strokes {
+    return {
+      sparks: (x, y, c, n, speed) => this.sparks(x, y, c, n, speed),
+      ring: (x, y, c, a, b, life) => this.ring(x, y, c, a, b, life),
+      glow: (x, y, c, r, life, a) => this.glow(x, y, c, r, life, a),
+      stars: (x, y, c, n, spread) => this.stars(x, y, c, n, spread),
+      debris: (x, y, c, n) => this.debris(x, y, c, n),
+      droplets: (x, y, c, n) => this.droplets(x, y, c, n),
+      puff: (x, y, c, size, life, a, rise) => this.puff(x, y, c, size, size * 2, life, a, 0, -rise),
+      light: (x, y, r, color, life) => this.lights.push({ x, y, r, color, life: 0, max: life }),
+      shake: (n) => this.cam.addTrauma(n),
+    };
+  }
+
   handle(ev: SimEvent): void {
     switch (ev.t) {
+      case "power":
+        return powerReaction(ev, this.strokes());
+      case "stuff":
+        return stuffReaction(ev, this.strokes());
       case "hit": {
         const col = elementColor(ev.element);
         const n = Math.min(16, 5 + Math.round(ev.dmg / 6));

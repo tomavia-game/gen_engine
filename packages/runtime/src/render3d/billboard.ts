@@ -93,6 +93,17 @@ void seeThru(float viewDepth) {
 }
 `;
 
+const SEE_WIDE_GLSL = `
+void seeWide(float viewDepth) {
+  if (uSeeThru.w <= 0.0) return;
+  float nearer = smoothstep(0.1, 0.8, uSeeThru.z - viewDepth);
+  vec2 d = gl_FragCoord.xy - uSeeThru.xy;
+  float r = length(d) / (uSeeThru.w * 2.1);
+  float hole = (1.0 - smoothstep(0.42, 1.0, r)) * nearer;
+  if (hole * 0.95 > bayer4(gl_FragCoord.xy)) discard;
+}
+`;
+
 export const SEE_PERSON_GLSL = `
 uniform vec4 uSeePerson;
 void seePerson(float viewDepth) {
@@ -201,6 +212,7 @@ export interface BillboardOptions {
   lit?: boolean;
   fade?: boolean;
   nearFade?: NearKind;
+  wide?: boolean;
 }
 
 export interface CardUniforms {
@@ -231,14 +243,14 @@ export function makeBillboardMaterial(o: BillboardOptions): { mat: THREE.Materia
   const mat = lit
     ? new THREE.MeshLambertMaterial({ map: o.map, transparent: !!o.transparent, alphaTest: o.transparent ? 0 : o.alphaTest ?? 0.42, depthWrite: !o.transparent, side: THREE.DoubleSide })
     : new THREE.MeshBasicMaterial({ map: o.map, transparent: !!o.transparent, alphaTest: o.transparent ? 0 : o.alphaTest ?? 0.42, depthWrite: !o.transparent, side: THREE.DoubleSide });
-  const key = `bb|${lit}|${!!o.instanced}|${!!o.seeThru}|${!!o.fade}|${o.nearFade ?? ""}`;
+  const key = `bb|${lit}|${!!o.instanced}|${!!o.seeThru}|${!!o.fade}|${o.nearFade ?? ""}|${!!o.wide}`;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, o.shared, u);
     sh.vertexShader = patchVertex(sh.vertexShader);
     sh.fragmentShader =
-      `uniform float uFlash;\nuniform vec3 uFlashColor;\nuniform float uEmissive;\nvarying float vViewDepth;\n${o.seeThru ? SEE_THRU_GLSL + SEE_PERSON_GLSL : ""}\n${o.fade ? FADE_GLSL : ""}\n${o.nearFade ? nearCardGlsl(o.nearFade) : ""}\n` +
+      `uniform float uFlash;\nuniform vec3 uFlashColor;\nuniform float uEmissive;\nvarying float vViewDepth;\n${o.seeThru ? SEE_THRU_GLSL + SEE_PERSON_GLSL + (o.wide ? SEE_WIDE_GLSL : "") : ""}\n${o.fade ? FADE_GLSL : ""}\n${o.nearFade ? nearCardGlsl(o.nearFade) : ""}\n` +
       sh.fragmentShader
-        .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${o.seeThru ? "seeThru(vViewDepth);seePerson(vViewDepth);" : ""}${o.fade ? "fadeBand();" : ""}${o.nearFade ? "nearCard();" : ""}`)
+        .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${o.seeThru ? `seeThru(vViewDepth);seePerson(vViewDepth);${o.wide ? "seeWide(vViewDepth);" : ""}` : ""}${o.fade ? "fadeBand();" : ""}${o.nearFade ? "nearCard();" : ""}`)
         .replace(
           "#include <opaque_fragment>",
           `outgoingLight = mix(outgoingLight, uFlashColor, uFlash) + diffuseColor.rgb * uEmissive;\n#include <opaque_fragment>`,
@@ -277,12 +289,12 @@ export interface CardSpec {
   near?: NearKind;
 }
 
-export function buildBatch(tex: THREE.Texture, cards: CardSpec[], shared: SharedUniforms, opts: { lean: number; castShadow: boolean; seeThru: boolean; glow?: boolean; nearFade?: NearKind }): THREE.InstancedMesh {
+export function buildBatch(tex: THREE.Texture, cards: CardSpec[], shared: SharedUniforms, opts: { lean: number; castShadow: boolean; seeThru: boolean; glow?: boolean; nearFade?: NearKind; wide?: boolean }): THREE.InstancedMesh {
   const geo = cardGeometry();
   const n = cards.length;
   const aUv = new Float32Array(n * 4);
   const aCard = new Float32Array(n * 4);
-  const { mat, depth } = makeBillboardMaterial({ map: tex, shared, lean: opts.lean, instanced: true, seeThru: opts.seeThru, transparent: opts.glow, lit: !opts.glow, nearFade: opts.nearFade });
+  const { mat, depth } = makeBillboardMaterial({ map: tex, shared, lean: opts.lean, instanced: true, seeThru: opts.seeThru, transparent: opts.glow, lit: !opts.glow, nearFade: opts.nearFade, wide: opts.wide });
   if (opts.glow) {
     mat.blending = THREE.AdditiveBlending;
     (mat as THREE.MeshBasicMaterial).fog = false;
@@ -322,7 +334,7 @@ export class CardCollector {
     return n;
   }
 
-  build(shared: SharedUniforms, opts: { lean: number; castShadow: boolean; seeThru: boolean; glow?: boolean }): THREE.InstancedMesh[] {
+  build(shared: SharedUniforms, opts: { lean: number; castShadow: boolean; seeThru: boolean; glow?: boolean; wide?: boolean }): THREE.InstancedMesh[] {
     const out: THREE.InstancedMesh[] = [];
     for (const [tex, cards] of this.by) if (cards.length) out.push(buildBatch(tex, cards, shared, opts));
     return out;

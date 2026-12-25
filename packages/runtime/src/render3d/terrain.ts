@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { Tile, isDrawn, type ScarKind } from "@gen/spec";
 import { darken, hex, lighten, mix } from "../assets/color";
 import { hash01, rng } from "../assets/hash";
+import { Geo, extrude } from "./geo";
+import { LiveCells3, type CellLook } from "./liveCells";
 import { surfaceCanvas } from "../assets/procedural";
 import { isRoom, roomSurface, type Surface } from "../assets/biomes";
 import { CardCollector, SEE_THRU_GLSL, type SharedUniforms } from "./billboard";
@@ -12,6 +14,7 @@ export interface TerrainBuild {
   lights: StaticLight[];
   update(t: number): void;
   breakAt(x: number, y: number): void;
+  setCell(x: number, y: number, look: CellLook): void;
   heightAt(x: number, y: number): number;
   tops?: THREE.BufferGeometry;
   dispose(): void;
@@ -85,69 +88,8 @@ function worldMaterial(shared: SharedUniforms, o: {
   return m;
 }
 
-class Geo {
-  pos: number[] = [];
-  uv: number[] = [];
-  colr: number[] = [];
-  idx: number[] = [];
-  groups: { start: number; count: number; mat: number }[] = [];
-  private gStart = 0;
-
-  quad(p: number[][], w: number[][], shade: number[], c: THREE.Color): void {
-    const b = this.pos.length / 3;
-    for (let i = 0; i < 4; i++) {
-      this.pos.push(p[i]![0]!, p[i]![1]!, p[i]![2]!);
-      this.uv.push(w[i]![0]!, w[i]![1]!);
-      const s = shade[i]!;
-      this.colr.push(c.r * s, c.g * s, c.b * s);
-    }
-    this.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-  }
-
-  group(mat: number): void {
-    const n = this.idx.length - this.gStart;
-    if (n > 0) this.groups.push({ start: this.gStart, count: n, mat });
-    this.gStart = this.idx.length;
-  }
-
-  build(): THREE.BufferGeometry {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute("aWorld", new THREE.Float32BufferAttribute(this.uv, 2));
-    g.setAttribute("color", new THREE.Float32BufferAttribute(this.colr, 3));
-    g.setIndex(this.idx);
-    for (const gr of this.groups) g.addGroup(gr.start, gr.count, gr.mat);
-    g.computeVertexNormals();
-    g.computeBoundingSphere();
-    return g;
-  }
-}
-
-function extrude(geo: Geo, rect: [number, number, number, number], inSet: (x: number, y: number) => boolean, h: number | ((x: number, y: number) => number), topCol: THREE.Color, sideCol: THREE.Color, base = 0): void {
-  const H = (x: number, y: number) => (typeof h === "number" ? h : h(x, y));
-  const [x0, y0, x1, y1] = rect;
-  for (let y = y0; y < y1; y++)
-    for (let x = x0; x < x1; x++) {
-      if (!inSet(x, y)) continue;
-      const t = H(x, y);
-      const v = 0.92 + hash01(x, y, 3) * 0.12;
-      geo.quad([[x, t, y + 1], [x + 1, t, y + 1], [x + 1, t, y], [x, t, y]], [[x, y + 1], [x + 1, y + 1], [x + 1, y], [x, y]], [v, v, v, v], topCol);
-    }
-  geo.group(0);
-  for (let y = y0; y < y1; y++)
-    for (let x = x0; x < x1; x++) {
-      if (!inSet(x, y)) continue;
-      const t = H(x, y);
-      const sh = [0.55, 0.55, 1.08, 1.08];
-      if (!inSet(x, y + 1)) geo.quad([[x, base, y + 1], [x + 1, base, y + 1], [x + 1, t, y + 1], [x, t, y + 1]], [[x, -base], [x + 1, -base], [x + 1, -t], [x, -t]], sh, sideCol);
-      if (!inSet(x, y - 1)) geo.quad([[x + 1, base, y], [x, base, y], [x, t, y], [x + 1, t, y]], [[x + 1, -base], [x, -base], [x, -t], [x + 1, -t]], sh.map((s) => s * 0.8), sideCol);
-      if (!inSet(x + 1, y)) geo.quad([[x + 1, base, y + 1], [x + 1, base, y], [x + 1, t, y], [x + 1, t, y + 1]], [[y + 1, -base], [y, -base], [y, -t], [y + 1, -t]], sh.map((s) => s * 0.9), sideCol);
-      if (!inSet(x - 1, y)) geo.quad([[x, base, y], [x, base, y + 1], [x, t, y + 1], [x, t, y]], [[y, -base], [y + 1, -base], [y + 1, -t], [y, -t]], sh.map((s) => s * 0.95), sideCol);
-    }
-  geo.group(1);
-}
-
 export interface TerrainOptions {
+  loose?: ReadonlySet<number>;
   room?: boolean;
 }
 
@@ -157,7 +99,8 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   const { area, look, palette, shared } = ctx;
   const wallH = opts.room ? ROOM_H : WALL_H;
   const W = area.w, H = area.h;
-  const at = (x: number, y: number) => tileAt(area, x, y);
+  const tiles = [...area.tiles];
+  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? Tile.Solid : tiles[y * W + x]!);
   const group = new THREE.Group();
   const lights: StaticLight[] = [];
   const disposables: { dispose(): void }[] = [];
@@ -247,6 +190,21 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   gGeo.setIndex(gidx);
   gGeo.computeVertexNormals();
   const gMat = worldMaterial(shared, { map: floorS, path: pathS, mask, size: [W, H] });
+  const groundCell = new Int32Array(W * H).fill(-1);
+  for (let q = 0, j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const x = gx0 + i, y = gy0 + j, inside = x >= 0 && y >= 0 && x < W && y < H;
+    if (inside && isHole(at(x, y))) continue;
+    if (inside) groundCell[y * W + x] = q;
+    q += 6;
+  }
+  const ground = {
+    cut(cell: number) {
+      const q = groundCell[cell]!;
+      if (q < 0) return;
+      for (let k = 0; k < 6; k++) gGeo.index!.setX(q + k, 0);
+      gGeo.index!.needsUpdate = true;
+    },
+  };
   const groundMesh = new THREE.Mesh(gGeo, gMat);
   groundMesh.receiveShadow = true;
   add(groundMesh, gGeo, gMat);
@@ -257,6 +215,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     for (let x = 0; x < W; x++) {
       const v = at(x, y);
       if (!isHole(v)) continue;
+      shaft.owner = y * W + x;
       const d = v === Tile.Pit ? PIT_D : 0.9;
       const sh = v === Tile.Pit ? [0.05, 0.05, 0.9, 0.9] : [0.4, 0.4, 0.9, 0.9];
       const solidN = (nx: number, ny: number) => !isHole(at(nx, ny));
@@ -276,6 +235,8 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     add(mesh, sg, sm);
   }
 
+  const pools: Geo[] = [];
+  let waterMask: THREE.DataTexture | null = null;
   const liquids: [number, number, boolean][] = [[Tile.Water, look.water, false]];
   if (liquidHaz) liquids.push([Tile.Hazard, look.hazard === "lava" ? 0xff6a1f : 0x8aff4a, true]);
   for (const [tile, c, glow] of liquids) {
@@ -288,11 +249,13 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
       data[(y * W + x) * 4 + 3] = 255;
     }
     const wm = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+    if (!glow) waterMask = wm;
     wm.magFilter = wm.minFilter = THREE.LinearFilter;
     wm.needsUpdate = true;
     const geo = new Geo();
-    for (const [x, y] of cells) geo.quad([[x, WATER_Y, y + 1], [x + 1, WATER_Y, y + 1], [x + 1, WATER_Y, y], [x, WATER_Y, y]], [[x, y + 1], [x + 1, y + 1], [x + 1, y], [x, y]], [1, 1, 1, 1], new THREE.Color(1, 1, 1));
+    for (const [x, y] of cells) (geo.owner = y * W + x), geo.quad([[x, WATER_Y, y + 1], [x + 1, WATER_Y, y + 1], [x + 1, WATER_Y, y], [x, WATER_Y, y]], [[x, y + 1], [x + 1, y + 1], [x + 1, y], [x, y]], [1, 1, 1, 1], new THREE.Color(1, 1, 1));
     geo.group(0);
+    pools.push(geo);
     const g = geo.build();
     const mat = liquidMaterial(c, glow, wm, [W, H], ctx);
     const mesh = new THREE.Mesh(g, mat);
@@ -302,6 +265,10 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     if (glow) for (let i = 0; i < cells.length; i += 9) lights.push({ x: cells[i]![0] + 0.5, y: cells[i]![1] + 0.5, h: 0.6, r: 4, color: c });
   }
 
+  const spikeCells: number[] = [];
+  let spikeGeo: THREE.BufferGeometry | null = null;
+  const metal = look.hazard === "ice" ? 0xcff0ff : look.hazard === "thorns" ? mix(look.foliage, 0x3a2a1a, 0.5) : 0xc9ced8;
+  const spikeMat = () => new THREE.MeshStandardMaterial({ color: metal, metalness: look.hazard === "spikes" ? 0.6 : 0.1, roughness: 0.4, flatShading: true });
   if (!liquidHaz) {
     const spikes: THREE.BufferGeometry[] = [];
     const cone = new THREE.ConeGeometry(0.11, 0.34, 5);
@@ -309,6 +276,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     for (let y = 0; y < H; y++)
       for (let x = 0; x < W; x++) {
         if (at(x, y) !== Tile.Hazard) continue;
+        spikeCells.push(y * W + x);
         for (let i = 0; i < 3; i++)
           for (let j = 0; j < 3; j++) {
             const g = cone.clone();
@@ -320,8 +288,8 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
       }
     if (spikes.length) {
       const merged = mergeGeos(spikes);
-      const metal = look.hazard === "ice" ? 0xcff0ff : look.hazard === "thorns" ? mix(look.foliage, 0x3a2a1a, 0.5) : 0xc9ced8;
-      const mat = new THREE.MeshStandardMaterial({ color: metal, metalness: look.hazard === "spikes" ? 0.6 : 0.1, roughness: 0.4, flatShading: true });
+      spikeGeo = merged;
+      const mat = spikeMat();
       const mesh = new THREE.Mesh(merged, mat);
       mesh.castShadow = true;
       add(mesh, merged, mat);
@@ -340,6 +308,16 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     : leafy
       ? surface(ctx, [], "grass", mix(darken(look.foliage, 0.2), shadowCol, 0.2), 2.5, "walltop-leafy")
       : surface(ctx, [`terrain:${area.biome}:ground`], look.wallStyle, look.wallTop, 2.5, "walltop");
+  const spikeRun = {
+    cut(cell: number) {
+      const k = spikeCells.indexOf(cell), index = spikeGeo?.index;
+      if (k < 0 || !index) return;
+      const n = index.count / spikeCells.length;
+      for (let i = 0; i < n; i++) index.setX(k * n + i, 0);
+      index.needsUpdate = true;
+    },
+  };
+  const sources: { cut(cell: number): void }[] = [ground, shaft, spikeRun, ...pools];
   const breakables = new Map<number, THREE.Mesh>();
   const topTint = look.indoor ? col(mix(0xc4c0c8, shadowCol, 0.2)) : new THREE.Color(1, 1, 1);
   const topMat = worldMaterial(shared, { map: wallTop, seeThru: true, tint: topTint });
@@ -348,7 +326,8 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   if (!natural) {
     const geo = new Geo();
     const S = area.parent ? 0 : SKIRT;
-    extrude(geo, [-S, -S, W + S, H + S], (x, y) => at(x, y) === Tile.Solid, wallH, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
+    extrude(geo, [-S, -S, W + S, H + S], (x, y) => at(x, y) === Tile.Solid, wallH, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1), W);
+    sources.push(geo);
     const g = geo.build();
     const mesh = new THREE.Mesh(g, [topMat, sideMat]);
     mesh.castShadow = mesh.receiveShadow = true;
@@ -380,7 +359,8 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   }
   {
     const geo = new Geo();
-    extrude(geo, [0, 0, W, H], (x, y) => at(x, y) === Tile.Low, LOW_H, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
+    extrude(geo, [0, 0, W, H], (x, y) => at(x, y) === Tile.Low, LOW_H, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1), W);
+    sources.push(geo);
     if (geo.idx.length) {
       const g = geo.build();
       const hedge = leafy && !look.indoor;
@@ -407,13 +387,58 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
 
   let moundH: ((x: number, y: number) => number) | null = null;
   const mound: Pick<TerrainBuild, "tops"> = {};
-  if (natural) moundH = buildNatural(ctx, add, cards, shared, wallFace, floorS, (g) => (mound.tops = g));
+  if (natural) moundH = buildNatural(ctx, add, cards, shared, wallFace, floorS, (g) => (mound.tops = g), sources, opts.loose);
+
+  sources.push({
+    cut(cell: number) {
+      const m = breakables.get(cell);
+      if (m) m.visible = false;
+    },
+  });
+  let live: LiveCells3 | null = null;
+  const liveCells = (): LiveCells3 => {
+    if (live) return live;
+    const naturalH = (x: number, y: number) => (moundH?.(x, y) ?? 0) || 0.5;
+    live = new LiveCells3({
+      w: W, h: H, tiles, wallH: natural ? naturalH : () => wallH, hole: isHole, waterY: WATER_Y,
+      top: natural ? col(mix(0xffffff, shadowCol, 0.3)) : new THREE.Color(1, 1, 1), side: natural ? col(mix(0xd0d0d0, shadowCol, 0.35)) : new THREE.Color(1, 1, 1),
+      deep, bed: col(darken(look.water, 0.55)),
+      mats: () => {
+        const own = <M extends THREE.Material>(m: M): M => (disposables.push(m), m);
+        if (!waterMask) {
+          waterMask = new THREE.DataTexture(new Uint8Array(W * H * 4), W, H, THREE.RGBAFormat);
+          waterMask.magFilter = waterMask.minFilter = THREE.LinearFilter;
+          disposables.push(waterMask);
+        }
+        const water = own(liquidMaterial(look.water, false, waterMask, [W, H], ctx));
+        animated.push((t) => (water.uniforms.uTime!.value = t));
+        return {
+          ground: gMat, water, spike: own(spikeMat()), walls: natural ? [own(worldMaterial(shared, { map: floorS, seeThru: true })), sideMat] : [topMat, sideMat],
+          low: [topMat, sideMat],
+          shaft: own(worldMaterial(shared, { map: surface(ctx, [`terrain:${area.biome}:wall`, `terrain:${area.biome}:ground`], look.wallStyle, look.wall, 2.5, "shaft") })),
+        };
+      },
+    });
+    for (const g of sources) live.watch(g);
+    group.add(live.group);
+    return live;
+  };
+  const wetEdge = () => {
+    if (!waterMask) return;
+    const d = waterMask.image.data as Uint8Array;
+    for (let i = 0; i < W * H; i++) d[i * 4] = d[i * 4 + 3] = tiles[i] === Tile.Water ? 255 : 0;
+    waterMask.needsUpdate = true;
+  };
 
   return {
     group,
     lights,
     update(t) {
       for (const a of animated) a(t);
+      if (live?.flush()) wetEdge();
+    },
+    setCell(x, y, cell) {
+      liveCells().set(x, y, cell);
     },
     breakAt(wx, wy) {
       for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
@@ -435,6 +460,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
       return 0;
     },
     dispose() {
+      live?.dispose();
       group.removeFromParent();
       group.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -445,7 +471,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   };
 }
 
-function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): void }[]) => void, cards: CardCollector, shared: SharedUniforms, wallFace: SurfTex, floorS: SurfTex, onTops: (g: THREE.BufferGeometry) => void): (x: number, y: number) => number {
+function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): void }[]) => void, cards: CardCollector, shared: SharedUniforms, wallFace: SurfTex, floorS: SurfTex, onTops: (g: THREE.BufferGeometry) => void, sources: { cut(cell: number): void }[], loose?: ReadonlySet<number>): (x: number, y: number) => number {
   const { area, look, palette } = ctx;
   const w = area.w, h = area.h;
   const S = SKIRT, EW = w + 2 * S, EH = h + 2 * S;
@@ -490,7 +516,8 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
   const geo = new Geo();
   const topC = col(mix(0xffffff, shadowCol, 0.3));
   const sideC = col(mix(0xd0d0d0, shadowCol, 0.35));
-  extrude(geo, [-S, -S, w + S, h + S], (x, y) => inExt(x, y) && solid(x, y) && H(x, y) > 0, H, topC, sideC);
+  extrude(geo, [-S, -S, w + S, h + S], (x, y) => inExt(x, y) && solid(x, y) && H(x, y) > 0, H, topC, sideC, w);
+  sources.push(geo);
   const g = geo.build();
   const base = surface(ctx, [`terrain:${area.biome}:ground`, `terrain:${area.biome}:floor`], look.groundStyle, mix(look.ground, look.foliage, 0.4), 3, "natural-base");
   const m1 = worldMaterial(shared, { map: floorS, seeThru: true });
@@ -500,6 +527,11 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
   add(mesh, g, m1, m2);
   onTops(g);
 
+  const clear = isDrawn(ctx.spec);
+  const clearNorth = (x: number, y: number) => {
+    for (let k = 1; k <= 6; k++) if (!solid(x, y - k)) return k <= 3 ? 1 : 0.7;
+    return 0.1;
+  };
   const r = rng(w * 977 + h * 31 + area.id.length);
   const shade = new THREE.Color(shadowCol);
   const plant = (cat: string, x: number, y: number, z: number, scale: number, d: number) => {
@@ -517,17 +549,17 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
   for (let y = -S; y < h + S; y++)
     for (let x = -S; x < w + S; x++) {
       const d = dist[idx(x, y)]!;
-      if (d === 99) continue;
+      if (d === 99 || (loose && inArea(x, y) && loose.has(y * w + x))) continue;
       const step = d <= 1 ? 1 : d <= 3 ? 2 : 3;
       if (((x % step) + step) % step || ((y % step) + step) % step) continue;
       if (d > 1 && r() < 0.3) continue;
       const jx = x + 0.5 + (r() - 0.5) * 0.7, jy = y + 0.5 + (r() - 0.5) * 0.6;
       const roll = r();
       let cat = d >= 2 ? (roll < 0.85 ? "tall" : "rock") : roll < 0.5 ? "tall" : roll < 0.78 ? "bush" : "rock";
-      const openNorth = !solid(x, y - 1) || !solid(x, y - 2) ? 1 : !solid(x, y - 3) || !solid(x, y - 4) ? 0.5 : 0;
+      const openNorth = clear ? clearNorth(x, y) : !solid(x, y - 1) || !solid(x, y - 2) ? 1 : !solid(x, y - 3) || !solid(x, y - 4) ? 0.5 : 0;
       if (cat === "tall" && r() < openNorth) cat = roll < 0.55 ? "bush" : "rock";
       const z = H(x, y);
-      if (!plant(cat, jx, jy, z * 0.9, cat === "tall" ? 0.95 + r() * 0.35 : 0.9 + r() * 0.35, d) && cat !== "bush") plant("bush", jx, jy, z, 1, d);
+      if (!plant(cat, jx, jy, z * 0.9, cat === "tall" ? (clear ? 0.78 : 0.95) + r() * 0.35 : 0.9 + r() * 0.35, d) && cat !== "bush") plant("bush", jx, jy, z, 1, d);
     }
   return H;
 }

@@ -1,6 +1,7 @@
 import { Container, Filter, GlProgram, RenderTexture, Sprite, Texture, defaultFilterVert, type Renderer } from "pixi.js";
 import type { Palette } from "@gen/design";
 import { hex, mix, mul, scale } from "../assets/color";
+import { shadowLift } from "../drawn/grade";
 import { noise1 } from "../assets/hash";
 import { T, type SharedTextures } from "./context";
 import type { Camera } from "./camera";
@@ -16,18 +17,25 @@ in vec2 vTextureCoord;
 out vec4 finalColor;
 uniform sampler2D uTexture;
 uniform sampler2D uLight;
+uniform float uLift;
 uniform highp vec4 uInputSize;
 uniform highp vec4 uOutputFrame;
 void main() {
   vec4 c = texture(uTexture, vTextureCoord);
   vec2 screen = vTextureCoord * uInputSize.xy / uOutputFrame.zw;
   vec3 l = texture(uLight, screen).rgb;
-  finalColor = vec4(c.rgb * l, c.a);
+  vec3 lit = c.rgb * l;
+  if (uLift > 0.0 && c.a > 0.001) lit = pow(lit / c.a, vec3(1.0 - uLift)) * c.a;
+  finalColor = vec4(lit, c.a);
 }`,
       }),
-      resources: { uLight: Texture.WHITE.source },
+      resources: { uLight: Texture.WHITE.source, lift: { uLift: { value: 0, type: "f32" } } },
       resolution: "inherit",
     });
+  }
+
+  setLift(k: number): void {
+    (this.resources.lift as { uniforms: { uLift: number } }).uniforms.uLift = k;
   }
 
   setLight(t: Texture): void {
@@ -62,10 +70,16 @@ export function lightPreset(id: string, p: Palette): LightPreset {
 }
 
 const EASE: Record<string, readonly [number, number]> = { grit: [0.34, 0.75], ink: [0.22, 0.6], minimal: [0.45, 0.6] };
+export const GROUND_FLOOR: Record<string, number> = { grit: 0.27, ink: 0.24, minimal: 0.34 };
+const MOST_OPEN = 0.9;
 
-export function drawnPreset(p: LightPreset, family: string): LightPreset {
+export function readableLevel(family: string, ground: number, level: number): number {
+  return Math.max(level, Math.min(MOST_OPEN, (GROUND_FLOOR[family] ?? 0) / Math.max(0.05, ground)));
+}
+
+export function drawnPreset(p: LightPreset, family: string, ground = 1): LightPreset {
   const [open, cast] = EASE[family] ?? [0, 1];
-  return { ...p, level: p.level + (1 - p.level) * open, castAmt: p.castAmt * cast, glow: p.glow * (family === "minimal" ? 0.6 : 0.85) };
+  return { ...p, level: p.level >= 1 ? p.level : readableLevel(family, ground, p.level + (1 - p.level) * open), castAmt: p.castAmt * cast, glow: p.glow * (family === "minimal" ? 0.6 : 0.85) };
 }
 
 const fillUp = (ambient: number, color: number): number => {
@@ -96,7 +110,7 @@ export class LightLayer {
   }
   private readonly downscale: number;
 
-  constructor(private renderer: Renderer, private tex: SharedTextures, private palette: Palette, lighting: string, quality: "low" | "high", private family: string | null = null) {
+  constructor(private renderer: Renderer, private tex: SharedTextures, private palette: Palette, lighting: string, quality: "low" | "high", private family: string | null = null, private ground = 1) {
     this.downscale = quality === "low" ? 0.25 : 0.5;
     this.rt = RenderTexture.create({ width: 64, height: 64, resolution: 1 });
     this.overlay = new Sprite(this.rt);
@@ -110,7 +124,7 @@ export class LightLayer {
 
   private read(id: string): LightPreset {
     const p = lightPreset(id, this.palette);
-    return this.family ? drawnPreset(p, this.family) : p;
+    return this.family ? drawnPreset(p, this.family, this.ground) : p;
   }
 
   setLighting(id: string): void {
@@ -123,9 +137,13 @@ export class LightLayer {
 
   setPreset(preset: LightPreset): void {
     if (this.silhouette) return;
-    this.preset = this.family ? drawnPreset(preset, this.family) : preset;
+    this.preset = this.family ? drawnPreset(preset, this.family, this.ground) : preset;
     const pal = preset.level < 0.7 ? mix(hex(this.palette.ambient), 0xffffff, 0.5) : hex(this.palette.ambient);
     this.ambient = scale(mul(pal, mix(0xffffff, this.preset.cast, this.preset.castAmt)), this.preset.level);
+  }
+
+  get lift(): number {
+    return this.family && !this.silhouette ? shadowLift(this.family, (1 - this.preset.level) / 0.35) : 0;
   }
 
   get active(): boolean {

@@ -1,3 +1,7 @@
+const LIFT: Record<string, number> = { grit: 0.3, ink: 0.26, minimal: 0.14 };
+
+export const shadowLift = (family: string, night: number): number => (LIFT[family] ?? 0) * Math.max(0, Math.min(1, night));
+
 export const DRAWN_GRADE_GLSL = `
 float grainOf(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float bend(vec2 uv, vec2 o, float d) {
