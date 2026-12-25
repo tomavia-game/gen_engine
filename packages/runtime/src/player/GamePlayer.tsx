@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { GamePlayerProps, InputSource } from "../contracts";
 import { replaceRetiredFiles } from "../assets/retired";
+import { drawnSlots } from "../drawn/slots";
 import { Hud } from "../ui";
 import { Crosshair } from "../ui/camera/Crosshair";
 import { PlayerController, type PlayerStatus } from "./controller";
@@ -17,7 +18,7 @@ export function GamePlayer(props: GamePlayerProps) {
   const [fell, setFell] = useState<"slow" | "failed" | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
-  const assets = useMemo(() => replaceRetiredFiles(props.assets), [props.assets]);
+  const assets = useMemo(() => drawnSlots(props.spec, replaceRetiredFiles(props.assets)), [props.spec, props.assets]);
 
   useEffect(() => {
     const host = hostRef.current;

@@ -20,7 +20,7 @@ export function cutUniforms(): Pick<WorldUniforms, "uCut" | "uCutH"> {
 
 const f = (n: number) => n.toFixed(4);
 
-export function makeWorldMaterial(shared: SharedUniforms, u: WorldUniforms): THREE.MeshLambertMaterial {
+export function makeWorldMaterial(shared: SharedUniforms, u: WorldUniforms, windows = ""): THREE.MeshLambertMaterial {
   const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u, { uSeeThru: shared.uSeeThru });
@@ -136,7 +136,7 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   // Mostly warm lamplight, some cooler screens; a soft falloff toward the top of each window.
   vec3 warm = mix(vec3(1.0, 0.7, 0.36), vec3(0.72, 0.82, 1.0), step(0.84, hh(cell + 3.1)));
   warm *= 0.8 + 0.35 * hh(cell + 5.7);
-  totalEmissiveRadiance += warm * inWin * lit * dark * uNight * gain;
+${windows}  totalEmissiveRadiance += warm * inWin * lit * dark * uNight * gain;
 }
 if (vMeta.x > 3.5 && vMeta.x < 4.5) totalEmissiveRadiance += texel.rgb * (0.35 + 0.65 * uNight);`,
         )
@@ -148,7 +148,7 @@ if (vMeta.x > 7.5 && vMeta.x < 8.5) gl_FragColor.rgb = mix(gl_FragColor.rgb, fog
 #endif`,
         );
   };
-  mat.customProgramCacheKey = () => "open-world";
+  mat.customProgramCacheKey = () => (windows ? `open-world|${windows.length}` : "open-world");
   return mat;
 }
 

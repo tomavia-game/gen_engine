@@ -14,6 +14,7 @@ export interface ChunkEnv {
   area: Area;
   heights: OpenHeights;
   layer(id: string): number;
+  roofLayer?(b: Building): number | null;
   tileAt(i: number): number;
   blockAt(i: number): number;
   blockDef(b: number): Block | undefined;
@@ -372,7 +373,7 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
   const { lo, hi } = H.range(x, y, w, h);
   const seed = Math.floor(h01(x, y, 5) * 997);
   const facade = env.layer(`facade:${b.facade}:${facadeVariant(b)}`);
-  const roof = env.layer(b.roof);
+  const roof = env.roofLayer?.(b) ?? env.layer(b.roof);
   const trim = env.layer("trim");
   const top = hi + Math.max(1, b.floors) * FLOOR_H;
   const x0 = x, x1 = x + w, z0 = y, z1 = y + h;

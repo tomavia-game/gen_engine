@@ -10,6 +10,7 @@ import { creatureArt, itemArt, objectArt, weaponArt } from "../assets/placeholde
 import { makeCanvas, poolCanvas } from "../assets/procedural";
 import type { AssetLibrary, Visual, VisualFrame } from "../assets/library";
 import { objectKey, type BiomeLook } from "../assets/biomes";
+import type { CastLayer } from "../drawn/shadow";
 import { T, type SharedTextures } from "./context";
 import type { Fx } from "./fx";
 import type { LightLayer } from "./lighting";
@@ -22,6 +23,10 @@ import { isJump, prevPose, ticksSince } from "../render3d/open/smooth";
 import { GHOST_PLAIN, ghostStyle, type CoverBox } from "./cover";
 import { FEEL_FX } from "./feel2d";
 import { drawnBody, mayCover, type DrawnBody } from "./drawn";
+import { Acting } from "../drawn/acting";
+import { DRAWN_DEATH_S } from "../drawn/play";
+import type { DrawnRig, RigFrame } from "../drawn/frames";
+import { DrawnLibrary } from "../drawn/library";
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   idle: ["idle"],
@@ -77,6 +82,13 @@ interface Swing {
   element: string;
 }
 
+
+function drawnScale(f: RigFrame, rig: DrawnRig, v: Visual, e: EntityView, fit: boolean): [number, number] {
+  if (fit) return [(e.w * T) / (rig.drawing.w * f.unit), (e.h * T) / (rig.drawing.h * f.unit)];
+  const k = (f.tiles * v.scale * (e.scale || 1) * T) / f.tex.height;
+  return [k, k];
+}
+
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 class EntityGfx {
@@ -86,6 +98,7 @@ class EntityGfx {
   readonly flash = new Sprite();
   readonly rim = new Sprite();
   readonly shadow: Sprite;
+  cast: Sprite | null = null;
   readonly aura: Sprite;
   weapon: Sprite | null = null;
   slash: Sprite | null = null;
@@ -122,6 +135,11 @@ class EntityGfx {
   recheck = 0;
   starT = 0;
   e: EntityView | null = null;
+  act: Acting | null = null;
+  rig: DrawnRig | null = null;
+  armed = "";
+  rigKey = "";
+  deadT = 0;
   memo = flashMemo();
   luma = 0.5;
   lumaTex: Texture | null = null;
@@ -153,6 +171,7 @@ export class EntityLayer {
   private markerTex: Texture;
   private playerId = -1;
   private readonly tl = topLookInit();
+  casts: CastLayer | null = null;
   view = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
   ghostCover: { wall: number; faded: number; under: number } | null = null;
 
@@ -179,6 +198,8 @@ export class EntityLayer {
   onAttack(id: number, weapon: string, kind: string, dir: number, combo: number): void {
     const g = this.gfx.get(id);
     if (!g) return;
+    g.act?.struck(combo);
+    if (g.armed !== weapon) (g.armed = weapon), (g.rig = null);
     if (!/melee/.test(kind) && kind !== "swing" && kind !== "thrust" && kind !== "spin") {
       g.recoil = 0.12;
       return;
@@ -279,8 +300,9 @@ export class EntityLayer {
       if (g.seen) continue;
       if (g.dieT < 0) g.dieT = g.e && (g.e.kind === "projectile" || g.e.kind === "pickup") ? 0.25 : 0;
       g.dieT += dt;
-      this.drawDeath(g);
-      if (g.dieT > 0.45) {
+      if (g.rig && g.act && g.e && walks(g.e.kind)) this.drawnDeath(g, g.rig, g.act, g.e, dt);
+      else this.drawDeath(g);
+      if (g.dieT > (g.rig && walks(g.e?.kind ?? "") ? DRAWN_DEATH_S : 0.45)) {
         this.free(g);
         this.gfx.delete(id);
       }
@@ -290,6 +312,7 @@ export class EntityLayer {
   private free(g: EntityGfx): void {
     g.root.destroy({ children: true });
     if (g.bar) g.bar.c.destroy({ children: true });
+    if (g.cast) g.cast.destroy();
     if (g.marker) g.marker.destroy();
     if (g.ghost) g.ghost.destroy();
   }
@@ -366,7 +389,11 @@ export class EntityLayer {
       g.recheck = 0.25;
     }
     const v = g.visual;
-    const { f, procedural } = this.frameFor(g, e, v);
+    const rig = this.rigOf(g, e, v);
+    if (rig && e.anim === "dead") g.deadT += dt;
+    else g.deadT = 0;
+    const acted = rig ? (g.act ??= new Acting(e.id)).step(e, rig, env.view, dt).frame : null;
+    const { f, procedural } = acted ? { f: acted, procedural: false } : this.frameFor(g, e, v);
     if (g.sprite.texture !== f.tex) {
       g.sprite.texture = f.tex;
       g.flash.texture = f.tex;
@@ -376,7 +403,8 @@ export class EntityLayer {
 
     let sx: number, sy: number;
     const objType = e.kind === "object" ? this.objectType(e) : "";
-    if (objType && FIT_TYPES.test(objType)) {
+    if (acted && rig) [sx, sy] = drawnScale(acted, rig, v, e, !!objType && FIT_TYPES.test(objType));
+    else if (objType && FIT_TYPES.test(objType)) {
       sx = (e.w * T) / f.tex.width;
       sy = (e.h * T) / f.tex.height;
     } else {
@@ -442,9 +470,14 @@ export class EntityLayer {
         stretch += 0.06;
       }
     }
+    if (rig && walker) {
+      stretch = g.sq * 0.3 + tl.squash;
+      lean = bob = 0;
+      offX *= e.anim === "tell" ? 0.5 : 0;
+    }
     const stunned = walker && isStunned(e);
-    if (stunned) lean = Math.sin(this.time * 9) * 0.14;
-    const so = objType ? objectStandIn(objType, e.anim, (n) => !!v.frames[n]?.length) : null;
+    if (stunned && !rig) lean = Math.sin(this.time * 9) * 0.14;
+    const so = objType && !rig ? objectStandIn(objType, e.anim, (n) => !!v.frames[n]?.length) : null;
     if (so) offX += so.shiftX * ((f.tex.width * sx) / T);
     if (g.recoil > 0) {
       offX -= g.recoil * (e.facing < 0 ? -1 : 1);
@@ -472,15 +505,24 @@ export class EntityLayer {
     g.body.rotation = lean;
     g.body.position.set(offX * T, (bob - z) * T);
 
-    const hTiles = (f.tex.height * sy) / T;
+    const hTiles = rig ? (rig.drawing.h * acted!.unit * sy) / T : (f.tex.height * sy) / T;
+    const bodyW = rig ? ((rig.drawing.kind === "figure" ? rig.drawing.h * 0.46 : rig.drawing.w) * acted!.unit * Math.abs(sx)) / T : (f.tex.width * Math.abs(sx)) / T;
     if (top || (grounded && creature)) {
       g.shadow.visible = true;
       const lift = Math.min(1, z / 3);
-      const w = Math.max(0.5, (f.tex.width * Math.abs(sx)) / T) * (top ? 0.7 : 0.6) * (1 - lift * 0.4);
+      const w = Math.max(0.5, bodyW) * (top ? 0.7 : 0.6) * (1 - lift * 0.4);
       g.shadow.scale.set((w * T) / 128, (w * T * (top ? 0.45 : 0.3)) / 64);
       g.shadow.alpha = (e.kind === "pickup" ? 0.5 : 0.75) * (1 - lift * 0.5) * tl.shadowAlpha;
       g.shadow.position.set(tl.shadowDx * T, top ? tl.shadowDy * T : 2);
     } else g.shadow.visible = false;
+    if (this.casts && rig && e.kind !== "pickup") {
+      const c = (g.cast ??= this.casts.sprite());
+      const lift = z * T;
+      this.casts.lay(c, f.tex, f.ax, f.ay, x * T + g.body.x - lift * 0.72, y * T + lift * 0.34, flip * sxF, syF);
+      c.visible = g.root.visible;
+      c.alpha = g.root.alpha * g.sprite.alpha;
+      g.shadow.alpha *= 0.5;
+    }
 
     let tint = v.tint;
     if (e.flags & Flag.Burning) tint = mix(tint, 0xff8a4a, 0.35);
@@ -513,9 +555,10 @@ export class EntityLayer {
     if (e.kind === "player" && e.flags & Flag.Invulnerable && e.hurtT >= 0 && e.hurtT < 60) a = Math.floor(this.time * 20) % 2 ? 0.35 : 1;
     if (e.anim === "hidden" || (e.flags & Flag.Hidden && e.kind !== "player")) a = 0;
     else if (e.flags & Flag.Hidden) a = 0.45;
-    if (e.anim === "dead") a *= Math.max(0, 1 - e.animT / 30);
+    if (e.anim === "dead" && !rig) a *= Math.max(0, 1 - e.animT / 30);
     g.body.alpha = a * tl.alpha;
-    if (creature) {
+    if (rig) this.drawnRim(g, f, sx, sy, hf.rim, hf.mode === "tint" ? hf.color : 0xffffff);
+    else if (creature) {
       g.rim.visible = true;
       if (g.rim.texture !== f.tex) g.rim.texture = f.tex;
       g.rim.anchor.set(0.5);
@@ -580,7 +623,7 @@ export class EntityLayer {
         g.ring.anchor.set(0.5);
         g.root.addChildAt(g.ring, 1);
       }
-      const rw = Math.max(0.9, (f.tex.width * Math.abs(sx)) / T) * 0.95;
+      const rw = Math.max(0.9, bodyW) * 0.95;
       g.ring.scale.set((rw * T) / 64, (rw * T * 0.42) / 64);
       g.ring.tint = lighten(hex(env.palette.key), 0.3);
       g.ring.alpha = 0.32 + 0.08 * Math.sin(this.time * 3);
@@ -589,6 +632,46 @@ export class EntityLayer {
     this.drawMarker(g, e, x, y, hTiles);
     if (e.sight && e.anim !== "dead" && a > 0) env.sight.draw(e.sight, x, env.view === "side" ? y - e.h / 2 : y);
     for (const tg of e.telegraphs) env.telegraphs.draw(tg);
+  }
+
+  private rigOf(g: EntityGfx, e: EntityView, v: Visual): DrawnRig | null {
+    if (!v.rig) return null;
+    if (g.rig && g.rig.drawing.w === v.rig.drawing.w && g.visualKey === g.rigKey) return g.rig;
+    g.rigKey = g.visualKey;
+    const { lib, spec } = this.env;
+    const other = e.kind === "player" && g.armed && g.armed !== spec.player.primary && lib instanceof DrawnLibrary ? lib.weapon(g.armed) : null;
+    return (g.rig = other ? v.rig.armed(other) : v.rig);
+  }
+
+  private drawnRim(g: EntityGfx, f: VisualFrame, sx: number, sy: number, hit: number, color: number): void {
+    g.rim.visible = hit > 0.05;
+    if (!g.rim.visible) return;
+    if (g.rim.texture !== f.tex) g.rim.texture = f.tex;
+    g.rim.anchor.set(f.ax, f.ay);
+    g.rim.scale.set(sx * 1.05, sy * 1.035);
+    g.rim.position.set(0, 0);
+    g.rim.tint = color;
+    g.rim.alpha = hit;
+    g.rim.blendMode = "normal";
+  }
+
+  private drawnDeath(g: EntityGfx, rig: DrawnRig, act: Acting, e: EntityView, dt: number): void {
+    g.deadT += dt;
+    const { frame } = act.step(e, rig, this.env.view, dt, g.deadT);
+    const [sx, sy] = drawnScale(frame, rig, g.visual!, e, false);
+    g.sprite.texture = frame.tex;
+    g.sprite.anchor.set(frame.ax, frame.ay);
+    g.sprite.scale.set(sx, sy);
+    g.body.scale.set(e.facing < 0 && g.visual!.facing === "right" ? -1 : 1, 1);
+    g.body.rotation = 0;
+    g.body.position.set(0, -Math.max(0, g.cz * (1 - g.deadT * 3)) * T);
+    g.body.alpha = Math.min(1, (DRAWN_DEATH_S - g.dieT) / 0.35);
+    g.rim.visible = g.flash.visible = false;
+    g.shadow.alpha *= 0.96;
+    g.aura.alpha *= 0.85;
+    if (g.bar) g.bar.c.visible = false;
+    if (g.marker) g.marker.visible = false;
+    if (g.slash) g.slash.visible = false;
   }
 
   private ghost(g: EntityGfx, x: number, y: number, strength = 1): void {
@@ -618,7 +701,7 @@ export class EntityLayer {
       g.root.addChild(g.slash, g.weapon);
     }
     const w = g.weapon, sl = g.slash!;
-    const hasAttackFrames = !!g.visual?.frames.attack;
+    const hasAttackFrames = !!g.rig || !!g.visual?.frames.attack;
     w.visible = !hasAttackFrames;
     sl.visible = true;
     const reach = (this.env.spec.weapons.find((q) => q.id === s.weapon)?.range ?? 3) * 0.25 + 0.8;
@@ -834,7 +917,15 @@ export class EntityLayer {
       }
     }
     const real = g.visual && !g.visual.placeholder;
-    if (real) {
+    const rig = g.visual?.rig;
+    if (rig) {
+      const f = rig.frame("idle", 0);
+      g.sprite.texture = f.tex;
+      g.sprite.anchor.set(0.5);
+      const k = ((f.tiles * T) / f.tex.height) * Math.max(0.85, Math.min(2.6, size / 0.4));
+      g.sprite.scale.set(k, Math.abs(e.dir) > Math.PI / 2 ? -k : k);
+      g.sprite.rotation = e.dir;
+    } else if (real) {
       const f = g.visual!.frames.idle?.[0];
       if (f && g.sprite.texture !== f.tex) {
         g.sprite.texture = f.tex;
@@ -856,7 +947,7 @@ export class EntityLayer {
     g.body.rotation = 0;
     g.aura.visible = true;
     g.aura.tint = c;
-    g.aura.alpha = 0.85;
+    g.aura.alpha = rig ? 0.45 : 0.85;
     g.aura.scale.set((size * 2.4 * T) / 128);
     g.aura.position.copyFrom(g.body.position);
     if (env.view === "top") {

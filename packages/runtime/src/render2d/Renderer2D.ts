@@ -1,9 +1,16 @@
 import { Container, Rectangle, RendererType, Sprite, autoDetectRenderer, type Renderer as PixiRenderer } from "pixi.js";
-import { SIDE, Tile, t5, topWalkSpeed, type Area, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
-import { paletteById } from "@gen/design";
+import { SIDE, Tile, t5, topWalkSpeed, type Area, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent, type SimState, artFamilyOf, isDrawn } from "@gen/spec";
+import type { Palette } from "@gen/design";
 import type { Renderer, RendererInit } from "../contracts";
-import { AssetLibrary } from "../assets/library";
-import { biomeLook, isRoom } from "../assets/biomes";
+import type { AssetLibrary } from "../assets/library";
+import { isRoom, type BiomeLook } from "../assets/biomes";
+import { makeLibrary } from "../drawn/library";
+import { areaLook, areaPalette } from "../drawn/look";
+import { DrawnSky } from "../drawn/sky";
+import { scarScene, scarSmoke, type ScarScene } from "../scars";
+import { scarSprite } from "./scars";
+import { buildDrawnTop } from "../drawn/top";
+import { buildDrawnSide } from "../drawn/side";
 import { hex, luma, mix } from "../assets/color";
 import { Camera } from "./camera";
 import { cameraFeelFor } from "./feel2d";
@@ -28,12 +35,13 @@ const MAX_DPR = 2;
 interface AreaScene {
   area: Area;
   ctx: SceneCtx;
-  sky: SkyLayer;
+  sky: SkyLayer | DrawnSky;
   terrain: { update(t: number, view: ViewRect): void; breakAt(x: number, y: number): void; destroy(): void; lights: TerrainLight[] };
   decor: DecorBuild;
   containers: Container[];
   open?: OpenScene;
   cover?: { fader: CoverFader; wall(b: CoverBox): number };
+  smoke?: (dt: number, x: number, y: number) => void;
 }
 
 export function areaSlotKeys(spec: GameSpec, area: Area): Set<string> {
@@ -133,7 +141,7 @@ export class Renderer2D implements Renderer {
     this.world = init.world;
     this.assets = init.assets;
     this.quality = init.quality;
-    this.treatment = init.spec.look.treatment;
+    this.treatment = isDrawn(init.spec) ? artFamilyOf(init.spec) : init.spec.look.treatment;
     const rect = init.canvas.getBoundingClientRect();
     this.cssW = Math.max(1, Math.round(rect.width || init.canvas.width || 960));
     this.cssH = Math.max(1, Math.round(rect.height || init.canvas.height || 540));
@@ -166,18 +174,19 @@ export class Renderer2D implements Renderer {
       this.lost = false;
     };
     init.canvas.addEventListener("webglcontextrestored", this.onRestored);
-    this.lib = new AssetLibrary(init.assets);
+    this.lib = makeLibrary(init.spec, init.assets);
     this.lib.setRenderer(this.r);
     this.tex = makeSharedTextures(this.lib);
 
     const start = init.world.areas[init.world.startArea];
     if (!start) throw new Error(`start area ${init.world.startArea} missing`);
-    const palette = paletteById(start.palette);
-    const look = biomeLook(start.biome);
+    this.lib.enter(start);
+    const palette = areaPalette(this.spec, start);
+    const look = areaLook(this.spec, { ...start, layout: "" as never });
     this.cam = new Camera(start.view);
     this.particles = new Particles(this.quality === "low" ? 350 : 1400);
     this.fx = new Fx(this.particles, this.tex, palette, look, this.cam, start.view);
-    this.lights = new LightLayer(this.r, this.tex, palette, start.lighting, this.quality);
+    this.lights = new LightLayer(this.r, this.tex, palette, start.lighting, this.quality, isDrawn(this.spec) ? artFamilyOf(this.spec) : null);
     this.weather = new Weather(this.tex, palette, look, this.quality, !!this.spec.open);
     this.weather.onLightning = () => {
       this.fx.flash(0xeef6ff, 0.55, 6);
@@ -209,7 +218,7 @@ export class Renderer2D implements Renderer {
     this.fadeTarget = 0;
   }
 
-  private entityEnv(palette: ReturnType<typeof paletteById>, look: ReturnType<typeof biomeLook>, area: Area): EntityEnv {
+  private entityEnv(palette: Palette, look: BiomeLook, area: Area): EntityEnv {
     return {
       spec: this.spec,
       lib: this.lib,
@@ -230,7 +239,10 @@ export class Renderer2D implements Renderer {
 
   private build(area: Area): void {
     this.teardownArea();
-    const ctx = makeSceneCtx({ renderer: this.r, lib: this.lib, spec: this.spec, quality: this.quality, tex: this.tex }, area);
+    this.entities.casts = null;
+    const scars = scarScene(this.spec, area, this.world.areas[area.id]);
+    this.lib.scars = scars?.art ?? null;
+    const ctx = makeSceneCtx({ renderer: this.r, lib: this.lib, spec: this.spec, quality: this.quality, tex: this.tex }, scars?.area ?? area);
     const view = area.view;
     this.cam.setView(view);
     const feel = area.open ? null : cameraFeelFor(this.spec, view);
@@ -239,7 +251,8 @@ export class Renderer2D implements Renderer {
     this.fx.feel = feel;
     this.feelTop = view === "side" ? t5(SIDE.runSpeed, this.spec.player.speed) : topWalkSpeed(this.spec);
     this.cam.resize(this.cssW, this.cssH);
-    const sky = new SkyLayer(ctx, area.lighting);
+    const drawn = isDrawn(this.spec);
+    const sky = drawn ? new DrawnSky(ctx) : new SkyLayer(ctx, area.lighting);
     this.skyRoot.addChild(sky.container);
     const decor = area.open ? emptyDecor() : buildDecor(ctx);
     const containers: Container[] = [];
@@ -252,27 +265,32 @@ export class Renderer2D implements Renderer {
       terrain = open;
       containers.push(open.ground, this.entities.layer, this.particles.normal, this.particles.add);
     } else if (view === "side") {
-      const t = buildSideTerrain(ctx);
+      const t = drawn ? buildDrawnSide(ctx) : buildSideTerrain(ctx);
       terrain = t;
+      if (scars?.ground) t.main.addChild(scarSprite(scars.ground));
       containers.push(decor.far, t.back, decor.back, t.main, decor.mid);
       containers.push(this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, t.front, decor.front);
     } else {
-      const t = buildTopTerrain(ctx);
+      const dt = drawn ? buildDrawnTop(ctx) : null;
+      const t = dt ?? buildTopTerrain(ctx);
       terrain = t;
+      if (dt) for (const it of decor.items) if (it.d.layer === "mid") dt.casts.of(it.sprite);
+      this.entities.casts = dt?.casts ?? null;
       for (const s of t.sorted) this.entities.layer.addChild(s);
       for (const s of decor.sorted) this.entities.layer.addChild(s);
+      if (scars?.ground) t.ground.addChild(scarSprite(scars.ground));
       containers.push(t.ground, decor.far, decor.back, decor.mid, this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
       cover = { fader: new CoverFader([...t.cover, ...(decor.cover ?? [])]), wall: (b) => t.wallCover(b) };
       decor.coverManaged = !this.debugOff.has("cover");
     }
     for (const c of containers) this.worldRoot.addChild(c);
-    this.cur = { area, ctx, sky, terrain, decor, containers, open, cover };
+    this.cur = { area, ctx, sky, terrain, decor, containers, open, cover, ...(scars?.smoke.length ? { smoke: this.smoke(scars.smoke) } : {}) };
     this.fx.setScene(ctx.palette, ctx.look, view);
     this.telegraphs.setAccent(treatmentAccent(ctx.palette, this.treatment));
 
     this.lights.glow.parent?.removeChild(this.lights.glow);
     this.lights.destroy();
-    this.lights = new LightLayer(this.r, this.tex, ctx.palette, area.lighting, this.quality);
+    this.lights = new LightLayer(this.r, this.tex, ctx.palette, area.lighting, this.quality, isDrawn(this.spec) ? artFamilyOf(this.spec) : null);
     this.lights.resize(this.cssW, this.cssH);
     this.lightApply.setLight(this.lights.rt);
     this.worldRoot.addChild(this.lights.glow);
@@ -284,6 +302,14 @@ export class Renderer2D implements Renderer {
     this.fx.clear();
     this.configurePost(ctx);
     this.needSnap = true;
+  }
+
+  private smoke(spots: ScarScene["smoke"]): (dt: number, x: number, y: number) => void {
+    return scarSmoke(spots, (p) => {
+      const o = this.particles.reset();
+      Object.assign(o, { tex: this.tex.particle.smoke, x: p.x, y: p.y, vx: p.drift, vy: -0.9 - p.shade * 0.5, life: p.life, size: p.size, size1: p.size * 3, color: mix(0x4a4440, 0x8f867e, p.shade), alpha: 0.42, alpha1: 0, rot: p.shade * 6, vr: 0.3 });
+      this.particles.emit(o);
+    });
   }
 
   private configurePost(ctx: SceneCtx): void {
@@ -311,13 +337,19 @@ export class Renderer2D implements Renderer {
     this.cur = null;
   }
 
+  private async darkened(): Promise<void> {
+    const t0 = performance.now();
+    while (this.fadeAmt < 0.98 && performance.now() - t0 < 400) await new Promise((r) => setTimeout(r, 16));
+  }
+
   async setArea(area: Area): Promise<void> {
     if (this.cur?.area === area) return;
     this.fadeTarget = 1;
     const job = (async () => {
+      if (isDrawn(this.spec)) await this.darkened();
+      this.lib.enter(area);
       const load = this.lib.preload(areaSlotKeys(this.spec, area));
-      const t0 = performance.now();
-      while (this.fadeAmt < 0.98 && performance.now() - t0 < 400) await new Promise((r) => setTimeout(r, 16));
+      await this.darkened();
       await load;
       if (this.destroyed) return;
       this.build(area);
@@ -442,6 +474,7 @@ export class Renderer2D implements Renderer {
     this.skyDim.visible = this.lights.active && !this.lights.silhouette;
     this.lightApply.enabled = this.lights.active && !this.debugOff.has("lights");
 
+    this.cur.smoke?.(animDt, this.cam.x, this.cam.y);
     this.particles.update(animDt);
     this.fx.update(dt);
     this.weather.update(dt, this.cam.x, this.cam.y, ppt, this.cssW, this.cssH);

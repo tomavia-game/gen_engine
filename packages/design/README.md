@@ -18,6 +18,7 @@ Curated creative data that shapes every game. Used by the pipeline (prompts, def
 | `names.ts` | Protected names of existing games, characters and franchises: `findProtectedNames`, `isNameClean` |
 | `sandbox_refs.ts` | `namedSandbox`: maps a request that names a sandbox game to an open-world family |
 | `open.ts` | The vocabulary, recipes and cards an open world may use |
+| `drawing/` | The looks drawn by code, without a DOM: `drawFallback` draws any slot of a game from its words, `drawingIssues` checks a drawing a model wrote, `DRAWING_GUIDE` and `DRAWING_EXAMPLE` teach a model the format, `inkDrawing` poses and colours a drawing in a family, `makeScene` draws a place, and `coverSvg`, `portraitSvg` and `iconSvg` return SVG for a cover, a face or an icon |
 | `elements/` | Gameplay elements ([docs/ELEMENTS.md](../../docs/ELEMENTS.md)) |
 | `reference.ts` | The reference games behind the cards, for the notes in `docs/design/reference-games.md` |
 
