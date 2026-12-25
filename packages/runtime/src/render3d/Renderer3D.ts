@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { Tile, type Area, type BuiltWorld, type CameraMode, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
-import { paletteById } from "@gen/design";
+import { drawnFamily } from "../drawn/light";
+import { areaLook, areaPalette, areaTones } from "../drawn/look";
+import { makeLibrary } from "../drawn/library";
 import type { Renderer, RendererInit } from "../contracts";
-import { AssetLibrary } from "../assets/library";
-import { biomeLook, isRoom, placeLook } from "../assets/biomes";
+import type { AssetLibrary } from "../assets/library";
+import { isRoom } from "../assets/biomes";
 import { hex, mix } from "../assets/color";
 import { glowCanvas, particleCanvas } from "../assets/procedural";
 import { areaSlotKeys } from "../render2d/Renderer2D";
@@ -134,7 +136,7 @@ export class Renderer3D implements Renderer {
     init.canvas.addEventListener("webglcontextlost", this.onLost);
     init.canvas.addEventListener("webglcontextrestored", this.onRestored);
 
-    this.lib = new AssetLibrary(init.assets);
+    this.lib = makeLibrary(init.spec, init.assets);
     this.tex = new TexBridge(this.lib, Math.min(8, r.capabilities.getMaxAnisotropy()));
     this.glowTex = this.tex.canvas("glow", () => glowCanvas(128));
     this.blobTex = this.tex.canvas("blob", blobCanvas);
@@ -143,9 +145,12 @@ export class Renderer3D implements Renderer {
 
     const start = init.world.areas[init.world.startArea];
     if (!start) throw new Error(`start area ${init.world.startArea} missing`);
-    const palette = paletteById(start.palette);
-    const look = biomeLook(start.biome);
-    this.lighting = new Lighting(palette, start.lighting, this.quality);
+    this.lib.enter(start);
+    const palette = areaPalette(this.spec, start);
+    const look = areaLook(this.spec, { ...start, layout: "" as never });
+    const family = drawnFamily(this.spec);
+    if (family) this.post.setFamily(family, areaTones(this.spec, start));
+    this.lighting = new Lighting(palette, start.lighting, this.quality, family);
     this.particles = new Particles(atlas, high ? 1600 : 500, this.shared);
     this.weatherPs = new Particles(atlas, high ? 1400 : 500, this.shared);
     this.fx = new Fx3(this.particles, palette, look, this.quality);
@@ -173,14 +178,14 @@ export class Renderer3D implements Renderer {
   }
 
   private entEnv(area: Area): EntEnv {
-    const palette = paletteById(area.palette);
+    const palette = areaPalette(this.spec, area);
     return {
       spec: this.spec,
       lib: this.lib,
       tex: this.tex,
       shared: this.shared,
       palette,
-      look: placeLook(area),
+      look: areaLook(this.spec, area),
       biome: area.biome,
       room: isRoom(area),
       fx: this.fx,
@@ -402,6 +407,7 @@ export class Renderer3D implements Renderer {
       return;
     }
     if (this.parked && parkedFate(this.parked.scene.area.id, area) === "resume") {
+      this.lib.enter(area);
       this.resumeOpen();
       this.lib.retainOnly(areaSlotKeys(this.spec, area));
       this.fadeAmt = Math.min(this.fadeAmt, RESUME_FADE);
@@ -409,9 +415,15 @@ export class Renderer3D implements Renderer {
       return;
     }
     this.fadeTarget = 1;
-    const load = this.lib.preload(areaSlotKeys(this.spec, area));
+    const family = drawnFamily(this.spec);
+    const load = family ? null : this.lib.preload(areaSlotKeys(this.spec, area));
     const t0 = performance.now();
     while (this.fadeAmt < 0.98 && performance.now() - t0 < 400) await new Promise((r) => setTimeout(r, 16));
+    if (family && !this.destroyed && seq === this.areaSeq) {
+      this.lib.enter(area);
+      this.post.setFamily(family, areaTones(this.spec, area));
+      await this.lib.preload(areaSlotKeys(this.spec, area));
+    }
     await load;
     if (this.destroyed || seq !== this.areaSeq) return;
     if (this.parked && parkedFate(this.parked.scene.area.id, area) === "drop") this.dropParked();

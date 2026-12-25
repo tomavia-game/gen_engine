@@ -11,8 +11,10 @@ import { drawAnimal, drawCrop, drawHeart, lookColor } from "./wildArt";
 import { fadeAt } from "./view3";
 import { cardFlash } from "../../../assets/hitFlash";
 import { uvLuma } from "../../../assets/spriteLuma";
+import { CardActor } from "../../../drawn/play";
 
 interface Animal {
+  actor?: CardActor;
   heart: THREE.Sprite | null;
   seen: boolean;
   x: number;
@@ -111,12 +113,13 @@ export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
         if (moving) a.walk += dt * Math.max(2, speed * 1.4);
         const walk = a.frames.walk, idle = a.frames.idle;
         const list = moving && walk?.length ? walk : idle ?? walk;
-        const f = list?.[moving && list === walk ? Math.floor(a.walk) % list.length : 0];
+        const drawn = v.rig ? (a.actor ??= new CardActor(e.id, lib, tex, spec)).step(e, v, dt) : null;
+        const f = drawn?.f ?? list?.[moving && list === walk ? Math.floor(a.walk) % list.length : 0];
         const fade = fadeAt(view, a.x, a.y);
         if (f && fade > 0) {
-          const hh = v.placeholder ? v.tiles : v.tiles * v.scale;
-          const ww = (hh * f.w) / f.h;
-          const bob = moving && !walk?.length ? Math.abs(Math.sin(a.walk * Math.PI)) * 0.05 : 0;
+          const hh = drawn?.h ?? (v.placeholder ? v.tiles : v.tiles * v.scale);
+          const ww = drawn?.w ?? (hh * f.w) / f.h;
+          const bob = moving && !drawn && !walk?.length ? Math.abs(Math.sin(a.walk * Math.PI)) * 0.05 : 0;
           const gz = ctx.stand(a.x, a.y) + e.z;
           const right = v.facing === "right" || (!v.placeholder && v.facing === "none");
           const flip = right && (horizon ? viewFacing(e.dir, view.yaw, Math.cos(e.dir) < 0 ? -1 : 1).flip : Math.cos(e.dir) < -0.2);

@@ -21,6 +21,7 @@ import { isJump, prevPose, ticksSince } from "./open/smooth";
 import { flashMemo, flashStep, hitFlash, sizeK, tintedLuma } from "../assets/hitFlash";
 import { tellWave } from "../assets/tellPulse";
 import { uvLuma } from "../assets/spriteLuma";
+import { CardActor, DRAWN_DEATH_S } from "../drawn/play";
 
 const VIEW_TILES2 = 24 * 13.5;
 
@@ -118,6 +119,8 @@ function overlayMat(shared: SharedUniforms, frag: string, extra: Record<string, 
   });
 }
 
+const WALKS = new Set(["player", "enemy", "boss", "npc", "ped", "creature"]);
+
 class Ent {
   mesh: THREE.Mesh;
   mat: THREE.Material;
@@ -145,6 +148,7 @@ class Ent {
   luma = 0.5;
   lumaKey = "";
   share = 0;
+  actor: CardActor | null = null;
   x = 0; y = 0; z = 0;
 
   constructor(readonly id: number, geo: THREE.BufferGeometry, env: EntEnv, readonly group: THREE.Group) {
@@ -224,6 +228,7 @@ export class Entities3 {
   onAttack(id: number, weapon: string, kind: string, dir: number, combo: number): void {
     const g = this.ents.get(id);
     if (!g) return;
+    g.actor?.struck(combo, weapon);
     if (!/melee/.test(kind) && kind !== "swing" && kind !== "thrust" && kind !== "spin") {
       g.recoil = 0.12;
       return;
@@ -292,8 +297,10 @@ export class Entities3 {
       if (g.seen) continue;
       if (g.dieT < 0) g.dieT = g.e && (g.e.kind === "projectile" || g.e.kind === "pickup") ? 0.25 : 0;
       g.dieT += dt;
-      this.drawDeath(g);
-      if (g.dieT > 0.45) {
+      const acted = !!g.actor && !!g.visual?.rig && !!g.e && WALKS.has(g.e.kind);
+      if (acted) this.drawnDeath(g, g.e!, dt);
+      else this.drawDeath(g);
+      if (g.dieT > (acted ? DRAWN_DEATH_S : 0.45)) {
         g.dispose();
         this.ents.delete(id);
       }
@@ -407,6 +414,10 @@ export class Entities3 {
       f = dirs![vf!.index]!;
       procedural = true;
     }
+    const objType = e.kind === "object" ? this.objectType(e) : "";
+    const fits = !!objType && FIT_TYPES.test(objType);
+    const drawn = v.rig ? (g.actor ??= new CardActor(e.id, env.lib, env.tex, env.spec)).step(e, v, dt, false, fits) : null;
+    if (drawn) f = drawn.f;
     if (!f) {
       g.mesh.visible = false;
       return;
@@ -415,9 +426,11 @@ export class Entities3 {
     g.setMap(f.tex);
     g.u.aUvU.value.copy(f.uv);
 
-    const objType = e.kind === "object" ? this.objectType(e) : "";
     let hh: number, ww: number;
-    if (objType && FIT_TYPES.test(objType)) {
+    if (drawn) {
+      hh = drawn.h;
+      ww = drawn.w;
+    } else if (fits) {
       ww = Math.max(0.6, e.w);
       hh = Math.max(0.6, e.h) * 0.9;
     } else {
@@ -465,8 +478,12 @@ export class Entities3 {
       } else if (e.anim === "hurt") lean = -0.15 * face;
     }
     if (sneak) stretch -= 0.2;
+    if (drawn && e.kind !== "pickup") {
+      stretch = sneak ? -0.12 : 0;
+      lean = bob = offX = 0;
+    }
     const stunned = creature && isStunned(e);
-    if (stunned) lean = Math.sin(this.time * 9) * 0.14;
+    if (stunned && !drawn) lean = Math.sin(this.time * 9) * 0.14;
     const so = objType ? objectStandIn(objType, e.anim, (n) => !!g.frames[n]?.length) : null;
     if (so) offX += so.shiftX * ww;
     if (g.recoil > 0) {
@@ -490,7 +507,7 @@ export class Entities3 {
     g.mesh.position.set(x + offX, z + bob + gz, y);
     g.u.aCardU.value.set(f.ax, f.ay, flip ? -1 : 1, 0);
     g.u.uShearU.value.set(lean, 0);
-    g.hT = hh;
+    g.hT = drawn && creature ? v.tiles * v.scale * (e.scale || 1) : hh;
 
     const lift = Math.min(1, z / 3);
     const bw = Math.max(0.35, ww * 0.42) * (1 - lift * 0.4);
@@ -534,7 +551,7 @@ export class Entities3 {
     if (e.kind === "player" && e.flags & Flag.Invulnerable && e.hurtT >= 0 && e.hurtT < 60) a = Math.floor(this.time * 20) % 2 ? 0.35 : 1;
     if (e.anim === "hidden" || (e.flags & Flag.Hidden && e.kind !== "player")) a = 0;
     else if (e.flags & Flag.Hidden) a = 0.45;
-    if (e.anim === "dead") a *= Math.max(0, 1 - e.animT / 30);
+    if (e.anim === "dead") a *= drawn ? Math.max(0, Math.min(1, 3.4 - e.animT / 30)) : Math.max(0, 1 - e.animT / 30);
     const self = e.kind === "player" && this.view.mode === "first";
     if (self) a = 0;
     const fade = e.kind === "player" ? 1 : this.fadeOf(x, y);
@@ -696,7 +713,8 @@ export class Entities3 {
       }
     }
     const f = g.frames.idle?.[0];
-    if (f) {
+    if (f && g.visual?.rig) this.drawShot(g, e, f, x, h, y, size);
+    else if (f) {
       g.setMap(f.tex);
       g.u.aUvU.value.copy(f.uv);
       const hh = size * 1.3;
@@ -723,6 +741,19 @@ export class Entities3 {
     for (const tg of e.telegraphs) env.telegraphs.draw(tg, env.ground ? env.ground(tg.x, tg.y) + 0.03 : undefined);
   }
 
+  private drawShot(g: Ent, e: EntityView, f: Frame3, x: number, h: number, y: number, size: number): void {
+    const rig = g.visual!.rig!;
+    const v = this.view, along = v.mode === "overhead" ? Math.cos(e.dir) : Math.cos(e.dir) * Math.cos(v.yaw) + Math.sin(e.dir) * Math.sin(v.yaw);
+    const hh = Math.max(size * 1.05, rig.tiles) * (f.h / Math.max(1, rig.drawing.h * (rig.frame("idle", 0).unit)));
+    g.setMap(f.tex);
+    g.u.aUvU.value.copy(f.uv);
+    g.mesh.scale.set((hh * f.w) / f.h, hh, 1);
+    g.u.aCardU.value.set(f.ax, 0.5, along < 0 ? -1 : 1, 0);
+    g.u.uEmissive.value = 0.6;
+    g.mesh.visible = true;
+    g.mesh.position.set(x, h, y);
+  }
+
   private drawZone(g: Ent, e: EntityView, x: number, y: number, gz = 0): void {
     const env = this.env;
     const c = elementColor(e.variant, hex(env.palette.accent));
@@ -745,6 +776,20 @@ export class Entities3 {
     }
     env.lights.add({ x, y, h: 0.8 + gz, r: Math.max(e.w, 2) * 1.3, color: c, i: 0.8, prio: 1 });
     for (const tg of e.telegraphs) env.telegraphs.draw(tg, env.ground ? env.ground(tg.x, tg.y) + 0.03 : undefined);
+  }
+
+  private drawnDeath(g: Ent, e: EntityView, dt: number): void {
+    const v = g.visual!, c = g.actor!.step(e, v, dt, true);
+    if (c) {
+      g.setMap(c.f.tex);
+      g.u.aUvU.value.copy(c.f.uv);
+      g.u.aCardU.value.set(c.f.ax, c.f.ay, g.u.aCardU.value.z, 0);
+      g.mesh.scale.set(c.w, c.h, 1);
+    }
+    g.u.uShearU.value.set(0, 0);
+    this.setAlpha(g, Math.max(0, Math.min(1, (DRAWN_DEATH_S - g.dieT) / 0.35)));
+    g.u.uFlash.value *= 0.8;
+    for (const o of [g.aura, g.bar?.mesh, g.marker?.mesh, g.ring, g.ghost?.mesh]) if (o) o.visible = false;
   }
 
   private drawDeath(g: Ent): void {

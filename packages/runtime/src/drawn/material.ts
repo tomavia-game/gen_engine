@@ -3,7 +3,7 @@ import type { Surface } from "../assets/biomes";
 import { makeCanvas } from "../assets/procedural";
 import { fade, grainTile } from "./paint";
 
-export type Matter = Surface | "asphalt" | "slab" | "plaza" | "roof" | "plate";
+export type Matter = Surface | "asphalt" | "cobble" | "slab" | "plaza" | "roof" | "plate";
 
 type G = CanvasRenderingContext2D;
 
@@ -204,14 +204,17 @@ function inked(b: Brush, m: Matter): void {
       }
       break;
     }
+    case "cobble":
+      cobble(b, 10, S * 0.0045, 0.36, blend(c, ink, 0.78));
+      break;
     case "tiles":
     case "slab":
     case "plaza": {
-      const n = m === "slab" ? 4 : m === "plaza" ? 2 : 4;
+      const n = m === "plaza" ? 3 : 6;
       for (let y = 0; y < n; y++)
         for (let x = 0; x < n; x++)
-          if (m === "tiles" ? (x + y) % 2 : r() < 0.22) {
-            g.fillStyle = m === "tiles" ? deep : blend(c, ink, 0.25);
+          if (r() < 0.2) {
+            g.fillStyle = blend(c, ink, 0.12 + r() * 0.16);
             g.fillRect((x * S) / n, (y * S) / n, S / n, S / n);
           }
       g.fillStyle = ink;
@@ -242,18 +245,76 @@ function inked(b: Brush, m: Matter): void {
       for (let i = 0; i < 3; i++) crack(b, r() * S, r() * S, S * 0.4, w * 0.8, ink, 1);
       break;
     case "grass":
-      for (let i = 0; i < 8; i++) chunk(b, r() * S, r() * S, S * (0.05 + r() * 0.08), deep, 1, 9, 0.6);
-      strokesAt(b, 46, S * 0.05, w * 0.9, ink, 1, -1.35, 0.7);
-      strokesAt(b, 12, S * 0.05, w * 0.8, blend(c, t.light, 0.4), 1, -1.35, 0.6);
+      for (let i = 0; i < 7; i++) chunk(b, r() * S, r() * S, S * (0.03 + r() * 0.05), blend(c, deep, 0.45), 1, 11, 0.5);
+      for (let i = 0; i < 16; i++) {
+        const x = r() * S, y = r() * S;
+        for (let n = 0; n < 4; n++) wrapAt(S, x + n * w * 2.4, y + (n % 2) * w, S * 0.05, (px, py) => {
+          g.strokeStyle = n === 3 ? blend(c, t.light, 0.35) : blend(c, ink, 0.75);
+          g.lineWidth = w * 0.6;
+          g.beginPath();
+          g.moveTo(px, py);
+          g.lineTo(px + (n - 1.5) * S * 0.006, py - S * (0.014 + (n % 3) * 0.006));
+          g.stroke();
+        });
+      }
       break;
     case "sand":
     case "snow":
       for (let i = 0; i < 9; i++) crack(b, r() * S, r() * S, S * 0.28, w * 0.7, i % 3 ? deep : ink, 1, 0.1);
       break;
     default:
-      for (let i = 0; i < 6; i++) chunk(b, r() * S, r() * S, S * (0.08 + r() * 0.11), i % 2 ? deep : blend(c, ink, 0.25), 1, m === "crystal" ? 4 : 6, 0.8);
-      for (let i = 0; i < 9; i++) crack(b, r() * S, r() * S, S * 0.26, w, ink, 1);
-      strokesAt(b, 26, S * 0.07, w * 0.7, ink, 1, 0.8, 0.1);
+      for (let i = 0; i < 7; i++) chunk(b, r() * S, r() * S, S * (0.04 + r() * 0.09), blend(c, ink, 0.12 + r() * 0.16), 1, m === "crystal" ? 4 : 7, 0.7);
+      for (let i = 0; i < 6; i++) crack(b, r() * S, r() * S, S * (0.08 + r() * 0.2), w * 0.55, blend(c, ink, 0.8), 1);
+      for (let i = 0; i < 9; i++) {
+        const x = r() * S, y = r() * S, n = 2 + r.int(1, 3);
+        for (let q = 0; q < n; q++) wrapAt(S, x + q * w * 2.2, y + q * w * 0.4, S * 0.04, (px, py) => {
+          g.strokeStyle = blend(c, ink, 0.7);
+          g.lineWidth = w * 0.5;
+          g.beginPath();
+          g.moveTo(px, py);
+          g.lineTo(px - S * 0.012, py + S * 0.02);
+          g.stroke();
+        });
+      }
+  }
+}
+
+function cobble(b: Brush, n: number, gap: number, vary: number, deep: string): void {
+  const { g, S, c, r } = b, q = S / n;
+  const jx: number[] = [], jy: number[] = [];
+  for (let i = 0; i < n * n; i++) {
+    jx.push((r() - 0.5) * q * 0.62);
+    jy.push((r() - 0.5) * q * 0.62);
+  }
+  const at = (x: number, y: number): [number, number] => {
+    const i = ((y + n) % n) * n + ((x + n) % n);
+    return [x * q + (y % 2 ? q * 0.5 : 0) + jx[i]!, y * q + jy[i]!];
+  };
+  g.fillStyle = deep;
+  g.fillRect(0, 0, S, S);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const shift = y % 2 ? 1 : 0;
+    const pts = [at(x, y), at(x + 1, y), at(x + (shift ? 1 : 0), y + 1), at(x - (shift ? 0 : 1), y + 1)];
+    const mx = pts.reduce((a, p) => a + p[0], 0) / 4, my = pts.reduce((a, p) => a + p[1], 0) / 4;
+    const v = (r() - 0.5) * vary, col = v > 0 ? blend(c, b.pale, v) : blend(c, b.dark, -v);
+    for (const [k, dy, paint] of [[1, 0, col], [0.8, -0.05 * q, blend(col, b.pale, b.t.family === "grit" ? 0.14 : 0)]] as const) wrapAt(S, mx, my, q * 1.4, (px, py) => {
+      g.fillStyle = paint;
+      g.beginPath();
+      const inset = pts.map(([ax, ay]): [number, number] => {
+        const dx = ax - mx, dyy = ay - my, L = Math.hypot(dx, dyy) || 1;
+        return [px + dx * k * (1 - gap / L), py + dyy * k * (1 - gap / L) + dy];
+      });
+      for (let i = 0; i < 4; i++) {
+        const a = inset[i]!, z = inset[(i + 1) % 4]!;
+        const m0: [number, number] = [a[0] * 0.78 + z[0] * 0.22, a[1] * 0.78 + z[1] * 0.22], m1: [number, number] = [a[0] * 0.22 + z[0] * 0.78, a[1] * 0.22 + z[1] * 0.78];
+        if (i) g.lineTo(...m0);
+        else g.moveTo(...m0);
+        g.lineTo(...m1);
+        g.quadraticCurveTo(z[0], z[1], z[0] * 0.78 + inset[(i + 2) % 4]![0] * 0.22, z[1] * 0.78 + inset[(i + 2) % 4]![1] * 0.22);
+      }
+      g.closePath();
+      g.fill();
+    });
   }
 }
 
@@ -271,6 +332,9 @@ function worn(b: Brush, m: Matter): void {
       break;
     case "slab":
       blocks(b, 4, 4, { gap: 2.6 * k, vary: 0.2, off: 0, chip: 0.1, bevel: 1 });
+      break;
+    case "cobble":
+      cobble(b, 12, 3.4 * k, 0.5, blend(c, b.dark, 0.7));
       break;
     case "plaza":
       blocks(b, 6, 3, { gap: 2.2 * k, vary: 0.24, chip: 0.08, bevel: 1 });

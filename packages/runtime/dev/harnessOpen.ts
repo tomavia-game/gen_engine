@@ -1,3 +1,4 @@
+import { bundled } from "./bundled";
 import { Button, FeelSpec, type BuiltWorld, type EntityView, type FeelView, type GameSpec, type InputFrame, type ResolvedAssets, type Sim, type SimEvent, type SimState } from "@gen/spec";
 import { lookCursor, lookHeading, rotateByYaw } from "../src/input/camera";
 import { Renderer3D } from "../src/render3d";
@@ -58,8 +59,7 @@ const num = (k: string, d: number) => (q.has(k) ? Number(q.get(k)) : d);
 async function main(): Promise<void> {
   const name = q.get("game") ?? "open_saltmarrow";
   const file = q.get("flesh") === "1" ? `${name}_flesh` : name;
-  const bundle = (await (await fetch(`./dist/open3d/${file}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets };
-  const { spec, world, assets } = bundle;
+  const { spec, world, assets } = await bundled(q, `./dist/open3d/${file}.json`);
   if (q.has("feel")) {
     const feel = FeelSpec.safeParse(feelFromQuery(q.get("feel")!));
     if (!feel.success) throw new Error(`unknown handling model: ${q.get("feel")}`);

@@ -203,6 +203,10 @@ export class DrawnLibrary extends AssetLibrary {
     return materialCanvas(this.tones, tile[0] as Surface, css(tile[1]), 512, `${biome}:${part}${seed}`);
   }
 
+  override surfaceArt(style: Surface, color: number, seed: string, size: number): HTMLCanvasElement {
+    return materialCanvas(this.tones, style, css(color), size, seed);
+  }
+
   override texture(key: string, hx?: number, hy?: number): { tex: Texture; choice: SlotChoice } | null {
     const choice = this.choose(key, hx, hy);
     if (!choice) return null;

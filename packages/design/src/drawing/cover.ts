@@ -50,7 +50,7 @@ export function coverSvg(spec: GameSpec, o: CoverOptions = {}): string {
   const r = seeded(`cover:${spec.meta.seed ?? 0}:${hashText(spec.meta.title)}`);
   const pal = drawnPalette(t, paletteById(region.palette), region.lighting);
   const scene = makeScene(sceneKind(region.biome, `${region.name} ${spec.meta.tone}`), t, pal, region.lighting, `cover:${hashText(spec.meta.title)}`);
-  const w = new SvgWriter(o.id ?? `cv${(hashText(spec.meta.title) % 9973).toString(36)}`);
+  const w = new SvgWriter(o.id ? `${o.id}_` : `cv${(hashText(spec.meta.title) % 9973).toString(36)}_`);
   const ops = (list: readonly Op[]) => list.forEach((x) => w.op(x));
   ops(scene.sky.ops);
   scene.layers.slice(0, 3).forEach((l) => ops(l.pic.ops));
@@ -58,18 +58,17 @@ export function coverSvg(spec: GameSpec, o: CoverOptions = {}): string {
   const chief = spec.bosses.at(-1);
   const foe = chief ? drawingFor(`boss:${chief.id}`, spec, o.drawings) : spec.enemies[0] ? drawingFor(`enemy:${spec.enemies[0].id}`, spec, o.drawings) : null;
   const armed = hero.hold === "gun" || hero.hold === "long" || hero.hold === "lift";
-  const right = r.chance(0.7);
-  const fx = right ? 1010 : 640;
+  const fx = 1060;
   const veil = (x0: number, y0: number, x1: number, y1: number, stops: [number, string, number][]): Paint => ({ x0, y0, x1, y1, stops });
   if (t.family === "ink") {
-    const slab: Pt[] = right ? [[760, -20], [1340, -20], [1130, 920], [560, 920]] : [[380, -20], [900, -20], [700, 920], [190, 920]];
+    const slab: Pt[] = [[820, -20], [1400, -20], [1190, 920], [620, 920]];
     w.op({ p: parsePath(poly(slab)), fill: t.accent });
   }
   if (foe && !spec.open) {
     const flyer = foe.kind === "flyer";
     const H = Math.min(700, (560 * foe.h) / Math.max(foe.h, foe.w * 0.75)) * (foe.kind === "figure" ? 1.18 : 1);
     const tone = t.family === "ink" ? t.dark : blend(pal.mid, t.dark, 0.45);
-    put(w, foe, t, foe.kind === "figure" ? "idle" : flyer ? "idle" : "tell", flyer ? 0.2 : 0.5, { x: right ? fx + 330 : fx + 420, y: flyer ? 620 : 830, h: H, flip: true }, { color: tone, a: t.family === "ink" ? 0.86 : t.family === "grit" ? 0.62 : 0.55 });
+    put(w, foe, t, foe.kind === "figure" ? "idle" : flyer ? "idle" : "tell", flyer ? 0.2 : 0.5, { x: fx + 330, y: flyer ? 620 : 830, h: H, flip: true }, { color: tone, a: t.family === "ink" ? 0.86 : t.family === "grit" ? 0.62 : 0.55 });
   }
   if (t.family !== "ink") w.op({ p: all, fill: veil(0, 420, 0, 900, [[0, pal.haze, 0], [1, pal.haze, 0.55]]) });
   const floor: Pt[] = [];
@@ -85,8 +84,8 @@ export function coverSvg(spec: GameSpec, o: CoverOptions = {}): string {
   w.op({ p: all, fill: veil(0, 0, 760, 0, [[0, shadow, t.family === "minimal" ? 0.34 : 0.72], [1, shadow, 0]]) });
   w.op({ p: all, fill: veil(0, 640, 0, 900, [[0, shadow, 0], [1, shadow, 0.5]]) });
   if (o.title) {
-    const rows = lines(spec.meta.title, 13), long = Math.max(...rows.map((x) => x.length));
-    const size = Math.min(132, 800 / Math.max(5, long) * 1.75);
+    const rows = lines(spec.meta.title, 12), long = Math.max(...rows.map((x) => x.length));
+    const size = Math.min(132, 760 / (long * (t.family === "ink" ? 0.72 : 0.56)));
     const font = t.family === "minimal" ? "Helvetica Neue,Arial,sans-serif" : t.family === "ink" ? "Impact,Haettenschweiler,Arial Narrow Bold,sans-serif" : "Georgia,Times New Roman,serif";
     const y = 850 - rows.length * size * 1.02;
     rows.forEach((x, i) => w.raw(`<text x="84" y="${Math.round(y + (i + 1) * size * 1.02)}" font-family="${font}" font-size="${Math.round(size)}" font-weight="${t.family === "minimal" ? 300 : 700}" letter-spacing="${t.family === "minimal" ? 2 : 0}" fill="${i === rows.length - 1 && rows.length > 1 && t.family === "ink" ? lift(t.accent, 0.2) : t.light}">${esc(t.family === "ink" ? x.toUpperCase() : x)}</text>`));

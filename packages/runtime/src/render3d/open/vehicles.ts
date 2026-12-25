@@ -101,6 +101,7 @@ export class Vehicles3 {
   }
 
   ownColor = 0x7dd3fc;
+  paint: (color: number) => number = (c) => c;
   private ownPulse = new Map<number, number>();
 
   shape(id: number): { x: number; y: number; dir: number; kind: string; len: number; wid: number; speed: number } | null {
@@ -137,9 +138,9 @@ export class Vehicles3 {
 
   private colorOf(def: Vehicle | undefined, id: number): number {
     const c = def ? tagColor(def.look.tags) : null;
-    if (c !== null) return c;
+    if (c !== null) return this.paint(c);
     const paints = [0xc8352e, 0x3a6ac8, 0xe8c23a, 0xeeeeea, 0x26262c, 0x4a9a4a, 0x9aa0a8, 0xe8782a];
-    return paints[id % paints.length]!;
+    return this.paint(paints[id % paints.length]!);
   }
 
   private ensure(e: EntityView, tick: number): Car {

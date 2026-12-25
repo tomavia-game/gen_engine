@@ -85,7 +85,26 @@ export class TexBridge {
     return e.tex;
   }
 
+  private rigged = new WeakMap<VisualFrame, Frame3>();
+
+  frame(f: VisualFrame): Frame3 | null {
+    const t = this.three(f.tex);
+    if (!t) return null;
+    let have = this.rigged.get(f);
+    if (!have) this.rigged.set(f, (have = frameOf(f, t)));
+    have.tex = t;
+    return have;
+  }
+
+  private drawn(v: Visual): Partial<Record<AnimName, Frame3[]>> {
+    const out: Partial<Record<AnimName, Frame3[]>> = {};
+    for (const name of Object.keys(v.frames) as AnimName[])
+      Object.defineProperty(out, name, { enumerable: true, get: () => (v.frames[name] ?? []).map((f) => this.frame(f)).filter((f): f is Frame3 => !!f) });
+    return out;
+  }
+
   frames(v: Visual, key?: string, hx?: number, hy?: number): Partial<Record<AnimName, Frame3[]>> {
+    if (v.rig) return this.drawn(v);
     const out: Partial<Record<AnimName, Frame3[]>> = {};
     let hueTex: THREE.Texture | null = null;
     if (key && !v.placeholder) {

@@ -1,3 +1,4 @@
+import { bundled } from "./bundled";
 import type { Area, BuiltWorld, GameSpec, ResolvedAssets, Sim, SimEvent } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
 import { replaceRetiredFiles } from "../src/assets/retired";
@@ -17,8 +18,7 @@ const q = new URLSearchParams(location.search);
 
 async function main(): Promise<void> {
   const name = q.get("game") ?? "town_day";
-  const bundle = (await (await fetch(`./dist/games3d/${name}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets };
-  const { spec, world, assets } = bundle;
+  const { spec, world, assets } = await bundled(q, `./dist/games3d/${name}.json`);
   const boss = q.get("boss") === "1";
   let areaId = q.get("area") ?? world.startArea;
   if (boss) areaId = Object.values(world.areas).find((a) => a.spawns.some((s) => s.kind === "boss"))?.id ?? areaId;

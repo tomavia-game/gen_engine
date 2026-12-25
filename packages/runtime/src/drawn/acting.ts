@@ -3,7 +3,6 @@ import { Flag } from "@gen/spec";
 import { POSES, type PoseName, type Take } from "@gen/design";
 import type { DrawnRig, RigFrame } from "./frames";
 
-const TAU = Math.PI * 2;
 const RUN_AT = 4.2;
 const AIM_HOLD = 0.7;
 const WINGED = 0.45;
@@ -98,5 +97,3 @@ export class Acting {
     return { frame: rig.frame(want, u, take), pose: want, u };
   }
 }
-
-export const spinOf = (t: number): number => (t * TAU) % TAU;

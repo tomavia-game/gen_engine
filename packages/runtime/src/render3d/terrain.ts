@@ -32,7 +32,7 @@ function surface(ctx: Ctx3, keys: (string | undefined)[], style: Surface, color:
     if (s) return { tex: s.tex, span: s.tiles, real: true };
   }
   const size = ctx.quality === "low" ? 128 : 256;
-  const tex = ctx.tex.canvas(`surf:${style}:${color}:${size}:${ctx.area.biome}:${salt}`, () => surfaceCanvas(style, color, ctx.area.biome + salt, size), true);
+  const tex = ctx.tex.canvas(`surf:${style}:${color}:${size}:${ctx.area.biome}:${salt}`, () => ctx.lib.surfaceArt(style, color, ctx.area.biome + salt, size) ?? surfaceCanvas(style, color, ctx.area.biome + salt, size), true);
   return { tex, span, real: false };
 }
 

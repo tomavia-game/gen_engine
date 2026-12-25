@@ -2,6 +2,7 @@ import { Assets, Rectangle, Texture, type Renderer } from "pixi.js";
 import type { AnimName, Area, Asset, ResolvedAssets } from "@gen/spec";
 import { MAX_ALTS, assetUrl, chooseSlot, slotEntry, slotPool, usesAlts, type SlotChoice } from "./slots";
 import { hex } from "./color";
+import type { Surface } from "./biomes";
 import { bakeRecolor } from "./recolor";
 import type { PlaceholderArt } from "./placeholders";
 import type { DrawnRig } from "../drawn/frames";
@@ -64,6 +65,10 @@ export class AssetLibrary {
   }
 
   enter(_area: Area): void {}
+
+  surfaceArt(_style: Surface, _color: number, _seed: string, _size: number): HTMLCanvasElement | null {
+    return null;
+  }
 
   pool(key: string): Asset[] {
     return slotPool(this.resolved, key).map((id) => this.resolved.assets[id]).filter((a): a is Asset => !!a);

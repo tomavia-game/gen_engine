@@ -7,6 +7,7 @@ import { isRoom, type BiomeLook } from "../assets/biomes";
 import { makeLibrary } from "../drawn/library";
 import { areaLook, areaPalette } from "../drawn/look";
 import { DrawnSky } from "../drawn/sky";
+import { buildDrawnTop } from "../drawn/top";
 import { buildDrawnSide } from "../drawn/side";
 import { hex, luma, mix } from "../assets/color";
 import { Camera } from "./camera";
@@ -182,7 +183,7 @@ export class Renderer2D implements Renderer {
     this.cam = new Camera(start.view);
     this.particles = new Particles(this.quality === "low" ? 350 : 1400);
     this.fx = new Fx(this.particles, this.tex, palette, look, this.cam, start.view);
-    this.lights = new LightLayer(this.r, this.tex, palette, start.lighting, this.quality);
+    this.lights = new LightLayer(this.r, this.tex, palette, start.lighting, this.quality, isDrawn(this.spec) ? artFamilyOf(this.spec) : null);
     this.weather = new Weather(this.tex, palette, look, this.quality, !!this.spec.open);
     this.weather.onLightning = () => {
       this.fx.flash(0xeef6ff, 0.55, 6);
@@ -235,6 +236,7 @@ export class Renderer2D implements Renderer {
 
   private build(area: Area): void {
     this.teardownArea();
+    this.entities.casts = null;
     const ctx = makeSceneCtx({ renderer: this.r, lib: this.lib, spec: this.spec, quality: this.quality, tex: this.tex }, area);
     const view = area.view;
     this.cam.setView(view);
@@ -263,8 +265,11 @@ export class Renderer2D implements Renderer {
       containers.push(decor.far, t.back, decor.back, t.main, decor.mid);
       containers.push(this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, t.front, decor.front);
     } else {
-      const t = buildTopTerrain(ctx);
+      const dt = drawn ? buildDrawnTop(ctx) : null;
+      const t = dt ?? buildTopTerrain(ctx);
       terrain = t;
+      if (dt) for (const it of decor.items) if (it.d.layer === "mid") dt.casts.of(it.sprite);
+      this.entities.casts = dt?.casts ?? null;
       for (const s of t.sorted) this.entities.layer.addChild(s);
       for (const s of decor.sorted) this.entities.layer.addChild(s);
       containers.push(t.ground, decor.far, decor.back, decor.mid, this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
@@ -278,7 +283,7 @@ export class Renderer2D implements Renderer {
 
     this.lights.glow.parent?.removeChild(this.lights.glow);
     this.lights.destroy();
-    this.lights = new LightLayer(this.r, this.tex, ctx.palette, area.lighting, this.quality);
+    this.lights = new LightLayer(this.r, this.tex, ctx.palette, area.lighting, this.quality, isDrawn(this.spec) ? artFamilyOf(this.spec) : null);
     this.lights.resize(this.cssW, this.cssH);
     this.lightApply.setLight(this.lights.rt);
     this.worldRoot.addChild(this.lights.glow);

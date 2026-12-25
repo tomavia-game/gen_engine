@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { CAMERA, DRAWN_FX, Flag, OPEN_FAIR, PAINTED_ROAD_STYLES, slot, topWalkSpeed, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { paletteById, type Palette } from "@gen/design";
+import { drawnWorld, type DrawnWorld } from "../../drawn/facade";
+import { drawnDay, drawnFamily } from "../../drawn/light";
+import type { BiomeLook } from "../../assets/biomes";
 import type { AssetLibrary } from "../../assets/library";
 import { hashStr } from "../../assets/hash";
 import { hex, mix } from "../../assets/color";
@@ -112,6 +115,7 @@ export class OpenWorld3D {
   private editsRev = -1;
   private skirt: THREE.Mesh[] = [];
   private palettes = new Map<string, Palette>();
+  private drawn: DrawnWorld | null = null;
   private chunkEnv: ChunkEnv;
   private light: DayLight;
   private time = 0;
@@ -131,6 +135,7 @@ export class OpenWorld3D {
   constructor(private o: OpenInit) {
     const { area, spec, world } = o;
     this.radius = DRAW_RADIUS[o.quality];
+    this.drawn = drawnWorld(spec, area);
     this.blockDefs = (world.blocks ?? []).map((id) => (id ? spec.blocks?.find((b) => b.id === id) : undefined));
     this.heights = new OpenHeights(area, (i) => {
       const d = this.blockDefs[area.open!.block[i] ?? 0];
@@ -140,7 +145,7 @@ export class OpenWorld3D {
     this.layers = new LayerSet(o.quality === "high" ? 256 : 128, this.layerSpecs(), o.lib, o.anisotropy);
     this.wu.uLayers.value = this.layers.tex;
     this.worldMat = makeWorldMaterial(o.shared, this.wu);
-    const look = openLook(area.biome);
+    const look = this.lookOf(area.biome);
     this.water = {
       uTime: { value: 0 },
       uDeep: { value: new THREE.Color(mix(look.water, 0x06121e, 0.55)) },
@@ -197,7 +202,8 @@ export class OpenWorld3D {
       void: this.skyVoid ? (x, y) => skyAt(this.skyVoid!.mask, area, x, y) : undefined,
     });
     if (this.skyVoid) o.fx.noWater = (x, y) => skyAt(this.skyVoid!.mask, area, x, y);
-    this.vehicles.ownColor = ownMarkColor(hex(paletteById(area.palette).accent));
+    this.vehicles.ownColor = ownMarkColor(hex(this.paletteAt(0, 0).accent));
+    this.vehicles.paint = (c) => this.drawn?.paint(c) ?? c;
     this.vehicles.lampsAt = () => this.chunks.values();
     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));
     this.pedCards = new DynCards(o.shared, { lean: 0.4, castShadow: o.quality === "high", seeThru: true, fade: true });
@@ -221,7 +227,7 @@ export class OpenWorld3D {
       "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike",
       ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}#wreck`), "vehicle:_wreck_boat", "vehicle:_wreck_cart", "vehicle:_wreck_hover",
       ...DRAWN_FX.open.map((f) => slot.fx(f))].filter((k) => o.lib.has(k)));
-    this.light = dayLight(spec.open?.clock.startHour ?? 12, this.paletteAt(area.anchors.start?.x ?? 0, area.anchors.start?.y ?? 0));
+    this.light = this.dayAt(spec.open?.clock.startHour ?? 12, this.paletteAt(area.anchors.start?.x ?? 0, area.anchors.start?.y ?? 0));
     this.stats.layers = this.layers.specs.length;
     const ctx = {
       init: o,
@@ -308,8 +314,17 @@ export class OpenWorld3D {
   private paletteAt(x: number, y: number): Palette {
     const id = this.districtOf(x, y)?.palette ?? this.o.area.palette;
     let p = this.palettes.get(id);
-    if (!p) this.palettes.set(id, (p = paletteById(id)));
+    if (!p) this.palettes.set(id, (p = this.drawn ? this.drawn.palette(id, this.districtOf(x, y)?.biome ?? this.o.area.biome) : paletteById(id)));
     return p;
+  }
+
+  private lookOf(biome: string): BiomeLook {
+    return this.drawn?.look(biome) ?? openLook(biome);
+  }
+
+  private dayAt(hour: number, pal: Palette): DayLight {
+    const l = dayLight(hour, pal), f = drawnFamily(this.o.spec);
+    return f ? drawnDay(l, f, pal) : l;
   }
 
   private lamps = new Map<string, string | undefined>();
@@ -338,37 +353,38 @@ export class OpenWorld3D {
 
   private layerSpecs(): LayerSpec[] {
     const { area, spec, world } = this.o;
+    const drawn = this.drawn;
     const specs: LayerSpec[] = [];
     const seen = new Set<string>();
-    const add = (s: LayerSpec) => {
+    const add = (s: LayerSpec, own?: (d: DrawnWorld, n: number) => HTMLCanvasElement) => {
       if (seen.has(s.id)) return;
       seen.add(s.id);
-      specs.push(s);
+      specs.push(drawn && own ? { id: s.id, make: (n) => own(drawn, n) } : s);
     };
     const part = (key: string) => key.split(":")[2] ?? "floor";
     const biome = (key: string) => key.split(":")[1] ?? area.biome;
-    add({ id: "default", make: (n) => groundCanvas("floor", area.biome, n) });
+    add({ id: "default", make: (n) => groundCanvas("floor", area.biome, n) }, (d, n) => d.ground("floor", area.biome, n));
     for (const m of area.materials.slice(1)) {
       if (!m.key) continue;
       const p = part(m.key);
-      add({ id: m.key, slot: m.key, roles: [p], make: (n) => groundCanvas(p, biome(m.key), n) });
+      add({ id: m.key, slot: m.key, roles: [p], make: (n) => groundCanvas(p, biome(m.key), n) }, (d, n) => d.ground(p, biome(m.key), n));
     }
-    for (const d of area.open!.districts) add({ id: `terrain:${d.biome}:wall`, slot: `terrain:${d.biome}:wall`, roles: ["wall"], make: (n) => groundCanvas("wall", d.biome, n) });
-    add({ id: "trim", make: (n) => trimCanvas(n) });
+    for (const d of area.open!.districts) add({ id: `terrain:${d.biome}:wall`, slot: `terrain:${d.biome}:wall`, roles: ["wall"], make: (n) => groundCanvas("wall", d.biome, n) }, (k, n) => k.ground("wall", d.biome, n));
+    add({ id: "trim", make: (n) => trimCanvas(n) }, (d, n) => d.trim(n));
     const markSlot = area.open!.districts.map((d) => `terrain:${d.biome}:marking`).find((k) => this.o.lib.has(k));
-    add({ id: "marking:white", ...(markSlot ? { slot: markSlot, roles: ["marking"] } : {}), make: (n) => markingCanvas(n, 0xf0eee4, true) });
-    add({ id: "marking:yellow", make: (n) => markingCanvas(n, 0xe8c23a, false) });
-    add({ id: "zebra", make: (n) => zebraCanvas(n) });
+    add({ id: "marking:white", ...(markSlot ? { slot: markSlot, roles: ["marking"] } : {}), make: (n) => markingCanvas(n, 0xf0eee4, true) }, (d, n) => d.marking("white", true, n));
+    add({ id: "marking:yellow", make: (n) => markingCanvas(n, 0xe8c23a, false) }, (d, n) => d.marking("yellow", false, n));
+    add({ id: "zebra", make: (n) => zebraCanvas(n) }, (d, n) => d.zebra(n));
     for (const b of area.open!.buildings) {
       const v = facadeVariant(b);
       const fb = biome(b.facade);
-      add({ id: `facade:${b.facade}:${v}`, slot: b.facade, roles: ["facade"], repeatX: FACADE_REPEAT, make: (n) => facadeCanvas(n, n, fb, v, b.facade) });
-      add({ id: b.roof, slot: b.roof, roles: ["roof"], make: (n) => roofCanvas(n, b.roof, fb === "downtown" ? 0x55565a : fb === "harbor" ? 0x6a5a52 : 0x5e5450) });
+      add({ id: `facade:${b.facade}:${v}`, slot: b.facade, roles: ["facade"], repeatX: FACADE_REPEAT, make: (n) => facadeCanvas(n, n, fb, v, b.facade) }, (d, n) => d.facade(fb, v, b.facade, n));
+      add({ id: b.roof, slot: b.roof, roles: ["roof"], make: (n) => roofCanvas(n, b.roof, fb === "downtown" ? 0x55565a : fb === "harbor" ? 0x6a5a52 : 0x5e5450) }, (d, n) => d.roof(b.roof, fb, n));
     }
     for (const id of world.blocks ?? []) {
       const def = id ? spec.blocks?.find((b) => b.id === id) : undefined;
       if (!def) continue;
-      add({ id: `block:${def.id}`, slot: `block:${def.id}`, roles: ["block"], make: (n) => blockCanvas(def.kind === "station" ? "built" : def.kind, def.look.tags + " " + def.name, n, def.id) });
+      add({ id: `block:${def.id}`, slot: `block:${def.id}`, roles: ["block"], make: (n) => blockCanvas(def.kind === "station" ? "built" : def.kind, def.look.tags + " " + def.name, n, def.id) }, (d, n) => d.block(def, n));
     }
     return specs;
   }
@@ -386,7 +402,7 @@ export class OpenWorld3D {
     const sea = water > n / 2;
     const E = 900;
     const rects: [number, number, number, number][] = [[-E, -E, a.w + 2 * E, E], [-E, a.h, a.w + 2 * E, E], [-E, 0, E, a.h], [a.w, 0, E, a.h]];
-    const look = openLook(this.o.area.biome);
+    const look = this.lookOf(this.o.area.biome);
     const pos: number[] = [], nrm: number[] = [];
     for (const [x, y, w, h] of rects) {
       const q = [[x, y], [x, y + h], [x + w, y + h], [x, y], [x + w, y + h], [x + w, y]];
@@ -441,7 +457,7 @@ export class OpenWorld3D {
       if (this.frontDecor.has(d.key)) return;
       const district = this.districtOf(d.x, d.y);
       const biome = district?.biome ?? area.biome;
-      const look = openLook(biome);
+      const look = this.lookOf(biome);
       const cat = categoryOf(d.key);
       const hx = this.o.quality === "high" ? d.x : undefined, hy = this.o.quality === "high" ? d.y : undefined;
       const lamp = cat === "light" && hashStr(`${d.x},${d.y}`) % 7 !== 0 ? this.lampOf(d.key) : undefined;
@@ -462,7 +478,7 @@ export class OpenWorld3D {
       const def = c.def;
       const district = this.districtOf(c.x, c.y);
       const biome = district?.biome ?? area.biome;
-      const look = openLook(biome);
+      const look = this.lookOf(biome);
       const key = `block:${def.id}`;
       let v;
       if (def.kind === "tree") {
@@ -602,7 +618,7 @@ export class OpenWorld3D {
     const hour = clock?.hour ?? this.o.spec.open?.clock.startHour ?? 12;
     if (Math.abs(hour - this.lastHour) > 0.01 || this.lastHour < 0) {
       this.lastHour = hour;
-      this.light = dayLight(hour, this.paletteAt(fx, fy));
+      this.light = this.dayAt(hour, this.paletteAt(fx, fy));
     }
     const l = this.light;
     const L = this.o.lighting;

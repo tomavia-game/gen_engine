@@ -9,6 +9,7 @@ import { viewFacing } from "../facing";
 import { isJump, prevPose, ticksSince } from "./smooth";
 import { cardFlash } from "../../assets/hitFlash";
 import { uvLuma } from "../../assets/spriteLuma";
+import { CardActor } from "../../drawn/play";
 
 export interface DynCard {
   x: number;
@@ -150,6 +151,7 @@ interface Ped {
   px: number; py: number; cx: number; cy: number; tick: number;
   walk: number;
   visual: Visual | null;
+  actor?: CardActor;
   frames: Partial<Record<string, Frame3[]>>;
   recheck: number;
   seen: boolean;
@@ -205,19 +207,20 @@ export class Peds3 {
       const dead = e.anim === "dead" ? p.frames.dead ?? p.frames.hurt : undefined;
       const hurt = e.anim === "hurt" ? p.frames.hurt : undefined;
       const list2 = dead ?? hurt ?? (moving && walk?.length ? walk : idle);
-      const f = list2?.[moving && list2 === walk ? Math.floor(p.walk) % list2.length : 0];
-      if (!f) continue;
       const v = p.visual!;
-      const hh = v.tiles * v.scale * (e.scale || 1);
-      const ww = (hh * f.w) / f.h;
-      const bob = moving ? Math.abs(Math.sin(p.walk * Math.PI)) * (walk?.length ? 0.03 : 0.08) : 0;
+      const drawn = v.rig ? (p.actor ??= new CardActor(e.id, lib, tex, this.env.spec)).step(e, v, dt) : null;
+      const f = drawn?.f ?? list2?.[moving && list2 === walk ? Math.floor(p.walk) % list2.length : 0];
+      if (!f) continue;
+      const hh = drawn?.h ?? v.tiles * v.scale * (e.scale || 1);
+      const ww = drawn?.w ?? (hh * f.w) / f.h;
+      const bob = moving && !drawn ? Math.abs(Math.sin(p.walk * Math.PI)) * (walk?.length ? 0.03 : 0.08) : 0;
       const z = ground(x, y);
       const [fr, fg, fb] = cardFlash(e.hurtT, hh * ww, e.hurtT >= 0 ? uvLuma(f.tex.image, f.uv) : null);
       const fade = e.anim === "dead" ? Math.max(0.25, 1 - e.animT / 40) : 1;
       const t = v.tint;
       const tr = (((t >> 16) & 255) / 255) * fr, tg = (((t >> 8) & 255) / 255) * fg, tb = ((t & 255) / 255) * fb;
       this.cards.add(f.tex, {
-        x, y, z: z + bob, w: ww, h: dead ? hh * 0.9 : hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: v.facing === "right" && (this.horizonYaw === null ? e.facing < 0 : viewFacing(e.dir, this.horizonYaw, e.facing).flip),
+        x, y, z: z + bob, w: ww, h: dead && !drawn ? hh * 0.9 : hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: v.facing === "right" && (this.horizonYaw === null ? e.facing < 0 : viewFacing(e.dir, this.horizonYaw, e.facing).flip),
         r: tr * fade, g: tg * fade, b: tb * fade,
       });
       const bw = Math.max(0.3, ww * 0.4);

@@ -10,6 +10,7 @@ import { creatureArt, itemArt, objectArt, weaponArt } from "../assets/placeholde
 import { makeCanvas, poolCanvas } from "../assets/procedural";
 import type { AssetLibrary, Visual, VisualFrame } from "../assets/library";
 import { objectKey, type BiomeLook } from "../assets/biomes";
+import type { CastLayer } from "../drawn/shadow";
 import { T, type SharedTextures } from "./context";
 import type { Fx } from "./fx";
 import type { LightLayer } from "./lighting";
@@ -23,6 +24,7 @@ import { GHOST_PLAIN, ghostStyle, type CoverBox } from "./cover";
 import { FEEL_FX } from "./feel2d";
 import { drawnBody, mayCover, type DrawnBody } from "./drawn";
 import { Acting } from "../drawn/acting";
+import { DRAWN_DEATH_S } from "../drawn/play";
 import type { DrawnRig, RigFrame } from "../drawn/frames";
 import { DrawnLibrary } from "../drawn/library";
 
@@ -80,7 +82,6 @@ interface Swing {
   element: string;
 }
 
-const DRAWN_DEATH_S = 1.25;
 
 function drawnScale(f: RigFrame, rig: DrawnRig, v: Visual, e: EntityView, fit: boolean): [number, number] {
   if (fit) return [(e.w * T) / (rig.drawing.w * f.unit), (e.h * T) / (rig.drawing.h * f.unit)];
@@ -97,6 +98,7 @@ class EntityGfx {
   readonly flash = new Sprite();
   readonly rim = new Sprite();
   readonly shadow: Sprite;
+  cast: Sprite | null = null;
   readonly aura: Sprite;
   weapon: Sprite | null = null;
   slash: Sprite | null = null;
@@ -169,6 +171,7 @@ export class EntityLayer {
   private markerTex: Texture;
   private playerId = -1;
   private readonly tl = topLookInit();
+  casts: CastLayer | null = null;
   view = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
   ghostCover: { wall: number; faded: number; under: number } | null = null;
 
@@ -309,6 +312,7 @@ export class EntityLayer {
   private free(g: EntityGfx): void {
     g.root.destroy({ children: true });
     if (g.bar) g.bar.c.destroy({ children: true });
+    if (g.cast) g.cast.destroy();
     if (g.marker) g.marker.destroy();
     if (g.ghost) g.ghost.destroy();
   }
@@ -511,6 +515,14 @@ export class EntityLayer {
       g.shadow.alpha = (e.kind === "pickup" ? 0.5 : 0.75) * (1 - lift * 0.5) * tl.shadowAlpha;
       g.shadow.position.set(tl.shadowDx * T, top ? tl.shadowDy * T : 2);
     } else g.shadow.visible = false;
+    if (this.casts && rig && e.kind !== "pickup") {
+      const c = (g.cast ??= this.casts.sprite());
+      const lift = z * T;
+      this.casts.lay(c, f.tex, f.ax, f.ay, x * T + g.body.x - lift * 0.72, y * T + lift * 0.34, flip * sxF, syF);
+      c.visible = g.root.visible;
+      c.alpha = g.root.alpha * g.sprite.alpha;
+      g.shadow.alpha *= 0.5;
+    }
 
     let tint = v.tint;
     if (e.flags & Flag.Burning) tint = mix(tint, 0xff8a4a, 0.35);
