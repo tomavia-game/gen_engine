@@ -1,7 +1,55 @@
 {
   "v": 1,
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "sessions": [
+    {
+      "id": "04b96a3d1718",
+      "day": "2026-12-24",
+      "gv": 1,
+      "auto": true,
+      "probe": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "scr": "l",
+      "load": "fast",
+      "fps": [13, 0, 0, 0, 0],
+      "played": 2.7,
+      "wall": 25.4,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-2",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "quit",
+      "acts": { "jump": 1 },
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 12 },
+            { "e": "stage", "t": 12, "q": "wake_the_flame", "i": 0, "k": "reach", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 2,
+          "ev": [
+            { "e": "quit", "t": 25, "a": "pinewood", "played": 2.7, "q": "wake_the_flame", "i": 0, "k": "reach", "x": 3, "y": 28, "how": "closed" }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "pinewood",
+          "p": [12, 3, 28]
+        }
+      ],
+      "cut": 0,
+      "game": "vpfkjy0ymmrf8f3f"
+    },
     {
       "id": "13a1e9bec105",
       "day": "2026-12-24",
@@ -180,6 +228,54 @@
       "game": "viff7mbaewiwf4ty"
     },
     {
+      "id": "80e8715c9e94",
+      "day": "2026-12-24",
+      "gv": 2,
+      "auto": true,
+      "probe": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["3d"],
+      "cam": ["first"],
+      "scr": "l",
+      "load": "fast",
+      "fps": [12, 0, 0, 0, 0],
+      "played": 0.9,
+      "wall": 13,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-1",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "quit",
+      "acts": { "jump": 1 },
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 2 }
+          ]
+        },
+        {
+          "q": 1,
+          "ev": [
+            { "e": "quit", "t": 13, "a": "open", "played": 0.9, "x": 138, "y": 144, "how": "closed" }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "open",
+          "p": [2, 138, 144]
+        }
+      ],
+      "cut": 0,
+      "game": "vs2iisl9j6g095s7"
+    },
+    {
       "id": "8f559f419eb5",
       "day": "2026-12-24",
       "gv": 4,
@@ -271,6 +367,48 @@
       "game": "3pfqqjq8su849r2u"
     },
     {
+      "id": "c61487ae8c93",
+      "day": "2026-12-24",
+      "gv": 1,
+      "auto": true,
+      "probe": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "scr": "l",
+      "load": "fast",
+      "fps": [5, 0, 0, 0, 0],
+      "played": 1,
+      "wall": 15.6,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-1",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "open",
+      "acts": {},
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 10 },
+            { "e": "stage", "t": 10, "q": "the_route", "i": 0, "k": "talk", "n": 1, "main": true }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "lowmarsh",
+          "p": [10, 29, 39]
+        }
+      ],
+      "cut": 0,
+      "game": "vo844j40xmau9y38"
+    },
+    {
       "id": "c8702264ce9e",
       "day": "2026-12-24",
       "gv": 2,
@@ -282,17 +420,17 @@
       "cam": ["first"],
       "scr": "l",
       "load": "ok",
-      "fps": [3, 0, 0, 0, 0],
-      "played": 0.2,
-      "wall": 4,
+      "fps": [14, 0, 0, 0, 0],
+      "played": 1.1,
+      "wall": 15,
       "hidden": 0,
       "idle": 0,
       "menu": 0,
-      "seqs": "0",
+      "seqs": "0-1",
       "missing": 0,
       "lost": 0,
       "began": true,
-      "end": "open",
+      "end": "quit",
       "acts": { "dash": 1 },
       "rebound": [],
       "b": [
@@ -300,6 +438,12 @@
           "q": 0,
           "ev": [
             { "e": "begin", "t": 2 }
+          ]
+        },
+        {
+          "q": 1,
+          "ev": [
+            { "e": "quit", "t": 15, "a": "open", "played": 1.1, "x": 138, "y": 144, "how": "closed" }
           ]
         }
       ],
@@ -359,6 +503,54 @@
       ],
       "cut": 0,
       "game": "rm3y3y9rpufpfi6p"
+    },
+    {
+      "id": "d8b4872a9f55",
+      "day": "2026-12-24",
+      "gv": 2,
+      "auto": true,
+      "probe": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "scr": "l",
+      "load": "fast",
+      "fps": [11, 0, 0, 0, 0],
+      "played": 2.4,
+      "wall": 21.9,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-2",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "quit",
+      "acts": {},
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 10 },
+            { "e": "stage", "t": 10, "q": "wake_the_flame", "i": 0, "k": "reach", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 2,
+          "ev": [
+            { "e": "quit", "t": 21, "a": "pinewood", "played": 2.3, "q": "wake_the_flame", "i": 0, "k": "reach", "x": 3, "y": 28, "how": "closed" }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "pinewood",
+          "p": [10, 3, 28]
+        }
+      ],
+      "cut": 0,
+      "game": "v9aa35oubwmvcgp3"
     },
     {
       "id": "f6615a15fb5d",
