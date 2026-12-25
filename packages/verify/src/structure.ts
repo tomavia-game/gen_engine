@@ -1,4 +1,4 @@
-import type { GameSpec } from "@gen/spec";
+import { holdOf, type GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 import { forEachActionList } from "./view";
 import { openEnemies } from "./open/presence";
@@ -96,7 +96,7 @@ export function checkStructure(ctx: Ctx): void {
     const rp = `regions[${ri}]`;
     const kinds = r.beats.map((b) => b.beat);
     const core = LAYOUT_CORE[r.layout] ?? [];
-    if (core.length && !kinds.some((k) => core.includes(k))) {
+    if (core.length && holdOf(spec)?.region !== r.id && !kinds.some((k) => core.includes(k))) {
       ctx.add("region.layout_beats", `${rp}.beats`, `${r.id} is a ${r.layout} region but none of its beats suit that layout.`,
         `Add one of: ${core.join(", ")}.`);
     }

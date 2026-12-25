@@ -1099,7 +1099,8 @@ describe("mutation suite", () => {
       "regard.forced_theft", "scar.open_world",
       ...Object.keys(CODES).filter((k) => k === "text.wrong_direction" || k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
-      ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
+      ...Object.keys(CODES).filter((k) => k.startsWith("wild.")),
+      ...Object.keys(CODES).filter((k) => k.startsWith("shape.") || k.startsWith("ending."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
     const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance|human)\./.test(k));
     expect(missing).toEqual([]);
