@@ -157,7 +157,7 @@ export function scatter(area: Area, substances: readonly SubstanceId[], rng: Rng
     for (const [k, n] of dress) if ((r -= n) < 0) return k;
     return dress[0]![0];
   };
-  ponds(g, reach);
+  if (substances.some((s) => s === "cold" || s === "charge")) ponds(g, reach);
   if (side && dress.some(([k]) => k === Stuff.Timber)) platforms(g);
   const foes = rng.shuffle(area.spawns.filter((s) => s.kind === "enemy"));
   let room = 0;

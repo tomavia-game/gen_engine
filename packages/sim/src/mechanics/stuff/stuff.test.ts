@@ -118,7 +118,7 @@ describe("water", () => {
     const g = make("top", box(24, 24, (x, y) => (x === 2 && y === 2 ? "P" : ".")), lay(24, 24, () => "."));
     for (let k = 0; k < 40; k++) pour(g, 12.5, 12.5, "water", 1.3);
     run(g, 60 * 3);
-    expect(count(g, Stuff.Water)).toBeLessThanOrEqual(STUFF.maxWet);
+    expect(count(g, Stuff.Water)).toBeLessThanOrEqual(420);
     run(g, 60 * 60);
     expect(f(g).pools.list.length).toBeLessThan(40);
   });

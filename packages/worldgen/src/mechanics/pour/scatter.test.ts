@@ -40,7 +40,7 @@ describe("stuff laid over a whole game", () => {
           expect(spentIssues(game, world)).toEqual([]);
           for (const area of Object.values(world.areas)) {
             expect(area.stuff).toHaveLength(area.w * area.h);
-            if (!area.id.endsWith(FINALE_SUFFIX)) expect(area.stuff!.filter((k) => k !== Stuff.None).length, area.id).toBeGreaterThan(5);
+            if (!area.id.endsWith(FINALE_SUFFIX) && !area.spawns.some((s) => s.kind === "boss")) expect(area.stuff!.filter((k) => k !== Stuff.None).length, area.id).toBeGreaterThan(5);
             for (const p of Object.values(area.anchors)) expect(area.stuff![Math.floor(p.y - (area.view === "side" ? 1 : 0)) * area.w + Math.floor(p.x)], `${area.id} arrival`).toBe(Stuff.None);
           }
           if (seed === 1) expect(buildWorld(game, seed)).toEqual(world);

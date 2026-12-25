@@ -62,6 +62,8 @@ export function spentIssues(spec: GameSpec, world: BuiltWorld): CheckIssue[] {
   return checkWorld(spec, spentWorld(world)).issues.filter((i) => !known.has(said(i)));
 }
 
+const planks = (area: Area): boolean => area.stuff!.some((k, i) => k === Stuff.Timber && !inSite(area, i));
+
 const bare = (area: Area): void => {
   area.stuff = area.stuff!.map((k, i) => (k === Stuff.Timber && !inSite(area, i) ? Stuff.None : k));
 };
@@ -75,6 +77,7 @@ registerWorldMechanic({
     if (used.length) scatter(area, used, rng, reachIn(area, spec));
   },
   world(built, spec) {
+    if (!Object.values(built.areas).some((a) => a.stuff && planks(a))) return;
     const bad = new Set(spentIssues(spec, built).map((i) => i.area));
     if (!bad.size) return;
     for (const area of Object.values(built.areas)) if (area.stuff) bare(area);

@@ -1,4 +1,4 @@
-import { Button, FAIR, Stuff, STUFF_LIVE, Tile, type Signature, type SubstanceId } from "@gen/spec";
+import { Button, FAIR, Stuff, STUFF_LIVE, Tile, type Signature, type Site, type SubstanceId } from "@gen/spec";
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -67,6 +67,28 @@ describe("pour", () => {
     }
     expect(told).toBeGreaterThan(0);
     expect((threw - told) / 60).toBeGreaterThanOrEqual(FAIR.minTell);
+  });
+
+  it("holds what a chamber needs, and two substances take turns only where both are needed", () => {
+    const kinds = (over: Partial<Site>) => {
+      const s = bareSpec("side", (g) => {
+        g.player.abilities = [];
+        g.signature = { name: "Jar", rule: "", lesson: "", power: "pour", substance: "cold", use: "tap", limit: "free", strength: 3, price: "none", twists: [], finale: "mastery", second: { power: "pour", substance: "fire", region: "pinewood" } };
+      });
+      const site: Site = { id: "one", kind: "test", power: "pour", role: "test", required: true, rect: { x: 0, y: 0, w: 16, h: 6 }, entry: { x: 2.5, y: 5 }, goal: { x: 13.5, y: 5 }, plan: [], cells: [], ...over };
+      const g = game(s, world({ map: HALL, stuff: blank, sites: [site] }, "side"));
+      run(g, 20);
+      const out: string[] = [];
+      for (let k = 0; k < 3; k++) {
+        press(g, { aimX: 1, aimY: 0 });
+        out.push(globs(g).at(-1)!.variant);
+        run(g, 60);
+      }
+      return out;
+    };
+    expect(kinds({ substance: "fire" })).toEqual(["glob_fire", "glob_fire", "glob_fire"]);
+    expect(kinds({ substance: "fire", second: "cold" })).toEqual(["glob_fire", "glob_cold", "glob_fire"]);
+    expect(kinds({ rect: { x: 14, y: 0, w: 1, h: 1 } })).toEqual(["glob_cold", "glob_fire", "glob_cold"]);
   });
 
   it("goes on exactly the same after a save", () => {

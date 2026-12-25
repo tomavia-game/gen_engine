@@ -5,7 +5,6 @@ import { Stuff } from "./signature";
 export const STUFF = {
   step: 0.1,
   full: 8,
-  maxWet: 420,
   maxSmoke: 900,
   maxWave: 220,
   pourCap: 720,
@@ -91,7 +90,7 @@ export const POUR_FOE = { every: 4.2, tell: 0.8, near: 2.2, far: 7.5, damage: 0.
 
 export const POUR_STRENGTH: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 0.75, 2: 0.88, 3: 1, 4: 1.15, 5: 1.3 };
 
-export const STUFF_DRESS = { most: 14, topEvery: 170, sideEvery: 24, platforms: 0.6, ponds: 10, arrivals: 6 } as const;
+export const STUFF_DRESS = { most: 14, topEvery: 170, sideEvery: 24, platforms: 0.6, ponds: 6, arrivals: 6 } as const;
 
 type Dressing = readonly [kind: number, weight: number];
 
@@ -123,5 +122,6 @@ export function dressFor(biome: string, substances: readonly SubstanceId[]): Dre
   const base = DRESS[biome as BiomeId] ?? STONE;
   const own = new Map(base);
   for (const s of substances) for (const [k, n] of Object.entries(ANSWERS[s])) if (n! > 1.5 && !own.has(Number(k))) own.set(Number(k), 1);
+  if (!substances.some((s) => s === "fire" || s === "oil")) own.delete(Timber);
   return [...own].map(([k, n]) => [k, n * Math.max(...substances.map((s) => ANSWERS[s][k] ?? 1))] as const);
 }

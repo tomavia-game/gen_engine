@@ -1,0 +1,93 @@
+{
+ "issues": [
+  "info item.unobtainable Nothing gives the player bandage: no treasure beat, chest, drop, shop, start item or give_item names it. The built world settles it: it holds 1 of bandage.",
+  "warn world.sparse_region seed 1: quay holds 3 enemies in 249 tiles of stage; a region with an enemy mix should hold at least 4.",
+  "warn playtest.lost The mid-skill bot lost (seed 1) at region pump_hall (boss beat) at x 62.7, y 24.0: it kept falling to boss foreman (1 attempts) and made no progress.",
+  "warn playtest.opening_hard In its first 180s the low-skill bot fell 1 time in switch_yard (seed 1): a first-time player meets a fight there they cannot yet take.",
+  "error inject.boss_phase Started at phase 2, the fight with foreman was not won within 120s (time; boss at 25% health, phase 2) even with the player invulnerable.",
+  "info inject.budget 2 of 4 injection checks were not run for lack of time (kinds: quest stage 2)."
+ ],
+ "signature": {
+  "uses": 14,
+  "sites": 9,
+  "passed": 6,
+  "regions": 3,
+  "finale": false,
+  "without": "blocked"
+ },
+ "plays": [
+  [
+   1,
+   "softlock",
+   272,
+   1,
+   {
+    "area": "pump_hall",
+    "x": 62.7,
+    "y": 24,
+    "objective": "start_pumps stage 2: Beat Harlan Pike: defeat foreman",
+    "note": "no progress for 90s; tested 9 jumps from x 0-6, y 24 to x 10-63, y 24 and none landed"
+   }
+  ],
+  [
+   2,
+   "won",
+   211.1,
+   1,
+   null
+  ]
+ ]
+}
+{
+ "issues": [
+  "warn text.no_verb Quest title \"The Company Wells\" is not an instruction.",
+  "info playtest.region_trivial dry_fields cost the mid-skill bot almost nothing (0% health in 28s).",
+  "info balance.applied Auto-balance multipliers: yard_dog.damage x1.25.",
+  "info human.balanced For the average profile overseer was hard (won by 0% of seeds, usual try 5, 0s); now health x1, damage x0.56: won by 100%, usual try 1, 30.7s."
+ ],
+ "signature": {
+  "uses": 18,
+  "sites": 10,
+  "passed": 10,
+  "regions": 3,
+  "finale": true,
+  "without": "blocked"
+ },
+ "plays": [
+  [
+   1,
+   "won",
+   144.2,
+   0,
+   null
+  ],
+  [
+   2,
+   "won",
+   143.6,
+   0,
+   null
+  ],
+  [
+   1,
+   "won",
+   144.2,
+   0,
+   null
+  ],
+  [
+   1,
+   "won",
+   65.7,
+   0,
+   null
+  ],
+  [
+   1,
+   "won",
+   496,
+   0,
+   null
+  ]
+ ]
+}
