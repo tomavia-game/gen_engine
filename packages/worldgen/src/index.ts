@@ -18,3 +18,4 @@ export { startBreaksBlocks, everBreaksBlocks, screensSecrets } from "./breaking"
 export { puzzlesOf } from "./top/pen";
 export { copiesOf, mayDouble, neededItems, oneCopySince, singleItems, type PlacedCopy } from "./single";
 export * from "./mechanics/pour";
+export { siteLab, KINDS as SITE_KINDS, FINALE as FINALE_SUFFIX, everAbilities } from "./mechanics/sites";

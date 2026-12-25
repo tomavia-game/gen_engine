@@ -175,6 +175,13 @@ export const CODES = {
   "world.puzzle_missing": { severity: "warn", desc: "A top-view region has more puzzle beats than the built world has levers, plates or torches the player can work that open something: a puzzle was planned and is not there." },
   "world.person_hidden": { severity: "error", desc: "A person the game names stands where scenery drawn in front covers most of them (regional top view, and the rooms and special regions of an open world; generator version 3 on)." },
   "world.check": { severity: "warn", desc: "The world generator's own reachability check flagged a spawn, anchor or exit." },
+  "signature.misfit": { severity: "error", desc: "The signature's power does not work in this view or needs a substance it does not name; a way of using, a limit, a price or a twist the power cannot have is changed to one it can (fixed)." },
+  "signature.region": { severity: "warn", desc: "A twist or the second power names a region the game does not have, or one that cannot hold it (removed: fixed)." },
+  "signature.floor": { severity: "error", desc: "The main playthrough did not solve at least SIGNATURE_FLOOR.sites required sites in SIGNATURE_FLOOR.regions regions: the game does not ask for its signature power often enough." },
+  "signature.finale": { severity: "error", desc: "The game was won without the finale its signature asks for, or the finale was never built." },
+  "signature.bypass": { severity: "error", desc: "A site that should need the signature power was passed without it." },
+  "signature.hard": { severity: "warn", desc: "The difficulty's human profile needed many tries at a site." },
+
   "playtest.softlock": { severity: "error", desc: "The bot made no progress for a long time; the location and objective are named." },
   "playtest.unreachable": { severity: "error", desc: "A place the route needs cannot be reached with real jumps and the abilities held." },
   "playtest.objective_stuck": { severity: "error", desc: "The current objective names something the built world does not provide (missing spawn, no source)." },

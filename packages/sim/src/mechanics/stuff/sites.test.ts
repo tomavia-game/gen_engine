@@ -23,7 +23,10 @@ const site = (cells: number[]): Site => ({
 });
 
 function hall(o: { px?: number; stuff?: string[]; links?: StuffLink[]; sites?: Site[] }): Game {
-  const g = game(bareSpec("top"), world({ map: room(o.px ?? 2, o.sites ? -1 : 12), stuff: o.stuff ?? lay(W, H, () => "."), links: o.links ?? [], sites: o.sites ?? [] }, "top"));
+  const spec = bareSpec("top", (s) => {
+    if (o.sites) s.signature = { name: "The Jar", rule: "", lesson: "", power: "pour", substance: "fire", use: "tap", limit: "free", strength: 3, price: "none", twists: [], finale: "mastery" };
+  });
+  const g = game(spec, world({ map: room(o.px ?? 2, o.sites ? -1 : 12), stuff: o.stuff ?? lay(W, H, () => "."), links: o.links ?? [], sites: o.sites ?? [] }, "top"));
   g.d.pl.godMode = true;
   return g;
 }

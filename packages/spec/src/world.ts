@@ -1,5 +1,5 @@
 import type { ScarChange } from "./living";
-import type { Site, StuffLink } from "./signature";
+import type { Site, SiteClock, StuffLink } from "./signature";
 
 export interface Vec2 {
   x: number;
@@ -62,6 +62,10 @@ export interface Spawn {
     dir?: number;
     owned?: boolean;
     faction?: string;
+    clock?: SiteClock;
+    keep?: boolean;
+    heavy?: boolean;
+    cuts?: string;
   };
 }
 

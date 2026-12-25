@@ -1,7 +1,8 @@
-import { RECALL_TUNING } from "@gen/spec";
+import { RECALL_TUNING, trailTiles } from "@gen/spec";
 import type { Game } from "../../game";
 import { overlapsSolid } from "../../world/collide";
 import { registerPower } from "./registry";
+import { siteAt } from "./where";
 import type { PowerContext, PowerData } from "./types";
 
 interface Trail {
@@ -33,6 +34,16 @@ function markAt(g: Game, d: PowerData): { x: number; y: number; at: number } | n
   return found;
 }
 
+function trim(pts: number[], most: number): void {
+  let len = 0;
+  for (let i = pts.length - 2; i >= 2; i -= 2) {
+    len += Math.hypot(pts[i]! - pts[i - 2]!, pts[i + 1]! - pts[i - 1]!);
+    if (len < most) continue;
+    pts.splice(0, i - 2);
+    return;
+  }
+}
+
 function snap(c: PowerContext): boolean {
   const { g, d } = c;
   const p = g.player;
@@ -62,7 +73,11 @@ registerPower({
     const { g, d } = c;
     const t = trailOf(d);
     const p = g.player;
-    if (!t.pts.length) restart(g, d);
+    const site = siteAt(g)?.id ?? "";
+    if (!t.pts.length || d.bag.at !== site) {
+      d.bag.at = site;
+      return restart(g, d);
+    }
     if (g.side && !p.grounded && !g.d.pl.climbing) return;
     if (++t.n < RECALL_TUNING.every) return;
     t.n = 0;
@@ -70,8 +85,7 @@ registerPower({
     const ly = t.pts[t.pts.length - 1]!;
     if (Math.hypot(p.x - lx, p.y - ly) < RECALL_TUNING.still * RECALL_TUNING.every) return;
     t.pts.push(r2(p.x), r2(p.y));
-    const most = Math.round((c.numbers.seconds * 60) / RECALL_TUNING.every) * 2;
-    if (t.pts.length > most) t.pts.splice(0, t.pts.length - most);
+    trim(t.pts, trailTiles(c.numbers.seconds));
   },
   settle: (c) => restart(c.g, c.d),
   load(c, fromSave) {

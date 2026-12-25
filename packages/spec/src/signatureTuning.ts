@@ -20,7 +20,8 @@ export const POWER_PRICE_TUNING = {
 
 export const GRAVITY_TUNING = { ceiling: 16, turn: 0.18, foeRange: 18 } as const;
 export const TIME_TUNING = { seconds: [3, 3.6, 4.4, 5.4, 6.6] as Five, stepW: 1.5, stepH: 0.5 } as const;
-export const RECALL_TUNING = { seconds: [3, 3.4, 3.8, 4.4, 5] as Five, every: 3, still: 0.02, stuck: 5 } as const;
+export const RECALL_TUNING = { seconds: [3, 3.4, 3.8, 4.4, 5] as Five, pace: 5.5, every: 3, still: 0.02 } as const;
+export const trailTiles = (seconds: number): number => seconds * RECALL_TUNING.pace;
 export const SWAP_TUNING = { nudge: 0.55 } as const;
 export const SIZE_TUNING = {
   small: { w: 0.5, h: 0.8, topW: 0.4, topH: 0.36, damage: 0.55, taken: 1.25, sight: 0.55 },
@@ -28,8 +29,9 @@ export const SIZE_TUNING = {
 } as const;
 export const SWITCH_REST = 0.12;
 
-export const DUEL_TUNING = { hp: [4, 5, 5, 6, 7] as Five, open: 2.6, tell: 0.8, speed: [2.2, 2.5, 2.9, 3.3, 3.7] as Five } as const;
-export const ESCAPE_TUNING = { grace: 2.5, share: 0.5 } as const;
+export const SITE_TUNING = { goalReach: 0.9, trapped: 3.5, stuckHint: 25, blockedMargin: 1.5 } as const;
+export const DUEL_TUNING = { hp: [4, 5, 5, 6, 7] as Five, open: 2.6, speed: [2.2, 2.5, 2.9, 3.3, 3.7] as Five } as const;
+export const ESCAPE_TUNING = { grace: 2.5, gap: 6, slack: 1.9 } as const;
 
 const USES: Record<PowerId, readonly PowerUse[]> = {
   gravity_flip: ["tap", "hold"],

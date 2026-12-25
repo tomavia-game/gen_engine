@@ -1,6 +1,7 @@
-import { STUFF, Tile, type Site } from "@gen/spec";
+import { STUFF, Stuff, Tile, type Site } from "@gen/spec";
 import type { Game } from "../../game";
 import { memory } from "../../area";
+import { isSolved } from "../sites/state";
 import { Role, SETTLED, type StuffField } from "./field";
 import { setTile } from "./cells";
 
@@ -89,7 +90,7 @@ export function watchSites(g: Game, f: StuffField, fell: boolean): void {
   for (const s of sites) {
     if (s.power !== "pour") continue;
     const solved = f.solved.includes(s.id);
-    if (!solved && Math.abs(p.x - s.goal.x) < 1.2 && Math.abs(p.y - s.goal.y) < 1.6) {
+    if (!solved && isSolved(g, s)) {
       settle(g, f, s);
       continue;
     }
@@ -101,8 +102,19 @@ export function watchSites(g: Game, f: StuffField, fell: boolean): void {
     const waiting = waits(s);
     if ((inside && !waiting) || !quiet || f.idle < STUFF.resetIdle) continue;
     if (!waiting && Math.hypot(Math.max(s.rect.x - p.x, 0, p.x - s.rect.x - s.rect.w), Math.max(s.rect.y - py, 0, py - s.rect.y - s.rect.h)) < 1.5) continue;
-    if (changed(f, s)) resetSite(g, f, s);
+    if (changed(f, s) && !(waiting && open(f, s))) resetSite(g, f, s);
   }
+}
+
+const solid = (t: number | undefined): boolean => t === Tile.Solid || t === Tile.Breakable || t === Tile.OneWay;
+
+function open(f: StuffField, s: Site): boolean {
+  if (!s.cells?.length || s.cells.some(([i]) => solid(f.tiles[i]) !== solid(f.area.tiles[i]))) return false;
+  let whole = true;
+  eachIn(f, s, (i) => {
+    whole &&= f.base[i] !== Stuff.Timber || f.kind[i] === Stuff.Timber;
+  });
+  return whole;
 }
 
 function changed(f: StuffField, s: Site): boolean {

@@ -65,7 +65,10 @@ export class Game implements Sim {
   q2: Entity[] = [];
   q3: Entity[] = [];
   flipped = false;
+  powerAway = false;
+  loose: ReadonlySet<number> | null = null;
   seenWithin = 24;
+  calm = false;
 
   constructor(o: SimOptions) {
     this.spec = o.spec;

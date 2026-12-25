@@ -4,6 +4,7 @@ import { REGIONAL_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "../../build";
 import { checkWorld } from "../../check";
 import { ALL_LAYOUTS, syntheticSpec } from "../../synthetic";
+import { FINALE_SUFFIX } from "../..";
 import { spentIssues, spentWorld } from ".";
 
 const GAMES: [string, GameSpec][] = Object.entries(REGIONAL_FIXTURES).map(([id, spec]) => [id, parseSpec(spec)]);
@@ -39,7 +40,7 @@ describe("stuff laid over a whole game", () => {
           expect(spentIssues(game, world)).toEqual([]);
           for (const area of Object.values(world.areas)) {
             expect(area.stuff).toHaveLength(area.w * area.h);
-            expect(area.stuff!.filter((k) => k !== Stuff.None).length, area.id).toBeGreaterThan(5);
+            if (!area.id.endsWith(FINALE_SUFFIX)) expect(area.stuff!.filter((k) => k !== Stuff.None).length, area.id).toBeGreaterThan(5);
             for (const p of Object.values(area.anchors)) expect(area.stuff![Math.floor(p.y - (area.view === "side" ? 1 : 0)) * area.w + Math.floor(p.x)], `${area.id} arrival`).toBe(Stuff.None);
           }
           if (seed === 1) expect(buildWorld(game, seed)).toEqual(world);
@@ -57,6 +58,7 @@ describe("stuff laid over a whole game", () => {
     area.tiles.forEach((t, i) => {
       if (t === Tile.OneWay || t === Tile.Solid) area.stuff![i] = Stuff.Timber;
     });
+    delete area.sites;
     expect(spentIssues(spec, world).length).toBeGreaterThan(0);
     expect(spentWorld(world).areas[area.id]!.tiles).not.toContain(Tile.OneWay);
   });

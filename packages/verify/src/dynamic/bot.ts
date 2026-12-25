@@ -9,11 +9,13 @@ import { planDodge } from "./dodge";
 import type { GateRef } from "./knowledge";
 import { WorldKnowledge } from "./knowledge";
 import { TopNav, type DoorCell } from "./nav-top";
+import { pourSiteHere } from "./grid";
 import { fleeStuff, stuffSignature } from "./stuff";
 import { SideNav } from "./nav-side";
 import { BotRng, SKILLS, type Skill, type SkillLevel } from "./skill";
 import type { Human, Moment } from "./human/human";
 import type { Drive, RegionStats, Task, TracePoint } from "./types";
+import { SiteRunner } from "./sites/run";
 
 export interface BotOptions {
   seed: number;
@@ -96,6 +98,7 @@ export class Bot {
   readonly brain: Brain;
   readonly combat: Combat;
   readonly side: boolean;
+  readonly sites: SiteRunner | null;
   readonly opts: Required<Omit<BotOptions, "hints" | "human" | "onEvents" | "deadline">> & { hints?: PlanHints; deadline?: number };
   clockCut = false;
   readonly human: Human | null;
@@ -170,6 +173,7 @@ export class Bot {
     this.side = spec.meta.view === "side";
     this.brain = new Brain(spec, this, opts.hints ?? { flags: new Set(), steps: [] });
     this.combat = new Combat(this);
+    this.sites = spec.signature && !spec.open ? new SiteRunner(this) : null;
     this.lastAcc = { tick: sim.state.tick, dmg: sim.state.stats.damageTaken, deaths: sim.state.stats.deaths };
   }
 
@@ -250,7 +254,10 @@ export class Bot {
     let s = "";
     for (const c of info.list) s += this.sim.solidAt((c % this.area.w) + 0.5, Math.floor(c / this.area.w) + 0.5) ? "1" : "0";
     s += stuffSignature(this.sim);
+    if (this.sites) s += pourSiteHere(this.area, this.sim);
     for (const e of this.sim.state.entities) if (e.variant === "push_block") s += `|${Math.floor(e.x)},${Math.floor(e.y)}`;
+    const sites = this.sites?.passedHere();
+    if (sites) s += `/${sites}`;
     return s;
   }
 
@@ -438,6 +445,9 @@ export class Bot {
           if (e.state === "done" && !this.questsDone.includes(e.quest)) this.questsDone.push(e.quest);
           this.progress();
           break;
+        case "power":
+          if (this.sites && (e.state === "on" || e.state === "use")) this.sites.uses++;
+          break;
         case "area":
           this.say(`area ${e.from} -> ${e.to}`);
           this.progress();
@@ -471,6 +481,10 @@ export class Bot {
     const w = this.wallet;
     if (!need || !w.currency || w.marks.some((m) => m.kind === "want" && m.id === need.item)) return;
     w.marks.push({ kind: "want", id: need.item, npc: need.npc, price: need.price, peak: w.peak, earned: w.earned, held: this.sim.state.player.inventory[w.currency] ?? 0, seconds: this.tick / 60 });
+  }
+
+  headway(): void {
+    this.progress();
   }
 
   private progress(): void {
@@ -604,6 +618,7 @@ export class Bot {
       stuck = this.stuckInfo("bot error");
     }
     const st = this.sim.state;
+    this.sites?.settle();
     const bossFights: PlaytestResult["bossFights"] = {};
     for (const [ref, f] of Object.entries(this.fights)) bossFights[ref] = { won: f.won, seconds: round1(f.seconds || (this.tick - f.start) / 60), hpLostPct: round1(f.hpLostPct), attempts: f.attempts };
     this.lastFights = this.fights;
@@ -732,10 +747,12 @@ export class Bot {
         this.human.pause(this.human.readGuide(g!.instruction, g!.reason ?? "", g!.how ?? ""));
       }
     }
+    if (this.sites?.play()) return null;
     if (this.dirty || st.tick - this.taskT > 30) {
       const prevKey = taskKey(this.task);
-      const n = this.forced ? { task: this.forced, label: "forced" } : this.brain.next();
-      if (!this.forced) this.noteWant();
+      const own = this.sites?.task ?? this.forced;
+      const n = own ? { task: own, label: "forced" } : this.brain.next();
+      if (!own) this.noteWant();
       this.task = n.task;
       this.taskLabel = n.label;
       this.dirty = false;
@@ -921,7 +938,7 @@ export class Bot {
     return (b & ~edge) | (b & edge & ~this.prevButtons);
   }
 
-  private stepFight(f: ReturnType<Combat["update"]>): void {
+  stepFight(f: ReturnType<Combat["update"]>, hold?: (dx: number, dy: number) => boolean): void {
     const me = this.me();
     let input: InputFrame = { ...NO_INPUT };
     if (f.move) {
@@ -935,6 +952,7 @@ export class Bot {
       }
     }
     if (this.side && this.nav instanceof SideNav && input.moveX !== 0 && !this.nav.safeStep(Math.sign(input.moveX))) input.moveX = 0;
+    if (hold && (input.moveX || input.moveY) && !hold(input.moveX, input.moveY)) input.moveX = input.moveY = 0;
     if (f.jump && this.side && (!(me.flags & Flag.Grounded) || !(this.held & Button.Jump))) input.buttons |= Button.Jump;
     input = Combat.merge(input, f, this.side);
     if (this.side && f.move && Math.abs(input.moveX) < 0.2 && f.aim) input.moveX = Math.sign(f.aim.x) * 0.25;

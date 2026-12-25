@@ -1,5 +1,7 @@
 import { z } from "zod";
 import type { VocabEntry, View } from "./vocab";
+import type { Spawn } from "./world";
+import { limitsFor, usesFor } from "./signatureTuning";
 
 const table = <T extends Record<string, VocabEntry>>(t: T): { readonly [K in keyof T]: VocabEntry } => t;
 const ids = <T extends Record<string, unknown>>(t: T) => Object.keys(t) as [keyof T & string, ...(keyof T & string)[]];
@@ -46,7 +48,7 @@ export const POWER_USES = table({
   tap: { desc: "It happens when the player presses the power button, and pressing again undoes it where it can be undone." },
   hold: { desc: "It lasts for as long as the power button is held." },
   land: { desc: "It happens by itself every time the player lands from a jump.", views: ["side"] },
-  strike: { desc: "It happens by itself every time the player hits something." },
+  strike: { desc: "It happens by itself every time the player hits something.", enabled: false },
   beat: { desc: "It happens by itself on a steady beat that is shown and heard, so the player moves in time with it." },
 });
 export type PowerUse = keyof typeof POWER_USES;
@@ -64,7 +66,7 @@ export const POWER_PRICES = table({
   health: { desc: "Each use takes a little health, never the last of it." },
   noise: { desc: "Each use is heard: enemies nearby come to look." },
   dark: { desc: "The light around the player shrinks with each use and comes back at checkpoints." },
-  wear: { desc: "The place wears out: ground the player used it on cracks and falls later. Never the only way on." },
+  wear: { desc: "The place wears out: ground the player used it on cracks and falls later. Never the only way on.", enabled: false },
 });
 export type PowerPrice = keyof typeof POWER_PRICES;
 
@@ -72,7 +74,7 @@ export const SIGNATURE_TWISTS = table({
   foes_have_it: { desc: "From here on some enemies use the same power against the player." },
   reversed: { desc: "In this place the power starts switched on, and using it switches it off." },
   borrowed: { desc: "In this place the power works only near certain objects." },
-  shared: { desc: "In this place the power also acts on a person or a thing the player has to bring through." },
+  shared: { desc: "In this place the power also acts on a person or a thing the player has to bring through.", enabled: false },
   faster: { desc: "In this place the limit is tighter or the beat is quicker." },
 });
 export type SignatureTwist = keyof typeof SIGNATURE_TWISTS;
@@ -111,8 +113,50 @@ export type SiteRole = (typeof SITE_ROLES)[number];
 
 export type SiteCell = [index: number, tile: number, phase: number];
 
+export interface SiteClock {
+  every: number;
+  on: number;
+  at: number;
+}
+
+export interface SiteTrap {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  soft: boolean;
+}
+
+export interface SiteLauncher {
+  x: number;
+  y: number;
+  dirX: number;
+  dirY: number;
+  every: number;
+  at: number;
+  speed: number;
+  range: number;
+  w: number;
+  h: number;
+}
+
+export interface SiteChase {
+  axis: "x" | "y";
+  from: number;
+  to: number;
+  speed: number;
+}
+
+export interface SiteDuel {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  hp: number;
+}
+
 export interface SiteStep {
-  do: "go" | "jump_to" | "use" | "aim_use" | "want" | "wait" | "act" | "strike";
+  do: "go" | "drop" | "jump_to" | "use" | "aim_use" | "want" | "wait" | "act" | "strike";
   x: number;
   y: number;
   state?: number;
@@ -132,6 +176,11 @@ export interface Site {
   room?: string;
   entry?: { x: number; y: number };
   cells?: SiteCell[];
+  spawns?: Spawn[];
+  traps?: SiteTrap[];
+  shots?: SiteLauncher[];
+  chase?: SiteChase;
+  duel?: SiteDuel;
 }
 
 export interface PowerView {
@@ -153,6 +202,9 @@ export interface PowerView {
   dark?: number;
   twist?: SignatureTwist;
   sources?: { x: number; y: number }[];
+  passed?: string[];
+  front?: { axis: "x" | "y"; at: number; toward: 1 | -1 };
+  duel?: { hp: number; maxHp: number; open: boolean; x: number; y: number };
 }
 
 export interface StuffView {
@@ -200,13 +252,13 @@ export const POWER_SOURCE_REACH = 5;
 
 export const SIGNATURE_FLOOR = { sites: 3, regions: 2 } as const;
 
-export const signatureFits = (s: Pick<Signature, "power" | "use" | "substance">, view: View): boolean => {
+export const signatureFits = (s: Pick<Signature, "power" | "use" | "substance"> & Partial<Pick<Signature, "limit">>, view: View): boolean => {
   const p = POWERS[s.power];
   const u = POWER_USES[s.use];
   if (p.enabled === false || u.enabled === false) return false;
   if (p.views && !p.views.includes(view)) return false;
   if (u.views && !u.views.includes(view)) return false;
-  if (s.power === "pour") return !!s.substance && (s.use === "tap" || s.use === "hold");
-  if (s.power === "recall") return s.use !== "hold" && s.use !== "beat";
-  return true;
+  if (!usesFor(s.power).includes(s.use)) return false;
+  if (s.limit && !limitsFor(s.power, s.use).includes(s.limit)) return false;
+  return s.power !== "pour" || !!s.substance;
 };

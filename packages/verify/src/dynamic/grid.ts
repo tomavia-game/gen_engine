@@ -1,7 +1,22 @@
-import { Tile, type Area, type Sim } from "@gen/spec";
+import { Tile, type Area, type Sim, type Site } from "@gen/spec";
 import { flames } from "./stuff";
 
 export const isSolidTile = (t: number) => t === Tile.Solid || t === Tile.Breakable;
+
+const inSite = (area: Area, s: Site, x: number, y: number): boolean => {
+  const at = area.view === "side" ? y - 0.5 : y;
+  return x >= s.rect.x && x < s.rect.x + s.rect.w && at >= s.rect.y && at < s.rect.y + s.rect.h;
+};
+
+const unpassed = (area: Area, sim: Sim): Site[] => {
+  const passed = sim.state.power?.passed ?? [];
+  return (area.sites ?? []).filter((s) => !passed.includes(`${area.id}/${s.id}`));
+};
+
+export function pourSiteHere(area: Area, sim: Sim): string {
+  const me = sim.state.entities.find((e) => e.kind === "player");
+  return (me && unpassed(area, sim).find((s) => s.power === "pour" && inSite(area, s, me.x, me.y))?.id) ?? "";
+}
 
 export class LiveGrid {
   readonly w: number;
@@ -19,9 +34,18 @@ export class LiveGrid {
         if (live && !isSolidTile(st)) this.t[i] = Tile.Solid;
         else if (!live && isSolidTile(st)) this.t[i] = Tile.Empty;
       }
+    this.stuffIn(sim);
+    const me = sim.state.entities.find((e) => e.kind === "player");
+    for (const s of unpassed(area, sim)) {
+      if (s.power === "pour" && me && inSite(area, s, me.x, me.y)) continue;
+      for (let y = s.rect.y; y < s.rect.y + s.rect.h; y++)
+        for (let x = s.rect.x; x < s.rect.x + s.rect.w; x++) this.t[y * this.w + x] = area.tiles[y * this.w + x]!;
+    }
+  }
+  private stuffIn(sim: Sim): void {
     const s = sim.state.stuff;
     if (!s || s.w !== this.w || s.h !== this.h) return;
-    for (let i = 0; i < this.t.length; i++) if (s.tiles[i] !== area.tiles[i] && !isSolidTile(s.tiles[i]!)) this.t[i] = s.tiles[i]!;
+    for (let i = 0; i < this.t.length; i++) if (s.tiles[i] !== this.area.tiles[i] && !isSolidTile(s.tiles[i]!)) this.t[i] = s.tiles[i]!;
     flames(s, (c, lit) => {
       if (lit) this.t[c] = Tile.Hazard;
     });

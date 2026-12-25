@@ -23,8 +23,7 @@ function cast(c: PowerContext, share: number): void {
 
 function lend(g: Game): void {
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.kind !== "enemy" || e.ai.holdsPower !== undefined) continue;
-    e.ai.holdsPower = e.id % POUR_FOE.oneIn === 0;
+    if (e.kind !== "enemy" || e.ai.pourWait !== undefined) continue;
     e.ai.pourWait = POUR_FOE.every * (0.4 + ((e.id * 7) % 10) / 12);
   }
 }
@@ -97,5 +96,5 @@ registerPower({
     v.state = turn(c);
     if (both(c)) v.second = { power: "pour", substance: turn(c) === 2 ? c.substance : c.signature.second!.substance };
   },
-  frozen: (g, d, e) => e.kind === "enemy" && hasPower(e) && foeThrows(g, e, (d.power === g.spec.signature!.power ? g.spec.signature!.substance : g.spec.signature!.second?.substance) ?? "fire"),
+  frozen: (g, d, e) => e.kind === "enemy" && hasPower(g, e) && foeThrows(g, e, (d.power === g.spec.signature!.power ? g.spec.signature!.substance : g.spec.signature!.second?.substance) ?? "fire"),
 });

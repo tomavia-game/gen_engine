@@ -1,5 +1,6 @@
 import "./power";
-import { registerMechanic } from "./systems";
+import "./sites";
 import { stuffMechanic } from "./stuff";
+import { registerMechanic } from "./systems";
 
 registerMechanic(stuffMechanic);

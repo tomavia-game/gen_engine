@@ -1,4 +1,7 @@
 export { POUR_SITES, makeStamp, type SiteKind } from "./table";
-export { siteAlone, siteOf } from "./alone";
+import "./piece";
+
+export { pourLab } from "./alone";
+export { pieceOfStamp, stampFor } from "./piece";
 export { spentIssues, spentWorld } from "./pass";
 export type { Stamp, StampContext } from "./stamp";

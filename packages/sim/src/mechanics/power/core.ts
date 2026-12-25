@@ -107,7 +107,7 @@ function choose(g: Game): void {
   const s = g.spec.signature!;
   const d = powerData(g);
   const site = siteAt(g, 1);
-  if (s.second && !d.second && g.area.regionId === s.second.region) d.second = true;
+  if (s.second && !d.second && (g.area.regionId === s.second.region || site?.role === "finale")) d.second = true;
   const elsewhere = d.second && g.area.regionId === s.second?.region ? s.second.power : s.power;
   const want = site && powerImpl(site.power) ? site.power : elsewhere;
   if (want === d.power || !powerImpl(want)) return;
@@ -205,6 +205,7 @@ export function powerBeforePlayer(g: Game): void {
     if (c.signature.use === "strike" && c.d.rest <= 0) fire({ ...c, auto: true }, impl);
   }
   impl.tick?.(c);
+  g.powerAway = c.d.on !== atRest(c, impl);
 }
 
 export function powerAfterPlayer(g: Game): void {

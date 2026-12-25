@@ -61,7 +61,7 @@ const burntBridge: StampMaker = (c) => {
 
 const slabRope: StampMaker = (c) => {
   const B = Math.max(5, c.gap + 2);
-  if (B > 11) return undefined;
+  if (B > 18) return undefined;
   const L = 5;
   const h = hall(L + B + 5, 7);
   const { p, G, top } = h;
@@ -137,7 +137,7 @@ const hotBars: StampMaker = (c) => {
 
 const freezePool: StampMaker = (c) => {
   const P = Math.max(5, c.gap + 2);
-  if (P > 13) return undefined;
+  if (P > 18) return undefined;
   const L = 5;
   const h = hall(L + P + 5, 4);
   const { p, G } = h;
@@ -222,7 +222,7 @@ const twoEyes: StampMaker = (c) => {
 
 const oilTorch: StampMaker = (c) => {
   const lamp = 7;
-  const at = lamp + (c.role === "teach" ? 4 : c.rng.int(8, 10));
+  const at = lamp + (c.role === "teach" ? 3 : c.rng.int(8, 10));
   const h = hall(at + 6, c.rng.int(4, 6));
   const { p, G, top } = h;
   p.link({ kind: "flame", cells: p.put(METAL, lamp, G) });
@@ -241,7 +241,8 @@ const oilOnWater: StampMaker = (c) => {
   const { p, G, top } = h;
   p.link({ kind: "flame", cells: p.put(METAL, lamp, G) });
   p.put(POOL, lamp + 1, G, len, 1);
-  p.gone(p.put(BRUSH, at, top, 1, G - top + 1));
+  p.put(BRUSH, at, G);
+  p.gone(p.put(BRUSH, at, top, 1, G - top));
   if (len > 4) p.go(lamp + 1.8, G + 1).aim(at, G - 1).wait(lamp + 1.8, G + 1, 0.6);
   p.go(3.4, G).aim(at, G - 1).wait(3.4, G, 0.4).go(2.2, G).wait(2.2, G, 6);
   return p.done({ kind: "oil_on_water", substance: "oil", ground: G, entry: h.entry, goal: h.end });

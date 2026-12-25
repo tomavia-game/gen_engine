@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { Stuff, Tile, sideEnvelope, type Area, type GameSpec, type View } from "@gen/spec";
+import { Stuff, Tile, type Area, type GameSpec, type View } from "@gen/spec";
 import { bareSpec } from "../../../../sim/src/test-utils";
 import { sideReach } from "../../check/side";
 import { topReach } from "../../check/top";
 import { jumper } from "../../physics";
 import { Rng } from "../../rng";
-import { POUR_SITES, makeStamp, siteAlone } from ".";
+import { POUR_SITES, makeStamp, pourLab } from ".";
 
 const KITS: string[][] = [[], ["double_jump"], ["dash"], ["double_jump", "dash", "glide"]];
 
@@ -48,13 +48,14 @@ describe("pour sites are shut without the substance and open once solved", () =>
         for (let seed = 1; seed <= 24; seed++) {
           const abilities = KITS[seed % KITS.length]!;
           const strength = 1 + (seed % 5);
-          const spec = bareSpec(view, (s) => (s.player.abilities = abilities as never));
-          const env = sideEnvelope(spec.player, abilities);
-          const role = k.roles[seed % k.roles.length]!;
-          const stamp = makeStamp(k.kind, view, { rng: new Rng(seed * 31), role, substance: k.substance, strength, gap: Math.ceil(env.maxGap), rise: Math.floor(env.maxClimb) });
-          if (!stamp) continue;
+          const spec = bareSpec(view, (g) => {
+            g.player.abilities = abilities as never;
+            g.signature = { name: "The Jar", rule: "", lesson: "", power: "pour", substance: k.substance, use: "tap", limit: "free", strength, price: "none", twists: [], finale: "mastery" };
+          });
+          const world = pourLab(spec, k, seed, k.roles[seed % k.roles.length]!);
+          if (!world) continue;
           made++;
-          const area = Object.values(siteAlone(spec, stamp, role).areas)[0]!;
+          const area = world.areas[world.startArea]!;
           expect(reaches(spec, area, unsolved(area), abilities, 1), `seed ${seed} without the power`).toBe(false);
           expect(reaches(spec, area, area.tiles, abilities, 0.8), `seed ${seed} once solved`).toBe(true);
           expect(area.tiles.length).toBe(area.stuff!.length);
