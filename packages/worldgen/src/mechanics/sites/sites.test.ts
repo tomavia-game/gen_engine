@@ -85,6 +85,20 @@ describe("sites", () => {
 });
 
 describe("two versions of a place", () => {
+  it.each([["side", SIDE], ["top", TOP]] as const)("never takes a rung or a wall out of either version in %s view", (view, all) => {
+    let split = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const layouts = [0, 1, 2].map((i) => all[(seed + i) % all.length]!);
+      for (const a of Object.values(buildWorld(signed(view, { power: "world_swap" }, layouts, seed), seed).areas))
+        a.phase?.forEach((p, i) => {
+          if (p === Phase.Both) return;
+          split++;
+          expect(a.tiles[i], `${a.id} cell ${i} seed ${seed}`).toBe(0);
+        });
+    }
+    expect(split).toBeGreaterThan(20);
+  });
+
   it("splits the enemies between them, but not the ones a quest or a sealed room needs", () => {
     const spec = signed("top", { power: "world_swap" });
     const w = buildWorld(spec, 4);

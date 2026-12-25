@@ -152,8 +152,9 @@ function placeCut(area: Area, cut: Cut, at: number, frame: Frame, id: string): S
   const plan = cut.plan.map((s) => ({ ...s, ...frame.point(at + s.x, s.y) }));
   if (borrowed) {
     const near: Vec2[] = [];
-    for (const s of cut.plan) {
-      if (s.do !== "use" && s.do !== "want") continue;
+    for (const [i, step] of cut.plan.entries()) {
+      if (step.do !== "use" && step.do !== "want") continue;
+      const s = step.do === "use" ? cut.plan[i - 1]! : step;
       if (near.some((n) => Math.hypot(n.x - s.x, n.y - s.y) < SOURCE_STEP * 0.6)) continue;
       near.push({ x: s.x, y: s.y });
       const q = frame.point(at + s.x, s.y);
