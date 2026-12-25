@@ -18,7 +18,7 @@ type Probe = Partial<Pick<GameSpec, "signature" | "shape" | "endings" | "scars" 
 
 const PROBE_SHAPES: Record<Exclude<ShapeId, "journey">, GameSpec["shape"]> = {
   heist: { kind: "heist", target: "prize", place: "a", out: "a", approaches: [{ id: "front", name: "Front", desc: "", item: "", via: "", do: [] }, { id: "back", name: "Back", desc: "", item: "", via: "", do: [] }], intel: [], trouble: { text: "", do: [] } },
-  clock: { kind: "clock", mode: "once", span: 3, what: "", moments: [{ id: "one", at: 3, name: "", text: "", saved: "", do: [] }, { id: "two", at: 6, name: "", text: "", saved: "", do: [] }] },
+  clock: { kind: "clock", mode: "once", span: 3, what: "", moments: [{ id: "one", at: 3, name: "", text: "", saved: "", do: [] }, { id: "two", at: 6, name: "", text: "", saved: "", do: [] }], keep: [] },
   case: { kind: "case", question: "", suspects: ["x", "y", "z"], culprit: "x", hearer: "x", need: 1, clues: [] },
   hold: { kind: "hold", heart: "h", region: "a", rounds: 3, calm: 3, material: "m", builds: [] },
 };

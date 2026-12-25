@@ -1,7 +1,7 @@
 import { splitSentences, wholeSentences, type GameSpec, type Quest } from "@gen/spec";
 import { forEachActionList, namesPhrase, sameSentence } from "@gen/verify";
 import { alarms, lawName } from "./cards";
-import { stepPhrase, stepText } from "./templates";
+import { shapeLine, stepPhrase, stepText } from "./templates";
 
 type Spec = GameSpec;
 type Stage = Quest["stages"][number];
@@ -54,6 +54,7 @@ function strays(spec: Spec, q: Quest, s: Stage, own: string): boolean {
 }
 
 export function trackerWords(spec: Spec, q: Quest, s: Stage): string {
+  if (shapeLine(spec, s.objective)) return "";
   const own = stepText(spec, s.objective);
   const same = own.toLowerCase() === s.text.trim().toLowerCase();
   if (same || !own || !strays(spec, q, s, own)) return "";

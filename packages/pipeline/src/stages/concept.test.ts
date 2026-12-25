@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { artFamilyOf, type GameFingerprint, type GameSpec } from "@gen/spec";
+import { shapeFixtures } from "@gen/spec/fixtures/shapes";
 import { fingerprint } from "@gen/design";
 import { conceptFingerprint, pickConcept, type PickContext } from "../idea/pick";
 import { runPipelineDetailed } from "../run";
@@ -8,7 +9,7 @@ import { CostMeter } from "../providers/cost";
 import { RefusalError } from "../util/retry";
 import { FakeModels, VirtualClock, fakeHost, type FakeOptions } from "../testing/fake";
 import { ALL_READY, boldConcept, boldParts } from "../testing/ideas";
-import { FAKE_FIGURE } from "../testing/fakeIdea";
+import { FAKE_FIGURE, fakeParts } from "../testing/fakeIdea";
 import { drawingSubjects } from "../drawings/subjects";
 import { settleDrawing } from "../drawings/check";
 import { withDrawings } from "./drawings";
@@ -65,6 +66,27 @@ describe("a whole game from a concept, without a model call", () => {
     for (const l of ["brief", "skeleton_logic", "skeleton_regions", "narrative", "rules", "encounters", "tables"]) expect(at(l).user, l).toContain("The surprise: Everything stops except you");
     expect(output.bundle.spec.signature?.power ?? "none").toMatch(/time_stop|none/);
     expect(output.bundle.spec.bosses).toEqual([]);
+  });
+
+  it.each(["heist_top", "clock_side", "case_top", "hold_side"] as const)("%s: the shape comes through every stage and the bots win it", async (name) => {
+    const spec = shapeFixtures[name]();
+    const { models, output } = await play(spec, {}, {}, { full: true });
+    const made = output.bundle.spec;
+    expect(made.shape?.kind).toBe(spec.shape!.kind);
+    expect(made.endings!.length).toBeGreaterThan(1);
+    expect(output.report.ok).toBe(true);
+    expect(models.requests.find((r) => r.label === "brief")!.user).toContain("What the shape needs");
+    expect(models.requests.find((r) => r.label === "narrative")!.user).toContain("What this game's shape needs from you");
+    for (const r of models.requests.filter((x) => x.label.startsWith("repair_"))) expect(r.user).not.toMatch(/\[(?:shape|ending|flag|quest)\./);
+  });
+
+  it("the goal line written for a shape is the one the finished game shows", async () => {
+    const spec = shapeFixtures.clock_top();
+    const parts = fakeParts(spec);
+    const task = "Warn the valley before the dam goes";
+    const { models, output } = await play(spec, { answers: { skeleton_idea: () => ({ ...parts, clock: { ...parts.clock, task } }) }, fail: ["repair_skeleton"] }, {}, { full: true });
+    expect(output.bundle.spec.quests.find((q) => q.main)!.stages[0]!.text).toBe(task);
+    expect(models.requests.find((r) => r.label === "text_editor")!.user).toContain(task);
   });
 
   it("a drawn game asks for no picture and carries its drawings", async () => {

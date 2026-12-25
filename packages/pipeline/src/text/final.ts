@@ -2,7 +2,7 @@ import { plural, splitSentences, writtenTextStyle, type GameSpec, type Quest, ty
 import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, quotedCountHits, quotedPriceHits, unkeptConditions, namesPhrase, type CountHit } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
-import { stepText } from "./templates";
+import { shapeLine, stepText } from "./templates";
 
 type Spec = GameSpec;
 
@@ -63,8 +63,9 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
       const was = before?.stages.find((x) => x.text === st.text);
       const moved = !!was && stageKey(was) !== stageKey(st);
       const cond = condHits.filter((h) => h.quest === qi && h.stage === si);
-      const stray = strayHits.some((h) => h.quest === qi && h.stage === si);
-      const place = placeHits.some((h) => h.quest === qi && h.stage === si);
+      const wide = !!shapeLine(spec, st.objective);
+      const stray = !wide && strayHits.some((h) => h.quest === qi && h.stage === si);
+      const place = !wide && placeHits.some((h) => h.quest === qi && h.stage === si);
       if (moved) changed = true;
       if (!moved && !cond.length && !stray && !place) return;
       const line = clip(stepText(spec, st.objective), STAGE_MAX);

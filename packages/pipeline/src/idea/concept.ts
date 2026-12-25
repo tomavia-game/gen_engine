@@ -5,6 +5,7 @@ import {
 import { vocabFor } from "@gen/design";
 import type { ReadyVocab } from "@gen/verify";
 import { S, type Infer } from "../schema/builder";
+import { SHAPES_IN_OPEN_WORLDS } from "./switch";
 
 const ids = <T extends object>(t: T) => Object.keys(t) as (keyof T & string)[];
 const some = (xs: readonly string[]) => (xs.length ? xs : ["none"]);
@@ -66,8 +67,17 @@ export type Concept = ConceptsOut["concepts"][number];
 
 export const hasPower = (c: Pick<Concept, "power">): boolean => c.power.id !== "none" && Object.hasOwn(POWERS, c.power.id);
 
+const ENGINE_QUEST = "The engine writes the steps of the main quest: plan one main quest with its title and a single step, and put everything else in side quests and in what people do.";
+const SHAPE_NEEDS: Record<string, string> = {
+  heist: `What the shape needs: ${ENGINE_QUEST} The game starts outside the place to break into. What is taken lies only inside it. Whatever a way in asks for can be found outside. The people and things the player learns from are outside too.`,
+  clock: `What the shape needs: ${ENGINE_QUEST} The things that happen are spread over the places, and in each place there is somebody to warn or a switch to throw that prevents it. The places are close together, with no locked way between them.`,
+  case: `What the shape needs: ${ENGINE_QUEST} There are three to five suspects and one more person who wants the answer. Clues come from people, from places, and from things that stay where they are and can be looked at (object type sign or chest), never from something the player picks up.`,
+  hold: `What the shape needs: ${ENGINE_QUEST} One object of type pylon is what must stand. The material to build with is an item. The place that is attacked names three kinds of enemy that move differently, one of them tough, and has no boss beat.`,
+};
+
 export function conceptBlock(c: Concept, open = false): string {
   const p = c.power;
+  const needs = open && !SHAPES_IN_OPEN_WORLDS ? "" : SHAPE_NEEDS[c.shape] ?? "";
   const lines = [
     `Familiar: ${c.familiar}`,
     `The surprise: ${c.surprise}`,
@@ -76,8 +86,8 @@ export function conceptBlock(c: Concept, open = false): string {
     hasPower(c)
       ? `Signature power: ${p.name} (${p.id}${p.id === "pour" ? ` ${p.substance}` : ""}, use ${p.use}, limit ${p.limit}, price ${p.price}). ${p.rule} The engine builds it, its controls and the places that need it. Everything else in the game is there to give it something to do: never add a second big idea.`
       : "",
-    open ? "" : `Shape: ${c.shape} (${SHAPES[c.shape as keyof typeof SHAPES]?.desc ?? ""}) ${c.shapeHow}`,
-    `Main story steps, in order: ${c.steps.join(", ")}`,
+    open && !SHAPES_IN_OPEN_WORLDS ? "" : `Shape: ${c.shape} (${SHAPES[c.shape as keyof typeof SHAPES]?.desc ?? ""}) ${c.shapeHow}`,
+    needs || `Main story steps, in order: ${c.steps.join(", ")}`,
     `Opening: ${c.opening}`,
     `Finale: ${c.finale}`,
     c.boss ? `Boss: ${c.boss}` : "Boss: none. Nobody waits at the end to be fought: leave every boss list empty and use no boss beat, boss gate or defeat-the-boss step.",

@@ -87,7 +87,7 @@ export function dealConcept(run: Pick<Run, "prompt" | "seed" | "axes">, ctx: Pic
 
 export async function stageIdeaParts(run: Run, briefJson: string, plan: string): Promise<IdeaParts> {
   const c = run.concept;
-  if (!c || run.open || !run.ready || !partsNeeded(c, run.ready)) return {};
+  if (!c || !run.ready || !partsNeeded(c, run.ready)) return {};
   const ready = run.ready;
   try {
     return await timed(run, "skeleton_idea", () => run.models.json<IdeaParts>({

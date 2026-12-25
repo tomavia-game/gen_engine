@@ -1,19 +1,22 @@
-import { ACTIONS, type GameSpec, type View } from "@gen/spec";
+import { ACTIONS, shapeFlags, type GameSpec, type Quest } from "@gen/spec";
 import type { IdeaParts } from "../../idea/parts";
+import { SHAPES_IN_OPEN_WORLDS } from "../../idea/switch";
 import type { Ctx } from "../logic";
 import { isIn } from "../view";
-import { endingsOf } from "./endings";
-import { late } from "./late";
+import { endingsOf, judgeCase } from "./endings";
+import { finaleFlags, finalesFor } from "./finales";
 import { attachScars, memoryOf, registerScars, scarsOf, settlePeople } from "./living";
 import { artOf } from "./look";
-import { savedFlags, shapeQuest } from "./quest";
-import { keepIdeaRefs } from "./refs";
+import { plainQuest, savedFlags, shapeQuest } from "./quest";
+import { keepIdeaRefs, keepShape } from "./refs";
 import { leaveEndingToEngine } from "./rules";
+import { settleShape } from "./settle";
 import { shapeOf } from "./shape";
 import { signatureOf } from "./signature";
 import type { Fix, IdeaFields, IdeaSection, IdeaWorld } from "./types";
 
 export { keepIdeaRefs } from "./refs";
+export { finaleQuests } from "./finales";
 export { madeHud } from "./look";
 export { choicesFirst } from "./starts";
 export { dropSilentRules } from "./rules";
@@ -25,31 +28,47 @@ export function openIdea(idea: IdeaSection | null | undefined, ctx: Ctx): void {
   if (idea) registerScars(idea.concept, idea.parts ?? {}, idea.fields?.scars, ctx);
 }
 
-export function buildIdea(idea: IdeaSection, w: IdeaWorld, ctx: Ctx, o: { view: View; open: boolean }, fix: Fix): IdeaFields {
+export function buildIdea(idea: IdeaSection, w: IdeaWorld, ctx: Ctx, o: { open: boolean }, fix: Fix): IdeaFields {
   const main = w.quests.find((q) => q.main);
-  if (idea.fields) {
-    if (main && late.applyShape) shapeQuest(idea.fields.shape, main, w, o.view, fix);
-    return withFlags(idea.fields, ctx);
-  }
+  if (idea.fields) return rebuildIdea(idea.fields, main, w, ctx, fix);
   const c = idea.concept;
   if (!c) return {};
   const parts: IdeaParts = idea.parts ?? {};
   const art = artOf(c);
-  if (o.open) return { art };
-  const signature = signatureOf(c, parts, w, ctx, o.view, fix);
-  const shape = shapeOf(c, parts, w, ctx, fix);
+  if (o.open && !SHAPES_IN_OPEN_WORLDS) return { art };
+  const signature = signatureOf(c, parts, w, ctx, w.meta.view, fix);
+  w.shape = shapeOf(c, parts, w, ctx, fix);
   const memory = memoryOf(parts, w, ctx);
   const scars = parts.scars && isIn(ACTIONS, "scar") ? scarsOf(c, parts, ctx, fix) : undefined;
-  if (main) shapeQuest(shape, main, w, o.view, fix);
-  const endings = parts.endings ? endingsOf(c, parts, { shape, power: !!signature, scars: (scars ?? []).map((s) => s.id), memory: Object.keys(memory ?? {}) }, w, ctx, fix) : undefined;
-  return withFlags({
-    ...(signature ? { signature } : {}), ...(shape ? { shape } : {}), ...(endings ? { endings } : {}), ...(scars ? { scars } : {}), ...(memory ? { memory } : {}), guidance: "goal", art,
-  }, ctx);
+  settleShape(w, ctx.flagsSet, false, fix);
+  shapeQuest(main, w, parts, fix);
+  knowFlags(w, ctx);
+  const deciders = { flags: ctx.flagsSet, power: !!signature, scars: new Set((scars ?? []).map((s) => s.id)), memory: new Set(Object.keys(memory ?? {})), settled: false };
+  finalesFor(parts, w, deciders, ctx, fix);
+  knowFlags(w, ctx);
+  const endings = parts.endings ? endingsOf(c, parts, w, deciders, ctx, fix) : undefined;
+  return {
+    ...(signature ? { signature } : {}), shape: w.shape, ...(endings ? { endings } : {}), ...(scars ? { scars } : {}), ...(memory ? { memory } : {}), guidance: "goal", art,
+  };
 }
 
-function withFlags(f: IdeaFields, ctx: Ctx): IdeaFields {
-  if (f.shape) for (const flag of late.shapeFlags?.({ shape: f.shape }) ?? []) ctx.flagsSet.add(flag);
-  return f;
+function rebuildIdea(f: IdeaFields, main: Quest | undefined, w: IdeaWorld, ctx: Ctx, fix: Fix): IdeaFields {
+  if (!f.shape || f.shape.kind === "journey") return f;
+  const kept = keepShape(structuredClone(f.shape), w);
+  w.shape = kept ?? { kind: "journey" };
+  if (kept) {
+    knowFlags(w, ctx);
+    settleShape(w, ctx.flagsSet, true, fix);
+    shapeQuest(main, w, null, fix);
+  } else {
+    plainQuest(w, f.shape);
+    fix(`shape: the ${f.shape.kind} lost a place or a person it needs; the game is a journey`);
+  }
+  return { ...f, shape: w.shape };
+}
+
+function knowFlags(w: IdeaWorld, ctx: Ctx): void {
+  for (const flag of [...shapeFlags(w), ...finaleFlags(w)]) ctx.flagsSet.add(flag);
 }
 
 export function attachIdea(spec: GameSpec, f: IdeaFields, final: boolean, fix: Fix): void {
@@ -61,7 +80,8 @@ export function attachIdea(spec: GameSpec, f: IdeaFields, final: boolean, fix: F
   if (f.art) spec.look.art = structuredClone(f.art);
   for (const n of spec.npcs) if (f.memory?.[n.id]) n.memory = structuredClone(f.memory[n.id]!);
   leaveEndingToEngine(spec, fix);
-  keepIdeaRefs(spec, fix);
+  keepIdeaRefs(spec, fix, final);
+  judgeCase(spec, fix);
   if (!final) return;
   attachScars(spec, fix);
   savedFlags(spec, fix);

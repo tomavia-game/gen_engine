@@ -1,4 +1,4 @@
-import type { ArtSpec, GameSpec, Guidance, NpcMemory, Quest } from "@gen/spec";
+import type { ArtSpec, GameSpec, Guidance, NpcMemory } from "@gen/spec";
 import type { Concept } from "../../idea/concept";
 import type { IdeaParts } from "../../idea/parts";
 
@@ -18,16 +18,9 @@ export interface IdeaSection {
   fields?: IdeaFields;
 }
 
-export interface IdeaWorld {
-  start: string;
-  regions: GameSpec["regions"];
-  items: GameSpec["items"];
-  npcs: GameSpec["npcs"];
-  objects: GameSpec["objects"];
-  bosses: GameSpec["bosses"];
-  quests: Quest[];
-  rules: GameSpec["rules"];
-  dialogues: GameSpec["dialogues"];
-}
+export type IdeaWorld = Pick<GameSpec, "start" | "player" | "regions" | "items" | "npcs" | "objects" | "enemies" | "bosses" | "quests" | "rules" | "dialogues" | "win"> & {
+  meta: Pick<GameSpec["meta"], "view" | "title">;
+  shape?: GameSpec["shape"];
+};
 
 export type Fix = (msg: string) => void;

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ACTIONS, CONDITIONS, type GameSpec } from "@gen/spec";
+import { ACTIONS, CONDITIONS, clockOf, type GameSpec } from "@gen/spec";
+import { shapeFixtures } from "@gen/spec/fixtures/shapes";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { narrativeSchema, skeletonSchema } from "../authoring/schemas";
-import { livingIds, livingVocab } from "./living";
+import { livingIds, livingVocab, shapeWork } from "./living";
 
 const plain = FIXTURES.side_emberwake!;
 const living = {
@@ -27,5 +28,16 @@ describe("words for people who remember and places that change", () => {
       expect(livingVocab(on)).toContain(ACTIONS[id].desc);
     }
     expect(livingVocab(on).includes(CONDITIONS.scarred.desc)).toBe((CONDITIONS.scarred as { enabled?: boolean }).enabled !== false);
+  });
+
+  it("a game whose endings count how it was played is offered the count and told which flags are counted", () => {
+    const clock = shapeFixtures.clock_top();
+    expect(livingIds(clock)).toContain("tally");
+    expect(JSON.stringify(narrativeSchema(false, livingIds(clock)).json)).toContain('"tally"');
+    expect(JSON.stringify(narrativeSchema(false, []).json)).not.toContain('"tally"');
+    const told = shapeWork(clock);
+    for (const m of clockOf(clock)!.moments) if (m.saved) expect(told).toContain(`set_flag ${m.saved}`);
+    expect(told).toContain("helped_<npc id>");
+    expect(shapeWork(plain)).toBe("");
   });
 });

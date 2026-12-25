@@ -1,9 +1,11 @@
-import { OBJECTIVES, type GameSpec, type Issue, type PowerId, type Signature, type SubstanceId, type View } from "@gen/spec";
+import { applyShape, type GameSpec, type Issue, type PowerId, type Signature, type SubstanceId, type View } from "@gen/spec";
 import { fittingUse, otherPowers, powerWords, type PowerPick } from "@gen/design";
 import type { ReadyVocab } from "@gen/verify";
 import { keepIdeaRefs } from "../compile/idea/refs";
 import { late } from "../compile/idea/late";
-import { shapeStages } from "../compile/idea/quest";
+import { judgeCase, readsVerdict } from "../compile/idea/endings";
+import { oneFinale, routesOf } from "../compile/idea/finales";
+import { plainQuest } from "../compile/idea/quest";
 import { nameRegex, TEXT_KEYS } from "../protected";
 import type { Fix } from "./fixes";
 
@@ -29,8 +31,8 @@ export function keepIdea(spec: GameSpec): { spec: GameSpec; changes: string[] } 
   if (!hasIdea(spec)) return { spec, changes: [] };
   const s = structuredClone(spec);
   const said = keepIdeaRefs(s);
-  if (s.shape && spec.shape && s.shape.kind !== spec.shape.kind) plainQuest(s, spec);
-  const shaped = s.shape && s.shape.kind !== "journey" && late.applyShape ? late.applyShape(s) : s;
+  const shaped = applyShape(s);
+  judgeCase(shaped, (m) => said.push(m));
   const changed = said.length > 0 || JSON.stringify(shaped) !== JSON.stringify(spec);
   return changed ? { spec: shaped, changes: said } : { spec, changes: [] };
 }
@@ -105,33 +107,29 @@ export function swapFix(ready: () => ReadyVocab, view: View, tried: Set<string>)
   };
 }
 
-function plainQuest(s: GameSpec, was: GameSpec): void {
-  const shape = was.shape;
-  const main = s.quests.find((q) => q.id === s.win.ref && q.main) ?? s.quests.find((q) => q.main);
-  if (!shape || shape.kind === "journey" || !main) return;
-  const flags = new Set(late.shapeFlags?.({ shape }) ?? []);
-  const kept = main.stages.filter((x) => !(x.objective.type === "choice" && flags.has(x.objective.ref)));
-  const last = s.regions[s.regions.length - 1]!;
-  const go = { text: `Reach ${last.name}`.slice(0, 80), objective: { type: "reach" as const, ref: last.id, to: "", n: 1 }, then: [] };
-  const live = (x: (typeof main.stages)[number]) => refLives(s, x.objective.ref) && x.objective.type in OBJECTIVES;
-  const made = (shapeStages(shape, kept, s) ?? [...kept, go]).filter(live);
-  main.stages = made.length ? made : [go];
-}
-
-const refLives = (s: GameSpec, ref: string) => !ref || [s.regions, s.npcs, s.items, s.objects, s.bosses, s.enemies].some((xs) => xs.some((x) => x.id === ref)) || s.regions.some((r) => r.landmarks.some((l) => l.id === ref));
-
 export const journeyFix: Fix = fix("journey", (s) => {
-  const kind = s.shape?.kind;
-  if (!kind || kind === "journey") return [];
-  const was = structuredClone(s);
+  const was = s.shape;
+  if (!was || was.kind === "journey") return [];
+  const kind = was.kind;
   s.shape = { kind: "journey" };
   plainQuest(s, was);
   return [`shape ${kind} -> journey`, ...keepIdeaRefs(s)];
 });
 
+export const oneFinaleFix: Fix = fix("one_finale", (s) => {
+  const said = oneFinale(s);
+  return said ? [said, ...keepIdeaRefs(s)] : [];
+});
+
 export const oneEndingFix: Fix = fix("one_ending", (s) => {
   const n = s.endings?.length ?? 0;
   if (n < 2) return [];
+  if (s.shape?.kind === "case") {
+    const kept = s.endings!.filter((e, i) => i === n - 1 || readsVerdict(e)).slice(-2);
+    if (kept.length === n) return [];
+    s.endings = kept;
+    return [`${n} endings -> ${kept.length}`];
+  }
   const plain = s.endings![n - 1]!;
   delete s.endings;
   if (plain.text) s.win.text = plain.text;
@@ -167,7 +165,7 @@ export function ideaSteps(spec: GameSpec, ready: () => ReadyVocab, issues: reado
   return {
     signature: spec.signature ? [{ fix: easePowerFix, seeds: 1, note: "Making the power easier to use" }, { fix: plainPowerFix, seeds: 1, note: "Keeping the power simple" }, swap(), swap()] : [],
     shape: [{ fix: journeyFix, seeds: 2, note: "Telling it as one journey" }],
-    endings: [{ fix: oneEndingFix, seeds: 1, note: "Keeping one ending" }],
+    endings: [...(routesOf(spec).length ? [{ fix: oneFinaleFix, seeds: 1, note: "Keeping one last task" }] : []), { fix: oneEndingFix, seeds: 1, note: "Keeping one ending" }],
     scars: spec.scars?.length ? [{ fix: dropScarsFix(brokenPlaces(spec, issues)), seeds: 1, note: "Leaving out a change to a place" }] : [],
     last: spec.signature ? [{ fix: plainGameFix, seeds: 2, note: "Leaving the power out" }] : [],
   };
@@ -201,6 +199,7 @@ export function ideaLines(authored: GameSpec, spec: GameSpec): string[] {
   if (lost.length) out.push(`${[...new Set(lost.map((x) => `"${spec.regions.find((r) => r.id === x.region)!.name}"`))].join(" and ")} no longer changes for good: the test player could not finish the game after it.`);
   const had = authored.endings?.length ?? 0, has = spec.endings?.length ?? 0;
   if (had > 1 && has < had) out.push(has > 1 ? `${had - has === 1 ? "One ending was" : `${had - has} endings were`} left out because nothing in the game decides ${had - has === 1 ? "it" : "them"} any more.` : `The game has one ending. The ${had} that were planned could not all be reached.`);
+  if (routesOf(authored).length && !routesOf(spec).length) out.push("The last task is the same however the game was played. The ones that were planned could not all be reached.");
   return out;
 }
 

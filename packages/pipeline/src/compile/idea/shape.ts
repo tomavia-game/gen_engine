@@ -1,7 +1,7 @@
 import { HOLD_ROUNDS, Shape, type ShapeId } from "@gen/spec";
 import type { Concept } from "../../idea/concept";
 import type { IdeaParts } from "../../idea/parts";
-import { arr, clamp, clip, int, slug, str, tier, uniq, uniqueSlug } from "../../util/text";
+import { arr, clamp, clip, int, slug, str, tier, titleCase, uniq, uniqueSlug } from "../../util/text";
 import { normActions, type Ctx } from "../logic";
 import type { Fix, IdeaWorld } from "./types";
 
@@ -29,14 +29,15 @@ const acts = (xs: unknown, ctx: Ctx, max: number) => normActions(xs, ctx, max);
 const BUILD: Record<Exclude<ShapeId, "journey">, (r: Rec, w: IdeaWorld, ctx: Ctx) => unknown> = {
   heist(r, w, ctx) {
     const { t } = ctx;
-    const place = t.region.resolve(r.place);
     const target = t.item.resolve(r.target);
+    const holds = w.regions.find((x) => x.id !== w.start && (x.beats.some((b) => b.ref === target) || w.objects.some((o) => o.item === target && o.region === x.id)))?.id;
+    const place = [t.region.resolve(r.place), holds, w.regions[w.regions.length - 1]!.id].find((x) => x && x !== w.start);
     if (!place || !target) return null;
-    const out = [t.region.resolve(r.out), w.start, w.regions[0]!.id].find((x) => x && x !== place) ?? place;
+    const out = [t.region.resolve(r.out), w.start].find((x) => x && x !== place)!;
     return {
       kind: "heist", target, place, out,
       approaches: named(list(r.approaches), 4).map((a) => ({ id: a.id, name: clip(a.name, 40), desc: clip(a.desc, 140), item: t.item.resolve(a.item), via: t.landmark.resolve(a.via) || t.region.resolve(a.via), do: acts(a.do, ctx, 4) })),
-      intel: named(list(r.intel), 5).map((a) => ({ id: a.id, name: clip(a.name, 40), desc: clip(a.desc, 140), region: t.region.resolve(a.region) || w.start, at: t.landmark.resolve(a.at), from: t.npc.resolve(a.from), do: acts(a.do, ctx, 3) })),
+      intel: named(list(r.intel), 5).map((a) => ({ id: a.id, name: clip(a.name, 40), desc: clip(a.desc, 140), region: t.region.resolve(a.region) || w.start, at: t.landmark.resolve(a.at), from: t.npc.resolve(a.from) || t.object.resolve(a.from), do: acts(a.do, ctx, 3) })),
       trouble: { text: clip(r.trouble, 140), do: acts(r.troubleDo, ctx, 5) },
     };
   },
@@ -44,7 +45,7 @@ const BUILD: Record<Exclude<ShapeId, "journey">, (r: Rec, w: IdeaWorld, ctx: Ctx
     const moments = named(list(r.moments), 8)
       .map((m) => ({ id: m.id, at: int(m.at, 5, 1, 10), name: clip(m.name, 50), text: clip(m.text, 140), saved: m.saved ? slug(m.saved, "") : `saved_${m.id}`.slice(0, 48), do: acts(m.do, ctx, 4) }))
       .sort((a, b) => a.at - b.at);
-    return { kind: "clock", mode: r.mode === "loop" ? "loop" : "once", span: tier(r.span), what: clip(r.what, 60), moments };
+    return { kind: "clock", mode: r.mode === "loop" ? "loop" : "once", span: tier(r.span), what: clip(r.what, 60), moments, keep: uniq(arr(r.keep).map((x) => slug(x, "")).filter(Boolean)).slice(0, 8) };
   },
   case(r, w, ctx) {
     const { t } = ctx;
@@ -60,7 +61,8 @@ const BUILD: Record<Exclude<ShapeId, "journey">, (r: Rec, w: IdeaWorld, ctx: Ctx
     const idOf = new Map(raw.map((x) => [str(x.name).toLowerCase(), x.id]));
     const clues = raw.flatMap((x) => {
       const npc = t.npc.resolve(x.ref);
-      const thing = t.object.resolve(x.ref) || t.item.resolve(x.ref);
+      const held = t.item.resolve(x.ref);
+      const thing = t.object.resolve(x.ref) || (held && w.objects.find((o) => o.item === held)?.id) || "";
       const place = t.landmark.resolve(x.ref);
       const from = x.from === "person" && npc ? "person" : x.from === "place" && place ? "place" : thing ? "thing" : place ? "place" : npc ? "person" : "";
       if (!from) return [];
@@ -78,12 +80,33 @@ const BUILD: Record<Exclude<ShapeId, "journey">, (r: Rec, w: IdeaWorld, ctx: Ctx
   hold(r, w, ctx) {
     const { t } = ctx;
     const region = t.region.resolve(r.region) || w.regions[w.regions.length - 1]!.id;
-    const heart = t.object.resolve(r.heart) || t.landmark.resolve(r.heart) || w.regions.find((x) => x.id === region)?.landmarks[0]?.id;
-    const material = t.item.resolve(r.material);
-    if (!heart || !material) return null;
-    return {
-      kind: "hold", heart, region, rounds: HOLD_ROUNDS[tier(r.rounds) as 1], calm: tier(r.calm), material,
-      builds: named(list(r.builds), 6).map((b) => ({ id: b.id, name: clip(b.name, 40), desc: clip(b.desc, 120), kind: b.kind, cost: tier(b.cost), look: clip(b.look, 140) })),
-    };
+    const builds = named(list(r.builds), 6).map((b) => ({ id: b.id, name: clip(b.name, 40), desc: clip(b.desc, 120), kind: str(b.kind), cost: tier(b.cost), look: clip(b.look, 140) }));
+    if (!builds.some((b) => STOPS.has(b.kind))) builds.splice(5, builds.length, BARRICADE);
+    return { kind: "hold", heart: heartOf(str(r.heart), region, w, ctx), region, rounds: HOLD_ROUNDS[tier(r.rounds) as 1], calm: tier(r.calm), material: materialOf(str(r.material), w, ctx), builds };
   },
 };
+
+const STOPS = new Set(["wall", "turret", "trap"]);
+const BARRICADE = { id: "barricade", name: "Barricade", desc: "Stops what walks into it until it is broken.", kind: "wall", cost: 1, look: "planks and wire nailed across a gap" };
+
+function heartOf(ref: string, region: string, w: IdeaWorld, ctx: Ctx): string {
+  const named = ctx.t.object.resolve(ref);
+  if (named) return named;
+  const here = w.objects.find((o) => o.type === "pylon" && o.region === region);
+  if (here) return here.id;
+  const spots = w.regions.find((r) => r.id === region)?.landmarks ?? [];
+  const spot = spots.find((l) => l.id === ctx.t.landmark.resolve(ref)) ?? spots[0];
+  const name = clip(spot?.name || titleCase(ref || region), 40);
+  const id = ctx.t.object.add(`${spot?.id ?? region}_heart`, name);
+  w.objects.push({ id, type: "pylon", name, region, at: spot?.id ?? "", item: "", flag: "", text: "", hidden: false });
+  return id;
+}
+
+function materialOf(ref: string, w: IdeaWorld, ctx: Ctx): string {
+  const known = ctx.t.item.resolve(ref);
+  if (known) return known;
+  const name = clip(titleCase(ref || "scrap"), 40);
+  const id = ctx.t.item.add(ref || "scrap", name);
+  w.items.push({ id, name, kind: "quest", look: { tags: name.toLowerCase() }, desc: "", ref: "", n: 0 });
+  return id;
+}

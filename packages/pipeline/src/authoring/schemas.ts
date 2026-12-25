@@ -86,7 +86,7 @@ export type BriefOut = Infer<ReturnType<typeof briefSchema>>;
 export const BRIEF_EXTRA_KEYS = ["checklist", "designNotes", "titleCard"] as const;
 
 const offered = (table: Record<string, VocabEntry>, open: boolean, living: readonly string[]) =>
-  vocabFor(table, undefined, open).filter((k) => table[k]!.prompt !== false || living.includes(k));
+  [...vocabFor(table, undefined, open).filter((k) => table[k]!.prompt !== false || living.includes(k)), ...living.filter((k) => Object.hasOwn(table, k) && !!table[k]!.reserve && table[k]!.enabled !== false)];
 
 const action = (open = false, living: readonly string[] = []) =>
   S.obj({

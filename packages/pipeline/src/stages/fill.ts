@@ -1,5 +1,5 @@
 import type { GameSpec } from "@gen/spec";
-import { livingIds, livingVocab } from "../idea/living";
+import { livingIds, livingVocab, shapeWork } from "../idea/living";
 import { encountersSchema, factsSchema, narrativeSchema, readingsSchema, tablesSchema, type BriefOut, type EncountersOut, type NarrativeOut, type TablesOut } from "../authoring/schemas";
 import { encountersSystem, encountersUser, narrativeSystem, narrativeUser, rulesUser, skeletonSystem, tablesSystem, tablesUser } from "../prompts/stages";
 import { skeletonSchema, type SkeletonOut } from "../authoring/schemas";
@@ -76,7 +76,7 @@ export async function stageNarrative(run: Run, brief: BriefOut, preview: GameSpe
   );
 }
 
-const withLiving = (preview: GameSpec, user: string) => [user, livingVocab(livingIds(preview))].filter(Boolean).join("\n\n");
+const withLiving = (preview: GameSpec, user: string) => [user, livingVocab(livingIds(preview)), shapeWork(preview)].filter(Boolean).join("\n\n");
 
 export const NARRATIVE_GROUP = 6;
 
@@ -115,7 +115,7 @@ function keepOwn(out: NarrativeOut, ids: Set<string>): NarrativeOut {
 export async function stageRules(run: Run, brief: BriefOut, preview: GameSpec): Promise<Pick<SkeletonOut, "rules" | "facts" | "readings"> | null> {
   const subject = run.axes.facts;
   const reads = run.axes.reads ? readingsWanted(preview, run.axes.reads) : [];
-  const user = [rulesUser(JSON.stringify(brief), digest(preview)), subject ? factsBlock(subject, run.prompt, preview.regions) : "", reads.length ? readingsBlock(run.axes.reads!, run.prompt, reads) : ""].filter(Boolean).join("\n\n");
+  const user = [withLiving(preview, rulesUser(JSON.stringify(brief), digest(preview))), subject ? factsBlock(subject, run.prompt, preview.regions) : "", reads.length ? readingsBlock(run.axes.reads!, run.prompt, reads) : ""].filter(Boolean).join("\n\n");
   const extra = [...(subject ? [factsSchema().json] : []), ...(reads.length ? [readingsSchema().json] : [])];
   const schema = extra.reduce((s, x) => join(s, x), pick(skeletonSchema(run.axes.view, !!run.open, livingIds(preview)).json, ["rules"]));
   return optional(run, "rules", () =>

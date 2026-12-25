@@ -1,5 +1,5 @@
 import type { GameSpec } from "@gen/spec";
-import { artFamilyOf } from "@gen/spec";
+import { artFamilyOf, shapeQuests, type Cond } from "@gen/spec";
 import type { Concept, ConceptsOut } from "../idea/concept";
 import type { IdeaParts } from "../idea/parts";
 import type { DrawingsOut } from "../drawings/schema";
@@ -27,14 +27,31 @@ export function fakeConcept(spec: GameSpec, over: Partial<Concept> = {}): Concep
 
 export const fakeConcepts = (spec: GameSpec): ConceptsOut => ({ concepts: [fakeConcept(spec)] });
 
+type Asked = Pick<NonNullable<IdeaParts["endings"]>[number], "when" | "side" | "ref">;
+
+function asked(c: Cond | undefined): Asked {
+  if (!c) return { when: "otherwise", side: "few", ref: "" };
+  if (c.test === "flag") return { when: "flag", side: "many", ref: c.ref };
+  if (c.test === "tally") return { when: c.ref as Asked["when"], side: c.op === "le" ? "few" : "many", ref: "" };
+  return { when: "deaths", side: "few", ref: "" };
+}
+
+const STEP_KEYS = { heist: ["choose", "take", "leave"], clock: ["task"], case: ["find", "tell"], hold: ["stand"], journey: [] } as const;
+
+function fakeSteps(spec: GameSpec): Record<string, string> {
+  const texts = shapeQuests(spec).find((q) => q.main)?.stages.map((s) => s.text) ?? [];
+  return Object.fromEntries(STEP_KEYS[spec.shape!.kind].map((k, i) => [k, texts[i] ?? ""]));
+}
+
 export function fakeParts(spec: GameSpec): IdeaParts {
   const { kind: _kind, ...shape } = spec.shape ?? { kind: "journey" as const };
   return {
     twists: spec.signature?.twists ?? [], second: { power: "none", substance: "none", region: "" },
-    endings: (spec.endings ?? []).map((e) => ({ title: e.title, tone: e.tone ?? "mixed", text: e.text, when: e.if.length ? "deaths" as const : "otherwise" as const, side: "few" as const, ref: "" })),
+    endings: (spec.endings ?? []).map((e) => ({ title: e.title, tone: e.tone ?? "mixed", text: e.text, ...asked(e.if[0]) })),
+    finales: [],
     scars: (spec.scars ?? []).map((s) => ({ ...s })),
     people: [],
-    ...(spec.shape && spec.shape.kind !== "journey" ? { [spec.shape.kind]: shape } : {}),
+    ...(spec.shape && spec.shape.kind !== "journey" ? { [spec.shape.kind]: { ...shape, ...fakeSteps(spec) } } : {}),
   } as IdeaParts;
 }
 

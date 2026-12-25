@@ -43,7 +43,8 @@ import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion, settleOpenGenVersion } from "./gen";
 import { joinChoiceFlags, settleBossChoice } from "./bosschoice";
 import { settleHud } from "./hud";
-import { attachIdea, bossless, buildIdea, choicesFirst, dropSilentRules, madeHud, openIdea, type IdeaSection } from "./idea/index";
+import { attachIdea, bossless, buildIdea, choicesFirst, dropSilentRules, madeHud, openIdea, finaleQuests, type IdeaSection } from "./idea/index";
+import type { IdeaWorld } from "./idea/types";
 import { attachOrphans, dropHollowChoices, sourceNeededItems } from "./orphans";
 import { guardPylons } from "./guard";
 import { oneBossPerArena } from "./bossarena";
@@ -193,7 +194,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const rawObjects = list(sk.objects).slice(0, oc ? OPEN_CAPS.objects : 30);
   const objectIds = rawObjects.map((x, i) => t.object.add(x.id, x.name, `object_${i + 1}`));
   const missionRaw = oc ? missionQuests(oc) : [];
-  const rawQuests = (missionRaw.length ? missionRaw : list(sk.quests)).slice(0, oc ? OPEN_CAPS.quests : 10);
+  const lastTasks = !oc && a.idea && !a.idea.fields ? finaleQuests(a.idea.parts) : [];
+  const rawQuests = [...(missionRaw.length ? missionRaw : list(sk.quests)).slice(0, oc ? OPEN_CAPS.quests : 10), ...lastTasks];
   const questIds = rawQuests.map((q, i) => t.quest.add(q.id, q.title, `quest_${i + 1}`));
   const rawDialogues = list(narr.dialogues).slice(0, oc ? OPEN_CAPS.dialogues : 16);
   if (oc) registerEndings(oc, ctx);
@@ -867,7 +869,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (mainQuest) {
     mainQuest.main = true;
     const finalBoss = lastBoss();
-    const chain = [mainQuest, ...quests.filter((q) => q.main && q !== mainQuest)];
+    const chain = [mainQuest, ...quests.filter((q) => (q.main || lastTasks.some((x) => t.quest.resolve(x.id) === q.id)) && q !== mainQuest)];
     if (finalBoss && !(openFinale && !combatOn) && !chain.some((q) => q.stages.some((st) => st.objective.type === "defeat" && st.objective.ref === finalBoss))) {
       const b = bosses.find((x) => x.id === finalBoss)!;
       const stage = { text: clip(`Defeat ${b.name}`, 80), objective: { type: "defeat" as const, ref: finalBoss, to: "", n: 1 }, then: [] };
@@ -877,7 +879,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
   if (openFinale) finaleOnlyWins(quests, fix);
-  const idea = a.idea ? buildIdea(a.idea, { start, regions, items, npcs, objects, bosses, quests, rules, dialogues }, ctx, { view, open: !!oc }, fix) : null;
+  const world: IdeaWorld = { start, player, regions, items, npcs, objects, enemies, bosses, quests, rules, dialogues, win: { kind: winKind, ref: winRef, n: winN, text: "" }, meta: { view, title: str(brief.title) } };
+  const idea = a.idea ? buildIdea(a.idea, world, ctx, { open: !!oc }, fix) : null;
+  if (idea) (winKind = world.win.kind), (winRef = world.win.ref), (winN = world.win.n);
 
   const started = new Set<string>();
   const scanStarts = (acts: { do: string; ref: string }[]) => acts.forEach((x) => x.do === "start_quest" && started.add(x.ref));
