@@ -1,7 +1,7 @@
 import { DRAWN_FAMILIES, artFamilyOf, type ArtFamily, type ArtSpec, type Drawing, type GameSpec, type ResolvedAssets } from "@gen/spec";
 import { issuesOf, settleDrawing } from "../drawings/check";
 import { drawingsSchema, type DrawingOut, type DrawingsOut } from "../drawings/schema";
-import { drawingRefs, drawingSubjects, type Subject } from "../drawings/subjects";
+import { drawingRefs, drawingSubjects, twiceSeen, type Subject } from "../drawings/subjects";
 import { drawingsSystem, drawingsUser } from "../prompts/drawings";
 import { DRAWING_ALTERNATE } from "../providers/router";
 import { RefusalError } from "../util/retry";
@@ -10,6 +10,7 @@ import { timed, type Run } from "./context";
 const PER_CALL = 2;
 const CALL_MS = 110_000;
 const LEAST_MS = 45_000;
+const PERSON_TILES = 2.1;
 
 export const familyDrawn = (f: string | undefined): boolean => DRAWN_FAMILIES.includes(f as ArtFamily);
 
@@ -67,5 +68,6 @@ async function batch(run: Run, spec: GameSpec, family: ArtFamily, subjects: Subj
 export function withDrawings(resolved: ResolvedAssets, spec: GameSpec, work: DrawingWork): ResolvedAssets {
   const live = drawingRefs(spec);
   const kept = Object.fromEntries(Object.entries(work.drawn).filter(([ref]) => live.has(ref)).sort(([a], [b]) => (a < b ? -1 : 1)));
+  for (const [npc, boss] of twiceSeen(spec)) if (kept[boss]) kept[npc] = { ...kept[boss]!, tiles: PERSON_TILES };
   return Object.keys(kept).length ? { ...resolved, drawings: kept } : resolved;
 }

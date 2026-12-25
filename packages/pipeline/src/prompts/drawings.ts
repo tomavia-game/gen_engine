@@ -19,7 +19,7 @@ ${drawingGuide()}
 ${ART_FAMILIES[family].desc} ${HAND[family]}
 
 # Your job
-Draw each thing asked for, once, under its own ref. Follow its description: who it is must be readable from the outline alone. Never copy a character from another game, film or comic.`;
+Draw each thing asked for, once, under its own ref. Follow its description: who it is must be readable from the outline alone. Draw only the person, creature or thing, never what stands around it. Never copy a character from another game, film or comic.`;
 }
 
 export function drawingsUser(spec: GameSpec, art: ArtSpec, subjects: readonly Subject[], cast: readonly Subject[], problems?: string): string {

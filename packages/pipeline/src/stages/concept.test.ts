@@ -8,6 +8,10 @@ import { CostMeter } from "../providers/cost";
 import { RefusalError } from "../util/retry";
 import { FakeModels, VirtualClock, fakeHost, type FakeOptions } from "../testing/fake";
 import { ALL_READY, boldConcept, boldParts } from "../testing/ideas";
+import { FAKE_FIGURE } from "../testing/fakeIdea";
+import { drawingSubjects } from "../drawings/subjects";
+import { settleDrawing } from "../drawings/check";
+import { withDrawings } from "./drawings";
 import { asksCute } from "./concept";
 import { intake } from "./intake";
 
@@ -100,5 +104,17 @@ describe("a whole game from a concept, without a model call", () => {
     expect(output.bundle.spec.signature).toBeUndefined();
     expect(artFamilyOf(output.bundle.spec)).toBe("ink");
     expect(output.bundle.spec.meta.hud?.kit).toBe("made");
+  });
+
+  it("somebody who talks and is fought later is drawn once and looks the same both times", () => {
+    const spec = structuredClone(side);
+    const boss = spec.bosses[0]!;
+    spec.npcs[0]!.name = boss.name;
+    const refs = drawingSubjects(spec).map((x) => x.ref);
+    expect(refs).toContain(`boss:${boss.id}`);
+    expect(refs).not.toContain(`npc:${spec.npcs[0]!.id}`);
+    const figure = settleDrawing({ ref: "x", ...FAKE_FIGURE } as never)!;
+    const out = withDrawings({} as never, spec, { asked: refs, drawn: { [`boss:${boss.id}`]: { ...figure, tiles: 5 } } });
+    expect(out.drawings![`npc:${spec.npcs[0]!.id}`]).toEqual({ ...figure, tiles: 2.1 });
   });
 });
