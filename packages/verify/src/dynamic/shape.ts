@@ -1,5 +1,5 @@
 import {
-  CASE, SHAPE_FLAG, caseClueFlag, caseOf, clockLostFlag, clockOf, heistKnowFlag, heistOf, heistOpenFlag, momentsInOrder, type CaseShape, type ClockShape, type HeistShape, type DialogueView, type GameSpec, type SimState, type UiCommand,
+  BUILD_COST, CASE, HOLD, SHAPE_FLAG, caseClueFlag, caseOf, clockLostFlag, clockOf, heistKnowFlag, heistOf, heistOpenFlag, holdOf, momentsInOrder, type CaseShape, type ClockShape, type HeistShape, type HoldShape, type DialogueView, type GameSpec, type SimState, type UiCommand,
 } from "@gen/spec";
 import type { Bot } from "./bot";
 import type { Brain } from "./brain";
@@ -12,6 +12,8 @@ export interface ShapeStyle {
   way?: string;
   save?: readonly string[];
   idleDays?: number;
+  builds?: readonly string[];
+  desert?: boolean;
 }
 
 export const CLOCK_WAIT = "let the clock run";
@@ -114,9 +116,71 @@ function clockTask(brain: Brain, c: ClockShape, flag: string, depth: number, why
   return wait;
 }
 
+const CHASE_LAST = 3;
+const GUARD_STEP = 5;
+
+const WANTED = ["turret", "source", "wall", "turret", "trap", "lamp", "wall", "mender", "turret", "lure", "trap", "wall"];
+
+interface Purchase {
+  pad: { id: string; x: number; y: number };
+  build: string;
+}
+
+function nextPurchase(spec: GameSpec, st: SimState, style: ShapeStyle): Purchase | null {
+  const v = st.shape;
+  const h = holdOf(spec);
+  if (v?.kind !== "hold" || !h || v.state !== "build") return null;
+  const cost = (id: string) => BUILD_COST[h.builds.find((b) => b.id === id)!.cost as 1 | 2 | 3 | 4 | 5];
+  const allowed = h.builds.filter((b) => !style.builds || style.builds.includes(b.kind));
+  const hurt = v.pads.find((p) => p.built && p.hp < 0.6 && Math.ceil(cost(p.built) * HOLD.repair * (1 - p.hp)) <= v.material);
+  if (hurt) return { pad: hurt, build: hurt.built };
+  const free = v.pads.filter((p) => !p.built);
+  const have = v.pads.filter((p) => p.built).map((p) => h.builds.find((b) => b.id === p.built)!.kind as string);
+  if (!free.length || !allowed.length) return null;
+  const left = [...have];
+  const kinds = WANTED.filter((k) => {
+    const i = left.indexOf(k);
+    if (i >= 0) left.splice(i, 1);
+    return i < 0 && allowed.some((b) => b.kind === k) && !(k === "source" && v.round > v.of - 2);
+  });
+  const kind = kinds.find((k) => allowed.some((b) => b.kind === k && cost(b.id) <= v.material));
+  const build = allowed.filter((b) => b.kind === kind && cost(b.id) <= v.material).sort((a, b) => b.cost - a.cost)[0];
+  if (!build) return null;
+  const at = v.from[0] ?? free[0]!;
+  const gap = (p: { x: number; y: number }) => Math.hypot(p.x - at.x, p.y - at.y);
+  const pads = [...free].sort((a, b) => gap(a) - gap(b));
+  return { pad: build.kind === "source" ? pads[pads.length - 1]! : pads[0]!, build: build.id };
+}
+
+function holdTask(brain: Brain, h: HoldShape, flag: string, depth: number, why: string): Task | null {
+  if (flag !== SHAPE_FLAG.holdDone) return null;
+  if (brain.host.know.regionOf(brain.st.areaId) !== h.region) return brain.forObjective({ type: "reach", ref: h.region, to: "", n: 1 }, depth + 1);
+  const area = brain.st.areaId;
+  const p = brain.playerPos();
+  if (brain.host.style.desert) return { kind: "hold", area, x: p.x, y: p.y, why: CLOCK_WAIT };
+  const buy = nextPurchase(brain.spec, brain.st, brain.host.style);
+  if (buy) return { kind: "go", area, x: buy.pad.x, y: buy.pad.y, r: 1.2, why: `${why}: build` };
+  const heart = brain.host.know.world.areas[area]!.anchors.hold_heart!;
+  const foe = brain.st.entities.filter((e) => e.kind === "enemy" && e.hp > 0).sort((a, b) => Math.hypot(a.x - heart.x, a.y - heart.y) - Math.hypot(b.x - heart.x, b.y - heart.y))[0];
+  if (foe && (brain.st.shape?.kind === "hold" ? brain.st.shape.left : 0) <= CHASE_LAST && Math.hypot(foe.x - heart.x, foe.y - heart.y) > GUARD_STEP) return { kind: "go", area, x: foe.x, y: foe.y, r: 1, why: "meet the attackers" };
+  return { kind: "hold", area, x: heart.x, y: heart.y, why: `defend ${h.heart}` };
+}
+
+function holdCommand(bot: Bot): UiCommand | null {
+  const v = bot.state.shape;
+  if (v?.kind !== "hold" || v.state !== "build" || bot.style.desert) return null;
+  const buy = nextPurchase(bot.spec, bot.state, bot.style);
+  if (buy) return v.at === buy.pad.id ? { type: "raise", pad: buy.pad.id, build: buy.build } : null;
+  const heart = bot.know.world.areas[bot.state.areaId]?.anchors.hold_heart;
+  const p = bot.brain.playerPos();
+  return heart && Math.hypot(heart.x - p.x, heart.y - p.y) < 4 && bot.state.player.hp > bot.state.player.maxHp * 0.5 ? { type: "begin_round" } : null;
+}
+
 export function shapeTask(brain: Brain, flag: string, depth: number, why: string): Task | null {
   const heist = heistOf(brain.spec);
   if (heist) return heistTask(brain, heist, flag, depth, why);
+  const hold = holdOf(brain.spec);
+  if (hold) return holdTask(brain, hold, flag, depth, why);
   const clock = clockOf(brain.spec);
   if (clock) return clockTask(brain, clock, flag, depth, why);
   const mystery = caseOf(brain.spec);
@@ -150,6 +214,7 @@ export function shapeCommand(bot: Bot): UiCommand | null {
   const v = bot.state.shape;
   if (!v) return null;
   if (v.kind === "heist") return chooseTheWay(bot);
+  if (v.kind === "hold") return holdCommand(bot);
   if (v.kind === "clock") return v.mode === "loop" && clockWaits(bot.task) && v.moments.some((m) => m.state === "happened") ? { type: "begin_round" } : null;
   if (v.kind === "case") {
     return v.ready && v.here && !v.named && !unsure(caseOf(bot.spec)!, bot.state, bot.style) ? { type: "accuse", npc: suspect(bot) } : null;
@@ -159,6 +224,7 @@ export function shapeCommand(bot: Bot): UiCommand | null {
 
 export function shapeChoice(bot: Bot, d: DialogueView): number | null {
   if (d.id === "approach") return chooseTheWay(bot) && d.name === wantedWay(bot.spec, bot.style).name && d.choices[0]!.enabled ? 0 : d.choices.length - 1;
+  if (d.id === "build") return d.choices.length - 1;
   if (d.id === "accuse") {
     if (unsure(caseOf(bot.spec)!, bot.state, bot.style)) return d.choices.length - 1;
     const i = caseOf(bot.spec)?.suspects.indexOf(suspect(bot)) ?? -1;

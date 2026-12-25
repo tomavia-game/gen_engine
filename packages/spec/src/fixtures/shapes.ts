@@ -1,5 +1,6 @@
 import { GameSpec } from "../spec";
 import { applyShape } from "../shapePlan";
+import { holdBeacon } from "./shapes/hold_beacon";
 import { sideOf, type SpecInput } from "./shapes/base";
 import { caseBell } from "./shapes/case_bell";
 import { clockDam } from "./shapes/clock_dam";
@@ -15,6 +16,8 @@ export const shapeFixtures = {
   clock_side: () => ready(sideOf(clockDam)),
   loop_top: () => ready(clockPowder),
   loop_side: () => ready(sideOf(clockPowder)),
+  hold_top: () => ready(holdBeacon),
+  hold_side: () => ready(sideOf(holdBeacon)),
   heist_top: () => ready(heistSalt),
   heist_side: () => ready(sideOf(heistSalt)),
 };

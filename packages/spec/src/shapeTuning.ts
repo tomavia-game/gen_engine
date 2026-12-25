@@ -41,22 +41,28 @@ export const HOLD = {
   perHeavy: 3,
   perRound: { relaxed: 7, standard: 5, tough: 4 } as ByDifficulty,
   perRoundGrowth: 1,
-  size: { relaxed: 3, standard: 4, tough: 5 } as ByDifficulty,
-  growth: { relaxed: 0.9, standard: 1.2, tough: 1.5 } as ByDifficulty,
+  size: { relaxed: 4, standard: 5, tough: 6 } as ByDifficulty,
+  growth: { relaxed: 1.4, standard: 2, tough: 2.4 } as ByDifficulty,
   most: 16,
-  alive: 9,
-  spawnGap: 1.1,
+  alive: 11,
+  spawnGap: 0.9,
   hitGap: 1.1,
   hitReach: 0.45,
-  hitShare: { relaxed: 0.6, standard: 0.8, tough: 1 } as ByDifficulty,
+  hitShare: { relaxed: 0.8, standard: 1.1, tough: 1.25 } as ByDifficulty,
   notice: 3.4,
+  reachUp: 1.6,
   firstCalm: 1.5,
-  longRound: 75,
   repair: 0.6,
   spawnFar: 11,
+  spawnClear: 4,
+  stuckAfter: 2.5,
+  meet: 12,
   padGap: 2.6,
   pads: { min: 5, max: 9 },
-  halfWidth: 30,
+  giveUp: 110,
+  trapWear: 3,
+  swarm: 1.4,
+  heavy: 0.65,
 } as const;
 
 export const BUILD_COST: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 4, 2: 6, 3: 9, 4: 13, 5: 18 };
@@ -81,3 +87,14 @@ export const BUILD_TUNING: Record<BuildKind, BuildTuning> = {
 };
 
 export const COST_PAYS_MORE = 0.12;
+
+export const BUILD_LOOK: Record<string, string> = {
+  build_pad: "pressure_plate",
+  build_wall: "breakable",
+  build_turret: "pylon",
+  build_trap: "spikes",
+  build_lamp: "torch",
+  build_mender: "altar",
+  build_lure: "campfire",
+  build_source: "chest",
+};

@@ -1,5 +1,5 @@
 import {
-  Button, Flag, MELEE_REACH, NO_INPUT, RANGED_RANGE, t5, type Area, type BuiltWorld, type EntityView, type GameSpec,
+  Button, Flag, MELEE_REACH, NO_INPUT, RANGED_RANGE, SHAPE_FLAG, t5, type Area, type BuiltWorld, type EntityView, type GameSpec,
   type Injection, type InputFrame, type PlaytestResult, type Sim, type SimEvent,
 } from "@gen/spec";
 import { createSim } from "@gen/sim";
@@ -570,7 +570,7 @@ export class Bot {
       for (;;) {
         const st = this.sim.state;
         if (st.mode === "won") {
-          outcome = "won";
+          outcome = st.flags[SHAPE_FLAG.holdLost] ? "lost" : "won";
           break;
         }
         if (st.mode === "lost") {

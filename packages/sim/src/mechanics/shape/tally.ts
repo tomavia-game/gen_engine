@@ -26,7 +26,9 @@ export function addTally(g: Game, id: TallyId, n = 1, name = ""): void {
 }
 
 export function setTally(g: Game, id: TallyId, n: number): void {
-  if (talliesOn(g.spec)) tallyData(g).n[id] = n;
+  if (!talliesOn(g.spec)) return;
+  tallyData(g).n[id] = n;
+  if (g.d.state.tally) g.d.state.tally[id] = n;
 }
 
 export function tallyOf(g: Game, id: TallyId): number {

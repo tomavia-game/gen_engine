@@ -1,7 +1,9 @@
-import type { BuiltWorld, GameSpec, InputFrame, Sim, SimEvent, SimState, UiCommand } from "@gen/spec";
-import { NO_INPUT } from "@gen/spec";
+import type { BuiltWorld, Difficulty, GameSpec, InputFrame, Sim, SimEvent, SimState, UiCommand } from "@gen/spec";
+import { HUMAN, NO_INPUT, PROFILE_FOR } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import { buildWorld } from "@gen/worldgen";
+import { TEMPER } from "./human/fight";
+import { Human } from "./human/human";
 import { playthrough } from "./playtest";
 import type { Bot, PlaytestRun } from "./bot";
 import type { ShapeStyle } from "./shape";
@@ -27,6 +29,12 @@ export interface Played {
 
 export function play(spec: GameSpec, seed: number, style: ShapeStyle = {}, skill: SkillLevel = "mid", maxSeconds = 1500): Played {
   const { bot, run } = playthrough(spec, worldOf(spec, seed), { seed, hints: NO_HINTS, style, skill, maxSeconds });
+  return { bot, run, state: bot.state };
+}
+
+export function playAsPerson(spec: GameSpec, seed: number, difficulty: Difficulty, style: ShapeStyle = {}, maxSeconds = 2400): Played {
+  const profile = HUMAN[PROFILE_FOR[difficulty]];
+  const { bot, run } = playthrough(spec, worldOf(spec, seed), { seed, hints: NO_HINTS, style, skill: TEMPER[profile.id], maxSeconds, maxBossAttempts: profile.bossTries, human: new Human(profile, seed) });
   return { bot, run, state: bot.state };
 }
 
