@@ -56,8 +56,8 @@ const STUCK: Record<string, string> = {
   oil_on_water: "Oil floats on water and still burns. Pour it from the brush to the torch, then stand back.",
   flood_and_charge: "Fill the trench with water first. Then charge the water.",
   long_fuse: "Pour the oil first, then light it from far away.",
-  duel: "Its guard drops for a moment when you use {name} close to it. Strike then.",
-  siege: "Their guard drops for a moment when you use {name} close to them. Strike then.",
+  duel: "Its guard drops for a moment when you use %name% close to it. Strike then.",
+  siege: "Their guard drops for a moment when you use %name% close to them. Strike then.",
 };
 
 export const powerLesson = (g: Game, power: PowerId): string => {
@@ -65,7 +65,7 @@ export const powerLesson = (g: Game, power: PowerId): string => {
   return `${WHEN[s.use](s.name)} ${WHAT[power]}`;
 };
 
-export const siteHow = (g: Game, s: Site): string => (STUCK[s.kind] ?? "").replace("{name}", g.spec.signature!.name);
+export const siteHow = (g: Game, s: Site): string => (STUCK[s.kind] ?? "").replace("%name%", g.spec.signature!.name);
 
 export function siteHints(g: Game, s: Site, d: SitesData): void {
   if (!s.required && s.role !== "bonus") return;

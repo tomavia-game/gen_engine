@@ -1098,20 +1098,23 @@ export function recipesForView(view: "side" | "top"): GenreRecipe[] {
   return GENRE_RECIPES.filter((r) => r.view === "any" || r.view === view);
 }
 
+const each = <T>(xs: readonly T[]): T[] => [...new Set(xs)];
+
+const FRAME_BEATS = new Set(["intro", "exit", "boss", "rest"]);
+
 export function recipeForPrompt(r: GenreRecipe, view: "side" | "top"): string {
   const plans = r.regions.plan.filter((p) => p.layout.startsWith(view));
   const lines = [
-    `## ${r.name}`,
+    `## ${r.name}: ingredients, not a plan`,
     r.summary,
-    `Player: start ${r.player.start.join(", ") || "no abilities"}; earn ${r.player.earned.join(", ") || "nothing"}; weapons ${r.player.weapons.join(", ")}; aim ${r.player.aim}; hp ${r.player.hp}, speed ${r.player.speed}. ${r.player.note}`,
-    `Regions: ${r.regions.count[0]} to ${r.regions.count[1]}. ${r.regions.note}`,
-    ...plans.map((p) => `- ${p.role}: ${p.layout} ${p.size} d${p.difficulty}: ${p.beats.join(" > ")}`),
-    `Enemy mixes:`,
+    `Nothing below is an order of events. Take what the concept needs, leave the rest, and decide the places, the steps and the fights yourself.`,
+    `Player: abilities that feel right here ${each([...r.player.start, ...r.player.earned]).join(", ") || "none"}; weapons ${r.player.weapons.join(", ")}; aim ${r.player.aim}.`,
+    `Places: ${r.regions.count[0]} to ${r.regions.count[1]} regions. Layouts that suit it: ${each(plans.map((p) => p.layout)).sort().join(", ")}. Things that work in its rooms: ${each(plans.flatMap((p) => p.beats).filter((b) => !FRAME_BEATS.has(b))).sort().join(", ")}.`,
+    `Enemies that work together:`,
     ...r.enemyMixes.map((m) => `- ${m.name}: ${m.archetypes.join(", ")}. ${m.why}`),
-    `Boss: movement ${r.boss.movement.join("/")}; ${r.boss.phases.map((ph, i) => `phase ${i + 1} ${ph.join(", ")}`).join("; ")}. ${r.boss.note}`,
-    `Progression: ${r.progression.note} Upgrades: ${r.progression.upgrades.join(", ")}.`,
-    `Quests: ${r.quests.shapes.join(" ")}`,
-    `Length ${r.minutes[0]}-${r.minutes[1]} min, ${r.difficulty}, ${r.death}, health ${r.health}. Music: title ${r.music.title}, explore ${r.music.explore}, combat ${r.music.combat}, boss ${r.music.boss}.`,
+    `If the concept has an opponent to fight, attacks in this family: ${each(r.boss.phases.flat()).sort().join(", ")}. Pick by what that opponent is and what the player's power answers, never the same set as another game.`,
+    `Growth: upgrades that matter here ${r.progression.upgrades.join(", ") || "none"}.`,
+    `Length ${r.minutes[0]}-${r.minutes[1]} min, ${r.difficulty}, ${r.death}, health ${r.health}.`,
     `Pitfalls: ${r.pitfalls.join(" ")}`,
     ...(r.open ? openRecipeLines(r.open) : []),
   ];
@@ -1125,12 +1128,36 @@ function openRecipeLines(o: OpenRecipe): string[] {
     o.vehicles.length ? `Vehicles: ${o.vehicles.join(", ")}.` : "",
     o.factions.length ? `Factions: ${o.factions.join(", ")}.` : "",
     o.blocks.length ? `Blocks: ${o.blocks.join(", ")}; tools: ${o.tools.join(", ")}.` : "",
-    `Missions in order:`,
-    ...o.missions.map((m, i) => `${i + 1}. ${m.kind}: ${m.shape}`),
+    `Kinds of jobs that work here, in no order. Each story mission is one the player could describe to a friend and no other mission repeats:`,
+    ...MISSION_IDEAS[o.family === "survival" ? "survival" : "city"].map((m) => `- ${m}`),
     `Activities: ${o.activities.join(" ")}`,
     `Systems: ${o.systems}`,
   ].filter(Boolean);
 }
+
+const MISSION_IDEAS: Record<"city" | "survival", readonly string[]> = {
+  city: [
+    "Look a place over, choose a way in, take one thing and get out by a way that has just been shut.",
+    "Follow somebody without being noticed, and find out they are not who the giver said.",
+    "Be somewhere at the right hour, with too little time to do everything.",
+    "Get a person across a district that wants them dead, by streets the player chooses.",
+    "Hold a corner, a bridge or a building until something finishes.",
+    "Take something from a rival without a shot, or loudly, and be known for whichever it was.",
+    "Break one thing the opponent depends on, so that the district is different afterwards.",
+    "Do a favour that turns out to have hurt somebody, and choose whether to put it right.",
+    "Lose the law in a vehicle that is slow, marked or carrying something fragile.",
+  ],
+  survival: [
+    "Get something that only one dangerous place has, before the weather or the night closes it.",
+    "Build something that has to stand until morning.",
+    "Bring a hurt person or an animal home across bad ground.",
+    "Follow tracks to somebody who does not want to be found.",
+    "Make a tool that opens a place everybody had given up on.",
+    "Choose who gets the last of something, and live next to the one who did not.",
+    "Cut off, flood or burn one place so that another is safe.",
+    "Get out of somewhere that is falling in, with only what can be carried.",
+  ],
+};
 
 if (GENRE_RECIPES.length !== GENRES.length) {
   throw new Error("@gen/design: every genre id needs exactly one recipe");

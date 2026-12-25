@@ -1,4 +1,4 @@
-import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, splitSentences, wholeSentences, writtenTextStyle, type GameSpec } from "@gen/spec";
+import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, shapeStages, splitSentences, wholeSentences, writtenTextStyle, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
 import { collectRegions, factLines, itemOpensOrCounts, CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, foeKind, GOAL_VERB, xpPromiseSentences, XP_PROMISE, accusingSentences, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, keptTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep, several, wrongCounts } from "@gen/verify";
 import { clip } from "../util/text";
@@ -63,11 +63,17 @@ function shortStep(spec: Spec, o: Objective, form: PhraseForm): string {
   }
 }
 
-export const stepText = (spec: Spec, o: Objective): string => stepPhrase(spec, o, formOf(spec));
+export const stepText = (spec: Spec, o: Objective): string => shapeLine(spec, o) || stepPhrase(spec, o, formOf(spec));
 
 const either = (spec: Spec, whole: string, old: string) => (wholeSentences(spec.meta.text) ? whole : old);
 
+export const shapeLine = (spec: Spec, o: Objective): string => shapeStages(spec).find((s) => s.objective.type === o.type && s.objective.ref === o.ref)?.text ?? "";
+
+const ownLine = (spec: Spec, o: Objective): string => spec.quests.flatMap((q) => (q.main ? q.stages : [])).find((s) => s.objective.type === o.type && s.objective.ref === o.ref)?.text.trim() ?? "";
+
 export function stepPhrase(spec: Spec, o: Objective, form: PhraseForm = LONG_FORM): string {
+  const shaped = shapeLine(spec, o);
+  if (shaped) return (form.place !== false && ownLine(spec, o)) || shaped;
   if (form.place === false) return shortStep(spec, o, form);
   const t = targetOf(spec, o);
   const n = Math.max(1, o.n || 1);

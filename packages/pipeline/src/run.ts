@@ -12,6 +12,9 @@ import { createModels, paceProfile, timeProfile } from "./providers/router";
 import { openCallsFor, Pace } from "./providers/pace";
 import { decide, measurePace, paceLine, projectSeconds, slowFail, SLOW_OPEN_CHANGE, SLOW_OPEN_PROGRESS, wallMs, WALL_MARGIN_MS } from "./stages/pace-plan";
 import type { Models } from "./providers/types";
+import { chooseConcept, stageIdeaParts } from "./stages/concept";
+import { stageDrawings, withDrawings } from "./stages/drawings";
+import type { IdeaSection } from "./compile/idea/index";
 import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/design";
 import { openFamilyOf, openWorldsEnabled, regionalFallback, stageBriefOpen, stageOpenParts } from "./stages/open";
 import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stages/fill";
@@ -28,6 +31,7 @@ import { artSpec, withSheetPromises } from "./stages/promises";
 import { runVerify } from "./adapters/verify";
 import { visualCheck, type VisualResult } from "./stages/visual";
 import { textPass, type TextPassResult } from "./text/pass";
+import { conceptOn } from "./idea/switch";
 import type { Run, Sections } from "./stages/context";
 import { Deadline, realClock, type Clock } from "./util/clock";
 import { RefusalError } from "./util/retry";
@@ -146,7 +150,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   const explicitMs = deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || undefined);
   const makeDeadline = (fam: string) => {
     const budget = budgetOf(fam ? { open: fam } : {});
-    const base = explicitMs ?? Math.round(budget.deadlineMs * scales.deadlineScale);
+    const base = explicitMs ?? Math.round((budget.deadlineMs + (conceptOn(host.env) ? budget.conceptMs : 0)) * scales.deadlineScale);
     if (!pace || !ps) return new Deadline(clock, base, scales.callScale);
     const maxTotalMs = wall - budget.ladderGraceMs - budget.reviewFloorMs - WALL_SLACK_MS - (clock.now() - jobStart);
     return new Deadline(clock, base, scales.callScale, {
@@ -264,6 +268,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   });
 
   await run.progress("brief", "running", 8, { note: planned ? "Building the plan you approved" : "Designing the game" });
+  await concept(run, planned);
   const brief: BriefOut = planned ? structuredClone(planned.brief) : await required(run, "brief", () => stageBrief(run), () => stageBrief(run, "mid"));
   const reveal: Partial<Reveal> = {
     title: clip(brief.title, 60),
@@ -297,19 +302,23 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     if (run.story) await run.progress("skeleton", "running", 26, { note: "Building the world", reveal: { cast: [brief.player?.name, ...(brief.cast ?? []).map((c) => c.name)].filter(Boolean).slice(0, 8) as string[], notes: (run.story.acts ?? []).map((a) => clip(`${a.title}: ${a.intro}`, 90)).slice(0, 3) } });
   }
   const openWork = settings ? settings.then((bo) => stageOpenParts(run, brief, bo, run.story ?? null)) : Promise.resolve(undefined);
+  const partsWork = stageIdeaParts(run, JSON.stringify(brief), idPlan(brief));
   const rawSkeleton = await required(run, "skeleton", () => stageSkeleton(run, brief));
+  const rawIdea: IdeaSection | undefined = run.concept ? { concept: run.concept, parts: await partsWork } : undefined;
   const rawOpen = await openWork;
-  const preview = compile({ seed: run.seed, axes, brief: withPromises(brief), skeleton: rawSkeleton, open: rawOpen });
+  const preview = compile({ seed: run.seed, axes, brief: withPromises(brief), skeleton: rawSkeleton, open: rawOpen, ...(rawIdea ? { idea: rawIdea } : {}) });
   const canonical = decompile(preview.spec);
   if (preview.spec.open && preview.spec.blocks?.length) run.notes.push(ladderNote(preview.spec));
   if (canonical.open && rawOpen?.story) canonical.open.story = rawOpen.story;
   const skeleton: SkeletonOut = canonical.skeleton;
+  const idea: IdeaSection | undefined = run.concept ? { concept: run.concept, ...canonical.idea } : undefined;
   await run.progress("skeleton", "done", 45, {
     reveal: { cast: [preview.spec.player.name, ...preview.spec.npcs.map((n) => n.name)].slice(0, 6), regions: preview.spec.regions.map((r) => r.name) },
   });
 
   await run.progress("assets", "running", 46, { note: "Finding art" });
-  assets.startEarly(preview.spec, { settled: extras.then(() => artSpec(preview.spec, brief, axes, (promised) => compile({ seed: run.seed, axes, brief: withPromises(promised), skeleton: rawSkeleton, open: rawOpen }).spec)) });
+  assets.startEarly(preview.spec, { settled: extras.then(() => artSpec(preview.spec, brief, axes, (promised) => compile({ seed: run.seed, axes, brief: withPromises(promised), skeleton: rawSkeleton, open: rawOpen, ...(rawIdea ? { idea: rawIdea } : {}) }).spec)) });
+  const drawing = stageDrawings(run, preview.spec);
   const stateImageStart = startStateImages(run, assets, preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
   const [narrative, rules, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), stageRules(run, brief, preview.spec), early.encounters, stageTables(run, brief, preview.spec)]);
@@ -322,7 +331,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   await extras;
   Object.assign(brief, withPromises(withFactPromise(brief, axes.facts)));
   await run.progress("fill", "running", 74, { note: "Checking the game's text" });
-  const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}) });
+  const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}), ...(idea ? { idea } : {}) });
   const sections: Sections = withSheetPromises(text.sections, axes);
   await run.progress("fill", "done", 76);
   if (deps.stopAfter === "static") return staticOnly(run, sections, text, models, meter, deadline, assets, policy, upFront);
@@ -340,6 +349,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   if (review.violations.length) run.notes.push(`content review: ${review.rewritten.length} lines rewritten, ${review.stripped.length} removed for the content limits`);
 
   const fin = await assets.finish(rr.spec);
+  fin.resolved = withDrawings(fin.resolved, fin.spec, await drawing);
   const thumbUrl = await assets.titleCard;
   await run.progress("assets", "done", 95, thumbUrl ? { reveal: { titleCardUrl: thumbUrl } } : {});
 
@@ -358,7 +368,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   });
   const { bundle, reference, reuse, visuals } = done;
   const visual = done.visual!;
-  const thinArt = thinArtNote(bundle.spec, bundle.assets, assets.planView().manifest);
+  const thinArt = run.drawn ? undefined : thinArtNote(bundle.spec, bundle.assets, assets.planView().manifest);
   const changes = [...upFront, ...rr.changes, ...done.changes, ...(thinArt ? [thinArt] : [])];
 
   const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(changes.length ? { changes } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
@@ -392,6 +402,15 @@ async function staticOnly(run: Run, sections: Sections, text: TextPassResult, mo
       worldSlots: "not resolved (stopped after static checks)", totalMs: deadline.elapsed(),
     },
   };
+}
+
+async function concept(run: Run, planned: PlanState | null): Promise<void> {
+  try {
+    await chooseConcept(run, planned ? planned.concept ?? null : undefined);
+  } catch (err) {
+    if (err instanceof RefusalError) throw new PipelineError("This idea can't be made into a game here. Try a different one?");
+    throw err;
+  }
 }
 
 async function closeRunning(run: Run, stages: StageId[], pct: number): Promise<void> {

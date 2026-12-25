@@ -1,7 +1,7 @@
 import {
   ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS, ELEMENTS, EMOTES,
   ENEMY_ARCHETYPES, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS, OBJECTIVES, OBJECT_TYPES, SFX_KITS,
-  TREATMENTS, TRIGGERS, UI_THEMES, UPGRADE_STATS, WEATHER, WEAPON_KINDS as WEAPON_KINDS_LIST, ChecklistItem, BehaviorStep, BehaviorTransition, available, type View,
+  TREATMENTS, TRIGGERS, UI_THEMES, UPGRADE_STATS, WEATHER, WEAPON_KINDS as WEAPON_KINDS_LIST, ChecklistItem, BehaviorStep, BehaviorTransition, available, type View, type VocabEntry,
 } from "@gen/spec";
 import { PALETTE_IDS, vocabFor } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
@@ -22,8 +22,8 @@ export const briefSchema = (view: View, open = false) =>
     story: S.str("Who did what to whom, and what the player is going to do about it, in one breath. No papers, accounts or bookings unless the request is about them."),
     fantasy: S.str("The player fantasy in one sentence: who you get to be."),
     loop: S.str("The core loop in one or two sentences: what the player does minute to minute and why it is satisfying."),
-    twist: S.str("The signature twist that makes this game itself, in one sentence."),
-    twistMechanics: S.str("How the twist is built only from the engine vocabulary (abilities, weapon kinds, objects, rules, quests, gates). Be concrete."),
+    twist: S.str("The one big surprise of this game, in one sentence: the concept's, when there is one."),
+    twistMechanics: S.str("How it shows up in play, built only from the engine vocabulary (the signature power, abilities, objects, rules, quests, gates). Be concrete."),
     player: S.obj({
       name: S.str(),
       concept: S.str("Who they are, in one sentence."),
@@ -68,7 +68,7 @@ export const briefSchema = (view: View, open = false) =>
       concept: S.str("What they did in the story, why the player will be glad to beat them, and how the fight tests what the player learned."),
       phases: S.arr(S.str(), "One short line per phase (1-4) naming attack pattern ids."),
       region: S.str("Region name of its arena."),
-    }), "Usually one final boss; a boss rush has several; add a mid-game boss only if it serves the arc."),
+    }), "Empty unless the concept or the request is about an opponent to fight; a boss rush has several."),
     progression: S.str("The progression arc: how the player grows (abilities, gear, upgrades, story), and what gates what."),
     beats: S.arr(S.str(), "4-6 narrative beats in order, at most 15 words each."),
     choice: S.str("A meaningful dialogue choice and its consequence in play, or \"\" if the game has no choices."),
@@ -85,17 +85,20 @@ export type BriefOut = Infer<ReturnType<typeof briefSchema>>;
 
 export const BRIEF_EXTRA_KEYS = ["checklist", "designNotes", "titleCard"] as const;
 
-const action = (open = false) =>
+const offered = (table: Record<string, VocabEntry>, open: boolean, living: readonly string[]) =>
+  [...vocabFor(table, undefined, open).filter((k) => table[k]!.prompt !== false || living.includes(k)), ...living.filter((k) => Object.hasOwn(table, k) && !!table[k]!.reserve && table[k]!.enabled !== false)];
+
+const action = (open = false, living: readonly string[] = []) =>
   S.obj({
-    do: S.en(vocabFor(ACTIONS, undefined, open).filter((k) => ACTIONS[k]!.prompt !== false)),
+    do: S.en(offered(ACTIONS, open, living)),
     ref: S.str("id the action targets, or \"\""),
     n: S.num("amount, or 0"),
     at: S.str("landmark or object id, or \"\""),
     text: S.str("player-facing text, or \"\""),
   });
-const cond = (open = false) =>
+const cond = (open = false, living: readonly string[] = []) =>
   S.obj({
-    test: S.en(vocabFor(CONDITIONS, undefined, open).filter((k) => CONDITIONS[k]!.prompt !== false)),
+    test: S.en(offered(CONDITIONS, open, living)),
     ref: S.str(),
     op: S.en(OPS),
     n: S.num(),
@@ -107,7 +110,7 @@ const gate = (open = false) =>
     n: S.int(open ? "count for items gates, tool tier for tool gates, else 0" : "count for items gates, else 0"),
   });
 
-export const skeletonSchema = (view: View, open = false) =>
+export const skeletonSchema = (view: View, open = false, living: readonly string[] = []) =>
   S.obj({
     player: S.obj({
       name: S.str(),
@@ -183,8 +186,8 @@ export const skeletonSchema = (view: View, open = false) =>
       next: S.str("quest id started when this completes, or \"\""),
     })),
     rules: S.arr(S.obj({
-      id: S.str(), on: S.en(vocabFor(TRIGGERS, undefined, open).filter((k) => TRIGGERS[k]!.prompt !== false)), ref: S.str(), n: S.num(),
-      if: S.arr(cond(open)), do: S.arr(action(open)), once: S.bool(),
+      id: S.str(), on: S.en(offered(TRIGGERS, open, living)), ref: S.str(), n: S.num(),
+      if: S.arr(cond(open, living)), do: S.arr(action(open, living)), once: S.bool(),
     })),
     progression: S.obj({
       currency: S.str("currency item id or \"\""),
@@ -233,21 +236,21 @@ const barksSchema = () =>
     ref: S.str("the flag or mission id for when, the act number for act, or \"\""),
   }), "Open worlds: 2-4 lines per named character, one with when always.");
 
-export const narrativeSchema = (open = false) =>
+export const narrativeSchema = (open = false, living: readonly string[] = []) =>
   S.obj({
     ...(open ? { barks: barksSchema() } : {}),
     dialogues: S.arr(S.obj({
       id: S.str(),
       npc: S.str("npc id who owns this conversation"),
-      starts: S.arr(S.obj({ node: S.str(), if: S.arr(cond()) }), "Entry points checked in order; the last has no conditions."),
+      starts: S.arr(S.obj({ node: S.str(), if: S.arr(cond(false, living)) }), "Entry points checked in order; the last has no conditions."),
       nodes: S.arr(S.obj({
         id: S.str(),
         who: S.str("npc id, \"player\" or \"narrator\""),
         text: S.str("One to three whole, ordinary sentences of what the screen cannot show. Never the step itself."),
         emote: S.en(EMOTES),
         next: S.str("node id or \"end\" (ignored when choices exist)"),
-        choices: S.arr(S.obj({ text: S.str(), next: S.str(), if: S.arr(cond()), do: S.arr(action()) })),
-        do: S.arr(action()),
+        choices: S.arr(S.obj({ text: S.str(), next: S.str(), if: S.arr(cond(false, living)), do: S.arr(action(false, living)) })),
+        do: S.arr(action(false, living)),
       })),
     })),
   });

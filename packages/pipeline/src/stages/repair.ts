@@ -63,6 +63,10 @@ import { resolveJobRefs } from "../compile/open/flesh/jobref";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, raceWords, settleConsistency, toolTiers } from "./consistency";
+import { ideaSteps, keepIdea, orderIdeaSteps } from "./idea-ladder";
+import { rewordPower } from "./reword";
+import { livingIds } from "../idea/living";
+import { readyVocab } from "../idea/switch";
 import { textRepair } from "../text/pass";
 import { openCards } from "../text/cards";
 import { settleVisits } from "../text/visits";
@@ -93,7 +97,7 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
   const { spec, repairs } = compile({
     seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open,
     ...(elements ? { elements } : {}), ...(s.sim !== undefined ? { sim: s.sim } : {}), ...(s.runs !== undefined ? { runs: s.runs } : {}),
-    ...(feel !== undefined ? { feel } : {}), ...(s.hud !== undefined ? { hud: s.hud } : {}), ...(s.text !== undefined ? { text: s.text } : {}),
+    ...(feel !== undefined ? { feel } : {}), ...(s.hud !== undefined ? { hud: s.hud } : {}), ...(s.text !== undefined ? { text: s.text } : {}), ...(s.idea ? { idea: s.idea } : {}),
   });
   if (!s.revision) {
     settleVisits(spec);
@@ -168,9 +172,9 @@ export function targetsFor(issue: Issue, spec: GameSpec): Target[] {
   return out.filter((t) => (seen.has(`${t.stage}.${t.key}`) ? false : (seen.add(`${t.stage}.${t.key}`), true)));
 }
 
-const STAGE_SCHEMA: Record<Stage, (run: Run) => JsonSchema> = {
-  skeleton: (run) => skeletonSchema(run.axes.view, !!run.open).json,
-  narrative: () => narrativeSchema().json,
+const STAGE_SCHEMA: Record<Stage, (run: Run, living: string[]) => JsonSchema> = {
+  skeleton: (run, living) => skeletonSchema(run.axes.view, !!run.open, living).json,
+  narrative: (_, living) => narrativeSchema(false, living).json,
   encounters: (run) => encountersSchema(!!run.open).json,
   tables: () => tablesSchema().json,
 };
@@ -334,6 +338,11 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     degraded.push(...kept.changes);
     v = await verifyStatic(run, kept.spec);
   }
+  const whole = degraded.length ? keepIdea(v.spec) : null;
+  if (whole && whole.spec !== v.spec) {
+    degraded.push(...whole.changes);
+    v = await verifyStatic(run, whole.spec);
+  }
   let spec = v.spec;
 
   if (!spec.open && !run.deadline.has(STATIC_ONLY_MS)) {
@@ -476,9 +485,10 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
         ladder.path = "simplified";
       }
     }
-    for (const step of done ? [] : bossFirst(steps, blocking(v.report))) {
+    const idea = ideaSteps(spec, () => run.ready ?? readyVocab(run.host.env, spec.meta.view, false), blocking(v.report));
+    for (const step of done ? [] : orderIdeaSteps(bossFirst(steps, blocking(v.report)), idea, blocking(v.report))) {
       if (done) break;
-      const final = step.fix.name === "spine" || step.fix.name === "single";
+      const final = step.fix.name === "spine" || step.fix.name === "single" || step.fix.name === "no_power";
       if (!final && !run.deadline.has(1)) continue;
       const r = step.fix.apply(cur);
       if (!r.changes.length) {
@@ -489,6 +499,9 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       const tidy = tidyAfterCut(cur, r.spec);
       r.spec = tidy.spec;
       r.changes.push(...tidy.changes);
+      const whole = keepIdea(r.spec);
+      r.spec = whole.spec;
+      r.changes.push(...whole.changes);
       const clean = await cleanStatic(run, r.spec);
       const lost = coreLost(core, clean.spec).filter((l) => !(step.fix.name.startsWith("open_leak") && l === LOCKS_GONE));
       if (lost.length) {
@@ -572,6 +585,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     e.detail = { spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: "structure.core_lost", reason, tried: [...ladder.steps], issues: [`structure.core_lost regions: ${PUZZLES_GONE}`] };
     throw e;
   }
+  v = { ...v, spec: await rewordPower(run, authored, v.spec) };
   await run.progress("repair", "done", 93, { note: "Playtested" });
   run.meter.note(`verification: ${ladder.path === "first" ? "passed full verification first time" : `passed after ${ladder.path.replace("_", " ")} repair`} (${ladder.fullRuns} full runs${ladder.seeds.length ? `, seeds ${ladder.seeds.join("/")}` : ""}${ladder.steps.length ? `, ladder ${ladder.steps.join(" > ")}` : ""})`);
   return finishResult(run, v, sections, rounds, degraded, built, ladder, authored);
@@ -882,6 +896,8 @@ async function cleanStatic(run: Run, spec: GameSpec): Promise<{ spec: GameSpec; 
   if (removed.length) {
     const kept = keepAbilities(spec, v.spec);
     if (kept.changes.length) (removed.push(...kept.changes), (v = await verifyStatic(run, kept.spec)));
+    const idea = keepIdea(v.spec);
+    if (idea.spec !== v.spec) (removed.push(...idea.changes), (v = await verifyStatic(run, idea.spec)));
   }
   return { spec: v.spec, removed };
 }
@@ -1175,7 +1191,7 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, allErro
   await Promise.all(
     jobs.map(async ({ stage, keys: wanted, issues: jobIssues }) => {
       const g = { issues: jobIssues };
-      const full = STAGE_SCHEMA[stage](run);
+      const full = STAGE_SCHEMA[stage](run, livingIds(spec));
       const keys = stage === "tables" ? Object.keys(full.properties ?? {}) : wanted;
       const schema = pick(full, keys);
       const current = (sections[stage] ?? {}) as Record<string, unknown>;

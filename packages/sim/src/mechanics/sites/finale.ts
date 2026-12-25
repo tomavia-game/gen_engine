@@ -17,10 +17,10 @@ export const finaleArea = (g: Game): string => {
 
 export const FINALE_BANNER: Record<string, { text: string; sub: string }> = {
   escape: { text: "Get out", sub: "The place is falling apart behind you." },
-  mastery: { text: "One last stretch", sub: "Nobody gets out of here without {name}." },
-  duel: { text: "One left", sub: "Its guard only drops when you use {name} close to it." },
-  siege: { text: "Hold them off", sub: "Their guard only drops when you use {name} close to them." },
-  verdict: { text: "One last stretch", sub: "Nobody gets out of here without {name}." },
+  mastery: { text: "One last stretch", sub: "Nobody gets out of here without %name%." },
+  duel: { text: "One left", sub: "Its guard only drops when you use %name% close to it." },
+  siege: { text: "Hold them off", sub: "Their guard only drops when you use %name% close to them." },
+  verdict: { text: "One last stretch", sub: "Nobody gets out of here without %name%." },
 };
 
 export function holdForFinale(g: Game, result: "won" | "lost", text: string): boolean {
@@ -60,7 +60,7 @@ export function finaleTick(g: Game): void {
     const kind = g.spec.signature!.finale;
     const fought = g.area.sites!.some((x) => x.duel);
     const b = FINALE_BANNER[(kind === "duel" || kind === "siege") && !fought ? "mastery" : kind]!;
-    g.emit({ t: "banner", text: b.text, sub: b.sub.replace("{name}", g.spec.signature!.name) });
+    g.emit({ t: "banner", text: b.text, sub: b.sub.replace("%name%", g.spec.signature!.name) });
   }
   if (g.area.id !== to || !g.player.alive) return;
   if (g.area.sites!.every((s) => d.solved.includes(`${to}/${s.id}`))) {

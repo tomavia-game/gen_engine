@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HUD_AUTO_KITS, parseSpec, type GameSpec, type HudKitId } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { chooseHud, hudOf } from "@gen/design";
+import { LOOK_SHEET, chooseHud, hudOf } from "@gen/design";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
 import { keepHud } from "./hud";
@@ -65,16 +65,24 @@ describe("the creator can choose the kit on the design sheet", () => {
     return (await intake("a test game", fakeHost().host, { models, meter, clock })).state as IntakeState;
   }
 
-  it("asks once, under More options, with Pick for me as the default and never today's HUD", async () => {
+  it("the sheet asks how the game should be drawn instead, once, and lets the game decide unless told", async () => {
     const state = await sheet(FIXTURES.side_emberwake!);
-    const asked = state.questions.filter((q) => q.id === "hud");
+    expect(state.questions.filter((q) => q.id === "hud")).toEqual([]);
+    const asked = state.questions.filter((q) => q.id === "look");
     expect(asked).toHaveLength(1);
     expect(asked[0]).toMatchObject({ kind: "one", group: "World", default: "auto", advanced: true });
-    expect(asked[0]!.options.map((o) => o.id)).toEqual(["auto", ...HUD_AUTO_KITS]);
+    expect(asked[0]!.options.map((o) => o.id)).toEqual(LOOK_SHEET.map((o) => o.id));
+    expect(designChoices(state, {}).axes.look).toBeUndefined();
+    expect(designChoices(state, { look: "grit" }).axes.look).toBe("grit");
+    expect(designChoices(state, { look: "crayon" }).axes.look).toBeUndefined();
   });
 
-  it("an answer reaches compile, and neither answer reaches a prompt", async () => {
-    const state = await sheet(FIXTURES.side_emberwake!);
+  it("a kit answered on an older sheet still reaches compile, and neither answer reaches a prompt", async () => {
+    const now = await sheet(FIXTURES.side_emberwake!);
+    const state: IntakeState = {
+      ...now, questionAxis: { ...now.questionAxis, hud: "hud" },
+      questions: [...now.questions, { id: "hud", kind: "one", group: "World", text: "How should the screen look?", default: "auto", options: ["auto", ...HUD_AUTO_KITS].map((id) => ({ id, label: id })) }],
+    };
     const auto = designChoices(state, {});
     expect(auto.axes.hud).toBeUndefined();
     const picked = designChoices(state, { hud: "pixel" });

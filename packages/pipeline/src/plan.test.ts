@@ -29,12 +29,12 @@ async function setup(spec: GameSpec, opts: FakeOptions = {}, hostOpts: Parameter
 describe("the plan phase", () => {
   vi.setConfig({ testTimeout: 180_000 });
 
-  it("plans a regional game: the brief only, in plain words", async () => {
+  it("plans a regional game: the concept and the brief, in plain words", async () => {
     const { models, h, input, deps } = await setup(FIXTURES.side_emberwake!);
     const before = models.calls.length;
     const out = await runPlanDetailed(input({ notes: "Make the second boss a giant moth." }), h.host, deps);
     expect(out.ok).toBe(true);
-    expect(models.calls.slice(before)).toEqual(["brief"]);
+    expect(models.calls.slice(before)).toEqual(["concept", "brief"]);
     expect(isPlanState(out.state)).toBe(true);
     expect(out.plan.title).toBeTruthy();
     expect(out.plan.view).toBe("side");
@@ -49,7 +49,7 @@ describe("the plan phase", () => {
     const before = models.calls.length;
     const out = await runPlanDetailed(input(), h.host, deps);
     expect(out.ok).toBe(true);
-    expect(models.calls.slice(before)).toEqual(["brief", "story"]);
+    expect(models.calls.slice(before)).toEqual(["concept", "brief", "story"]);
     expect(out.plan.view).toBe("open");
     expect(CITY_ACTS).toHaveLength(3);
     expect(out.plan.story.map((s) => s.title)).toEqual([...CITY_ACTS, expect.any(String)]);

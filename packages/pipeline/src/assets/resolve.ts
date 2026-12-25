@@ -93,6 +93,7 @@ export class AssetJob {
   }
 
   private maxImages(): number {
+    if (this.run.drawn) return 0;
     return clamp(Number(this.run.host.env.MAX_IMAGES_PER_GAME ?? DEFAULT_MAX_IMAGES) || 0, 0, 12);
   }
   private maxUsd(): number {
@@ -105,6 +106,7 @@ export class AssetJob {
 
   noImageOutcome(kind: ImageKind = "sprite"): SpriteOutcome {
     if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return { outcome: "images_off", why: "images are switched off for this job" };
+    if (this.run.drawn) return { outcome: "images_off", why: "this game is drawn by the engine" };
     if (this.imagesUsed >= this.maxImages()) return { outcome: "allowance", why: `the game's image allowance (${this.maxImages()}) went to slots ranked above it` };
     if (this.run.meter.committed + takeHold(kind) > this.maxUsd()) return { outcome: "dollar_cap", why: "the game's spend cap left no room for its image" };
     return { outcome: "not_asked", why: "no image was asked for" };
@@ -204,7 +206,7 @@ export class AssetJob {
     for (const [k, p] of offline) this.picks.set(k, { slot: p.slot, fit: offlineFit(p), candidates: p.candidates, ...(p.kindMismatch ? { kindMismatch: p.kindMismatch } : {}) });
     this.reference.preferArt(this.run.references, spec, needs, this.picks, this.manifest);
     const pinned = this.pinTitleHero(needs);
-    const ask = needs.filter((n) => !n.world && !n.sameAs && n.key !== pinned && (this.picks.get(n.key)?.candidates.length ?? 0) > 1);
+    const ask = this.run.drawn ? [] : needs.filter((n) => !n.world && !n.sameAs && n.key !== pinned && (this.picks.get(n.key)?.candidates.length ?? 0) > 1);
     if (!ask.length || !this.run.deadline.has(35_000)) {
       if (ask.length) this.run.notes.push("asset matching used offline search only: behind schedule");
       return;

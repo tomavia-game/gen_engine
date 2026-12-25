@@ -16,4 +16,7 @@ export * from "./voices";
 export * from "./variety";
 export { AA_SHAPE, AA_TEXT, INK_FLOOR, contrastOf, farEnd, isDark, luminance, mixHex, readableOn, saturationOf, towardGrey } from "./contrast";
 export * from "./hudDesign";
+export * from "./fingerprint";
+export { POWER_WORDS, SUBSTANCE_WORDS, powerWords, fittingUse, otherPowers, type PowerWords, type PowerPick } from "./powers";
+export { LOOK_SHEET, isArtFamily } from "./look";
 export * from "./drawing";

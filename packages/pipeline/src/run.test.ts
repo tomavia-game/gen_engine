@@ -21,11 +21,13 @@ async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<t
   return { ...r, models, h, elapsed: clock.now() - start, intake: i };
 }
 
+const PAINTED = { env: { PIPELINE_CONCEPT: "0" } };
+
 describe("runPipeline with a fake model layer", () => {
   vi.setConfig({ testTimeout: 180_000 });
 
-  it("produces a valid bundle, title card and sprites when on schedule", async () => {
-    const { output, models, h, intake: i } = await runWith(FIXTURES.side_emberwake!, {});
+  it("a painted game has a valid bundle, title card and sprites when on schedule", async () => {
+    const { output, models, h, intake: i } = await runWith(FIXTURES.side_emberwake!, {}, PAINTED);
     expect(i.ok).toBe(true);
     const tone = i.questions.find((q) => q.id === "tone")!;
     expect(tone.options.map((o) => o.id)).toEqual(["heroic", "spooky"]);
@@ -89,7 +91,7 @@ describe("runPipeline with a fake model layer", () => {
     const { output, models, debug, elapsed } = await runWith(FIXTURES.side_emberwake!, {
       latency: { brief: 55, skeleton: 70, narrative: 25, encounters: 20, tables: 5, titlecard: 30, sprite: 30 },
       answers: { narrative: () => ({ dialogues: [] }) },
-    }, { shots: [{ label: "start", dataUrl: "data:image/webp;base64,AAAA" }] });
+    }, { ...PAINTED, shots: [{ label: "start", dataUrl: "data:image/webp;base64,AAAA" }] });
     expect(() => parseSpec(output.bundle.spec)).not.toThrow();
     expect(models.images).toEqual(["titlecard"]);
     expect(debug.notes.join("\n")).toMatch(/custom sprites skipped/);

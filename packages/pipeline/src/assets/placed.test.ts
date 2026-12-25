@@ -80,7 +80,7 @@ describe("images are spent on what the game will show (#61, pharaoh-tiles)", () 
     const clock = new VirtualClock();
     const meter = new CostMeter();
     const models = new FakeModels(preview, clock, meter, { latency: { brief_extras: 25 }, answers: { brief_extras: () => ({ checklist: [NO_FIGHTING], designNotes: [], titleCard: "A scene." }) } });
-    const { host } = fakeHost({ manifest: beforeCultureArt, env: { MAX_IMAGES_PER_GAME: "8" } });
+    const { host } = fakeHost({ manifest: beforeCultureArt, env: { MAX_IMAGES_PER_GAME: "8", PIPELINE_CONCEPT: "0" } });
     const i = await intake("a test game", host, { models, meter, clock });
     await runPipelineDetailed({ jobId: "j", gameId: "g", prompt: "a test game", answers: {}, intake: i.state, seed: 7 }, host, { models, meter, clock, stopAfter: "static" });
     for (let n = 0; n < 200 && !models.images.includes("sprite:player"); n++) await new Promise((r) => setTimeout(r, 25));

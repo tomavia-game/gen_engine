@@ -19,13 +19,14 @@ export const TEXT_PRICES: Record<string, TextPrice> = {
   "openai:gpt-6-luna": { in: 0.1, out: 0.5, cachedIn: 0.1, cacheWrite: 0.1 },
   "openai:gpt-6.2-sol": { in: 2, out: 10, cachedIn: 2, cacheWrite: 2 },
   "openai:gpt-6.2-astra": { in: 8, out: 40, cachedIn: 8, cacheWrite: 8 },
+  "openai:gpt-6.3-astra": { in: 8, out: 40, cachedIn: 8, cacheWrite: 8 },
   "subq:subq-savant-1.4": { in: 0.1, out: 0.5, cachedIn: 0.01, cacheWrite: 0.1 },
   "subq:subq-savant-latest": { in: 0.1, out: 0.5, cachedIn: 0.01, cacheWrite: 0.1 },
 };
 
 export const TIER_FALLBACK_PRICE: Record<"small" | "mid" | "top", TextPrice> = {
   small: TEXT_PRICES["anthropic:claude-haiku-5-5"]!,
-  mid: TEXT_PRICES["anthropic:claude-sonnet-5-5"]!,
+  mid: TEXT_PRICES["anthropic:claude-sonnet-5-6"]!,
   top: TEXT_PRICES["openai:gpt-6.2-astra"]!,
 };
 

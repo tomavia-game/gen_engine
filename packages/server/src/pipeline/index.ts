@@ -1,5 +1,5 @@
 import * as realModule from "@gen/pipeline";
-import type { CheckNotes, GameBundle, ReferenceCard, RunIntake, RunPipeline, RunPlan, RunRevision } from "@gen/spec";
+import type { CheckNotes, GameBundle, GameFingerprint, GameSpec, ReferenceCard, RunIntake, RunPipeline, RunPlan, RunRevision } from "@gen/spec";
 import type { Config } from "../config";
 import { fakeBuildReference, fakeReverify, fakeCheckNotes, fakeRunIntake, fakeRunPipeline, fakeRunPlan, fakeRunRevision } from "./fake";
 
@@ -14,6 +14,7 @@ export interface PipelineImpl {
   runRevision?: RunRevision;
   buildReference?: BuildReference;
   reverify?: Reverify;
+  fingerprint?: (spec: GameSpec) => GameFingerprint;
 }
 
 export type Reverify = (bundle: GameBundle, env: Record<string, string | undefined>, play?: { playData?(): Promise<{ lessons?: unknown; calibration?: unknown; index?: unknown } | null> }, opts?: { sim?: "current" }) => Promise<{ ok: boolean; simChanged?: string[]; bundle?: GameBundle; notes: string[]; conditions?: string[]; repairsNotKept?: boolean; codes?: string[]; repaired?: string[] }>;
@@ -31,7 +32,7 @@ const noRevision: RunRevision = async () => {
 const ZERO = { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 };
 
 function realPipeline(): PipelineImpl | null {
-  const mod = realModule as Partial<{ runIntake: RunIntake; runPipeline: RunPipeline; runPlan: RunPlan; checkNotes: CheckNotes; runRevision: RunRevision; buildReference: BuildReference; reverify: Reverify }>;
+  const mod = realModule as Partial<{ runIntake: RunIntake; runPipeline: RunPipeline; runPlan: RunPlan; checkNotes: CheckNotes; runRevision: RunRevision; buildReference: BuildReference; reverify: Reverify; fingerprint: (spec: GameSpec) => GameFingerprint }>;
   if (typeof mod.runIntake === "function" && typeof mod.runPipeline === "function") {
     return {
       name: "real",
@@ -42,6 +43,7 @@ function realPipeline(): PipelineImpl | null {
       runRevision: typeof mod.runRevision === "function" ? mod.runRevision : noRevision,
       ...(typeof mod.buildReference === "function" ? { buildReference: mod.buildReference } : {}),
       ...(typeof mod.reverify === "function" ? { reverify: mod.reverify } : {}),
+      ...(typeof mod.fingerprint === "function" ? { fingerprint: mod.fingerprint } : {}),
     };
   }
   return null;

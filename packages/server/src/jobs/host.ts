@@ -7,6 +7,7 @@ import { IMMUTABLE, type StoredJob } from "../storage/types";
 import { sleep } from "../util";
 import { loadReferenceCards, type LibraryLoad } from "../references";
 import { readPlayData } from "../playData";
+import { readRecentGames } from "../recentGames";
 
 export const ZERO_COST: JobCost = { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 };
 
@@ -90,6 +91,10 @@ export class JobHost implements PipelineHost {
       console.error(`[gen/server] job ${this.job.id}: reference cards failed to load`, err);
       throw err;
     }));
+  }
+
+  recentGames() {
+    return readRecentGames(this.deps.storage, this.deps.pipeline.fingerprint);
   }
 
   playData() {

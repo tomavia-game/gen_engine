@@ -23,8 +23,8 @@ import {
 
 export const DEFAULT_MODELS: Record<Role, string> = {
   small: "anthropic:claude-haiku-5-5",
-  mid: "anthropic:claude-sonnet-5-5",
-  top: "anthropic:claude-opus-5-5",
+  mid: "anthropic:claude-sonnet-5-6",
+  top: "anthropic:claude-opus-5-6",
 };
 
 export const OPENAI_FALLBACK: Record<Role, string> = {
@@ -32,6 +32,8 @@ export const OPENAI_FALLBACK: Record<Role, string> = {
   mid: "openai:gpt-6.2-sol",
   top: "openai:gpt-6.2-astra",
 };
+
+export const DRAWING_ALTERNATE = "openai:gpt-6.3-astra";
 
 const LOOSEN_STEPS = [0, 24, 10, 2] as const;
 
@@ -271,10 +273,24 @@ export function createModels(opts: RouterOptions): Models {
     }
   }
 
+  const reachable = (ref: ModelRef) => (ref.provider === "openai" ? !!env.OPENAI_API_KEY : ref.provider === "subq" ? !!env.SUBQ_API_KEY : !!(env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN));
+
   async function structured<T>(req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
+    const ref = (images ? vision : roles)[req.role];
+    const other = req.alternate ? parseRef(req.alternate) : null;
+    if (!other || refString(other) === refString(ref) || !reachable(other)) return structuredOn<T>(ref, req, images);
+    try {
+      return await structuredOn<T>(ref, { ...req, noRetry: true }, images);
+    } catch (err) {
+      if (err instanceof RefusalError || (opts.canRetry && !opts.canRetry())) throw err;
+      meter.note(`${req.label}: ${refString(ref)} failed (${errorClass(err)}); ${refString(other)} was asked instead`);
+      return structuredOn<T>(other, req, images);
+    }
+  }
+
+  async function structuredOn<T>(ref: ModelRef, req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
     const cap = maxTokenCaps.get(req.label);
     if (cap) req = { ...req, maxTokens: cap };
-    const ref = (images ? vision : roles)[req.role];
     const profile = profileOf(ref);
     if (profile) return profiled<T>(ref, profile, req, images);
     const key = `${refString(ref)}|${req.schemaName}`;

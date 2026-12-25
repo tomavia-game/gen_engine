@@ -1,5 +1,6 @@
 import type { BriefOut } from "../authoring/schemas";
 import type { StoryOut } from "../authoring/story";
+import type { Concept } from "../idea/concept";
 
 export interface PlanState {
   v: 1;
@@ -7,6 +8,7 @@ export interface PlanState {
   answers: Record<string, string>;
   notes?: string;
   brief: BriefOut;
+  concept?: Concept | null;
   story: StoryOut | null;
   changes: string[];
 }

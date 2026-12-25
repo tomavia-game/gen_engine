@@ -2,7 +2,7 @@ import { designSkillsBlock, skillsBlock } from "../skills";
 
 export const PROMPT_STAGES = [
   "brief", "skeleton", "narrative", "encounters", "tables", "text_repair", "comprehension", "repair",
-  "brief_open", "sandbox", "crafting", "missions", "story", "streets", "wild",
+  "brief_open", "sandbox", "crafting", "missions", "story", "streets", "wild", "parts",
 ] as const;
 export type PromptStage = (typeof PROMPT_STAGES)[number];
 
@@ -27,6 +27,7 @@ export const STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
   story: [STAKES, PLAIN, SIGNS, NAMES, "writing-briefings", "writing-endings", "writing-directive-dialogue"],
   streets: [PLAIN, SIGNS, "writing-directive-dialogue", "writing-item-and-ability-text"],
   wild: [PLAIN, SIGNS, "writing-item-and-ability-text"],
+  parts: [PLAIN, SIGNS, "writing-endings", "writing-directive-dialogue"],
 };
 
 export const OPEN_STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
@@ -45,6 +46,7 @@ export const OPEN_STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
   story: ["mission-chains", "openworld-onboarding", "side-activities"],
   streets: ["sandbox-systems", "side-activities"],
   wild: ["survival-loop", "traversal-vehicles"],
+  parts: [],
 };
 
 export function stageSkills(stage: PromptStage, open = false): string {

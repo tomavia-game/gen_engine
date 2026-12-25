@@ -81,3 +81,37 @@ describe("an operator's restatement of a profiled provider's pace", () => {
     expect(timeProfile({ MODEL_PRESET: "savant", SUBQ_CALL_SCALE: "40", SUBQ_DEADLINE_SCALE: "x" })).toEqual({ callScale: 2, deadlineScale: 1.8 });
   });
 });
+
+describe("a request with an alternate model", () => {
+  const usage = { tokensIn: 1, tokensOut: 1, cachedIn: 0, cacheWrite: 0, images: 0 };
+  const asked = (first: unknown, env: Record<string, string> = { OPENAI_API_KEY: "k" }) => {
+    const models: string[] = [];
+    vi.spyOn(OpenAIProvider.prototype, "json").mockImplementation(async function (model: string) {
+      models.push(model);
+      if (models.length === 1 && first) throw first;
+      return { value: { title: "x" }, usage, stop: "completed" } as never;
+    });
+    const meter = new CostMeter();
+    const router = createModels({ env: { ...env, MODEL_TOP: "openai:first" }, meter, clock: new VirtualClock(), warn: () => {} });
+    return { models, meter, ask: () => router.json({ ...req, alternate: "openai:second" }) };
+  };
+
+  it("asks the other model once after a failure, and says so", async () => {
+    const r = asked(new Error("reply was not valid JSON"));
+    await expect(r.ask()).resolves.toEqual({ title: "x" });
+    expect(r.models).toEqual(["first", "second"]);
+    expect(r.meter.notes.join(" ")).toContain("openai:second was asked instead");
+  });
+
+  it("asks nobody else when the first one answers", async () => {
+    const r = asked(null);
+    await r.ask();
+    expect(r.models).toEqual(["first"]);
+  });
+
+  it("never takes a refusal to another model", async () => {
+    const r = asked(new RefusalError("declined"));
+    await expect(r.ask()).rejects.toBeInstanceOf(RefusalError);
+    expect(r.models).toEqual(["first"]);
+  });
+});

@@ -4,6 +4,7 @@ import { readingTexts } from "./reading";
 import { defaultAxes, type Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { BarkOut, BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
+import { ideaOf, type IdeaSection } from "./idea/index";
 import { priceTier } from "./open/closure";
 import { decompileOpen } from "./open/decompile";
 
@@ -19,6 +20,7 @@ export function decompile(spec: GameSpec): {
   feel: FeelSpec | null;
   hud: HudSpec | null;
   text: TextStyle | null;
+  idea?: IdeaSection;
 } {
   const open = decompileOpen(spec);
   const axes: Axes = {
@@ -97,8 +99,9 @@ export function decompile(spec: GameSpec): {
     look: { treatment: spec.look.treatment, uiTheme: spec.look.uiTheme, sfxKit: spec.look.sfxKit, health: spec.look.health, music: spec.look.music },
     regions: spec.regions.map((r) => ({ region: r.id, palette: r.palette })),
   };
+  const idea = ideaOf(spec);
   return {
-    axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}),
+    axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}), ...(idea ? { idea } : {}),
     sim: spec.meta.sim ?? 1, runs: spec.meta.runs ?? 0, feel: spec.feel ?? null, hud: spec.meta.hud ?? null, text: spec.meta.text ?? null,
   };
 }

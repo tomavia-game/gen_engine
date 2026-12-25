@@ -87,8 +87,11 @@ export function aimFor(view: View, value: unknown): string {
 }
 
 export function isIn(table: Record<string, VocabEntry>, value: unknown, view?: View): boolean {
-  return avail(table, view).includes(String(value ?? ""));
+  const id = String(value ?? "");
+  return avail(table, view).includes(id) || (!openMode && heldBack(table, id));
 }
+
+const heldBack = (table: Record<string, VocabEntry>, id: string): boolean => Object.hasOwn(table, id) && !!table[id]!.reserve && table[id]!.enabled !== false;
 
 export const biomeFor =(value: unknown) => vocab(BIOMES, value, "forest");
 export const elementFor = (value: unknown) => vocab(ELEMENTS, value, "none");

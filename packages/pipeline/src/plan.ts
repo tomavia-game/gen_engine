@@ -1,3 +1,4 @@
+import { hasPower, type Concept } from "./idea/concept";
 import { fleshPlan, fleshSystems } from "./authoring/flesh";
 import { decidedCamera, specMinutes } from "./authoring/axes";
 import type { CheckNotes, GamePlan, JobCost, PipelineHost, PipelineInput, PlanOutput, RunPlan } from "@gen/spec";
@@ -16,6 +17,7 @@ import { storedContext } from "./context/stored";
 import { withReferenceBlock } from "./reference/block";
 import { intake } from "./stages/intake";
 import { isPlanState, type PlanState } from "./stages/plan-state";
+import { chooseConcept } from "./stages/concept";
 import { stageStory } from "./stages/story";
 import { RefusalError } from "./util/retry";
 import { clip } from "./util/text";
@@ -37,6 +39,7 @@ export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, 
     if (!check.ok) {
       return { ok: false, refusal: check.refusal ?? "That change can't be made here.", plan: gamePlanOf(before, run), state: before, cost: addCost(meter.total(), check.cost) };
     }
+    await chooseConcept(run, before.concept ?? null);
     const brief = await reviseBrief(run, before, changes);
     run.creatorNotes = [run.creatorNotes, ...changes.map((c) => `Change asked for: ${c}`)].filter(Boolean).join("\n");
     if (run.open) await run.progress("brief", "running", PLAN_PCT.story, { note: "Revising the story" });
@@ -49,6 +52,7 @@ export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, 
 
   let brief: BriefOut;
   try {
+    await chooseConcept(run);
     brief = await stageBrief(run);
   } catch (err) {
     if (err instanceof RefusalError) throw new PipelineError("This idea can't be made into a game here. Try a different one?");
@@ -58,7 +62,7 @@ export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, 
   if (run.open) await run.progress("brief", "running", PLAN_PCT.story, { note: "Writing the story" });
   const story = run.open ? await stageStory(run, brief) : null;
   await run.progress("brief", "done", PLAN_PCT.ready, { note: "Plan ready" });
-  const next: PlanState = { v: 1, intake: state, answers: input.answers ?? {}, ...(run.creatorNotes ? { notes: run.creatorNotes } : {}), brief, story, changes: [] };
+  const next: PlanState = { v: 1, intake: state, answers: input.answers ?? {}, ...(run.creatorNotes ? { notes: run.creatorNotes } : {}), brief, concept: run.concept ?? null, story, changes: [] };
   return { ok: true, plan: gamePlanOf(next, run), state: next, cost: meter.total() };
 }
 
@@ -106,6 +110,20 @@ const CALM_SYSTEMS: Record<string, string[]> = {
 const FIGHTING = /\b(?:guns?|police|gangs?|guards|armour|steal|rob|dangerous)\b/i;
 const calmLine = (line: string): string => line.replace(" and fight beside you", "").replace("fares, deliveries and bounties", "fares and deliveries");
 
+const SHAPE_LINE: Record<string, string> = {
+  heist: "A heist: look the place over, choose a way in, and get out when it goes wrong", clock: "The clock runs: not everything can be prevented, so you choose",
+  case: "A case: find out who did it, and you can get it wrong", hold: "One place to hold, and you decide what is built there",
+};
+
+function conceptLines(c: Concept | null | undefined, open: boolean): string[] {
+  if (!c) return [];
+  return [
+    hasPower(c) && !open ? `${c.power.name}: ${c.power.rule}` : "",
+    open ? "" : SHAPE_LINE[c.shape] ?? "",
+    !open && c.endings.length > 1 ? "Several endings, decided by how you play" : "",
+  ].filter(Boolean);
+}
+
 export function gamePlanOf(state: PlanState, run: Pick<Run, "open" | "axes" | "notes">): GamePlan {
   const b = state.brief;
   const s = state.story;
@@ -125,7 +143,7 @@ export function gamePlanOf(state: PlanState, run: Pick<Run, "open" | "axes" | "n
   const flesh = run.open ? fleshSystems(fleshPlan(run.open, run.axes)) : [];
   const calm = run.axes.combat === "none";
   const core = run.open ? (calm ? CALM_SYSTEMS : SYSTEMS)[run.open] ?? [] : [];
-  const systems = [...core, ...(calm ? flesh.map(calmLine).filter((line) => !FIGHTING.test(line)) : flesh)];
+  const systems = [...conceptLines(state.concept, !!run.open).map((x) => t(x, 200)), ...core, ...(calm ? flesh.map(calmLine).filter((line) => !FIGHTING.test(line)) : flesh)];
   if (s?.endings?.length) systems.push(`A story in ${s.acts?.length || 3} acts with ${s.endings.length} endings`);
   return {
     title: t(b.title, 60),

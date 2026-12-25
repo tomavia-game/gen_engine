@@ -24,19 +24,19 @@ async function fingerprint(spec: GameSpec, env: Record<string, string>) {
 }
 
 const BEFORE: Record<string, { requests: string; spec: string }> = {
-  side_emberwake: { requests: "734f5777a7d4b91e", spec: "f442335726c1e657" },
-  top_lanternfox: { requests: "e218d5caec406c22", spec: "0744424486429464" },
+  side_emberwake: { requests: "383f70f76419a4fe", spec: "f442335726c1e657" },
+  top_lanternfox: { requests: "7f6b0e1201f47a80", spec: "0744424486429464" },
 };
 
 describe("elements switched off leave the pipeline unchanged", () => {
   vi.setConfig({ testTimeout: 240_000 });
   for (const name of ["side_emberwake", "top_lanternfox"] as const) {
-    it(`${name}: same prompts, schemas and spec as before elements`, async () => {
-      const plain = await fingerprint(FIXTURES[name]!, {});
+    it(`${name}: same prompts, schemas and spec with elements off, and for the preset that never invents a concept`, async () => {
+      const plain = await fingerprint(FIXTURES[name]!, { PIPELINE_CONCEPT: "0" });
       expect({ requests: plain.requests, spec: plain.spec }).toEqual(BEFORE[name]);
       expect(Object.keys(plain.hud ?? {})).toEqual(["kit"]);
       expect(flatFeelView(plain.feel?.model ?? "")).toBe(FIXTURES[name]!.meta.view);
-      const unfelt = await fingerprint(FIXTURES[name]!, { PIPELINE_FEEL: "0" });
+      const unfelt = await fingerprint(FIXTURES[name]!, { PIPELINE_CONCEPT: "0", PIPELINE_FEEL: "0" });
       expect({ requests: unfelt.requests, spec: unfelt.spec, feel: unfelt.feel }).toEqual({ ...BEFORE[name], feel: undefined });
       const off = await fingerprint(FIXTURES[name]!, { MODEL_PRESET: "savant", PIPELINE_ELEMENTS: "0" });
       expect({ requests: off.requests, spec: off.spec }).toEqual(BEFORE[name]);

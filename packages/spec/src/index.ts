@@ -35,3 +35,5 @@ export * from "./living";
 export * from "./scarred";
 export * from "./plot";
 export * from "./drawing";
+export * from "./fingerprint";
+export * from "./endingTuning";
