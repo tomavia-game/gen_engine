@@ -127,6 +127,16 @@ export function mapPath(p: Path, f: Map2): Path {
   return out;
 }
 
+export function thinPath(p: Path, every: number): Path {
+  const out: Path = [];
+  for (let i = 0, seen = 0; i < p.length; ) {
+    const op = p[i]!, n = SIZE[op as 0]!;
+    if (op === OP.M || op === OP.Z || ++seen % every !== 0) out.push(...p.slice(i, i + n));
+    i += n;
+  }
+  return out;
+}
+
 export interface PathSink {
   moveTo(x: number, y: number): void;
   lineTo(x: number, y: number): void;

@@ -8,7 +8,7 @@ import { buildProp } from "./build/prop";
 import { buildItem, buildObject, buildShot, showcase, type ThingContext } from "./build/thing";
 import { buildWeapon } from "./build/weapon";
 import { hashText, seeded, type Rand } from "./rand";
-import { mapPath, parsePath, toD } from "./path";
+import { mapPath, thinPath, parsePath, toD } from "./path";
 import { wield } from "./rig";
 import { figureTraits } from "./words";
 import { buildScar, isScarKind } from "./build/scar";
@@ -56,8 +56,10 @@ function withinLimits(d: Drawing | null): Drawing | null {
   if (k === 1 && !low && !long) return d;
   const move = (x: number, y: number): readonly [number, number] => [x * k, y * k + low];
   const text = (path: string): string => {
-    const at = mapPath(parsePath(path), move), out = toD(at);
-    return out.length > LIMIT.path ? toD(at.map(Math.round)) : out;
+    let at = mapPath(parsePath(path), move), out = toD(at);
+    if (out.length > LIMIT.path) out = toD((at = at.map(Math.round)));
+    while (out.length > LIMIT.path) out = toD((at = thinPath(at, 8)));
+    return out;
   };
   const one = (n: number) => Math.round(n * 10) / 10;
   return {

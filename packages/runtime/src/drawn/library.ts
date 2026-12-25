@@ -1,6 +1,6 @@
 import { Texture } from "pixi.js";
 import { isDrawn, type Area, type ArtFamily, type Asset, type Drawing, type GameSpec, type ResolvedAssets } from "@gen/spec";
-import { blend, drawFallback, wield, type PoseName, type Tones } from "@gen/design";
+import { blend, drawFallback, wield, type PoseName, type Take, type Tones } from "@gen/design";
 import { AssetLibrary, type SlotChoice, type Visual, type VisualFrame } from "../assets/library";
 import { hash2, hashStr } from "../assets/hash";
 import type { ParticleShape } from "../assets/procedural";
@@ -11,6 +11,7 @@ import { areaLook, areaTones, css } from "./look";
 import { Sheet, type DrawnRig } from "./frames";
 import { materialCanvas, type Matter } from "./material";
 
+const WARM = { budgetMs: 3, everyMs: 16, most: 80 } as const;
 const VARIANTS: Record<string, number> = { prop: 5, landmark: 1 };
 const DRAWN_KINDS = new Set(["player", "npc", "ped", "enemy", "boss", "creature", "vehicle", "weapon", "item", "proj", "object", "objtype", "prop", "landmark", "poi", "block"]);
 const ROLE_OF: Record<string, string> = { tall: "tree", bush: "bush", rock: "rock", small: "grass", light: "light", structure: "building", container: "container", sign: "sign" };
@@ -45,7 +46,7 @@ export class DrawnLibrary extends AssetLibrary {
   private room = false;
   private entries = new Map<string, Entry>();
   private mats = new Map<string, { tex: Texture; key: string }>();
-  private queue: (() => void)[] = [];
+  private queue: (() => boolean)[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
   private gone = false;
 
@@ -167,7 +168,7 @@ export class DrawnLibrary extends AssetLibrary {
     const kind = this.kindOf(key);
     const px = kind === "proj" ? 128 : kind === "item" ? 112 : d.tiles > 5 ? 48 : d.tiles > 2.7 ? 68 : 92;
     const rim = this.rimOf(kind);
-    const sheet = new Sheet(d, this.tones, { px, ...(rim ? { rim } : {}), still: kind === "prop" || kind === "landmark" || kind === "poi" || kind === "weapon" || kind === "proj" || kind === "item" || kind === "block" || kind === "vehicle" }, (t) => textures.push(t));
+    const sheet = new Sheet(d, this.tones, { px, ...(rim ? { rim } : {}), still: kind === "prop" || kind === "landmark" || kind === "poi" || kind === "weapon" || kind === "proj" || kind === "item" || kind === "block" || kind === "vehicle" }, (t) => textures.push(t), (asked, pose, take) => this.foresee(`${this.sig}|${key}`, kind, asked, pose, take));
     const being = BEINGS.has(kind);
     const frames: Visual["frames"] = {};
     const lazy = (name: "idle" | "walk" | "top" | "wreck", get: () => VisualFrame[]) => {
@@ -270,7 +271,7 @@ export class DrawnLibrary extends AssetLibrary {
       }
       e.sheet.strip("idle");
       await breathe();
-      for (const a of acts.slice(1)) this.queue.push(() => void (this.entries.has(`${this.sig}|${key}#0`) && e.sheet.strip(a)));
+      for (const a of acts.slice(1)) this.later(`${this.sig}|${key}`, e.sheet, a);
     }
     this.pump();
   }
@@ -279,13 +280,32 @@ export class DrawnLibrary extends AssetLibrary {
     if (this.timer || this.gone || !this.queue.length) return;
     this.timer = setTimeout(() => {
       this.timer = null;
-      this.queue.shift()?.();
+      const until = performance.now() + WARM.budgetMs;
+      while (this.queue.length && performance.now() < until) if (this.queue[0]!()) this.queue.shift();
       this.pump();
-    }, 34);
+    }, WARM.everyMs);
+  }
+
+  private later(id: string, sheet: Sheet, pose: PoseName, take?: Partial<Take>): void {
+    this.queue.push(() => !this.living(id) || sheet.warm(pose, take));
+  }
+
+  private living(id: string): boolean {
+    for (const k of this.entries.keys()) if (k.startsWith(`${id}#`)) return true;
+    return false;
+  }
+
+  private foresee(id: string, kind: string, sheet: Sheet, pose: PoseName, take: Partial<Take> | undefined): void {
+    if (!BEINGS.has(kind) || this.queue.length >= WARM.most) return;
+    const next = { idle: ["walk"], walk: ["run"] } as Partial<Record<PoseName, PoseName[]>>;
+    for (const p of next[pose] ?? []) if (p !== "run" || kind === "player" || kind === "enemy") this.later(id, sheet, p, take);
+    if (kind === "player" && take && !take.turn && (pose === "idle" || pose === "walk")) for (const turn of ["front", "back"] as const) this.later(id, sheet, pose, { ...take, turn });
+    if (kind === "player" && pose === "attack") this.later(id, sheet, pose, { ...take, combo: (take?.combo ?? 0) % 2 ? 0 : 1 });
+    this.pump();
   }
 
   settle(): void {
-    for (const job of this.queue.splice(0)) job();
+    for (const job of this.queue.splice(0)) while (!job());
   }
 
   override retainOnly(keys: Iterable<string>): void {
