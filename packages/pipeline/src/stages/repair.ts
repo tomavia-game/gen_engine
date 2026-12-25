@@ -337,6 +337,11 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     degraded.push(...kept.changes);
     v = await verifyStatic(run, kept.spec);
   }
+  const whole = degraded.length ? keepIdea(v.spec) : null;
+  if (whole && whole.spec !== v.spec) {
+    degraded.push(...whole.changes);
+    v = await verifyStatic(run, whole.spec);
+  }
   let spec = v.spec;
 
   if (!spec.open && !run.deadline.has(STATIC_ONLY_MS)) {
@@ -890,6 +895,8 @@ async function cleanStatic(run: Run, spec: GameSpec): Promise<{ spec: GameSpec; 
   if (removed.length) {
     const kept = keepAbilities(spec, v.spec);
     if (kept.changes.length) (removed.push(...kept.changes), (v = await verifyStatic(run, kept.spec)));
+    const idea = keepIdea(v.spec);
+    if (idea.spec !== v.spec) (removed.push(...idea.changes), (v = await verifyStatic(run, idea.spec)));
   }
   return { spec: v.spec, removed };
 }
