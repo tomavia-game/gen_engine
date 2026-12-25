@@ -1,9 +1,16 @@
-import { Button, Flag, NO_INPUT, SITE_TUNING, Tile, type EntityView, type InputFrame, type PowerView, type Site, type SiteStep } from "@gen/spec";
+import { Button, Flag, NO_INPUT, SITE_TUNING, Tile, type EntityView, type InputFrame, type PowerId, type PowerView, type Site, type SiteStep } from "@gen/spec";
 import type { Bot } from "../bot";
 import { duelInput } from "./duel";
 import { findLeap, leap } from "./jump";
+import { around } from "./path";
 import { PourRunner } from "./pour";
 import type { Task } from "../types";
+
+export type SitePlayer = (bot: Bot, site: Site) => boolean;
+
+const PLAYERS = new Map<PowerId, SitePlayer>();
+
+export const registerSitePlayer = (power: PowerId, play: SitePlayer): void => void PLAYERS.set(power, play);
 
 export interface SiteTry {
   id: string;
@@ -72,7 +79,8 @@ export class SiteRunner {
     const bot = this.bot;
     const s = this.power ? this.current() : undefined;
     this.settle();
-    if (s?.power !== "pour") this.pours.leave();
+    const thrown = s?.power === "pour" && !s.duel;
+    if (!thrown) this.pours.leave();
     if (!s) {
       this.site = undefined;
       this.hold = false;
@@ -81,7 +89,7 @@ export class SiteRunner {
     const key = this.key(s);
     const t = this.tries.get(key) ?? { id: s.id, kind: s.kind, role: s.role, region: bot.know.regionOf(bot.state.areaId), passed: false, tries: 1, seconds: 0, note: "" };
     this.tries.set(key, t);
-    if (s.power === "pour") {
+    if (thrown) {
       this.site = undefined;
       this.hold = false;
       return this.fend(s) || this.pours.play(s, t);
@@ -101,7 +109,10 @@ export class SiteRunner {
       t.seconds += (bot.tick - before) / 60;
       return this.remember(), true;
     }
-    this.act(s, t);
+    const own = PLAYERS.get(s.power);
+    if (own && !this.off && !s.duel) {
+      if (!own(bot, s) && bot.tick > before) this.again(s, t, "its own player gave up");
+    } else this.act(s, t);
     if (bot.tick === before) this.send(NO_INPUT);
     t.seconds += (bot.tick - before) / 60;
     this.remember();
@@ -315,6 +326,7 @@ export class SiteRunner {
   }
 
   private toggle(input: InputFrame): InputFrame {
+    if (this.off) return input;
     const v = this.power;
     if (v.use === "tap" && v.ready && this.bot.tick - this.pressT > 14) {
       this.pressT = this.bot.tick;
@@ -386,7 +398,8 @@ export class SiteRunner {
     const p = this.bot.me();
     const near = this.bot.side ? Math.abs(q.x - p.x) < 0.35 : Math.hypot(q.x - p.x, q.y - p.y) < 0.35;
     if (near && (!this.bot.side || p.flags & Flag.Grounded)) return true;
-    this.walk(q.x, q.y, 0.35);
+    const by = this.bot.side || !this.site ? q : around(this.bot, q, (x, y) => this.firm(this.site!, x, y));
+    this.walk(by.x, by.y, by === q ? 0.35 : 0.1);
     return false;
   }
 

@@ -17,7 +17,7 @@ export const POUR_SITES: readonly SiteKind[] = [
   { kind: "brush_wall", substance: "fire", views: BOTH, roles: ["teach", "bonus"] },
   { kind: "ice_gate", substance: "fire", views: BOTH, roles: ["teach", "test", "bonus", "finale"] },
   { kind: "slab_rope", substance: "fire", views: ["side"], roles: ["test", "twist", "finale"] },
-  { kind: "burnt_bridge", substance: "fire", views: BOTH, roles: ["test", "twist", "finale"] },
+  { kind: "tinder_bridge", substance: "fire", views: BOTH, roles: ["test", "twist", "finale"] },
   { kind: "fill_trench", substance: "water", views: BOTH, roles: ["teach", "test", "twist", "finale"] },
   { kind: "hot_bars", substance: "water", views: BOTH, roles: ["teach", "test", "twist", "finale", "bonus"] },
   { kind: "freeze_pool", substance: "cold", views: BOTH, roles: ["teach", "test", "twist", "finale", "bonus"] },

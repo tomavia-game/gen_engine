@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Entity } from "../../entity";
 import { bareSpec, game, world } from "../../test-utils";
 import { input, run, stateHash } from "../../testing";
+import { endGame } from "../../modes";
 import { powerData } from "../power/core";
 import { sitesData } from "./state";
 
@@ -184,5 +185,25 @@ describe("a last chase", () => {
     expect(hurt).toBeGreaterThan(0);
     expect(g.player.alive).toBe(true);
     expect(g.grid.tiles[FLOOR * W + 3]).toBe(1);
+    run(g, 60 * 20);
+    expect(g.state.stats.damageTaken).toBeLessThanOrEqual(hurt * 6);
+  });
+});
+
+describe("the end of the game", () => {
+  it("waits for the last place, says what to do there, and then is won", () => {
+    const w = withSites();
+    const id = `${w.startArea}__finale`;
+    const last = structuredClone(w.areas[w.startArea]!);
+    w.areas[id] = { ...last, id, sites: [site({ power: "world_swap", role: "finale" })] };
+    const g = game(signed({ power: "world_swap" }), w);
+    endGame(g, "won", "It is over.");
+    expect(g.state.mode).not.toBe("won");
+    run(g, 120);
+    expect(g.area.id).toBe(id);
+    expect(g.state.guide!.instruction).toBe("Get to the right end.");
+    expect(g.state.guide!.target).toMatchObject({ area: id, x: 24.5 });
+    run(g, 400, { moveX: 1 });
+    expect(g.state.mode).toBe("won");
   });
 });

@@ -79,7 +79,7 @@ export function tickDuel(g: Game, s: Site): void {
 
 HIT_VETOES.push((g, target, o) => {
   if (!target.ai.duel || !g.spec.signature) return false;
-  if (!(target.flags & Flag.Shielded)) return false;
+  if (target.ai.openHp !== undefined) return false;
   if (o.source === g.player.id) g.emit({ t: "blocked", target: target.id, x: target.x, y: g.side ? target.y - target.h / 2 : target.y });
   return true;
 });

@@ -3,6 +3,7 @@ import { createSim } from "@gen/sim";
 import { Bot } from "../bot";
 import type { Human } from "../human/human";
 import type { SiteTry } from "./run";
+import { unpowered } from "./without";
 
 export interface LabRun {
   passed: boolean;
@@ -13,7 +14,7 @@ export interface LabRun {
 }
 
 export function runLab(spec: GameSpec, world: BuiltWorld, o: { seed: number; off?: boolean; seconds?: number; human?: Human }): LabRun {
-  const bot = new Bot(createSim({ spec, world, seed: o.seed }), spec, { seed: o.seed, ...(o.human ? { human: o.human } : {}) });
+  const bot = new Bot(createSim({ spec: o.off ? unpowered(spec) : spec, world, seed: o.seed }), spec, { seed: o.seed, ...(o.human ? { human: o.human } : {}) });
   bot.sites!.off = !!o.off;
   const all = Object.values(world.areas).flatMap((a) => (a.sites ?? []).filter((s) => s.required).map((s) => `${a.id}/${s.id}`));
   const done = () => all.every((k) => bot.state.power?.passed?.includes(k));

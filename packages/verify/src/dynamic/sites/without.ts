@@ -24,10 +24,12 @@ function rushInput(bot: Bot, s: Site): InputFrame {
   return { ...NO_INPUT, moveX: dir, buttons: (press || me.vy < -2 ? Button.Jump : 0) | (!grounded && me.vy > 1 && t % 20 === 0 ? Button.Dash : 0) };
 }
 
+export const unpowered = (spec: GameSpec): GameSpec => ({ ...spec, signature: { ...spec.signature!, use: "tap" } });
+
 export function passableWithout(spec: GameSpec, world: BuiltWorld, area: string, s: Site, seed: number): boolean {
   const key = `${area}/${s.id}`;
   const play = (how: "plan" | "rush"): boolean => {
-    const sim = createSim({ spec, world, seed, autostart: true });
+    const sim = createSim({ spec: unpowered(spec), world, seed, autostart: true });
     sim.inject({ area, pos: s.entry ?? s.goal, abilities: everAbilities(spec) });
     const bot = new Bot(sim, spec, { seed, maxTrials: TRIALS });
     bot.sites!.off = true;

@@ -103,6 +103,45 @@ export const RECALL_KINDS: Kind[] = [
     build: (e) => sideRoom(e, "vault"),
   },
   {
+    id: "twin_vaults", power: "recall", views: ["top"], uses: ["tap"],
+    build(e) {
+      const len = 8 + e.rng.int(0, 3);
+      if (e.trail * 0.85 < len + 3) return null;
+      const c = new Cut(e, this.id);
+      const on = Math.round((3.5 / e.run + 1.2) * 100) / 100;
+      const end = 4 + len;
+      c.hall(5);
+      const levers = [1, -1].map((s) => {
+        const y = 0.5 + 4 * s;
+        const far = s > 0 ? 3 : -5;
+        const shut = c.flag();
+        const out = c.flag();
+        c.block(1, Math.min(far, -1), 3, 7, Tile.Empty);
+        c.block(1, far, 3 + len, 3, Tile.Empty);
+        c.go(2.5);
+        c.go(2.5, y);
+        c.thing("pressure_plate", 5.7, y, { flag: shut, clock: { every: 0, on, at: 0 } });
+        c.thing("door", 8.5, y, { w: 1, h: 3, gate: { kind: "flag", ref: shut, n: 1 } });
+        c.thing("switch", end - 0.7, y, { flag: out, keep: true, cuts: shut });
+        c.traps.push({ x: 9, y: far, w: end - 9, h: 3, soft: false });
+        c.go(5.7, y);
+        c.go(end - 1.5, y);
+        c.step("act", end - 0.7, y);
+        c.step("use", 4, y);
+        return out;
+      });
+      for (const f of levers) {
+        const d = c.hall(1, 3);
+        c.door(d, f, 3);
+        c.hall(2, 3);
+      }
+      c.go(2.5);
+      c.go(c.w - 0.5);
+      c.hall(Math.max(1, end - c.w + 1), 3);
+      return c.end();
+    },
+  },
+  {
     id: "burnt_bridge", power: "recall", views: ["side", "top"], uses: ["tap"],
     build: (e) => sideRoom(e, "burnt_bridge"),
   },
@@ -110,9 +149,11 @@ export const RECALL_KINDS: Kind[] = [
 
 function sideRoom(e: SiteEnv, id: "vault" | "burnt_bridge"): Cut | null {
   const side = e.view === "side";
-  const gulf = id === "vault" ? 1 : Math.ceil(e.gap) + e.rng.int(0, 1);
-  const len = id === "vault" ? 9 + e.rng.int(0, 3) : gulf + 6;
-  if (e.trail * 0.85 < len + 1) return null;
+  const room = Math.floor(e.trail * 0.85) - 1;
+  const least = Math.ceil(side ? e.lowGap : e.gap);
+  const gulf = id === "vault" ? 1 : Math.min(least + e.rng.int(0, 2), Math.max(least, room - 5));
+  const len = id === "vault" ? 9 + e.rng.int(0, 3) : gulf + 5;
+  if (room < len) return null;
   const c = new Cut(e, id);
   const a = c.flag();
   const b = c.flag();
@@ -133,6 +174,7 @@ function sideRoom(e: SiteEnv, id: "vault" | "burnt_bridge"): Cut | null {
     if (side) {
       c.block(from, y + 1, gulf, 1, Tile.Hazard);
       c.block(0, y - 3, end, 3, Tile.Empty);
+      c.block(from, y - 3, gulf, 1, Tile.Solid);
     }
   }
   c.thing("switch", end - 0.7, y, { flag: b, keep: true, cuts: a });

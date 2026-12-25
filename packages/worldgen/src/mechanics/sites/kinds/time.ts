@@ -3,11 +3,18 @@ import { Tile } from "../types";
 import type { SiteEnv } from "../env";
 
 const ACT = 0.55;
+const TURN = 0.2;
+const WINDS = 1.25;
+
+function walked(e: SiteEnv, way: number): number {
+  const winds = e.view === "top" && e.role !== "teach";
+  return winds ? ((way + 1) * WINDS) / e.run + Math.ceil(way / 3) * TURN : (way + 1) / e.run;
+}
 
 function shut(e: SiteEnv, way: number): number | null {
   const on = Math.floor((way / e.fastest) * 0.88 * 100) / 100;
   if (on < 0.7) return null;
-  if ((way + 1) / e.run + ACT > e.away * 0.85 + (on - ACT) * 0.5) return null;
+  if (walked(e, way) + ACT > e.away * 0.85 + (on - ACT) * 0.5) return null;
   return Math.min(on, 1.6);
 }
 
@@ -40,9 +47,9 @@ export const TIME_KINDS: Kind[] = [
   {
     id: "flicker_bridge", power: "time_stop", views: ["side", "top"], uses: ["tap", "hold"],
     build(e) {
-      const on = 0.9;
+      const on = 0.7;
       const w = Math.ceil(e.fastest * on + e.lowGap * (e.view === "side" ? 1.5 : 1)) + e.rng.int(0, 1);
-      if (w > 20 || (w + 1.5) / e.run + 0.4 > e.away * 0.9 + 0.2) return null;
+      if (w > 28 || (w + 1.5) / e.run + 0.4 > e.away * 0.9 + 0.2) return null;
       const c = new Cut(e, this.id);
       c.start();
       const x = c.w;
@@ -62,7 +69,7 @@ export const TIME_KINDS: Kind[] = [
     build(e) {
       const on = 0.7;
       const w = Math.ceil(e.fastest * on + e.lowGap * (e.view === "side" ? 1.5 : 1));
-      if (w > 18 || (w + 1.5) / e.run + 0.4 > e.away * 0.9 + 0.2) return null;
+      if (w > 26 || (w + 1.5) / e.run + 0.4 > e.away * 0.9 + 0.2) return null;
       const c = new Cut(e, this.id);
       c.start();
       for (let k = 0; k < 2; k++) {

@@ -1,4 +1,4 @@
-import type { GameSpec, Injection, SimEvent, UiCommand } from "@gen/spec";
+import type { GameSpec, GuideView, Injection, SimEvent, UiCommand } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 
@@ -19,6 +19,7 @@ export interface Mechanic {
   hides?(g: Game, e: Entity, x0: number, y0: number, x1: number, y1: number): boolean;
   event?(g: Game, ev: SimEvent): void;
   holdEnd?(g: Game, result: "won" | "lost", text: string): boolean;
+  guide?(g: Game): GuideView | undefined;
   end?(g: Game, result: "won" | "lost", text: string): string | undefined;
 }
 
@@ -93,6 +94,14 @@ export function mechEvent(g: Game, ev: SimEvent): void {
 export function mechHoldEnd(g: Game, result: "won" | "lost", text: string): boolean {
   for (const m of g.mechanics) if (m.holdEnd?.(g, result, text)) return true;
   return false;
+}
+
+export function mechGuide(g: Game): GuideView | undefined {
+  for (const m of g.mechanics) {
+    const own = m.guide?.(g);
+    if (own) return own;
+  }
+  return undefined;
 }
 
 export function mechEnd(g: Game, result: "won" | "lost", text: string): string {

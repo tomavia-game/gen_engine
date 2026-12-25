@@ -21,17 +21,17 @@ export const topQuietWard = {
   objects: [{ id: "lift", type: "altar", name: "Service Lift", look: { tags: "lift doors with a call panel" }, region: "loading_bay", at: "lift_shaft", gate: { kind: "key", ref: "serum" } }],
   regions: [
     {
-      id: "east_ward", name: "East Ward", biome: "lab", layout: "top_chambers", size: "S", difficulty: 2, palette: "frost_moon", lighting: "night",
+      id: "east_ward", name: "East Ward", biome: "lab", layout: "top_chambers", size: "M", difficulty: 2, palette: "frost_moon", lighting: "night",
       beats: [{ beat: "intro" }, { beat: "combat_room" }, { beat: "rest" }, { beat: "exit" }],
       enemies: [{ enemy: "night_guard", weight: 1 }], connections: [{ to: "cold_store" }],
     },
     {
-      id: "cold_store", name: "Cold Store", biome: "lab", layout: "top_dungeon", size: "S", difficulty: 4, palette: "frost_moon", lighting: "night",
+      id: "cold_store", name: "Cold Store", biome: "lab", layout: "top_dungeon", size: "M", difficulty: 4, palette: "frost_moon", lighting: "night",
       beats: [{ beat: "intro" }, { beat: "combat_room" }, { beat: "treasure", ref: "serum" }, { beat: "exit" }],
       enemies: [{ enemy: "night_guard", weight: 1 }, { enemy: "ward_dog", weight: 1 }], connections: [{ to: "loading_bay" }],
     },
     {
-      id: "loading_bay", name: "Loading Bay", biome: "lab", layout: "top_chambers", size: "S", difficulty: 5, palette: "frost_moon", lighting: "night",
+      id: "loading_bay", name: "Loading Bay", biome: "lab", layout: "top_chambers", size: "M", difficulty: 5, palette: "frost_moon", lighting: "night",
       beats: [{ beat: "intro" }, { beat: "combat_room" }, { beat: "landmark", ref: "lift_shaft" }],
       enemies: [{ enemy: "ward_dog", weight: 1 }], landmarks: [{ id: "lift_shaft", name: "Lift Shaft", tags: "open lift shaft with a panel" }],
     },
@@ -41,7 +41,7 @@ export const topQuietWard = {
     id: "take_it", title: "Take the Serum", desc: "The sick on Harbour Row will not last the week.", main: true, auto: true,
     stages: [
       { text: "Find the Serum Case", objective: { type: "collect", ref: "serum" } },
-      { text: "Call the Service Lift", objective: { type: "activate", ref: "lift" } },
+      { text: "Use the Service Lift", objective: { type: "activate", ref: "lift" } },
     ],
   }],
   signature: {

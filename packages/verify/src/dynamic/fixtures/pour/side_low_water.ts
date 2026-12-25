@@ -14,7 +14,7 @@ export const sideLowWater = {
     { id: "guard_dog", name: "Guard Dog", archetype: "walker", look: { tags: "black guard dog" }, toughness: 1, speed: 3, power: 1 },
   ],
   bosses: [{
-    id: "foreman", name: "Harlan Pike", title: "Night Foreman", look: { tags: "huge man in oilskins with a boat hook", scale: 1.2 }, toughness: 2, movement: "hop",
+    id: "foreman", name: "Harlan Pike", title: "Night Foreman", look: { tags: "huge man in oilskins with a boat hook", scale: 1.2 }, toughness: 2, movement: "patrol",
     phases: [
       { untilHpPct: 50, attacks: [{ pattern: "sweep_melee", power: 2, speed: 2 }, { pattern: "charge", power: 2, speed: 2 }], bark: "Those pumps stay off." },
       { untilHpPct: 0, attacks: [{ pattern: "slam", power: 3, speed: 2 }, { pattern: "charge", power: 2, speed: 3 }], bark: "You will drown with the rest of them." },

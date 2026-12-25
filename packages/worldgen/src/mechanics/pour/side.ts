@@ -43,7 +43,7 @@ const brushWall: StampMaker = (c) => {
   return p.done({ kind: "brush_wall", substance: "fire", ground: G, entry: h.entry, goal: h.end });
 };
 
-const burntBridge: StampMaker = (c) => {
+const tinderBridge: StampMaker = (c) => {
   const B = Math.max(5, Math.min(11, c.gap + 2));
   const land = 4 + B;
   const at = land + c.rng.int(5, 6);
@@ -56,7 +56,7 @@ const burntBridge: StampMaker = (c) => {
   p.put(VINE, hangs, top, at - hangs, 1);
   p.put(VINE, hangs, top, 1, G - top);
   p.go(land + 1.2, G).aim(at, G - 1).wait(land + 1.2, G, 4.5);
-  return p.done({ kind: "burnt_bridge", substance: "fire", ground: G, entry: h.entry, goal: h.end });
+  return p.done({ kind: "tinder_bridge", substance: "fire", ground: G, entry: h.entry, goal: h.end });
 };
 
 const slabRope: StampMaker = (c) => {
@@ -268,7 +268,7 @@ const longFuse: StampMaker = (c) => {
 
 export const SIDE_STAMPS: Record<string, StampMaker> = {
   brush_wall: brushWall,
-  burnt_bridge: burntBridge,
+  tinder_bridge: tinderBridge,
   slab_rope: slabRope,
   ice_gate: iceGate,
   fill_trench: fillTrench,
