@@ -46,6 +46,12 @@ export const MADE_SMALL = css`
   &[data-motif="dossier"] .me-report .gx-end-title{max-width:none}
   &[data-motif="stencil"] :is(.gx-pause,.gx-help){width:100%;border-right:0}
 }
+@container (min-aspect-ratio:1/1){
+  &[data-motif="poster"] .mt-strap{max-width:51cqw}
+  &:is([data-motif="poster"],[data-motif="stencil"]) .gx-ui[data-kind="touch"] .gk-flesh .gx-fl-top{right:38.5cqw}
+  &[data-motif="stencil"] .gx-ui[data-kind="touch"] .gk-hud:has(~.gk-flesh .gx-fl-top>*) .gk-tl>.gk-objective{visibility:hidden}
+  &[data-motif="stencil"] .gx-ui[data-kind="touch"] .gk-flesh:has(.gx-fl-top>*)~.gk-hud .gk-tl>.gk-objective{visibility:hidden}
+}
 @container (max-height:420px){
   &[data-motif="blueprint"] :is(.gx-pause,.gx-help)>.gx-modal-head{grid-column:1/-1!important;grid-row:1!important;margin:0!important;border:0!important;padding:0!important}
   &[data-motif="dossier"] .me-stamp{position:static;align-self:flex-start}
@@ -54,6 +60,9 @@ export const MADE_SMALL = css`
   &[data-motif="poster"] .mt-bill .gx-title-name{font-size:17cqmin!important}
   & .mt-orders,& .mt-nameplate,& .mt-typed,& .mt-pane.is-front,& .mt-hang,& .mt-caption,& .mt-stone,& .mt-book{gap:.5em!important}
   & .mt-pane.is-front{padding:1em 1.4em!important}
+  & .gx-title:has(.gx-ow-tbtn~.gx-ow-tbtn) :is(.gx-title-tag,.mt-cell:has(>.gx-title-tag:only-child),.mt-cell.is-wide+.mt-cell:not(.is-wide,.is-go)){display:none}
+  &:not([data-motif="signal"]) .gx-title:has(.gx-ow-tbtn~.gx-ow-tbtn) .gx-title-name{font-size:clamp(1.4em,9cqmin,2.4em)!important}
+  &[data-motif="poster"] .gx-title:has(.gx-ow-tbtn~.gx-ow-tbtn) .mt-bill .gx-title-name{font-size:17cqmin!important}
   & .mt-block .mt-cell{padding:.4em .8em}
   & .me>*{padding:1.1em 1.4em;gap:.5em}
   & .me .gx-end-title{font-size:1.8em!important}
