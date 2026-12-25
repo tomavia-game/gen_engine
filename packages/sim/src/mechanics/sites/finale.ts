@@ -120,7 +120,8 @@ export function startFront(g: Game, at: number, c: SiteChase): void {
   const mem = memory(g, g.area.id).tiles;
   const toward = c.to >= c.from ? 1 : -1;
   let any = false;
-  for (let k = Math.floor(at) + toward; k > 0 && k < (c.axis === "x" ? g.area.w : g.area.h); k += toward)
+  const last = (c.axis === "x" ? g.area.w : g.area.h) - 2;
+  for (let k = Math.max(1, Math.min(last, Math.floor(at) + toward)); k >= 1 && k <= last; k += toward)
     for (const i of lineOf(g, c, k)) if (mem[i] !== undefined) {
       delete mem[i];
       g.grid.tiles[i] = g.area.tiles[i]!;

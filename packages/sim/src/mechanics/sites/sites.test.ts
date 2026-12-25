@@ -185,6 +185,8 @@ describe("a last chase", () => {
     expect(hurt).toBeGreaterThan(0);
     expect(g.player.alive).toBe(true);
     expect(g.grid.tiles[FLOOR * W + 3]).toBe(1);
+    run(g, 60 * 20);
+    expect(g.state.stats.damageTaken).toBeLessThanOrEqual(hurt * 6);
   });
 });
 
