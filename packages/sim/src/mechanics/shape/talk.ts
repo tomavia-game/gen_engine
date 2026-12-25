@@ -43,6 +43,14 @@ export function near(g: Game, at: { x: number; y: number } | undefined, r: numbe
   return !!at && Math.hypot(g.player.x - at.x, g.player.y - at.y) <= r;
 }
 
+export function askedFor(g: Game, flag: string): boolean {
+  if (!g.spec.open) return true;
+  return g.d.quests.some((q) => {
+    const o = q.state === "active" ? g.spec.quests.find((x) => x.id === q.id)?.stages[q.stage]?.objective : undefined;
+    return o?.type === "choice" && o.ref === flag;
+  });
+}
+
 export const npcCalled = (g: Game, id: string): string => g.spec.npcs.find((n) => n.id === id)?.name ?? id;
 
 export function planCost(p: Planner, plan: Plan | null): number {

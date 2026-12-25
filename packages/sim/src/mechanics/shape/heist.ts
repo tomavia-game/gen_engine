@@ -7,13 +7,14 @@ import type { Game } from "../../game";
 import { atLandmark, findSpot, runActions, setFlagValue } from "../../logic";
 import { joinWave } from "../../logic/waves";
 import { memory } from "../../area";
+import { currentRegion } from "../../open/core/district";
 import { spawnEnemy } from "../../spawn";
 import { FLAG_GUIDES } from "../../guide/registry";
 import type { Plan, Planner } from "../../guide/plan";
 import { definite } from "../../guide/words";
 import { mechData, registerMechanic } from "../systems";
 import { addTally } from "./tally";
-import { cheapest, chosen, closeSay, near, npcCalled, openSay, say } from "./talk";
+import { askedFor, cheapest, chosen, closeSay, near, npcCalled, openSay, say } from "./talk";
 
 type Approach = HeistShape["approaches"][number];
 type Intel = HeistShape["intel"][number];
@@ -54,7 +55,7 @@ function spareWay(g: Game, h: HeistShape, used: Approach): Approach | undefined 
 export function chooseWay(g: Game, id: string): boolean {
   const h = shapeOf(g);
   const a = h.approaches.find((x) => x.id === id);
-  if (!a || wayOf(g, h) || !hasKit(g, a) || g.area.regionId === h.place) return false;
+  if (!a || !askedFor(g, SHAPE_FLAG.heistWay) || wayOf(g, h) || !hasKit(g, a) || g.area.regionId === h.place) return false;
   closeSay(g, ASK);
   setFlagValue(g, heistOpenFlag(id), true);
   setFlagValue(g, heistWayFlag(id), true);
@@ -87,7 +88,7 @@ function command(g: Game, cmd: UiCommand): boolean {
 
 function lookAtWays(g: Game, h: HeistShape): void {
   const d = data(g);
-  if (wayOf(g, h)) return;
+  if (wayOf(g, h) || !askedFor(g, SHAPE_FLAG.heistWay)) return;
   let at: Approach | undefined;
   let gap = Infinity;
   for (const e of g.area.exits) {
@@ -212,8 +213,8 @@ function watch(g: Game): void {
   const trouble = flag(g, SHAPE_FLAG.heistTrouble);
   if (!trouble && (g.d.state.player.inventory[h.target] ?? 0) > 0) return raiseAlarm(g, h);
   if (g.area.regionId === h.place && !trouble) countNotice(g);
-  if (trouble && !flag(g, SHAPE_FLAG.heistOut) && (g.area.regionId === h.out || (g.area.regionId !== h.place && atLandmark(g, h.out)))) setFlagValue(g, SHAPE_FLAG.heistOut, true);
-  const here = (g.d.state.tick & 7) === 0 ? h.intel.find((i) => !i.from && !knows(g, i) && (i.at ? near(g, landmarkHere(g, i.at), SHAPE_REACH.intel) : g.area.regionId === i.region)) : undefined;
+  if (trouble && !flag(g, SHAPE_FLAG.heistOut) && (currentRegion(g) === h.out || (g.area.regionId !== h.place && atLandmark(g, h.out)))) setFlagValue(g, SHAPE_FLAG.heistOut, true);
+  const here = (g.d.state.tick & 7) === 0 ? h.intel.find((i) => !i.from && !knows(g, i) && (i.at ? near(g, landmarkHere(g, i.at), SHAPE_REACH.intel) : currentRegion(g) === i.region)) : undefined;
   if (here) return learn(g, here);
   lookAtWays(g, h);
 }
@@ -230,7 +231,7 @@ function syncHeist(g: Game): void {
     kind: "heist",
     step: trouble ? "out" : way ? "job" : none && h.intel.length ? "scout" : "choose",
     intel: h.intel.map((i) => ({ id: i.id, name: i.name, desc: knows(g, i) ? i.desc : "", found: knows(g, i) })),
-    approaches: h.approaches.map((a) => ({ id: a.id, name: a.name, desc: a.desc, chosen: a === way, open: flag(g, heistOpenFlag(a.id)), can: !way && hasKit(g, a) && g.area.regionId !== h.place, needs: hasKit(g, a) ? "" : itemCalled(g, a.item) })),
+    approaches: h.approaches.map((a) => ({ id: a.id, name: a.name, desc: a.desc, chosen: a === way, open: flag(g, heistOpenFlag(a.id)), can: !way && askedFor(g, SHAPE_FLAG.heistWay) && hasKit(g, a) && g.area.regionId !== h.place, needs: hasKit(g, a) ? "" : itemCalled(g, a.item) })),
     trouble,
   };
 }
@@ -271,7 +272,7 @@ FLAG_GUIDES.push((p, f) => {
 registerMechanic({
   id: "heist",
   order: 40,
-  on: (spec) => !spec.open && !!heistOf(spec),
+  on: (spec) => !!heistOf(spec),
   load: thinGuards,
   ui: command,
   world: watch,

@@ -1,10 +1,11 @@
-import { GEN_SIEGE, SIM_DEFEND, type Objective } from "@gen/spec";
+import { GEN_SIEGE, SIM_DEFEND, districtAt, type Objective } from "@gen/spec";
 import type { QuestData } from "../data";
 import type { Entity } from "../entity";
 import { Team } from "../entity";
 import type { Game } from "../game";
 import { spawnEnemy, regionDifficulty } from "../spawn";
 import { findSpot } from "./index";
+import { hostileClear, hostileSpawnOk, ringPoint, walkable } from "../open/core/safety";
 import { joinWave } from "./waves";
 import { waveRoster } from "./roster";
 import { capitalize, definite } from "../guide/words";
@@ -17,6 +18,10 @@ export const DEFEND = {
   most: 6,
   grace: 2,
   waveQuiet: 8,
+  coming: 60,
+  walkIn: 25,
+  openTries: 24,
+  openRing: 12,
 } as const;
 
 export function defendTarget(g: Game, o: Objective): Entity | undefined {
@@ -32,10 +37,13 @@ export function underAttack(g: Game, t: Entity): boolean {
   return false;
 }
 
+const comingFor = (g: Game, t: Entity): boolean =>
+  !!g.area.open && (g.d.state.entities as Entity[]).some((e) => e.alive && !e.gone && e.ai.siege && g.d.playTime < e.ai.siege && (e.x - t.x) ** 2 + (e.y - t.y) ** 2 <= DEFEND.coming * DEFEND.coming);
+
 export function tickDefend(g: Game, q: QuestData, o: Objective): void {
   const t = defendTarget(g, o);
   if (!t || !t.alive) return;
-  if (underAttack(g, t)) {
+  if (underAttack(g, t) || comingFor(g, t)) {
     q.timer += g.dt;
     q.assault = DEFEND.gap;
     return;
@@ -51,16 +59,41 @@ export function tickDefend(g: Game, q: QuestData, o: Objective): void {
   q.assault = (q.assault ?? DEFEND.first) - g.dt;
   if (q.assault > (waving ? DEFEND.gap - DEFEND.waveQuiet : 0)) return;
   q.assault = DEFEND.gap;
-  sendAttackers(g, t);
+  if (g.area.open) sendFromAfar(g, t);
+  else sendAttackers(g, t);
 }
 
-function sendAttackers(g: Game, t: Entity): void {
-  const region = g.spec.regions.find((r) => r.id === g.area.regionId);
+function attackers(g: Game, at: string): string[] {
+  const region = g.spec.regions.find((r) => r.id === at);
   const pool = region ? waveRoster(g.spec, region, 1).map((e) => e.id) : [];
   if (!pool.length) {
     const weakest = [...g.spec.enemies].sort((a, z) => a.toughness - z.toughness)[0];
     if (weakest) pool.push(weakest.id);
   }
+  return pool;
+}
+
+function sendFromAfar(g: Game, t: Entity): void {
+  const pool = attackers(g, districtAt(g.area, t.x, t.y));
+  if (!pool.length) return;
+  const n = Math.min(DEFEND.most, 2 + Math.floor(regionDifficulty(g) / 3));
+  const from = hostileClear(g) + 1;
+  let sent = 0;
+  for (let i = 0; i < DEFEND.openTries && sent < n; i++) {
+    const ref = pool[Math.floor(g.rand() * pool.length)]!;
+    const def = g.spec.enemies.find((e) => e.id === ref);
+    const at = ringPoint(g, from, from + DEFEND.openRing);
+    if (!walkable(g, at.x, at.y, def?.flying) || !hostileSpawnOk(g, at.x, at.y)) continue;
+    const e = spawnEnemy(g, ref, Math.floor(at.x) + 0.5, Math.floor(at.y) + 0.5, true);
+    if (!e) continue;
+    joinWave(g, e);
+    e.ai.siege = g.d.playTime + DEFEND.walkIn;
+    sent++;
+  }
+}
+
+function sendAttackers(g: Game, t: Entity): void {
+  const pool = attackers(g, g.area.regionId);
   if (!pool.length) return;
   const n = Math.min(DEFEND.most, 2 + Math.floor(regionDifficulty(g) / 3));
   for (let i = 0; i < n; i++) {

@@ -13,6 +13,7 @@ import { actAllows } from "../story/acts";
 import { missions, questDef, type StageData } from "./data";
 import { missionDeps } from "./deps";
 import { refuses as npcRefuses } from "../../regard/state";
+import { tooLate } from "../../mechanics/shape/clock";
 import { failTexts, MISSION_FAILS_IMPL } from "./fails";
 import { destination, landmarkPoint } from "./places";
 import { missionTotal, stageTimer } from "./stages";
@@ -35,6 +36,7 @@ export function offerable(g: Game, qd: Quest): boolean {
   if (q.state === "done" && !ms.repeat) return false;
   if (!actAllows(g, qd)) return false;
   if (ms.giver && npcRefuses(g, ms.giver)) return false;
+  if ((ms.kind === "side" || ms.kind === "activity") && tooLate(g, qd.id)) return false;
   return ms.requires.every((r) => requirementMet(g, r));
 }
 

@@ -2,11 +2,12 @@ import { SHAPE_FLAG, SHAPE_REACH, caseClueFlag, caseNamedFlag, caseOf, type Case
 import type { Game } from "../../game";
 import { setFlagValue } from "../../logic";
 import { atLandmark } from "../../logic";
+import { currentRegion } from "../../open/core/district";
 import { FLAG_GUIDES } from "../../guide/registry";
 import type { Plan, Planner } from "../../guide/plan";
 import { mechData, registerMechanic } from "../systems";
 import { setTally } from "./tally";
-import { cheapest, chosen, closeSay, entityOf, near, npcCalled, openSay, say } from "./talk";
+import { askedFor, cheapest, chosen, closeSay, entityOf, near, npcCalled, openSay, say } from "./talk";
 
 type Clue = CaseShape["clues"][number];
 
@@ -48,7 +49,7 @@ function askWho(g: Game, s: CaseShape): void {
 
 export function accuse(g: Game, npc: string): boolean {
   const s = caseOf(g.spec);
-  if (!s || named(g) || !s.suspects.includes(npc) || !g.d.state.flags[SHAPE_FLAG.caseReady] || !atHearer(g, s)) return false;
+  if (!s || named(g) || !askedFor(g, SHAPE_FLAG.caseNamed) || !s.suspects.includes(npc) || !g.d.state.flags[SHAPE_FLAG.caseReady] || !atHearer(g, s)) return false;
   const right = npc === s.culprit;
   setTally(g, "right", right ? 1 : 0);
   g.emit({ t: "shape", what: "accused", id: npc, text: `You told ${npcCalled(g, s.hearer)} that ${npcCalled(g, npc)} did it.` });
@@ -70,7 +71,7 @@ function command(g: Game, cmd: UiCommand): boolean {
 }
 
 function met(g: Game, s: CaseShape, ref: string): void {
-  if (g.d.state.flags[SHAPE_FLAG.caseReady] && !named(g) && ref === s.hearer && !s.clues.some((c) => c.ref === ref && open(g, c))) return askWho(g, s);
+  if (g.d.state.flags[SHAPE_FLAG.caseReady] && !named(g) && askedFor(g, SHAPE_FLAG.caseNamed) && ref === s.hearer && !s.clues.some((c) => c.ref === ref && open(g, c))) return askWho(g, s);
   const c = s.clues.find((x) => x.from !== "place" && x.ref === ref && open(g, x));
   if (!c) return;
   const npc = c.from === "person" ? g.spec.npcs.find((n) => n.id === ref) : undefined;
@@ -93,7 +94,7 @@ function search(g: Game): void {
     if (c && open(g, c)) return findClue(g, s, c);
   }
   if ((g.d.state.tick & 7) !== 0 || g.d.state.mode !== "playing") return;
-  const here = s.clues.find((c) => c.from === "place" && open(g, c) && (atLandmark(g, c.ref) || g.area.regionId === c.ref));
+  const here = s.clues.find((c) => c.from === "place" && open(g, c) && (atLandmark(g, c.ref) || currentRegion(g) === c.ref));
   if (here) findClue(g, s, here);
 }
 
@@ -108,7 +109,7 @@ function syncCase(g: Game): void {
     need: s.need,
     ready: !!g.d.state.flags[SHAPE_FLAG.caseReady],
     named: s.suspects.find((x) => g.d.state.flags[caseNamedFlag(x)]) ?? "",
-    here: atHearer(g, s),
+    here: askedFor(g, SHAPE_FLAG.caseNamed) && atHearer(g, s),
   };
 }
 
@@ -141,7 +142,7 @@ FLAG_GUIDES.push((p, flag) => {
 registerMechanic({
   id: "case",
   order: 40,
-  on: (spec) => !spec.open && !!caseOf(spec),
+  on: (spec) => !!caseOf(spec),
   ui: command,
   world: search,
   sync: syncCase,

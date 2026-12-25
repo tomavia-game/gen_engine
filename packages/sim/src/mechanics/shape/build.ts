@@ -26,6 +26,7 @@ export interface HoldData {
   spawnT: number;
   started: boolean;
   told: boolean;
+  fell?: boolean;
   menu: string;
 }
 
