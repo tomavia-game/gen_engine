@@ -54,6 +54,7 @@ ${at("right", ".gk-tr :is(.gz-track,.gz-cells,.gz-string)")}{min-width:0;flex:1 
 ${at("rim", ".gk-ml")}{left:0;top:50%;transform:translateY(-50%)}
 ${at("rim", ".gk-hud[data-open] .gk-ml")}{top:39%}
 ${at("rim", ".gk-hud[data-open] .gk-ml :is(.gz-tube,.gz-string,.gz-cells)")}{height:22cqh}
+${at("rim", ".gk-hud[data-open]:has(.gk-wanted) .gk-ml")}{top:43%}
 ${at("rim", ".gk-mr")}{right:0;top:50%;transform:translateY(-50%)}
 ${at("rim", ".gk-ml>.gk-health")}{padding-left:max(.8em,calc(var(--gx-el)*.7));align-items:center}
 ${at("rim", ".gk-mr>.gk-power")}{padding-right:max(.8em,calc(var(--gx-er)*.7))}

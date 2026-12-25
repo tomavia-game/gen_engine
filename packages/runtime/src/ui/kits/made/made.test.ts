@@ -125,3 +125,10 @@ describe("the design a game gets", () => {
     for (const gauge of HUD_GAUGES) expect(madeDef({ ...DEFAULT_DESIGN, gauge }).forms.power, gauge).toBe(gauge);
   });
 });
+
+describe("the made style sheet", () => {
+  it("never splits one selector in two inside its brackets", () => {
+    const split = [...MADE_CSS.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim()).filter((sel) => /:has\([^()]*&/.test(sel));
+    expect(split).toEqual([]);
+  });
+});
