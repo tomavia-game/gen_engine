@@ -6,6 +6,7 @@ import type { DecorBuild } from "../decor";
 import type { SceneCtx, ViewRect } from "../context";
 import type { LightLayer } from "../lighting";
 import type { TerrainLight } from "../terrain/side";
+import { drawnStreets } from "../../drawn/streets";
 import { skyAt, skyMask } from "../../assets/skyFloor";
 import { ChunkCache, type ChunkStats } from "./chunks";
 import { applyEdits, classifyArea, roadMarkings, type OpenGrid } from "./classify";
@@ -43,7 +44,8 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
   const grid: OpenGrid = classifyArea(area, world, ctx.spec);
   const blockIds = world.blocks ?? [""];
   const q = ctx.quality;
-  const chunks = new ChunkCache({ ctx, area, grid, markings: roadMarkings(area), ppt: CHUNK_PPT[q], blockIds }, CHUNK_CAP[q], q === "low" ? 4 : 6);
+  const streets = drawnStreets(ctx);
+  const chunks = new ChunkCache({ ctx, area, grid, markings: roadMarkings(area), ppt: CHUNK_PPT[q], blockIds, streets }, CHUNK_CAP[q], q === "low" ? 4 : 6);
   const props = new PropLayer(ctx, area, grid, blockIds, layer);
   const vfx = flesh ? new VehFxLayer(ctx.lib, flesh.fx, ctx.tex.particle.shard, q) : null;
   const ground = new PixiContainer();
@@ -53,6 +55,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
     layer.addChild(vfx.over);
   }
   const vehicles = new VehicleLayer(ctx.spec, ctx.lib, ctx.tex, layer, vfx, q);
+  if (streets) vehicles.drawn = streets.cars;
   const vinfo = (id: number | undefined, x?: number, y?: number) => vehicles.info(id, x, y);
   if (flesh && vfx) flesh.fx.claimExplosion = (ev) => vehEvent(vfx, ev, vinfo, vfx.claims, q) !== 0;
   const sky = skyMask(area);

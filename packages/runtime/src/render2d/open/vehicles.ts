@@ -1,5 +1,7 @@
 import { Container, Sprite, Texture } from "pixi.js";
 import { Flag, VEHICLE, type EntityView, type GameSpec } from "@gen/spec";
+import type { Tones } from "@gen/design";
+import { streetVehicle } from "../../drawn/streets";
 import { css, darken, lighten } from "../../assets/color";
 import { CharCache } from "../../assets/derive";
 import { rng } from "../../assets/hash";
@@ -71,6 +73,7 @@ export class VehicleLayer {
   private full = new Set<number>();
   private quality: "low" | "high";
   sky: ((x: number, y: number) => boolean) | null = null;
+  drawn: { tones: Tones; paint(color: number): number } | null = null;
 
   constructor(private spec: GameSpec, private lib: AssetLibrary, private tex: SharedTextures, private layer: Container, private fx: VehSink | null = null, quality: "low" | "high" = "high") {
     for (const v of spec.vehicles ?? []) this.kinds.set(v.id, { kind: v.kind, tags: v.look.tags, siren: v.siren });
@@ -277,7 +280,7 @@ export class VehicleLayer {
   }
 
   private charredArt(ref: string, art: VehicleArt): VehicleArt {
-    const v = this.lib.has(`vehicle:${ref}`) ? this.lib.visual(`vehicle:${ref}`, `ph:veh:${ref}`, () => emptyArt()) : null;
+    const v = !this.drawn && this.lib.has(`vehicle:${ref}`) ? this.lib.visual(`vehicle:${ref}`, `ph:veh:${ref}`, () => emptyArt()) : null;
     const id = art.placeholder ? `ow-veh:${ref}` : (v?.id ?? ref);
     const t = this.charred(id, art.tex);
     return t ? { ...art, tex: t, placeholder: false } : { ...art, placeholder: true };
@@ -286,11 +289,14 @@ export class VehicleLayer {
   art(ref: string, driven: boolean): VehicleArt {
     const info = this.kinds.get(ref) ?? { kind: "car", tags: ref, siren: false };
     const size = VEHICLE.kind[info.kind as keyof typeof VEHICLE.kind] ?? VEHICLE.kind.car;
-    const v = this.lib.has(`vehicle:${ref}`) ? this.lib.visual(`vehicle:${ref}`, `ph:veh:${ref}`, () => emptyArt()) : null;
+    const v = this.drawn ? null : this.lib.has(`vehicle:${ref}`) ? this.lib.visual(`vehicle:${ref}`, `ph:veh:${ref}`, () => emptyArt()) : null;
     const top = v && !v.placeholder ? v.frames.top?.[0] : undefined;
     if (top) return { tex: top.tex, len: size.w, wid: size.w * (top.tex.height / top.tex.width), placeholder: false };
     const rider = driven && (info.kind === "bike" || info.kind === "mount");
-    const tex = this.lib.canvasTexture(`ow-veh:${ref}:${rider}`, () => vehicleCanvas(info.kind, vehiclePaint(info.tags, ref), vehicleTrim(info.tags), info.siren, size.w, size.h, rider));
+    const tex = this.lib.canvasTexture(`ow-veh:${ref}:${rider}`, () => {
+      const paint = vehiclePaint(info.tags, ref);
+      return this.drawn ? streetVehicle(info.kind, css(this.drawn.paint(paint)), this.drawn.tones, info.siren, size.w, size.h, rider, PX) : vehicleCanvas(info.kind, paint, vehicleTrim(info.tags), info.siren, size.w, size.h, rider);
+    });
     return { tex, len: size.w, wid: size.h, placeholder: true };
   }
 

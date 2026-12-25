@@ -4,6 +4,7 @@ import { backdropCanvas } from "../assets/procedural";
 import { rng } from "../assets/hash";
 import { col, type Ctx3 } from "./context";
 import type { Preset3 } from "./lighting";
+import { drawnRings } from "../drawn/panorama";
 
 export class Sky3 {
   readonly group = new THREE.Group();
@@ -56,6 +57,11 @@ export class Sky3 {
 
     const cx = ctx.area.w / 2, cy = ctx.area.h / 2;
     const R = Math.hypot(ctx.area.w, ctx.area.h) / 2;
+    const drawn = drawnRings(ctx.spec, ctx.area, ctx.quality);
+    if (drawn) {
+      this.panorama(ctx, drawn, R, cx, cy);
+      return;
+    }
     const layers: ["far" | "mid", number, number, string][] = [
       ["far", R + 42, 26, p.far],
       ["mid", R + 22, 13, p.mid],
@@ -89,6 +95,24 @@ export class Sky3 {
       this.rings.push(m);
       this.group.add(m);
     }
+  }
+
+  private panorama(ctx: Ctx3, layers: readonly HTMLCanvasElement[], R: number, cx: number, cy: number): void {
+    layers.forEach((c, i) => {
+      const back = layers.length - 1 - i;
+      const tex = ctx.tex.canvas(`panorama:${ctx.area.regionId}:${ctx.area.id}:${i}`, () => c, true);
+      const radius = R + 22 + back * 16, height = 26 + back * 12;
+      const repeats = Math.max(2, Math.round((Math.PI * 2 * radius) / (height * (c.width / c.height))));
+      const geo = new THREE.CylinderGeometry(radius, radius, height, 96, 1, true);
+      const uv = geo.getAttribute("uv") as THREE.BufferAttribute;
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * repeats, 1 - uv.getY(k));
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, transparent: true, fog: false, depthWrite: false }));
+      m.position.set(cx, height * 0.36, cy);
+      m.renderOrder = -9 + i * 0.1;
+      m.frustumCulled = false;
+      this.rings.push(m);
+      this.group.add(m);
+    });
   }
 
   update(camPos: THREE.Vector3): void {

@@ -1,6 +1,7 @@
 import { Container, Sprite } from "pixi.js";
 import type { Decor } from "@gen/spec";
 import { hex, mix } from "../assets/color";
+import { decorTint, multiply, scarKey } from "../scars/art";
 import { hashStr } from "../assets/hash";
 import { objectArt, propArt } from "../assets/placeholders";
 import { T, type SceneCtx } from "./context";
@@ -40,6 +41,7 @@ const FOLIAGE = /tree|bush|fern|grass|vine|leaf|leaves|reed|flower|plant|palm|ke
 
 export function categoryOf(key: string): string {
   const parts = key.split(":");
+  if (parts[0] === "scar") return parts[2] === "house" ? "structure" : "sign";
   if (parts[0] === "prop" && parts[2]) return parts[2];
   if (parts[0] === "landmark") return "structure";
   const k = key.toLowerCase();
@@ -63,6 +65,7 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
   const lights: TerrainLight[] = [];
   const haze = hex(ctx.palette.haze);
   const top = ctx.view === "top";
+  const scarTint = decorTint(ctx.area);
   const plan = planDecor(ctx.area, categoryOf, (k) => ctx.lib.pool(k), { naturalWalls: top && usesNaturalWalls(ctx) });
   lastPlanStats = plan.stats;
   for (const { d, asset } of plan.picks) {
@@ -83,6 +86,7 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
     if (d.layer === "far") tint = mix(tint, haze, 0.45);
     if (d.layer === "back" && !top) tint = mix(tint, haze, 0.14);
     if (d.layer === "front" && !top) tint = mix(tint, hex(ctx.palette.shadow), 0.35);
+    if (scarTint !== 0xffffff && !scarKey(d.key, ctx.area.scarred ?? [], ctx.area.biome)) tint = multiply(tint, scarTint);
     s.tint = tint;
     const wTiles = (f.tex.width * k) / T, hTiles = h / T;
     const item: DecorItem = {

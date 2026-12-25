@@ -7,6 +7,7 @@ import { T, type SceneCtx } from "../context";
 import { flat, mergeRects, roundLoop, toShapes, traceLoops } from "../terrain/contours";
 import { surfaceFill, type SurfaceFill } from "../terrain/surfaces";
 import { Cell, UPRIGHT_BLOCKS, type CellKind, type Marking, type OpenGrid } from "./classify";
+import type { Streets } from "../../drawn/streets";
 import { isUrban, openBiomeLook, roofColor, surfaceColors } from "./looks";
 
 export interface PaintEnv {
@@ -16,9 +17,13 @@ export interface PaintEnv {
   markings: Marking[];
   ppt: number;
   blockIds: string[];
+  streets?: Streets | null;
 }
 
+const lookOf = (env: PaintEnv, biome: string) => env.streets?.look(biome) ?? openBiomeLook(biome);
+
 const M = 1;
+const STREET_PART: Record<string, string> = { ground: "floor", paving: "plaza", cliff: "wall" };
 
 export function paintChunk(env: PaintEnv, cx: number, cy: number, rt?: RenderTexture): RenderTexture {
   const { grid, ppt, ctx } = env;
@@ -54,7 +59,11 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
   const fillCache = new Map<string, SurfaceFill>();
   const fill = (key: string, make: () => SurfaceFill) => {
     let f = fillCache.get(key);
-    if (!f) fillCache.set(key, (f = make()));
+    if (!f) {
+      const [part, biome] = key.split(":") as [string, string];
+      f = env.streets ? env.streets.fill(STREET_PART[part] ?? part, biome) : make();
+      fillCache.set(key, f);
+    }
     return f;
   };
   const districtsHere = new Set<number>();
@@ -62,7 +71,7 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
 
   for (const d of districtsHere) {
     const biome = biomeOf(d);
-    const look = openBiomeLook(biome);
+    const look = lookOf(env, biome);
     const urban = isUrban(biome);
     const col = urban ? mix(look.floor, 0x8a8a7a, 0.25) : look.floor;
     const f = fill(`ground:${biome}`, () => surfaceFill(ctx, [`terrain:${biome}:ground`, `terrain:${biome}:floor`], urban ? "soil" : look.floorStyle, col, 3, `og-${biome}`));
@@ -76,7 +85,7 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
     const s = new Sprite(ctx.tex.glow);
     s.anchor.set(0.5);
     const bx = rx + r() * n, by = ry + r() * n;
-    const look = openBiomeLook(biomeOf(district(Math.floor(bx), Math.floor(by))));
+    const look = lookOf(env, biomeOf(district(Math.floor(bx), Math.floor(by))));
     s.position.set(bx * T, by * T);
     const k = 3 + r() * 4;
     s.scale.set((k * T) / 128, (k * T * (0.6 + r() * 0.4)) / 128);
@@ -84,6 +93,7 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
     s.alpha = 0.1 + r() * 0.08;
     blobs.addChild(s);
   }
+  if (env.streets) blobs.alpha = 0.6;
   world.addChild(blobs);
   const g2 = new Graphics();
   world.addChild(g2);
@@ -103,7 +113,7 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
 
   for (const d of districtsHere) {
     const biome = biomeOf(d);
-    const sc = surfaceColors(biome);
+    const sc = env.streets?.surfaces(biome) ?? surfaceColors(biome);
     const inD = (x: number, y: number) => district(x, y) === d;
     const paving = fill(`paving:${biome}`, () => surfaceFill(ctx, [`terrain:${biome}:plaza`, `terrain:${biome}:floor`], "tiles", sc.paving, 2, `pv-${biome}`));
     for (const s of shapes((x, y) => inD(x, y) && kindAt(grid, x, y) === Cell.Paving)) {
@@ -111,7 +121,7 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
       g2.poly(outer).fill({ texture: paving.texture, matrix: paving.matrix, textureSpace: "global" });
       g2.poly(outer).stroke({ width: 0.08 * T, color: darken(sc.paving, 0.35), alpha: 0.5, alignment: 1 });
     }
-    const path = fill(`path:${biome}`, () => surfaceFill(ctx, [`terrain:${biome}:path`], openBiomeLook(biome).pathStyle, sc.path, 3, `pa-${biome}`));
+    const path = fill(`path:${biome}`, () => surfaceFill(ctx, [`terrain:${biome}:path`], lookOf(env, biome).pathStyle, sc.path, 3, `pa-${biome}`));
     for (const s of shapes((x, y) => inD(x, y) && kindAt(grid, x, y) === Cell.Path)) {
       const outer = poly(s.outer, 0.6);
       g2.poly(outer).stroke({ width: 0.3 * T, color: darken(sc.path, 0.3), alpha: 0.3, alignment: 0, join: "round" });
@@ -142,8 +152,8 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
   const waterGfx = new Graphics();
   world.addChild(waterGfx);
   for (const s of shapes((x, y) => kindAt(grid, x, y) === Cell.Water)) {
-    const look = openBiomeLook(biomeOf(district(rx + Math.floor(n / 2), ry + Math.floor(n / 2))));
-    const wt = ctx.lib.canvasTexture(`ow-water:${look.water}`, () => waterCanvas(look.water));
+    const look = lookOf(env, biomeOf(district(rx + Math.floor(n / 2), ry + Math.floor(n / 2))));
+    const wt = env.streets?.water(biomeOf(district(rx + Math.floor(n / 2), ry + Math.floor(n / 2)))) ?? ctx.lib.canvasTexture(`ow-water:${look.water}`, () => waterCanvas(look.water));
     const outer = poly(s.outer, 0.5);
     const holes = s.holes.map((h) => poly(h, 0.5));
     waterGfx.poly(outer).fill({ texture: wt, matrix: new Matrix().scale((3 * T) / 256, (3 * T) / 256), textureSpace: "global" });
@@ -164,14 +174,14 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
   world.addChild(rock);
   for (const d of districtsHere) {
     const biome = biomeOf(d);
-    const look = openBiomeLook(biome);
+    const look = lookOf(env, biome);
     const urban = isUrban(biome);
     const base = urban ? mix(look.wall, 0x2a2a30, 0.35) : mix(look.rock, look.foliage, look.floorStyle === "grass" ? 0.35 : 0.1);
     const rf = fill(`cliff:${biome}`, () => surfaceFill(ctx, [`terrain:${biome}:wall`], look.wallStyle, base, 2.5, `cl-${biome}`));
     for (const s of shapes((x, y) => district(x, y) === d && kindAt(grid, x, y) === Cell.Cliff)) {
       const outer = poly(s.outer, 0.45);
       rock.poly(outer).stroke({ width: 0.5 * T, color: 0x000000, alpha: 0.18, alignment: 0, join: "round" });
-      rock.poly(outer).fill({ texture: rf.texture, matrix: rf.matrix, textureSpace: "global", color: 0xc8c8c8 });
+      rock.poly(outer).fill({ texture: rf.texture, matrix: rf.matrix, textureSpace: "global", color: env.streets ? 0xffffff : 0xc8c8c8 });
       if (s.holes.length) {
         for (const h of s.holes) rock.poly(poly(h, 0.45));
         rock.cut();
@@ -181,7 +191,7 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
   }
   for (let y = ry; y < ry + n; y++) for (let x = rx; x < rx + n; x++) {
     if (kindAt(grid, x, y) !== Cell.Low) continue;
-    const c = openBiomeLook(biomeOf(district(x, y))).wood;
+    const c = lookOf(env, biomeOf(district(x, y))).wood;
     rock.rect(x * T, (y + 0.4) * T, T, 0.2 * T).fill(darken(c, 0.1)).rect(x * T + 0.1 * T, (y + 0.2) * T, 0.14 * T, 0.6 * T).fill(lighten(c, 0.1));
   }
 
@@ -223,7 +233,7 @@ function drawMarkings(g: Graphics, env: PaintEnv, rx: number, ry: number, n: num
       for (const off of [-0.09, 0.09]) {
         g.moveTo((m.x0 - uy * off) * T, (m.y0 + ux * off) * T).lineTo((m.x1 - uy * off) * T, (m.y1 + ux * off) * T);
       }
-      g.stroke({ width: 0.08 * T, color: 0xe8c040, alpha: 0.9 });
+      g.stroke({ width: 0.08 * T, color: env.streets?.line.yellow ?? 0xe8c040, alpha: 0.9 });
       continue;
     }
     const dash = 1.2, gap = 1.3, period = dash + gap;
@@ -233,7 +243,7 @@ function drawMarkings(g: Graphics, env: PaintEnv, rx: number, ry: number, n: num
       if (b <= a) continue;
       g.moveTo((m.x0 + ux * a) * T, (m.y0 + uy * a) * T).lineTo((m.x0 + ux * b) * T, (m.y0 + uy * b) * T);
     }
-    g.stroke({ width: (m.style === "lane" ? 0.07 : 0.1) * T, color: 0xf2efe6, alpha: m.style === "lane" ? 0.6 : 0.85 });
+    g.stroke({ width: (m.style === "lane" ? 0.07 : 0.1) * T, color: env.streets?.line.white ?? 0xf2efe6, alpha: m.style === "lane" ? 0.6 : 0.85 });
   }
 }
 
@@ -246,6 +256,12 @@ function drawBlock(g: Graphics, env: PaintEnv, x: number, y: number, bi: number,
   const base = blockColor(kind, words, id);
   const X = x * T, Y = y * T;
   const face = 0.22 * T;
+  if (b && env.streets) {
+    const t = env.streets.block(b), k = T / t.width;
+    g.rect(X, Y, T, T - face).fill({ texture: t, matrix: new Matrix().scale(k, k).translate(X, Y), textureSpace: "global" });
+    g.rect(X, Y + T - face, T, face).fill({ texture: t, matrix: new Matrix().scale(k, k).translate(X, Y), textureSpace: "global", color: 0x6a6670 });
+    return;
+  }
   if (tex) {
     const k = T / tex.tex.width;
     g.rect(X, Y, T, T - face).fill({ texture: tex.tex, matrix: new Matrix().scale(k, k).translate(X, Y), textureSpace: "global" });
@@ -303,7 +319,11 @@ function drawBuilding(shadow: Graphics, body: Graphics, env: PaintEnv, bi: numbe
   if (x > rx + n + 2 || y > ry + n + 2 || x + w < rx - 2 || y + h < ry - 2) return;
   const d = grid.district[Math.min(grid.h - 1, Math.floor(y + h / 2)) * grid.w + Math.min(grid.w - 1, Math.floor(x + w / 2))]!;
   const biome = area.open!.districts[d]?.biome ?? area.biome;
-  const look = openBiomeLook(biome);
+  if (env.streets) {
+    env.streets.building(shadow, body, b, biome, (b.poi && area.open!.pois.find((p) => p.id === b.poi)) || null);
+    return;
+  }
+  const look = lookOf(env, biome);
   const seed = hashStr(`${x}:${y}`);
   const fh = Math.min(h * 0.45, 0.45 + 0.12 * b.floors);
   const sh = Math.min(2.2, 0.25 + 0.16 * b.floors);
@@ -415,8 +435,8 @@ function drawSky(
   if (!any) return;
   const g = new Graphics();
   world.addChild(g);
-  const look = openBiomeLook(biomeAt(rx + Math.floor(n / 2), ry + Math.floor(n / 2)));
-  const skyCol = skyColor(openBiomeLook(SKY_BIOME).water);
+  const look = lookOf(env, biomeAt(rx + Math.floor(n / 2), ry + Math.floor(n / 2)));
+  const skyCol = skyColor(lookOf(env, SKY_BIOME).water);
   const st = ctx.lib.canvasTexture(`ow-sky:${skyCol}`, () => skyCanvas(skyCol));
   const rim = darken(look.rock, 0.55);
   for (const s of shapes(isSky)) {
@@ -435,7 +455,7 @@ function drawSky(
   }
   for (let y = ry; y < ry + n; y++) for (let x = rx; x < rx + n; x++) {
     if (!isSky(x, y) || isSky(x, y - 1) || y - 1 < 0) continue;
-    const rock = openBiomeLook(biomeAt(x, y - 1)).rock;
+    const rock = lookOf(env, biomeAt(x, y - 1)).rock;
     g.rect(x * T, y * T, T, SKY_FACE * T).fill({ color: darken(rock, 0.25), alpha: 0.95 });
     g.rect(x * T, y * T, T, 0.12 * T).fill({ color: lighten(rock, 0.15), alpha: 0.9 });
     g.rect(x * T, (y + SKY_FACE) * T, T, 0.35 * T).fill({ color: darken(rock, 0.6), alpha: 0.35 });

@@ -15,6 +15,8 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 | `render2d/` | PixiJS renderer: terrain, sky, lighting, entities, telegraphs, particles, weather, decor planning; `render2d/open/` for open worlds |
 | `render3d/` | three.js renderers: the regional diorama and the open world (`render3d/open/`, with the camera rig and the `flesh/` layers) |
 | `assets/` | Slot resolution, texture loading, hue recolouring, placeholders, retired library files |
+| `drawn/` | The looks drawn by code (`look.art.family`: grit, ink, minimal): colours of a place (`look.ts`), the library that draws every slot (`library.ts`), sprite sheets and motion from a `Drawing` (`frames.ts`, `acting.ts`), surfaces (`material.ts`), side and top terrain, skies, streets, vehicles, title art and icons (`slots.ts`) |
+| `scars/` | What a lasting change looks like, in both renderers and every family: colours (`tints.ts`), what lies about (`dress.ts`), its houses and trees (`art.ts`), its ground (`ground.ts`), its smoke (`smoke.ts`) |
 | `ui/` | HUD, menus, dialogue, touch controls, themes; `ui/open/` for open worlds; `ui/kits/` for the HUD kits |
 | `input/` | Keyboard and mouse, gamepad, touch; bindings compiled from the controls table |
 | `audio/` | Sound effects by event and a generative music engine; no audio files |
@@ -31,6 +33,9 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 - **One modal at a time** (`ui/screens/modal.ts`): each mode shows at most one card of its own; the pause menu or Help sits on top.
 - **Cards queue in one lane** (`ui/notices.ts`) and wait while a dialogue, shop or call has the screen.
 - **Everything drawn comes from `ResolvedAssets`.** Anything missing or not yet loaded draws a placeholder; a frame never waits.
+- **A drawn family loads nothing painted.** With `look.art.family` set to grit, ink or minimal, `makeLibrary` returns a `DrawnLibrary` that ignores the painted slots and draws each one from `ResolvedAssets.drawings`, or from `drawFallback` in `@gen/design` when no model drew it; `drawnSlots` does the same for the title art, portraits and icons of the HUD. Without `look.art`, or with `storybook`, none of this runs (`drawn/drawn.test.ts`). `look-sheets.mjs` logs an error when a drawn game asks for a library picture.
+- **A cell of drawn terrain can be changed on its own**: `setCell(x, y, style)` on the `field` that `buildDrawnSide` and `buildDrawnTop` return takes a `CellStyle` (`tint`, `alpha`, `visible`, `tile`) without building the scene again.
+- **A lasting change is drawn from `Area.scarred`**, the kinds `scarredArea` applied. An area without it gets the same objects back from `scars/` and is drawn as before.
 - **Retired library files** (`assets/retired.ts`): a stored game's entry for a file that was overwritten is swapped for the replacement's full entry. `GamePlayer` applies it once; anything that creates a renderer or `Hud` directly must call `replaceRetiredFiles` too.
 - **What is drawn matches what the sim does.** A solid cell reads as wall, decor that looks like loot is left out where nothing breaks (`readsAsLoot`), scenery in front of the hero fades.
 - **Handling** ([docs/FEEL.md](../../docs/FEEL.md)): in an open world with `spec.feel` the camera (`render3d/open/feelCam.ts`), the held weapon (`render3d/feelHands.ts`), the look (`input/feelLook.ts`) and a few sounds follow the game's handling model. `feelCue` (`feel.ts`) gives the HUD the spread, sights and weapon change as one `FeelCue`. In a regional game the 2D camera, squash, dust and trails follow the model (`render2d/feel2d.ts`).
@@ -50,6 +55,7 @@ pnpm --filter @gen/runtime harness          # build the dev harness and serve it
 pnpm --filter @gen/runtime harness:watch
 pnpm --filter @gen/runtime exec tsx scripts/build-games.ts   # bundles for the harness from the fixtures
 scripts/heavy.sh --browser pnpm --filter @gen/runtime shots          # screenshots of harness scenes
+scripts/heavy.sh --browser node packages/runtime/scripts/look-sheets.mjs --out /tmp/look   # the drawn looks: figures, things, places, covers, fixture scenes and the real player in each family
 scripts/heavy.sh --browser pnpm --filter @gen/runtime player-check   # GamePlayer in headless Chromium
 node packages/runtime/dev-ui/build.mjs      # the HUD dev page: packages/runtime/dev-ui/index.html?state=<scenario>
 scripts/heavy.sh --browser node packages/runtime/scripts/hud-sheets.mjs --out /tmp/hud-sheets --sizes desktop,phone,small,tall320,tall360 --check   # every kit side by side on each dev page scene; reports cut text, overlaps and anything that covers health
