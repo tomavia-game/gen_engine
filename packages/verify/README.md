@@ -52,9 +52,9 @@ The dynamic stages are skipped with `staticOnly`. A stage that throws becomes a 
 ## The signature power
 
 - `src/signature.ts` repairs a signature whose use, limit, price, twist or second power does not fit (`signature.misfit`, `signature.region`).
-- `dynamic/sites/run.ts` (`SiteRunner`) plays a site's `plan` when the bot walks into one and gives the route back afterwards. It keeps count of tries, and the test player plays the same plan at its own reaction speed.
+- `dynamic/sites/run.ts` (`SiteRunner`) plays a site's `plan` when the bot walks into one and gives the route back afterwards. `registerSitePlayer(power, play)` lets a power play its own sites instead. It keeps count of tries, and the test player plays the same plan at its own reaction speed.
 - `dynamic/sites/pour.ts` plays the plans of pour sites with the bot's own navigation. Both navigations wait for a burning or charged cell and walk round it (`dynamic/stuff.ts`), and the bot steps out of one that starts to smoulder under it.
-- `dynamic/sites/without.ts` plays every required site with the power switched off and every ability the game can give: once by the plan and once by running, jumping and dashing at the goal. A site that opens is `signature.bypass`.
+- `dynamic/sites/without.ts` plays every required site with the power switched off and every ability the game can give: once by the plan and once by running, jumping and dashing at the goal. A power that works by landing or on a beat is switched to a button first (`unpowered`), so it cannot go off by itself. A site that opens is `signature.bypass`.
 - The `signature` stage fills `VerifyReport.signature` and fails a won game below `SIGNATURE_FLOOR` (`signature.floor`) or without its finale (`signature.finale`). `signature.hard` is a warning: the test player needed many tries.
 - `src/dynamic/fixtures/powers/` holds three small games written for this. `sites.test.ts` wins each one and shows that it cannot be won with the power off.
 
