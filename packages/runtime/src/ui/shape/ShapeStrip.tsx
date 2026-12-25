@@ -42,7 +42,7 @@ function ClockStrip({ v }: { v: ClockView }): ReactElement {
     <>
       <span className="sh-line">
         <b className={`gk-num sh-time${left < LATE ? " is-low" : ""}`} role="timer" aria-label={`${formatTime(left)} left. ${v.what}`}>{formatTime(left)}</b>
-        <span className="sh-what">{v.what}{v.round > 1 ? <small> Round {v.round}</small> : null}</span>
+        <span className="sh-what">{v.what}{v.mode === "loop" ? <small> Day {v.round}</small> : null}</span>
       </span>
       <MomentLine v={v} />
       {v.next ? <span className="sh-small sh-next"><span>{v.next.name}</span><b className="gk-num">{formatTime(v.next.in)}</b></span> : null}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { Button, presetControls, resolveControls } from "@gen/spec";
+import { Button, POWER_BINDINGS, controlsOf, presetControls, resolveControls } from "@gen/spec";
 import { InputCore } from "./core";
 import { readPads, type PadLike } from "./gamepad";
 import { Pad, bindingLabel } from "./bindings";
@@ -16,6 +16,22 @@ const open = () => new InputCore({ view: "top", twinStick: false, profile: "open
 afterEach(() => {
   setBindingsInForce(null);
   setLookLabels(false);
+});
+
+describe("the power's key", () => {
+  it("does nothing in a game without one, and gives Button.Power in a game with one", () => {
+    for (const kind of ["side", "top", "open"] as const) {
+      const code = POWER_BINDINGS[kind].keyboard[0]!;
+      const pressed = (spec: object): number => {
+        const c = kind === "open" ? open() : new InputCore({ view: kind, twinStick: false });
+        c.setBindings(resolveControls(kind, controlsOf(kind, spec)));
+        c.keyDown(code);
+        return c.read().buttons & Button.Power;
+      };
+      expect(pressed({}), kind).toBe(0);
+      expect(pressed({ signature: { power: "recall" } }), kind).toBe(Button.Power);
+    }
+  });
 });
 
 describe("a rebound key works and the old one does not", () => {

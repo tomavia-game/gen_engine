@@ -20,9 +20,8 @@ export function peopleShown(regard: readonly RegardView[] | undefined): RegardVi
   return (regard ?? []).filter((r) => r.n !== 0 || r.gone || !!r.because).sort((a, b) => Math.abs(b.n) - Math.abs(a.n) || a.npc.localeCompare(b.npc));
 }
 
-export function momentAt(c: Pick<ClockView, "of" | "moments">, at: number): number {
-  const tenths = c.of > 20 && c.moments.every((m) => m.at <= 10);
-  return Math.max(0, Math.min(1, tenths ? at / 10 : c.of > 0 ? at / c.of : 0));
+export function momentAt(c: Pick<ClockView, "of">, at: number): number {
+  return c.of > 0 ? Math.max(0, Math.min(1, at / c.of)) : 0;
 }
 
 export function clockLeft(c: Pick<ClockView, "t" | "of">): number {

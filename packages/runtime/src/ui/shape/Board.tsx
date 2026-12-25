@@ -50,7 +50,7 @@ export function BoardPanel({ onClose }: { onClose(): void }): ReactElement | nul
         <div className="sb-page" data-gx-scroll="">
           {!page ? <PeopleBoard />
             : page.kind === "heist" ? <HeistBoard v={page} onDone={onClose} />
-            : page.kind === "clock" ? <ClockBoard v={page} />
+            : page.kind === "clock" ? <ClockBoard v={page} onDone={onClose} />
             : page.kind === "case" ? <CaseBoard v={page} onDone={onClose} />
             : <HoldBoard v={page} onDone={onClose} />}
         </div>

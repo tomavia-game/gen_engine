@@ -58,6 +58,22 @@ export function BeatTrack({ p }: { p: PowerView }): ReactElement | null {
   );
 }
 
+interface Duel { hp: number; maxHp: number; open: boolean }
+
+export function duelOf(p: PowerView): Duel | null {
+  const d = (p as PowerView & { duel?: Duel }).duel;
+  return d && d.maxHp > 0 && d.hp > 0 ? d : null;
+}
+
+function DuelTrack({ d }: { d: Duel }): ReactElement {
+  return (
+    <span className={`gx-pw-duel${d.open ? " is-open" : ""}`}>
+      <span>{d.open ? "Its guard is down" : "Its guard is up"}</span>
+      <Gauge form="bar" fill={Math.max(0, Math.min(1, d.hp / d.maxHp))} />
+    </span>
+  );
+}
+
 const SPOKEN = { hold: "Hold", tap: "Press" } as const;
 
 export function PowerMeter({ form, label }: { form: HudGauge; label?: string | undefined }): ReactElement | null {
@@ -69,6 +85,7 @@ export function PowerMeter({ form, label }: { form: HudGauge; label?: string | u
   const show = p.limit !== "free" && (p.use !== "beat" || p.limit !== "cooldown");
   const word = powerWord(p);
   const second = p.second;
+  const duel = duelOf(p);
   const shown: HudGauge = form === "count" && !units ? "bar" : form;
   const own = label && !label.toLowerCase().startsWith(p.name.toLowerCase()) ? label : "";
   return (
@@ -83,6 +100,7 @@ export function PowerMeter({ form, label }: { form: HudGauge; label?: string | u
         </span>
         {show ? <Gauge form={shown} fill={powerFill(p)} {...(units ? { units } : {})} /> : null}
         <BeatTrack p={p} />
+        {duel ? <DuelTrack d={duel} /> : null}
         {second ? <span className="gx-pw-second"><PowerIcon power={second.power} /><span>Also {SECOND_NAME[second.substance ?? second.power] ?? "a second power"}</span></span> : null}
       </span>
       {pressed && kind !== "touch" ? <span className="gx-pw-key" aria-label={SPOKEN[p.use as "hold" | "tap"]}>{p.use === "hold" ? <small>Hold</small> : null}<Glyph action="power" /></span> : null}

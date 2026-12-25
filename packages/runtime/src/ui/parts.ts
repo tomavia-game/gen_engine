@@ -64,6 +64,8 @@ const power = css`
 .gx-pw .gz-wave{height:1.4em!important}
 .gx-pw-key{display:inline-flex;align-items:center;gap:.3em;flex:none}
 .gx-pw-key small{font-size:.76em;color:var(--p-dim)}
+.gx-pw-duel{display:flex;flex-direction:column;gap:.15em;font-size:.86em;color:var(--p-dim)}
+.gx-pw-duel.is-open{color:var(--p-acc);font-weight:700}
 .gx-pw-second{display:inline-flex;align-items:center;gap:.35em;font-size:.82em;color:var(--p-dim)}
 .gx-pw-second .gx-icon{width:1.1em;height:1.1em}
 .gx-pw-beat{position:relative;display:block;height:1.15em;min-width:9em;background:var(--p-back);overflow:hidden}
@@ -221,6 +223,11 @@ const board = css`
 .sb-pad i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--h)*100%);background:currentColor;opacity:.55}
 .sb-pad.is-built i{border-style:solid;border-color:currentColor}
 .sb-pad.is-at i{border-color:var(--gx-accent);box-shadow:0 0 0 .25em color-mix(in srgb,var(--gx-accent) 35%,transparent)}
+.sb-needs{color:var(--p-bad)}
+.sb-coming{margin:0;font-weight:700;line-height:1.35}
+.sb-from{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.1em;color:var(--p-bad)}
+.sb-from .gx-icon{width:1.3em;height:1.3em}
+.sb-from small{font-size:.76em;white-space:nowrap}
 .sb-pad small{font-size:.8em;white-space:nowrap}
 .sb-menu{display:flex;flex-direction:column;gap:.5em}
 .sb-people{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(19em,1fr));gap:.7em 1.4em}

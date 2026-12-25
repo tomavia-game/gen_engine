@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { Button, NO_INPUT, type GameSpec } from "@gen/spec";
+import { Button, NO_INPUT, controlsOf, type GameSpec } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import { buildWorld } from "@gen/worldgen";
 import type { ControlsChoice, HudStore, InputKind, InputSource } from "../../contracts";
@@ -10,6 +10,7 @@ import { Hud } from "../index";
 import { HudContext, type HudCtx } from "../context";
 import { ControlsScreen, type ControlsScreenProps } from "./Controls";
 import { TouchControls } from "../TouchControls";
+import { relevantButtons } from "../../input/relevance";
 import { memoryControls } from "../../../dev-ui/controlsMock";
 
 const top = FIXTURES.top_lanternfox!;
@@ -49,6 +50,29 @@ describe("pause menu and the Controls button", () => {
     expect(button).toBeTruthy();
     expect(button).toContain("Controls");
     expect(withControls.replace(button!, "")).toBe(plain);
+  });
+});
+
+describe("the power among the controls", () => {
+  const signed = { ...side, signature: { name: "Ceiling Walk", rule: "", power: "gravity_flip", use: "tap", limit: "cooldown" } } as unknown as GameSpec;
+  const touch = (spec: GameSpec) => {
+    const c = ctx(spec, undefined, "touch", { twinStick: false, touch: {} });
+    return renderToStaticMarkup(createElement(HudContext.Provider, { value: { ...c, relevant: relevantButtons(spec, c.state.player) } }, createElement(TouchControls)));
+  };
+
+  it("a game with one has a row and a touch button with the power's name; another game has neither", () => {
+    const row = screen(signed, memoryControls("side", { game: controlsOf("side", signed) }));
+    expect(row).toContain('data-gx-ctl-row="power"');
+    expect(row).toContain("Ceiling Walk");
+    expect(screen(side, memoryControls("side"))).not.toContain('data-gx-ctl-row="power"');
+    expect(touch(signed)).toContain('data-action="power"');
+    expect(touch(signed)).toContain("Ceiling Walk");
+    expect(touch(side)).not.toContain('data-action="power"');
+  });
+
+  it("a power that works by itself on a beat has no button", () => {
+    const beat = { ...signed, signature: { ...signed.signature!, use: "beat" } } as GameSpec;
+    expect(touch(beat)).not.toContain('data-action="power"');
   });
 });
 

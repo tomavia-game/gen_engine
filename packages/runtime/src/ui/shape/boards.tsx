@@ -15,6 +15,7 @@ export function HeistBoard({ v, onDone }: { v: HeistView; onDone(): void }): Rea
   const at = HEIST_STEPS.indexOf(v.step);
   const open = v.step === "scout" || v.step === "choose";
   const chosen = v.approaches.find((a) => a.chosen);
+  const first = v.approaches.findIndex((a) => a.can);
   return (
     <div className="sb-heist">
       <ol className="sb-steps">{HEIST_STEPS.map((s, i) => <li key={s} className={i < at ? "is-done" : i === at ? "is-at" : ""}><i>{i + 1}</i>{HEIST_STEP[s]}</li>)}</ol>
@@ -22,22 +23,22 @@ export function HeistBoard({ v, onDone }: { v: HeistView; onDone(): void }): Rea
         <h3 className="sb-h">{open && !chosen ? "Ways in" : "Your way in"}</h3>
         <div className="sb-way-list">
           {v.approaches.filter((a) => open || !chosen || a.chosen).map((a, i) => (
-            <button key={a.id} type="button" className={`sb-way${a.chosen ? " is-on" : ""}`} {...navAttr} aria-pressed={a.chosen} aria-disabled={v.step !== "choose"}
-              {...(i === 0 && v.step === "choose" ? { "data-gx-autofocus": "" } : {})}
+            <button key={a.id} type="button" className={`sb-way${a.chosen ? " is-on" : ""}`} {...navAttr} aria-pressed={a.chosen} aria-disabled={!a.can}
+              {...(i === first ? { "data-gx-autofocus": "" } : {})}
               onClick={() => {
-                if (v.step !== "choose") return;
+                if (!a.can) return;
                 sound("ui_select");
                 send({ type: "approach", id: a.id });
                 onDone();
               }}>
               <span className="sb-way-n gk-num">{String.fromCharCode(65 + i)}</span>
-              <span><b>{a.name}</b><small>{a.desc}</small></span>
+              <span><b>{a.name}</b><small>{a.desc}</small>{a.needs ? <small className="sb-needs">You need the {a.needs}.</small> : null}</span>
               {a.chosen ? <Icon name="check" /> : null}
             </button>
           ))}
         </div>
-        {v.step === "scout" ? <p className="sb-note">You choose when you have looked around.</p> : null}
-        {v.trouble ? <p className="sb-note is-bad">It has gone wrong. Get out.</p> : null}
+        {open && !chosen ? <p className="sb-note">{first < 0 ? "You cannot choose from here." : "When you choose one, the others are shut."}</p> : null}
+        {v.trouble ? <p className="sb-note is-bad">The alarm is up, so get out.</p> : null}
       </section>
       <section className="sb-intel">
         <h3 className="sb-h">What you know</h3>
@@ -55,10 +56,11 @@ export function HeistBoard({ v, onDone }: { v: HeistView; onDone(): void }): Rea
 
 const MOMENT_WORD = { ahead: "Still to come", saved: "You stopped it", happened: "It happened" } as const;
 
-export function ClockBoard({ v }: { v: ClockView }): ReactElement {
+export function ClockBoard({ v, onDone }: { v: ClockView; onDone(): void }): ReactElement {
+  const { send, sound } = useHud();
   return (
     <div className="sb-clock">
-      <div className="sb-clock-top"><b className="gk-num">{formatTime(clockLeft(v))}</b><span>{v.what}</span></div>
+      <div className="sb-clock-top"><b className="gk-num">{formatTime(clockLeft(v))}</b><span>{v.what}{v.mode === "loop" ? <small> Day {v.round}</small> : null}</span></div>
       <MomentLine v={v} />
       <ol className="sb-moments">
         {[...v.moments].sort((a, b) => a.at - b.at).map((m) => (
@@ -69,6 +71,7 @@ export function ClockBoard({ v }: { v: ClockView }): ReactElement {
           </li>
         ))}
       </ol>
+      {v.mode === "loop" ? <button type="button" className="gx-btn" {...navAttr} onClick={() => { sound("ui_select"); send({ type: "begin_round" }); onDone(); }}>Start the day again</button> : null}
     </div>
   );
 }
@@ -88,7 +91,7 @@ function placeIn(host: HTMLElement, selector: string): { x: number; y: number; w
 }
 
 export function CaseBoard({ v, onDone }: { v: CaseView; onDone(): void }): ReactElement {
-  const { send, sound } = useHud();
+  const { send, sound, spec } = useHud();
   const [who, setWho] = useState(v.named);
   const [sure, setSure] = useState(false);
   const host = useRef<HTMLDivElement>(null);
@@ -96,6 +99,8 @@ export function CaseBoard({ v, onDone }: { v: CaseView; onDone(): void }): React
   const suspect = v.suspects.find((s) => s.npc === who);
   const nameOf = (npc: string) => v.suspects.find((s) => s.npc === npc)?.name ?? humanize(npc);
   const short = cluesShort(v);
+  const hearer = spec.shape?.kind === "case" ? spec.shape.hearer : "";
+  const told = spec.npcs.find((n) => n.id === hearer)?.name;
   useLayoutEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -153,6 +158,7 @@ export function CaseBoard({ v, onDone }: { v: CaseView; onDone(): void }): React
       <div className="sb-accuse">
         {v.named ? <p>You named {nameOf(v.named)}.</p>
           : !v.ready ? <p>{short ? `Find ${short} more ${short === 1 ? "clue" : "clues"} before you name somebody.` : "You cannot name anybody yet."}</p>
+          : !v.here ? <p>{told ? `Go to ${told} and say who did it.` : "Go and say who did it."}</p>
           : !suspect ? <p>Pick the person you think did it.</p>
           : !sure ? <button type="button" className="gx-btn" {...navAttr} onClick={() => { sound("ui_select"); setSure(true); }}>Name {suspect.name}</button>
           : (
@@ -168,9 +174,11 @@ export function CaseBoard({ v, onDone }: { v: CaseView; onDone(): void }): React
 }
 
 export function HoldBoard({ v, onDone }: { v: HoldView; onDone(): void }): ReactElement {
-  const { send, sound } = useHud();
+  const { send, sound, spec } = useHud();
   const f = heartFill(v);
-  const xs = v.pads.map((p) => p.x), ys = v.pads.map((p) => p.y);
+  const spots = [...v.pads, ...v.from];
+  const xs = spots.map((p) => p.x), ys = spots.map((p) => p.y);
+  const foe = (id: string) => spec.enemies.find((e) => e.id === id)?.name ?? humanize(id);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const names = new Map(v.menu.map((m) => [m.build, m.name]));
   const place = (n: number, a: number, b: number) => (b - a < 0.5 ? 50 : 8 + ((n - a) / (b - a)) * 84);
@@ -181,7 +189,9 @@ export function HoldBoard({ v, onDone }: { v: HoldView; onDone(): void }): React
         <span className="sh-heart" role="img" aria-label={`Heart ${Math.round(f * 100)} percent`}><i style={{ width: `${f * 100}%` }} /></span>
         <span><b className="gk-num">{v.material}</b> to build with</span>
       </div>
+      {v.coming.length ? <p className="sb-coming">{v.state === "build" ? "Next" : "Now"}: {v.coming.map((c) => `${c.n} × ${foe(c.ref)}`).join(", ")}</p> : null}
       <div className="sb-pads" aria-label="Places to build">
+        {v.from.map((p, i) => <span key={`from:${i}`} className="sb-from" style={{ left: `${place(p.x, x0, x1)}%`, top: `${place(p.y, y0, y1)}%` }}><Icon name="crit" /><small>They come from here</small></span>)}
         {v.pads.map((p) => (
           <span key={p.id} className={`sb-pad${p.built ? " is-built" : ""}${p.id === v.at ? " is-at" : ""}`} style={{ left: `${place(p.x, x0, x1)}%`, top: `${place(p.y, y0, y1)}%` }}>
             <i style={{ ["--h" as string]: p.built ? Math.max(0, Math.min(1, p.hp)).toFixed(2) : "0" }} /><small>{p.built ? names.get(p.built) ?? humanize(p.built) : "Empty"}</small>

@@ -67,7 +67,7 @@ export const PLACE_LAYOUTS: Readonly<Record<HudPlace, PlaceLayouts>> = {
   rim: {
     open: { tl: ["shape", "money", "wanted"], tc: ["objective", "compass", ...NEWS], tr: ["counters", "clock", "xp"], ml: ["health"], mr: ["power", "toasts"], bl: ["map"], bc: [...TALK, "vehicle"], br: ["weapon", "abilities"] },
     flat: { tl: ["shape"], tc: ["objective", ...NEWS], tr: ["counters", "xp"], ml: ["health"], mr: ["power", "toasts"], bc: [...TALK], br: ["abilities"] },
-    openTouch: { tl: ["health", "map"], tc: ["objective", "shape", ...ABOVE], tr: ["menu", "power", "wanted", "money", "weapon", "vehicle"] },
+    openTouch: { tl: ["health", "shape", "map"], tc: ["objective", ...ABOVE], tr: ["menu", "power", "wanted", "money", "weapon", "vehicle"] },
     flatTouch: { tl: ["health", "shape", "xp"], tc: ["objective", ...ABOVE], tr: ["menu", "power", "counters"] },
   },
 };

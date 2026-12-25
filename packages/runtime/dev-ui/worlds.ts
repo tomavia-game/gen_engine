@@ -166,7 +166,9 @@ export function powerView(w: World): PowerView {
 
 const ref = (i: number) => (i === 0 ? "old_tamsin" : `p${i + 1}`);
 
-export function shapeView(w: World, kind: ShapeView["kind"], extra?: Extra): ShapeView {
+const foesOf = (spec: Pick<GameSpec, "enemies">): string[] => spec.enemies.map((e) => e.id);
+
+export function shapeView(w: World, kind: ShapeView["kind"], foes: readonly string[], extra?: Extra): ShapeView {
   switch (kind) {
     case "heist": {
       const job = extra === "job";
@@ -179,21 +181,21 @@ export function shapeView(w: World, kind: ShapeView["kind"], extra?: Extra): Sha
           { id: "keys", name: "Keys", desc: "Cole keeps them on his belt.", found: false },
         ],
         approaches: [
-          { id: "shaft", name: "Up the lift shaft", desc: "Quiet and slow. No guards, a long fall.", chosen: job },
-          { id: "front", name: "Through the front door", desc: "Priya lets you in. She will be the first one they ask.", chosen: false },
-          { id: "roof", name: "Down from the roof", desc: "Fast. The alarm starts when the glass breaks.", chosen: false },
+          { id: "shaft", name: "Up the lift shaft", desc: "Quiet and slow. No guards, a long fall.", chosen: job, open: job, can: !job, needs: "" },
+          { id: "front", name: "Through the front door", desc: "Priya lets you in. She will be the first one they ask.", chosen: false, open: false, can: !job, needs: "" },
+          { id: "roof", name: "Down from the roof", desc: "Fast. The alarm starts when the glass breaks.", chosen: false, open: false, can: false, needs: "Glass cutter" },
         ],
       };
     }
     case "clock":
       return {
-        kind, what: w.id === "submarine" ? "Until the hull gives" : w.id === "racers" ? "Until the bridges close" : "Until the message ends", t: 212, of: 360, round: 1,
+        kind, what: w.id === "submarine" ? "Until the hull gives" : w.id === "racers" ? "Until the bridges close" : "Until the message ends", t: 212, of: 360, round: 1, mode: "once",
         next: { id: "b", name: w.id === "racers" ? "Radio Hill closes" : w.id === "station" ? "The antenna turns" : "The stern floods", in: 34 },
         moments: [
-          { id: "a", name: w.id === "racers" ? "The printers are arrested" : w.id === "station" ? "Baum opens the airlock" : "Tomas runs out of air", at: 3, state: "saved" },
-          { id: "c", name: w.id === "racers" ? "The market burns" : w.id === "station" ? "The lights go out" : "The lights fail", at: 5, state: "happened" },
-          { id: "b", name: w.id === "racers" ? "Radio Hill closes" : w.id === "station" ? "The antenna turns" : "The stern floods", at: 6.8, state: "ahead" },
-          { id: "d", name: w.id === "racers" ? "The last bridge lifts" : w.id === "station" ? "The message ends" : "The hull gives", at: 10, state: "ahead" },
+          { id: "a", name: w.id === "racers" ? "The printers are arrested" : w.id === "station" ? "Baum opens the airlock" : "Tomas runs out of air", at: 108, state: "saved" },
+          { id: "c", name: w.id === "racers" ? "The market burns" : w.id === "station" ? "The lights go out" : "The lights fail", at: 180, state: "happened" },
+          { id: "b", name: w.id === "racers" ? "Radio Hill closes" : w.id === "station" ? "The antenna turns" : "The stern floods", at: 246, state: "ahead" },
+          { id: "d", name: w.id === "racers" ? "The last bridge lifts" : w.id === "station" ? "The message ends" : "The hull gives", at: 360, state: "ahead" },
         ],
       };
     case "case": {
@@ -207,12 +209,15 @@ export function shapeView(w: World, kind: ShapeView["kind"], extra?: Extra): Sha
           { id: "note", name: "A torn page", text: "Harrow's initials next to a sum Pell could never pay.", points: ref(1), clears: [] },
           { id: "ring", name: "The ring", text: "Pawned the day before he died, by his wife.", points: "", clears: [ref(2)] },
         ],
-      } as ShapeView;
+        here: true,
+      };
     }
     case "hold":
       return {
         kind, round: 2, of: 5, state: extra === "attack" ? "attack" : "build", left: extra === "attack" ? 11 : 14, heart: { hp: extra === "attack" ? 90 : 320, maxHp: 400, entity: 20 }, material: 45,
         at: extra === "build" ? "p_b" : "",
+        coming: foes.slice(0, 2).map((ref, i) => ({ ref, n: i ? 2 : 6 })),
+        from: [{ x: 30, y: 10 }, { x: 12, y: 2 }],
         pads: [
           { id: "p_a", x: 10, y: 6, built: "gate", hp: 0.8 }, { id: "p_b", x: 18, y: 10, built: "", hp: 0 }, { id: "p_c", x: 25, y: 5, built: "spikes", hp: 0.3 }, { id: "p_d", x: 14, y: 15, built: "", hp: 0 },
         ],
@@ -228,7 +233,7 @@ export function shapeView(w: World, kind: ShapeView["kind"], extra?: Extra): Sha
 const REGARDS: Omit<RegardView, "npc">[] = [
   { n: 2, regard: "loyal", because: "You came back for them.", gone: false },
   { n: -2, regard: "hates", because: "You took what was not yours.", gone: false },
-  { n: 1, regard: "warm", because: "You kept your word.", gone: false },
+  { n: 1, regard: "warm", because: "You kept your word to the family.", gone: false },
   { n: -1, regard: "cold", because: "You broke a promise.", gone: true },
 ];
 
@@ -281,7 +286,7 @@ export function dressSetup(setup: ScenarioSetup, w: World, scenarioName: string)
     return e;
   });
   if (scenarioName !== "title" && scenarioName !== "intro") state.power = powerView(w);
-  if (w.shape && scenarioName === "playing") state.shape = shapeView(w, w.shape, w.shape === "heist" ? "job" : undefined);
+  if (w.shape && scenarioName === "playing") state.shape = shapeView(w, w.shape, foesOf(spec), w.shape === "heist" ? "job" : undefined);
   return { ...setup, spec, state, events };
 }
 
@@ -292,12 +297,12 @@ export function withExtra(setup: ScenarioSetup, w: World, extra: Extra): Scenari
   switch (extra) {
     case "power": state.power = { ...powerView(w), on: true }; break;
     case "beat": state.power = { ...powerView(w), use: "beat", limit: "cooldown", beatIn: 0.12, beatEvery: 2, second: { power: "world_swap" } }; break;
-    case "heist": case "clock": case "case": case "hold": state.shape = shapeView(w, extra, extra); break;
-    case "job": state.shape = shapeView(w, "heist", extra); break;
-    case "attack": case "build": state.shape = shapeView(w, "hold", extra); break;
+    case "heist": case "clock": case "case": case "hold": state.shape = shapeView(w, extra, foesOf(spec), extra); break;
+    case "job": state.shape = shapeView(w, "heist", foesOf(spec), extra); break;
+    case "attack": case "build": state.shape = shapeView(w, "hold", foesOf(spec), extra); break;
     case "ending": state.mode = "won"; state.ending = w.ending; break;
     case "regard": state.regard = peopleView(w); break;
-    case "remember": events.push({ t: "remember", npc: ref(0), name: w.people[0]!.name, n: 1, because: "You kept your word." }); break;
+    case "remember": events.push({ t: "remember", npc: ref(0), name: w.people[0]!.name, n: 1, because: "You kept your word to the family." }); break;
     case "scar": events.length = 0; events.push({ t: "scar", id: "s", region: spec.start, kind: "burned", text: "It has burned down." }); break;
   }
   if (extra !== "power" && extra !== "beat" && extra !== "regard" && !spec.signature) spec = { ...spec };

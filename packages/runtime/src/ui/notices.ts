@@ -1,4 +1,4 @@
-import { ABILITIES, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
+import { ABILITIES, SCAR_STATES, regardOf, type GameSpec, type Regard, type ScarKind, type SimEvent, type SimState } from "@gen/spec";
 
 export type Lane = "major" | "minor" | "hint" | "quest" | "bark";
 
@@ -53,22 +53,29 @@ const LANE_IDS = Object.keys(LANES) as Lane[];
 
 export const BRIEFING_MS = 9000;
 const BRIEFING_COVERS_MS = 2000;
+const FEELS: Record<Regard, string> = { hates: "hates you", cold: "does not trust you", even: "has no quarrel with you", warm: "likes you", loyal: "is on your side" };
 
 type ShapeNews = Extract<SimEvent, { t: "shape" }>["what"];
 
-export const SHAPE_NOTICE: Readonly<Record<ShapeNews, { lane: "major" | "minor"; sub?: string; tone: NonNullable<NoticeInput["tone"]>; once?: boolean }>> = {
-  intel: { lane: "minor", sub: "You learned something", tone: "good" },
-  approach: { lane: "major", sub: "Your way in", tone: "ability" },
-  trouble: { lane: "major", tone: "boss", once: true },
-  moment: { lane: "major", sub: "It happened", tone: "boss" },
-  saved: { lane: "major", sub: "You stopped it", tone: "good" },
+export const SHAPE_NOTICE: Readonly<Record<ShapeNews, { lane: "major" | "minor"; title?: string; named?: boolean; tone: NonNullable<NoticeInput["tone"]>; once?: boolean }>> = {
+  intel: { lane: "minor", tone: "good" },
+  approach: { lane: "major", title: "Your way in", tone: "ability" },
+  trouble: { lane: "major", title: "Trouble", tone: "boss", once: true },
+  moment: { lane: "major", named: true, tone: "boss" },
+  saved: { lane: "major", title: "In time", tone: "good" },
   round: { lane: "major", tone: "wave", once: true },
-  clue: { lane: "minor", sub: "New clue", tone: "good" },
-  accused: { lane: "major", tone: "default" },
-  raised: { lane: "minor", sub: "Built", tone: "good" },
-  razed: { lane: "minor", sub: "Destroyed", tone: "boss" },
+  clue: { lane: "minor", named: true, tone: "good" },
+  accused: { lane: "major", title: "You named somebody", tone: "default" },
+  raised: { lane: "minor", tone: "good" },
+  razed: { lane: "minor", tone: "boss" },
   heart: { lane: "minor", tone: "boss", once: true },
 };
+
+function shapeName(spec: GameSpec, id: string): string {
+  const s = spec.shape;
+  const list = s?.kind === "clock" ? s.moments : s?.kind === "case" ? s.clues : [];
+  return list.find((x) => x.id === id)?.name ?? "";
+}
 
 export const humanize = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -401,6 +408,15 @@ export class Notices {
           if (e.state === "start") this.push("major", { title: e.of ? `Wave ${e.n} of ${e.of}` : `Wave ${e.n}`, tone: "wave" });
           else this.push("minor", { title: `Wave ${e.n} cleared`, tone: "good" });
           break;
+        case "remember":
+          this.push("minor", { key: `remember:${e.npc}`, replace: true, title: e.because, sub: `${e.name} ${FEELS[regardOf(e.n)]}`, tone: e.n > 0 ? "good" : "default" });
+          break;
+        case "scar": {
+          const place = spec.regions.find((r) => r.id === e.region)?.name ?? "";
+          const state = SCAR_STATES[e.kind as ScarKind];
+          this.push("major", { key: `scar:${e.id}`, title: place || state, sub: e.text || state });
+          break;
+        }
         case "checkpoint":
           this.push("minor", { key: "checkpoint", title: "Checkpoint reached", tone: "good" });
           break;
@@ -420,16 +436,11 @@ export class Notices {
           this.hurtAt = t;
           this.version++;
           break;
-        case "scar":
-          this.push("major", { key: `scar:${e.id}`, title: spec.regions.find((r) => r.id === e.region)?.name ?? humanize(e.region), sub: e.text || undefined, tone: "boss" });
-          break;
-        case "remember":
-          this.push("minor", { key: `remember:${e.npc}`, title: `${e.name || humanize(e.npc)} will remember that`, sub: e.because || undefined, tone: e.n > 0 ? "good" : "default" });
-          break;
         case "shape": {
           const said = SHAPE_NOTICE[e.what];
-          const title = e.text || humanize(e.id);
-          if (title) this.push(said.lane, { key: said.once ? `shape:${e.what}` : `shape:${e.what}:${e.id}`, title, ...(said.sub ? { sub: said.sub } : {}), tone: said.tone });
+          const title = said.title ?? (said.named ? shapeName(spec, e.id) : "");
+          const text = e.what === "clue" && title ? "New clue" : e.text;
+          if (title || text) this.push(said.lane, { key: said.once ? `shape:${e.what}` : `shape:${e.what}:${e.id}`, title: title || text, ...(title && text ? { sub: text } : {}), tone: said.tone });
           break;
         }
         case "end":

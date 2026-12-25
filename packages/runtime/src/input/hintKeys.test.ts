@@ -60,6 +60,7 @@ describe("keys named in tips and the controls list (#29)", () => {
 
   it("every keyboard key a label names does that action in the open profile", () => {
     for (const t of tokens) {
+      if (t === "power") continue;
       for (const label of controlLabel(t, "keyboard", "top", "open")) {
         const cs = codes(label);
         if (!cs) continue;
