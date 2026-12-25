@@ -1,4 +1,9 @@
 import * as THREE from "three";
+import type { ArtFamily } from "@gen/spec";
+import type { Tones } from "@gen/design";
+import { DRAWN_GRADE_GLSL } from "../drawn/grade";
+
+const FAMILY: Partial<Record<ArtFamily, number>> = { grit: 1, ink: 2, minimal: 3 };
 
 const VERT = `
 varying vec2 vUv;
@@ -15,10 +20,14 @@ uniform vec3 uFlash;
 uniform float uFlashAmt, uFade;
 uniform float uPost;
 varying vec2 vUv;
+uniform sampler2D uDepth;
+uniform float uFam, uFarA, uTime, uGrain, uLine, uReach;
+uniform vec3 uInk, uPaper;
 vec3 toSRGB(vec3 c) {
   c = max(c, 0.0);
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
+${DRAWN_GRADE_GLSL}
 void main() {
   vec3 c = texture2D(uScene, vUv).rgb;
   if (uPost > 0.5) {
@@ -43,6 +52,7 @@ void main() {
     c = mix(vec3(l), c, uSat);
     c = (c - 0.5) * uCon + 0.5;
     c = mix(c, c + uShadow * 0.12, 1.0 - smoothstep(0.0, 0.45, l));
+    if (uFam > 0.5) c = drawnGrade(c, vUv);
     vec2 q = vUv - 0.5;
     c *= 1.0 - uVignette * smoothstep(0.35, 0.85, length(q * vec2(1.1, 1.0)));
   } else {
@@ -82,6 +92,15 @@ export class Post3 {
         uFlashAmt: { value: 0 },
         uFade: { value: 0 },
         uPost: { value: high ? 1 : 0 },
+        uDepth: { value: null },
+        uFam: { value: 0 },
+        uFarA: { value: 1 },
+        uTime: { value: 0 },
+        uGrain: { value: 2 },
+        uLine: { value: 2 },
+        uReach: { value: 60 },
+        uInk: { value: new THREE.Color(0, 0, 0) },
+        uPaper: { value: new THREE.Color(1, 1, 1) },
       },
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
@@ -89,11 +108,25 @@ export class Post3 {
     this.scene.add(this.quad);
   }
 
+  private family: ArtFamily | null = null;
+
+  setFamily(family: ArtFamily, t: Tones): void {
+    this.family = family;
+    const u = this.mat.uniforms;
+    u.uFam!.value = FAMILY[family] ?? 0;
+    u.uBlur!.value = 0;
+    u.uGrain!.value = t.grain;
+    u.uLine!.value = t.line;
+    (u.uInk!.value as THREE.Color).setStyle(t.dark, THREE.LinearSRGBColorSpace);
+    (u.uPaper!.value as THREE.Color).setStyle(t.light, THREE.LinearSRGBColorSpace);
+  }
+
   resize(w: number, h: number): void {
     if (!this.enabled) return;
     if (!this.rt) {
       this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true });
       this.rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
+      if (this.family) this.rt.depthTexture = new THREE.DepthTexture(w, h);
     } else this.rt.setSize(w, h);
     (this.mat.uniforms.uTexel!.value as THREE.Vector2).set(1 / w, 1 / h).multiplyScalar(Math.max(1, h / 540));
   }
@@ -102,10 +135,12 @@ export class Post3 {
     const u = this.mat.uniforms;
     const over = () => {
       if (!overlay) return;
-      const auto = this.r.autoClear;
+      const auto = this.r.autoClear, gl = this.family && this.enabled ? this.r.getContext() : null;
       this.r.autoClear = false;
-      this.r.clearDepth();
+      if (gl) gl.depthRange(0, 0.01);
+      else this.r.clearDepth();
       this.r.render(overlay.scene, overlay.camera);
+      if (gl) gl.depthRange(0, 1);
       this.r.autoClear = auto;
     };
     if (this.enabled && this.rt) {
@@ -114,6 +149,13 @@ export class Post3 {
       over();
       this.r.setRenderTarget(null);
       u.uScene!.value = this.rt.texture;
+      if (this.family) {
+        const c = cam as THREE.PerspectiveCamera;
+        u.uDepth!.value = this.rt.depthTexture;
+        u.uFarA!.value = c.far / (c.far - c.near);
+        u.uReach!.value = c.near;
+        u.uTime!.value = (u.uTime!.value + 0.61803) % 97;
+      }
       this.r.render(this.scene, this.cam);
       return;
     }

@@ -61,6 +61,18 @@ export function lightPreset(id: string, p: Palette): LightPreset {
   }
 }
 
+const EASE: Record<string, readonly [number, number]> = { grit: [0.34, 0.75], ink: [0.22, 0.6], minimal: [0.45, 0.6] };
+
+export function drawnPreset(p: LightPreset, family: string): LightPreset {
+  const [open, cast] = EASE[family] ?? [0, 1];
+  return { ...p, level: p.level + (1 - p.level) * open, castAmt: p.castAmt * cast, glow: p.glow * (family === "minimal" ? 0.6 : 0.85) };
+}
+
+const fillUp = (ambient: number, color: number): number => {
+  const ch = (s: number) => Math.round((1 - ((ambient >> s) & 255) / 255) * ((color >> s) & 255));
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+};
+
 export class LightLayer {
   readonly overlay: Sprite;
   readonly glow = new Container();
@@ -84,7 +96,7 @@ export class LightLayer {
   }
   private readonly downscale: number;
 
-  constructor(private renderer: Renderer, private tex: SharedTextures, private palette: Palette, lighting: string, quality: "low" | "high") {
+  constructor(private renderer: Renderer, private tex: SharedTextures, private palette: Palette, lighting: string, quality: "low" | "high", private family: string | null = null) {
     this.downscale = quality === "low" ? 0.25 : 0.5;
     this.rt = RenderTexture.create({ width: 64, height: 64, resolution: 1 });
     this.overlay = new Sprite(this.rt);
@@ -92,12 +104,17 @@ export class LightLayer {
     this.bg = new Sprite(tex.white);
     this.root.addChild(this.bg);
     this.glow.blendMode = "add";
-    this.preset = lightPreset(lighting, palette);
+    this.preset = this.read(lighting);
     this.setLighting(lighting);
   }
 
+  private read(id: string): LightPreset {
+    const p = lightPreset(id, this.palette);
+    return this.family ? drawnPreset(p, this.family) : p;
+  }
+
   setLighting(id: string): void {
-    this.preset = this.silhouette ? { level: 0.12, cast: hex(this.palette.shadow), castAmt: 0.6, player: 0, glow: 0.9 } : lightPreset(id, this.palette);
+    this.preset = this.silhouette ? { level: 0.12, cast: hex(this.palette.shadow), castAmt: 0.6, player: 0, glow: 0.9 } : this.read(id);
     this.lightingId = id;
     const pal = this.preset.level < 0.7 ? mix(hex(this.palette.ambient), 0xffffff, 0.5) : hex(this.palette.ambient);
     const base = mul(pal, mix(0xffffff, this.preset.cast, this.preset.castAmt));
@@ -106,9 +123,9 @@ export class LightLayer {
 
   setPreset(preset: LightPreset): void {
     if (this.silhouette) return;
-    this.preset = preset;
+    this.preset = this.family ? drawnPreset(preset, this.family) : preset;
     const pal = preset.level < 0.7 ? mix(hex(this.palette.ambient), 0xffffff, 0.5) : hex(this.palette.ambient);
-    this.ambient = scale(mul(pal, mix(0xffffff, preset.cast, preset.castAmt)), preset.level);
+    this.ambient = scale(mul(pal, mix(0xffffff, this.preset.cast, this.preset.castAmt)), this.preset.level);
   }
 
   get active(): boolean {
@@ -147,7 +164,7 @@ export class LightLayer {
     w.r = r * f;
     this.used++;
     s.visible = true;
-    s.tint = mix(color, 0xffffff, 0.55);
+    s.tint = this.family ? fillUp(this.ambient, mix(color, 0xffffff, 0.5)) : mix(color, 0xffffff, 0.55);
     s.alpha = Math.min(1, intensity);
     if (glow > 0 && this.preset.glow > 0) {
       let g = this.glowPool[this.glowUsed];

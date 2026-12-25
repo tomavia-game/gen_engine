@@ -1,11 +1,15 @@
 import * as THREE from "three";
 import { Tile, type Area, type BuiltWorld, type CameraMode, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
-import { paletteById } from "@gen/design";
+import { drawnFamily } from "../drawn/light";
+import { areaLook, areaPalette, areaTones } from "../drawn/look";
+import { scarScene, scarSmoke, type ScarScene } from "../scars";
+import { scarCover } from "./scars";
+import { makeLibrary } from "../drawn/library";
 import type { Renderer, RendererInit } from "../contracts";
-import { AssetLibrary } from "../assets/library";
-import { biomeLook, isRoom, placeLook } from "../assets/biomes";
+import type { AssetLibrary } from "../assets/library";
+import { isRoom } from "../assets/biomes";
 import { hex, mix } from "../assets/color";
-import { glowCanvas, particleCanvas } from "../assets/procedural";
+import { glowCanvas } from "../assets/procedural";
 import { areaSlotKeys } from "../render2d/Renderer2D";
 import { CardCollector, SEE_PERSON_R, makeShared, personToShow, type SharedUniforms } from "./billboard";
 import { BlobLayer } from "./blobs";
@@ -22,7 +26,7 @@ import { Sky3 } from "./sky";
 import { Sight3 } from "./sight";
 import { Telegraphs3 } from "./telegraphs";
 import { ROOM_H, buildTerrain, type TerrainBuild } from "./terrain";
-import { TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
+import { PCELL, TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
 import { Weather3 } from "./weather";
 import { OpenWorld3D } from "./open/OpenWorld3D";
 import { parkOnLeave, parkedFate } from "./open/park";
@@ -41,6 +45,8 @@ interface AreaScene {
   batches: THREE.Object3D[];
   staticBlobs: BlobLayer;
   lights: StaticLight[];
+  cover?: { dispose(): void };
+  smoke?: (dt: number, x: number, y: number) => void;
 }
 
 const DARKNESS: Record<string, number> = { day: 0, dusk: 0.15, interior: 0.3, eerie: 0.5, night: 0.65, dark: 1 };
@@ -134,18 +140,21 @@ export class Renderer3D implements Renderer {
     init.canvas.addEventListener("webglcontextlost", this.onLost);
     init.canvas.addEventListener("webglcontextrestored", this.onRestored);
 
-    this.lib = new AssetLibrary(init.assets);
+    this.lib = makeLibrary(init.spec, init.assets);
     this.tex = new TexBridge(this.lib, Math.min(8, r.capabilities.getMaxAnisotropy()));
     this.glowTex = this.tex.canvas("glow", () => glowCanvas(128));
     this.blobTex = this.tex.canvas("blob", blobCanvas);
-    const atlas = this.tex.canvas("particles", particleAtlas);
+    const atlas = this.tex.canvas("particles", () => particleAtlas((s) => this.lib.mote(s)));
     this.post = new Post3(r, high);
 
     const start = init.world.areas[init.world.startArea];
     if (!start) throw new Error(`start area ${init.world.startArea} missing`);
-    const palette = paletteById(start.palette);
-    const look = biomeLook(start.biome);
-    this.lighting = new Lighting(palette, start.lighting, this.quality);
+    this.lib.enter(start);
+    const palette = areaPalette(this.spec, start);
+    const look = areaLook(this.spec, { ...start, layout: "" as never });
+    const family = drawnFamily(this.spec);
+    if (family) this.post.setFamily(family, areaTones(this.spec, start));
+    this.lighting = new Lighting(palette, start.lighting, this.quality, family);
     this.particles = new Particles(atlas, high ? 1600 : 500, this.shared);
     this.weatherPs = new Particles(atlas, high ? 1400 : 500, this.shared);
     this.fx = new Fx3(this.particles, palette, look, this.quality);
@@ -173,14 +182,14 @@ export class Renderer3D implements Renderer {
   }
 
   private entEnv(area: Area): EntEnv {
-    const palette = paletteById(area.palette);
+    const palette = areaPalette(this.spec, area);
     return {
       spec: this.spec,
       lib: this.lib,
       tex: this.tex,
       shared: this.shared,
       palette,
-      look: placeLook(area),
+      look: areaLook(this.spec, area),
       biome: area.biome,
       room: isRoom(area),
       fx: this.fx,
@@ -190,7 +199,7 @@ export class Renderer3D implements Renderer {
       blobs: this.blobs,
       quality: this.quality,
       glowTex: this.glowTex,
-      ringTex: this.tex.canvas("ring", () => particleCanvas("ring")),
+      ringTex: this.tex.canvas("ring", () => this.lib.mote("ring")),
       markerTex: this.tex.canvas(`marker:${palette.accent}`, () => markerCanvas(palette.accent)),
       darkness: DARKNESS[area.lighting] ?? 0,
     };
@@ -199,7 +208,9 @@ export class Renderer3D implements Renderer {
   private build(area: Area): void {
     this.teardownArea(area);
     this.tex.gen++;
-    const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, area);
+    const scars = scarScene(this.spec, area, this.world.areas[area.id]);
+    this.lib.scars = scars?.art ?? null;
+    const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, scars?.area ?? area);
     if (area.open) return this.buildOpen(area, ctx);
     const cards = new CardCollector();
     const glows = new CardCollector();
@@ -209,6 +220,8 @@ export class Renderer3D implements Renderer {
     const terrain = buildTerrain(ctx, cards, { room });
     const lights = [...terrain.lights, ...buildDecor(ctx, cards, glows, staticBlobs, this.glowTex)];
     staticBlobs.end();
+    const cover = scars?.ground ? scarCover(scars.ground, area, terrain.tops) : null;
+    if (cover) terrain.group.add(cover.group);
     const batches: THREE.Object3D[] = [
       ...cards.build(this.shared, { lean: 0.4, castShadow: this.quality === "high", seeThru: true }),
       ...glows.build(this.shared, { lean: 1, castShadow: false, seeThru: false, glow: true }),
@@ -217,7 +230,7 @@ export class Renderer3D implements Renderer {
     const sky = area.parent ? null : new Sky3(ctx, this.lighting.preset);
     if (sky) this.scene.add(sky.group);
     this.scene.add(terrain.group, staticBlobs.mesh, ...batches);
-    this.cur = { area, ctx, terrain, sky, batches, staticBlobs, lights };
+    this.cur = { area, ctx, terrain, sky, batches, staticBlobs, lights, ...(cover ? { cover } : {}), ...(scars?.smoke.length ? { smoke: this.smoke(scars.smoke) } : {}) };
     this.lightingId = area.lighting;
     this.applyAtmosphere(ctx);
     this.fx.setScene(ctx.palette, ctx.look);
@@ -236,6 +249,14 @@ export class Renderer3D implements Renderer {
     (u.uShadow!.value as THREE.Color).set(hex(ctx.palette.shadow));
     u.uVignette!.value = this.lighting.preset.night ? 0.45 : 0.28;
     this.needSnap = true;
+  }
+
+  private smoke(spots: ScarScene["smoke"]): (dt: number, x: number, y: number) => void {
+    return scarSmoke(spots, (p) => {
+      const o = this.particles.make();
+      Object.assign(o, { cell: PCELL.smoke, x: p.x, y: p.y + 1.2, z: 0.8, vx: p.drift, vz: 0.9 + p.shade * 0.5, max: p.life, size: p.size, size1: p.size * 3, color: mix(0x4a4440, 0x8f867e, p.shade), alpha: 0.42, alpha1: 0, rot: p.shade * 6, vr: 0.3, add: false });
+      this.particles.emit(o);
+    });
   }
 
   private buildOpen(area: Area, ctx: Ctx3): void {
@@ -366,6 +387,7 @@ export class Renderer3D implements Renderer {
     }
     this.entities.clear();
     const c = this.cur;
+    c.cover?.dispose();
     c.terrain?.dispose();
     c.sky?.dispose();
     let kept = false;
@@ -402,6 +424,7 @@ export class Renderer3D implements Renderer {
       return;
     }
     if (this.parked && parkedFate(this.parked.scene.area.id, area) === "resume") {
+      this.lib.enter(area);
       this.resumeOpen();
       this.lib.retainOnly(areaSlotKeys(this.spec, area));
       this.fadeAmt = Math.min(this.fadeAmt, RESUME_FADE);
@@ -409,9 +432,15 @@ export class Renderer3D implements Renderer {
       return;
     }
     this.fadeTarget = 1;
-    const load = this.lib.preload(areaSlotKeys(this.spec, area));
+    const family = drawnFamily(this.spec);
+    const load = family ? null : this.lib.preload(areaSlotKeys(this.spec, area));
     const t0 = performance.now();
     while (this.fadeAmt < 0.98 && performance.now() - t0 < 400) await new Promise((r) => setTimeout(r, 16));
+    if (family && !this.destroyed && seq === this.areaSeq) {
+      this.lib.enter(area);
+      this.post.setFamily(family, areaTones(this.spec, area));
+      await this.lib.preload(areaSlotKeys(this.spec, area));
+    }
     await load;
     if (this.destroyed || seq !== this.areaSeq) return;
     if (this.parked && parkedFate(this.parked.scene.area.id, area) === "drop") this.dropParked();
@@ -548,6 +577,7 @@ export class Renderer3D implements Renderer {
 
     this.fx.update(dt);
     this.numbers.update(dt);
+    this.cur.smoke?.(animDt, this.cam.fx, this.cam.fy);
     this.particles.update(animDt);
     this.weather.tint = open ? open.fogObj.color.getHex() : null;
     this.weather.update(dt, this.cam.fx, this.cam.fy);

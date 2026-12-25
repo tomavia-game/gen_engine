@@ -5,6 +5,7 @@ import { replaceRetiredFiles } from "../src/assets/retired";
 import { mockOpenState, mockOpenWorld } from "../src/render2d/open";
 import { MOCK_STAGES, mockBlastEvents, mockCrashEvents, mockVehicleStages, type MockStage } from "../src/render2d/open/mock";
 import { addFleshMock, mockFleshEvents } from "../src/render2d/open/flesh2d/mock";
+import { bundled as loadBundle } from "./bundled";
 import { resolveBuildWorld } from "../src/player/deps";
 
 declare global {
@@ -20,7 +21,7 @@ const q = new URLSearchParams(location.search);
 async function main(): Promise<void> {
   const game = q.get("game") ?? "open_saltmarrow";
   const bundled = q.get("bundle")
-    ? ((await (await fetch(`./dist/open3d/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets })
+    ? await loadBundle(q, "")
     : null;
   const spec = bundled?.spec ?? OPEN_FIXTURES[game];
   if (!spec) throw new Error(`no open fixture ${game}`);

@@ -1,5 +1,5 @@
 import { Sprite, type Container } from "pixi.js";
-import type { Area, Decor } from "@gen/spec";
+import { isDrawn, type Area, type Decor } from "@gen/spec";
 import { hex, mix } from "../../assets/color";
 import { hashStr } from "../../assets/hash";
 import { objectArt, propArt } from "../../assets/placeholders";
@@ -128,7 +128,7 @@ export class PropLayer {
     const cat = categoryOf(d.key);
     let force: string | undefined;
     let fallbackKey = `ph:open:${biome}:${cat}:${hashStr(d.key + d.x + d.y) % 4}`;
-    if (cat === "light" && isUrban(biome)) {
+    if (cat === "light" && isUrban(biome) && !isDrawn(ctx.spec)) {
       const lamps = ctx.lib.pool(d.key).filter((a) => /lamp|lantern|street.?light/.test(`${a.id} ${a.name}`.toLowerCase()) && !/sign|arrow|neon|hanging|string|jelly|fish|mushroom|crystal|skull|candle|paper|torch/.test(`${a.id} ${a.name} ${a.tags.join(" ")}`.toLowerCase()));
       force = lamps.length ? lamps[hashStr(`${d.x},${d.y}`) % lamps.length]!.id : "-";
       fallbackKey = "ph:open:streetlamp";

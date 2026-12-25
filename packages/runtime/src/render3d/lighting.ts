@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import type { Palette } from "@gen/design";
+import type { ArtFamily } from "@gen/spec";
+import { drawnPreset3 } from "../drawn/light";
 import { hex, mix, mul, scale } from "../assets/color";
 import { noise1 } from "../assets/hash";
 
@@ -57,7 +59,7 @@ export class Lighting {
   private time = 0;
   readonly keyDir = new THREE.Vector3();
 
-  constructor(private palette: Palette, id: string, readonly quality: "low" | "high") {
+  constructor(private palette: Palette, id: string, readonly quality: "low" | "high", private family: ArtFamily | null = null) {
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
     this.key = new THREE.DirectionalLight(0xffffff, 1);
     this.group.add(this.hemi, this.key, this.key.target);
@@ -80,13 +82,17 @@ export class Lighting {
       this.pool.push(p);
       this.group.add(p);
     }
-    this.preset = preset3(id);
+    this.preset = this.read(id);
     this.set(palette, id);
+  }
+
+  private read(id: string): Preset3 {
+    return this.family ? drawnPreset3(preset3(id), this.family) : preset3(id);
   }
 
   set(palette: Palette, id: string): void {
     this.palette = palette;
-    this.preset = preset3(id);
+    this.preset = this.read(id);
     const p = this.preset;
     const amb = hex(palette.ambient);
     const sky = mix(hex(palette.sky[1]), amb, 0.5);

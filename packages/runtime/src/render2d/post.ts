@@ -2,7 +2,7 @@ import { BlurFilter, Filter, GlProgram, RendererType, Texture, TexturePool, defa
 import type { Palette } from "@gen/design";
 import { hex, rgb, toHsl } from "../assets/color";
 
-export const TREATMENT_MODES: Record<string, number> = { painted: 0, pixel: 1, silhouette: 2, noir: 3, dream: 4, neon: 5 };
+export const TREATMENT_MODES: Record<string, number> = { painted: 0, pixel: 1, silhouette: 2, noir: 3, dream: 4, neon: 5, grit: 6, ink: 7, minimal: 8 };
 
 const fragment = `
 in vec2 vTextureCoord;
@@ -98,6 +98,24 @@ void main() {
     vec3 edgeCol = mix(uAccent, uKey, step(0.5, fract(hsv.x + 0.25)));
     edgeCol = mix(edgeCol, normalize(c + 0.05) * 1.4, 0.4);
     c = c * 0.28 + edgeCol * e * 1.3;
+  } else if (mode == 6) {
+    float lum = luma(c);
+    c = mix(vec3(lum), c, 0.92);
+    c = mix(c, c * 0.7 + uLift * 0.3, (1.0 - smoothstep(0.0, 0.32, lum)) * 0.55);
+    c = mix(c, c * (0.62 + 0.46 * uKey), smoothstep(0.42, 0.95, lum) * 0.5);
+    vec2 cell = floor(screen * uOutputFrame.zw / 1.5);
+    float g = hash(cell + floor(uTime * 12.0) * 17.0) - 0.5;
+    c += g * (0.075 - 0.045 * lum);
+  } else if (mode == 7) {
+    float lum = luma(c);
+    c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
+    vec2 q = screen * uOutputFrame.zw / 5.0;
+    q = vec2(q.x + q.y, q.x - q.y) * 0.7071;
+    float dotr = length(fract(q) - 0.5);
+    float want = 0.52 * (1.0 - smoothstep(0.1, 0.42, lum)) * smoothstep(0.02, 0.1, lum);
+    c *= 1.0 - 0.42 * (1.0 - smoothstep(want - 0.08, want + 0.08, dotr)) * step(0.02, want);
+  } else if (mode == 8) {
+    c = mix(c, c * (0.94 + 0.08 * uKey), 0.5);
   }
 
   // Vignette.
@@ -162,10 +180,10 @@ export class PostFilter extends Filter {
     u.uSat = sat;
     u.uContrast = con;
     u.uLift = v3(hex(p.shadow));
-    u.uLiftAmt = 0.25;
+    u.uLiftAmt = mode >= 6 ? 0 : 0.25;
     u.uAccent = v3(treatmentAccent(p, treatment));
     u.uKey = v3(hex(p.key));
-    u.uVignette = mode === 3 ? 0.75 : mode === 2 ? 0.55 : mode === 4 ? 0.35 : 0.3;
+    u.uVignette = mode === 6 ? 0.62 : mode === 7 ? 0.42 : mode === 8 ? 0.14 : mode === 3 ? 0.75 : mode === 2 ? 0.55 : mode === 4 ? 0.35 : 0.3;
   }
 
   setFlash(color: number, amt: number): void {
@@ -241,6 +259,12 @@ export function bloomFor(treatment: string): [number, number, number] | null {
       return [0.35, 1.1, 10];
     case "silhouette":
       return [0.6, 0.6, 12];
+    case "grit":
+      return [0.74, 0.3, 14];
+    case "ink":
+      return [0.86, 0.22, 8];
+    case "minimal":
+      return [0.84, 0.18, 16];
     case "painted":
       return [0.78, 0.35, 10];
     default:
