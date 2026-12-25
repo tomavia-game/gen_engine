@@ -65,6 +65,17 @@ Movement forgiveness (coyote time, jump buffer, corner correction, ledge snap) o
 - **Side view**: a tall grounded boss harms only within a band a floor jump clears, and a `fan` leaves a gap for a player without a dash or double jump.
 - **Enemies spawn harmless** for `FEEL.enemySpawnTime`.
 
+## The signature power
+
+`spec.signature` gives a game one power (`src/mechanics/power/`) and the places that need it (`src/mechanics/sites/`). Both register through `src/mechanics/register.ts` and do nothing without the field.
+
+- **Framework.** `power/core.ts` reads the Power button, the use, the limit, the price, the second power and the region's twist, and writes `SimState.power`. A power is one file that calls `registerPower` with the `PowerImpl` hooks it needs (`power/types.ts`): `on`, `off`, `tick`, `afterPlayer`, `frozen`, `settle`, `load`, `view`. A `switch` power stays on until it is pressed again; a `pulse` power acts once.
+- **Settling.** A respawn or a new area puts the power at rest (`settle`), so every place a player comes back to is a place they can stand in with the power off. While the power is away from rest inside a site, or gravity is turned, no safe spot is recorded.
+- **Refusal.** A swap, a growth or a turn that would leave the player in a wall or falling into open sky does nothing and sends a `power` event with state `empty`.
+- **Sites.** `area.tiles` holds a site as it is once it is solved. Until then the simulation paints `site.cells` over it and spawns `site.spawns`. Reaching `site.goal` solves it for good, and the way stays open in both directions. Cells and spans that come and go never become a safe spot.
+- **Traps.** `site.traps` are rooms the player can leave only with the power. If it cannot take them out for `SITE_TUNING.trapped` seconds, the site starts again with the player at its entry.
+- **The finale.** Winning is held until the area named `<region>__finale` is passed (`sites/finale.ts`). An escape has a front that eats the floor behind the player and starts again at the current site's entry after a hit; a duel's opponent is shielded except for `DUEL_TUNING.open` seconds after the power is used within reach.
+
 ## Adding an enemy archetype
 
 1. Create `ai/archetypes/<id>.ts` exporting an `Archetype` with `init` and `update`. `ai/archetypes/lobber.ts` is a small model to copy.

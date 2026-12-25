@@ -1,9 +1,9 @@
-import { Tile, type SiteClock } from "@gen/spec";
+import { SITE_TUNING, Tile, type SiteClock } from "@gen/spec";
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { OBJECT_IMPLS, writeObjectCells } from "../../objects";
 
-const SPAN_WARN = 0.6;
+const SPAN_WARN = SITE_TUNING.warn;
 
 const there = (g: Game): number => (g.side ? Tile.Solid : Tile.Empty);
 const away = (g: Game): number => (g.side ? Tile.Empty : Tile.Pit);

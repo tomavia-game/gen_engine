@@ -205,7 +205,7 @@ export function powerBeforePlayer(g: Game): void {
     if (c.signature.use === "strike" && c.d.rest <= 0) fire({ ...c, auto: true }, impl);
   }
   impl.tick?.(c);
-  g.powerAway = c.d.on !== atRest(c, impl);
+  g.powerAway = c.d.on !== atRest(c, impl) && (c.d.power === "gravity_flip" || !!siteAt(g));
 }
 
 export function powerAfterPlayer(g: Game): void {
