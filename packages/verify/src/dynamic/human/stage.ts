@@ -34,6 +34,7 @@ const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.l
 
 export { judgeBoss, steerHumanBoss, triesToMeasure, type HumanBossBalance, type SteerOptions } from "./judge";
 import { judgeBoss, steerHumanBoss, triesToMeasure, type HumanBossBalance, type SteerOptions } from "./judge";
+import { hardSiteIssues } from "../sites/stage";
 
 function bossKeys(spec: GameSpec, ref: string): string[] {
   const a = bossAdds(spec, ref);
@@ -523,6 +524,7 @@ export const humanStage: VerifyStage = {
             issues.push(issue("human.unproven", "", `The clock stopped the whole playthrough as the ${profile.id} profile after ${Math.round(run.result.seconds)} s of play; the fights were measured, the regions and shop prices were not checked for this player.`));
           } else {
             d.person = { bot, run };
+            issues.push(...hardSiteIssues(spec, bot.sites));
             const r = run.result;
             r.profile = profile.id;
             ctx.report.playtests.push(r);

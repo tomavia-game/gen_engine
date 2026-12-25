@@ -30,7 +30,7 @@ import { refreshGuide } from "./guide";
 import { hintText, openingLessons, pumpHints, queueHint } from "./guide/hints";
 import { openBlockAt, openEntity, openInject, openModes, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
 import "./open/register";
-import { mechEntity, mechFrozen, mechInject, mechPostPlayer, mechPrePlayer, mechRestore, mechSync, mechUi, mechWorld, mechanicsOf, type Mechanic } from "./mechanics/systems";
+import { mechEntity, mechEvent, mechFrozen, mechInject, mechPostPlayer, mechPrePlayer, mechRestore, mechSync, mechUi, mechWorld, mechanicsOf, type Mechanic } from "./mechanics/systems";
 import "./mechanics/register";
 import { feelView } from "./handling/arms";
 import { flatStop } from "./handling/flat";
@@ -64,6 +64,11 @@ export class Game implements Sim {
   q: Entity[] = [];
   q2: Entity[] = [];
   q3: Entity[] = [];
+  flipped = false;
+  powerAway = false;
+  loose: ReadonlySet<number> | null = null;
+  seenWithin = 24;
+  calm = false;
 
   constructor(o: SimOptions) {
     this.spec = o.spec;
@@ -203,6 +208,7 @@ export class Game implements Sim {
   emit(ev: SimEvent): void {
     this.events.push(ev);
     if (!COSMETIC[ev.t]) this.d.guideDirty = true;
+    if (this.mechanics.length) mechEvent(this, ev);
   }
 
   has(ability: string): boolean {
@@ -329,6 +335,7 @@ export class Game implements Sim {
     if (this.pressed(Button.Interact)) P.interactBuf = FEEL.inputBuffer;
     const btn = [Button.Attack, Button.Secondary, Button.Special];
     for (let i = 0; i < 3; i++) if (this.pressed(btn[i]!)) this.d.slots[i]!.buf = FEEL.inputBuffer;
+    if (this.spec.signature && this.pressed(Button.Power)) P.powerBuf = FEEL.inputBuffer;
     if (Math.abs(this.input.moveX) > 0.3 || Math.abs(this.input.moveY) > 0.3) P.moved = true;
   }
 
@@ -357,7 +364,7 @@ export class Game implements Sim {
     updateRooms(this);
     this.spatial.rebuild(list);
 
-    for (let i = 0; i < this.platforms.length; i++) updatePlatform(this, this.platforms[i]!);
+    for (let i = 0; i < this.platforms.length; i++) if (!mechFrozen(this, this.platforms[i]!)) updatePlatform(this, this.platforms[i]!);
     const driven = openPrePlayer(this);
     mechPrePlayer(this);
     if (!driven) updatePlayer(this);

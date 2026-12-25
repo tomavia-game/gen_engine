@@ -1,4 +1,4 @@
-import type { GameSpec, Injection, UiCommand } from "@gen/spec";
+import type { GameSpec, GuideView, Injection, SimEvent, UiCommand } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 
@@ -17,6 +17,9 @@ export interface Mechanic {
   ui?(g: Game, cmd: UiCommand): boolean;
   inject?(g: Game, inj: Injection): void;
   signal?(g: Game, type: string, ref: string, n: number): void;
+  event?(g: Game, ev: SimEvent): void;
+  holdEnd?(g: Game, result: "won" | "lost", text: string): boolean;
+  guide?(g: Game): GuideView | undefined;
   end?(g: Game, result: "won" | "lost", text: string): string | undefined;
   greet?(g: Game, npc: string): Greeting | undefined;
   price?(g: Game, npc: string, item: string, price: number): number;
@@ -88,6 +91,23 @@ export function mechInject(g: Game, inj: Injection): void {
 
 export function mechSignal(g: Game, type: string, ref: string, n: number): void {
   for (const m of g.mechanics) m.signal?.(g, type, ref, n);
+}
+
+export function mechEvent(g: Game, ev: SimEvent): void {
+  for (const m of g.mechanics) m.event?.(g, ev);
+}
+
+export function mechHoldEnd(g: Game, result: "won" | "lost", text: string): boolean {
+  for (const m of g.mechanics) if (m.holdEnd?.(g, result, text)) return true;
+  return false;
+}
+
+export function mechGuide(g: Game): GuideView | undefined {
+  for (const m of g.mechanics) {
+    const own = m.guide?.(g);
+    if (own) return own;
+  }
+  return undefined;
 }
 
 export function mechEnd(g: Game, result: "won" | "lost", text: string): string {

@@ -15,7 +15,25 @@ interface Case {
 const E: FixtureName = "side_emberwake";
 const L: FixtureName = "top_lanternfox";
 
+const signed = (s: GameSpec, more: Partial<NonNullable<GameSpec["signature"]>>): void => {
+  s.signature = { name: "The Turn", rule: "", lesson: "", power: "time_stop", use: "tap", limit: "free", strength: 3, price: "none", twists: [], finale: "mastery", ...more };
+};
+
 const cases: Case[] = [
+  {
+    name: "a signature power that does not work in the game's view", fixture: L,
+    mutate: (s) => signed(s, { power: "gravity_flip" }),
+    want: [{ code: "signature.misfit", path: "signature.power", severity: "error" }],
+  },
+  {
+    name: "a recall with a meter, and a twist in a region the game does not have", fixture: E,
+    mutate: (s) => signed(s, { power: "recall", limit: "meter", twists: [{ region: "nowhere", twist: "faster" }] }),
+    want: [
+      { code: "signature.misfit", path: "signature.limit", fixed: true },
+      { code: "signature.region", path: "signature.twists[0]", fixed: true },
+    ],
+    after: (spec) => expect([spec.signature!.limit, spec.signature!.twists.length]).toEqual(["free", 0]),
+  },
   {
     name: "dialogue and a quest description that quote a count the quest does not ask", fixture: E,
     mutate: (s) => {
@@ -1096,6 +1114,7 @@ describe("mutation suite", () => {
       "text.condition_unkept", "text.stray_item", "text.stray_place",
       "visual.state_uncovered",
       "stealth.nothing_to_pass",
+      "signature.floor", "signature.finale", "signature.bypass", "signature.hard",
       "regard.forced_theft", "scar.open_world",
       ...Object.keys(CODES).filter((k) => k === "text.wrong_direction" || k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),

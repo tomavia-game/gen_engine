@@ -117,7 +117,7 @@ const over = (area: Area, s: Sketch): Area => {
 
 export function scarArea(area: Area, spec: GameSpec, seed: number): void {
   const list = (spec.scars ?? []).filter((x) => x.region === area.regionId);
-  if (!list.length) return;
+  if (!list.length || area.sites?.some((x) => x.role === "finale")) return;
   area.scars = {};
   const top = area.view === "top";
   const taken = protectedCells(area);

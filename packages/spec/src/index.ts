@@ -26,6 +26,7 @@ export * from "./feel";
 export * from "./feel2d";
 export * from "./textStyle";
 export * from "./signature";
+export * from "./signatureTuning";
 export * from "./shape";
 export * from "./shapeTuning";
 export * from "./shapePlan";
