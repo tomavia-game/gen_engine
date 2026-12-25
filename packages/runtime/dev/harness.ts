@@ -1,4 +1,6 @@
+import { drawnArt } from "./drawnArt";
 import { FIXTURES } from "@gen/spec/fixtures";
+import { scarredFor } from "./scarred";
 import type { Area, BuiltWorld, GameSpec, ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
 import { replaceRetiredFiles } from "../src/assets/retired";
@@ -64,7 +66,7 @@ async function main(): Promise<void> {
   const area = world.areas[world.startArea]!;
   (window as unknown as { __world: unknown }).__world = world;
   const base: GameSpec = bundle ? bundle.spec : real ? FIXTURES[game]! : area.view === "side" ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!;
-  const spec: GameSpec = { ...base, look: { ...base.look, treatment: (q.get("treatment") ?? base.look.treatment) as GameSpec["look"]["treatment"] } };
+  const spec: GameSpec = { ...base, look: { ...base.look, treatment: (q.get("treatment") ?? base.look.treatment) as GameSpec["look"]["treatment"], ...drawnArt(q) } };
   const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle ? bundle.assets : spikeAssets("/library/");
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   if (q.get("floorfix") === "0") FLOOR_FIX.on = false;
@@ -82,6 +84,8 @@ async function main(): Promise<void> {
   for (const f of (q.get("off") ?? "").split(",")) if (f) r.debugOff.add(f);
   if (r.debugOff.size) r.setTreatment(spec.look.treatment);
   await r.init({ canvas, spec, world, assets: replaceRetiredFiles(assets), quality: (q.get("quality") as "high" | "low") ?? "high" });
+  const scarred = scarredFor(area, q);
+  if (scarred) await r.setArea(scarred);
   let sim: Driver;
   if (realSim) {
     const createSim = resolveCreateSim();

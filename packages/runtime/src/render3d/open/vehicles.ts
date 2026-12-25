@@ -101,6 +101,8 @@ export class Vehicles3 {
   }
 
   ownColor = 0x7dd3fc;
+  shapeOf: ((kind: string, color: number, siren: boolean, rider: boolean) => THREE.BufferGeometry) | null = null;
+  paint: (color: number) => number = (c) => c;
   private ownPulse = new Map<number, number>();
 
   shape(id: number): { x: number; y: number; dir: number; kind: string; len: number; wid: number; speed: number } | null {
@@ -131,15 +133,15 @@ export class Vehicles3 {
   private geometry(kind: string, color: number, siren: boolean, rider: boolean): THREE.BufferGeometry {
     const k = `${kind}|${color}|${siren}|${rider}`;
     let g = this.geos.get(k);
-    if (!g) this.geos.set(k, (g = buildVehicleGeometry(kind, color, siren, rider)));
+    if (!g) this.geos.set(k, (g = this.shapeOf ? this.shapeOf(kind, color, siren, rider) : buildVehicleGeometry(kind, color, siren, rider)));
     return g;
   }
 
   private colorOf(def: Vehicle | undefined, id: number): number {
     const c = def ? tagColor(def.look.tags) : null;
-    if (c !== null) return c;
+    if (c !== null) return this.paint(c);
     const paints = [0xc8352e, 0x3a6ac8, 0xe8c23a, 0xeeeeea, 0x26262c, 0x4a9a4a, 0x9aa0a8, 0xe8782a];
-    return paints[id % paints.length]!;
+    return this.paint(paints[id % paints.length]!);
   }
 
   private ensure(e: EntityView, tick: number): Car {

@@ -16,3 +16,4 @@ export * from "./voices";
 export * from "./variety";
 export * from "./contrast";
 export * from "./hudDesign";
+export * from "./drawing";

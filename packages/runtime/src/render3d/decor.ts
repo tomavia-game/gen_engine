@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { hex, mix } from "../assets/color";
+import { decorTint, multiply, scarKey } from "../scars/art";
 import { hashStr } from "../assets/hash";
 import { objectArt, propArt } from "../assets/placeholders";
 import { categoryOf } from "../render2d/decor";
@@ -13,6 +14,7 @@ const FOLIAGE = /tree|bush|fern|grass|vine|leaf|leaves|reed|flower|plant|palm|ke
 export function buildDecor(ctx: Ctx3, cards: CardCollector, glows: CardCollector, blobs: BlobLayer, glowTex: THREE.Texture): StaticLight[] {
   const lights: StaticLight[] = [];
   const haze = col(ctx.palette.haze);
+  const scarTint = decorTint(ctx.area);
   const white = new THREE.Color(1, 1, 1);
   for (const d of ctx.area.decor) {
     const cat = categoryOf(d.key);
@@ -25,7 +27,7 @@ export function buildDecor(ctx: Ctx3, cards: CardCollector, glows: CardCollector
     if (!f) continue;
     const h = v.tiles * v.scale * (d.scale || 1);
     const w = (h * f.w) / f.h;
-    let c = col(v.tint);
+    let c = col(scarTint !== 0xffffff && !scarKey(d.key, ctx.area.scarred ?? [], ctx.area.biome) ? multiply(v.tint, scarTint) : v.tint);
     if (d.layer === "far") c = c.clone().lerp(haze, 0.45);
     const sway = d.sway || FOLIAGE.test(d.key) ? (cat === "tall" ? 0.012 : 0.03) : 0;
     const z = cat === "hanging" ? 0.6 : 0;

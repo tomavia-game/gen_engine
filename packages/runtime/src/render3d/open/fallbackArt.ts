@@ -106,7 +106,7 @@ export function zebraCanvas(size: number): HTMLCanvasElement {
   return c;
 }
 
-type FacadeStyle = "brick" | "stucco" | "concrete" | "glass" | "metal" | "timber" | "shopfront" | "stone" | "planks";
+export type FacadeStyle = "brick" | "stucco" | "concrete" | "glass" | "metal" | "timber" | "shopfront" | "stone" | "planks";
 
 export function facadeStyles(biome: string): FacadeStyle[] {
   switch (biome) {
@@ -148,6 +148,8 @@ const WALLS: Record<FacadeStyle, number[]> = {
   stone: [0x8a8a72, 0x7e8468, 0x96907a],
   planks: [0x7a5a3a, 0x86643f, 0x6e5238],
 };
+
+export const facadeWalls = (style: FacadeStyle): readonly number[] => WALLS[style];
 
 export function facadeCanvas(w: number, h: number, biome: string, variant: number, seed: string): HTMLCanvasElement {
   const styles = facadeStyles(biome);

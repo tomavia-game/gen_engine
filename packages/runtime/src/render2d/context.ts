@@ -1,9 +1,10 @@
 import { Texture, type Renderer } from "pixi.js";
 import type { Area, GameSpec } from "@gen/spec";
-import { paletteById, type Palette } from "@gen/design";
+import type { Palette } from "@gen/design";
 import { AssetLibrary } from "../assets/library";
-import { placeLook, type BiomeLook } from "../assets/biomes";
-import { glowCanvas, particleCanvas, shadowCanvas, type ParticleShape } from "../assets/procedural";
+import type { BiomeLook } from "../assets/biomes";
+import { areaLook, areaPalette } from "../drawn/look";
+import { glowCanvas, shadowCanvas, type ParticleShape } from "../assets/procedural";
 
 export const T = 64;
 
@@ -18,7 +19,7 @@ export interface SharedTextures {
 export function makeSharedTextures(lib: AssetLibrary): SharedTextures {
   const shapes: ParticleShape[] = ["dot", "spark", "ring", "smoke", "leaf", "petal", "flake", "streak", "star", "slash", "square", "bubble", "shard"];
   const particle = {} as Record<ParticleShape, Texture>;
-  for (const s of shapes) particle[s] = lib.canvasTexture(`particle:${s}`, () => particleCanvas(s));
+  for (const s of shapes) particle[s] = lib.canvasTexture(`particle:${s}`, () => lib.mote(s));
   return {
     glow: lib.canvasTexture("glow", () => glowCanvas(128)),
     glowHard: lib.canvasTexture("glowHard", () => glowCanvas(128, 0.35)),
@@ -48,7 +49,7 @@ export interface SceneCtx {
 }
 
 export function makeSceneCtx(base: Omit<SceneCtx, "area" | "view" | "palette" | "look">, area: Area): SceneCtx {
-  return { ...base, area, view: area.view, palette: paletteById(area.palette), look: placeLook(area) };
+  return { ...base, area, view: area.view, palette: areaPalette(base.spec, area), look: areaLook(base.spec, area) };
 }
 
 export const tileAt = (a: Area, x: number, y: number): number =>

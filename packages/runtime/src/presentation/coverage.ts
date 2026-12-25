@@ -47,8 +47,12 @@ const TAME_SIM = "../../sim/src/open/wild/tame.ts";
 const CITYH = "ui/open/flesh/CityHud.tsx", EXPLH = "ui/open/flesh/ExploreHud.tsx", CLARH = "ui/open/flesh/ClarityHud.tsx";
 
 const FX4 = { r2d: F2, r3d: F3, open3d: F3, open2d: F2 } as const;
-const SOON = G("signature powers, scars and shapes are not drawn yet");
+const SOON = G("signature powers and shapes are not drawn yet");
 const SOON4 = { r2d: SOON, r3d: SOON, open3d: SOON, open2d: SOON } as const;
+const SCAR4 = {
+  r2d: S("scars/index.ts", /scarScene/, "the place is built again with the change on its ground, houses and plants"), r3d: S("scars/index.ts", /scarScene/, "the place is built again with the change on its ground, houses and plants"),
+  open3d: W("an open world has no lasting changes"), open2d: W("an open world has no lasting changes"),
+} as const;
 const NW4 = { r2d: NW, r3d: NW, open3d: NW, open2d: NW } as const;
 
 export const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
@@ -174,7 +178,7 @@ const EVENT_ROWS: Row[] = [
   ev("toast", null, { ...NW4, audio: A, hud: H }),
   ...(["on", "off", "use", "empty", "ready", "beat"] as const).map((x) => ev("power", x, { ...SOON4, audio: A, hud: S("ui/play/Power.tsx", /state\.power/, "the power meter follows state.power") })),
   ev("stuff", null, { ...SOON4, audio: A, hud: IN_WORLD }),
-  ev("scar", null, { ...NW4, audio: A, hud: H }),
+  ev("scar", null, { ...SCAR4, audio: A, hud: H }),
   ev("remember", null, { ...NW4, audio: A, hud: H }),
   ev("shape", null, { ...NW4, audio: A, hud: H }),
   ev("banner", null, { ...NW4, audio: A, hud: H }),
