@@ -26,7 +26,7 @@ function field() {
   const me = { x: 14.5, y: 3.5 };
   const solidAt = (x: number, y: number) => tiles[Math.floor(y) * w + Math.floor(x)] === Tile.Solid;
   const bot = {
-    tick: 0, area: { w, h, tiles, view: "top" }, sim: { solidAt }, me: () => me,
+    tick: 0, area: { w, h, tiles, view: "top" }, sim: { solidAt, state: { entities: [] } }, me: () => me,
     doorSignature: () => "", doorCells: () => new Map(), canPassGate: () => true, canFight: () => false, hasAbility: () => false, reportBlockers: () => {},
   };
   const onSpikes = () => [[-0.2, -0.15], [0.2, -0.15], [-0.2, 0.15], [0.2, 0.15]].some(([ox, oy]) => tiles[Math.floor(me.y + oy!) * w + Math.floor(me.x + ox!)] === Tile.Hazard);

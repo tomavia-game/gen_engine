@@ -197,6 +197,10 @@ export class SiteRunner {
 
   private relocate(s: Site): void {
     const p = this.bot.me();
+    if (s.duel) {
+      this.last = { x: p.x, y: p.y, t: this.bot.tick };
+      return this.go(Math.max(0, s.plan.findIndex((q) => q.do === "strike")));
+    }
     const lever = s.plan.findIndex((q) => q.do === "act" || q.do === "use");
     const pulled = lever >= 0 && s.plan[lever]!.do === "act" && this.thing(s.plan[lever]!.x, s.plan[lever]!.y, "switch")?.anim === "on";
     let best = -1;
