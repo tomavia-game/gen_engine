@@ -1,4 +1,4 @@
-import { MISSION, placeInSentence, type MissionFailRef, type QuestStage } from "@gen/spec";
+import { MISSION, SHAPE_FLAG, placeInSentence, type MissionFailRef, type QuestStage } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { knowledge } from "../../guide";
@@ -140,8 +140,10 @@ function inPlaceOf(g: Game, region: string): string {
   return /^(on|at|in) /.test(p) ? p : `in ${p}`;
 }
 
+const gettingOut = (st: QuestStage) => st.objective.type === "choice" && st.objective.ref === SHAPE_FLAG.heistOut;
+
 export function deathFails(st: QuestStage, s: StageData, g?: Game): boolean {
-  return s.limit > 0 || st.objective.type === "escort" || (!!g && escapeHeld(g, st));
+  return s.limit > 0 || st.objective.type === "escort" || gettingOut(st) || (!!g && escapeHeld(g, st));
 }
 
 export function failTexts(g: Game, st: QuestStage, s?: StageData): string[] {
@@ -153,7 +155,7 @@ export function failTexts(g: Game, st: QuestStage, s?: StageData): string[] {
   }
   const timed = s ? s.limit > 0 : (st.timer ?? 0) > 0;
   if (timed && !list.some((f) => f.kind === "time_out")) out.push(MISSION_FAILS_IMPL.time_out!.text(g, { kind: "time_out", ref: "", n: 0 }, st));
-  if (timed || st.objective.type === "escort") out.push("Do not get knocked out");
+  if (timed || st.objective.type === "escort" || gettingOut(st)) out.push("Do not get knocked out");
   else if (escapeHeld(g, st)) out.push(g.spec.open?.wanted ? "Do not get knocked out or arrested" : "Do not get knocked out");
   return out;
 }

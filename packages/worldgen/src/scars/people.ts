@@ -2,7 +2,7 @@ import { SCARS, Tile, plotPeople, type Area, type GameSpec } from "@gen/spec";
 import { isFlying } from "../content";
 import { at, free, type Sketch } from "./sketch";
 
-const asked = (spec: GameSpec): Set<string> => {
+export const needed = (spec: GameSpec): Set<string> => {
   const out = new Set<string>(plotPeople(spec));
   for (const q of spec.quests) {
     if (q.mission?.giver) out.add(q.mission.giver);
@@ -12,8 +12,8 @@ const asked = (spec: GameSpec): Set<string> => {
 };
 
 export function sendAway(s: Sketch): void {
-  const needed = asked(s.spec);
-  for (const sp of s.area.spawns) if (sp.kind === "npc" && !needed.has(sp.ref)) s.hide.add(sp.uid);
+  const wanted = needed(s.spec);
+  for (const sp of s.area.spawns) if (sp.kind === "npc" && !wanted.has(sp.ref)) s.hide.add(sp.uid);
 }
 
 export function reward(spec: GameSpec, used: ReadonlySet<string>): string {

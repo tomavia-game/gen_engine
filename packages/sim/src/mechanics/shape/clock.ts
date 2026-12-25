@@ -34,6 +34,8 @@ const flag = (g: Game, f: string) => !!f && !!g.d.state.flags[f];
 const act = (g: Game, list: Moment["do"]) => runActions(g, list as Action[]);
 const savable = (c: ClockShape) => c.moments.filter((m) => m.saved);
 const ahead = (g: Game, c: ClockShape) => momentsInOrder(c).filter((m) => !data(g).done[m.id]);
+const span = (g: Game) => clockSpan(shapeOf(g), !!g.spec.open);
+const when = (g: Game, m: Moment) => momentAt(shapeOf(g), m.at, !!g.spec.open);
 const over = (g: Game, c: ClockShape) => flag(g, c.mode === "loop" ? SHAPE_FLAG.clockBroken : SHAPE_FLAG.clockOver);
 
 function save(g: Game, m: Moment): void {
@@ -104,13 +106,26 @@ function morning(g: Game): void {
   g.signal("game_start", "", 0);
 }
 
+const saves = (g: Game, quest: string, saved: string) => {
+  const q = g.spec.quests.find((x) => x.id === quest);
+  return !!saved && !!q && [...q.rewards, ...q.stages.flatMap((s) => s.then)].some((a) => a.do === "set_flag" && a.ref === saved);
+};
+
+const beingStopped = (g: Game, m: Moment) => !!g.spec.open && g.d.quests.some((q) => q.state === "active" && saves(g, q.id, m.saved));
+
+export function tooLate(g: Game, quest: string): boolean {
+  const c = clockOf(g.spec);
+  return !!c && c.moments.some((m) => flag(g, clockLostFlag(m.id)) && saves(g, quest, m.saved));
+}
+
 function warn(g: Game, c: ClockShape, t: number): void {
   const d = data(g);
+  const early = g.spec.open ? CLOCK_PLAN.openWarnSeconds : CLOCK_PLAN.warnSeconds;
   for (const m of ahead(g, c)) {
-    const left = momentAt(c, m.at) - t;
-    if (left > CLOCK_PLAN.warnSeconds || left < CLOCK_PLAN.warnSeconds / 2 || d.warned.includes(m.id)) continue;
+    const left = when(g, m) - t;
+    if (left > early || left < early / 2 || d.warned.includes(m.id)) continue;
     d.warned.push(m.id);
-    if (m.saved) g.emit({ t: "toast", text: `${CLOCK_PLAN.warnSeconds} seconds left until ${definite(m.name)}.` });
+    if (m.saved) g.emit({ t: "toast", text: `${early >= 120 ? `${Math.round(early / 60)} minutes` : `${early} seconds`} left until ${definite(m.name)}.` });
   }
 }
 
@@ -129,10 +144,11 @@ function tick(g: Game): void {
   if (d.day === 1 && !g.d.state.vars[CLOCK_DAY_VAR]) setVar(g, CLOCK_DAY_VAR, 1);
   for (const m of ahead(g, c)) {
     if (flag(g, m.saved)) save(g, m);
-    else if (t >= momentAt(c, m.at)) happen(g, m);
+    else if (t >= when(g, m) && !beingStopped(g, m)) happen(g, m);
   }
   warn(g, c, t);
   const left = ahead(g, c);
+  if (g.spec.open) return left.length ? undefined : finish(g, c);
   const open = c.mode === "loop" ? savable(c).some((m) => d.done[m.id] !== "saved") : left.some((m) => m.saved);
   if (!open && d.settledAt < 0) d.settledAt = t;
   if (!open && t - d.settledAt >= CLOCK_PLAN.quickGap) {
@@ -140,7 +156,7 @@ function tick(g: Game): void {
       happen(g, left[0]);
       d.settledAt = t;
     } else finish(g, c);
-  } else if (t >= clockSpan(c)) finish(g, c);
+  } else if (t >= span(g)) finish(g, c);
 }
 
 function command(g: Game, cmd: UiCommand): boolean {
@@ -153,17 +169,17 @@ function command(g: Game, cmd: UiCommand): boolean {
 function syncClock(g: Game): void {
   const c = shapeOf(g);
   const d = data(g);
-  const t = Math.min(clockSpan(c), passed(g));
+  const t = Math.min(span(g), passed(g));
   const next = ahead(g, c)[0];
   g.d.state.shape = {
     kind: "clock",
     what: c.what,
     t: Math.floor(t),
-    of: clockSpan(c),
+    of: span(g),
     round: d.day,
     mode: c.mode,
-    next: next ? { id: next.id, name: next.name, in: Math.max(0, Math.ceil(momentAt(c, next.at) - t)) } : null,
-    moments: momentsInOrder(c).map((m) => ({ id: m.id, name: m.name, at: momentAt(c, m.at), state: d.done[m.id] ?? "ahead" })),
+    next: next ? { id: next.id, name: next.name, in: Math.max(0, Math.ceil(when(g, next) - t)) } : null,
+    moments: momentsInOrder(c).map((m) => ({ id: m.id, name: m.name, at: when(g, m), state: d.done[m.id] ?? "ahead" })),
   };
 }
 
@@ -176,7 +192,7 @@ function toMoment(p: Planner, c: ClockShape): { m: Moment; plan: Plan } | null {
     if (!plan) continue;
     const cost = planCost(p, plan);
     const walk = cost < 1000 ? cost / CLOCK_PLAN.walkSpeed : (cost / 1000) * CLOCK_PLAN.areaSeconds;
-    if (walk <= momentAt(c, m.at) - t) return { m, plan };
+    if (walk <= when(p.g, m) - t) return { m, plan };
     late ??= { m, plan };
   }
   return late;
@@ -199,7 +215,7 @@ FLAG_GUIDES.push((p, f) => {
 registerMechanic({
   id: "clock",
   order: 40,
-  on: (spec) => !spec.open && !!clockOf(spec),
+  on: (spec) => !!clockOf(spec),
   ui: command,
   world: tick,
   sync: syncClock,

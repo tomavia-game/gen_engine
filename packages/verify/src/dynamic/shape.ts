@@ -121,12 +121,12 @@ const GUARD_STEP = 5;
 
 const WANTED = ["turret", "source", "wall", "turret", "trap", "lamp", "wall", "mender", "turret", "lure", "trap", "wall"];
 
-interface Purchase {
+export interface Purchase {
   pad: { id: string; x: number; y: number };
   build: string;
 }
 
-function nextPurchase(spec: GameSpec, st: SimState, style: ShapeStyle): Purchase | null {
+export function nextPurchase(spec: GameSpec, st: SimState, style: ShapeStyle): Purchase | null {
   const v = st.shape;
   const h = holdOf(spec);
   if (v?.kind !== "hold" || !h || v.state !== "build") return null;

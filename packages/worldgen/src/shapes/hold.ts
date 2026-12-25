@@ -156,4 +156,4 @@ function holdArea(a: Area, ctx: AreaPassContext): void {
   else topHold(a, ctx.spec, h.heart);
 }
 
-registerWorldMechanic({ id: "hold", order: 50, on: (spec) => !spec.open && !!holdOf(spec), area: holdArea });
+registerWorldMechanic({ id: "hold", order: 50, on: (spec) => !!holdOf(spec), area: holdArea });

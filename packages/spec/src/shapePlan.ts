@@ -28,19 +28,19 @@ export const caseNamedFlag = (npc: string) => `case_named_${npc}`;
 export const CLOCK_DAY_VAR = "clock_day";
 export const HOLD_ROUND_VAR = "hold_round";
 
-type ShapeSpec = Pick<GameSpec, "shape">;
+type ShapeSpec = Pick<GameSpec, "shape"> & Partial<Pick<GameSpec, "open">>;
 
 export const heistOf = (spec: ShapeSpec): HeistShape | undefined => (spec.shape?.kind === "heist" ? spec.shape : undefined);
 export const clockOf = (spec: ShapeSpec): ClockShape | undefined => (spec.shape?.kind === "clock" ? spec.shape : undefined);
 export const caseOf = (spec: ShapeSpec): CaseShape | undefined => (spec.shape?.kind === "case" ? spec.shape : undefined);
 export const holdOf = (spec: ShapeSpec): HoldShape | undefined => (spec.shape?.kind === "hold" ? spec.shape : undefined);
 
-export const clockSpan = (c: ClockShape): number => CLOCK_SPAN_SECONDS[c.span as 1 | 2 | 3 | 4 | 5];
-export const momentAt = (c: ClockShape, at: number): number => (clockSpan(c) * at) / CLOCK_PLAN.parts;
+export const clockSpan = (c: ClockShape, open = false): number => CLOCK_SPAN_SECONDS[c.span as 1 | 2 | 3 | 4 | 5] * (open ? CLOCK_PLAN.openTimes : 1);
+export const momentAt = (c: ClockShape, at: number, open = false): number => (clockSpan(c, open) * at) / CLOCK_PLAN.parts;
 
 export function shapeStageSeconds(spec: ShapeSpec, flag: string): number {
   const clock = clockOf(spec);
-  if (clock && (flag === SHAPE_FLAG.clockBroken || flag === SHAPE_FLAG.clockOver)) return clockSpan(clock) * (clock.mode === "loop" ? CLOCK_PLAN.daysToProve : 1);
+  if (clock && (flag === SHAPE_FLAG.clockBroken || flag === SHAPE_FLAG.clockOver)) return clockSpan(clock, !!spec.open) * (clock.mode === "loop" ? CLOCK_PLAN.daysToProve : 1);
   const hold = holdOf(spec);
   if (hold && flag === SHAPE_FLAG.holdDone) return hold.rounds * (HOLD_CALM_SECONDS[hold.calm as 1 | 2 | 3 | 4 | 5] + HOLD.attackAbout);
   return 0;
@@ -139,8 +139,34 @@ function tooLateToSave(spec: GameSpec, c: ClockShape): GameSpec["dialogues"] {
   }));
 }
 
+const NO_STAGE_NEEDED: ReadonlySet<string> = new Set(["defeat", "clear"]);
+
+function openShapeQuests(spec: GameSpec, finale?: readonly QuestStage[]): Quest[] {
+  const made = clockOf(spec) ? [] : shapeStages(spec);
+  const last = spec.quests.find((q) => q.mission?.kind === "finale");
+  if (!made.length || !last) return spec.quests;
+  const hold = holdOf(spec);
+  const cut = new Set(hold ? [hold.region, regionOf(spec, hold.region)?.boss] : []);
+  const old = last.stages.map((s) => isShapeStage(made, s)).lastIndexOf(true);
+  const after = (finale ?? (old >= 0 ? last.stages.slice(old + 1) : [])).filter((s) => !(NO_STAGE_NEEDED.has(s.objective.type) && cut.has(s.objective.ref)));
+  const kept = made.map((m) => last.stages.find((s) => isShapeStage([m], s)) ?? m);
+  return spec.quests.map((q) => (q === last ? { ...last, stages: [...kept, ...after] } : q));
+}
+
+function applyOpenShape(spec: GameSpec, finale?: readonly QuestStage[]): GameSpec {
+  const hold = holdOf(spec);
+  const clock = clockOf(spec);
+  return {
+    ...spec,
+    quests: openShapeQuests(spec, finale),
+    dialogues: clock ? tooLateToSave(spec, clock) : spec.dialogues,
+    regions: hold ? spec.regions.map((r) => (r.id === hold.region && r.layout !== "top_open" ? holdRegion(spec, r) : r)) : spec.regions,
+  };
+}
+
 export function applyShape(spec: GameSpec, finale?: readonly QuestStage[]): GameSpec {
   if (!spec.shape || spec.shape.kind === "journey") return spec;
+  if (spec.open) return applyOpenShape(spec, finale);
   const quests = shapeQuests(spec, finale);
   const main = quests.find((q) => q.id === spec.win.ref && q.main) ?? quests.find((q) => q.main)!;
   const chained = spec.win.kind === "flag" || spec.win.kind === "boss" || quests.some((q) => q.id === spec.win.ref && q !== main);

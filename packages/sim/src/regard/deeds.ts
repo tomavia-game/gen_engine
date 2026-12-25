@@ -33,11 +33,27 @@ export function did(g: Game, npc: string, deed: Deed, other = "", because = ""):
   tell(g, npc, deed);
 }
 
+const SPREADS: ReadonlySet<Deed> = new Set(["harm", "theft", "broken_word", "help"]);
+
+function listeners(g: Game, from: string, deed: Deed): string[] {
+  const me = npcOf(g, from)!;
+  const told = me.memory!.tells;
+  if (!g.spec.open || !me.faction || !SPREADS.has(deed)) return told;
+  return [...new Set([...told, ...g.spec.npcs.filter((n) => n.memory && n.id !== from && n.faction === me.faction).map((n) => n.id)])];
+}
+
+function takes(g: Game, from: string, to: string): number {
+  if (!g.spec.open) return REGARD.tellSeconds;
+  const at = (id: string) => g.world.areas.open?.open?.districts.find((d) => d.regionId === npcOf(g, id)?.region)?.center;
+  const a = at(from), b = at(to);
+  return a && b ? REGARD.tellSeconds + Math.hypot(a.x - b.x, a.y - b.y) / REGARD.open.wordSpeed : REGARD.tellSeconds;
+}
+
 function tell(g: Game, from: string, deed: Deed): void {
   const words = data(g).words;
-  for (const to of npcOf(g, from)!.memory!.tells) {
+  for (const to of listeners(g, from, deed)) {
     if (to === from || !minds(g, to, deed) || words.some((w) => w.to === to && w.from === from && w.deed === deed)) continue;
-    words.push({ to, from, deed, good: REGARD.deeds[deed] > 0, at: g.d.playTime + REGARD.tellSeconds });
+    words.push({ to, from, deed, good: REGARD.deeds[deed] > 0, at: g.d.playTime + takes(g, from, to) });
   }
 }
 
@@ -121,9 +137,18 @@ export function questDone(g: Game, quest: string): void {
   if (!brought) helped(g, who);
 }
 
-export function wordBroken(g: Game, quest: string): void {
+export function wordBroken(g: Game, quest: string, walkedOut: boolean): void {
   const who = questGiver(g.spec, quest);
-  if (who) did(g, who, "broken_word");
+  if (!who) return;
+  if (!g.spec.open) return did(g, who, "broken_word");
+  const d = data(g);
+  const once = `${quest}:${walkedOut ? "left" : "failed"}`;
+  if ((d.let ??= []).includes(once)) return;
+  d.let.push(once);
+  const title = g.spec.quests.find((q) => q.id === quest)!.title;
+  if (!npcOf(g, who)?.memory || !minds(g, who, "broken_word")) return;
+  move(g, who, walkedOut ? REGARD.open.walkedOut : REGARD.open.failed, walkedOut ? `You gave up on ${title}.` : `You failed at ${title}.`);
+  if (walkedOut) tell(g, who, "broken_word");
 }
 
 export function deliveries(g: Game): void {

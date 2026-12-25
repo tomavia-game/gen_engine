@@ -97,6 +97,7 @@ export class ChunkCache {
     }
     this.entries.clear();
     this.container.destroy({ children: true });
+    this.env.scars?.destroy();
   }
 }
 

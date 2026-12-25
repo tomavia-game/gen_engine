@@ -73,6 +73,16 @@ export interface ScarChange {
   weather?: string;
   opens: ScarWay[];
   closes: ScarWay[];
+  open?: DistrictChange;
+}
+
+export interface DistrictChange {
+  district: string;
+  peds: number;
+  traffic: number;
+  razed: number[];
+  shut: number[];
+  cleared: number[];
 }
 
 export interface ScarWay {

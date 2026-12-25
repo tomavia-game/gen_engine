@@ -1,4 +1,4 @@
-import { splitSentences, type Action, type GameSpec, type Objective, type Quest, type Severity } from "@gen/spec";
+import { shapeFlags, splitSentences, type Action, type GameSpec, type Objective, type Quest, type Severity } from "@gen/spec";
 import type { Ctx } from "../context";
 import { buildModel, type Source } from "../solver/model";
 import { forEachActionList } from "../view";
@@ -314,9 +314,10 @@ export function findChoicesUnset(spec: GameSpec): ConsistencyFinding[] {
   forEachActionList(spec, (list, path) => list.forEach((a, ai) => {
     if (a.do === "set_flag" && a.ref) setters.set(a.ref, [...(setters.get(a.ref) ?? []), `${path}[${ai}]`]);
   }));
+  const played = new Set<string>(shapeFlags(spec));
   const out: ConsistencyFinding[] = [];
   spec.quests.forEach((q, qi) => q.stages.forEach((st, si) => {
-    if (st.objective.type !== "choice" || !st.objective.ref) return;
+    if (st.objective.type !== "choice" || !st.objective.ref || played.has(st.objective.ref)) return;
     const by = setters.get(st.objective.ref) ?? [];
     if (by.some((p) => /\.choices\[\d+\]\.do\[/.test(p))) return;
     out.push({ code: "open.choice_unset", path: `quests[${qi}].stages[${si}].objective.ref`, quest: q.id, stage: si, flag: st.objective.ref, setBy: by });

@@ -11,12 +11,9 @@ export function conceptOn(env: Env): boolean {
   return presetOf(env ?? {}) !== "savant";
 }
 
-export const SHAPES_IN_OPEN_WORLDS: boolean = false;
-
-const PLAIN: ReadyVocab = { powers: [], substances: [], shapes: ["journey"], endings: false, scars: false, memory: false };
+const SHAPES_PROVED_IN_OPEN_WORLDS: readonly string[] = ["journey", "hold"];
 
 export function readyVocab(env: Env, view: View, open: boolean): ReadyVocab {
   const vocab = env?.PIPELINE_CONCEPT?.trim() === "all" ? namedVocab(view) : builtVocab(view);
-  if (!open) return vocab;
-  return SHAPES_IN_OPEN_WORLDS ? { ...PLAIN, shapes: vocab.shapes, endings: vocab.endings } : PLAIN;
+  return open ? { ...vocab, shapes: vocab.shapes.filter((s) => SHAPES_PROVED_IN_OPEN_WORLDS.includes(s)), powers: [], substances: [] } : vocab;
 }

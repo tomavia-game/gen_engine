@@ -8,6 +8,7 @@ export * from "./vocab_check";
 export * from "./onboarding";
 export * from "./reference";
 export * from "./open";
+export * from "./open-plan";
 export * from "./elements";
 export * from "./feel";
 export * from "./feel2d";

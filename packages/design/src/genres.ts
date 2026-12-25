@@ -847,8 +847,8 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
       note: "Fists or a club as the melee fallback, a sidearm from the first story mission, heavier guns bought at an armory. hotwire from the start so traffic is a resource.",
     },
     regions: {
-      count: [5, 7],
-      note: "Four to six top_open districts joined into one city, plus one or two special regions (an interior or a tower) for the finale. The start district holds the safehouse and the first giver; one district is sealed until a story mission opens it.",
+      count: [3, 8],
+      note: "As many top_open districts as the story crosses, joined into one city, and a special region (an interior or a tower) only when the finale happens inside. The start district holds the safehouse and the first giver; a sealed district opens because of a story mission.",
       plan: [
         { role: "home district (old streets, safehouse, first giver)", layout: "top_open", size: "M", difficulty: 2, beats: ["intro", "npc", "shop", "landmark", "npc"] },
         { role: "waterfront (a gang's turf, a race start)", layout: "top_open", size: "M", difficulty: 3, beats: ["landmark", "npc", "landmark"] },
@@ -866,7 +866,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     boss: {
       movement: ["patrol", "stalk"],
       phases: [["aimed_burst", "summon", "sweep_melee"], ["fan", "dash_combo", "shield_phase"], ["laser_sweep", "aimed_burst", "enrage"]],
-      note: "The rival gang's leader at the top of their building. Summons and shields use the gang's own members, so the fight pays off the city's factions.",
+      note: "Only when the story is about one opponent. The attacks come from who that person is and what they command.",
     },
     progression: {
       abilityItems: false, xp: false, shop: true, currency: true,
@@ -876,7 +876,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     quests: {
       objectives: ["steal", "escape", "chase", "escort", "destroy", "race", "drive", "deliver", "defeat", "reach", "talk"],
       shapes: [
-        "Story: steal a vehicle and bring it home; pick up cargo, escape the law, deliver; chase a runner; escort a witness; destroy targets under a timer; the finale boss.",
+        "Story: steal a vehicle and bring it home; pick up cargo, escape the law, deliver; chase a runner; escort a witness; destroy targets under a timer.",
         "Activities: a race, timed deliveries, a turf fight, each repeatable for money.",
       ],
     },
@@ -897,7 +897,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["first_mission_next_door", "story_mission_opens_a_place", "heat_with_a_way_out", "vehicles_match_distance", "rival_gangs_as_a_choice", "activities_pay_into_purchases", "finale_uses_every_system"],
     open: {
       family: "city",
-      districts: "Four to six districts in contrasting styles; the home district in the middle of the map; one district sealed by a flag gate that a story mission sets.",
+      districts: "Districts in contrasting styles, as many as the story crosses; the home district borders most of them; a sealed one opens by a flag gate that a story mission sets.",
       styles: ["oldtown", "harbor", "downtown", "residential", "industrial", "park"],
       pois: ["safehouse", "garage", "armory", "hangout", "station", "clinic", "race_start", "tower", "dock"],
       vehicles: ["bike", "car", "fast_car", "heavy", "boat"],
@@ -910,7 +910,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
         { kind: "story", shape: "Chase a fleeing car and wreck it before it reaches its landmark, then bring back what it carried." },
         { kind: "story", shape: "A quiet one: escort a witness on foot to a safe landmark. Reward: the flag that opens the sealed district." },
         { kind: "story", shape: "Destroy targets in the sealed district under a timer, then escape. Reward: the flag that opens the finale building." },
-        { kind: "finale", shape: "Enter the finale building and defeat the boss." },
+        { kind: "finale", shape: "Whatever the shape of this world asks for: get away, hold a place, beat the clock, take one thing, decide between two people, or fight." },
       ],
       activities: ["A race from a race start through checkpoints (timer).", "Timed deliveries across two districts.", "A turf fight against the rival gang's members."],
       systems: "Wanted level up to five stars answered by the law's ranks; money from missions and activities buys guns and a fast car; a dusk start and a day-night clock; death costs a little money.",
@@ -922,7 +922,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     name: "Survival sandbox",
     view: "top",
     summary:
-      "A wild valley to gather, craft and build in. Wood, then stone, then iron: each tool tier is a key that breaks the seal on the next district. Home is a clearing with a bed and stations; nights send creatures that light keeps away. Five or six missions from a guide walk the ladder to a crafted key and a final boss.",
+      "A wild valley to gather, craft and build in. Wood, then stone, then iron: each tool tier is a key that breaks the seal on the next district. Home is a clearing with a bed and stations; nights send creatures that light keeps away. Missions from people who need something walk the ladder of tools.",
     player: {
       start: ["dash"],
       earned: [],
@@ -933,8 +933,8 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
       note: "Fists that also chop and mine; a crafted sword later. Tools are items of kind tool, used automatically on blocks.",
     },
     regions: {
-      count: [5, 7],
-      note: "Four to six top_open districts: a safe home meadow, a gentle side district, highlands with rock and coal, then districts sealed by seal blocks that only the next tool tier breaks; a boss arena behind a crafted key.",
+      count: [3, 8],
+      note: "A safe home district, somewhere with rock and coal, and districts sealed by seal blocks that only the next tool tier breaks; a side district when the story has a use for it.",
       plan: [
         { role: "home meadow (the guide, trees, plants)", layout: "top_open", size: "M", difficulty: 1, beats: ["intro", "npc", "landmark"] },
         { role: "side wilds (fibre, berries, night creatures)", layout: "top_open", size: "S", difficulty: 2, beats: ["landmark"] },
@@ -952,7 +952,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     boss: {
       movement: ["stalk"],
       phases: [["slam", "sweep_melee", "summon"], ["rain", "charge", "ring"], ["spikes", "leap", "enrage"]],
-      note: "The thing that took the valley's light. Summons the night creatures the player has been fighting.",
+      note: "Only when the story is about one opponent, such as whatever has been taking the animals.",
     },
     progression: {
       abilityItems: false, xp: false, shop: false, currency: false,
@@ -962,7 +962,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     quests: {
       objectives: ["gather", "craft", "build", "reach", "defeat", "talk", "collect"],
       shapes: [
-        "Story: gather wood, craft planks and a workbench, place it, make a wooden pick; build a shelter and a bed; mine stone, make a stone pick and a furnace; break the seal, smelt iron, make an anvil and an iron pick; mine the rare ore and craft the key; open the lair and defeat the boss.",
+        "Story: gather wood, craft planks and a workbench, place it, make a wooden pick; build a shelter and a bed; mine stone, make a stone pick and a furnace; break the seal, smelt iron, make an anvil and an iron pick; mine the rare ore and make what the finale needs.",
         "Side: place torches around home for an optional recipe.",
       ],
     },
@@ -983,7 +983,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["first_mission_next_door", "tool_tier_is_the_key", "home_is_the_anchor", "night_pressure_light_answer", "story_mission_opens_a_place", "finale_uses_every_system"],
     open: {
       family: "survival",
-      districts: "Four to six districts: home in the start district, a gentle side district, then one district per tool tier, each sealed by a seal block of that tier; a boss arena behind a key gate.",
+      districts: "Home in the start district, then one district per tool tier the story uses, each sealed by a seal block of that tier.",
       styles: ["wilds", "highlands", "shore", "wasteland", "farmland"],
       pois: ["home", "landmark", "ruin", "cave", "camp", "tower", "lair"],
       vehicles: [],
@@ -996,7 +996,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
         { kind: "story", shape: "Gather stone with the first pick, craft the second pick and a furnace." },
         { kind: "story", shape: "Break the first seal, gather the metal ore, smelt it, craft an anvil and the third pick." },
         { kind: "story", shape: "Break the second seal, gather the rare ore, craft the key." },
-        { kind: "finale", shape: "Open the lair with the key and defeat the boss." },
+        { kind: "finale", shape: "Whatever the shape of this world asks for, with the best thing the player learned to make." },
       ],
       activities: ["Place torches around home for an optional weapon recipe."],
       systems: "A short day and dangerous nights (nights tier 2 or 3) with night-only creatures; a bed skips the night and saves; no money and no law.",
@@ -1019,8 +1019,8 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
       note: "A melee primary and a ranged secondary found on a story mission. A mount or boat as the starting vehicle when the world is large.",
     },
     regions: {
-      count: [5, 7],
-      note: "Four to six top_open districts with strong identities (a town, farmland, a forest, highlands, a shore), one sealed by a quest or boss gate, and a special region for the finale (a dungeon or arena).",
+      count: [3, 8],
+      note: "Top_open districts with strong identities (a town, farmland, a forest, highlands, a shore), as many as the journey needs, one of them sealed by a quest; a special region only when the finale happens inside.",
       plan: [
         { role: "home town (giver, shop, inn)", layout: "top_open", size: "M", difficulty: 2, beats: ["intro", "npc", "shop", "landmark"] },
         { role: "farmland or meadow (a second giver)", layout: "top_open", size: "M", difficulty: 3, beats: ["npc", "landmark"] },
@@ -1037,7 +1037,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     boss: {
       movement: ["stalk", "hover"],
       phases: [["charge", "fan", "sweep_melee"], ["leap", "rain", "summon"]],
-      note: "The threat the whole land has been talking about, fought in the finale region.",
+      note: "Only when the story is about one opponent the whole land talks about.",
     },
     progression: {
       abilityItems: true, xp: false, shop: true, currency: true,
@@ -1067,7 +1067,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     cards: ["first_mission_next_door", "story_mission_opens_a_place", "districts_with_identity", "vehicles_match_distance", "activities_pay_into_purchases", "finale_uses_every_system"],
     open: {
       family: "core",
-      districts: "Four to six districts in contrasting styles and biomes; the home town in the start district; one district sealed by a quest or boss gate per act.",
+      districts: "Districts in contrasting styles and biomes, as many as the journey needs; the home town in the start district; a sealed district opens by a quest gate.",
       styles: ["village", "farmland", "wilds", "highlands", "shore", "oldtown"],
       pois: ["safehouse", "shop", "hangout", "camp", "ruin", "tower", "dock", "lair", "landmark"],
       vehicles: ["mount", "boat", "cart", "hover"],
@@ -1080,7 +1080,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
         { kind: "story", shape: "Clear a raider camp in the wilds. Reward: a weapon." },
         { kind: "story", shape: "A quiet one: escort a traveller to a landmark. Reward: the gate to the sealed district opens." },
         { kind: "story", shape: "In the sealed district: find the way into the finale region." },
-        { kind: "finale", shape: "Defeat the boss in the finale region." },
+        { kind: "finale", shape: "Whatever the shape of this world asks for: get away, hold a place, beat the clock, take one thing, decide between two people, or fight." },
       ],
       activities: ["A mounted race.", "A delivery round between towns.", "Clear a raider camp again for money."],
       systems: "Day and night with mild nights; money from missions buys gear; no wanted level unless the theme has a law.",
@@ -1109,7 +1109,7 @@ export function recipeForPrompt(r: GenreRecipe, view: "side" | "top"): string {
     r.summary,
     `Nothing below is an order of events. Take what the concept needs, leave the rest, and decide the places, the steps and the fights yourself.`,
     `Player: abilities that feel right here ${each([...r.player.start, ...r.player.earned]).join(", ") || "none"}; weapons ${r.player.weapons.join(", ")}; aim ${r.player.aim}.`,
-    `Places: ${r.regions.count[0]} to ${r.regions.count[1]} regions. Layouts that suit it: ${each(plans.map((p) => p.layout)).sort().join(", ")}. Things that work in its rooms: ${each(plans.flatMap((p) => p.beats).filter((b) => !FRAME_BEATS.has(b))).sort().join(", ")}.`,
+    `Places: ${r.open ? "as many regions as the shape of this world gives" : `${r.regions.count[0]} to ${r.regions.count[1]} regions`}. Layouts that suit it: ${each(plans.map((p) => p.layout)).sort().join(", ")}. Things that work in its rooms: ${each(plans.flatMap((p) => p.beats).filter((b) => !FRAME_BEATS.has(b))).sort().join(", ")}.`,
     `Enemies that work together:`,
     ...r.enemyMixes.map((m) => `- ${m.name}: ${m.archetypes.join(", ")}. ${m.why}`),
     `If the concept has an opponent to fight, attacks in this family: ${each(r.boss.phases.flat()).sort().join(", ")}. Pick by what that opponent is and what the player's power answers, never the same set as another game.`,

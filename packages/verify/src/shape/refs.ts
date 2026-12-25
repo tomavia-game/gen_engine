@@ -15,7 +15,7 @@ export function shapeSites(spec: GameSpec, kit: Omit<SiteKit, "gate">): void {
   if (heist) {
     need(heist, "target", "shape", "item");
     need(heist, "place", "shape", "region");
-    need(heist, "out", "shape", "region");
+    need(heist, "out", "shape", spec.open ? "region_or_landmark" : "region");
     heist.approaches.forEach((a, i) => {
       may(a, "item", `shape.approaches[${i}]`, "item", "the item this way in needs");
       actions(a.do, `shape.approaches[${i}].do`);

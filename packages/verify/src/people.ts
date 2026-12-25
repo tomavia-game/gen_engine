@@ -52,5 +52,4 @@ export function checkScarsUsed(ctx: Ctx): void {
       ctx.add("scar.same_twice", `scars[${i}]`, `${s.region} is ${SCAR_KINDS[s.kind].desc.split(":")[0]!.toLowerCase()} by two changes; the player sees little difference the second time.`, `Give ${s.id} another kind or another region.`);
     }
   });
-  if (spec.open) ctx.add("scar.open_world", "scars", "Lasting changes rebuild the maps of regional games only; in an open world the change is remembered and rules can read it, but the ground stays the same.", "Remove the scars, or use them only for what rules read.");
 }

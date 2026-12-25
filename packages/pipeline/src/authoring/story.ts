@@ -1,6 +1,7 @@
+import { inWords, type OpenPlan } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
 
-export const storySchema = () =>
+export const storySchema = (plan: Pick<OpenPlan, "acts">) =>
   S.obj({
     premise: S.str("The story in one breath: who did what to whom, and what the player is going to do about it."),
     player: S.obj({
@@ -30,9 +31,9 @@ export const storySchema = () =>
         title: S.str("Story mission title, under 40 chars."),
         giver: S.str("Name of the character who offers it."),
         beat: S.str("Whose situation changes and how, and what it opens (a district, a weapon or tool, a faction's goodwill), in one sentence."),
-      }), "3-4 story missions of this act, in order."),
+      }), `The story missions of this act, in order: ${plan.acts.map((n, i) => `${inWords(n)} in act ${i + 1}`).join(", ")}.`),
       side: S.arr(S.str(), "1-2 side missions or activities this act opens, each as a title and a few words."),
-    }), "Exactly three acts."),
+    }), `Exactly ${inWords(plan.acts.length)} ${plan.acts.length === 1 ? "act" : "acts"}.`),
     finale: S.obj({
       title: S.str("The finale mission's title."),
       beat: S.str("Where it happens and what the player must do to win, in one sentence."),
@@ -40,7 +41,7 @@ export const storySchema = () =>
     choices: S.arr(S.obj({
       flag: S.str("lower_snake_case flag the choice sets, starting chose_ (chose_spare_kade)."),
       who: S.str("Name of the character who puts the choice to the player."),
-      act: S.int("Act number 1-3 where it happens."),
+      act: S.int(`Act number 1-${plan.acts.length} where it happens.`),
       question: S.str("The choice in one plain sentence, with both options."),
       consequence: S.str("What later changes because of it (a line, a mission, the ending), in one sentence."),
     }), "1-2 choices with consequences later in the story."),
@@ -53,5 +54,3 @@ export const storySchema = () =>
     }), "2-3 endings; the last one has flag \"\" and always applies."),
   });
 export type StoryOut = Infer<ReturnType<typeof storySchema>>;
-
-export const STORY_ACTS = 3;

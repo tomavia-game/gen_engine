@@ -3,7 +3,7 @@ import type { Game } from "../../game";
 import { conditionsHold } from "../../logic";
 import { story } from "./data";
 
-export const endingsOf = (g: Game) => g.spec.open?.story?.endings ?? [];
+export const endingsOf = (g: Game) => (g.spec.endings?.length ? g.spec.endings : g.spec.open?.story?.endings ?? []);
 
 export function setEndingAction(g: Game, a: Action): void {
   if (!g.spec.open) return;
@@ -20,7 +20,7 @@ export function pickEnding(g: Game): Ending | undefined {
 
 export function applyEnding(g: Game): void {
   const s = g.d.state;
-  if (s.mode !== "won") return;
+  if (s.mode !== "won" || g.spec.endings?.length) return;
   const d = story(g);
   if (d.ended) return;
   d.ended = true;

@@ -2,7 +2,7 @@ import type { GameSpec } from "@gen/spec";
 import type { Ctx } from "../context";
 import { forEachActionList } from "../view";
 import { isDistrict } from "./model";
-import { checkEndingReach } from "./endings";
+import { checkEndingReach, openEndings } from "./endings";
 import { checkCast } from "./cast";
 import { checkKeys } from "./keys";
 import { checkStagePlaces } from "./stageplace";
@@ -72,22 +72,23 @@ function checkActs(ctx: Ctx, spec: GameSpec): void {
 }
 
 function checkEndings(ctx: Ctx, spec: GameSpec): void {
-  const endings = spec.open!.story?.endings ?? [];
+  const endings = openEndings(spec);
+  const at = spec.endings ? "endings" : "open.story.endings";
   const seen = new Set<string>();
   endings.forEach((e, ei) => {
-    if (seen.has(e.id)) ctx.add("open.story_ending", `open.story.endings[${ei}].id`, `Two endings are called ${e.id}.`, `Give every ending its own id.`);
+    if (seen.has(e.id)) ctx.add("open.story_ending", `${at}[${ei}].id`, `Two endings are called ${e.id}.`, `Give every ending its own id.`);
     seen.add(e.id);
   });
   const last = endings[endings.length - 1];
   if (last && last.if.length) {
-    ctx.add("open.story_ending", `open.story.endings[${endings.length - 1}].if`, `The last ending (${last.id}) has conditions, so a win where none holds shows the plain win text.`,
+    ctx.add("open.story_ending", `${at}[${endings.length - 1}].if`, `The last ending (${last.id}) has conditions, so a win where none holds shows the plain win text.`,
       `Remove the conditions from the last ending so one always applies.`, "warn");
   }
   forEachActionList(spec, (arr, path) => arr.forEach((a, i) => {
     if (a.do !== "set_ending") return;
     if (!seen.has(a.ref)) {
       ctx.add("open.story_ending", `${path}[${i}].ref`, `set_ending names ${a.ref || "nothing"}, which is not an ending.`,
-        endings.length ? `Use one of: ${endings.map((e) => e.id).join(", ")}.` : `Add the ending to open.story.endings.`);
+        endings.length ? `Use one of: ${endings.map((e) => e.id).join(", ")}.` : `Add the ending to ${at}.`);
     }
   }));
 }

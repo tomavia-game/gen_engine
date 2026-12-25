@@ -1,8 +1,8 @@
-import type { Action, GameSpec, Gate, Quest } from "@gen/spec";
+import { SHAPE_FLAG, type Action, type GameSpec, type Gate, type Quest } from "@gen/spec";
 import { portalWays, specialDoorWays } from "@gen/worldgen";
 import type { Ctx } from "../context";
 
-type Shape = Pick<GameSpec, "regions" | "quests" | "items" | "npcs" | "objects" | "start"> & { open?: { home?: string } | undefined; dialogues?: GameSpec["dialogues"] | undefined };
+type Shape = Pick<GameSpec, "regions" | "quests" | "items" | "npcs" | "objects" | "start"> & { open?: { home?: string } | undefined; dialogues?: GameSpec["dialogues"] | undefined; shape?: GameSpec["shape"] };
 
 export interface FinaleSeal {
   region: string;
@@ -59,6 +59,7 @@ export function idleKeys(s: Pick<GameSpec, "regions" | "objects" | "items">): st
 export function finaleRegion(s: Shape): string {
   const finale = s.quests.find((q) => q.mission?.kind === "finale");
   if (!finale) return "";
+  if (s.shape?.kind === "hold" && finale.stages.some((st) => st.objective.ref === SHAPE_FLAG.holdDone)) return s.shape.region;
   let out = "";
   for (const st of finale.stages) {
     for (const id of [st.objective.ref, st.objective.to]) {

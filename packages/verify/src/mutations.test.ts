@@ -1115,7 +1115,7 @@ describe("mutation suite", () => {
       "visual.state_uncovered",
       "stealth.nothing_to_pass",
       "signature.floor", "signature.finale", "signature.bypass", "signature.hard",
-      "regard.forced_theft", "scar.open_world",
+      "regard.forced_theft",
       ...Object.keys(CODES).filter((k) => k === "text.wrong_direction" || k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
       ...Object.keys(CODES).filter((k) => k.startsWith("wild.")),

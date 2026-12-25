@@ -28,6 +28,7 @@ import { dropRouteToGiver, settleHeldCollects, splitSiblingActivates } from "./o
 import { settleMetStages } from "./open/met";
 import { settleNewPlaces } from "./open/newplaces";
 import { settleItemNames, settlePlaceNames } from "./open/names";
+import { settleFinaleForm } from "./open/finale-form";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
 import { alignToolLadder } from "./open/tiers";
 import { describePlannedTools, planToolOutputs } from "./open/outputs";
@@ -152,7 +153,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const enc = o(a.encounters);
   const tab = o(a.tables);
   const combatOn = a.axes.combat !== "none";
-  const noBoss = !oc && bossless(a.idea);
+  const noBoss = oc ? !!oc.world && !oc.world.boss : bossless(a.idea);
 
   let rawRegions = list(sk.regions).slice(0, 8);
   if (!rawRegions.length) {
@@ -781,6 +782,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const home = ensureHome(c, ctx, regions, start, fix);
     const open = openBlock(c, ctx, { vehicles, factions }, home);
     dropRouteToGiver(quests, { npcs, regions, rules }, fix);
+    settleFinaleForm(c.world, quests, { spec: { npcs, regions, items, enemies, bosses, objects, start, vehicles, dialogues }, home, law: open.wanted?.faction ?? "" }, ctx, fix);
     closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues, rules }, home, startVehicle: open.startVehicle,
       ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
     sealPromised(regions, start, quests, npcs, fix);
@@ -879,8 +881,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
   if (openFinale) finaleOnlyWins(quests, fix);
-  const world: IdeaWorld = { start, player, regions, items, npcs, objects, enemies, bosses, quests, rules, dialogues, win: { kind: winKind, ref: winRef, n: winN, text: "" }, meta: { view, title: str(brief.title) } };
-  const idea = a.idea ? buildIdea(a.idea, world, ctx, { open: !!oc }, fix) : null;
+  const world: IdeaWorld = { start, player, regions, items, npcs, objects, enemies, bosses, quests, rules, dialogues, win: { kind: winKind, ref: winRef, n: winN, text: "" }, meta: { view, title: str(brief.title) }, ...(ow ? { open: ow.open } : {}) };
+  const idea = a.idea ? buildIdea(a.idea, world, ctx, fix) : null;
   if (idea) (winKind = world.win.kind), (winRef = world.win.ref), (winN = world.win.n);
 
   const started = new Set<string>();
@@ -1026,7 +1028,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const has = (check: string) => checklist.some((c) => c.check === check);
     if (!has("min_enemies")) checklist.push({ id: "c_engaging_enemies", text: "Enemies to fight or dodge across the game.", check: "min_enemies", ref: "", n: 3 });
     const bosslessGenres = ["precision_platformer", "stealth_puzzle", "collectathon", "cozy_exploration", "survivor_arena"];
-    if (!a.idea && !has("has_boss") && !has("boss_min_phases") && !bosslessGenres.includes(a.axes.genre)) checklist.push({ id: "c_engaging_boss", text: "A boss fight as the climax.", check: "has_boss", ref: "", n: 0 });
+    if (!a.idea && !oc?.world && !has("has_boss") && !has("boss_min_phases") && !bosslessGenres.includes(a.axes.genre)) checklist.push({ id: "c_engaging_boss", text: "A boss fight as the climax.", check: "has_boss", ref: "", n: 0 });
     checklist.splice(16);
   }
 

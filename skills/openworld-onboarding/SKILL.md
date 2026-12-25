@@ -17,7 +17,7 @@ The first ten minutes decide whether a big world feels inviting or lost. The eng
 
 ## Hard rules
 
-1. **The goal names the finale.** One whole sentence with the final boss or place by name, and none of the steps on the way: "Take the city back from Leopold Brandt, who had your uncle shot." "Beat the Warden and free the miners he keeps underground."
+1. **The goal names the finale.** One whole sentence with the person, the thing or the place it ends with by name, and none of the steps on the way: "Get the Danek family out of the city before the bridges close." "Keep the bell on Church Hill ringing until the water turns." "Take the city back from Leopold Brandt, who had your uncle shot."
 2. **The intro is one line of setting,** and a bare game has none. It never says where to start or who to talk to: the marker does.
 3. **Never write controls.** No "press E", "hold Shift", "click to aim" in any text: the engine's lessons and prompts name the right key for the player's keyboard, pad or touch screen. Nobody explains the map either.
 4. **One marker next door.** The first giver stands in the start district, close to home. The first mission's targets are in the start district or its first neighbour.
@@ -29,7 +29,7 @@ The first ten minutes decide whether a big world feels inviting or lost. The eng
 
 ## Checklist
 
-- [ ] The goal names the final boss or place?
+- [ ] The goal names the person, the thing or the place the story ends with?
 - [ ] The intro is one line of setting at most, with no first step in it?
 - [ ] No text names a key, button or click?
 - [ ] The first mission happens next door and teaches one system?

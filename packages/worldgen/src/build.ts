@@ -74,6 +74,7 @@ function buildOpen(spec: GameSpec, seed: number): BuiltWorld {
   const world = planWorld(spec);
   const res = buildOpenWorld(spec, seed, world);
   const areas: Record<string, Area> = { open: res.open };
+  const mechanics = worldMechanicsOf(spec);
   for (const a of res.interiors) areas[a.id] = a;
   const districts = new Set(spec.regions.filter((r) => r.layout === "top_open").map((r) => r.id));
   for (const plan of world.ordered) {
@@ -82,9 +83,10 @@ function buildOpen(spec: GameSpec, seed: number): BuiltWorld {
     const layout = region.layout.startsWith("top_") && GENERATORS[region.layout] ? region.layout : FALLBACK.top;
     const info = { ...areaInfo(spec, plan), layout };
     const rng = new Rng(hashSeed(seed >>> 0, "region", region.id));
-    const area = GENERATORS[layout]!({ spec, world, plan, rng, info });
+    let area = GENERATORS[layout]!({ spec, world, plan, rng, info });
     if (roomPeopleSeen(spec)) showPeople(area, spec);
     settlePushBlocks(area, spec);
+    for (const m of mechanics) area = m.area?.(area, { spec, world, plan, rng: new Rng(hashSeed(seed >>> 0, m.id, region.id)) }) ?? area;
     ensureAnchors(area, plan.incoming, plan.from, false);
     let joined = false;
     for (const e of area.exits) {
@@ -100,7 +102,7 @@ function buildOpen(spec: GameSpec, seed: number): BuiltWorld {
     areas[region.id] = area;
   }
   const built: BuiltWorld = { seed, areas, startArea: "open", startAnchor: "start", blocks: res.blocks };
-  for (const m of worldMechanicsOf(spec)) m.world?.(built, spec, seed);
+  for (const m of mechanics) m.world?.(built, spec, seed);
   return built;
 }
 

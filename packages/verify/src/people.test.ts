@@ -43,14 +43,6 @@ describe("what the checks know about people and lasting changes", () => {
     for (const code of ["regard.gift_unearned", "regard.leaves_needed", "regard.forced_theft", "scar.never"]) expect(findIssue(ctx.issues, { code }), code).toBeDefined();
   });
 
-  it("says that a lasting change leaves the ground of an open world as it was", () => {
-    const s = structuredClone(FIXTURES.open_saltmarrow!);
-    s.scars = [{ id: "fire", region: s.regions[0]!.id, kind: "burned", text: "" }];
-    const ctx = new Ctx(s);
-    checkScarsUsed(ctx);
-    expect(findIssue(ctx.issues, { code: "scar.open_world", path: "scars" })).toBeDefined();
-  });
-
   it("finds that a story which waits for loyalty can be lost by hurting the person", () => {
     const waits = (s: GameSpec) => {
       s.quests[0]!.stages.splice(3, 0, { text: "Win Orla's trust", objective: { type: "choice", ref: "orla_trusts", to: "", n: 1 }, then: [] });

@@ -310,6 +310,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const canonical = decompile(preview.spec);
   if (preview.spec.open && preview.spec.blocks?.length) run.notes.push(ladderNote(preview.spec));
   if (canonical.open && rawOpen?.story) canonical.open.story = rawOpen.story;
+  if (canonical.open && rawOpen?.world) canonical.open.world = rawOpen.world;
   const skeleton: SkeletonOut = canonical.skeleton;
   const idea: IdeaSection | undefined = run.concept ? { concept: run.concept, ...canonical.idea } : undefined;
   await run.progress("skeleton", "done", 45, {

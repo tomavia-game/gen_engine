@@ -4,7 +4,7 @@ import type { Game } from "../../game";
 import { memory, spawnFrom } from "../../area";
 import { enemyStats } from "../../stats";
 import { cache, type CoreCache } from "./data";
-import { reach } from "./safety";
+import { hostileClear, reach } from "./safety";
 
 export type SpawnFactory = (g: Game, sp: Spawn) => Entity | null;
 
@@ -84,6 +84,8 @@ export function liveSpawn(g: Game, uid: string): Entity | undefined {
   return e && !e.gone ? e : undefined;
 }
 
+const changedLater = (sp: Spawn): boolean => sp.uid.startsWith("s:");
+
 export function stream(g: Game, hostileOk: (x: number, y: number) => boolean): void {
   const a = g.area;
   const o = a.open;
@@ -96,6 +98,7 @@ export function stream(g: Game, hostileOk: (x: number, y: number) => boolean): v
   const R = reach(g, OPEN.activeRadius);
   const R2 = R * R;
   const D2 = reach(g, OPEN.despawnRadius) ** 2;
+  const unseen = hostileClear(g) ** 2;
 
   for (const [uid, e] of c.live) {
     if (e.gone) {
@@ -136,7 +139,7 @@ export function stream(g: Game, hostileOk: (x: number, y: number) => boolean): v
         if (d2 > R2) continue;
         const uid = sp.uid;
         if (c.live.has(uid) || c.gone.has(uid) || c.failed.has(uid)) continue;
-        if ((sp.kind === "enemy" || sp.kind === "boss") && !hostileOk(sp.x, sp.y)) continue;
+        if ((sp.kind === "enemy" || sp.kind === "boss") && (!hostileOk(sp.x, sp.y) || (changedLater(sp) && d2 < unseen))) continue;
         cand.push(list[i]!, d2);
       }
     }

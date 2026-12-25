@@ -1,11 +1,13 @@
 import type { Ending, GameSpec } from "@gen/spec";
 import type { Game } from "../../game";
 import { conditionsHold } from "../../logic";
+import { pickEnding } from "../../open/story/endings";
 import { registerMechanic } from "../systems";
 import { whyLines } from "./why";
 
 export function judgeEnding(g: Game): Ending | undefined {
   const list = g.spec.endings ?? [];
+  if (g.spec.open) return pickEnding(g) ?? list[list.length - 1];
   return list.find((e) => conditionsHold(g, e.if)) ?? list[list.length - 1];
 }
 
@@ -15,7 +17,7 @@ export const endingReads = (spec: GameSpec, flag: string): boolean =>
 registerMechanic({
   id: "endings",
   order: 100,
-  on: (spec) => !spec.open && !!spec.endings?.length,
+  on: (spec) => !!spec.endings?.length,
   load(g) {
     if (g.d.state.mode !== "won") delete g.d.state.ending;
   },

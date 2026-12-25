@@ -104,7 +104,7 @@ export async function stageOpenParts(run: Run, brief: BriefOut, briefOpen: Brief
   ]);
   run.timings.open_parts = run.clock.now() - t0;
   return {
-    family, briefOpen, sandbox, crafting, missions: written.missions, ...(written.story ? { story: written.story } : {}),
+    family, briefOpen, sandbox, crafting, missions: written.missions, ...(run.world ? { world: run.world } : {}), ...(written.story ? { story: written.story } : {}),
     ...(fleshed.streets ? { streets: fleshed.streets } : {}), ...(fleshed.wild ? { wild: fleshed.wild } : {}),
   };
 }

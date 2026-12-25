@@ -28,6 +28,9 @@ export const CLOCK_PLAN = {
   warnSeconds: 30,
   quickGap: 3,
   areaSeconds: 14,
+  openTimes: 5,
+  openWarnSeconds: 120,
+  missionSeconds: 210,
 } as const;
 
 export const CASE = {

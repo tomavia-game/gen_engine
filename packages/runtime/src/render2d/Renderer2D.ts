@@ -293,7 +293,7 @@ export class Renderer2D implements Renderer {
     const powers = this.spec.signature && !area.open ? new PowerLayer2(ctx, shown, areaTones(this.spec, area), ctx.area.tiles, this.mood) : undefined;
     const stuff = plan ? new StuffLayer2(ctx, shown, areaTones(this.spec, area), plan, this.entities.layer) : undefined;
     if (area.open) {
-      open = buildOpenScene(ctx, this.world, this.entities.layer, { fx: this.fx, overlay: this.entities.overlay });
+      open = buildOpenScene(ctx, this.world, this.entities.layer, { fx: this.fx, overlay: this.entities.overlay }, scars?.open);
       terrain = open;
       containers.push(open.ground, this.entities.layer, this.particles.normal, this.particles.add);
     } else if (view === "side") {

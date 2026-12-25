@@ -1,6 +1,7 @@
 import { SCARS, Tile, scarredArea, type Area, type BuiltWorld, type GameSpec, type ScarChange, type ScarKind } from "@gen/spec";
 import { isDoorSpawn } from "../check";
 import { registerWorldMechanic } from "../mechanics/systems";
+import { scarDistricts } from "../open/scars";
 import { Rng, hashSeed } from "../rng";
 import { holders, reward, sendAway } from "./people";
 import { bridge, cellar, crumble, heaps, loft, nook, puddles, vine } from "./side";
@@ -162,8 +163,11 @@ export function scarArea(area: Area, spec: GameSpec, seed: number): void {
 registerWorldMechanic({
   id: "scars",
   order: 90,
-  on: (spec) => !!spec.scars?.length && !spec.open,
+  on: (spec) => !!spec.scars?.length,
   world(built: BuiltWorld, spec: GameSpec, seed: number) {
-    for (const area of Object.values(built.areas)) scarArea(area, spec, seed);
+    for (const area of Object.values(built.areas)) {
+      if (area.open) scarDistricts(area, spec, seed, built.blocks ?? []);
+      else if (!spec.open || area.id === area.regionId) scarArea(area, spec, seed);
+    }
   },
 });

@@ -2,7 +2,7 @@ import {
   ACTIONS, BLOCK_KINDS, DISTRICT_STYLES, FACTION_KINDS, MISSION_FAILS, MISSION_KINDS, OBJECTIVES, OPEN_FAMILIES, POI_KINDS,
   TOOL_KINDS, VEHICLE_KINDS, type OpenFamily,
 } from "@gen/spec";
-import { openAvailable } from "@gen/design";
+import { openAvailable, type OpenPlan } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
 import type { StoryOut } from "./story";
 import type { FleshSettings, StreetsOut, WildOut } from "./flesh";
@@ -17,7 +17,7 @@ export const briefOpenSchema = () =>
     family: S.en(Object.keys(OPEN_FAMILIES), "city: streets, traffic, law and gangs; survival: gather, craft, build; both; core: any theme with missions and travel."),
     size: S.en(["S", "M", "L"], "World size: M for most games, L only with fast vehicles early, S on foot."),
     home: S.str("Name of the landmark in the start region where play starts: the safehouse or home base."),
-    goal: S.str("Who or what the player is up against and what for, in one plain sentence naming the final boss or place."),
+    goal: S.str("Who or what the player is up against and what for, in one plain sentence naming the person, the thing or the place it ends with."),
     dayLength: S.int("Day length tier 1 (short) to 5 (long)."),
     startHour: S.int("Hour of day when play starts, 0-23."),
     nights: S.int("Night danger 0 (calm) to 5 (deadly). Survival 2-3, city 0-1."),
@@ -105,12 +105,13 @@ export const callsEnabled = (): boolean => openAvailable(ACTIONS).includes("call
 export interface MissionsScope {
   act: number;
   acts: number;
+  missions: number;
 }
 
 const missionCount = (scope?: MissionsScope): string => {
-  if (!scope) return "9-10 story missions over three acts, a finale, 2-3 activities and at most 2 side missions.";
+  if (!scope) return "The story missions of every act in order, as many as the shape of this world gives, the finale, 2-3 activities and at most 2 side missions.";
   const finale = scope.act === scope.acts ? ", then the finale" : "";
-  return `Act ${scope.act} of ${scope.acts} only: its 3-4 story missions in order (the ids planned for this act)${finale}, and its 1-2 side missions or activities.`;
+  return `Act ${scope.act} of ${scope.acts} only: its ${scope.missions} story ${scope.missions === 1 ? "mission" : "missions"} in order (the ids planned for this act)${finale}, and its 1-2 side missions or activities.`;
 };
 
 export const missionsSchema = (scope?: MissionsScope) =>
@@ -160,4 +161,5 @@ export interface OpenSections {
   streets?: StreetsOut | null;
   wild?: WildOut | null;
   settings?: FleshSettings;
+  world?: OpenPlan;
 }

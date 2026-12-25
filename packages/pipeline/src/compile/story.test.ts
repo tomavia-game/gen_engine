@@ -48,8 +48,8 @@ afterEach(() => {
 
 describe("the story of an open world (P1)", () => {
   it("keeps the new authoring schemas under the strict-decoding limit", () => {
-    expect(schemaSize(storySchema().json)).toBeLessThanOrEqual(50);
-    expect(schemaSize(missionsSchema({ act: 2, acts: 3 }).json)).toBeLessThanOrEqual(50);
+    expect(schemaSize(storySchema({ acts: [3, 4, 3] }).json)).toBeLessThanOrEqual(50);
+    expect(schemaSize(missionsSchema({ act: 2, acts: 3, missions: 4 }).json)).toBeLessThanOrEqual(50);
     expect(schemaSize(narrativeSchema(true).json)).toBeLessThanOrEqual(55);
     expect(narrativeSchema().json.properties).not.toHaveProperty("barks");
   });

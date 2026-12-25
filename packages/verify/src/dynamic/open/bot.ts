@@ -73,6 +73,7 @@ export class OpenBot {
   retries = 0;
   drills = 0;
   drove = 0;
+  shapeAt = -1e9;
   private readonly drilled = new Set<number>();
   private drillAt = { stage: -1, t: 0, left: -1 };
   private drilling = false;

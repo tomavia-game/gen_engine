@@ -20,17 +20,18 @@ export function cutUniforms(): Pick<WorldUniforms, "uCut" | "uCutH"> {
 
 const f = (n: number) => n.toFixed(4);
 
-export function makeWorldMaterial(shared: SharedUniforms, u: WorldUniforms, windows = ""): THREE.MeshLambertMaterial {
+export function makeWorldMaterial(shared: SharedUniforms, u: WorldUniforms, windows = "", scarred = false): THREE.MeshLambertMaterial {
   const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  if (scarred) mat.defines = { SCARRED: 1 };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u, { uSeeThru: shared.uSeeThru });
     sh.vertexShader =
-      `attribute vec2 aUvw;\nattribute float aLayer;\nattribute vec2 aMeta;\nvarying vec2 vUvw;\nvarying float vLayer;\nvarying vec2 vMeta;\nvarying float vViewDepth;\nvarying vec3 vWorld;\n` +
+      `attribute vec2 aUvw;\nattribute float aLayer;\nattribute vec2 aMeta;\nvarying vec2 vUvw;\nvarying float vLayer;\nvarying vec2 vMeta;\nvarying float vViewDepth;\nvarying vec3 vWorld;\n#ifdef SCARRED\nattribute vec4 aScar;\nvarying vec4 vScar;\n#endif\n` +
       sh.vertexShader
-        .replace("#include <uv_vertex>", "#include <uv_vertex>\nvUvw = aUvw; vLayer = aLayer; vMeta = aMeta; vWorld = position;")
+        .replace("#include <uv_vertex>", "#include <uv_vertex>\nvUvw = aUvw; vLayer = aLayer; vMeta = aMeta; vWorld = position;\n#ifdef SCARRED\nvScar = aScar;\n#endif")
         .replace("#include <project_vertex>", "#include <project_vertex>\nvViewDepth = -mvPosition.z;");
     sh.fragmentShader =
-      `uniform highp sampler2DArray uLayers;\nuniform float uNight;\nuniform float uLit;\nuniform vec4 uCut[${MAX_CUT}];\nuniform float uCutH[${MAX_CUT}];\nvarying vec2 vUvw;\nvarying float vLayer;\nvarying vec2 vMeta;\nvarying float vViewDepth;\nvarying vec3 vWorld;\n${SEE_THRU_GLSL}\n${WINDOW_CELL_GLSL}\n` +
+      `uniform highp sampler2DArray uLayers;\nuniform float uNight;\nuniform float uLit;\nuniform vec4 uCut[${MAX_CUT}];\nuniform float uCutH[${MAX_CUT}];\nvarying vec2 vUvw;\nvarying float vLayer;\nvarying vec2 vMeta;\nvarying float vViewDepth;\nvarying vec3 vWorld;\n#ifdef SCARRED\nvarying vec4 vScar;\n#endif\n${SEE_THRU_GLSL}\n${WINDOW_CELL_GLSL}\n` +
       `float hh(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\n` +
       `float vn(vec2 p) { vec2 i = floor(p), q = fract(p); q = q * q * (3.0 - 2.0 * q); return mix(mix(hh(vec3(i, 1.0)), hh(vec3(i + vec2(1.0, 0.0), 1.0)), q.x), mix(hh(vec3(i + vec2(0.0, 1.0), 1.0)), hh(vec3(i + 1.0, 1.0)), q.x), q.y); }\n` +
       sh.fragmentShader
@@ -61,6 +62,10 @@ if (bld) {
 if (vMeta.x > 0.5 && vMeta.x < 1.5 && texel.a < 0.995) texel = texture(uLayers, vec3(vUvw.x * ${f(FACADE_TEX_PER_U)}, vUvw.y, floor(vLayer + 0.5)));
 if (vMeta.x > 2.5 && vMeta.x < 3.5) { if (texel.a < 0.5) discard; }
 diffuseColor.rgb *= texel.rgb;
+#ifdef SCARRED
+float scarShare = vScar.a < 0.0 ? -vScar.a - 1.0 : vScar.a;
+diffuseColor.rgb = mix(diffuseColor.rgb, vScar.rgb * (0.45 + 0.9 * dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114))), clamp(scarShare, 0.0, 1.0));
+#endif
 // A cut-away building reads as a cut: a pale cap along the top of its walls, darker inner faces,
 // and a plank floor shaded toward the walls, instead of a flat slab with a hard edge.
 if (vMeta.x > 6.5 && vMeta.x < 7.5) {
@@ -136,7 +141,10 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   // Mostly warm lamplight, some cooler screens; a soft falloff toward the top of each window.
   vec3 warm = mix(vec3(1.0, 0.7, 0.36), vec3(0.72, 0.82, 1.0), step(0.84, hh(cell + 3.1)));
   warm *= 0.8 + 0.35 * hh(cell + 5.7);
-${windows}  totalEmissiveRadiance += warm * inWin * lit * dark * uNight * gain;
+${windows}#ifdef SCARRED
+  if (vScar.a < -0.5) lit = 0.0;
+#endif
+  totalEmissiveRadiance += warm * inWin * lit * dark * uNight * gain;
 }
 if (vMeta.x > 3.5 && vMeta.x < 4.5) totalEmissiveRadiance += texel.rgb * (0.35 + 0.65 * uNight);`,
         )
@@ -148,7 +156,7 @@ if (vMeta.x > 7.5 && vMeta.x < 8.5) gl_FragColor.rgb = mix(gl_FragColor.rgb, fog
 #endif`,
         );
   };
-  mat.customProgramCacheKey = () => (windows ? `open-world|${windows.length}` : "open-world");
+  mat.customProgramCacheKey = () => `${windows ? `open-world|${windows.length}` : "open-world"}${scarred ? "|scarred" : ""}`;
   return mat;
 }
 

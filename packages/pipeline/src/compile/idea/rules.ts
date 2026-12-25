@@ -11,7 +11,8 @@ const counted = (a: Act) => (a.do === "add_var" || a.do === "set_var") && Object
 export function leaveEndingToEngine(spec: GameSpec, fix: Fix): void {
   const shaped = !!spec.shape && spec.shape.kind !== "journey";
   if (!shaped && (spec.endings?.length ?? 0) < 2) return;
-  const keep = (acts: Act[]) => acts.filter((a) => !ENDS.has(a.do) && !counted(a));
+  const picks = (a: Act) => !!spec.open && a.do === "set_ending";
+  const keep = (acts: Act[]) => acts.filter((a) => (picks(a) || !ENDS.has(a.do)) && !counted(a));
   spec.rules = spec.rules.filter((r) => {
     const left = keep(r.do);
     if (left.length === r.do.length) return true;

@@ -705,6 +705,28 @@ export const REGARD = {
   standBelowPct: 40,
   standBehind: 2.5,
   leaveFrom: 12,
+  open: { failed: -0.5, walkedOut: -1.5, wordSpeed: 4 },
+} as const;
+
+export const DISTRICT_SCARS = {
+  margin: 4,
+  roadClear: 1,
+  razed: { burned: 6, flooded: 2, collapsed: 7, frozen: 1, overgrown: 3, emptied: 2, rebuilt: 0, occupied: 2 },
+  scatter: { burned: 14, flooded: 0, collapsed: 26, frozen: 10, overgrown: 40, emptied: 6, rebuilt: 0, occupied: 12 },
+  pools: { flooded: 16, frozen: 0 },
+  poolSize: [3, 7],
+  lamps: { rebuilt: 24, occupied: 8 },
+  bandDepth: 3,
+  barrier: [8, 14],
+  clearing: [4, 8],
+  edgeMin: 8,
+  doorClear: 7,
+  holders: 8,
+  holderGap: 7,
+  holderNear: 14,
+  tries: 24,
+  peds: { burned: -2, flooded: -2, collapsed: -1, frozen: -1, overgrown: -1, emptied: -5, rebuilt: 1, occupied: -5 },
+  traffic: { burned: -1, flooded: -2, collapsed: -1, frozen: -1, overgrown: -1, emptied: -5, rebuilt: 1, occupied: -5 },
 } as const;
 
 export const SCARS = {

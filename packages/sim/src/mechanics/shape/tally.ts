@@ -15,7 +15,7 @@ export interface TallyData {
 const FELT = 2;
 const FLAG_NAMED = /^(helped|harmed|saved|lost)_(.+)$/;
 
-export const talliesOn = (spec: GameSpec): boolean => !spec.open && (!!spec.endings?.length || (!!spec.shape && spec.shape.kind !== "journey"));
+export const talliesOn = (spec: GameSpec): boolean => !!spec.endings?.length || (!!spec.shape && spec.shape.kind !== "journey");
 
 export const tallyData = (g: Game): TallyData => mechData(g, "tally", () => ({ n: {}, names: { helped: [], harmed: [], saved: [], lost: [] }, flags: [] }));
 

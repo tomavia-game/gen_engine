@@ -9,6 +9,8 @@ import { findSpot, setFlagValue, setVar } from "../../logic";
 import { SIEGE_HOOKS } from "../../logic/defend";
 import { joinWave } from "../../logic/waves";
 import { endGame } from "../../modes";
+import { missions } from "../../open/missions/data";
+import { failStage } from "../../open/missions/stages";
 import { spawnEnemy } from "../../spawn";
 import { FLAG_GUIDES } from "../../guide/registry";
 import { capitalize, definite } from "../../guide/words";
@@ -19,7 +21,7 @@ import { buildOf, costOf, heartOf, holdData, hurtBuild, maxHpOf, onPadUsed, plac
 import { endingReads } from "./endings";
 import { planRound } from "./rounds";
 import { setTally } from "./tally";
-import { chosen, closeSay, openSay } from "./talk";
+import { askedFor, chosen, closeSay, openSay } from "./talk";
 
 const MENU = "build";
 
@@ -30,7 +32,7 @@ const material = (g: Game) => g.d.state.player.inventory[shapeOf(g).material] ??
 const amount = (g: Game, n: number) => itemCount(knowledge(g), shapeOf(g).material, n);
 const heartName = (g: Game) => definite(g.spec.objects.find((o) => o.id === shapeOf(g).heart)?.name || "heart");
 const calmSeconds = (h: HoldShape) => HOLD_CALM_SECONDS[h.calm as 1 | 2 | 3 | 4 | 5];
-const over = (g: Game) => !!g.d.state.flags[SHAPE_FLAG.holdDone] || !!g.d.state.flags[SHAPE_FLAG.holdLost];
+const over = (g: Game) => !askedFor(g, SHAPE_FLAG.holdDone) || !!g.d.state.flags[SHAPE_FLAG.holdDone] || !!g.d.state.flags[SHAPE_FLAG.holdLost];
 
 function earn(g: Game, n: number): void {
   const id = shapeOf(g).material;
@@ -144,10 +146,39 @@ function send(g: Game, d: HoldData): void {
   d.alive.push({ id: e.id, ref: next.ref, at: next.at });
 }
 
+const holdQuest = (g: Game) => g.d.quests.find((q) => q.state === "active" && g.spec.quests.find((x) => x.id === q.id)?.stages[q.stage]?.objective.ref === SHAPE_FLAG.holdDone)?.id ?? "";
+
+function failHere(g: Game, why: string): void {
+  holdData(g).fell = true;
+  failStage(g, holdQuest(g), why);
+}
+
+function standAgain(g: Game): void {
+  const d = holdData(g);
+  d.fell = false;
+  for (const a of d.alive) {
+    const e = g.get(a.id);
+    if (e) g.remove(e);
+  }
+  d.alive = [];
+  d.queue = [];
+  d.state = "build";
+  d.left = calmSeconds(shapeOf(g));
+  d.heartHp = d.heartMax;
+  const heart = heartOf(g);
+  if (heart) (heart.hp = d.heartMax), (heart.maxHp = d.heartMax);
+}
+
+function returnHere(g: Game): void {
+  const rec = g.spec.open ? missions(g).stages[holdQuest(g)] : undefined;
+  if (rec && rec.start.area !== g.area.id) rec.start = { area: g.area.id, x: g.player.x, y: g.player.y, vehicle: "" };
+}
+
 function heartFalls(g: Game): void {
   const h = shapeOf(g);
   const name = capitalize(heartName(g));
   g.emit({ t: "shape", what: "heart", id: h.heart, text: `${name} is destroyed.` });
+  if (g.spec.open && !endingReads(g.spec, SHAPE_FLAG.holdLost)) return failHere(g, `${name} is destroyed.`);
   holdData(g).state = "done";
   setFlagValue(g, SHAPE_FLAG.holdLost, true);
   endGame(g, endingReads(g.spec, SHAPE_FLAG.holdLost) ? "won" : "lost", g.spec.lose.text || `${name} is destroyed.`);
@@ -240,6 +271,8 @@ function inYard(g: Game): boolean {
 function tick(g: Game): void {
   if (!here(g) || over(g) || g.d.state.mode !== "playing") return;
   const d = holdData(g);
+  returnHere(g);
+  if (d.fell) standAgain(g);
   runBuilds(g);
   if (d.state === "build") {
     if (!d.reached && !(d.reached = inYard(g))) return;
@@ -354,7 +387,7 @@ FLAG_GUIDES.push((p, f) => {
 registerMechanic({
   id: "hold",
   order: 40,
-  on: (spec) => !spec.open && !!holdOf(spec),
+  on: (spec) => !!holdOf(spec),
   load,
   ui: command,
   world: tick,
