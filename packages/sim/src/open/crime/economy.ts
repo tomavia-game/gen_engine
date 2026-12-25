@@ -91,19 +91,19 @@ export function useGarage(g: Game, at: { x: number; y: number }): boolean {
   const wanted = hasWanted(g) && stars(g) > 0;
   const damaged = !!garageVehicles?.damaged(g);
   if (!wanted && !damaged) {
-    g.emit({ t: "toast", text: "Your vehicle has no damage, and nobody is looking for you." });
+    g.emit({ t: "toast", text: "Nothing to fix and nobody looking for you." });
     return false;
   }
   const price = garagePrice();
   if (money(g) < price) {
-    g.emit({ t: "toast", text: `The garage charges ${price}. You have ${money(g)}.` });
+    g.emit({ t: "toast", text: `A garage visit costs ${price}. You have ${money(g)}.` });
     return false;
   }
   takeMoney(g, price);
   if (damaged) garageVehicles!.repair(g);
   if (wanted) clearWanted(g);
   g.emit({ t: "object", id: g.player.id, ref: "garage", type: "garage", state: "use", x: at.x, y: at.y });
-  g.emit({ t: "toast", text: wanted ? "Your vehicle is repaired and repainted, and nobody is looking for you now." : "Your vehicle is repaired." });
+  g.emit({ t: "toast", text: wanted ? "New plates, new paint: nobody is looking for you." : "Good as new." });
   return true;
 }
 

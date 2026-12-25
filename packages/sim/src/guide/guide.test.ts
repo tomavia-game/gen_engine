@@ -516,23 +516,6 @@ describe("guide", () => {
     expect(quest(g).instruction).toBe("Bring the Lost Page to Fen in Lowmarsh Village.");
   });
 
-  it("a side quest's delivery names where to get the item until it is held (#319)", () => {
-    const side = (here: Spawn[], held = 0) => setup({
-      objective: { type: "talk", ref: "baker_fen" }, here: [FEN, ...here], there: [SEDGE],
-      mut: (s) => {
-        s.quests.push({ id: "errand", title: "An Errand", desc: "", main: false, auto: true, stages: [stage({ type: "deliver", ref: "lost_page", to: "hermit_sedge" })], rewards: [], next: "" });
-        if (held) s.player.items = [{ item: "lost_page", n: held }];
-      },
-    });
-    const line = (g: Game) => g.state.quests.find((q) => q.id === "errand")!.instruction;
-    const chest = [ob("c", "chest", 14, 3, { item: "lost_page" })];
-    expect(line(side(chest))).toBe("Open the chest in Lowmarsh Village to get the Lost Page.");
-    expect(line(side(chest, 1))).toBe("Bring the Lost Page to Sedge on the Marsh Road. Take the east exit from Lowmarsh Village.");
-    expect(line(side([]))).toBe("Bring the Lost Page to Sedge on the Marsh Road. Take the east exit from Lowmarsh Village.");
-    expect(guide(side(chest)).instruction).toBe("Talk to Fen in Lowmarsh Village.");
-    expect(quest(side(chest)).instruction).toBe("Talk to Fen in Lowmarsh Village.");
-  });
-
   it("falls back to the stage when nothing can be worked out, and never loops on a cycle", () => {
     const g = setup({ objective: { type: "talk", ref: "hermit_sedge" }, there: [SEDGE, ob("c", "chest", 9, 3, { item: "cellar_key" })], gate: { kind: "key", ref: "cellar_key", n: 1 } });
     expect(guide(g).instruction).toBe("Talk to Sedge on the Marsh Road. Take the east exit from Lowmarsh Village.");
@@ -560,8 +543,8 @@ describe("hints", () => {
     const g = new Game({ spec, world: asciiWorld({ view: "side", map: ROOM.replace(/\.\.P/, "..P") }), seed: 1 });
     const ev = run(g, 1, { ui: { type: "start" } }).concat(run(g, 60 * 12));
     const hs = hints(ev);
-    expect(hs[0]).toMatchObject({ about: "move", text: "Use {move} to run and {jump} to jump. Hold {jump} to go higher." });
-    expect(hs.find((h) => h.about === "wall_jump")?.text).toBe("Press {jump} while you slide down a wall to jump off it.");
+    expect(hs[0]).toMatchObject({ about: "move", text: "Use {move} to run and {jump} to jump. Hold {jump} to jump higher." });
+    expect(hs.find((h) => h.about === "wall_jump")?.text).toBe("Jump into a wall to slide down it, then press {jump} to kick off it.");
     for (const h of hs) expect(spec.text.hints.map((x) => x.text)).not.toContain(h.text);
   });
 
@@ -570,7 +553,7 @@ describe("hints", () => {
     const ev = [] as SimEvent[];
     g.inject({ abilities: ["swim"] });
     ev.push(...g.drainEvents());
-    expect(hints(ev).find((h) => h.about === "swim")?.text).toBe("You can go into the water now, because you know how to swim.");
+    expect(hints(ev).find((h) => h.about === "swim")?.text).toBe("You can swim now. Walk into water to cross it.");
     g.inject({});
     giveItem(g, "flare_kit", 1);
     expect(hints(g.drainEvents()).find((h) => h.about === "weapon:flare_burst")?.text).toBe("Press {secondary} to fire the Flare Burst.");

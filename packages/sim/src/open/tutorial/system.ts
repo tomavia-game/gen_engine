@@ -5,7 +5,7 @@ import { offerable } from "../missions/offers";
 import type { OpenSystem } from "../systems";
 import { tutorial, type TutorialData } from "./data";
 import { LESSON_GAP, LESSON_MAX, LESSON_START, lessonsFor, type Lesson } from "./lessons";
-import { tickNotes } from "./notes";
+import { noteDeath, tickNotes } from "./notes";
 import { TODO_EVERY, buildTodo } from "./todo";
 
 const WATCHED = new Set(["interact", "block_mined", "crafted", "block_placed"]);
@@ -75,6 +75,7 @@ export const tutorialSystem: OpenSystem = {
   modes(g) {
     const t = tutorial(g);
     const s = g.d.state;
+    if (s.mode === "dead") noteDeath(g, t);
     if (t.shown === "map" && s.open?.menu === "map" && !t.saw.includes("map")) t.saw.push("map");
     const look = g.input?.look;
     if (t.shown === "look" && look !== undefined && !t.saw.includes("look")) t.saw.push("look");

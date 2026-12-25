@@ -199,7 +199,7 @@ export function unbind(
   const next = clearInput(kind, merged, device, action, input);
   const now = resolveControls(kind, next)[device][action] ?? [];
   const rest = now.length ? `${nameOf(action)} is now ${keysText(device, now)}.` : `${nameOf(action)} has no ${noKey(device)} now.`;
-  return edit(kind, game, next, `${keysText(device, [input])} was removed from ${nameOf(action)}. ${rest}`);
+  return edit(kind, game, next, `Removed ${keysText(device, [input])} from ${nameOf(action)}. ${rest}`);
 }
 
 export function unbindAll(
@@ -211,21 +211,21 @@ export function unbindAll(
   const next = setBinding(kind, merged, device, action, mine.filter((x) => !inputs.includes(x)));
   const now = resolveControls(kind, next)[device][action] ?? [];
   const rest = now.length ? `${nameOf(action)} is now ${keysText(device, now)}.` : `${nameOf(action)} has no ${noKey(device)} now.`;
-  return edit(kind, game, next, `${keysText(device, inputs)} was removed from ${nameOf(action)}. ${rest}`);
+  return edit(kind, game, next, `Removed ${keysText(device, inputs)} from ${nameOf(action)}. ${rest}`);
 }
 
 export function presetEdit(kind: ControlKind, game: ControlsSpec | null | undefined, player: ControlsSpec | null | undefined, presetId: string): ControlsEdit {
   const merged = mergeControls(game, player);
   const p = CONTROL_PRESETS.find((x) => x.id === presetId);
   const next = applyPreset(kind, merged, presetId);
-  return edit(kind, game, next, p ? `You are using the ${p.name} layout now.` : "Nothing changed.");
+  return edit(kind, game, next, p ? `Using the ${p.name} layout.` : "Nothing changed.");
 }
 
 export function setTouch(kind: ControlKind, game: ControlsSpec | null | undefined, player: ControlsSpec | null | undefined, patch: TouchOptions): ControlsEdit {
   const merged = mergeControls(game, player);
   const next: ControlsSpec = { ...merged, touch: { ...(merged.touch ?? {}), ...patch } };
   const t = resolveControls(kind, next).touch;
-  const msg = patch.stick ? `The stick is on the ${t.stick} now, and the buttons are on the ${t.stick === "left" ? "right" : "left"}.` : `The touch buttons are ${t.size} now.`;
+  const msg = patch.stick ? `The stick is on the ${t.stick}, the buttons on the ${t.stick === "left" ? "right" : "left"}.` : `Touch buttons are ${t.size} now.`;
   return edit(kind, game, next, msg);
 }
 
@@ -242,7 +242,7 @@ export function undoFor(kind: ControlKind, game: ControlsSpec | null | undefined
 
 export function undoEdit(kind: ControlKind, game: ControlsSpec | null | undefined, undo: ControlsUndo): ControlsEdit {
   const issues = controlIssues(kind, mergeControls(game, undo.player));
-  return { player: undo.player, issues, message: issues.length ? issues[0]!.message : "The last change was undone." };
+  return { player: undo.player, issues, message: issues.length ? issues[0]!.message : "Undone. Your controls are as they were before that change." };
 }
 
 export function canAdd(inputs: readonly string[]): boolean {
@@ -251,8 +251,8 @@ export function canAdd(inputs: readonly string[]): boolean {
 
 export function capturePrompt(device: ControlDevice, action: string): string {
   return device === "keyboard"
-    ? `Press the new key or mouse button for ${nameOf(action)}. Press Escape to cancel.`
-    : `Press the new button for ${nameOf(action)}. Press Start to cancel.`;
+    ? `Press the new key or mouse button for ${nameOf(action)}. Press Escape to stop.`
+    : `Press the new button for ${nameOf(action)}. Press Start to stop.`;
 }
 
 export function focusAfterEdit(action: string, slot: number): string[] {

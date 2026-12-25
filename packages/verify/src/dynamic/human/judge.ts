@@ -91,7 +91,6 @@ export interface SteerOptions {
   adds?: boolean;
   stopWhenSame?: boolean;
   extend?: () => number;
-  pressOn?: boolean;
   summonsFrom?: number;
 }
 
@@ -99,7 +98,7 @@ const HARD_STEP = 0.7;
 
 export function steerHumanBoss(
   ref: string, base: Record<string, number>, measure: (hp: number, dmg: number, probe?: boolean, adds?: number) => HumanFight[], pass: HumanPass, limit: number,
-  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds" | "stopWhenSame" | "extend" | "summonsFrom" | "pressOn">,
+  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds" | "stopWhenSame" | "extend" | "summonsFrom">,
 ): HumanBossBalance {
   const [hpLo, hpHi] = HUMAN_STEER.hp;
   const [dLo, dHi] = HUMAN_STEER.damage;
@@ -186,8 +185,7 @@ export function steerHumanBoss(
       aborted = true;
       break;
     }
-    const pressing = !!o.pressOn && best.m.verdict === "hard" && rounds < 2 * o.rounds;
-    if (rounds >= maxRounds && !pressing && !grow()) {
+    if (rounds >= maxRounds && !grow()) {
       why = "rounds";
       break;
     }

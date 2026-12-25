@@ -1,5 +1,4 @@
 import type { Job, Reveal, StageStatus } from "@gen/spec";
-import { UNREACHABLE, type ApiError } from "./api";
 import { NOTE_GROUP_CAP, noteLines } from "./notes";
 
 export const TARGET_MS = 360_000;
@@ -32,16 +31,11 @@ export function isRefusal(job: Pick<Job, "status" | "stages" | "answers">): bool
   return job.stages.every((s) => s.id === "intake" || s.status === "pending" || s.status === "skipped");
 }
 
-export function nextPollDelay(job: Pick<Job, "status"> | undefined, consecutiveErrors: number, outside = false): number | null {
+export function nextPollDelay(job: Pick<Job, "status"> | undefined, consecutiveErrors: number): number | null {
   if (job && isTerminal(job)) return null;
   if (job?.status === "questions" || job?.status === "review") return null;
   if (consecutiveErrors <= 0) return 1_000;
-  return Math.min(outside ? 30_000 : 10_000, 1_000 * 2 ** Math.min(consecutiveErrors, 5));
-}
-
-export function pollNotice(error: Pick<ApiError, "message" | "outside">, building: boolean): string {
-  if (!error.outside) return `${error.message} Retrying…`;
-  return `${UNREACHABLE} ${building ? "The build goes on without this page. " : ""}This page keeps trying, and you can also reload it.`;
+  return Math.min(10_000, 1_000 * 2 ** Math.min(consecutiveErrors, 4));
 }
 
 export function formatClock(ms: number): string {
@@ -101,12 +95,12 @@ export function stageRows(stages: readonly StageStatus[]): StageRow[] {
 }
 
 export function headline(job: Pick<Job, "status" | "stages" | "reveal">): string {
-  if (job.status === "needs_shots") return "Taking test screenshots of your game";
-  if (job.status === "review") return "The plan is ready";
+  if (job.status === "needs_shots") return "Taking test photographs of your game";
+  if (job.status === "review") return "The plan is ready for you";
   if (job.status === "done") return "Your game is ready";
   if (job.status === "failed") return "The build stopped";
   const running = job.stages.filter((s) => s.status === "running");
-  if (running.length === 0) return "Starting";
+  if (running.length === 0) return "Warming up the workshop";
   return running.map((s) => s.label).join(" and ");
 }
 

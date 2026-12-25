@@ -1,5 +1,5 @@
-import { axisById, vocabFor } from "@gen/design";
-import { ABILITIES, type AbilityId, type OnboardingQuestion, type View } from "@gen/spec";
+import { axisById } from "@gen/design";
+import type { OnboardingQuestion } from "@gen/spec";
 import type { AxisChoice } from "../authoring/axes";
 import { clip } from "../util/text";
 
@@ -105,59 +105,4 @@ export function partialNotice(prompt: string): string {
     if (m && !DENIED.test(p.slice(Math.max(0, m.index - 24), m.index))) return k.notice;
   }
   return "";
-}
-
-interface Move {
-  name: string;
-  word: string;
-  direct?: RegExp;
-  has?: AbilityId;
-  closest: AbilityId[];
-}
-
-const MOVES: Move[] = [
-  { name: "sprint", word: "sprint(?:ing)?", has: "sprint", closest: ["dash"] },
-  { name: "slide", word: "slid(?:e|ing)", direct: /\b(?:power|knee|floor)[ -]slid(?:e|ing)\b|\bslid(?:e|ing) (?:under|beneath|below)\b/g, closest: ["dash"] },
-  { name: "swing", word: "swing(?:ing)?", direct: /\bswing(?:ing)? (?:over|across|between) (?!(?:my|your|his|her|their)\b)|\bswing(?:ing)? (?:from|on) (?:a |the )?(?:ropes?|vines?|hooks?|branch(?:es)?|chains?)\b|\brope[ -]swing(?:s|ing)?\b/g, closest: ["glide", "double_jump", "vault"] },
-  { name: "grappling hook", word: "grappl(?:e|ing)", direct: /\bgrappl(?:e|ing)[ -](?:hook|gun|line)\b/g, closest: ["glide", "double_jump", "climb"] },
-  { name: "wall run", word: "wall[ -]?run(?:ning)?", direct: /\bwall[ -]?run(?:s|ning)?\b/g, closest: ["wall_jump"] },
-];
-
-const MOVE_NAMES: Partial<Record<AbilityId, string>> = { dash: "a dash", glide: "a glide", double_jump: "a double jump", wall_jump: "a wall jump", vault: "a leap over small gaps", climb: "climbing ladders and riding zip lines" };
-
-const MOVE_WORD = `(?:${MOVES.map((m) => m.word).join("|")}|run(?:ning)?|(?:wall|double)[ -]?jump(?:s|ing)?|jump(?:s|ing)?|(?:air |mid-air )?dash(?:es|ing)?|glid(?:e|ing)|climb(?:ing)?|roll(?:ing)?|vault(?:ing)?)`;
-const JOIN = "(?:,? (?:and|or|then) |, ?)";
-const ENDS = "(?=\\s*(?:$|[.,;:!?]|(?:and|or|then|over|across|under|between|through|past|along|to)\\b))";
-const DENIED_MOVES = new RegExp(`(?:\\b(?:not|no|never|without|instead of|rather than|don't|can't|cannot)(?: (?:any|a|the))?) (?:${MOVE_WORD}${JOIN})*$`);
-
-function asksForMove(p: string, m: Move): boolean {
-  const listed = new RegExp(`\\b${MOVE_WORD}${JOIN}(${m.word})${ENDS}|\\b(${m.word})${JOIN}(?=${MOVE_WORD}${ENDS})`, "g");
-  return [listed, ...(m.direct ? [m.direct] : [])].some((re) =>
-    [...p.matchAll(re)].some((hit) => !DENIED_MOVES.test(p.slice(0, hit.index)) && !DENIED_MOVES.test(p.slice(0, hit.index + (hit[1] ? hit[0].lastIndexOf(hit[1]) : 0)))));
-}
-
-export function missingMoves(prompt: string, view: View, open = false): { name: string; closest: string[] }[] {
-  const p = prompt.toLowerCase().replace(/\s+/g, " ");
-  const engine = new Set<string>(vocabFor(ABILITIES, view, open));
-  return MOVES.filter((m) => !(m.has && engine.has(m.has)) && asksForMove(p, m)).map((m) => ({ name: m.name, closest: m.closest.filter((a) => engine.has(a)).map((a) => MOVE_NAMES[a]!) }));
-}
-
-const listWords = (xs: string[], last = "and") => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${last} ${xs[xs.length - 1]}`);
-
-export function movesNotice(prompt: string, view: View, open = false): string {
-  const missing = missingMoves(prompt, view, open);
-  if (!missing.length) return "";
-  const groups = new Map<string, string[]>();
-  for (const m of missing) {
-    const use = listWords(m.closest, "or");
-    groups.set(use, [...(groups.get(use) ?? []), m.name]);
-  }
-  const lines = [...groups].map(([use, names]) => (use ? `The closest to ${listWords(names)} is ${use}.` : `Nothing it has comes close to ${listWords(names)}.`));
-  const where = open ? "an open world" : view === "side" ? "a game seen from the side" : "a game seen from above";
-  return `This engine does not have every move you asked for. Missing in ${where}: ${listWords(missing.map((m) => m.name))}. ${lines.join(" ")}`;
-}
-
-export function movesPreference(prompt: string, view: View, open = false): string {
-  const missing = missingMoves(prompt, view, open).map((m) => m.name);
-  return missing.length ? `The prompt asks for moves this engine does not have: ${listWords(missing)}. The player never gets them. Where another ability takes their place, call it by its own name, and never use the word for a missing move in the plan or in the game's text.` : "";
 }

@@ -63,7 +63,7 @@ function CallCard({ call }: { call: NonNullable<OpenView["call"]> }): ReactEleme
       <div className="gx-ow-callhead">
         <span className="gx-ow-callicon" aria-hidden="true">&#9742;</span>
         <span className="gx-ow-callname">{call.name}</span>
-        <button type="button" className="gx-btn gx-ow-calldismiss"
+        <button type="button" className="gx-btn gx-ow-calldismiss" aria-label="Put the call away"
           onClick={() => { sound("ui_back"); send({ type: "call_dismiss" }); }}>Hang up</button>
       </div>
       <p className="gx-ow-calltext">{call.text}</p>
@@ -72,15 +72,15 @@ function CallCard({ call }: { call: NonNullable<OpenView["call"]> }): ReactEleme
 }
 
 export function noticeLabel(s: StealthView): string {
-  if (s.notice >= 0.66) return "You are nearly seen";
+  if (s.notice >= 0.66) return "Almost spotted";
   if (s.notice > 0.02) return "Someone is noticing you";
-  return "Nobody sees you";
+  return s.sneaking ? "Sneaking, unseen" : "Unseen";
 }
 
 export function tailLabel(s: StealthView): string {
   if (s.tail === undefined) return "";
   if (s.tail < 0) return "Too close";
-  if (s.tail > 0) return "Too far behind";
+  if (s.tail > 0) return "Falling behind";
   return "Good distance";
 }
 
@@ -109,7 +109,7 @@ function TailGauge({ s }: { s: StealthView }): ReactElement {
   return (
     <div className={`gx-ow-tail${cls}`}>
       <span className="gx-ow-noticelabel">{tailLabel(s)}</span>
-      <span className="gx-ow-tailtrack" aria-label={`${Math.round(s.dist ?? 0)} tiles away. Stay between ${Math.round(near)} and ${Math.round(far)}.`}>
+      <span className="gx-ow-tailtrack" aria-label={`${Math.round(s.dist ?? 0)} tiles away; keep between ${Math.round(near)} and ${Math.round(far)}`}>
         <span className="gx-ow-tailband" style={{ left: at(near), width: `calc(${at(far)} - ${at(near)})` }} />
         <span className="gx-ow-taildot" style={{ left: at(s.dist ?? 0) }} />
       </span>

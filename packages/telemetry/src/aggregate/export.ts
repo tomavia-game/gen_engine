@@ -1,8 +1,7 @@
 import {
-  TELEMETRY_LIMITS, TelemetryBatch, parseGameSummary, parseGameTraces, parseProbeFile,
-  type Calibration, type GameTraces, type Lessons, type TelemetryIndex,
+  TELEMETRY_LIMITS, TelemetryBatch, parseGameSummary, type Calibration, type Lessons, type TelemetryIndex,
 } from "@gen/spec";
-import { autoSessions, canonical, foldBatch, hasPlay, isGameAcc, loadAcc, mergeAcc, newGameAcc, type GameAcc } from "./acc";
+import { autoSessions, canonical, foldBatch, isGameAcc, loadAcc, mergeAcc, newGameAcc, type GameAcc } from "./acc";
 import type { Baseline, Baselines } from "./baseline";
 import { baselineKey } from "./baseline";
 import { buildCalibration, type CalibrationOptions } from "./calibration";
@@ -12,7 +11,6 @@ import { SessionGuard } from "./session";
 import { ONE_EPOCH, autoView, humanView, type EpochMap } from "./epoch";
 import { buildLessons, lessonsMarkdown } from "./lessons";
 import { humanAtFloor, summarizeGame, type ExportCursor } from "./summary";
-import { mergeGameTraces, mergeProbes, traceItem, type TraceItem } from "./trace";
 import { dict, isoDay, stableJson } from "./util";
 
 export type RawSource = (
@@ -30,6 +28,7 @@ export interface ExportFs {
 
 export interface PendingStore {
   load(game: string): Promise<GameAcc | null>;
+  save(game: string, acc: GameAcc): Promise<void>;
   remove(game: string): Promise<void>;
 }
 
@@ -50,11 +49,9 @@ export interface ExportOptions {
   baselines?: (game: string, version: number) => Promise<Baseline | null>;
   stepKind?: CalibrationOptions["stepKind"];
   baselineKind?: CalibrationOptions["baseline"];
-  pooled?: (game: string) => Promise<boolean>;
   pageSize?: number;
   fs?: ExportFs;
   pending?: PendingStore;
-  heldGames?: () => Promise<readonly string[]>;
   sessions?: SessionStateStore;
   cursorStore?: CursorStore;
   maxRows?: number;
@@ -87,8 +84,7 @@ export interface ExportReport {
   unknown: number;
   dropped: number;
   games: string[];
-  heldReleased: string[];
-  probes: number;
+  pending: string[];
   auto: Array<{ game: string; batches: number; sessions: number; won: number; stages: number }>;
   sessions: number;
   exports: number;
@@ -101,7 +97,6 @@ export interface ExportReport {
 }
 
 const DAY_MS = 86_400_000;
-const TRACE_LINE = 4_000;
 const SETTLE_MS = 120_000;
 
 export function utcDay(ms: number): string {
@@ -110,6 +105,11 @@ export function utcDay(ms: number): string {
 
 function nextDay(day: string): string {
   return utcDay(Date.parse(`${day}T00:00:00Z`) + DAY_MS);
+}
+
+export function cursorAfter(a: ExportCursor, b: ExportCursor | null | undefined): boolean {
+  if (!b) return true;
+  return a.day !== b.day ? a.day > b.day : a.key > b.key;
 }
 
 function parseState(text: string | null): ExportState | "bad" | null {
@@ -124,18 +124,16 @@ function parseState(text: string | null): ExportState | "bad" | null {
   }
 }
 
-interface Opened {
-  acc: GameAcc;
+interface Loaded {
+  pub: GameAcc;
+  hasFile: boolean;
+  fileBad: boolean;
   releases: number;
-  bad: boolean;
+  held: GameAcc;
+  heldSeen: ExportCursor | null;
 }
 
-interface Held {
-  acc: GameAcc;
-  base: number;
-}
-
-function loadGame(text: string, game: string): Opened {
+function loadGame(text: string, game: string): { acc: GameAcc; releases: number; bad: boolean } {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -153,25 +151,29 @@ function filePending(fs: ExportFs, dir: string): PendingStore {
     async load(game) {
       const text = await fs.read(path(game));
       if (text === null) return null;
-      try {
-        return JSON.parse(text) as GameAcc;
-      } catch {
-        return {} as GameAcc;
-      }
+      return JSON.parse(text) as GameAcc;
     },
+    save: (game, acc) => fs.write(path(game), stableJson(canonical(acc))),
     remove: (game) => fs.remove(path(game)),
   };
 }
 
-async function loadHeld(pending: PendingStore, game: string, problems: string[]): Promise<Held | null> {
-  const stored = await pending.load(game);
-  if (stored === null) return null;
-  if (!isGameAcc(stored, game)) {
-    problems.push(`The held-back numbers of ${game} could not be read; they are removed.`);
-    return { acc: newGameAcc(game), base: 0 };
+async function loadPending(pending: PendingStore, game: string, problems: string[]): Promise<{ acc: GameAcc; seen: ExportCursor | null; base: number; found: boolean }> {
+  const fresh = { acc: newGameAcc(game), seen: null, base: 0, found: false };
+  let acc: GameAcc | null = null;
+  try {
+    acc = await pending.load(game);
+  } catch {
+    problems.push(`The held-back numbers of ${game} could not be read; they start over from this run.`);
+    return { ...fresh, found: true };
   }
-  const { seen: _seen, base, ...acc } = loadAcc(stored);
-  return { acc, base: base ?? 0 };
+  if (acc === null) return fresh;
+  if (!isGameAcc(acc, game)) {
+    problems.push(`The held-back numbers of ${game} could not be read; they start over from this run.`);
+    return { ...fresh, found: true };
+  }
+  const { seen, base, ...rest } = loadAcc(acc);
+  return { acc: rest, seen: seen ?? null, base: typeof base === "number" ? base : 0, found: true };
 }
 
 async function nodeFs(): Promise<ExportFs> {
@@ -235,19 +237,6 @@ export function startCursor(state: ExportState, priv: PrivateCursor | null, resu
   );
 }
 
-async function readStored<T>(fs: ExportFs, path: string, parse: (value: unknown) => T | null, problems: string[]): Promise<T | null> {
-  const text = await fs.read(path);
-  if (text === null) return null;
-  let value: T | null = null;
-  try {
-    value = parse(JSON.parse(text));
-  } catch {
-    value = null;
-  }
-  if (value === null) problems.push(`${path.split("/").slice(-2).join("/")} could not be read; it starts over from this run.`);
-  return value;
-}
-
 export async function runExport(opts: ExportOptions): Promise<ExportReport> {
   const fs = opts.fs ?? (await nodeFs());
   const dir = opts.dir.replace(/\/+$/, "");
@@ -270,45 +259,31 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     },
     save: (c) => fs.write(`${dir}/pending/cursor.json`, stableJson(c)),
   };
+  const floor = TELEMETRY_LIMITS.minSessionsForPositions;
 
   const gameFiles = (await fs.list(`${dir}/games`)).filter((f) => GAME_FILE.test(f)).sort();
-  const files = new Map<string, Opened | null>();
-  const fileOf = async (game: string): Promise<Opened | null> => {
-    let f = files.get(game);
-    if (f === undefined) {
+  const loaded = new Map<string, Loaded>();
+  const readGame = async (game: string): Promise<Loaded> => {
+    let l = loaded.get(game);
+    if (!l) {
       const text = await fs.read(`${dir}/games/${game}.json`);
-      f = text === null ? null : loadGame(text, game);
-      if (f?.bad) problems.push(`games/${game}.json could not be read; the game's numbers start over from this run.`);
-      files.set(game, f);
+      const file = text === null ? null : loadGame(text, game);
+      if (file?.bad) problems.push(`games/${game}.json could not be read; the game's numbers start over from this run.`);
+      const p = await loadPending(pending, game, problems);
+      let held = p.acc;
+      let heldSeen = p.seen;
+      if (file && !file.bad && p.found && p.base !== file.releases) {
+        problems.push(`The held-back numbers of ${game} belong to an earlier release of its file; all of them are dropped, also of versions that were not released.`);
+        held = newGameAcc(game);
+        heldSeen = null;
+      }
+      l = {
+        pub: file?.acc ?? newGameAcc(game), hasFile: file !== null, fileBad: file?.bad === true,
+        releases: file && !file.bad ? file.releases : p.base, held, heldSeen,
+      };
+      loaded.set(game, l);
     }
-    return f;
-  };
-  const opened = new Map<string, Opened>();
-  const spent = new Set<string>();
-  const heldReleased: string[] = [];
-  const touched = new Set<string>();
-  const looked = new Set<string>();
-  const takeHeld = async (game: string): Promise<void> => {
-    if (looked.has(game)) return;
-    looked.add(game);
-    const held = await loadHeld(pending, game, problems);
-    if (!held) return;
-    spent.add(game);
-    if (!hasPlay(held.acc)) return;
-    const file = await fileOf(game);
-    if (file && !file.bad && held.base !== file.releases) {
-      problems.push(`The held-back numbers of ${game} belong to an earlier release of its file, which holds them already; they are removed.`);
-      return;
-    }
-    opened.set(game, { acc: mergeAcc(file?.acc ?? newGameAcc(game), held.acc), releases: Math.max(file?.releases ?? 0, held.base), bad: false });
-    heldReleased.push(game);
-    touched.add(game);
-  };
-  const openGame = async (game: string): Promise<Opened> => {
-    await takeHeld(game);
-    let o = opened.get(game);
-    if (!o) opened.set(game, (o = (await fileOf(game)) ?? { acc: newGameAcc(game), releases: 0, bad: false }));
-    return o;
+    return l;
   };
   let state = parseState(await fs.read(`${dir}/state.json`));
   const stateBad = state === "bad";
@@ -332,7 +307,6 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     problems.push("The per-session state could not be read; sessions in progress start over from this run.");
   }
   const guard = SessionGuard.from(guardState, opts.now);
-  for (const game of (await opts.heldGames?.()) ?? []) await takeHeld(game);
 
   const today = utcDay(opts.now);
   let day = start?.day ?? utcDay(opts.now - TELEMETRY_LIMITS.retentionDays * DAY_MS);
@@ -353,9 +327,8 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     if (!c) closedCache.set(key, (c = opts.closed(game, version)));
     return c;
   };
+  const touched = new Set<string>();
   const autoTouched = new Set<string>();
-  const played = new Map<string, TraceItem[]>();
-  const probes: TraceItem[] = [];
   walk: while (day <= today) {
     let after = start && start.day === day && start.key !== "" ? start.key : null;
     for (;;) {
@@ -382,24 +355,19 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
           skipped++;
           unknown++;
         } else {
-          const { g: game, auto, seq } = parsed.data;
-          const clean = sanitizeBatch(parsed.data, closed);
-          dropped += clean.dropped;
-          const item = traceItem(clean.batch, utcDay(row.receivedAt));
-          if (clean.batch.probe) {
-            probes.push(item);
+          const l = await readGame(parsed.data.g);
+          if (l.heldSeen && !cursorAfter(here, l.heldSeen)) {
+            skipped++;
           } else {
-            const o = await openGame(game);
-            touched.add(game);
-            const items = played.get(game);
-            if (items) items.push(item);
-            else played.set(game, [item]);
+            const clean = sanitizeBatch(parsed.data, closed);
+            dropped += clean.dropped;
             const admitted = guard.admit(clean.batch, row.receivedAt);
             if (admitted) {
-              foldBatch(o.acc, admitted, { newSender: row.newSender === true });
-              if (auto) autoTouched.add(game);
+              foldBatch(l.held, admitted, { newSender: row.newSender === true });
+              touched.add(parsed.data.g);
+              if (parsed.data.auto) autoTouched.add(parsed.data.g);
               read++;
-              if (seq === 0) sessions++;
+              if (parsed.data.seq === 0) sessions++;
             } else {
               skipped++;
             }
@@ -414,7 +382,7 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
   }
 
   const report: ExportReport = {
-    read, skipped, drafts, unknown, dropped: dropped + guard.dropped, games: [], heldReleased: heldReleased.sort(), probes: probes.length, auto: [], sessions, exports: state.exports, cursor, unsettled, more, wrote: [], problems,
+    read, skipped, drafts, unknown, dropped: dropped + guard.dropped, games: [], pending: [], auto: [], sessions, exports: state.exports, cursor, unsettled, more, wrote: [], problems,
     live: null,
   };
   const exportNo = state.exports + 1;
@@ -424,11 +392,7 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     report.exports = nextState.exports;
     report.wrote.push("state.json");
   };
-  const forgetHeld = async () => {
-    for (const game of [...spent].sort()) await pending.remove(game);
-  };
-  if (read + skipped + probes.length + heldReleased.length === 0) {
-    await forgetHeld();
+  if (read + skipped === 0) {
     if (stateBad) {
       nextState.exports = state.exports;
       await writeState();
@@ -438,54 +402,56 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
 
   const epochs: EpochMap = dict();
   const epochsOf = async (game: string) => (epochs[game] ??= opts.epochs ? [...(await opts.epochs(game))].sort((a, b) => a - b) : ONE_EPOCH);
-  report.games = [...touched].sort();
-  for (const game of [...autoTouched].sort()) {
-    const vers = Object.values(opened.get(game)!.acc.auto ?? {});
-    report.auto.push({
-      game,
-      batches: vers.reduce((n, v) => n + v.batches, 0),
-      sessions: vers.reduce((n, v) => n + v.began, 0),
-      won: vers.reduce((n, v) => n + v.won, 0),
-      stages: new Set(vers.flatMap((v) => Object.keys(v.stages))).size,
-    });
+  const copy = (acc: GameAcc) => loadAcc(canonical(acc));
+  const released = new Map<string, { acc: GameAcc; releases: number; rest: GameAcc | null }>();
+  for (const game of [...touched].sort()) {
+    const l = loaded.get(game)!;
+    const humanReady = Object.keys(l.held.versions).filter((ver) => humanAtFloor(l.held.versions[ver]!));
+    const autoReady = Object.keys(l.held.auto ?? {}).filter((ver) => l.held.auto![ver]!.began >= floor);
+    if (autoTouched.has(game)) {
+      const vers = [...Object.values(l.pub.auto ?? {}), ...Object.values(l.held.auto ?? {})];
+      report.auto.push({
+        game,
+        batches: vers.reduce((n, v) => n + v.batches, 0),
+        sessions: vers.reduce((n, v) => n + v.began, 0),
+        won: vers.reduce((n, v) => n + v.won, 0),
+        stages: new Set(vers.flatMap((v) => Object.keys(v.stages))).size,
+      });
+    }
+    if (humanReady.length + autoReady.length === 0) continue;
+    const join = newGameAcc(game);
+    const rest = newGameAcc(game);
+    for (const [ver, v] of Object.entries(l.held.versions)) (humanReady.includes(ver) ? join : rest).versions[ver] = v;
+    for (const [ver, v] of Object.entries(l.held.auto ?? {})) ((autoReady.includes(ver) ? join : rest).auto ??= dict())[ver] = v;
+    const acc = mergeAcc(copy(l.pub), join);
+    const left = Object.keys(rest.versions).length > 0 || Object.keys(rest.auto ?? {}).length > 0;
+    released.set(game, { acc, releases: l.releases + 1, rest: left ? rest : null });
   }
+  report.games = [...released.keys()];
+  report.pending = [...touched].filter((g) => !released.has(g) || released.get(g)!.rest !== null).sort();
 
   const out = new Map<string, string>();
-  for (const game of report.games) {
-    const { acc, releases } = opened.get(game)!;
+  for (const [game, r] of released) {
     const eps = await epochsOf(game);
-    const av = autoView(acc, eps);
-    const shown = humanView(acc, eps) ?? av;
-    if (shown) {
-      const closed = await closedOf(game, shown.version);
-      const autoClosed = av ? await closedOf(game, av.version) : null;
-      out.set(`games/${game}.json`, stableJson(summarizeGame(acc, opts.now, publicCursor(cursor), eps, { closed, autoClosed, releases: releases + 1 })));
-    }
-    const items = played.get(game);
-    if (!items) continue;
-    const before = await readStored(fs, `${dir}/traces/${game}.json`, parseGameTraces, problems);
-    const traces = mergeGameTraces(before, items, { game, day: isoDay(opts.now), epochs: eps });
-    if (traces && traces !== before) out.set(`traces/${game}.json`, stableJson(traces, TRACE_LINE));
+    const av = autoView(r.acc, eps);
+    const shown = humanView(r.acc, eps) ?? av;
+    const closed = shown ? await closedOf(game, shown.version) : null;
+    const autoClosed = av ? await closedOf(game, av.version) : null;
+    out.set(`games/${game}.json`, stableJson(summarizeGame(r.acc, opts.now, publicCursor(cursor), eps, { closed, autoClosed, releases: r.releases })));
   }
-  if (probes.length) {
-    const before = await readStored(fs, `${dir}/probe.json`, parseProbeFile, problems);
-    const file = mergeProbes(before, probes, isoDay(opts.now));
-    if (file && file !== before) out.set("probe.json", stableJson(file, TRACE_LINE));
-  }
-  if (report.games.length) {
+  if (released.size) {
     const accs: GameAcc[] = [];
-    const candidates = report.games.map((game) => opened.get(game)!.acc);
+    const candidates: GameAcc[] = [];
     for (const f of gameFiles) {
       const game = GAME_FILE.exec(f)![1]!;
-      if (!touched.has(game)) candidates.push((await fileOf(game))!.acc);
+      if (!released.has(game)) candidates.push((await readGame(game)).pub);
     }
+    for (const r of released.values()) candidates.push(r.acc);
     for (const acc of candidates) {
       const view = humanView(acc, await epochsOf(acc.game));
       if (view && humanAtFloor(view.v)) accs.push(acc);
     }
     accs.sort((a, b) => (a.game < b.game ? -1 : 1));
-    const pooled: GameAcc[] = [];
-    for (const acc of accs) if (!opts.pooled || (await opts.pooled(acc.game))) pooled.push(acc);
 
     const baselines: Baselines = dict();
     if (opts.baselines) {
@@ -499,9 +465,9 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
         }
       }
     }
-    const lessons = buildLessons(pooled, baselines, opts.now, epochs);
+    const lessons = buildLessons(accs, baselines, opts.now, epochs);
     const index = buildIndex(accs, opts.now, epochs);
-    const calibration = buildCalibration(pooled, baselines, opts.now, { stepKind: opts.stepKind, baseline: opts.baselineKind, epochs });
+    const calibration = buildCalibration(accs, baselines, opts.now, { stepKind: opts.stepKind, baseline: opts.baselineKind, epochs });
     const robots = candidates.filter((acc) => autoSessions(acc) > 0);
     if (robots.length) {
       const automatedLeftOut = { sessions: robots.reduce((n, acc) => n + autoSessions(acc), 0), games: robots.length };
@@ -521,7 +487,19 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     await fs.write(`${dir}/${rel}`, text);
     report.wrote.push(rel);
   }
-  await forgetHeld();
+  for (const game of [...touched].sort()) {
+    const l = loaded.get(game)!;
+    const r = released.get(game);
+    if (!r) {
+      await pending.save(game, { ...l.held, seen: cursor, base: l.releases });
+      if (l.fileBad) {
+        await fs.remove(`${dir}/games/${game}.json`);
+        report.wrote.push(`games/${game}.json (removed)`);
+      }
+    } else {
+      await pending.save(game, { ...(r.rest ?? newGameAcc(game)), seen: cursor, base: r.releases });
+    }
+  }
   await sessionStore.save(guard.toJSON());
   await writeState();
   return report;

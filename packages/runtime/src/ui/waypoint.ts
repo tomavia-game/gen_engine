@@ -69,40 +69,25 @@ export interface Extent {
   down: number;
 }
 
-const DODGE_TRIES = 96;
-
-export const labelText = (label: string): string => label.charAt(0).toUpperCase() + label.slice(1);
-
-export function hitOf(q: Point, ext: Extent, avoid: readonly Rect[], pad = 0): Rect | undefined {
-  return avoid.find((r) =>
-    q.x + ext.right > r.left - pad && q.x - ext.left < r.right + pad && q.y + ext.down > r.top - pad && q.y - ext.up < r.bottom + pad);
-}
-
 export function dodge(p: Point, ext: Extent, avoid: readonly Rect[], bounds: Rect, pad = 6): Point {
-  const hits = (q: Point) => hitOf(q, ext, avoid, pad);
+  const hits = (q: Point) => avoid.find((r) =>
+    q.x + ext.right > r.left - pad && q.x - ext.left < r.right + pad && q.y + ext.down > r.top - pad && q.y - ext.up < r.bottom + pad);
   const inBounds = (o: Point) => o.x >= bounds.left && o.x <= bounds.right && o.y >= bounds.top && o.y <= bounds.bottom;
-  if (!hits(p)) return p;
-  const far = (o: Point) => Math.hypot(o.x - p.x, o.y - p.y);
-  const seen = new Set<string>();
-  const open: Point[] = [p];
-  for (let tries = 0; tries < DODGE_TRIES && open.length; tries++) {
-    open.sort((a, b) => far(a) - far(b));
-    const cur = open.shift()!;
+  let cur = p;
+  for (let pass = 0; pass < 3; pass++) {
     const hit = hits(cur);
     if (!hit) return cur;
-    for (const o of [
+    const options: Point[] = [
       { x: cur.x, y: hit.bottom + pad + ext.up },
       { x: cur.x, y: hit.top - pad - ext.down },
       { x: hit.left - pad - ext.right, y: cur.y },
       { x: hit.right + pad + ext.left, y: cur.y },
-    ]) {
-      const key = `${Math.round(o.x)},${Math.round(o.y)}`;
-      if (!inBounds(o) || seen.has(key)) continue;
-      seen.add(key);
-      open.push(o);
-    }
+    ].filter(inBounds);
+    if (!options.length) return p;
+    options.sort((a, b) => (hits(a) ? 1 : 0) - (hits(b) ? 1 : 0) || Math.hypot(a.x - cur.x, a.y - cur.y) - Math.hypot(b.x - cur.x, b.y - cur.y));
+    cur = options[0]!;
   }
-  return p;
+  return hits(cur) ? p : cur;
 }
 
 export const PIN_CLEAR = 0.15;

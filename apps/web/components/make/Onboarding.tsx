@@ -68,7 +68,7 @@ export function Onboarding({
       }}
       aria-busy={disabled}
     >
-      <p className={styles.kicker}>Your game</p>
+      <p className={styles.kicker}>Here’s what we heard</p>
       <h1 className={styles.summary}>{job.summary ?? job.prompt}</h1>
       <p className={styles.source}>
         From your idea: <q>{job.prompt}</q>{" "}
@@ -98,7 +98,7 @@ export function Onboarding({
       {layout.advanced.length ? (
         <details className={styles.more} data-testid="more-options">
           <summary className={styles.moreSummary}>
-            More options <small>{layout.advanced.reduce((k, s) => k + s.questions.length, 0)} more questions, already answered from your idea</small>
+            More options <small>{layout.advanced.reduce((k, s) => k + s.questions.length, 0)} more choices, already set from your idea</small>
           </summary>
           <div className={styles.questions}>{layout.advanced.map(renderSection)}</div>
         </details>
@@ -120,7 +120,7 @@ export function Onboarding({
             maxLength={max}
             value={notes}
             disabled={disabled}
-            placeholder="For example: the main character is called Rosa, there is a dog, and nobody has guns."
+            placeholder="A rival who taunts you by phone, a dog who rides along, no swimming…"
             onChange={(e) => setNotes(e.target.value)}
           />
           <p className={styles.count} data-over={count.over || undefined} aria-live="off">
@@ -143,7 +143,7 @@ export function Onboarding({
         <input type="checkbox" name="review" checked={review} disabled={disabled} onChange={(e) => setReview(e.target.checked)} />
         <span>
           Show me the plan first
-          <small>{review ? "You can read the plan and change it before we make the game." : "We make the game straight away, without showing you a plan."}</small>
+          <small>{review ? "You read the plan and can change it before we build. Untick to build straight away." : "We build straight away, without showing a plan."}</small>
         </span>
       </label>
 
@@ -175,7 +175,7 @@ export function Onboarding({
         </button>
       </div>
       <p className={styles.foot}>
-        {review ? "The plan takes about a minute, and the game about six minutes after that." : "This takes about six minutes."} You can leave this page and come back to it.
+        {review ? "The plan takes about a minute; the game about six more." : "About six minutes."} You can leave this page; we’ll keep your place.
       </p>
     </form>
   );

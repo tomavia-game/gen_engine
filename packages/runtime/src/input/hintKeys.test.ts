@@ -32,7 +32,7 @@ function does(code: string): Set<string> {
 
 function codes(label: string): string[] | null {
   const named: Record<string, string[]> = {
-    Shift: ["ShiftLeft", "ShiftRight"], Space: ["Space"], Esc: ["Escape"], "Left mouse": ["M0"], "Right mouse": ["M2"], "Middle mouse": ["M1"],
+    Shift: ["ShiftLeft", "ShiftRight"], Space: ["Space"], Esc: ["Escape"], LMB: ["M0"], RMB: ["M2"], MMB: ["M1"],
     WASD: ["KeyW", "KeyA", "KeyS", "KeyD"], Arrows: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
     "1-9": ["Digit1", "Digit9"],
   };

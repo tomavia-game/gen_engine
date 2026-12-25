@@ -1,5 +1,5 @@
 import type { IntakeOutput, MatureTheme, PipelineHost } from "@gen/spec";
-import { axesFromChoice, choiceFromIntake, choiceFromPrompt, choiceFromWords, difficultyFromPrompt, engagingDefaults, openKindOf, openOnlyWhenAsked, sheetFromIntake, type IntakeState, type SheetOptions } from "../authoring/axes";
+import { axesFromChoice, choiceFromIntake, choiceFromPrompt, choiceFromWords, difficultyFromPrompt, engagingDefaults, openOnlyWhenAsked, sheetFromIntake, type IntakeState, type SheetOptions } from "../authoring/axes";
 import { intakeSchema, type IntakeOut } from "../authoring/intake";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
 import { CostMeter } from "../providers/cost";
@@ -10,12 +10,9 @@ import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import { scrubText } from "../protected";
 import { ALWAYS_REFUSE, normaliseThemes, themesFromKeywords, themesFromModeration } from "../prompts/mature";
-import { animalsNotice, askedAnimals } from "./animals";
-import { makingNotice } from "./making";
-import { verbsNotice } from "./verbs";
-import { applyUnsupported, movesNotice, partialNotice, unsupportedRequest } from "./unsupported";
+import { applyUnsupported, partialNotice, unsupportedRequest } from "./unsupported";
 import { solitaryOn, solitaryRequest } from "./solitary";
-import { openFamilyOf, openWorldsEnabled } from "./open";
+import { openWorldsEnabled } from "./open";
 import { SAVANT_INTAKE_MS, SLIM_INTAKE_SYSTEM, slimIntake, slimIntakeSchema } from "./intake-savant";
 const REFUSAL = "That idea isn't something we can make into a game here. How about a different adventure, maybe one with a hero, a strange place and a mystery to solve?";
 
@@ -66,14 +63,13 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     await host.progress({ stage: "intake", status: "failed", pct: 100, note: "declined", cost }).catch(() => {});
     return { ok: false, refusal: clip(out.refusal || REFUSAL, 300), summary: "", questions: [], state: null, cost };
   }
-  const asked = difficultyFromPrompt(prompt, modelFailed ? choiceFromPrompt(prompt, choiceFromWords(prompt, choiceFromIntake(out))) : openOnlyWhenAsked(prompt, out, choiceFromIntake(out)));
-  const read = openWorldsEnabled(host.env) ? openKindOf(prompt, String(out.secondaryGenre ?? ""), asked) : asked;
+  const read = difficultyFromPrompt(prompt, modelFailed ? choiceFromPrompt(prompt, choiceFromWords(prompt, choiceFromIntake(out))) : openOnlyWhenAsked(prompt, out, choiceFromIntake(out)));
   const known = read.known;
   const unsupported = unsupportedRequest(prompt);
   const engaging = engagingDefaults(read.choice, known, prompt);
   const choice = unsupported && !unsupported.closest.includes(engaging.genre) ? { ...engaging, genre: unsupported.closest[0]! } : engaging;
   const axes = axesFromChoice(choice, out);
-  const sheetOpts: SheetOptions = { ...deps.sheet, ...(modelFailed && openWorldsEnabled(host.env) ? { offerOpen: true } : {}), ...(askedAnimals(prompt).length ? { animals: true } : {}) };
+  const sheetOpts: SheetOptions = { ...deps.sheet, ...(modelFailed && openWorldsEnabled(host.env) ? { offerOpen: true } : {}) };
   let { questions, questionAxis } = sheetFromIntake(out, known, choice, sheetOpts);
   const scrub = (s: string) => scrubText(s);
   for (const q of questions) {
@@ -88,10 +84,7 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   } else if (modelFailed) {
     notice = FROM_WORDS_NOTICE;
   }
-  else {
-    const open = !!openFamilyOf(axes) && openWorldsEnabled(host.env);
-    notice = [partialNotice(prompt), makingNotice(prompt, open), verbsNotice(prompt, open), animalsNotice(prompt, open), movesNotice(prompt, axes.view, open)].filter(Boolean).join(" ");
-  }
+  else notice = partialNotice(prompt);
   const mature = detectThemes(prompt, out.mature, mod?.flagged ? mod.categories : []);
   const state: IntakeState & { mature?: MatureTheme[] } = { v: 3, axes, choice, known, summary, questions, questionAxis, ...(mature.length ? { mature } : {}), ...(unsupported ? { unsupported } : {}), ...(modelFailed ? { fromWords: true } : {}), ...(measured ? { pace: measured.snapshot() } : {}), ...(solitaryOn(host.env) && solitaryRequest(prompt) ? { solitary: true as const } : {}) };
   await host.progress({ stage: "intake", status: "done", pct: 5, cost }).catch(() => {});

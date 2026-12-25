@@ -140,7 +140,7 @@ describe("revise panel: what is said before sending", () => {
     expect(canAsk(info(8))).toBe(true);
     expect(attemptsLeft(info(9))).toBe(0);
     expect(attemptsLeftText(info(9))).toBe(ATTEMPTS_USED_TEXT);
-    expect(ATTEMPTS_USED_TEXT).toBe("This game has had the most edit attempts it allows. Every attempt counts toward this limit, including the ones that were not published and did not use one of your 3 edits.");
+    expect(ATTEMPTS_USED_TEXT).toBe("This game has had the most edit attempts it allows. Edits that were not published did not use your 3 edits, but every attempt counts toward this limit.");
     expect(canAsk(info(9))).toBe(false);
     expect(editsTag(info(9))).toBe("none left");
     expect(editsTag(info(8))).toBe("2 left");
@@ -183,8 +183,8 @@ describe("revise panel: history", () => {
     expect(historyOutcomeText({ version: 0, outcome: "published" })).toBe("Changed your private draft. It is not in the gallery.");
     expect(revisionNotice({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 0, changes: [] } } as never)!.title).toMatch(/^Your edit is done\. Your draft was changed\. It is still private/);
     expect(historyOutcomeText({ version: 3, outcome: "published" })).toBe("Made version 3.");
-    expect(historyOutcomeText({ version: 2, outcome: "unproven" })).toMatch(/could not finish the changed game\. Your game is unchanged, and this did not use an edit\.$/);
-    expect(historyOutcomeText({ version: 2, outcome: "unchanged" })).toMatch(/^We found nothing to change/);
+    expect(historyOutcomeText({ version: 2, outcome: "unproven" })).toMatch(/^Not made: .*Your game is unchanged\. This did not use an edit\.$/);
+    expect(historyOutcomeText({ version: 2, outcome: "unchanged" })).toMatch(/^Nothing changed/);
   });
 
   it("lists counted edits newest first with a plain time", () => {

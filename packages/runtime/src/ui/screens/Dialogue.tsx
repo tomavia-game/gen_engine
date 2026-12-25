@@ -86,11 +86,6 @@ function Portrait({ who, name }: { who: string; name: string }): ReactElement {
   return <div className="gx-portrait is-initial gx-display" aria-hidden>{initial(name)}</div>;
 }
 
-export function answerIndex(e: Pick<KeyboardEvent, "code" | "repeat" | "ctrlKey" | "metaKey" | "altKey">): number {
-  const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
-  return n && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey ? Number(n[1]) - 1 : -1;
-}
-
 function DialoguePanel({ d, active, onPause }: { d: DialogueView; active: boolean; onPause(): void }): ReactElement {
   const { send, sound, spec } = useHud();
   const nodeKey = `${d.id}|${d.who}|${d.text}`;
@@ -126,28 +121,12 @@ function DialoguePanel({ d, active, onPause }: { d: DialogueView; active: boolea
     send({ type: "dialogue_choice", index });
   };
 
-  const chooseRef = useRef(choose);
-  chooseRef.current = choose;
-  const picking = active && choosing;
-  useEffect(() => {
-    if (!picking) return;
-    const onKey = (e: KeyboardEvent) => {
-      const index = answerIndex(e);
-      if (index < 0) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      chooseRef.current(index);
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [picking]);
-
   useNavHandler((n) => {
     if (n === "confirm") confirm();
     else if (n === "back" || n === "pause") onPause();
     return true;
   }, active && !choosing);
-  useMenu(choicesRef, { active: picking, onBack: onPause, onMove: () => sound("ui_move") });
+  useMenu(choicesRef, { active: active && choosing, onBack: onPause, onMove: () => sound("ui_move") });
 
   return (
     <div className="gx-screen gx-dlgwrap" {...{ [UI_ATTR]: "" }} onClick={choosing ? undefined : confirm}>

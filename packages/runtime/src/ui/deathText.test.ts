@@ -10,7 +10,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { HudStore, InputSource } from "../contracts";
 import { Hud } from "./index";
-import { deathScreenText, deathScreenTitle, timesDownText } from "./deathText";
+import { deathScreenText, deathScreenTitle } from "./deathText";
 import { endStats } from "./screens/endStats";
 
 const MAP = `
@@ -58,9 +58,7 @@ describe("the down card fits the cause (#134)", () => {
     expect(html).toContain("Knocked down");
     expect(html).toContain("The spikes knocked you down");
     expect(html).not.toMatch(/You fell|Falls/);
-    expect(html).not.toContain("times.");
-    expect(timesDownText(1)).toBe("");
-    expect(timesDownText(3)).toBe("You have been knocked down 3 times.");
+    expect(html).toContain("Knocked down 1 time");
   });
 
   it("calls a foe's blow a knockdown and a pit a fall", () => {

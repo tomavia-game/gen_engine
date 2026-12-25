@@ -2,7 +2,6 @@ import { parseSpec, referenceCheckNote, type BuildRecord, type GameBundle, type 
 import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
-import { thinArtNote } from "./assets/culture";
 import { compile } from "./compile/compile";
 import { finishGame } from "./finish";
 import { decompile } from "./compile/decompile";
@@ -16,15 +15,10 @@ import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/de
 import { openFamilyOf, openWorldsEnabled, regionalFallback, stageBriefOpen, stageOpenParts } from "./stages/open";
 import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
-import { movesPreference, unsupportedNote } from "./stages/unsupported";
+import { unsupportedNote } from "./stages/unsupported";
 import { SOLITARY_PREFERENCE } from "./stages/solitary";
-import { PHOTO_LINE, animalsPreference, askedAnimals, asksPhotos, noAnimalsTicked, withAnimalPromise } from "./stages/animals";
-import { makePreference, makeRequest, makingRef, withMakePromise } from "./stages/making";
-import { verbsPreference } from "./stages/verbs";
-import { readPreference, readRequest, withReadPromise } from "./stages/reading";
-import { factPreference, teachRequest, withFactPromise } from "./stages/teach";
 import { build, verifyAndRepair, type RepairResult } from "./stages/repair";
-import { artSpec, withSheetPromises } from "./stages/promises";
+import { withSheetPromises } from "./stages/promises";
 import { runVerify } from "./adapters/verify";
 import { visualCheck, type VisualResult } from "./stages/visual";
 import { textPass, type TextPassResult } from "./text/pass";
@@ -35,8 +29,6 @@ import { clip } from "./util/text";
 import { PipelineError } from "./errors";
 import { loadRunLessons } from "./lessons";
 import { markMature, policyFor, withContentPolicy } from "./prompts/mature";
-import { withTextStyle } from "./prompts/voice";
-import { styleFor } from "./compile/text";
 import { contentReview } from "./stages/review";
 import { stageStory, withStoryCast } from "./stages/story";
 import { isPlanState, type PlanState } from "./stages/plan-state";
@@ -65,7 +57,6 @@ export interface RunDeps {
 }
 
 export interface PipelineDebug {
-  crashes?: Run["crashes"];
   timings: Record<string, number>;
   notes: string[];
   sections: Sections;
@@ -121,11 +112,6 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     preferences = [...preferences, SOLITARY_PREFERENCE];
     axes = { ...axes, solitary: true };
   }
-  const teach = teachRequest(input.prompt) || teachRequest(planned?.notes ?? input.notes ?? "");
-  if (teach) {
-    preferences = [...preferences, factPreference(teach)];
-    axes = { ...axes, facts: teach };
-  }
   let family = openFamilyOf(axes);
   const openNotes: string[] = [];
   if (family && !openWorldsEnabled(host.env)) {
@@ -134,10 +120,6 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     family = "";
   }
   if (family) axes = { ...axes, view: "top" };
-  const moves = movesPreference(input.prompt, axes.view, !!family);
-  if (moves) preferences = [...preferences, moves];
-  const verbs = verbsPreference(input.prompt, !!family);
-  if (verbs) preferences = [...preferences, verbs];
   const scales = timeProfile(host.env);
   const ps = paceProfile(host.env);
   const pace = ps ? new Pace({ tunedTokS: ps.tunedTokS, assumedTokS: ps.assumedTokS, maxFactor: ps.maxFactor }) : undefined;
@@ -159,7 +141,6 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   const baseModels = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log, ...(pace ? { pace, runLeftMs: () => deadline.remaining() } : {}) });
   const changes: string[] = [];
   const paceLog = deps.log ?? ((line: string) => console.info(line));
-  if (applied.choices.dropped) (changes.push(...applied.choices.dropped), openNotes.push(...applied.choices.dropped));
   if (state.fromWords) openNotes.push("intake: the model gave no answer in time, so the design choices started from the prompt's plain words");
   if (pace && ps && planned && !state.slowRegional) {
     paceLog(`[models] subq pace=${Math.round(pace.tokS())} tok/s${pace.known() ? "" : " (assumed)"} scale=${pace.factor().toFixed(1)} open=${openCalls(pace, ps)} plan=${family ? "open" : "regional"} (as planned)`);
@@ -182,27 +163,9 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
       await host.progress({ stage: "brief", status: "running", pct: 6, note: SLOW_OPEN_PROGRESS, cost: meter.total() }).catch(() => {});
     }
   }
-  const making = family ? null : makeRequest(input.prompt) ?? makeRequest(planned?.notes ?? input.notes ?? "");
-  if (making) {
-    preferences = [...preferences, makePreference(making)];
-    axes = { ...axes, makes: makingRef(making) };
-  }
-  const reads = readRequest(input.prompt) || readRequest(planned?.notes ?? input.notes ?? "");
-  if (reads) {
-    preferences = [...preferences, readPreference(reads, !!family)];
-    axes = { ...axes, reads };
-  }
-  const animals = family ? askedAnimals([input.prompt, planned?.notes ?? input.notes ?? ""].filter(Boolean).join(" ")) : [];
-  const offered = state.questions.some((q) => state.questionAxis[q.id] === "features" && q.default.split(",").includes("animals"));
-  if (animals.length && offered && axes.features && !axes.features.includes("animals")) changes.push(noAnimalsTicked(animals));
-  else if (animals.length) {
-    preferences = [...preferences, animalsPreference(animals, asksPhotos(input.prompt))];
-    axes = { ...axes, animals };
-    if (asksPhotos(input.prompt)) changes.push(PHOTO_LINE);
-  }
   const policy = policyFor(input, state);
   if (policy.mature) axes = { ...axes, mature: true };
-  const models = withTextStyle(withContentPolicy(baseModels, policy), styleFor(axes), `${input.gameId}|${input.seed}`);
+  const models = withContentPolicy(baseModels, policy);
   const notes = (planned?.notes ?? input.notes ?? "").trim();
   const lessons = await loadRunLessons(host);
 
@@ -254,7 +217,6 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const { run, models, meter, deadline, policy, pace, changes: upFront, startedAt, paceLog } = await prepareRun(input, host, deps);
   const planned = planStateOf(input);
   const axes = run.axes;
-  const withPromises = <T extends { checklist?: unknown[] }>(b: T): T => withAnimalPromise(withMakePromise(withReadPromise(b, axes.reads), axes.makes), axes.animals);
 
   const hasLibrary = !!host.loadReferences || !!host.saveReference;
   const refMode = referenceMode(host.env);
@@ -272,7 +234,6 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     regions: (brief.regions ?? []).map((r) => r.name).slice(0, 8),
     notes: [brief.twist, brief.fantasy].filter(Boolean).map((n) => clip(n, 90)),
   };
-  run.premise = brief.story;
   await run.progress("brief", "done", 20, { reveal });
   await checkAfterBrief(run, pace, startedAt, paceLog);
   const extras = stageBriefExtras(run, brief).then(async (x) => {
@@ -299,7 +260,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const openWork = settings ? settings.then((bo) => stageOpenParts(run, brief, bo, run.story ?? null)) : Promise.resolve(undefined);
   const rawSkeleton = await required(run, "skeleton", () => stageSkeleton(run, brief));
   const rawOpen = await openWork;
-  const preview = compile({ seed: run.seed, axes, brief: withPromises(brief), skeleton: rawSkeleton, open: rawOpen });
+  const preview = compile({ seed: run.seed, axes, brief, skeleton: rawSkeleton, open: rawOpen });
   const canonical = decompile(preview.spec);
   if (preview.spec.open && preview.spec.blocks?.length) run.notes.push(ladderNote(preview.spec));
   if (canonical.open && rawOpen?.story) canonical.open.story = rawOpen.story;
@@ -309,18 +270,15 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   });
 
   await run.progress("assets", "running", 46, { note: "Finding art" });
-  assets.startEarly(preview.spec, { settled: extras.then(() => artSpec(preview.spec, brief, axes, (promised) => compile({ seed: run.seed, axes, brief: withPromises(promised), skeleton: rawSkeleton, open: rawOpen }).spec)) });
+  assets.startEarly(preview.spec);
   const stateImageStart = startStateImages(run, assets, preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
   const [narrative, rules, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), stageRules(run, brief, preview.spec), early.encounters, stageTables(run, brief, preview.spec)]);
-  skeleton.rules = rules?.rules ?? [];
-  if (rules?.facts) skeleton.facts = rules.facts;
-  if (rules?.readings) skeleton.readings = rules.readings;
+  skeleton.rules = rules ?? [];
   const fill = { narrative, encounters, tables };
   await run.progress("fill", "done", 72);
 
   await extras;
-  Object.assign(brief, withPromises(withFactPromise(brief, axes.facts)));
   await run.progress("fill", "running", 74, { note: "Checking the game's text" });
   const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}) });
   const sections: Sections = withSheetPromises(text.sections, axes);
@@ -330,7 +288,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   try {
     rr = await verifyAndRepair(run, sections);
   } catch (err) {
-    if (err instanceof PipelineError) err.detail = { ...err.detail, stage: run.stageStatus?.get("repair") === "running" ? "repair" : "verify", ...(run.crashes?.length ? { crashes: run.crashes } : {}), notes: run.notes, ...(run.referenceCheck ? { references: run.referenceCheck } : {}), text: { ...text, sections: undefined }, sections };
+    if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, ...(run.referenceCheck ? { references: run.referenceCheck } : {}), text: { ...text, sections: undefined }, sections };
     throw err;
   }
   await closeRunning(run, ["verify", "repair"], 94);
@@ -358,14 +316,11 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   });
   const { bundle, reference, reuse, visuals } = done;
   const visual = done.visual!;
-  const thinArt = thinArtNote(bundle.spec, bundle.assets, assets.planView().manifest);
-  const changes = [...upFront, ...rr.changes, ...done.changes, ...(thinArt ? [thinArt] : [])];
 
-  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(changes.length ? { changes } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
+  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(upFront.length || rr.changes.length ? { changes: [...upFront, ...rr.changes] } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
   return {
     output,
     debug: {
-      ...(run.crashes?.length ? { crashes: run.crashes } : {}),
       timings: run.timings, notes: run.notes, sections: rr.sections, routing: models.routing(), breakdown: meter.breakdown(),
       repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs, ladder: rr.ladder }, visual,
       text: { issuesBefore: text.issuesBefore, issuesAfter: text.issuesAfter, comprehension: text.comprehension, rewritten: text.rewritten, fallback: text.fallback, ...(text.skipped ? { skipped: text.skipped } : {}) }, worldSlots: fin.worldError ? `unavailable: ${fin.worldError}` : "worldgen",
@@ -428,6 +383,5 @@ export function buildRecordOf(output: PipelineOutput, debug: PipelineDebug): Bui
     notes: debug.notes, timings: debug.timings, totalMs: debug.totalMs, report: output.report,
     repair: debug.repair, breakdown: debug.breakdown, text: debug.text, sections: debug.sections,
     ...(debug.references ? { references: debug.references } : {}),
-    ...(debug.crashes?.length ? { crashes: debug.crashes } : {}),
   };
 }

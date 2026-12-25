@@ -71,13 +71,13 @@ describe("how lines follow the vehicle (#90)", () => {
     const g = game(null, all("mount"));
     const race = { type: "race", ref: "race_line", to: "lighthouse_point", n: 3 } as Objective;
     expect(howLine("race", { g, o: race, name: "", driving: false })).toBe("Press {interact} beside a mount to get on, then ride through each checkpoint in order.");
-    expect(howLine("race", { g, o: race, name: "", driving: true })).toBe("Ride through each checkpoint in order.");
-    expect(howLine("steal", { g, o: { type: "steal", ref: "sedan", to: "" } as Objective, name: "", driving: true })).toBe("Ride it to the marker. Keep it safe.");
-    expect(howLine("step:reach", { g, name: "", driving: false })).toContain("A mount is faster: {interact} to get on.");
+    expect(howLine("race", { g, o: race, name: "", driving: true })).toBe("Ride through each checkpoint in order. The next one is marked on the minimap.");
+    expect(howLine("steal", { g, o: { type: "steal", ref: "sedan", to: "" } as Objective, name: "", driving: true })).toBe("Ride it with {move} to the marker. Keep it out of harm's way.");
+    expect(howLine("step:reach", { g, name: "", driving: false })).toContain("Press {interact} beside a mount to get on and get there faster.");
     const city = game(null);
     expect(howLine("race", { g: city, o: race, name: "", driving: false })).toBe("Press {interact} beside a vehicle to get in, then drive through each checkpoint in order.");
     const boats = game(null, all("boat"));
-    expect(howLine("race", { g: boats, o: race, name: "", driving: true })).toBe("Sail through each checkpoint in order.");
+    expect(howLine("race", { g: boats, o: race, name: "", driving: true })).toBe("Sail through each checkpoint in order. The next one is marked on the minimap.");
   });
 });
 
@@ -94,10 +94,10 @@ describe("side jobs, the tutorial and vehicle hints follow the vehicle (#90)", (
 
   it("the driving lesson says get on and get off for an animal", () => {
     const lesson = (g: Game) => lessonsFor(g).find((l) => l.about === "drive")!.text(g);
-    expect(lesson(game(null, all("mount")))).toContain("to get on, and press {exit} to get off.");
-    expect(lesson(game(null))).toBe("Press {interact} beside a bike to get on, and press {exit} to get off.");
+    expect(lesson(game(null, all("mount")))).toContain("press {interact} to get on. Steer with {move}; press {exit} to get off.");
+    expect(lesson(game(null))).toBe("Walk up to a bike and press {interact} to get on. Steer with {move}; press {exit} to get off.");
     const cars = game(null, (s) => (s.vehicles = s.vehicles!.filter((v) => v.kind !== "bike")));
-    expect(lesson(cars)).toBe("Press {interact} beside a car to get in, and press {exit} to get out.");
+    expect(lesson(cars)).toBe("Walk up to a car and press {interact} to get in. Steer with {move}; press {exit} to get out.");
   });
 
   it("the first hint in the seat says how to get out, or off", () => {
@@ -108,8 +108,8 @@ describe("side jobs, the tutorial and vehicle hints follow the vehicle (#90)", (
       rideAt(g, ref, 40, 98);
       return (g.drainEvents().find((e) => e.t === "hint" && e.about === "drive") as { text: string } | undefined)?.text ?? "";
     };
-    expect(hint("sedan")).toMatch(/\{interact\} to get out\.$/);
-    expect(hint("test_cart")).toMatch(/\{interact\} to get off\.$/);
-    expect(hint("test_horse")).toMatch(/\{interact\} to get off\.$/);
+    expect(hint("sedan")).toMatch(/\{interact\} gets you out\.$/);
+    expect(hint("test_cart")).toMatch(/\{interact\} gets you off\.$/);
+    expect(hint("test_horse")).toMatch(/\{interact\} gets you off\.$/);
   });
 });

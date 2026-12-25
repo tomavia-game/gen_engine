@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Area, GameSpec } from "@gen/spec";
 import { paletteById, type Palette } from "@gen/design";
-import { placeLook, type BiomeLook } from "../assets/biomes";
+import { biomeLook, type BiomeLook } from "../assets/biomes";
 import type { AssetLibrary } from "../assets/library";
 import { hex } from "../assets/color";
 import type { TexBridge } from "./textures";
@@ -19,7 +19,7 @@ export interface Ctx3 {
 }
 
 export function makeCtx(base: Omit<Ctx3, "area" | "palette" | "look">, area: Area): Ctx3 {
-  return { ...base, area, palette: paletteById(area.palette), look: placeLook(area) };
+  return { ...base, area, palette: paletteById(area.palette), look: biomeLook(area.biome) };
 }
 
 export const col = (c: number | string): THREE.Color => new THREE.Color(typeof c === "string" ? hex(c) : c);

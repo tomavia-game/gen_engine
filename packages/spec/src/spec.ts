@@ -1,9 +1,6 @@
 import { RUNS_MAX } from "./runs";
 import { z } from "zod";
 import { ControlsSpec } from "./controls";
-import { FeelSpec } from "./feel";
-import { HudSpec } from "./hud";
-import { TextStyle } from "./textStyle";
 import {
   ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS,
   ELEMENTS, EMOTES, ENEMY_ARCHETYPES, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS,
@@ -581,35 +578,18 @@ export const ChecklistItem = z.object({
   check: z.enum([
     "has_ability", "min_regions", "min_enemies", "has_boss", "boss_min_phases", "min_npcs",
     "has_objective", "min_quests", "has_choice", "has_shop", "has_upgrades", "uses_archetype",
-    "uses_layout", "uses_weapon_kind", "has_item_kind", "min_dialogue_nodes", "has_waves", "fact_per_region", "makes_item", "text_per_item", "has_animals", "manual",
+    "uses_layout", "uses_weapon_kind", "has_item_kind", "min_dialogue_nodes", "has_waves", "manual",
   ]),
   ref: z.string().default(""),
   n: z.number().default(0),
 });
 export type ChecklistItem = z.infer<typeof ChecklistItem>;
 
-export const GEN_VERSION = 3;
+export const GEN_VERSION = 2;
 export const GEN_ARENA_PYLONS = 2;
 export const GEN_SIEGE = 2;
-export const GEN_ONE_COPY = 3;
-export const GEN_OPEN_SECRETS = 3;
-export const GEN_PEOPLE_SEEN = 3;
-export const GEN_PEOPLE_AT = 3;
-export const GEN_SECRET_HOLLOW = 3;
-export const GEN_OWN_GATES = 3;
-export const GEN_OWN_SPOT = 3;
-export const GEN_SHUT_ROOMS = 3;
-export const GEN_OWN_SHAFT = 3;
-export const GEN_PATH_WIDTH = 3;
-export const GEN_PUZZLE_OUTSIDE = 3;
-export const GEN_OWN_STAIRS = 3;
-export const GEN_ROOM_PEOPLE = 3;
-export const GEN_FIGHT_PLACES = 3;
-export const GEN_ONE_COPY_SIDE = 3;
-export const GEN_PAID_MOVES = 3;
-export const GEN_CLEAR_WALKS = 3;
 
-export const SIM_VERSION = 4;
+export const SIM_VERSION = 3;
 export const SIM_BOSS_BODY = 2;
 export const SIM_ESCAPE_ALIVE = 3;
 export const SIM_DRIVE_FLOOR = 3;
@@ -618,22 +598,6 @@ export const SIM_BOSS_CALM = 3;
 export const SIM_STEP_VEHICLE = 3;
 export const SIM_DEFEND = 3;
 export const SIM_ROOM_CLEARED = 3;
-export const SIM_GUARD_VIEW = 4;
-export const SIM_PLATE_BLOCK = 4;
-export const SIM_GUIDE_REACH = 4;
-export const SIM_BOSS_ROOM = 4;
-export const SIM_ALTAR_AGAIN = 4;
-export const SIM_ACTIVATE_FRESH = 4;
-export const SIM_SWITCH_STAYS = 4;
-export const SIM_DEFEAT_LEFT = 4;
-export const SIM_PICKUP_GATE = 4;
-export const SIM_FOES_POSTED = 4;
-export const SIM_STEP_PRESS = 4;
-export const SIM_SENT_REACH = 4;
-export const SIM_SENT_CAP = 4;
-export const SIM_PRESS_ENDS = 4;
-export const SIM_CLOCK_ANY_CAR = 4;
-export const SIM_HAZARD_EASE = 4;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),
@@ -653,8 +617,6 @@ export const GameSpec = z.object({
     themes: z.array(z.enum(MATURE_THEMES)).optional(),
     camera: enumOf(CAMERA_MODES).optional(),
     runs: z.number().int().min(2).max(RUNS_MAX).optional(),
-    hud: HudSpec.optional().catch(undefined),
-    text: TextStyle.optional(),
   }),
   brief: z.object({
     loop: Text(300),
@@ -687,7 +649,6 @@ export const GameSpec = z.object({
   creatures: z.array(Creature).max(10).optional(),
   open: OpenWorld.optional(),
   controls: ControlsSpec.optional().catch(undefined),
-  feel: FeelSpec.optional().catch(undefined),
   progression: z.object({
     currency: z.string().default(""),
     xp: z.boolean().default(false),

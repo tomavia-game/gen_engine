@@ -1,4 +1,3 @@
-import { animalsIn, isAnimal } from "@gen/verify";
 import type { FleshPlan } from "../../../authoring/flesh";
 import { clip, int, slug, str } from "../../../util/text";
 import { list, o, titleish, type OpenCtx, type Rec } from "../context";
@@ -28,9 +27,6 @@ export function allowed(oc: OpenCtx): Pick<FleshPlan, "animals" | "fishing" | "f
   return { animals: p.animals, fishing: p.fishing, farming: p.farming, jobs: p.jobs, property: p.property, armor: p.armor, notes: p.notes, collectible: p.collectible, companions: p.companions, hunger: !!p.needs, talk: !!p.life?.talk };
 }
 
-export const isWatched = (oc: OpenCtx, c: Rec): boolean =>
-  (oc.plan.watch ?? []).some((name) => animalsIn(name).some((a) => isAnimal(a.species, `${str(c.name)}`)));
-
 function woodOf(oc: OpenCtx): string {
   const nat = oc.raw.blocks.filter((b) => ["tree", "plant", "rock", "soil"].includes(str(b.kind)) && str(b.drop));
   return str((nat.find((b) => str(b.kind) === "tree") ?? nat[0])?.drop);
@@ -44,7 +40,7 @@ function wildDefaults(oc: OpenCtx): Rec {
   const w = { ...oc.wild };
   const creatures = list(w.creatures);
   const foods = list(w.foods);
-  if (((a.animals && !oc.plan.calm) || a.hunger) && !creatures.some((c) => str(c.kind) === "prey")) {
+  if ((a.animals || a.hunger) && !creatures.some((c) => str(c.kind) === "prey")) {
     creatures.push({ name: "Deer", kind: "prey", lookTags: "brown deer with white spots", region: "", abundance: 3, hp: 1, drops: [{ item: "Raw Meat", n: 2 }], food: "", gives: "", night: false });
     if (!foods.some((f) => slug(f.name) === "raw_meat")) foods.push({ name: "Raw Meat", tier: 1, lookTags: "raw red meat", cookedFrom: "" });
     if (!foods.some((f) => slug(f.cookedFrom, "") === "raw_meat")) foods.push({ name: "Roast Meat", tier: 3, lookTags: "roasted meat on the bone", cookedFrom: "Raw Meat" });
@@ -68,7 +64,6 @@ export function prepareFlesh(oc: OpenCtx): void {
   raw.creatures = list(w.creatures)
     .filter((c) => str(c.name))
     .filter((c) => (str(c.kind) === "fish" ? a.fishing : a.animals || (a.hunger && str(c.kind) === "prey")))
-    .sort((x, y) => Number(isWatched(oc, y)) - Number(isWatched(oc, x)))
     .slice(0, 8)
     .map((c) => {
       const kind = str(c.kind);

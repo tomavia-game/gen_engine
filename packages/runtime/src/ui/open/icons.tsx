@@ -109,14 +109,14 @@ export function BlockIcon({ block }: { block: string }): ReactElement {
 }
 
 export const ITEM_KIND_LINE: Record<string, string> = {
-  tool: "You use your best tool automatically when you hit a tree or a rock.",
-  block: "You can place this in build mode.",
-  material: "You can craft things with this.",
-  ammo: "This is ammunition for one of your guns.",
-  weapon: "This is in your weapon wheel.",
-  heal: "Using this restores health.",
-  consumable: "You can use this from your quick slot.",
-  key: "This opens a lock.",
-  quest: "You need this for a mission.",
-  vehicle: "These are the keys to a vehicle you own.",
+  tool: "A tool. The best one you hold is used by itself when you hit a tree or rock.",
+  block: "Something to build with. Place it in build mode.",
+  material: "A material for crafting.",
+  ammo: "Ammunition for one of your guns.",
+  weapon: "A weapon for your weapon wheel.",
+  heal: "Restores health when used.",
+  consumable: "Use it from your quick slot.",
+  key: "Opens something.",
+  quest: "Needed for a mission.",
+  vehicle: "The keys to a vehicle of your own.",
 };

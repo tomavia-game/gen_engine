@@ -1,8 +1,5 @@
 import type { Ctx } from "./context";
-import { paidOnTheWay } from "./gifts";
 import { unusedItems } from "./uses";
-import { isFactRule } from "./facts";
-import { isReadRule } from "./reading";
 import { buildModel, INF, type Model } from "./solver/model";
 import { Engine, search, trace, type SearchResult, type Union } from "./solver/search";
 import { Explainer, formatWhy, type Why } from "./solver/explain";
@@ -98,7 +95,7 @@ export function checkProgress(ctx: Ctx): void {
 
   if (complete) {
     spec.rules.forEach((r, ri) => {
-      if (u.rules.has(ri) || isFactRule(spec, r) || isReadRule(spec, r)) return;
+      if (u.rules.has(ri)) return;
       const why = ex.rule(ri);
       ctx.add("rule.never_fires", `rules[${ri}]`, `Rule ${r.id} never fires in any order of play${why ? `: ${formatWhy(why)}` : ""}.`,
         `Check its trigger (${r.on}${r.ref ? ` ${r.ref}` : ""}) and conditions.`);
@@ -133,7 +130,6 @@ export function checkProgress(ctx: Ctx): void {
     const [rid, idx] = t.split(":");
     const ri = spec.regions.findIndex((r) => r.id === rid);
     const b = spec.regions[ri]!.beats[Number(idx)]!;
-    if (paidOnTheWay(model, b.ref, rid!, Number(idx))) continue;
     ctx.add("progress.teach_order", `regions[${ri}].beats[${idx}]`, `The teach beat for ${b.ref} in ${rid} can be reached before the player has ${b.ref}.`,
       `Put the ${b.ref} source (treasure beat or grant) before this teach beat in ${rid}.`);
   }

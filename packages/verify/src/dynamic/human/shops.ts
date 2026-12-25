@@ -70,7 +70,7 @@ export function shopPriceIssues(spec: GameSpec, wallet: Wallet, o: ShopCheck): I
       if (!got) return;
       const target = Math.floor(got.earned * t.named);
       if (e.price <= target) return;
-      const said = `${e.item} is named in the brief and costs ${e.price} ${cur} at ${n.id}, but the ${o.who.endsWith("bot") ? o.who : `${o.who} profile`} took in only ${got.earned} ${cur} ${got.by} (a ${o.difficulty} game prices it at most ${Math.round(t.named * 100)}% of that), so the purchase the game promises is out of reach.`;
+      const said = `${e.item} is named in the brief and costs ${e.price} ${cur} at ${n.id}, but the ${o.who} profile took in only ${got.earned} ${cur} ${got.by} (a ${o.difficulty} game prices it at most ${Math.round(t.named * 100)}% of that), so the purchase the game promises is out of reach.`;
       const path = `npcs[${ni}].shop[${si}].price`;
       if (o.fix && target >= 1) {
         const old = e.price;

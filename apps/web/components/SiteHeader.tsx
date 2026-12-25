@@ -39,7 +39,7 @@ export function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div className={styles.footInner}>
-        <span>gen_engine makes browser games from a written description.</span>
+        <span>Every game is written, painted and playtested in the workshop, then played right here in your browser.</span>
         <span className={styles.footLinks}>
           <Link href="/gallery">Gallery</Link>
           <Link href="/evals">Model evals</Link>

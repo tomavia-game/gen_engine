@@ -1,14 +1,9 @@
-import { SIM_ALTAR_AGAIN, SIM_GUIDE_REACH, SIM_PLATE_BLOCK, Tile, districtAt, placeInSentence, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
+import { Tile, districtAt, placeInSentence, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { gateOpen, type GateSpec } from "../logic/gates";
-import { altarAskedFor, deliveryWanted } from "../logic/quests";
-import { blockHolds, blockReaches, pickupPull } from "../objects";
 import type { Knowledge, Placement } from "./knowledge";
-import { shutOff } from "./open";
-import { canGet } from "./reach";
-import { besides, walked } from "./walk";
-import { definite, fromPlace, inPlace, snappedCompass } from "./words";
+import { compass, definite, fromPlace, inPlace } from "./words";
 
 export class Ctx {
   readonly live = new Map<string, Entity>();
@@ -81,7 +76,7 @@ export class Ctx {
       if (e.kind === "object") {
         const o = e.obj!;
         if (o.hidden) return false;
-        return objectUsable(p.type, o) || this.takesMore(p) || (p.type === "altar" && altarAskedFor(this.g, s.ref));
+        return objectUsable(p.type, o);
       }
       return true;
     }
@@ -91,13 +86,9 @@ export class Ctx {
       const o = this.memObj(p.area, s.uid) ?? {};
       const hidden = (s.props?.hidden ?? this.k.objects.get(s.ref)?.hidden ?? false) && !o.revealed;
       if (hidden || o.broken) return false;
-      return (p.type === "altar" && altarAskedFor(this.g, s.ref)) || objectUsable(p.type, { ...o, flag: s.props?.flag ?? this.k.objects.get(s.ref)?.flag ?? "" }) || this.takesMore(p);
+      return objectUsable(p.type, { ...o, flag: s.props?.flag ?? this.k.objects.get(s.ref)?.flag ?? "" });
     }
     return true;
-  }
-
-  private takesMore(p: Placement): boolean {
-    return p.type === "altar" && (this.g.spec.meta.sim ?? 1) >= SIM_ALTAR_AGAIN && deliveryWanted(this.g, p.spawn.ref, false);
   }
 
   pos(p: Placement): Vec2 {
@@ -128,59 +119,11 @@ export class Ctx {
     return best;
   }
 
-  canGet(area: string, at: Vec2, type: string, later = false): boolean {
-    if ((this.g.spec.meta.sim ?? 1) < SIM_GUIDE_REACH) return true;
-    if (this.g.spec.open) {
-      if (later) return true;
-      if (area !== this.area || !this.g.area.open) return !shutOff(this.g, { area: this.area, x: this.px, y: this.py }, { area, ...at });
-      return besides(this.g, walked(this.g), at.x, at.y, type === "chest" || type === "breakable" ? 1.5 : pickupPull(this.g));
-    }
-    let from: Vec2 = { x: this.px, y: this.py };
-    if (area !== this.area) {
-      const r = this.route(this.area, area, true) ?? this.route(this.area, area);
-      if (!r) return true;
-      from = this.arrival(area, r[r.length - 1]);
-    }
-    return canGet(this.g, area, this.k.doorGrid(area, this.g.side).cells, from, at, type === "chest" || type === "breakable" ? type : "pickup", later);
-  }
-
-  get plateRule(): boolean {
-    return (this.g.spec.meta.sim ?? 1) >= SIM_PLATE_BLOCK;
-  }
-
-  blockFor(plate: Placement): Placement | undefined {
-    const blocks = (this.k.pushBlocks.get(plate.area) ?? []).filter((b) => this.alive(b));
-    const at = this.pos(plate);
-    const far = (b: Placement) => Math.hypot(this.pos(b).x - at.x, this.pos(b).y - at.y);
-    const live = this.entity(plate);
-    const others = live ? [...this.live.values()].filter((e) => e !== live && e.variant === "pressure_plate") : [];
-    return blocks.sort((a, b) => far(a) - far(b)).find((b) => {
-      const e = this.entity(b);
-      if (!live || !e) return true;
-      return !others.some((o) => Math.floor(o.x) === e.obj!.cx && Math.floor(o.y) === e.obj!.cy) && blockReaches(this.g, e, live);
-    });
-  }
-
-  loose(flag: string): boolean {
-    if (!this.plateRule || !this.g.d.state.flags[flag]) return false;
-    const hit = this.looseFlags.get(flag);
-    if (hit !== undefined) return hit;
-    const down = (this.k.flagSpots.get(flag) ?? []).filter((p) => p.type === "pressure_plate" && this.entity(p)?.obj?.on);
-    const out = !down.some((p) => blockHolds(this.g, this.entity(p)!)) && down.some((p) => this.blockFor(p));
-    this.looseFlags.set(flag, out);
-    return out;
-  }
-  private looseFlags = new Map<string, boolean>();
-
-  gateOpen(gate: GateSpec, e?: Entity): boolean {
-    return gateOpen(this.g, gate, e) && !(gate.kind === "flag" && this.loose(gate.ref));
-  }
-
   exitOpen(area: string, ex: Exit): boolean {
     if (!ex.gate) return true;
     if (this.g.d.areas[area]?.objs[`exit:${ex.id}`]?.unlocked) return true;
     if (ex.gate.kind === "clear") return true;
-    return this.gateOpen(ex.gate as GateSpec);
+    return gateOpen(this.g, ex.gate as GateSpec);
   }
 
   route(from: string, to: string, openOnly = false): Exit[] | null {
@@ -228,7 +171,11 @@ export class Ctx {
       if (v) return `Take the exit at the ${v} of ${placeInSentence(from)}.`;
       return `Take the exit at the ${h || (nx < 0 ? "left" : "right")} end of ${placeInSentence(from)}.`;
     }
-    return `Take the ${snappedCompass(nx, ny)} exit ${fromPlace(from)}.`;
+    let dx = nx;
+    let dy = ny;
+    if (Math.abs(nx) < 0.5 * Math.abs(ny)) dx = 0;
+    else if (Math.abs(ny) < 0.5 * Math.abs(nx)) dy = 0;
+    return `Take the ${compass(dx, dy)} exit ${fromPlace(from)}.`;
   }
 
   exitTarget(ex: Exit, towardRegion: string): ObjectiveTarget {
@@ -248,14 +195,13 @@ export class Ctx {
       ent = this.live.get(p.spawn.uid);
       if (!ent) return null;
       o = ent.obj!;
-      const flag = (o.gate as GateSpec | null | undefined)?.kind === "flag" ? (o.gate as GateSpec) : null;
-      if (o.open && !(flag && !o.forced && !o.unlocked && this.loose(flag.ref))) return null;
+      if (o.open) return null;
     } else o = this.memObj(p.area, p.spawn.uid) ?? {};
     if (o.forced === "open" || o.unlocked) return null;
     if (o.forced === "close") return "shut";
     const gate = (ent?.obj?.gate as GateSpec | null | undefined) ?? this.k.gateOf(p.spawn);
     if (!gate || gate.kind === "clear") return null;
-    return this.gateOpen(gate, ent) ? null : gate;
+    return gateOpen(this.g, gate, ent) ? null : gate;
   }
 
   doorBetween(area: string, from: Vec2, to: Vec2): { reach: boolean; door: Placement | null; gate: GateSpec | null } {

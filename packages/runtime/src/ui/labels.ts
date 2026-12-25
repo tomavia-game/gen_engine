@@ -72,7 +72,7 @@ export function actionName(action: Action | "move" | "aim", spec: GameSpec, play
     case "aim": return "Aim";
     case "jump": return "Jump";
     case "attack": return weapon(player.weapons.primary) || "Attack";
-    case "secondary": return weapon(player.weapons.secondary) || "Second weapon";
+    case "secondary": return weapon(player.weapons.secondary) || "Secondary";
     case "special":
       return weapon(player.weapons.special) || (player.abilities.includes("shield_block") ? "Block" : "Special");
     case "dash":

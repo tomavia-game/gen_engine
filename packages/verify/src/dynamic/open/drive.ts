@@ -1,6 +1,5 @@
 import { Button, ECONOMY, Flag, NO_INPUT, t5, Tile, VEHICLE, WANTED, type EntityView, type InputFrame } from "@gen/spec";
 import type { OpenBot } from "./bot";
-import { fitRoute } from "./fit";
 import { along, project, RoadMap, type Route } from "./roads";
 
 const SHARP = (50 * Math.PI) / 180;
@@ -9,8 +8,6 @@ const FETCH = 14;
 const FAST_WALK = 0.5;
 const topSpeed = (v: { kind: string; speed: number }) => t5(VEHICLE.topSpeed, v.speed) * ((VEHICLE.kind as Record<string, { speed: number }>)[v.kind]?.speed ?? 1);
 const HIDE = 45;
-const SNAG = 12;
-const MISSED = 6;
 export const DISMOUNT = 14;
 
 export interface DriveOpts {
@@ -36,9 +33,6 @@ export class Driver {
   private sideSign = 0;
   private wedged = { id: -1, t: -1e9 };
   private wedges = new Map<number, { n: number; t: number }>();
-  private snag = { id: -1, x: 0, y: 0 };
-  private presses = { n: 0, t: -1e9 };
-  private fit: { id: number; x: number; y: number; none: boolean } | null = null;
   private backT = 0;
   private turnUntil = -1;
   private noDriveUntil = -1;
@@ -58,8 +52,6 @@ export class Driver {
     this.route = null;
     this.kturn = null;
     this.reverses = 0;
-    this.snag.id = -1;
-    this.fit = null;
     this.noDriveUntil = -1;
     this.escapeGoal = null;
   }
@@ -69,17 +61,6 @@ export class Driver {
     if (!a.open) return null;
     if (this.roadCache?.area !== a.id) this.roadCache = { area: a.id, map: this.bot.nav().roads ?? new RoadMap(a) };
     return this.roadCache.map;
-  }
-
-  get detourLeft(): number | null {
-    const v = this.vehicleView();
-    return v && this.route && this.fit?.id === v.id && !this.fit.none ? Math.max(0, this.route.length - project(this.route.points, v.x, v.y).at) : null;
-  }
-
-  tooWide(x: number, y: number): string | null {
-    const f = this.fit;
-    if (!f?.none || Math.hypot(f.x - x, f.y - y) > 3) return null;
-    return `no way to ${x.toFixed(1)},${y.toFixed(1)} is wide enough for the ${this.bot.state.entities.find((e) => e.id === f.id)?.ref ?? "vehicle"}`;
   }
 
   private vehicleView(): EntityView | undefined {
@@ -100,7 +81,7 @@ export class Driver {
     let best: EntityView | null = null;
     let bs = Infinity;
     for (const e of st.entities) {
-      if (e.kind !== "vehicle" || e.hp <= 0 || (e.flags & Flag.Wrecking) || e.id === o.not || (this.bot.handled && e.id === st.open?.stealth?.target)) continue;
+      if (e.kind !== "vehicle" || e.hp <= 0 || (e.flags & Flag.Wrecking) || e.id === o.not) continue;
       const def = this.bot.spec.vehicles?.find((v) => v.id === e.ref);
       if (!def || def.kind === "boat") continue;
       const owned = !!(e.flags & Flag.Owned);
@@ -155,12 +136,13 @@ export class Driver {
     if (!bot.driving()) {
       const c = this.candidate({ fetch: this.fetchFor, ...o });
       if (!c) return "walk";
-      return this.board(c, !o.mustDrive && !o.stay);
+      return this.board(c);
     }
-    const res = this.steer(x, y, o, o.mustDrive ? Math.max(1.5, r) : Math.max(DISMOUNT, r + 2));
+    const res = this.steer(x, y, o);
     if (res === "walk") return "walk";
     if (res === "out") return null;
     bot.step(res);
+    void r;
     return null;
   }
 
@@ -204,11 +186,10 @@ export class Driver {
     if (stuck && t >= this.reverseUntil) {
       if (bot.opts.debug) bot.say(`no headway at ${v.x.toFixed(1)},${v.y.toFixed(1)} dir ${v.dir.toFixed(2)} speed ${Math.hypot(v.vx, v.vy).toFixed(1)} route ${JSON.stringify(this.route?.points.slice(0, 4).map((q) => [Math.round(q.x), Math.round(q.y)]))} reverses ${this.reverses}`);
       this.reverses++;
-      if (!this.nearSnag(v)) this.snag = { id: v.id, x: v.x, y: v.y };
-      if (this.reverses > 3 && !stay && !this.goRound(v)) {
+      if (this.reverses > 3 && !stay) {
         bot.say("vehicle stuck: getting out to walk");
         this.wedged = { id: v.id, t };
-        this.wedges.set(v.id, { n: Math.max(this.fit?.none ? 2 : 1, (this.wedges.get(v.id)?.n ?? 0) + 1), t });
+        this.wedges.set(v.id, { n: (this.wedges.get(v.id)?.n ?? 0) + 1, t });
         this.noDriveUntil = t + 20 * 60;
         this.reverses = 0;
         this.getOut();
@@ -222,11 +203,11 @@ export class Driver {
         this.sideSign = 0;
       }
       this.route = null;
-    } else if (moved >= 4 && (stay || !this.nearSnag(v))) this.reverses = 0;
+    } else if (moved >= 4) this.reverses = 0;
     return null;
   }
 
-  private steer(x: number, y: number, o: DriveOpts, within = Infinity): InputFrame | "walk" | "out" {
+  private steer(x: number, y: number, o: DriveOpts): InputFrame | "walk" | "out" {
     const bot = this.bot;
     const v = this.vehicleView();
     if (!v) return "walk";
@@ -243,7 +224,6 @@ export class Driver {
         return k;
       }
     }
-    this.aim = { x, y, within };
     if (this.headway(v, !!o.stay) === "out") return "out";
     const hover = bot.spec.vehicles?.find((d) => d.id === v.ref)?.kind === "hover";
     let ahead = 6 + speed * 0.35;
@@ -383,40 +363,8 @@ export class Driver {
     return [ux + -uy * s * Math.min(2, need * 2), uy + ux * s * Math.min(2, need * 2)];
   }
 
-  private nearSnag(v: EntityView): boolean {
-    return this.snag.id === v.id && Math.hypot(v.x - this.snag.x, v.y - this.snag.y) <= SNAG;
-  }
-
-  private aim = { x: 0, y: 0, within: Infinity };
-
-  private goRound(v: EntityView): boolean {
-    const { x, y, within } = this.aim;
-    const f = this.fit;
-    if (within === Infinity || (f && f.id === v.id && Math.hypot(f.x - x, f.y - y) <= 3)) return false;
-    this.planFit(v, x, y, within);
-    this.bot.say(this.tooWide(x, y) ?? `the way is too narrow for the ${v.ref} at ${v.x.toFixed(1)},${v.y.toFixed(1)}: going round, ${Math.round(this.route!.length)} tiles`);
-    return !this.fit!.none;
-  }
-
-  private planFit(v: EntityView, x: number, y: number, within: number): void {
-    const bot = this.bot;
-    const kind = bot.spec.vehicles?.find((d) => d.id === v.ref)?.kind ?? "car";
-    const parked = bot.state.entities.filter((e) => e.kind === "vehicle" && e.id !== v.id && Math.hypot(e.vx, e.vy) < 0.5);
-    const route = fitRoute(bot.area(), bot.sim, { x: v.x, y: v.y, size: Math.max(v.w, v.h), kind }, { x, y }, within, parked);
-    this.fit = { id: v.id, x, y, none: !route };
-    if (!route) return;
-    this.route = route;
-    this.routeGoal = { x, y };
-    this.routeT = bot.tick;
-  }
-
   private routeFor(v: EntityView, x: number, y: number): Route | null {
     const t = this.bot.tick;
-    const f = this.fit;
-    if (f && !f.none && f.id === v.id && Math.hypot(f.x - x, f.y - y) <= 3) {
-      if (!this.route || project(this.route.points, v.x, v.y).off > 5) this.planFit(v, x, y, this.aim.within);
-      if (this.route) return this.route;
-    } else if (f && Math.hypot(f.x - x, f.y - y) > 3) this.fit = null;
     const stale = !this.route || Math.hypot(this.routeGoal.x - x, this.routeGoal.y - y) > 3 || t - this.routeT > 300 || project(this.route.points, v.x, v.y).off > 8;
     if (stale) {
       const roads = this.roads();
@@ -428,7 +376,7 @@ export class Driver {
     return this.route;
   }
 
-  private board(c: EntityView, mayWalk = false): null | "walk" {
+  private board(c: EntityView): null | "walk" {
     const bot = this.bot;
     const p = bot.me();
     const d = Math.max(0, Math.hypot(c.x - p.x, c.y - p.y) - Math.max(c.w, c.h) / 2);
@@ -444,13 +392,6 @@ export class Driver {
         return null;
       }
       if (bot.tick - this.boardT > 40) {
-        this.presses = { n: bot.tick - this.presses.t < 5 * 60 ? this.presses.n + 1 : 1, t: bot.tick };
-        if (mayWalk && this.presses.n > MISSED) {
-          bot.say(`cannot get into ${c.ref}: walking`);
-          this.presses.n = 0;
-          this.noDriveUntil = bot.tick + 20 * 60;
-          return "walk";
-        }
         this.boardT = bot.tick;
         bot.say(`board ${c.ref}`);
         bot.step({ ...NO_INPUT, buttons: Button.Interact });

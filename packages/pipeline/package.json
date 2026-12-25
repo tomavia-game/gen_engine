@@ -13,8 +13,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "gen": "NODE_USE_ENV_PROXY=1 tsx scripts/gen.ts",
     "ref-probe": "NODE_USE_ENV_PROXY=1 tsx scripts/ref-probe.ts",
-    "skills": "tsx scripts/build-skills.ts",
-    "variants": "tsx scripts/variants.ts"
+    "skills": "tsx scripts/build-skills.ts"
   },
   "dependencies": {
     "@gen/spec": "workspace:*",

@@ -139,13 +139,4 @@ describe("wave rewards (#109) and the wave package on Straw Sentinel", () => {
     expect(spec.regions[0]!.beats.filter((b) => b.beat === "treasure").map((b) => b.ref)).toEqual([]);
     expect(spec.quests[0]!.stages.filter((s) => s.objective.type === "survive").map((s) => s.objective.n)).toEqual([5, 4]);
   });
-  it("leaves each of Heart Guard's rewards in one place when a wave gives it by spawn_item (#330)", () => {
-    const file = path.join(__dirname, "../../smoke-results/round-f/i_am_a_white_blood_cell_defending_a_human_heart.json");
-    const { sections, axes } = JSON.parse(readFileSync(file, "utf8"));
-    const { spec } = compile({ seed: 1234, axes, ...sections });
-    const chests = (id: string) => [...spec.regions.flatMap((r) => r.beats.filter((b) => b.beat === "treasure" && b.ref === id).map(() => "beat")), ...spec.objects.filter((o) => o.item === id).map((o) => o.id)];
-    expect(chests("enzyme_ring")).toEqual([]);
-    expect(spec.rules.flatMap((r) => r.do.filter((a) => a.ref === "enzyme_ring").map((a) => [r.on, r.n, a.do]))).toEqual([["wave_cleared", 5, "spawn_item"]]);
-    expect(chests("signal_scent")).toEqual(["beat"]);
-  });
 });

@@ -1,19 +1,13 @@
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
-import { isFactRule, isReadRule, promisesPeace, smoothDifficulty } from "@gen/verify";
+import { promisesPeace, smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
-import { isFinaleGate } from "../compile/finale";
-import { isReading } from "../text/readings";
 import { deadLocks } from "./locks";
-import { finalBoss } from "./finalboss";
-import { keepCoreBeat, keepPuzzleBeat, NO_CORE, puzzleFlags, puzzleRegions, SIGN_ONLY_LAYOUTS, singleAllowed, type Core, type FailedAt } from "./core";
+import { keepCoreBeat, NO_CORE, singleAllowed, type Core } from "./core";
 
-export { finalBoss };
+export type IssueClass = "nav" | "count" | "boss" | "room" | "other";
 
-export type IssueClass = "nav" | "count" | "boss" | "room" | "engine" | "other";
-
-const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.timeout", "inject.gate_open", "inject.gate_leaks", "world.build_failed", "playtest.push_stuck"]);
-const ENGINE = new Set(["playtest.bot_error", "playtest.open_bot_error", "verify.stage_failed"]);
+const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.timeout", "playtest.bot_error", "inject.gate_open", "inject.gate_leaks", "world.build_failed", "verify.stage_failed", "playtest.push_stuck"]);
 const COUNT = /^(playtest\.objective_stuck|inject\.quest_stage|progress\.|item\.|quest\.|win\.|.*count)/;
 const BOSS = new Set(["inject.boss_phase", "balance.failed", "playtest.lost", "boss.too_tough", "human.boss_hard", "human.boss_floor_hard"]);
 
@@ -21,7 +15,6 @@ const ROOM = new Set(["human.run_lost"]);
 const LOST_RUN = new Set(["balance.failed", "playtest.lost"]);
 
 export function classify(i: Issue): IssueClass {
-  if (ENGINE.has(i.code)) return "engine";
   if (ROOM.has(i.code)) return "room";
   if (LOST_RUN.has(i.code) && /^regions\[\d+\]/.test(i.path) && !/gave up on boss|boss beat/.test(i.message)) return "room";
   if (BOSS.has(i.code)) return "boss";
@@ -47,36 +40,6 @@ export function regionOf(spec: GameSpec, i: Issue): string | undefined {
   const r = /region (\w+)/.exec(i.message);
   return r && spec.regions.some((x) => x.id === r[1]) ? r[1] : undefined;
 }
-
-export function whereItFailed(spec: GameSpec, issues: readonly Issue[]): FailedAt | null {
-  const played = (i: Issue) => (i.code.startsWith("playtest.") ? 0 : 1);
-  for (const i of [...issues].sort((a, b) => played(a) - played(b))) {
-    const place = spec.regions.find((r) => r.id === regionOf(spec, i))?.name;
-    const what = FAILED[i.code];
-    if (!place || !what) continue;
-    const byPath = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
-    const byName = /"(\w+) stage (\d+)\b/.exec(i.message) ?? /while working on: (\w+) stage (\d+)\b/.exec(i.message);
-    const stage = byPath ? spec.quests[Number(byPath[1])]?.stages[Number(byPath[2])] : byName ? spec.quests.find((q) => q.id === byName[1])?.stages[Number(byName[2]) - 1] : undefined;
-    const step = stage?.text.replace(/[.!]+$/, "");
-    return { place, what: step && ON_A_STEP.has(i.code) ? `${what} on the step "${step}"` : what };
-  }
-  return null;
-}
-
-const FAILED: Record<string, string> = {
-  "playtest.unreachable": "the test player got stuck there",
-  "playtest.softlock": "the test player got stuck there",
-  "playtest.objective_stuck": "the test player got stuck there",
-  "playtest.timeout": "the test player ran out of time there",
-  "playtest.lost": "the test player kept losing there",
-  "balance.failed": "the test player kept losing there",
-  "human.run_lost": "the test player kept losing there",
-  "playtest.push_stuck": "a block there can get stuck where no push frees it",
-  "inject.quest_stage": "the test player got stuck there",
-  "inject.gate_open": "the test player could not get through a locked way there, even with what opens it",
-  "inject.gate_leaks": "the test player could get round a locked door there",
-};
-const ON_A_STEP = new Set(["playtest.unreachable", "playtest.softlock", "playtest.objective_stuck", "playtest.timeout", "inject.quest_stage"]);
 
 export interface Fix {
   name: string;
@@ -356,16 +319,6 @@ export function trimFixKeeping(keep?: (b: GameSpec["behaviors"][number]) => bool
 }
 export const trimFix: Fix = trimFixKeeping();
 
-export const plainHandlingFix: Fix = {
-  name: "handling",
-  apply(spec) {
-    if (spec.open || !spec.feel) return { spec, changes: [] };
-    const s = clone(spec);
-    delete s.feel;
-    return { spec: finish(s), changes: ["the handling model left out"] };
-  },
-};
-
 export const plainFix: Fix = {
   name: "plain",
   apply(spec) {
@@ -383,7 +336,7 @@ export const openFix: Fix = {
     const s = clone(spec);
     let gates = 0;
     for (const r of s.regions) for (const c of r.connections) if (c.gate && c.gate.kind !== "boss") (delete c.gate, gates++);
-    for (const o of s.objects) if (o.gate && o.gate.kind !== "boss" && !isFinaleGate(o)) (delete o.gate, gates++);
+    for (const o of s.objects) if (o.gate && o.gate.kind !== "boss") (delete o.gate, gates++);
     let beats = 0;
     for (const r of s.regions) {
       const n = r.beats.length;
@@ -397,78 +350,6 @@ export const openFix: Fix = {
     return { spec: dead.spec, changes: [...changes, ...dead.changes] };
   },
 };
-
-const OTHER_PUZZLES: Partial<Record<GameSpec["regions"][number]["layout"], GameSpec["regions"][number]["layout"]>> = {
-  top_dungeon: "top_chambers", top_chambers: "top_dungeon", side_hub: "side_linear", side_vertical: "side_linear",
-};
-
-export function puzzleKindFix(ids: () => string[]): Fix {
-  return {
-    name: "puzzle_kind",
-    apply(spec) {
-      const s = clone(spec);
-      const here = ids();
-      const changes: string[] = [];
-      const flags = puzzleFlags(s);
-      const opened = new Set<string>();
-      for (const r of s.regions) {
-        if (!here.includes(r.id)) continue;
-        const other = OTHER_PUZZLES[r.layout];
-        if (r.beats.some((b) => b.beat === "puzzle")) {
-          if (!other) continue;
-          changes.push(`region ${r.id}: ${r.layout} -> ${other}, its puzzles built another way`);
-          r.layout = other;
-          continue;
-        }
-        const own = [...flags].filter(([, place]) => place === r.id).map(([flag]) => flag);
-        if (!own.length || SIGN_ONLY_LAYOUTS.has(r.layout)) continue;
-        own.forEach((f) => opened.add(f));
-        const end = r.beats.findIndex((b) => b.beat === "exit" || b.beat === "boss");
-        r.beats.splice(end < 0 ? r.beats.length : end, 0, { beat: "puzzle", ref: "" });
-        changes.push(`region ${r.id}: its own puzzle (${own.join(", ")}) replaced by one the level builds`);
-      }
-      if (!changes.length) return { spec, changes };
-      const doors = new Set(s.rules.filter((r) => r.on === "flag_set" && opened.has(r.ref)).flatMap((r) => r.do.filter((a) => a.do === "open").map((a) => a.ref)));
-      for (const c of s.regions.flatMap((r) => r.connections)) if (c.gate?.kind === "flag" && opened.has(c.gate.ref)) delete c.gate;
-      for (const o of s.objects) if (o.gate?.kind === "flag" && (opened.has(o.gate.ref) || doors.has(o.id))) delete o.gate;
-      const dead = deadLocks(finish(s), spec);
-      return { spec: dead.spec, changes: [...changes, ...dead.changes] };
-    },
-  };
-}
-
-export function openAbilitiesFix(stuck: string[], core: Core): Fix {
-  return {
-    name: "open_abilities",
-    apply(spec) {
-      const s = clone(spec);
-      const at = new Map<string, string[]>();
-      const note = (ref: string, ...places: string[]) => at.set(ref, [...(at.get(ref) ?? []), ...places]);
-      for (const r of s.regions) for (const c of r.connections) if (c.gate?.kind === "key") note(c.gate.ref, r.id, c.to);
-      for (const o of s.objects) if (o.gate?.kind === "key") note(o.gate.ref, o.region);
-      const clear = [...at].filter(([, places]) => !places.some((p) => stuck.includes(p))).map(([ref]) => ref);
-      const kept = new Set(!core.locks ? [] : clear.length ? clear : [...at.keys()].slice(-1));
-      const solve = core.puzzles ? puzzleRegions(s) : [];
-      const calm = solve.filter((id) => !stuck.includes(id));
-      const puzzles = new Set(calm.length ? calm : solve.slice(-1));
-      const flags = puzzleFlags(s);
-      const stays = (g: { kind: string; ref: string }) => g.kind === "boss" || (g.kind === "key" && kept.has(g.ref)) || (g.kind === "flag" && puzzles.has(flags.get(g.ref) ?? ""));
-      let gates = 0;
-      for (const x of [...s.regions.flatMap((r) => r.connections), ...s.objects]) if (x.gate && !stays(x.gate)) (delete x.gate, gates++);
-      const doors = new Set(s.objects.filter((o) => o.gate?.kind === "key").map((o) => o.id));
-      let beats = 0;
-      for (const r of s.regions) {
-        const n = r.beats.length;
-        r.beats = r.beats.filter((b) => (b.beat !== "puzzle" || puzzles.has(r.id)) && (b.beat !== "key_door" || doors.has(b.ref) || kept.has(b.ref)));
-        if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
-        beats += n - r.beats.length;
-      }
-      if (!gates && !beats) return { spec, changes: [] };
-      const dead = deadLocks(finish(s), spec);
-      return { spec: dead.spec, changes: [`${gates} gates opened${kept.size ? `, the ways that need ${[...kept].join(", ")} kept locked` : ""}${puzzles.size ? `, the puzzles of ${[...puzzles].join(", ")} kept` : ""}`, ...(beats ? [`${beats} lock and puzzle beats cut`] : []), ...dead.changes] };
-    },
-  };
-}
 
 export const layoutFix: Fix = {
   name: "layouts",
@@ -512,7 +393,7 @@ export function bareRegionsFix(ids: string[], core: Core = NO_CORE): Fix {
         if (!ids.includes(r.id)) continue;
         const n = r.beats.length;
         const before = r.beats;
-        const kept = keepPuzzleBeat(core, r.id, before, keepCoreBeat(core, r.id, before, before.filter((b) => ESSENTIAL.has(b.beat) || (b.beat === "teach" && !!b.ref))));
+        const kept = keepCoreBeat(core, r.id, before, before.filter((b) => ESSENTIAL.has(b.beat) || (b.beat === "teach" && !!b.ref)));
         r.beats = kept.length ? kept : [{ beat: "intro", ref: "" }];
         const gone = [...new Set(before.filter((b) => !r.beats.includes(b)).map((b) => b.beat))];
         if (n !== r.beats.length) changes.push(`region ${r.id}: ${n - r.beats.length} beats cut${core === NO_CORE ? "" : ` (${gone.join(", ")})`}`);
@@ -520,6 +401,12 @@ export function bareRegionsFix(ids: string[], core: Core = NO_CORE): Fix {
       return { spec: changes.length ? finish(s) : spec, changes };
     },
   };
+}
+
+export function finalBoss(spec: GameSpec): string {
+  if (spec.win.kind === "boss") return spec.win.ref;
+  const q = spec.quests.find((x) => x.id === spec.win.ref) ?? spec.quests.find((x) => x.main);
+  return [...(q?.stages ?? [])].reverse().find((st) => st.objective.type === "defeat" && spec.bosses.some((b) => b.id === st.objective.ref))?.objective.ref ?? "";
 }
 
 export function spineFix(single: boolean, core: Core = NO_CORE): Fix {
@@ -537,7 +424,7 @@ export function spineFix(single: boolean, core: Core = NO_CORE): Fix {
       s.start = start.id;
       for (const r of s.regions) {
         r.connections = start === final ? [] : r.id === start.id ? [{ to: final.id }] : [{ to: start.id }];
-        r.beats = keepPuzzleBeat(core, r.id, r.beats, keepCoreBeat(core, r.id, r.beats, r.beats.filter((b) => ESSENTIAL.has(b.beat))));
+        r.beats = keepCoreBeat(core, r.id, r.beats, r.beats.filter((b) => ESSENTIAL.has(b.beat)));
         if (r.id === final.id && r.boss && !r.beats.some((b) => b.beat === "boss")) r.beats.push({ beat: "boss", ref: r.boss });
         if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
       }
@@ -545,11 +432,11 @@ export function spineFix(single: boolean, core: Core = NO_CORE): Fix {
       s.bosses = s.bosses.filter((b) => s.regions.some((r) => r.boss === b.id));
       s.npcs = s.npcs.filter((n) => keep.has(n.region));
       const talks = new Set(s.npcs.map((n) => n.dialogue));
-      s.dialogues = s.dialogues.filter((d) => isReading(s, d.id) || talks.has(d.id) && d.nodes.every((n) => n.who === "player" || n.who === "narrator" || s.npcs.some((x) => x.id === n.who)));
+      s.dialogues = s.dialogues.filter((d) => talks.has(d.id) && d.nodes.every((n) => n.who === "player" || n.who === "narrator" || s.npcs.some((x) => x.id === n.who)));
       for (const n of s.npcs) if (!s.dialogues.some((d) => d.id === n.dialogue)) n.dialogue = "";
       s.objects = s.objects.filter((o) => keep.has(o.region) && !["door", "pressure_plate", "push_block", "switch"].includes(o.type));
       for (const o of s.objects) (delete o.gate, (o.hidden = false));
-      s.rules = s.rules.filter((r) => isFactRule(s, r) || isReadRule(s, r));
+      s.rules = [];
       s.behaviors = [];
       s.enemies.forEach((e) => (e.behavior = ""));
       const giver = s.npcs.find((n) => n.region === start.id && s.dialogues.some((d) => d.id === n.dialogue));

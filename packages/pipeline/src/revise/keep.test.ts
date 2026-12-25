@@ -22,13 +22,13 @@ describe("values of the stored game kept through a rebuild", () => {
 
   it("the stored open world differs from its unedited rebuild exactly where the ladder softened it after compile", () => {
     expect(keeps.map((k) => k.path)).toEqual(expect.arrayContaining([
+      "dialogues{doc_juno_talk}.nodes{first_offer}.do",
       "quests{garden_shadows}.stages[0].fail",
       "quests{hauler_at_pier_nine}.stages[1].fail",
       "quests{lockdown_run}.stages[0].begin",
       "quests{lockdown_run}.stages[0].fail",
       "quests{pick_your_crew}.stages",
     ]));
-    expect(keeps.map((k) => k.path)).not.toContain("dialogues{doc_juno_talk}.nodes{first_offer}.do");
   });
 
   it("applied to the unedited rebuild they give the stored game back, and the gate is exact", async () => {

@@ -115,8 +115,8 @@ export function ControlsReference(): ReactElement {
           <span>{r.name}</span>
           <span className="gx-ctrl-keys">
             {kind === "touch" ? (
-              r.action === "move" ? <em>drag on the left</em>
-                : r.action === "aim" ? <em>drag on the right</em>
+              r.action === "move" ? <em>left side, drag</em>
+                : r.action === "aim" ? <em>right side, drag</em>
                 : <span className="gx-tapicon" style={{ background: "var(--gx-accent-soft)", color: "inherit", borderColor: "currentColor" }}><Icon name={ACTION_ICON[r.action]} /></span>
             ) : (
               <GlyphFor action={r.action} kind={kind} view={view} all />
@@ -131,7 +131,7 @@ export function ControlsReference(): ReactElement {
 export const CAMERA_NAMES: Record<CameraMode, string> = { overhead: "From above", chase: "Behind", first: "First person" };
 
 export function PauseMenu({ onResume, onRestart, onVolume, telemetry }: { onResume(): void; onRestart(): void; onVolume(m: number, s: number): void; telemetry?: TelemetryChoice }): ReactElement {
-  const { sound, graphics, cameraChoice, controls, kind } = useHud();
+  const { sound, graphics, cameraChoice, controls } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const [gfx, setGfx] = useState<"2d" | "3d">(() => graphics?.current() ?? "3d");
   const [cam, setCam] = useState<CameraMode>(() => cameraChoice?.current() ?? "overhead");
@@ -157,12 +157,15 @@ export function PauseMenu({ onResume, onRestart, onVolume, telemetry }: { onResu
       <div className="gx-panel gx-modal gx-pause" ref={ref} role="dialog" aria-label="Paused">
         <div className="gx-modal-head">
           <h2 className="gx-modal-title gx-display">Paused</h2>
+          <span className="gx-modal-sub" style={{ display: "inline-flex", alignItems: "center", gap: ".4em" }}>
+            <Glyph action="back" /> resume
+          </span>
         </div>
         <ObjectivesSummary compact />
         <div className="gx-pause-cols">
           <div className="gx-menu">
             <button type="button" className="gx-btn" {...(fromControls ? {} : { "data-gx-autofocus": "" })} {...{ [NAV_ATTR]: "" }} onClick={() => { sound("ui_select"); onResume(); }}>
-              <Icon name="play" /> Resume {kind === "touch" ? null : <Glyph action="back" />}
+              <Icon name="play" /> Resume
             </button>
             <button
               type="button"
@@ -177,7 +180,7 @@ export function PauseMenu({ onResume, onRestart, onVolume, telemetry }: { onResu
                 onRestart();
               }}
             >
-              <Icon name="restart" /> {confirming ? "Press again to restart" : "Restart"}
+              <Icon name="restart" /> {confirming ? "Restart? Press again" : "Restart"}
             </button>
             <Slider label="Music" icon="music" value={vol.music} onChange={(m) => update({ ...vol, music: m })} />
             <Slider label="Effects" icon="sound" value={vol.sfx} onChange={(s) => update({ ...vol, sfx: s })} />

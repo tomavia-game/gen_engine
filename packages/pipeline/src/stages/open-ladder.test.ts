@@ -428,27 +428,6 @@ describe("an unplayed stage, dropped by the ladder", () => {
   });
 });
 
-describe("the finale's last stage, met when it began (#39)", () => {
-  it("is not dropped: it gets an object of its own where the stage before ends", () => {
-    const s = city();
-    const qi = s.quests.findIndex((q) => q.mission?.kind === "finale");
-    const q = s.quests[qi]!;
-    const lm = s.regions[0]!.landmarks[0]!;
-    const far = s.regions[1]!.landmarks[0]!;
-    s.objects.push({ id: "old_lever", type: "switch", name: "Old Lever", region: s.regions[1]!.id, at: far.id, item: "", flag: "", text: "", hidden: false });
-    q.stages.push({ text: "Reach it", objective: { type: "reach", ref: lm.id, to: "", n: 1 }, then: [] }, { text: "Use the Old Lever", objective: { type: "activate", ref: "old_lever", to: "", n: 1 }, then: [] });
-    const n = q.stages.length;
-    const i: Issue = { code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${n - 1}]`, message: "passed in the moment it began" };
-    const out = dropUnplayed(s, report([], [i]));
-    expect(q.stages).toHaveLength(n);
-    const own = s.objects.find((o) => o.id === q.stages.at(-1)!.objective.ref)!;
-    expect(own).toMatchObject({ type: "switch", at: lm.id });
-    expect(own.id).not.toBe("old_lever");
-    expect(out.join(" ")).toMatch(/put there for it/);
-    parseSpec(s);
-  });
-});
-
 describe("dropUnplayed", () => {
   const unplayed = (qi: number, k: number): Issue => ({ code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" });
 

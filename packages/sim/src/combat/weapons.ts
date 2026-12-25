@@ -13,11 +13,9 @@ import { areaDamage, breakTile, spawnZone } from "./zones";
 import { hitObject } from "../objects";
 import { Tile } from "@gen/spec";
 import { MASK } from "../world/grid";
-import { feltShot, slotReady, tickArms } from "../handling/arms";
 
 export interface WeaponImpl {
   passive?: boolean;
-  leaves?: "tiles" | "all";
   ready?(g: Game, slot: WeaponSlot): boolean;
   fire?(g: Game, slot: WeaponSlot, ws: WeaponStats, i: number, w: Weapon): void;
   update?(g: Game, slot: WeaponSlot, ws: WeaponStats, i: number, w: Weapon): void;
@@ -79,8 +77,7 @@ function melee(shape: Swing["shape"]): WeaponImpl {
       const max = Math.max(1, Math.min(3, w.count));
       const combo = slot.comboT > 0 && slot.combo > 0 && slot.combo < max ? slot.combo + 1 : 1;
       const final = max > 1 && combo === max;
-      const heft = g.handling ? g.handling.weapons.melee : null;
-      const dur = clamp(ws.cd * FEEL.swingFrac, FEEL.swingMin, FEEL.swingMax) * (heft ? heft.swing : 1);
+      const dur = clamp(ws.cd * FEEL.swingFrac, FEEL.swingMin, FEEL.swingMax);
       const dir = aimDir(g, ws.reach + 2);
       faceDir(g, dir);
       const reach = shape === "line" ? ws.reach * FEEL.thrustReachMul : shape === "cone" ? ws.reach + 0.4 : ws.reach;
@@ -92,13 +89,12 @@ function melee(shape: Swing["shape"]): WeaponImpl {
       };
       slot.combo = final || max === 1 ? 0 : combo;
       slot.comboT = dur + FEEL.comboWindow;
-      slot.cd = slot.cdMax = final || max === 1 ? ws.cd * (heft ? heft.swing : 1) : dur * 0.75;
+      slot.cd = slot.cdMax = final || max === 1 ? ws.cd : dur * 0.75;
       if (g.side) {
-        if (p.grounded && Math.abs(Math.cos(dir)) > 0.5) p.vx += Math.sign(Math.cos(dir)) * FEEL.lungeSide * (g.flatImpact ? g.flatImpact.lunge : 1);
+        if (p.grounded && Math.abs(Math.cos(dir)) > 0.5) p.vx += Math.sign(Math.cos(dir)) * FEEL.lungeSide;
       } else {
-        const lunge = FEEL.lungeTop * (heft ? heft.lunge : 1) * (g.flatImpact ? g.flatImpact.lunge : 1);
-        p.vx += Math.cos(dir) * lunge;
-        p.vy += Math.sin(dir) * lunge;
+        p.vx += Math.cos(dir) * FEEL.lungeTop;
+        p.vy += Math.sin(dir) * FEEL.lungeTop;
       }
       emitAttack(g, w, dir, combo);
     },
@@ -168,7 +164,7 @@ function meleeHits(g: Game, sw: Swing): void {
       if (inShape(sw, cx + 0.5 - ox, cy + 0.5 - oy, 0.5)) breakTile(g, cx, cy);
     }
   if (pogo) {
-    p.vy = -g.jumpSpeed * FEEL.stompBounceMul;
+    p.vy = -g.env.jumpSpeed * FEEL.stompBounceMul;
     g.d.pl.jumping = true;
     g.d.pl.cut = false;
     g.d.pl.airDash = 1;
@@ -178,7 +174,6 @@ function meleeHits(g: Game, sw: Swing): void {
 
 function shoot(g: Game, ws: WeaponStats, w: Weapon, dir: number, dmgMul = 1, rMul = 1, extraPierce = 0, speedMul = 1): void {
   const p = g.player;
-  if (g.handling && w.kind !== "auto_shot") dir = feltShot(g, g.handling, dir);
   const n = Math.max(1, ws.count);
   const spread = ws.spread > 0 ? ws.spread : n > 1 ? 10 * (n - 1) : 0;
   const ox = p.x + Math.cos(dir) * 0.4;
@@ -224,7 +219,6 @@ const rangedAuto: WeaponImpl = {
 const SPRAY_HALF_DEG = 22;
 
 const rangedSpray: WeaponImpl = {
-  leaves: "all",
   fire(g, slot, ws, _i, w) {
     const p = g.player;
     const dir = aimDir(g, ws.range);
@@ -325,7 +319,6 @@ const boomerang: WeaponImpl = {
 
 const orbit: WeaponImpl = {
   passive: true,
-  leaves: "tiles",
   equip(g, slot, ws, w) {
     orbit.unequip!(g, slot);
     const n = Math.max(1, ws.count);
@@ -385,7 +378,6 @@ const aura: WeaponImpl = {
 
 const autoShot: WeaponImpl = {
   passive: true,
-  leaves: "all",
   update(g, slot, ws, _i, w) {
     if (slot.cd > 0) return;
     const t = nearestHostile(g, Math.min(FEEL.autoShotRange, ws.range));
@@ -399,7 +391,6 @@ const autoShot: WeaponImpl = {
 };
 
 const healPulse: WeaponImpl = {
-  leaves: "all",
   ready(g) {
     return g.player.hp < g.player.maxHp;
   },
@@ -428,18 +419,8 @@ export const WEAPON_IMPLS: Record<string, WeaponImpl> = {
   aura,
   auto_shot: autoShot,
   heal_pulse: healPulse,
-  none: { leaves: "all" },
+  none: {},
 };
-
-export function playerBreaks(g: Game, what: "tiles" | "crates"): boolean {
-  if (g.side && g.has("ground_pound")) return true;
-  const wv = g.d.state.player.weapons;
-  return g.spec.weapons.some((w) => {
-    if (w.id !== wv.primary && w.id !== wv.secondary && w.id !== wv.special) return false;
-    const leaves = WEAPON_IMPLS[w.kind]?.leaves;
-    return !leaves || (what === "crates" && leaves === "tiles");
-  });
-}
 
 export function equipSlots(g: Game): void {
   const wv = g.d.state.player.weapons;
@@ -481,8 +462,6 @@ function statsFor(g: Game, w: Weapon): WeaponStats {
 export function updateWeapons(g: Game): void {
   const P = g.d.pl;
   const p = g.player;
-  const H = g.handling;
-  if (H) tickArms(g, H);
   if (!p.alive) return;
   const dt = g.dt;
   if (P.swing) updateSwing(g);
@@ -510,7 +489,6 @@ export function updateWeapons(g: Game): void {
     }
     const repeat = HOLD_REPEAT.has(slot.kind) || (!!g.spec.open && OPEN_HOLD_REPEAT.has(slot.kind));
     if (repeat && g.held(BUTTONS[i]!)) slot.buf = Math.max(slot.buf, dt);
-    if (H && !slotReady(g, i)) continue;
     if (slot.buf > 0 && slot.cd <= 0 && canAct && (!P.swing || P.swing.slot === i) && (impl.ready?.(g, slot) ?? true)) {
       slot.buf = 0;
       if (i === 0 && handHook && !MELEE_KINDS.has(slot.kind) && !g.side) {

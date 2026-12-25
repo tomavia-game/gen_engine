@@ -59,26 +59,3 @@ describe("talking in a regional game (#28)", () => {
     expect(press(g)).toEqual(["postmaster_ode"]);
   });
 });
-
-describe("a press with nothing in reach (SIM_PRESS_ENDS)", () => {
-  const talked = (sim: number | undefined, wait: number) => {
-    const spec = bareSpec("top", (s) => { if (sim) s.meta.sim = sim; });
-    const g = game(spec, world({ map: ROOM_TOP, spawns: [npc("fen", "baker_fen", PX + 6, PY)] }, "top"));
-    run(g, 2);
-    run(g, 1, { buttons: Button.Interact });
-    run(g, wait);
-    g.player.x = PX + 5;
-    run(g, 3);
-    return g.d.talked.slice();
-  };
-
-  it("is forgotten after the input buffer, so nothing the player walks past later takes it", () => {
-    expect(talked(4, 60)).toEqual([]);
-    expect(talked(4, 1)).toEqual(["baker_fen"]);
-  });
-
-  it("still waits in a game proved under earlier rules", () => {
-    expect(talked(undefined, 60)).toEqual(["baker_fen"]);
-    expect(talked(3, 60)).toEqual(["baker_fen"]);
-  });
-});

@@ -12,13 +12,6 @@ const CODE = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+/;
 
 export const PACE_STOP_CODE = "pace.slow_model";
 
-export const ENGINE_FAULT_CODE = "engine.test_player_crashed";
-
-export function failedStage(err: unknown, stages: readonly { id: StageId }[]): StageId | undefined {
-  const e = (err ?? {}) as { name?: unknown; detail?: { stage?: unknown } };
-  return e.name === "PipelineError" ? stages.find((s) => s.id === e.detail?.stage)?.id : undefined;
-}
-
 export function isPaceStop(err: unknown): boolean {
   const e = (err ?? {}) as { name?: unknown; detail?: { code?: unknown } };
   return e.name === "PipelineError" && e.detail?.code === PACE_STOP_CODE;
@@ -39,7 +32,7 @@ export function classifyFailure(err: unknown, stage: StageId, startedAt: number,
       if (code) count.set(code, (count.get(code) ?? 0) + 1);
     }
     const codes = [...count.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 8).map(([c]) => c);
-    return { ...base, kind: e.detail?.code === ENGINE_FAULT_CODE ? "engine" : "unproven", ...(codes.length ? { codes } : {}) };
+    return { ...base, kind: "unproven", ...(codes.length ? { codes } : {}) };
   }
   if (err instanceof PublishError) return { ...base, kind: "storage" };
   if (name === "RefusalError" || (name === "PipelineError" && /can't be made|cannot be made/i.test(message))) return { ...base, kind: "refused" };
@@ -52,7 +45,7 @@ export function classifyFailure(err: unknown, stage: StageId, startedAt: number,
   return { ...base, kind: "internal" };
 }
 
-const REASONED_CODES = new Set(["structure.core_lost", "open.unproven", ENGINE_FAULT_CODE, PACE_STOP_CODE]);
+const REASONED_CODES = new Set(["structure.core_lost", "open.unproven", PACE_STOP_CODE]);
 
 export function creatorReason(err: unknown): string | undefined {
   const e = (err ?? {}) as { name?: unknown; detail?: { code?: unknown; reason?: unknown } };

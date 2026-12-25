@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  Calibration, GameSummary, GameTraces, Lessons, ProbeFile, TELEMETRY_LIMITS, TelemetryBatch, TelemetryIndex, parseGameSummary,
+  Calibration, GameSummary, Lessons, TelemetryBatch, TelemetryIndex, parseGameSummary,
   type TelemetryEvent,
 } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -8,7 +8,7 @@ import { buildWorld } from "@gen/worldgen";
 import { canonical, newGameAcc, type GameAcc } from "./acc";
 import { baselineKey, type Baseline } from "./baseline";
 import { buildCalibration } from "./calibration";
-import { BATCH_CAPS, allowedGridShape, closedSetFromSpec, sanitizeBatch, type ClosedSet } from "./closed";
+import { allowedGridShape, closedSetFromSpec, sanitizeBatch, type ClosedSet } from "./closed";
 import { memoryFs, runExport, utcDay, type ExportOptions } from "./export";
 import { sampleStepKind } from "./samples";
 import { foldThrough, synthFromSpec, synthNewSender, synthSessions, type SynthGame } from "./testing";
@@ -27,7 +27,6 @@ const NOW = Date.UTC(2026, 11, 14, 12);
 const DIR = "/t";
 const firstQuest = spec.quests[0]!;
 const boss = spec.bosses[0]!.id;
-const WEAPON = spec.weapons[0]!.id;
 
 const honest = (id: string, extra: Parameters<typeof synthFromSpec>[3] = {}): SynthGame =>
   synthFromSpec(id, spec, AREA, { medianS: () => 40, areaSize: SIZES[AREA], ...extra });
@@ -59,9 +58,6 @@ async function exportOf(batches: unknown[], o: Partial<ExportOptions> = {}, clos
   return { fs, report };
 }
 
-const PUBLIC = (path: string) => !path.startsWith(`${DIR}/pending/`);
-const publicText = (fs: { files: Map<string, string> }) => [...fs.files].filter(([k]) => PUBLIC(k)).map(([k, v]) => `${k}\n${v}`).join("\n");
-
 const withBuild = (bs: TelemetryBatch[]) => bs.map((b) => ({ ...b, build: BUILD }));
 
 function hostileBatches(game: string): TelemetryBatch[] {
@@ -91,14 +87,6 @@ function hostileBatches(game: string): TelemetryBatch[] {
     { e: "resume", t: 11, a: `${MARK}_ra`, played: 86_400, boss: `${MARK}_rb`, q: MARK, i: 0, k: MARK },
     { e: "restart", t: 12, q: MARK, i: 0, k: MARK },
     { e: "end", t: 86_400, r: "lost", played: 86_400, falls: 1_000_000 },
-    { e: "stuck", t: 13, a: AREA, x: 2, y: 2, gx: 1, gy: 1, ga: `${MARK}_ga`, how: "pushing", dt: 86_400, mv: 100, p: [`${MARK}_p`, "jump", "jump", MARK] },
-    { e: "stuck", t: 13, a: AREA, x: 2, y: 2, gx: 4096, gy: 4096, ga: AREA, how: "far", dt: 1, p: [`${MARK}_p`] },
-    { e: "quit", t: 14, a: `${MARK}_qa2`, played: 1, x: 1, y: 1, how: "closed" },
-    { e: "resume", t: 14, played: 1 },
-    { e: "quit", t: 15, a: AREA, played: 1, x: 4096, y: -8, how: "hidden" },
-    { e: "fault", t: 86_400, why: "script_error", a: `${MARK}_fa`, q: `${MARK}_faq`, i: 63, k: MARK },
-    { e: "ui", t: 16, w: "map", dt: 86_400, q: `${MARK}_uq`, i: 0, k: MARK },
-    { e: "cam", t: 17, to: "first" },
   ];
   const head = {
     v: 1 as const, g: game, gv: 1, dev: "phone" as const, inp: "touch" as const, kind: "open_city" as const, diff: "tough" as const,
@@ -116,18 +104,14 @@ function hostileBatches(game: string): TelemetryBatch[] {
       acts: { [`${MARK}_act`]: 1_000_000, jump: 1_000_000 },
       rebound: [`${MARK}_rebind`, "attack"],
       fps: [1_000_000, 1_000_000, 1_000_000, 1_000_000, 1_000_000],
-      scr: "xl", load: "very_slow", lost: 1_000_000, hid: 86_400, idle: 86_400, menu: 86_400,
-      path: [
-        { a: `${MARK}_path`, p: [1, 1, 1] },
-        { a: AREA, p: [-8, 1, 1, 50, 2, 2, 40, 3, 3, 60, 4096, 1, 86_400, AREA_W + 7, -8, 5] },
-      ],
-      veh: { [`${MARK}_veh`]: 86_400 },
-      wpn: { [`${MARK}_wpn`]: 1_000_000, [WEAPON]: 1_000_000 },
-      dmg: { [`${MARK}_dmg`]: 1_000_000, [`${MARK}_dmg2`]: 1_000_000, hazard: 1_000_000, [boss]: 7 },
     });
   }
   for (const b of out) expect(TelemetryBatch.safeParse(b).success).toBe(true);
   return out;
+}
+
+function allText(fs: { files: Map<string, string> }): string {
+  return [...fs.files.entries()].map(([k, v]) => `${k}\n${v}`).join("\n");
 }
 
 describe("closed sets", () => {
@@ -143,9 +127,6 @@ describe("closed sets", () => {
     expect(Object.values(c.missions)).toContain("finale");
     for (const r of city.regions) expect(c.areas).toContain(r.id);
     expect(c.causes).toEqual(expect.arrayContaining((city.vehicles ?? []).map((v) => v.id)));
-    expect(c.vehicles).toEqual((city.vehicles ?? []).map((v) => v.id).sort());
-    expect(c.weapons).toEqual(city.weapons.map((w) => w.id).sort());
-    expect(c.vehicles!.length * c.weapons!.length).toBeGreaterThan(0);
     expect(closedSetFromSpec(FIXTURES.open_sundered_vale!, ["open"]).kind).toBe("open_survival");
   });
 
@@ -170,7 +151,7 @@ describe("closed sets", () => {
     expect(fall.q).toBeUndefined();
     expect([fall.x, fall.y]).toEqual([AREA_W - 1, 0]);
     const stuck = batch.ev.find((e) => e.e === "stuck")! as Extract<TelemetryEvent, { e: "stuck" }>;
-    expect([stuck.x, stuck.y, stuck.gx, stuck.gy, stuck.gout]).toEqual([0, AREA_H - 1, 0, AREA_H - 1, true]);
+    expect([stuck.x, stuck.y, stuck.gx, stuck.gy]).toEqual([0, AREA_H - 1, undefined, undefined]);
     expect(batch.ev.filter((e) => e.e === "mission")).toEqual([]);
     expect(batch.acts).toEqual({ jump: 5000 });
     expect(batch.rebound).toEqual(["attack"]);
@@ -178,66 +159,17 @@ describe("closed sets", () => {
     expect(batch.grid![0]).toMatchObject({ ...allowedGridShape(AREA_W, AREA_H), c: [0, 10_800] });
     expect((batch.ev.find((e) => e.e === "end") as { played: number }).played).toBe(43_200);
   });
-
-  it("sanitise every field a newer page sends", () => {
-    const [b] = hostileBatches("hostilegame1");
-    const { batch } = sanitizeBatch(b!, CLOSED);
-    const stuck = batch.ev.filter((e) => e.e === "stuck");
-    expect(stuck.slice(1)).toEqual([
-      { e: "stuck", t: 13, a: AREA, x: 2, y: 2, how: "pushing", dt: 10_800, mv: 100, p: ["jump"] },
-      { e: "stuck", t: 13, a: AREA, x: 2, y: 2, gx: AREA_W - 1, gy: AREA_H - 1, ga: AREA, gout: true, how: "far", dt: 1 },
-    ]);
-    expect(batch.ev.filter((e) => e.e === "quit").slice(1)).toEqual([
-      { e: "quit", t: 14, played: 1, how: "closed" },
-      { e: "quit", t: 15, a: AREA, played: 1, how: "hidden" },
-    ]);
-    expect(batch.ev.filter((e) => e.e === "fault" || e.e === "ui" || e.e === "cam")).toEqual([
-      { e: "fault", t: 86_400, why: "script_error" }, { e: "ui", t: 16, w: "map", dt: 10_800 }, { e: "cam", t: 17, to: "first" },
-    ]);
-    expect(batch).toMatchObject({ scr: "xl", load: "very_slow", lost: TELEMETRY_LIMITS.batchesPerSession, hid: 10_800, idle: 10_800, menu: 10_800 });
-    expect(batch.path).toEqual([{ a: AREA, p: [0, 1, 1, 50, 2, 2, 86_400, AREA_W - 1, 0] }]);
-    expect(batch.veh).toBeUndefined();
-    expect(batch.wpn).toEqual({ [WEAPON]: 5_000 });
-    expect(batch.dmg).toEqual({ unknown: 5_000, hazard: 5_000, [boss]: 7 });
-    const guided = { ...b!, ev: [{ e: "stuck" as const, t: 1, a: AREA, x: 1, y: 1, gx: 3, gy: 2, ga: AREAS[1]!, how: "far" as const, dt: 50 }] };
-    expect(sanitizeBatch(guided, CLOSED).batch.ev[0]).toMatchObject({ gx: 3, gy: 2, ga: AREAS[1] });
-    const claimed = { ...b!, ev: [{ ...guided.ev[0]!, gout: true as const }] };
-    expect(sanitizeBatch(claimed, CLOSED).batch.ev[0]).not.toHaveProperty("gout");
-    const city = closedSetFromSpec(FIXTURES.open_saltmarrow!, ["open"]);
-    const car = city.vehicles![0]!;
-    expect(sanitizeBatch({ ...b!, veh: { [`${MARK}_veh`]: 5, [car]: 86_400 } }, city).batch.veh).toEqual({ [car]: 10_800 });
-    const bare: ClosedSet = { ...CLOSED, vehicles: undefined, weapons: undefined };
-    expect(sanitizeBatch(b!, bare).batch.wpn).toBeUndefined();
-  });
-
-  it("cap the newer events of one batch", () => {
-    const ev = (["fault", "ui", "cam"] as const).flatMap((e) => Array.from({ length: 70 }, (): TelemetryEvent =>
-      e === "fault" ? { e, t: 1, why: "script_error" } : e === "ui" ? { e, t: 1, w: "bag" } : { e, t: 1, to: "chase" }));
-    const { batch, dropped } = sanitizeBatch({ ...hostileBatches("hostilegame1")[0]!, ev }, CLOSED);
-    const n = (e: string) => batch.ev.filter((x) => x.e === e).length;
-    expect([n("fault"), n("ui"), n("cam")]).toEqual([BATCH_CAPS.fault, BATCH_CAPS.ui, BATCH_CAPS.cam]);
-    expect(dropped).toBe(210 - batch.ev.length);
-  });
 });
 
 describe("hostile batches through the export", () => {
   it("(a, b) leave no marker, no invented id and no build id in any written file", async () => {
     const honestGame = honest("hostilegame1");
-    const hostile = hostileBatches("hostilegame1");
-    const batches = [
-      ...withBuild(synthSessions(honestGame, 3, 1)),
-      ...hostile.map((b) => ({ ...b, build: BUILD })),
-      { ...hostile[0]!, s: `${MARK.slice(0, 16)}_auto`, auto: true as const },
-      { ...hostile[0]!, s: `${MARK.slice(0, 16)}_probe`, auto: true as const, probe: true as const },
-    ];
+    const batches = [...withBuild(synthSessions(honestGame, 3, 1)), ...hostileBatches("hostilegame1").map((b) => ({ ...b, build: BUILD }))];
     const { fs, report } = await exportOf(batches);
     expect(report.games).toEqual(["hostilegame1"]);
-    expect(report.dropped).toBeGreaterThanOrEqual(5 * 12);
-    expect(report.probes).toBe(1);
-    const names = ["LESSONS.md", "calibration.json", "games/hostilegame1.json", "index.json", "lessons.json", "probe.json", "state.json", "traces/hostilegame1.json"];
-    expect([...fs.files.keys()].filter(PUBLIC).sort()).toEqual(names.map((f) => `${DIR}/${f}`));
-    const text = publicText(fs);
-    for (const id of new Set(batches.map((b) => b.s))) expect(text).not.toContain(id);
+    expect(report.dropped).toBe(39);
+    const text = allText(fs);
+    expect(fs.files.size).toBeGreaterThanOrEqual(6);
     expect(text).not.toContain("zzmarker");
     expect(text).not.toContain(BUILD);
     expect(text).not.toContain('"build"');
@@ -342,17 +274,7 @@ describe("automated play", () => {
 
   it("(d) changes nothing in the index, lessons or calibration, and gets a file of its own that the index does not list", async () => {
     const plain = await exportOf(human);
-    const probes = synthSessions(honest("peoplegame1"), 3, 75).map((b) => ({ ...b, auto: true as const, probe: true as const }));
-    const mixed = await exportOf([...human, ...robots, ...probes]);
-    expect(mixed.report.probes).toBe(probes.length);
-    expect(plain.fs.files.has(`${DIR}/probe.json`)).toBe(false);
-    const probeFile = ProbeFile.parse(JSON.parse(mixed.fs.files.get(`${DIR}/probe.json`)!));
-    expect(probeFile.sessions).toHaveLength(3);
-    expect(probeFile.sessions.every((t) => t.probe && t.game === "peoplegame1" && t.began)).toBe(true);
-    const played = GameTraces.parse(JSON.parse(mixed.fs.files.get(`${DIR}/traces/peoplegame1.json`)!));
-    expect(played.sessions.filter((t) => t.auto)).toHaveLength(TELEMETRY_LIMITS.traceAutoSessions);
-    expect(played.sessions.filter((t) => !t.auto)).toHaveLength(15);
-    expect(played.sessions.some((t) => t.probe)).toBe(false);
+    const mixed = await exportOf([...human, ...robots]);
     const leftOut = { sessions: 95, games: 4 };
     for (const f of ["index.json", "lessons.json", "calibration.json"]) {
       const withRobots = JSON.parse(mixed.fs.files.get(`${DIR}/${f}`)!);
@@ -437,16 +359,18 @@ describe("one sender cannot move a game's summary alone (people floors)", () => 
     batches: synthSessions(honest(id), 15, 120 + i), isNew: () => true,
   }));
 
-  it("a game with 20 sessions from one sender (1 person) has its file and an index row at low confidence, and moves no lesson and no calibration number", async () => {
+  it("a game with 20 sessions from one sender (1 person) stays private and counts toward no index row, lesson or calibration", async () => {
     const one = { batches: synthSessions(honest("onesender01"), 20, 130), isNew: (n: number) => n === 0 };
     const { fs, report } = await exportRows(rowsWithPeople([...honestGames, one]));
-    const plain = await exportRows(rowsWithPeople(honestGames));
-    expect(report.games).toContain("onesender01");
+    expect(report.pending).toEqual(["onesender01"]);
+    expect(fs.files.has(`${DIR}/games/onesender01.json`)).toBe(false);
+    expect(fs.files.has(`${DIR}/pending/onesender01.json`)).toBe(true);
     const index = TelemetryIndex.parse(JSON.parse(fs.files.get(`${DIR}/index.json`)!));
-    expect(index.games.map((g) => [g.game, g.people, g.confidence])).toEqual([
-      ["onesender01", 1, "low"], ["peoplegamea1", 15, "ok"], ["peoplegameb1", 15, "ok"], ["peoplegamec1", 15, "ok"],
-    ]);
-    for (const f of ["lessons.json", "calibration.json", "LESSONS.md"]) expect(fs.files.get(`${DIR}/${f}`)!, f).toBe(plain.fs.files.get(`${DIR}/${f}`)!);
+    expect(index.games.map((g) => g.game)).toEqual(["peoplegamea1", "peoplegameb1", "peoplegamec1"]);
+    expect(index.games.every((g) => g.confidence === "ok" && g.people === 15)).toBe(true);
+    for (const f of ["index.json", "lessons.json", "calibration.json", "LESSONS.md"]) expect(fs.files.get(`${DIR}/${f}`)!, f).not.toContain("onesender01");
+    expect(Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!)).games).toBe(3);
+    expect(Lessons.parse(JSON.parse(fs.files.get(`${DIR}/lessons.json`)!)).games).toBe(3);
   });
 
   it("a game with 20 sessions from 4 people is listed at low confidence and is not used across games", async () => {
@@ -460,16 +384,38 @@ describe("one sender cannot move a game's summary alone (people floors)", () => 
     expect(fs.files.get(`${DIR}/lessons.json`)!).not.toContain("fewpeople01");
   });
 
-  it("automated play and one person's play share a file from the first run, each in its own section", async () => {
+  it("automated play keeps writing a file, with people's sections empty while people's play is under the people floor", async () => {
     const id = "mixedgame01";
     const robots = { batches: synthSessions({ ...honest(id), auto: true }, 3, 140), isNew: () => false };
-    const person = { batches: synthSessions(honest(id), 1, 141), isNew: () => true };
-    const { fs } = await exportRows(rowsWithPeople([robots, person]));
+    const people2 = { batches: synthSessions(honest(id), 4, 141), isNew: (n: number) => n < 2 };
+    const pending = new Map<string, GameAcc>();
+    const store = {
+      async load(g: string) { return pending.get(g) ?? null; },
+      async save(g: string, acc: GameAcc) { pending.set(g, structuredClone(acc)); },
+      async remove(g: string) { pending.delete(g); },
+    };
+    const fs = memoryFs();
+    const rows = rowsWithPeople([robots, people2]);
+    await runExport({ source: sourceOf(rows.slice(0, rows.length - 5)), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
+    await runExport({ source: sourceOf(rows), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
     const sum = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!));
     expect(sum.automated!.sessions).toBe(3);
-    expect(sum.fared).toMatchObject({ sessions: 1, people: 1, confidence: "low" });
-    expect(TelemetryIndex.parse(JSON.parse(fs.files.get(`${DIR}/index.json`)!)).games.map((g) => [g.game, g.sessions])).toEqual([[id, 1]]);
-    expect([...fs.files.keys()]).not.toContain(`${DIR}/pending/${id}.json`);
+    expect(sum.fared).toMatchObject({ sessions: 0, people: 0, confidence: "none" });
+    expect(sum.stages).toEqual([]);
+    expect(sum.all.sessions).toBe(0);
+    expect((sum.acc as GameAcc).versions).toEqual({});
+    const held = pending.get(id)!;
+    expect(held.auto).toBeUndefined();
+    expect(held.versions["1"]!.ses).toBe(4);
+    expect(held.versions["1"]!.people).toBe(2);
+    const third = { batches: synthSessions(honest(id), 1, 142), isNew: () => true };
+    const more = [...rows, ...rowsWithPeople([third]).map((r, i) => ({ ...r, key: `${String(NOW - 3_600_000 + i).padStart(15, "0")}#x${i}`, receivedAt: NOW - 3_600_000 + i, day: utcDay(NOW - 3_600_000 + i) }))];
+    await runExport({ source: sourceOf(more), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
+    const after = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!));
+    expect(after.fared).toMatchObject({ sessions: 5, people: 3, confidence: "low" });
+    expect(pending.get(id)!.versions).toEqual({});
+    expect(pending.get(id)!.auto).toBeUndefined();
+    expect(pending.get(id)!.base).toBe(after.releases);
   });
 
   it("auto is what the client says, so it never raises a person count: 100 auto sessions marked newSender give people 0 and reach no index row, lesson, calibration or G block", async () => {

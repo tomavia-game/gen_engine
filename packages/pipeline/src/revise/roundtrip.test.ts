@@ -12,7 +12,7 @@ const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
 function rebuild(spec: GameSpec): GameSpec {
   const d = decompile(spec);
-  const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}), text: d.text };
+  const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
   const run = { seed: spec.meta.seed, axes: d.axes };
   return carryOver(spec, build(run, pinText(spec, s, build(run, s).spec)).spec);
 }
@@ -80,7 +80,7 @@ describe("pinText", () => {
   const top = rebuild(FIXTURES.top_lanternfox!);
   const sections = (spec: GameSpec): Sections => {
     const d = decompile(spec);
-    return { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, text: d.text };
+    return { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables };
   };
   const boss = top.bosses[0]!;
 
@@ -131,7 +131,7 @@ describe("pinText looks at a line's own place", () => {
   it("does not pin back a mission title the rewrite changed, though the story copy still quotes it", () => {
     const city = rebuild(OPEN_FIXTURES.open_saltmarrow!);
     const d = decompile(city);
-    const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}), text: d.text };
+    const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
     const missions = s.open!.missions!.missions;
     const quoted = missions.find((m) => {
       const rest = JSON.stringify({ ...s, open: { ...s.open, missions: { missions: missions.filter((x) => x.id !== m.id) } } });

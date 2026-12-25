@@ -1,6 +1,6 @@
-import type { BuiltWorld, FaultWord, GameSpec, InputFrame, LoadClass, ScreenClass, SimEvent, SimState, TelemetryBatch, UiWord } from "@gen/spec";
+import type { BuiltWorld, GameSpec, InputFrame, SimEvent, SimState, TelemetryBatch } from "@gen/spec";
 
-export type SessionHeader = Pick<TelemetryBatch, "s" | "g" | "gv" | "dev" | "inp" | "kind" | "diff" | "r" | "cam" | "build" | "auto" | "probe" | "scr" | "load">;
+export type SessionHeader = Pick<TelemetryBatch, "s" | "g" | "gv" | "dev" | "inp" | "kind" | "diff" | "r" | "cam" | "build" | "auto">;
 
 export interface RecorderOptions {
   spec: GameSpec;
@@ -10,14 +10,10 @@ export interface RecorderOptions {
 
 export type HostSignal =
   | { t: "help" }
-  | { t: "hidden"; how?: "hidden" | "closed" }
-  | { t: "visible"; seconds?: number }
-  | { t: "paused"; on: boolean; seconds?: number }
-  | { t: "ui"; w: UiWord; on: boolean; seconds?: number }
-  | { t: "fault"; why: FaultWord }
-  | { t: "lost"; n: number }
+  | { t: "hidden" }
+  | { t: "visible" }
   | { t: "restart" }
-  | { t: "device"; inp?: TelemetryBatch["inp"]; r?: TelemetryBatch["r"]; cam?: TelemetryBatch["cam"]; scr?: ScreenClass; load?: LoadClass }
+  | { t: "device"; inp?: TelemetryBatch["inp"]; r?: TelemetryBatch["r"]; cam?: TelemetryBatch["cam"] }
   | { t: "rebound"; actions: string[] };
 
 export interface Recorder {

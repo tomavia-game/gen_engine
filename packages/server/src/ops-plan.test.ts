@@ -17,7 +17,7 @@ function plan(prev: unknown, next: unknown): { ok: boolean; out: Record<string, 
   }
 }
 
-const NOTHING = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false", republishMark: "false", republishSim: "false", variants: "", variantsApply: "false", variantsDown: "", variantsDownApply: "false" };
+const NOTHING = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false", republishMark: "false", republishSim: "false" };
 
 describe("the ops request plan", () => {
   it("does nothing when the request did not change, whatever was left in it", () => {
@@ -78,34 +78,5 @@ describe("the ops request plan", () => {
     expect(plan({}, { republish: ["z3kzksdssb3vbgi4"] }).out.republishSim).toBe("false");
     const left = { republish: ["z3kzksdssb3vbgi4"], republishSim: true, republishApply: true };
     expect(plan(left, { ...left, note: "later" }).out).toEqual(NOTHING);
-  });
-  it("publishes variant sets as a dry run unless apply is set, and only when this push asks", () => {
-    const dry = plan({}, { publishVariants: ["hud-city", "feel-city"] });
-    expect(dry.out).toMatchObject({ variants: "hud-city,feel-city", variantsApply: "false", variantsDown: "" });
-    expect(dry.text).toContain("::notice title=Variants plan::dry run of publishing hud-city,feel-city");
-    const asked = { publishVariants: ["hud-city", "feel-city"] };
-    expect(plan(asked, { ...asked, publishVariantsApply: true }).out).toMatchObject({ variants: "hud-city,feel-city", variantsApply: "true" });
-    expect(plan({}, { publishVariants: "all", publishVariantsApply: true }).out).toMatchObject({ variants: "all", variantsApply: "true" });
-    const left = { publishVariants: ["hud-city"], publishVariantsApply: true };
-    expect(plan(left, { ...left, note: "later", republish: "all" }).out).toMatchObject({ variants: "", variantsApply: "false", republish: "all" });
-  });
-
-  it("takes variant sets down by name only, and never the sets the same push publishes", () => {
-    expect(plan({}, { unpublishVariants: ["hud-city"] }).out).toMatchObject({ variantsDown: "hud-city", variantsDownApply: "false", variants: "" });
-    expect(plan({}, { unpublishVariants: ["hud-city"], unpublishVariantsApply: true }).out).toMatchObject({ variantsDown: "hud-city", variantsDownApply: "true" });
-    expect(plan({}, { publishVariants: ["text-city"], unpublishVariants: ["hud-city"], unpublishVariantsApply: true }).out).toMatchObject({ variants: "text-city", variantsDown: "hud-city" });
-    for (const bad of [
-      { unpublishVariants: "all" },
-      { publishVariants: ["hud-city"], unpublishVariants: ["hud-city"] },
-      { publishVariants: "all", unpublishVariants: ["hud-city"] },
-      { publishVariants: ["Hud City"] },
-      { publishVariants: ["x; rm -rf"] },
-      { publishVariants: "everything" },
-      { publishVariants: ["hud-city"], publishVariantsApply: "true" },
-    ]) {
-      const r = plan({}, bad);
-      expect(r.ok, JSON.stringify(bad)).toBe(false);
-      expect(r.text).not.toMatch(/^(variants|variantsDown)=/m);
-    }
   });
 });

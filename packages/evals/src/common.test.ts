@@ -110,8 +110,7 @@ describe("the common block in the catalogue and the index", () => {
     expect(byId.get("common.issuesShipped")).toMatchObject({ scope: "common", category: "bugs", unit: "count", better: "lower", label: "Bugs left in what ships" });
     expect(byId.get("common.worldComplexity")).toMatchObject({ scope: "common", category: "complexity" });
     expect(byId.get("common.issuesShipped")!.about).toMatch(/over the games every compared line-up shipped/);
-    expect(byId.get("shipped")).toMatchObject({ category: "validity" });
-    expect(byId.get("shipped")!.notRankedFor).toBeUndefined();
+    expect(byId.get("shipped")).toMatchObject({ category: "validity", notRankedFor: ["lineup-claude", "lineup-openai"] });
     expect(defs.filter((m) => m.scope).every((m) => m.scope === "common")).toBe(true);
     expect(metricsOf("vector").some((m) => m.scope === "common")).toBe(false);
   });

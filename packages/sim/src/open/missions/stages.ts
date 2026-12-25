@@ -1,4 +1,4 @@
-import { ECONOMY, Flag, MISSION, missionTimer, SIM_CLOCK_ANY_CAR, topWalkSpeed, type Action, type Objective, type QuestStage } from "@gen/spec";
+import { ECONOMY, Flag, TOP, missionTimer, type Action, type Objective, type QuestStage } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -21,7 +21,6 @@ import { parkAt } from "./park";
 import { beginRace } from "./race";
 import { markSince } from "./acts";
 import { markWatched } from "./alarm";
-import { foesPosted, postAhead, runStageBegin } from "./post";
 import { roadDistance } from "./roads";
 import { ARRESTED, noteStars, restoreStars } from "./escape";
 
@@ -48,7 +47,6 @@ export function beginRecord(g: Game, q: QuestData, retry = false): StageData | u
     t: 0, limit: -1, respawns: core(g).respawns, pending: true, spawnArea: "", live: 0, c: {}, inv: {}, gates: [],
     escort: retry && old ? old.escort : null, outT: 0,
   };
-  if (old?.ahead) s.ahead = old.ahead.filter((x) => x.stage >= q.stage);
   m.stages[q.id] = s;
   if (questDef(g, q.id)?.mission && !m.active) m.active = q.id;
   initCounters(g, s, st.objective);
@@ -59,7 +57,7 @@ export function beginRecord(g: Game, q: QuestData, retry = false): StageData | u
   return s;
 }
 
-export function runBegin(g: Game, s: StageData, st: QuestStage, back = false): void {
+export function runBegin(g: Game, s: StageData, st: QuestStage): void {
   const want = beginArea(g, st.begin) || (s.c.retry ? s.start.area : "");
   if ((want && want !== g.area.id) || g.d.state.mode === "transition") {
     s.pending = true;
@@ -71,7 +69,7 @@ export function runBegin(g: Game, s: StageData, st: QuestStage, back = false): v
     openInject(g, { vehicle: s.start.vehicle });
   }
   restoreStars(g, s);
-  runStageBegin(g, g.d.quests.find((x) => x.id === s.quest), s, st, back);
+  if (st.begin?.length) runActions(g, st.begin);
   const o = st.objective;
   for (const k of Object.keys(s.c)) if (k.startsWith("arm")) delete s.c[k];
   if (o.type === "chase") s.c.go = 0;
@@ -80,8 +78,7 @@ export function runBegin(g: Game, s: StageData, st: QuestStage, back = false): v
   let live = tagNew(g, s, o, first);
   live += claimFoes(g, s, o);
   s.spawnArea = g.area.id;
-  s.live = live + heldBefore(g, s, first);
-  postAhead(g, s);
+  s.live = live;
   if (!st.timer) s.limit = -1;
   else if (s.c.clock) s.limit = stageTimer(g, s, st);
   else armClock(g, s, st);
@@ -99,10 +96,6 @@ function armClock(g: Game, s: StageData, st: QuestStage): void {
     s.c.clock = 1;
     s.limit = s.t + stageTimer(g, s, st);
   } else s.limit = s.t + stageTimer(g, s, st, worldPoint(g, g.area.id, g.player.x, g.player.y) ?? undefined);
-}
-
-function heldBefore(g: Game, s: StageData, first: number): number {
-  return foesPosted(g.spec) ? tagged(g, s.quest).filter((e) => e.id < first && e.ai.owStage === s.stage && s.c.placed).length : 0;
 }
 
 function tagNew(g: Game, s: StageData, o: Objective, first: number): number {
@@ -124,7 +117,7 @@ function claimFoes(g: Game, s: StageData, o: Objective): number {
   let n = 0;
   let any = false;
   for (const e of tagged(g, s.quest)) {
-    if (e.kind !== "enemy" || e.ref !== o.ref || !e.alive || e.ai.owHeld) continue;
+    if (e.kind !== "enemy" || e.ref !== o.ref || !e.alive) continue;
     any = true;
     if (e.ai.owStage === s.stage) continue;
     e.ai.owStage = s.stage;
@@ -179,14 +172,12 @@ export function stageTimer(g: Game, s: StageData, st: QuestStage, at?: { x: numb
       const vp = v && v.entity !== undefined ? ((v.area ? worldPoint(g, v.area, v.x, v.y) : null) ?? v) : null;
       if (vp) {
         const ride = expectedSpeed(g, s, st);
-        const walk = topWalkSpeed(g.spec);
+        const walk = tierOf(TOP.moveSpeed, g.spec.player.speed);
         len = roadDistance(a, vp, goal) + roadDistance(a, from, vp) * (ride / Math.max(0.1, walk));
       }
     }
   }
-  const clock = missionTimer(Math.max(1, len), expectedSpeed(g, s, st), st.timer ?? 0);
-  if ((g.spec.meta.sim ?? 1) < SIM_CLOCK_ANY_CAR || st.objective.type === "escort" || missionVehicle(g, null, st)) return clock;
-  return Math.max(clock, missionTimer(Math.max(1, len), anyCarSpeed(g), Math.min(MISSION.timerSlack.length, (st.timer ?? 0) + 1)));
+  return missionTimer(Math.max(1, len), expectedSpeed(g, s, st), st.timer ?? 0);
 }
 
 function expectedSpeed(g: Game, s: StageData, st: QuestStage): number {
@@ -195,14 +186,7 @@ function expectedSpeed(g: Game, s: StageData, st: QuestStage): number {
     const ids = [missionVehicle(g, null, st, s), s.start.vehicle, g.spec.open?.startVehicle ?? "", missionDeps().vehicle(g)?.ref ?? ""];
     for (const id of ids) if (id) best = Math.max(best, vehicleSpeed(g.spec, id));
   }
-  return best || topWalkSpeed(g.spec);
-}
-
-export function anyCarSpeed(g: Game): number {
-  const own = [g.spec.open?.startVehicle ?? "", missionDeps().vehicle(g)?.ref ?? ""].filter(Boolean);
-  const street = (g.spec.vehicles ?? []).filter((v) => v.traffic >= 2 && v.kind !== "boat").map((v) => v.id);
-  const speeds = [...own, ...street].map((id) => vehicleSpeed(g.spec, id)).filter((v) => v > 0);
-  return speeds.length ? Math.max(topWalkSpeed(g.spec), Math.min(...speeds)) : topWalkSpeed(g.spec);
+  return best || tierOf(TOP.moveSpeed, g.spec.player.speed);
 }
 
 export function tickStages(g: Game): void {
@@ -222,7 +206,6 @@ export function tickStages(g: Game): void {
       else s.limit += g.dt;
     }
     tickObjective(g, s, st.objective);
-    postAhead(g, s);
     if (g.area.id === s.spawnArea) s.live = tagged(g, s.quest).filter((e) => e.ai.owStage === s!.stage).length;
     const why = checkFails(g, st, s) || (deathFails(st, s, g) && respawnedSince(g, s) ? (s.c.arrested ? ARRESTED : "You were knocked out.") : "");
     if (!deathFails(st, s, g)) s.respawns = core(g).respawns;
@@ -248,10 +231,9 @@ export function reloadStages(g: Game): void {
       runBegin(g, s, st);
       continue;
     }
-    postAhead(g, s, true);
     if (s.spawnArea === g.area.id && s.live > 0 && !tagged(g, s.quest).some((e) => e.ai.owStage === s.stage)) {
       const mine = st.begin?.some((a) => a.do === "spawn_vehicle" || a.do === "spawn_enemy" || a.do === "spawn_item" || a.do === "give_vehicle");
-      if (mine || st.objective.type !== "defeat") runBegin(g, s, st, true);
+      if (mine || st.objective.type !== "defeat") runBegin(g, s, st);
       else s.live = claimFoes(g, s, st.objective);
     } else if (st.objective.type === "defeat" && !s.live) {
       const n = claimFoes(g, s, st.objective);

@@ -1,5 +1,5 @@
 import {
-  ABILITIES, ACTIONS, CONDITIONS, CRIMES, GATE_KINDS, LIGHTING, MUSIC_MOODS, OBJECTIVES, POI_KINDS, QUEST_STAGES_MAX, TOOL_KINDS, TRIGGERS, VEHICLE_KINDS, WEATHER, WORLD_EVENTS, available,
+  ABILITIES, ACTIONS, CONDITIONS, CRIMES, GATE_KINDS, LIGHTING, MUSIC_MOODS, OBJECTIVES, POI_KINDS, TOOL_KINDS, TRIGGERS, VEHICLE_KINDS, WEATHER, WORLD_EVENTS, available,
   ids, type Action, type Cond, type Gate, type Objective, type View,
 } from "@gen/spec";
 import { abilityFor, isIn } from "./view";
@@ -37,7 +37,6 @@ export interface Ctx {
   flagsSet: Set<string>;
   blocks?: Map<string, { kind: string; drop: string; region: string }>;
   waves?: boolean;
-  makes?: boolean;
 }
 
 export const newTables = (): Tables => ({
@@ -67,10 +66,6 @@ export const newTables = (): Tables => ({
 type RefKind = keyof Tables | "flag" | "var" | "ability" | "mood" | "weather" | "lighting" | "none" | "any_enemy" | "enemy_or_boss" | "region_or_landmark" | "npc_or_object"
   | "tool_kind" | "vehicle_kind" | "vehicle_or_kind" | "vehicle_or_enemy" | "crime" | "landmark_or_object" | "object_or_vehicle" | "world_event" | "discover" | "landmark_or_discover";
 
-function eitherOf(first: IdTable, second: IdTable, r: string): string {
-  return first.exact(r) || second.exact(r) || first.resolve(r, undefined, 0.6) || second.resolve(r) || first.resolve(r);
-}
-
 export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
   const r = str(ref).trim();
   switch (kind) {
@@ -90,11 +85,11 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
     case "any_enemy":
       return r ? ctx.t.enemy.resolve(r) : "";
     case "enemy_or_boss":
-      return eitherOf(ctx.t.enemy, ctx.t.boss, r);
+      return ctx.t.enemy.resolve(r, undefined, 0.6) || ctx.t.boss.resolve(r) || ctx.t.enemy.resolve(r);
     case "region_or_landmark":
-      return eitherOf(ctx.t.region, ctx.t.landmark, r);
+      return ctx.t.region.resolve(r, undefined, 0.6) || ctx.t.landmark.resolve(r) || ctx.t.region.resolve(r);
     case "npc_or_object":
-      return eitherOf(ctx.t.npc, ctx.t.object, r);
+      return ctx.t.npc.resolve(r, undefined, 0.6) || ctx.t.object.resolve(r) || ctx.t.npc.resolve(r);
     case "tool_kind":
       return pickKey(ids(TOOL_KINDS), r);
     case "vehicle_kind":
@@ -102,7 +97,7 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
     case "vehicle_or_kind":
       return ctx.t.vehicle.resolve(r, undefined, 0.6) || pickKey(ids(VEHICLE_KINDS), r) || ctx.t.vehicle.resolve(r);
     case "vehicle_or_enemy":
-      return ctx.t.vehicle.exact(r) || ctx.t.enemy.exact(r) || ctx.t.vehicle.resolve(r, undefined, 0.6) || ctx.t.enemy.resolve(r, undefined, 0.6) || ctx.t.vehicle.resolve(r) || ctx.t.enemy.resolve(r);
+      return ctx.t.vehicle.resolve(r, undefined, 0.6) || ctx.t.enemy.resolve(r, undefined, 0.6) || ctx.t.vehicle.resolve(r) || ctx.t.enemy.resolve(r);
     case "crime":
       return pickKey([...CRIMES], r);
     case "world_event":
@@ -116,7 +111,7 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
     case "landmark_or_discover":
       return ctx.t.landmark.has(r) ? r : resolveRef("discover", r, ctx);
     case "landmark_or_object":
-      return eitherOf(ctx.t.landmark, ctx.t.object, r);
+      return ctx.t.landmark.resolve(r, undefined, 0.6) || ctx.t.object.resolve(r) || ctx.t.landmark.resolve(r);
     case "object_or_vehicle": {
       if (!r) return "";
       const s = slug(r, "");
@@ -310,7 +305,7 @@ export function normTrigger(on: unknown, ref: unknown, n: unknown, ctx: Ctx): { 
   if (kind === "timer") nn = clamp(nn || 30, 5, 600);
   if (kind === "at_time") nn = clamp(nn || 60, 1, 3600);
   if (kind === "player_hp_below") nn = clamp(nn || 30, 1, 99);
-  if (kind === "boss_phase" || kind === "quest_stage") nn = clamp(Math.round(nn) || 1, 1, kind === "quest_stage" && ctx.makes ? QUEST_STAGES_MAX : 8);
+  if (kind === "boss_phase" || kind === "quest_stage") nn = clamp(Math.round(nn) || 1, 1, 8);
   if (kind === "wave_cleared") nn = clamp(Math.round(nn), 0, 30);
   if (kind === "time_of_day") nn = clamp(Math.round(nn), 0, 23);
   if (kind === "wanted_changed") nn = clamp(Math.round(nn), 0, 5);

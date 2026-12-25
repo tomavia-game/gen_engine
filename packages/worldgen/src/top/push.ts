@@ -99,11 +99,3 @@ export function unsolvedPushBlocks(area: Area, spec: GameSpec): string[] {
     .filter((s) => objectType(spec, s) === "push_block" && !s.dormant && !blockReachesPlate(area, freeCells(area, spec, s), Math.floor(s.x), Math.floor(s.y), plates))
     .map((s) => s.uid);
 }
-
-export function platesReached(area: Area, spec: GameSpec): Set<string> {
-  const blocks = area.spawns.filter((s) => objectType(spec, s) === "push_block" && !s.dormant);
-  const cells = blocks.map((s) => ({ s, free: freeCells(area, spec, s) }));
-  return new Set(area.spawns
-    .filter((p) => objectType(spec, p) === "pressure_plate" && cells.some(({ s, free }) => blockReachesPlate(area, free, Math.floor(s.x), Math.floor(s.y), new Set([Math.floor(p.y) * area.w + Math.floor(p.x)]))))
-    .map((p) => p.uid));
-}

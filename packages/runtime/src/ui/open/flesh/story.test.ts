@@ -58,10 +58,10 @@ describe("story HUD", () => {
 
   it("shows the notice meter and the tail gauge in plain words", () => {
     const html = render(hud({ stealth: { sneaking: true, notice: 0.8, tail: 1, target: 5, dist: 20, near: 5, far: 18, lost: 0.5 } }));
-    expect(html).toContain("You are nearly seen");
-    expect(html).toContain("Too far behind");
+    expect(html).toContain("Almost spotted");
+    expect(html).toContain("Falling behind");
     expect(html).toContain("gx-ow-tailtrack");
-    expect(noticeLabel({ sneaking: true, notice: 0 })).toBe("Nobody sees you");
+    expect(noticeLabel({ sneaking: true, notice: 0 })).toBe("Sneaking, unseen");
     expect(noticeLabel({ sneaking: false, notice: 0.3 })).toBe("Someone is noticing you");
     expect(tailLabel({ sneaking: false, notice: 0, tail: -1 })).toBe("Too close");
     expect(tailLabel({ sneaking: false, notice: 0, tail: 0 })).toBe("Good distance");

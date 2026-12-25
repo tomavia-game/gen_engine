@@ -2,16 +2,13 @@ import type { Action, Area, BuiltWorld, GameSpec, Spawn } from "@gen/spec";
 import { isFlying } from "../content";
 import { jumper } from "../physics";
 import { planWorld, type RegionPlan } from "../plan";
-import { objectType, platesReached } from "../top/push";
 import { sideInSolid, sideReach, sideTouch, type Reach } from "./side";
 import { topInSolid, topReach, topTouch } from "./top";
 import { checkOpenWorldAll } from "./open";
-import { crossedWays, ownStairs } from "../top/ways";
-import { hiddenPeople, peopleAt, peopleAway, peopleSeen } from "../top/people";
 
 export interface CheckIssue {
   area: string;
-  kind: "size" | "in_solid" | "unreachable" | "missing_anchor" | "exit" | "start" | "seal" | "road" | "door" | "supply" | "hidden" | "away";
+  kind: "size" | "in_solid" | "unreachable" | "missing_anchor" | "exit" | "start" | "seal" | "road" | "door" | "supply";
   what: string;
 }
 export interface CheckReport {
@@ -26,8 +23,6 @@ export const LIMITS = {
 };
 
 type Gate = { kind: string; ref: string; n: number };
-const ON_GROUND = -0.4;
-
 type Touch = (x: number, y: number, far: boolean) => boolean;
 
 export interface Progress {
@@ -37,16 +32,6 @@ export interface Progress {
   bosses: Set<string>;
   arrivals: Map<string, { x: number; y: number }[]>;
   touch: Map<string, Touch>;
-  collected: Set<string>;
-}
-
-export interface ProgressOptions {
-  without?: string;
-  provenPlates?: boolean;
-  blocksHold?: boolean;
-  gatedFlags?: boolean;
-  onGround?: boolean;
-  before?: { quest: string; stage: number };
 }
 
 export function checkWorld(spec: GameSpec, world: BuiltWorld): CheckReport {
@@ -61,24 +46,8 @@ export function checkWorld(spec: GameSpec, world: BuiltWorld): CheckReport {
     if (!area) { issues.push({ area: r.id, kind: "missing_anchor", what: "no area for region" }); continue; }
     issues.push(...staticIssues(spec, world, area, plan.regions.get(r.id)!));
     issues.push(...reachIssues(spec, area, prog));
-    issues.push(...peopleIssues(spec, area));
   }
   return { ok: issues.length === 0, issues };
-}
-
-const personName = (spec: GameSpec, id: string) => spec.npcs.find((n) => n.id === id)?.name ?? id;
-
-export function hiddenIssues(spec: GameSpec, area: Area): CheckIssue[] {
-  return hiddenPeople(area, spec).map((p): CheckIssue => ({ area: area.id, kind: "hidden", what: `${personName(spec, p.spawn.ref)} at ${p.spawn.x},${p.spawn.y} is ${Math.round(p.share * 100)}% covered by ${[...new Set(p.by)].join(", ")}` }));
-}
-
-function peopleIssues(spec: GameSpec, area: Area): CheckIssue[] {
-  const hidden = peopleSeen(spec) ? hiddenIssues(spec, area) : [];
-  const away = peopleAt(spec) ? peopleAway(area, spec) : [];
-  return [
-    ...hidden,
-    ...away.map((p): CheckIssue => ({ area: area.id, kind: "away", what: `${personName(spec, p.spawn.ref)} stands ${Math.round(p.tiles)} tiles from ${p.at}, the place the game names` })),
-  ];
 }
 
 export function checkArea(spec: GameSpec, world: BuiltWorld, area: Area, rp: RegionPlan): CheckIssue[] {
@@ -101,7 +70,6 @@ function staticIssues(spec: GameSpec, world: BuiltWorld, area: Area, rp: RegionP
     if (!area.anchors[`to:${e.toArea}`]) add("missing_anchor", `to:${e.toArea}`);
   }
   for (const l of rp.region.landmarks) if (!area.anchors[l.id]) add("missing_anchor", `landmark ${l.id}`);
-  if (ownStairs(spec)) for (const c of crossedWays(area)) add("exit", `the way from ${c.from} to ${c.to} runs through another exit`);
   if (rp.region.boss && !area.anchors.boss) add("missing_anchor", "boss");
   for (const s of area.spawns) if ((area.view === "side" ? sideInSolid : topInSolid)(area, s)) add("in_solid", `${s.kind} ${s.ref} (${s.uid}) at ${s.x},${s.y}`);
   return issues;
@@ -136,26 +104,13 @@ export function isDoorSpawn(spec: GameSpec, s: Spawn): boolean {
   return spec.objects.find((o) => o.id === s.ref)?.type === "door";
 }
 
-export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOptions = {}): Progress {
-  const { without, before } = opts;
-  const unpaid = new Set(before ? [before.quest] : []);
-  for (const id of unpaid) {
-    const next = spec.quests.find((q) => q.id === id)?.next;
-    if (next) unpaid.add(next);
-  }
-  const waitsFor = (r: GameSpec["rules"][number]) => {
-    if (!before || !unpaid.has(r.ref)) return false;
-    if (r.on === "quest_stage" && r.ref === before.quest) return (r.n || 1) > before.stage;
-    return r.on === "quest_stage" || r.on === "quest_done" || (r.on === "quest_started" && r.ref !== before.quest);
-  };
-  const waitsAt = (q: GameSpec["quests"][number]) => unpaid.has(q.id) ? (q.id === before!.quest ? before!.stage : 0) : (without ? q.stages.findIndex((s) => s.objective.ref === without) : -1);
+export function progress(spec: GameSpec, world: BuiltWorld): Progress {
   const itemDef = new Map(spec.items.map((i) => [i.id, i]));
   const items = new Map<string, number>();
   const abilities = new Set<string>(spec.player.abilities);
   const flags = new Set<string>();
   const bosses = new Set<string>();
   const gain = (id: string, n = 1) => {
-    if (id === without) return;
     items.set(id, (items.get(id) ?? 0) + n);
     const it = itemDef.get(id);
     if (it?.kind === "ability" && it.ref) abilities.add(it.ref);
@@ -168,15 +123,11 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
     }
   };
   for (const it of spec.player.items) gain(it.item, it.n);
-  for (const r of spec.rules) if ((!without || r.ref !== without) && !waitsFor(r)) apply(r.do);
-  for (const q of spec.quests) {
-    const waits = waitsAt(q);
-    if (waits < 0) apply(q.rewards);
-    for (const s of waits < 0 ? q.stages : q.stages.slice(0, waits)) apply(s.then);
-  }
+  for (const r of spec.rules) apply(r.do);
+  for (const q of spec.quests) { apply(q.rewards); for (const s of q.stages) apply(s.then); }
 
   const flagSources = new Set<string>();
-  for (const a of Object.values(world.areas)) for (const s of a.spawns) if (s.props?.flag && (!s.props.gate || opts.gatedFlags)) flagSources.add(s.props.flag);
+  for (const a of Object.values(world.areas)) for (const s of a.spawns) if (s.props?.flag && !s.props.gate) flagSources.add(s.props.flag);
   for (const d of spec.dialogues) for (const n of d.nodes) for (const a of [...n.do, ...n.choices.flatMap((c) => c.do)]) if (a.do === "set_flag") flagSources.add(a.ref);
   for (const a of [...spec.rules.flatMap((r) => r.do), ...spec.quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => s.then)])]) if (a.do === "set_flag") flagSources.add(a.ref);
   const bossSpawned = new Set(Object.values(world.areas).flatMap((a) => a.spawns.filter((s) => s.kind === "boss").map((s) => s.ref)));
@@ -189,7 +140,6 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
       case "ability": return abilities.has(g.ref);
       case "flag": return flags.has(g.ref) || !flagSources.has(g.ref);
       case "boss": return bosses.has(g.ref) || !bossSpawned.has(g.ref);
-      case "quest": return !spec.quests.some((q) => q.id === g.ref && waitsAt(q) >= 0);
       default: return true;
     }
   };
@@ -205,11 +155,6 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
   };
   addArrival(world.startArea, world.areas[world.startArea]?.anchors[world.startAnchor]);
 
-  const heldPlates = new Set<string>();
-  if (opts.provenPlates) for (const [id, a] of Object.entries(world.areas)) if (a.view === "top") {
-    const reached = platesReached(a, spec);
-    for (const s of a.spawns) if (objectType(spec, s) === "pressure_plate" && !reached.has(s.uid)) heldPlates.add(`${id}/${s.uid}`);
-  }
   const collected = new Set<string>();
   const touch = new Map<string, Touch>();
   for (let iter = 0; iter < 40; iter++) {
@@ -218,7 +163,7 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
       const area = world.areas[areaId];
       if (!area) continue;
       const closed = new Set(area.spawns.filter((s) => s.props?.gate && isDoorSpawn(spec, s) && !open(s.props.gate)).map((s) => s.uid));
-      const t = reachUnion(spec, area, abilities, closed, points, opts);
+      const t = reachUnion(spec, area, abilities, closed, points);
       touch.set(areaId, t);
       for (const s of area.spawns) {
         const key = `${areaId}/${s.uid}`;
@@ -230,7 +175,7 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
         const giver = s.kind === "pickup" || (s.kind === "object" && (s.objectType === "chest" || s.objectType === "breakable" || s.objectType === "pickup" || ["chest", "breakable", "pickup"].includes(spec.objects.find((o) => o.id === s.ref)?.type ?? "")));
         const item = s.kind === "pickup" ? s.ref : giver ? s.props?.item : undefined;
         if (item) gain(item);
-        if (s.props?.flag && (!s.props.gate || opts.gatedFlags) && !heldPlates.has(key)) flags.add(s.props.flag);
+        if (s.props?.flag && !s.props.gate) flags.add(s.props.flag);
         if (s.kind === "boss") {
           bosses.add(s.ref);
           for (const d of spec.bosses.find((b) => b.id === s.ref)?.drops ?? []) gain(d.item);
@@ -249,15 +194,15 @@ export function progress(spec: GameSpec, world: BuiltWorld, opts: ProgressOption
     }
     if (!changed) break;
   }
-  return { items, abilities, flags, bosses, arrivals, touch, collected };
+  return { items, abilities, flags, bosses, arrivals, touch };
 }
 
-function reachUnion(spec: GameSpec, area: Area, abilities: Set<string>, closed: Set<string>, points: { x: number; y: number }[], { blocksHold = false, onGround = false }: ProgressOptions): Touch {
+function reachUnion(spec: GameSpec, area: Area, abilities: Set<string>, closed: Set<string>, points: { x: number; y: number }[]): Touch {
   if (area.view === "side") {
     const j = jumper(spec.player, [...abilities].sort());
     const reaches: Reach[] = points.map((p) => sideReach(area, j, { abilities, closed }, p));
-    return (x, y, far) => reaches.some((r) => sideTouch(r, x, y, onGround ? ON_GROUND : j.H, far));
+    return (x, y, far) => reaches.some((r) => sideTouch(r, x, y, j.H, far));
   }
-  const seen = points.map((p) => topReach(area, { abilities, closed, blocksHold }, p));
+  const seen = points.map((p) => topReach(area, { abilities, closed }, p));
   return (x, y, far) => seen.some((s) => topTouch(s, area, x, y, far ? 3 : 1));
 }

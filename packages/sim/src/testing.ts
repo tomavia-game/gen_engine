@@ -1,2 +1,2 @@
 export { asciiArea, asciiWorld, type AsciiAreaDef, type AsciiWorldDef, type LegendEntry } from "./testing/asciiWorld";
-export { input, run, until, tap, stateHash, playHash } from "./testing/harness";
+export { input, run, until, tap, stateHash } from "./testing/harness";

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import styles from "./progress.module.css";
 
-export function TitleCardFrame({ url, title }: { url?: string; title?: string }) {
+export function TitleCardFrame({ url, title, painting }: { url?: string; title?: string; painting: boolean }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <figure className={styles.frame}>
@@ -19,13 +19,13 @@ export function TitleCardFrame({ url, title }: { url?: string; title?: string })
               <path className={styles.stroke6} d="M60 70 C100 64 140 66 170 72 M380 90 C430 82 480 84 520 92" strokeWidth="1" />
             </g>
           </svg>
-          <p className={styles.sketchCaption}>The title picture appears here when it is ready.</p>
+          <p className={styles.sketchCaption}>{painting ? "Painting the title card…" : "Sketching while the story is written…"}</p>
         </div>
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element -- generated art from the CDN, any format
           <img
             src={url}
-            alt={title ? `Title picture of ${title}` : "Title picture"}
+            alt={title ? `Title card for ${title}` : "Title card"}
             className={styles.card}
             data-loaded={loaded || undefined}
             onLoad={() => setLoaded(true)}

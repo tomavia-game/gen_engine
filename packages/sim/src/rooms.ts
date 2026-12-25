@@ -16,7 +16,7 @@ export function hostilesIn(g: Game, roomId: string, ids?: number[]): number {
   const r = g.area.rooms.find((x) => x.id === roomId)?.rect;
   let n = 0;
   for (const e of g.d.state.entities as Entity[]) {
-    if (!e.alive || e.team !== Team.Hostile || (e.kind !== "enemy" && e.kind !== "boss") || e.room !== roomId || e.ai.sentBy) continue;
+    if (!e.alive || e.team !== Team.Hostile || (e.kind !== "enemy" && e.kind !== "boss") || e.room !== roomId) continue;
     if (r && (e.x < r.x - 1 || e.x > r.x + r.w + 1 || e.y < r.y - 1 || e.y > r.y + r.h + 1)) continue;
     n++;
     ids?.push(e.id);

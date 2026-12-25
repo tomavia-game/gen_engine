@@ -1,13 +1,13 @@
 ---
 name: mission-design
-description: Use when writing the missions of an open-world game: each mission's title, description, giver, act, reward, stages, objective types (including tail, discover, tame, job and buy), timers, fail conditions, stealth, begin actions and calls. One verb per stage, three to five stages for a story mission, a title that names what is different about this job, and a description that says who is in trouble, or nothing.
+description: Use when writing the missions of an open-world game: each mission's title, description, giver, act, reward, stages, objective types (including tail, discover, tame, job and buy), timers, fail conditions, stealth, begin actions and calls. One verb per stage, three to five stages for a story mission, plain text that says what, where and what you get.
 ---
 
 # Mission design
 
 ## Principle
 
-A mission is a short job with a clear shape: someone asks, the player does a few things in named places, and something changes. The engine writes the live instruction, the method and the waypoint for every stage from its objective. The mission's own text is therefore little: a name, a reason, and what the person asking has to say about it. It never contradicts the objective.
+A mission is a short job with a clear shape: someone asks, the player does a few things in named places, and something changes. The engine writes the live instruction, the method and the waypoint for every stage from its objective, and the mission's own text must agree with it. A player who reads the offer card knows what they will do, where, and what they get, before they accept.
 
 ## What it decides
 
@@ -17,7 +17,7 @@ A mission is a short job with a clear shape: someone asks, the player does a few
 
 ## Hard rules
 
-1. **One verb per stage.** "Steal the Bread Van" is one stage; driving it to Dvorak Motors is the same `steal` stage (its `to`). "Lose the Harbour Police" is the next stage (`escape`). Never pack two actions into one line.
+1. **One verb per stage.** "Steal the Bread Van at Pier Nine" is one stage; "drive it to Tilly's Garage" is the same `steal` stage (its `to`). "Lose the Dock Patrol" is the next stage (`escape`). Never pack two actions into one line.
 2. **Three to five stages for a story mission,** one or two for a side mission or activity, two to four for the finale. More than five stages is two missions.
 3. **Choose the objective by the fantasy.**
    - Take a vehicle: `steal` (ref the vehicle, to the landmark it goes to), with a begin action `spawn_vehicle` at the landmark where it waits.
@@ -34,14 +34,13 @@ A mission is a short job with a clear shape: someone asks, the player does a few
    - Story beats: `talk`, `reach`, `deliver`, `choice` (waits for a flag a dialogue choice sets), `defeat`.
 4. **Timers only on routes.** A stage timer (tier 1 generous to 5 tight) belongs on `race`, `drive`, `steal`, `chase`, `deliver` and `escort` stages, and on a `destroy` stage only when the targets are close together. Never on `tail`, `gather`, `craft`, `build`, `talk`, `discover`, `tame`, `job`, `buy` or `defeat`. A timed stage gets fail `time_out`. Use tier 2 or 3 unless the mission is an activity built around speed.
 5. **Fail conditions the player can see coming.** `npc_dies` for escorts, `vehicle_wrecked` for the vehicle the stage is about, `target_escapes` for chases, `time_out` with a timer. At most one fail condition per stage, two for a finale.
-6. **Stealth is taught before it is tested.** A stage with fail `spotted` says so in its line ("without being seen"), and the player has the `sneak` ability before it (from the start, or given by an earlier mission). Put at most one stealth stage and one tail in a mission, and follow them with something loud or quiet, never another stealth stage.
+6. **Stealth is taught before it is tested.** A stage with fail `spotted` says "without being seen" in its line, and the player has the `sneak` ability before it (from the start, or given by an earlier mission). Put at most one stealth stage and one tail in a mission, and follow them with something loud or quiet, never another stealth stage.
 7. **Begin actions set the stage up, and are safe to run twice** (they run again on retry): spawn the target vehicle, give the race car, raise the wanted level. One begin action per stage, plus at most one call.
-8. **A call is news, not the step.** A stage's call is one line in the voice of a living giver, an ally or the rival: "They've seen you! Two cars, right behind you." The engine shows the step.
-9. **Text leaves the instructions to the engine.**
-   - Title: a name for the job, not an order: "Bread for the Night Shift".
-   - Description: on a main job, one short sentence of who is in trouble: "They took Mrs Dvorak's son in that van."
-   - Stage line: a verb and the target's exact name, with no place and no reason: "Steal the Bread Van", "Follow the Courier without being seen", "Tame a Ridge Goat". Keep a count.
-   - The giver's offer: one to three whole sentences in the game's voice, with a reason or a price and one detail that belongs to them. They promise only the reward the mission gives.
+8. **A call is news, not the step.** A stage's call is one plain line from a living giver, ally or the rival, under about 120 characters: "The van's at Pier Nine. Don't scratch it." or a taunt. The engine shows the step; the call adds the voice.
+9. **Text says what, where and what you get.**
+   - Title: an imperative or a short name for the job, under 40 characters: "Wheels of Your Own", "Steal the Bread Van".
+   - Description: one or two plain sentences naming the target, the place and the reward: "Steal the bread van at Pier Nine in Gull Docks and drive it to Tilly's Garage. Tilly pays you and gives you a pistol."
+   - Stage lines: a verb, the target's exact name, the place: "Steal the Bread Van at Pier Nine", "Follow Vex to the Fish Market without being seen", "Tame a Ridge Goat in Flintback Hills".
 10. **References are ids that exist:** vehicles, npcs, landmarks, items, blocks, enemies, animals, jobs and properties from the game. A target a stage needs must exist or be spawned by its begin action. Nothing a story mission needs sits inside a generated building.
 11. **Optional systems stay optional.** A story stage names a side job, a property, an animal or a secret only through its own objective (`job`, `buy`, `tame`, `discover`). Never make a required stage depend on growing a crop or catching a fish alone.
 12. **Rewards are tiers and things.** Money reward tier 1 (a small job) to 5 (the finale); reputation changes in tiers -3 to 3; item rewards are the next gun, tool, armour or key.
@@ -55,19 +54,17 @@ A mission is a short job with a clear shape: someone asks, the player does a few
 - [ ] Every vehicle, npc or animal the stage needs exists or is spawned by its begin action?
 - [ ] `job`, `buy`, `tame` and `discover` only where the game has what they need by then?
 - [ ] Calls are one line of news or a taunt, never the step?
-- [ ] Title names something particular to this job, description says who is in trouble, stage lines are verb and target?
+- [ ] Title, description and stage lines name the target and the place, and the description says what the player gets?
 
 ## Examples
 
 - Before (one stage): "Get the van, lose the cops and bring it back."
-  After (two stages): `steal` "Steal the Bread Van" (begin `spawn_vehicle` bread van at the Customs Shed, to Dvorak Motors, fail `vehicle_wrecked`); `escape` "Lose the Harbour Police" (begin `add_wanted` 1).
+  After (two stages): `steal` "Steal the Bread Van at Pier Nine" (begin `spawn_vehicle` bread van at Pier Nine, to Tilly's Garage, fail `vehicle_wrecked`); `escape` "Lose the Dock Patrol" (begin `add_wanted` 1).
 - Before: "Follow the courier, and don't let him see you, in under a minute."
-  After: `tail` "Follow the Courier without being seen" (ref courier, to fish_market, no timer); then `talk` "Talk to Mrs Dvorak".
+  After: `tail` "Follow Vex to the Fish Market without being seen" (ref vex, to fish_market, no timer); then `talk` "Talk to Tilly at the garage".
 - Before: a timer on "Make a stone pick".
-  After: no timer; "Make a Stone Pick" (`craft`, ref the stone pick).
+  After: no timer; "Make a stone pick at your workbench" (`craft`, ref the stone pick).
 - Before: a `buy` stage in the first mission, for a place that costs more than the story has paid.
-  After: in act two, after a side job opens: "Buy the Net Loft" (`buy`, ref net_loft, price tier 2).
-- Before (call): "Go to the Exchange and chase the runner."
-  After (call): "That's him, in the red jacket! He shot my partner."
-- Before (description): "Reach the Grand Hotel in Bank Hill, then talk to the porter at the Grand Hotel."
-  After (description): "The porter let the killer in."
+  After: in act two, after a side job opens: "Buy the Dock Loft in Gull Docks" (`buy`, ref dock_loft, price tier 2).
+- Before (call): "Go to Mirror Plaza and chase the runner."
+  After (call): "The runner's got my ledger. Bring it back and we're even."

@@ -80,7 +80,6 @@ export interface BuildRecord {
   references?: import("./reference").ReferenceCheckSummary;
   issues?: string[];
   spec?: unknown;
-  crashes?: import("./verify").EngineCrash[];
   revision?: unknown;
 }
 

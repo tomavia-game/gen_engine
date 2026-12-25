@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { CAMERA, DRAWN_FX, Flag, OPEN_FAIR, PAINTED_ROAD_STYLES, slot, topWalkSpeed, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
+import { CAMERA, DRAWN_FX, Flag, OPEN_FAIR, PAINTED_ROAD_STYLES, slot, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { paletteById, type Palette } from "@gen/design";
 import type { AssetLibrary } from "../../assets/library";
 import { hashStr } from "../../assets/hash";
@@ -24,7 +24,6 @@ import { GlowBatch } from "./glows";
 import { OpenHeights } from "./heights";
 import { LayerSet, type LayerSpec } from "./layers";
 import { CameraRig } from "./rig";
-import { handlingFor } from "../../feel";
 import { TC } from "./heights";
 import { OPEN_EXTRAS, type OpenExtra } from "./extras";
 import { OpenSky } from "./sky";
@@ -210,7 +209,6 @@ export class OpenWorld3D {
         for (let x = Math.max(0, b.rect.x); x < Math.min(area.w, b.rect.x + b.rect.w); x++) this.buildingAt[y * area.w + x] = bi;
     });
     this.cam.blocked = (x, h, z) => this.solidAt(x, h, z);
-    this.cam.setFeel(handlingFor(spec), topWalkSpeed(spec));
     this.fog = new THREE.Fog(0xc4d6e6, this.radius * 0.35, this.radius * 0.92);
     this.fronts = new PoiFronts(planFronts(area, (p) => area.open!.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome), o.lib, o.tex, (x, y) => this.heights.at(x, y), area, o.shared);
     this.frontDecor = this.fronts.replaced;

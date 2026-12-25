@@ -1,48 +1,50 @@
 ---
 name: writing-endings
-description: Use when writing win text, lose text, a boss's defeat line and the endings a choice leads to. Say plainly what happened to the people in the game, then stop.
+description: Use when writing win text, lose text and other closing lines (a boss's defeat line, an ending set by a choice). Say what happened and what to do next.
 ---
 
 # Writing endings
 
-The player was there, so they do not need the plot back or its meaning. An ending is one visible thing that somebody they met now does.
+## Principle
 
-## Rules
+The end screen answers "what did I just do?" and, on a loss, "what do I do differently?". Win text names what the player achieved with the game's names and pays off the goal. Lose text says what went wrong in plain words and gives one useful tip or the next step.
 
-1. Win text shows one named person doing one thing they could not do before. One or two short sentences. Never a list of who died and who got what.
-2. Lose text says what happened, and stays true however the player lost. A rule with its own cause, such as a deadline, names that cause. No advice, no gloating.
-3. No summary of the journey, no moral, no "at last", no "for now", no "Thanks for playing".
-4. A defeat line is one short human thing. It never narrates, begs or hands out an item. An animal or a machine says nothing.
-5. Claim only what the game did.
+## Hard rules
 
-## Endings by choice
+1. **Win text says what happened:** the goal achieved, named. "You defeated Gorvald and relit the Great Beacon. Mill Town is warm again."
+2. **It may add one line of feeling after the facts:** "Mara is already baking you a pie."
+3. **Lose text says what happened and what to try next:** "The Tide Eater dragged you under. Dodge its wave slam by jumping, and try again." For a time limit: "The tide came in before you reached the Lighthouse. Go straight for the Oars next time."
+4. **One useful tip at most**, about a real enemy, boss attack or route in this game.
+5. **No vague mood:** never only "The dark wins.", "Not this time.", "The story ends here."
+6. **Choice endings name the choice's result:** "You freed the Owl. The Grove is safe."
+7. **Under about 200 characters.**
 
-An open world can have two to four endings, and every one is a win.
+## Endings by choice (open worlds)
 
-- The title is a name of a few words: "Inez at the Border".
-- The text shows what the choice did to one person the player met, by name.
-- Endings that read a flag come first. The last has no condition, so one always applies.
-- No ending contradicts the finale.
+An open world's story may have two to four endings. The game shows the one a `set_ending` action chose, else the first whose conditions hold; its title appears as a banner and its text replaces the win text.
+
+- **Each ending has a short title** (two to four words, a name for how it ended: "Harbour Boss", "The Quiet Road") and a text in the rules above.
+- **The text says what the player's choice did,** with the names: who they sided with, what became of the rival, how the place stands now. "You handed the gulls the ledger. The docks are theirs, and Vex answers to you."
+- **Endings that read a flag come first; the last ending has no condition,** so one always applies, and it still names the goal achieved.
+- **Every ending is a win.** Losing is the lose text, not an ending.
+- **No ending contradicts the finale:** if the finale defeats the rival, no ending has the rival ruling the city.
+
+## Checklist
+
+- [ ] Win text names the achievement with the game's names?
+- [ ] Lose text says what happened and gives one tip or next step?
+- [ ] Feeling, if any, comes after the facts?
+- [ ] Each ending by choice names what the choice did; the last one has no condition?
 
 ## Before and after
 
-Never use these lines, their names or their facts.
-
-- Win.
-  Before: "The rescue ship reached you after the radio operator passed on your call."
-  After: "The cook is back behind her counter. She won't take your money."
-- Win.
-  Before: "The archive is free and the scribes are back at their desks."
-  After: "Children are fishing from the palace steps."
-- Lose.
-  Before: "Silas Crane keeps the harbour."
-  After: "They caught you two streets from the border."
-- Lose to a deadline.
-  Before: "Night five. The ferry sailed without you."
-  After: "The last boat left without you."
-- Ending by choice.
-  Before: "She used the ledger to claim the land and paid you well."
-  After: "Inez drives your car now. Your mechanic crosses the street when he sees you."
-- Defeat line.
-  Before: "I don't know which shelves got wet."
-  After: "Tell them I ran. It's better than this."
+- Before (win): "And the light came home."
+  After: "You lit the Beacon on Frost Peak. The fog lifts and Mill Town is safe."
+- Before (lose): "The dark drinks the light."
+  After: "Your light went out. Stay near Torches in the Crypt, and try again."
+- Before (lose): "Not this time."
+  After: "The Bone Choir beat you. Break the Bells to stun it, then attack."
+- Before (boss defeat line): "So... it ends."
+  After: "You win, little spark. The Ice Gate is open."
+- Before (ending by choice): title "Fate", text "And so the harbour slept."
+  After: title "Gull Captain", text "You gave the gulls the ledger. The docks are theirs now, and they answer to you."

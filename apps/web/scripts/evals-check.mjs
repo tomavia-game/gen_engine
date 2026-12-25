@@ -30,9 +30,9 @@ const step = (name, problems) => {
 };
 
 const cap = setTimeout(() => {
-  console.log("FAIL time limit: the check did not finish within ten minutes");
+  console.log("FAIL time limit: the check did not finish within four minutes");
   process.exit(1);
-}, 600_000);
+}, 240_000);
 cap.unref();
 
 let chromium;

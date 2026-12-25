@@ -1,4 +1,4 @@
-import { FEEL_LIMITS, type FeelFx, type GameSpec, type ItemKind, type SimEvent, type SimState } from "@gen/spec";
+import type { GameSpec, ItemKind, SimEvent, SimState } from "@gen/spec";
 import type { SoundName, SoundParams } from "./sounds";
 import { blockMaterial } from "./materials";
 
@@ -72,22 +72,6 @@ const FISH_SOUNDS = { cast: "fish_cast", bite: "fish_bite", catch: "fish_catch",
 const JOB_SOUNDS = { start: "job_start", step: "job_step", done: "job_done", failed: "job_fail" } as const;
 
 const OBJECT_SOUNDS = { open: "obj_open", close: "obj_close", on: "obj_on", off: "obj_off", break: "obj_break", use: "obj_use" } as const;
-
-const FEEL_SOUNDS: Record<FeelFx, { sound: SoundName; priority: number; vol: number; full: number } | null> = {
-  crouch: { sound: "feel_crouch", priority: 2, vol: 0.6, full: 1 },
-  stand: { sound: "feel_stand", priority: 2, vol: 0.5, full: 1 },
-  slide: { sound: "feel_slide", priority: 5, vol: 0.9, full: 10 },
-  slide_end: null,
-  mantle: { sound: "feel_mantle", priority: 5, vol: 0.9, full: 0.6 },
-  hard_land: { sound: "feel_land", priority: 6, vol: 1, full: FEEL_LIMITS.hardLand * 2 },
-  aim: { sound: "feel_aim", priority: 3, vol: 0.6, full: 1 },
-  unaim: null,
-  holster: { sound: "feel_holster", priority: 4, vol: 0.8, full: 0.6 },
-  draw: { sound: "feel_draw", priority: 5, vol: 0.9, full: 0.6 },
-  round: { sound: "feel_round", priority: 5, vol: 0.9, full: 8 },
-  kick: null,
-};
-const FEEL_SWAPS = new Set<FeelFx>(["holster", "draw"]);
 
 export const BLAST_DUCK = { db: -6, s: 0.4 } as const;
 const BLAST_SIZE: Record<string, number> = { heavy: 1, boat: 0.9, cart: 0.6, car: 0.7, fast_car: 0.7, hover: 0.6, bike: 0.4, mount: 0.4 };
@@ -192,15 +176,7 @@ export const EVENT_SOUNDS: EventSounds = {
     return [call(e.level > e.from ? "wanted_up" : "wanted_down", 9)];
   },
   crime: (e, c) => [placed(c, e.x, e.y, "crime", 6, { vol: 0.8 })],
-  weapon: (e, c) => {
-    if (e.state === "switch" && c.batch.some((b) => b.t === "feel" && FEEL_SWAPS.has(b.fx))) return [];
-    return [call(WEAPON_STATE_SOUNDS[e.state], e.state === "empty" ? 6 : 5)];
-  },
-  feel: (e, c) => {
-    const s = FEEL_SOUNDS[e.fx];
-    if (!s || e.id !== c.playerId) return [];
-    return [call(s.sound, s.priority, { vol: s.vol, params: { strength: Math.max(0, Math.min(1, (e.n ?? s.full * 0.5) / s.full)) } })];
-  },
+  weapon: (e) => [call(WEAPON_STATE_SOUNDS[e.state], e.state === "empty" ? 6 : 5)],
   money: (e, c) => {
     if (e.n === 0) return [];
     if (e.n > 0 && c.batch.some((b) => b.t === "pickup" && c.itemKind(b.item) === "currency")) return [];

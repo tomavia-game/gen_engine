@@ -16,11 +16,6 @@
   border-color: rgba(181, 209, 160, 0.6);
   color: var(--moss-300);
 }
-@media (max-width: 400px) {
-  .tag:not([data-running]) {
-    display: none;
-  }
-}
 
 .drawer {
   margin: 0 0 0 auto;

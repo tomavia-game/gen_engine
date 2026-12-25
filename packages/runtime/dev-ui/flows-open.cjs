@@ -24,7 +24,7 @@ async function open(browser, query, opts = {}) {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   if (opts.pad) await page.addInitScript(FAKE_PAD);
-  await page.goto(`${PAGE}?bare=1&hud=classic&${query}`);
+  await page.goto(`${PAGE}?bare=1&${query}`);
   await page.waitForTimeout(450);
   page.errors = errors;
   return page;

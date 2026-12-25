@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { TEXT_RULES, parseSpec, type GameSpec } from "@gen/spec";
+import { parseSpec, type GameSpec } from "@gen/spec";
 import { plainTextIssues } from "@gen/verify";
 import { applyTextFixes, getText, keyForPath, pathForKey } from "./keys";
 import { cleanTics, enforcePlainText, goalTemplate, shopLine, stepPhrase, trimToSentences } from "./templates";
@@ -86,9 +86,6 @@ describe("writer briefings", () => {
     const b = characterBriefing(s);
     expect(b).toMatch(/Postmaster Ode \(postmaster_ode\): when quest the_route reaches .+ say the next step: "Bring .+ to Fen/);
     expect(b).toMatch(/sells .+: name them and say what each does/);
-    s.meta.text = { voice: "plain", density: "lean", rules: TEXT_RULES };
-    expect(characterBriefing(s)).toMatch(/the screen then shows the next step, "Bring .+ to Fen/);
-    expect(characterBriefing(s)).not.toMatch(/say the next step|name them|taunt|repeat visit/);
     const o = openingFacts(s);
     expect(o).toMatch(/Winning requires: Defeat the Unread/);
     expect(o).toMatch(/The first step: Talk to Postmaster Ode/);

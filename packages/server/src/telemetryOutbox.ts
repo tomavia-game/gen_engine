@@ -1,15 +1,14 @@
 import type { GameAcc } from "@gen/telemetry";
-import { PRIVATE_DOC_NAME, type PlayData, type Storage } from "./storage/types";
+import type { PlayData, Storage } from "./storage/types";
 import { safeErrorText, type PendingStoreLike } from "./telemetryExport";
 
 export const LEGACY_GUARD_PENDING_ID = "sessionguard0";
 
 export type PrivateOp =
+  | { op: "pending.put"; game: string; value: unknown }
   | { op: "pending.delete"; game: string }
   | { op: "guard.put"; value: unknown }
-  | { op: "live.put"; data: PlayData }
-  | { op: "doc.put"; name: string; value: unknown }
-  | { op: "doc.delete"; name: string };
+  | { op: "live.put"; data: PlayData };
 
 export interface PrivateOutbox {
   v: 1;
@@ -19,10 +18,7 @@ export interface PrivateOutbox {
   ops: PrivateOp[];
 }
 
-type PrivateStorage = Pick<
-  Storage,
-  "getTelemetryPending" | "deleteTelemetryPending" | "getTelemetryGuard" | "putTelemetryGuard" | "putPlayData" | "putPrivateDoc" | "deletePrivateDoc"
->;
+type PrivateStorage = Pick<Storage, "getTelemetryPending" | "putTelemetryPending" | "deleteTelemetryPending" | "getTelemetryGuard" | "putTelemetryGuard" | "putPlayData">;
 
 export function isGuardState(value: unknown): boolean {
   if (!value || typeof value !== "object") return false;
@@ -43,37 +39,49 @@ export async function loadGuardState(storage: Pick<Storage, "getTelemetryGuard" 
 
 export function recordingPrivate(storage: PrivateStorage) {
   const ops: PrivateOp[] = [];
-  const removed = new Set<string>();
+  const latest = new Map<string, PrivateOp>();
   const pending: PendingStoreLike<GameAcc> = {
     async load(game) {
-      return removed.has(game) ? null : pendingValue(game, await storage.getTelemetryPending(game)) as GameAcc | null;
+      const op = latest.get(game);
+      if (op) return op.op === "pending.put" ? (op.value as GameAcc) : null;
+      return pendingValue(game, await storage.getTelemetryPending(game)) as GameAcc | null;
+    },
+    async save(game, acc) {
+      const op: PrivateOp = { op: "pending.put", game, value: acc };
+      ops.push(op);
+      latest.set(game, op);
     },
     async remove(game) {
-      ops.push({ op: "pending.delete", game });
-      removed.add(game);
+      const op: PrivateOp = { op: "pending.delete", game };
+      ops.push(op);
+      latest.set(game, op);
     },
   };
   const guard = {
     load: () => loadGuardState(storage),
     async save(state: unknown) {
       ops.push({ op: "guard.put", value: state });
-      if (!removed.has(LEGACY_GUARD_PENDING_ID) && isGuardState(await storage.getTelemetryPending(LEGACY_GUARD_PENDING_ID))) {
-        await pending.remove(LEGACY_GUARD_PENDING_ID);
+      if (!latest.has(LEGACY_GUARD_PENDING_ID) && isGuardState(await storage.getTelemetryPending(LEGACY_GUARD_PENDING_ID))) {
+        const op: PrivateOp = { op: "pending.delete", game: LEGACY_GUARD_PENDING_ID };
+        ops.push(op);
+        latest.set(LEGACY_GUARD_PENDING_ID, op);
       }
     },
   };
   const live = (data: PlayData) => void ops.push({ op: "live.put", data });
-  const putDoc = (name: string, value: unknown) => void ops.push({ op: "doc.put", name, value });
-  const deleteDoc = (name: string) => void ops.push({ op: "doc.delete", name });
-  return { ops, pending, guard, live, putDoc, deleteDoc };
+  return { ops, pending, guard, live };
 }
 
 export async function applyOutbox(storage: PrivateStorage, outbox: PrivateOutbox, log: (line: string) => void): Promise<{ applied: number; liveFailed: boolean }> {
   let applied = 0;
   let liveFailed = false;
-  const counts = { removed: 0, guard: 0, live: 0, docs: 0 };
+  const counts = { put: 0, removed: 0, guard: 0, live: 0 };
   for (const op of outbox.ops) {
     switch (op.op) {
+      case "pending.put":
+        await storage.putTelemetryPending(op.game, op.value);
+        counts.put++;
+        break;
       case "pending.delete":
         await storage.deleteTelemetryPending(op.game);
         counts.removed++;
@@ -93,23 +101,12 @@ export async function applyOutbox(storage: PrivateStorage, outbox: PrivateOutbox
           continue;
         }
         break;
-      case "doc.put": case "doc.delete":
-        try {
-          if (op.op === "doc.put") await storage.putPrivateDoc(op.name, op.value);
-          else await storage.deletePrivateDoc(op.name);
-          counts.docs++;
-        } catch (err) {
-          log(`warning: a private play-data document could not be stored: ${safeErrorText(err)}`);
-          liveFailed = true;
-          continue;
-        }
-        break;
     }
     applied++;
   }
   log(
-    `notice: applied ${applied} of ${outbox.ops.length} private writes: ${counts.removed} held-back entries removed, ` +
-      `${counts.guard ? "the session guard" : "no session guard"}, ${counts.live ? "the live copy" : "no live copy"}, ${counts.docs} play-data documents`,
+    `notice: applied ${applied} of ${outbox.ops.length} private writes: ${counts.put} pending games saved, ${counts.removed} removed, ` +
+      `${counts.guard ? "the session guard" : "no session guard"}, ${counts.live ? "the live copy" : "no live copy"}`,
   );
   return { applied, liveFailed };
 }
@@ -130,9 +127,8 @@ export function parseOutbox(text: string): PrivateOutbox {
   if (x.exports !== undefined && !Number.isInteger(x.exports)) throw new Error("the outbox's export number is unreadable");
   for (const op of x.ops) {
     const ok =
-      (op?.op === "pending.delete" && typeof op.game === "string" && /^[a-z0-9]{8,32}$/.test(op.game)) ||
+      ((op?.op === "pending.put" || op?.op === "pending.delete") && typeof op.game === "string" && /^[a-z0-9]{8,32}$/.test(op.game)) ||
       op?.op === "guard.put" ||
-      ((op?.op === "doc.put" || op?.op === "doc.delete") && typeof op.name === "string" && PRIVATE_DOC_NAME.test(op.name)) ||
       (op?.op === "live.put" && !!op.data && typeof op.data === "object");
     if (!ok) throw new Error(`the outbox holds an unknown write: ${JSON.stringify(op?.op ?? null)}`);
   }

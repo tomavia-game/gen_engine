@@ -31,7 +31,7 @@ describe("jobNotes", () => {
     expect(groups.map((g) => g.id)).toEqual(["library"]);
     expect(groups[0]).toMatchObject({ heading: "Earlier games were not checked", lines: [line] });
     expect(groups[0]!.lead).toBeUndefined();
-    expect(JSON.stringify(groups)).not.toMatch(/Built on games like it|our playtests could finish/);
+    expect(JSON.stringify(groups)).not.toMatch(/Built on games like it|played well/);
   });
 
   it("gives every group, in the fixed order, for a job with every field", () => {
@@ -140,7 +140,7 @@ describe("visualLines", () => {
     expect(lines).toEqual([
       expect.stringMatching(/^Checked \d+ things this game can show, such as .+: \d+ use painted art, \d+ are drawn by the engine\.$/),
       "Made 1 new picture for this game: the hero.",
-      "3 things still use a library picture that does not fit them well: Snow Bat, Icicle Imp and Beacon Dais.",
+      "2 things still use a library picture that does not fit them well: Snow Bat and Icicle Imp.",
       "Some keep it because this game's number of new pictures went to the things you see most; some because a new picture was drawn but showed the wrong thing, so it was thrown away.",
       "1 thing has no picture, so the engine draws a plain shape: Frost Mite.",
       "2 of the things it can show have no picture yet.",
@@ -236,7 +236,7 @@ describe("a final look that did not happen is said (issue #185)", () => {
   it("one plain line under \"How it looks\", outside the caps; nothing when it ran or for an older job", () => {
     const skipped = jobNotes(job({ visualCheck: { ran: false, skipped: "late" } }));
     expect(skipped.map((g) => g.id)).toEqual(["visuals"]);
-    expect(skipped[0]!.lines).toEqual(["The final look at the finished game was skipped: this page did not finish drawing the preview in time. The playtests ran as usual, but how the game looks was not checked."]);
+    expect(skipped[0]!.lines).toEqual(["The final look at the finished game was skipped: this page did not finish drawing the preview in time. The game is as the playtests left it; nothing was checked by eye."]);
     expect(visualCheckLine({ visualCheck: { ran: false, skipped: "none" } })[0]).toMatch(/this page could not draw a preview of it/);
     expect(visualCheckLine({ visualCheck: { ran: false, skipped: "behind" } })[0]).toMatch(/the build had no time left for it/);
     expect(visualCheckLine({ visualCheck: { ran: false, skipped: "model" } })[0]).toMatch(/did not answer/);

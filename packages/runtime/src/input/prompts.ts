@@ -32,7 +32,7 @@ export function promptText(v: ExploreView): { text: string; button: "jump" | "in
     case "drop": return { text: "Drop down", button: "jump" };
     case "vault": return { text: "Vault over", button: "jump" };
     case "search": return { text: !what ? "Search" : what === "the hidden stash" ? `Search ${what}` : `Read ${what}`, button: "interact" };
-    case "enter": return { text: "Walk through the door to go in", button: null };
+    case "enter": return { text: "Go in: walk through the door", button: null };
     default: return null;
   }
 }
@@ -106,18 +106,18 @@ export function promptStack(state: SimState, spec: GameSpec, opts: StackOptions 
   const money = o.money ?? 0;
   const cur = spec.items.find((i) => i.id === spec.progression.currency)?.name.toLowerCase() ?? "money";
   if (here && !here.owned) {
-    const gives = [here.safehouse ? "You can rest, heal and save here." : "", here.income ? `It earns ${here.income} ${cur} a day.` : ""].filter(Boolean).join(" ");
+    const gives = [here.safehouse ? "a safehouse: rest, heal and save here" : "", here.income ? `earns ${here.income} ${cur} a day` : ""].filter(Boolean).join("; ");
     if (money >= here.price) {
-      city.push({ id: `city:buy:${here.id}`, source: "city", label: `Buy ${here.name} for ${here.price} ${cur}`, ...(gives ? { detail: gives } : {}), control: null, cmd: { type: "buy_property", property: here.id } });
+      city.push({ id: `city:buy:${here.id}`, source: "city", label: `Buy ${here.name} for ${here.price} ${cur}`, ...(gives ? { detail: `It becomes ${gives}.` } : {}), control: null, cmd: { type: "buy_property", property: here.id } });
     } else {
-      out.push({ id: `city:short:${here.id}`, source: "city", label: `${here.name} is for sale: ${here.price} ${cur}`, detail: `You need ${here.price - money} more ${cur}. You can earn it from missions and side jobs.`, control: null, info: true });
+      out.push({ id: `city:short:${here.id}`, source: "city", label: `${here.name} is for sale: ${here.price} ${cur}`, detail: `You need ${here.price - money} more ${cur}. Missions and side jobs pay.`, control: null, info: true });
     }
   }
   const job = o.job;
   if (job?.state === "offer") {
     city.push({
       id: `city:start:${job.job}`, source: "city", label: `Start ${job.name}`,
-      detail: [job.instruction, job.pay ? `The first one pays ${job.pay} ${cur}, and each one after that pays more.` : ""].filter(Boolean).join(" "),
+      detail: [job.instruction, job.pay ? `Pays ${job.pay} ${cur} for the first, more for each after.` : ""].filter(Boolean).join(" "),
       control: null, cmd: { type: "job", job: job.job },
     });
   } else if (job) {

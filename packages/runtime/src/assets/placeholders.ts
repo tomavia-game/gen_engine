@@ -580,17 +580,6 @@ export function objectArt(type: string, look: BiomeLook, accent: number): Placeh
           poly(ctx, [24, 124, 24, 38, 64, 18, 104, 38, 104, 124], "#120c14");
         }
       }, 2.2);
-    case "safehouse":
-    case "home":
-      return states(["idle"], (ctx) => {
-        poly(ctx, [10, 40, 24, 40, 24, 116, 10, 116], css(wood), out, 5);
-        poly(ctx, [106, 62, 118, 62, 118, 116, 106, 116], css(wood), out, 5);
-        poly(ctx, [20, 72, 110, 72, 110, 104, 20, 104], css(0xe8dcc4), out, 5);
-        poly(ctx, [50, 68, 110, 68, 110, 104, 50, 104], css(mix(accent, 0x7a2a2a, 0.55)), out, 5);
-        ctx.fillStyle = css(mix(accent, 0xffffff, 0.45));
-        ctx.fillRect(54, 74, 52, 6);
-        shadedEllipse(ctx, 36, 70, 14, 8, 0xffffff, 0x8a8078, 4);
-      }, 1.7);
     case "switch":
       return states(["off", "on"], (ctx, n) => {
         poly(ctx, [30, 100, 98, 100, 98, 124, 30, 124], css(rock), out, 5);

@@ -7,7 +7,7 @@ const f = (kind: JobFailure["kind"]): JobFailure => ({ stage: "repair", kind, er
 
 describe("failureLine", () => {
   it("gives one plain sentence per kind and never the raw fields", () => {
-    const kinds: JobFailure["kind"][] = ["refused", "timeout", "model", "unproven", "engine", "storage", "internal"];
+    const kinds: JobFailure["kind"][] = ["refused", "timeout", "model", "unproven", "storage", "internal"];
     const lines = kinds.map((k) => failureLine(failed(f(k)))!);
     expect(new Set(lines).size).toBe(kinds.length);
     for (const line of lines) {

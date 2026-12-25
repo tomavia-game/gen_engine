@@ -57,10 +57,7 @@ async function walk(handler: ApiHandler, model: unknown) {
 
 describe("model choice", () => {
   it("health offers savant only when the server holds a SubQ key", async () => {
-    const health = async (env: Record<string, string>) => {
-      const { telemetryCounts: _counts, ...rest } = await body<ApiHealth>(await makeTestServer(env).handler(req("GET", "/api/health")));
-      return rest;
-    };
+    const health = async (env: Record<string, string>) => body<ApiHealth>(await makeTestServer(env).handler(req("GET", "/api/health")));
     expect(await health({})).toEqual({ ok: true, storage: "local", pipeline: "fake", telemetry: true });
     expect(await health({ SUBQ_API_KEY: "   " })).toEqual({ ok: true, storage: "local", pipeline: "fake", telemetry: true });
     const withKey = await health(KEY);

@@ -3,7 +3,7 @@ import { Tile } from "@gen/spec";
 import { darken, hex, lighten, mix } from "../assets/color";
 import { hash01, rng } from "../assets/hash";
 import { surfaceCanvas } from "../assets/procedural";
-import { isRoom, roomSurface, type Surface } from "../assets/biomes";
+import type { Surface } from "../assets/biomes";
 import { CardCollector, SEE_THRU_GLSL, type SharedUniforms } from "./billboard";
 import { LOW_H, PIT_D, WALL_H, WATER_Y, col, isNatural, tileAt, type Ctx3, type StaticLight } from "./context";
 
@@ -175,7 +175,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   const floorKey = area.materials[baseMat]?.key || `terrain:${area.biome}:floor`;
   const floorAsset = ctx.lib.choose(floorKey)?.asset;
   const indoorFloor = !!floorAsset && /plank|wood|board|tile|carpet|parquet|brick/.test(`${floorAsset.name} ${floorAsset.tags.join(" ")} ${floorAsset.desc}`.toLowerCase());
-  const baseKeys = isRoom(area) ? roomSurface(ctx.lib, area, [floorKey, `terrain:${area.biome}:floor`]) : !look.indoor && indoorFloor ? [`terrain:${area.biome}:ground`] : [floorKey, `terrain:${area.biome}:floor`];
+  const baseKeys = !look.indoor && indoorFloor ? [`terrain:${area.biome}:ground`] : [floorKey, `terrain:${area.biome}:floor`];
   const floorCol = mix(look.floor, hex(palette.near), 0.1);
   const floorS = surface(ctx, baseKeys, look.floorStyle, floorCol, 3, "floor");
   const others = [...counts.keys()].filter((m) => m !== baseMat);
@@ -328,11 +328,10 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   const wallMats = new Map<number, number>();
   for (let i = 0; i < area.tiles.length; i++) if (isWall(area.tiles[i]!) && area.mat[i]) wallMats.set(area.mat[i]!, (wallMats.get(area.mat[i]!) ?? 0) + 1);
   const wallMat = [...wallMats.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
-  const wallKeys = roomSurface(ctx.lib, area, [area.materials[wallMat]?.key, `terrain:${area.biome}:wall`]);
-  const wallFace = surface(ctx, wallKeys, look.wallStyle, mix(look.wall, hex(palette.mid), 0.1), 2.5, "wall");
+  const wallFace = surface(ctx, [area.materials[wallMat]?.key, `terrain:${area.biome}:wall`], look.wallStyle, mix(look.wall, hex(palette.mid), 0.1), 2.5, "wall");
   const leafy = !look.indoor && (look.floorStyle === "grass" || look.capKind === "grass" || look.capKind === "moss" || look.capKind === "leaves");
   const wallTop = look.indoor
-    ? surface(ctx, roomSurface(ctx.lib, area, [`terrain:${area.biome}:wall`]), look.wallStyle, look.wallTop, 2.5, "walltop")
+    ? surface(ctx, [`terrain:${area.biome}:wall`], look.wallStyle, look.wallTop, 2.5, "walltop")
     : leafy
       ? surface(ctx, [], "grass", mix(darken(look.foliage, 0.2), shadowCol, 0.2), 2.5, "walltop-leafy")
       : surface(ctx, [`terrain:${area.biome}:ground`], look.wallStyle, look.wallTop, 2.5, "walltop");

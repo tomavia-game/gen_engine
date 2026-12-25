@@ -3,14 +3,10 @@ import { checkWorld, islandsJoined, type CheckIssue } from "@gen/worldgen";
 import type { StageContext, VerifyStage } from "../pipeline";
 import { countWorld, type CountResult, type ReachCache, type Shortfall } from "./count";
 import { dyn, issue, planHints, timed, worldFor } from "./shared";
-import { placementIssues } from "../placement";
 import { runStatic } from "../static";
-import type { IssueCode } from "../codes";
 import { sparseAreas } from "../ramp";
 import { mechanicMessage, worldEnemyHits } from "../mechanics";
-import { directionHits, directionMessage, hasDirections, playedSeeds } from "../directions";
 import { forEachActionList } from "../view";
-import { stealthIssue } from "../stealth";
 
 export const LOWER_MIN_SHARE = 0.5;
 const MAX_FIX_ROUNDS = 8;
@@ -78,62 +74,12 @@ function generatorCheck(spec: GameSpec, world: BuiltWorld, gates: Shortfall[]): 
   return found.filter((i) => still.has(`${i.area}|${i.kind}|${i.what}`));
 }
 
-function shopPrices(spec: GameSpec, counts: CountResult, fix: boolean, tag: string): Issue[] {
-  const out: Issue[] = [];
-  const cur = spec.progression.currency;
-  const open = spec.open && cur ? openCurrency(spec, cur, counts) : null;
-  if (!cur || counts.renewable.has(cur) || open?.renewable) return out;
-  const peak = Math.max(counts.peak.get(cur) ?? 0, open?.finite ?? 0);
-  const first = Math.min(peak, Math.floor(counts.usual.get(cur) ?? 0));
-  const ask = Math.max(1, first);
-  spec.npcs.forEach((n, ni) => {
-    const was = n.shop.map((e) => e.price);
-    const over = was.filter((p) => p > peak);
-    if (!over.length) return;
-    const from = Math.min(...over);
-    n.shop.forEach((e, si) => {
-      const old = was[si]!;
-      if (old <= peak) return;
-      const said = `${tag}${n.id} sells ${e.item} for ${old} ${cur}, but the player never holds more than ${peak} ${cur} in this world, and nothing drops more.`;
-      const path = `npcs[${ni}].shop[${si}].price`;
-      if (!fix || spec.open || peak < 1) {
-        out.push(issue("world.shop_unaffordable", path, said, `Lower the price to ${peak} or less, or give an enemy a ${cur} drop.`));
-        return;
-      }
-      e.price = ask;
-      const i = issue("world.shop_unaffordable", path, `${said} Lowered the price from ${old} to ${ask}, what a first play is expected to take in.`,
-        `If ${old} mattered, put more ${cur} in chests and quest rewards, and restore it.`);
-      i.fixed = true;
-      out.push(i);
-    });
-    if (fix && !spec.open && peak >= 1) out.push(...keepOrder(spec, ni, was, from, ask, "world.shop_unaffordable", tag));
-  });
-  return out;
-}
-
-export function keepOrder(spec: GameSpec, ni: number, was: readonly number[], from: number, to: number, code: IssueCode, tag = ""): Issue[] {
-  const n = spec.npcs[ni]!;
-  const out: Issue[] = [];
-  n.shop.forEach((e, si) => {
-    if (e.price <= to || was[si]! >= from) return;
-    const old = e.price;
-    e.price = to;
-    const i = issue(code, `npcs[${ni}].shop[${si}].price`, `${tag}${n.id} sold ${e.item} for less than a good that now costs ${to}. Lowered its price from ${old} to ${to}.`,
-      `Restore ${old} together with the dearer good's price.`);
-    i.fixed = true;
-    out.push(i);
-  });
-  return out;
-}
-
 export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix: boolean; label?: string }): WorldCheckResult {
   const issues: Issue[] = [];
   const tag = opts.label ? `${opts.label}: ` : "";
   let t = performance.now();
   const cache: ReachCache = new Map();
   let counts = countWorld(spec, world, cache);
-  const lowered = opts.fix ? shopPrices(spec, counts, true, tag).filter((i) => i.fixed) : [];
-  if (lowered.length) counts = countWorld(spec, world, cache);
   for (let round = 0; opts.fix && round < MAX_FIX_ROUNDS; round++) {
     const ok = (sf: Shortfall) => sf.have >= 1 && sf.have >= Math.ceil(sf.need * LOWER_MIN_SHARE);
     const next = counts.shortfalls.find((sf) => sf.kind === "gate" && ok(sf)) ?? (counts.shortfalls.some((sf) => sf.kind === "gate") ? undefined : counts.shortfalls.find(ok));
@@ -171,28 +117,31 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
   t = performance.now();
   for (const ci of generatorCheck(spec, world, counts.shortfalls.filter((sf) => sf.kind === "gate"))) {
     const ri = spec.regions.findIndex((r) => r.id === world.areas[ci.area]?.regionId || r.id === ci.area);
-    if (ci.kind === "hidden") {
-      issues.push(issue("world.person_hidden", ri >= 0 ? `regions[${ri}]` : "", `${tag}${ci.what} in ${ci.area}.`,
-        "A world generator fault, not the spec's: build again on another seed, and report it if it stays."));
-      continue;
-    }
     issues.push(issue("world.check", ri >= 0 ? `regions[${ri}]` : "", `${tag}The world check flags ${ci.kind} in ${ci.area}: ${ci.what}.`,
       `Usually a generator limit; if a playtest also stalls there, simplify the beats of ${ci.area} near that spot.`));
   }
-  issues.push(...placementIssues(spec, world, tag));
   for (const j of islandsJoined(spec, world)) {
     issues.push(issue("open.islands_joined", "", `${tag}The game asks for islands, but the land of ${j.a} and ${j.b} touches at ${j.x},${j.y} with no bridge between them.`,
       "A world generator fault, not the spec's: build again on another seed, and report it if it stays."));
   }
   const checkMs = performance.now() - t;
 
-  issues.push(...lowered, ...shopPrices(spec, counts, false, tag));
+  const cur = spec.progression.currency;
+  const open = spec.open && cur ? openCurrency(spec, cur, counts) : null;
+  if (cur && !counts.renewable.has(cur) && !open?.renewable) {
+    const peak = Math.max(counts.peak.get(cur) ?? 0, open?.finite ?? 0);
+    spec.npcs.forEach((n, ni) => n.shop.forEach((e, si) => {
+      if (e.price > peak) {
+        issues.push(issue("world.shop_unaffordable", `npcs[${ni}].shop[${si}].price`,
+          `${tag}${n.id} sells ${e.item} for ${e.price} ${cur}, but the player never holds more than ${peak} ${cur} in this world, and nothing drops more.`,
+          `Lower the price to ${peak} or less, or give an enemy a ${cur} drop.`));
+      }
+    }));
+  }
   for (const h of worldEnemyHits(spec, world)) {
     const m = mechanicMessage(h);
     issues.push(issue("text.promise_unkept", h.path, `${tag}${m.message}`, m.hint));
   }
-  const pass = stealthIssue(spec, world);
-  if (pass) issues.push(issue("stealth.nothing_to_pass", "regions", `${tag}${pass.message}`, pass.hint));
   for (const sp of sparseAreas(spec, world)) {
     issues.push(issue("world.sparse_region", `regions[${sp.region}]`,
       `${tag}${sp.id} holds ${sp.enemies} ${sp.enemies === 1 ? "enemy" : "enemies"} in ${sp.size} ${sp.view === "side" ? "tiles of stage" : "walkable tiles"}; a region with an enemy mix should hold at least ${sp.need}.`,
@@ -245,7 +194,7 @@ function reconcile(ctx: StageContext, c: CountResult): void {
     m = /^items\[(\d+)\]$/.exec(i.path);
     if (m) item = spec.items[Number(m[1])]?.id ?? "";
     if (!item) continue;
-    const exist = c.renewable.has(item) ? Infinity : total(c.placed.get(item)) + (c.specFinite.get(item) ?? 0) + (c.fromEnemies.get(item) ?? 0);
+    const exist = c.renewable.has(item) ? Infinity : total(c.placed.get(item)) + (c.specFinite.get(item) ?? 0);
     if (exist >= need) {
       i.severity = "info";
       i.message += ` The built world settles it: it holds ${exist === Infinity ? "an unlimited supply" : exist} of ${item}.`;
@@ -273,10 +222,6 @@ export const worldStage: VerifyStage = {
       reconcile(ctx, first.counts);
       for (const seed of seeds.slice(1)) {
         ctx.report.issues.push(...checkWorldCounts(ctx.spec, worldFor(ctx, seed), { fix: false, label: label(seed) }).issues);
-      }
-      if (hasDirections(ctx.spec)) for (const h of directionHits(ctx.spec, playedSeeds(ctx.spec).map((seed) => worldFor(ctx, seed)))) {
-        const m = directionMessage(h);
-        ctx.report.issues.push(issue("text.wrong_direction", h.path, m.message, m.hint));
       }
     });
   },

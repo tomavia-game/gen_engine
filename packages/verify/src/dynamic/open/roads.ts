@@ -28,7 +28,6 @@ export class RoadMap {
   private astar: AStar;
   private buckets = new Map<number, number[]>();
   private cols: number;
-  dry = false;
 
   constructor(readonly area: Area, graph: RoadGraph = area.open!.roads) {
     this.nodes = graph.nodes.map((n) => ({ x: n.x, y: n.y }));
@@ -220,7 +219,7 @@ export class RoadMap {
       if (t === Tile.Solid || t === Tile.Water || t === Tile.Low || t === Tile.Pit) blocked++;
       if (t === Tile.Water) water++;
     }
-    if ((mover === "car" || (mover === "foot" && this.dry)) && water > 2) return 25;
+    if (mover === "car" && water > 2) return 25;
     return blocked > 2 ? 4 : 1;
   }
 

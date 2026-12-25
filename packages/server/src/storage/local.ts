@@ -6,10 +6,7 @@ import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type Feedbac
 import { dayKey } from "../util";
 import {
   EMPTY_MANIFEST,
-  PRIVATE_DOC_NAME,
-  listedBy,
   type PlayData,
-  type PublishedFilter,
   TELEMETRY_DAY_RE,
   telemetryKey,
   telemetryMinute,
@@ -154,19 +151,18 @@ export class LocalStorage implements Storage {
     return cards;
   }
 
-  async listPublishedGames(limit: number, before?: number, only?: PublishedFilter): Promise<StoredGame[]> {
+  async listPublishedGames(limit: number, before?: number): Promise<StoredGame[]> {
     let names: string[];
     try {
       names = await readdir(this.db("games"));
     } catch {
       return [];
     }
-    const listed = listedBy(only);
     const games: StoredGame[] = [];
     for (const name of names) {
       if (!name.endsWith(".json")) continue;
       const g = await this.readJson<StoredGame>(this.db("games", name));
-      if (g?.published && listed(g) && (before === undefined || (g.publishedAt ?? g.createdAt) < before)) games.push(g);
+      if (g?.published && (before === undefined || (g.publishedAt ?? g.createdAt) < before)) games.push(g);
     }
     games.sort((a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0));
     return games.slice(0, limit);
@@ -320,23 +316,6 @@ export class LocalStorage implements Storage {
       return;
     }
     for (const n of names) if (n.endsWith(".json") && n.slice(0, -5) < cutoff) await rm(this.db("telsalt", n), { force: true });
-  }
-
-  private docPath(name: string): string {
-    if (!PRIVATE_DOC_NAME.test(name)) throw new Error(`Invalid private doc name: ${name}`);
-    return this.db("teldoc", `${name}.json`);
-  }
-
-  async putPrivateDoc(name: string, value: unknown): Promise<void> {
-    await this.writeAtomic(this.docPath(name), JSON.stringify(value));
-  }
-
-  async getPrivateDoc(name: string): Promise<unknown | null> {
-    return this.readJson<unknown>(this.docPath(name)).catch(() => null);
-  }
-
-  async deletePrivateDoc(name: string): Promise<void> {
-    await rm(this.docPath(name), { force: true });
   }
 
   async putPlayData(data: PlayData): Promise<void> {

@@ -1,4 +1,4 @@
-import { BLOCKS, SIM_PICKUP_GATE, type GameSpec, type Recipe, type Block } from "@gen/spec";
+import { BLOCKS, type GameSpec, type Recipe, type Block } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
 import { fishSource, wildSource } from "./wild";
@@ -228,11 +228,7 @@ export class Survival {
         cand.push({ x: x + 0.5, y: y + 0.5, d });
       }
     cand.sort((a, b) => a.d - b.d || a.y - b.y || a.x - b.x);
-    const nav = this.bot.nav();
-    const ok = nav.reachable();
-    const shutsWay = (c: { x: number; y: number }) => ([[1, 1], [1, -1], [-1, 1], [-1, -1]] as const).filter(([ox, oy]) => this.bot.real.solidAt(c.x + ox, c.y + oy)).length > 1;
-    const open = cand.filter((c) => !nav.inWindow(c.x, c.y) || ok(c.x, c.y));
-    return open.find((c) => !shutsWay(c)) ?? open[0] ?? cand[0] ?? null;
+    return cand[0] ?? null;
   }
 
   need(item: string, n: number, why: string, depth = 0, seen = new Set<string>(), extra?: Map<string, number>): Goal | null {
@@ -263,9 +259,7 @@ export class Survival {
     const st = this.bot.state;
     const me = this.bot.me();
     const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y);
-    const know = this.bot.body.know;
-    const shut = (e: { x: number; y: number }) => (this.spec.meta.sim ?? 1) >= SIM_PICKUP_GATE && know.placements(item, "pickup").some((p) => p.area === st.areaId && Math.hypot(p.spawn.x - e.x, p.spawn.y - e.y) < 0.5 && !this.bot.body.brain.gateOpen(know.gateOf(p.spawn)));
-    const lying = st.entities.filter((e) => e.kind === "pickup" && e.ref === item && Math.hypot(e.x - me.x, e.y - me.y) < 40 && !shut(e)).sort(near)[0];
+    const lying = st.entities.filter((e) => e.kind === "pickup" && e.ref === item && Math.hypot(e.x - me.x, e.y - me.y) < 40).sort(near)[0];
     if (lying) return { kind: "go", area: st.areaId, x: lying.x, y: lying.y, r: 0.4, why: `${why}: pick up the ${item} lying here`, feet: true };
     const droppers = this.spec.enemies.filter((e) => e.drops.some((d) => d.item === item && d.chance > 0)).map((e) => e.id);
     if (droppers.length && this.bot.area().open) {

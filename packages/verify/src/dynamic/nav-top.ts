@@ -1,4 +1,4 @@
-import { Button, DT, NO_INPUT, Tile, TOP, type InputFrame } from "@gen/spec";
+import { Button, NO_INPUT, Tile, type InputFrame } from "@gen/spec";
 import { AStar, LiveGrid } from "./grid";
 import type { GateRef } from "./knowledge";
 import type { Drive, Point } from "./types";
@@ -14,7 +14,6 @@ const BODY_HW = 0.35;
 const BODY_HH = 0.3;
 const HAZARD_COST = 40;
 const NEAR_HAZARD_COST = 2;
-const PUT_BACK = 0.3;
 
 export class TopNav {
   grid!: LiveGrid;
@@ -24,7 +23,6 @@ export class TopNav {
   private goal = { x: NaN, y: NaN, r: 0 };
   private planT = -999;
   private lastPos = { x: 0, y: 0, t: 0 };
-  private seenAt: { x: number; y: number; t: number } | null = null;
   private stuckN = 0;
   private avoid = new Map<number, number>();
   private sig = "";
@@ -103,7 +101,6 @@ export class TopNav {
           if (this.avoid.has(j)) c += 40;
           if (dx && dy) {
             if (this.cost(y * w + nx, gates) === Infinity || this.cost(ny * w + x, gates) === Infinity) continue;
-            if (this.grid.t[y * w + nx] === Tile.Hazard || this.grid.t[ny * w + x] === Tile.Hazard) c = Math.max(c, HAZARD_COST);
             c *= 1.414;
           }
           push(j, c);
@@ -148,9 +145,6 @@ export class TopNav {
     const dist = Math.hypot(p.x - x, p.y - y);
     if (dist <= r) return { kind: "arrived" };
     const t = bot.tick;
-    const seen = this.seenAt;
-    if (seen && Math.hypot(p.x - seen.x, p.y - seen.y) > PUT_BACK + (t - seen.t) * TOP.dashSpeed * DT) this.planT = -999;
-    this.seenAt = { x: p.x, y: p.y, t };
     if (this.failAt && Math.abs(this.failAt.x - x) < 0.5 && Math.abs(this.failAt.y - y) < 0.5 && t - this.failAt.t < 45) {
       return dist < 1.6 ? this.straight(x, y) : { kind: "unreachable", note: this.lastNote };
     }

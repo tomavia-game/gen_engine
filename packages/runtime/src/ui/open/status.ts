@@ -30,7 +30,7 @@ export function wantedAdvice(w: WantedView, law: string): string {
   if (w.level <= 0) return "";
   const who = law || "The police";
   if (w.searching) return `${who} lost sight of you. Stay out of the circle on the map.`;
-  return `${who} can see you. Get out of sight, then leave the circle on the map.`;
+  return `${who} can see you. Break line of sight, then leave the circle.`;
 }
 
 export function speedFill(speed: number, max: number): number {
@@ -56,7 +56,7 @@ function definiteName(name: string): string {
   return `the ${name}`;
 }
 
-export function attitudeCard(spec: GameSpec, factionId: string, attitude: Attitude, lean = false): { title: string; tone?: "good" } | null {
+export function attitudeCard(spec: GameSpec, factionId: string, attitude: Attitude): { title: string; tone?: "good" } | null {
   const f = spec.factions?.find((x) => x.id === factionId);
   if (!f || (f.kind !== "gang" && f.kind !== "guild")) return null;
   const who = definiteName(f.name);
@@ -64,27 +64,18 @@ export function attitudeCard(spec: GameSpec, factionId: string, attitude: Attitu
   const means = attitude === "hostile" ? "They attack you on sight."
     : attitude === "friendly" ? "They will not attack you."
     : "They leave you alone unless you attack them.";
-  const title = lean ? head : `${head} ${means}`;
-  return { title, ...(attitude === "friendly" ? { tone: "good" as const } : {}) };
+  return { title: `${head} ${means}`, ...(attitude === "friendly" ? { tone: "good" as const } : {}) };
 }
 
-export function looksPlural(name: string): boolean {
+function looksPlural(name: string): boolean {
   const last = name.trim().split(/\s+/).pop() ?? "";
   return /[^s]s$/i.test(last) && !/(ness|ss|us|is)$/i.test(last);
 }
 
-export function saidByCards(events: readonly SimEvent[], spec: GameSpec): readonly SimEvent[] {
-  if (!spec.open || !events.some((e) => e.t === "toast")) return events;
-  const found = new Set(events.flatMap((e) => (e.t === "discover" ? [`Discovered ${e.name}`] : [])));
-  return events.filter((e) => e.t !== "toast" || !(found.has(e.text) || /^You were arrested\b/.test(e.text)));
-}
-
-export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], spec: GameSpec, now: number, state?: SimState, lean = false): void {
+export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], spec: GameSpec, now: number, state?: SimState): void {
   if (!spec.open) return;
   let seen = attitudes.get(notices);
   if (!seen) attitudes.set(notices, (seen = new Map()));
-  const armory = !!state?.open?.markers?.some((m) => m.icon === "armory");
-  const warned = events.some((e) => e.t === "hint" && e.about === "night_danger");
   for (const e of events) {
     switch (e.t) {
       case "mission":
@@ -92,24 +83,24 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
           const money = moneyText(spec, e.reward);
           notices.push("major", {
             key: `mission:${e.quest}`, replace: true, title: e.title || humanize(e.quest), sub: "Mission passed", tone: "good",
-            body: [money ? `+${money}` : "", lean ? "" : e.text].filter(Boolean).join(". ") || undefined,
+            body: [money ? `+${money}` : "", e.text].filter(Boolean).join(". ") || undefined,
           });
         } else if (e.state === "retry") {
-          notices.push("minor", { title: "You are back at the start of this step." });
+          notices.push("minor", { title: "Trying again from the start of this step" });
         } else if (e.state === "abandoned") {
-          notices.push("minor", { title: `You abandoned ${e.title || "the mission"}.${lean ? "" : " You can start it again from its marker."}` });
+          notices.push("minor", { title: `${e.title || "Mission"} abandoned. Take it again at its marker.` });
         }
         break;
       case "rep": {
         const before = seen.get(e.faction) ?? spec.factions?.find((f) => f.id === e.faction)?.attitude ?? "neutral";
         seen.set(e.faction, e.attitude);
         if (before === e.attitude) break;
-        const card = attitudeCard(spec, e.faction, e.attitude, lean);
+        const card = attitudeCard(spec, e.faction, e.attitude);
         if (card) notices.push("minor", { key: `rep:${e.faction}`, replace: true, ...card, ms: 4600 });
         break;
       }
       case "discover":
-        notices.push("minor", { key: `discover:${e.poi}`, title: `You found ${e.name}.`, tone: "good" });
+        notices.push("minor", { key: `discover:${e.poi}`, title: `Discovered ${e.name}`, tone: "good" });
         break;
       case "race":
         notices.push("minor", { key: `race:${e.quest}`, replace: true, title: `Checkpoint ${e.i} of ${e.of}`, tone: "good", ms: 1600 });
@@ -128,24 +119,23 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
       case "weapon":
         if (e.state === "pickup") {
           const name = spec.weapons.find((w) => w.id === e.weapon)?.name ?? humanize(e.weapon);
-          notices.push("minor", { key: `weapon:${e.weapon}`, title: lean ? name : `${name} is in your weapon wheel now.`, tone: "good" });
+          notices.push("minor", { key: `weapon:${e.weapon}`, title: `${name} added to your weapon wheel`, tone: "good" });
         } else if (e.state === "empty") {
           const name = spec.weapons.find((w) => w.id === e.weapon)?.name ?? humanize(e.weapon);
-          notices.push("minor", { key: `empty:${e.weapon}`, title: `You have no ammo for ${definiteName(name)}.${!lean && armory ? " An armory sells more." : ""}` });
+          notices.push("minor", { key: `empty:${e.weapon}`, title: `Out of ammo for the ${name}. Buy more at an armory.` });
         }
         break;
       case "clock":
-        if (lean || !((spec.open.clock.nights ?? 0) > 0)) break;
-        if (e.phase === "dusk") notices.push("minor", { key: "dusk", title: `It will be dark soon. Stay near a light${spec.open.clock.sleep === false ? "" : " or sleep until morning"}.` });
-        else if (e.phase === "night" && !warned) notices.push("minor", { key: "night", title: "It is night now, so stay near a light." });
-        else if (e.phase === "dawn") notices.push("minor", { key: "dawn", title: `It is the morning of day ${e.day}.`, tone: "good" });
+        if (e.phase === "dusk" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "dusk", title: "Night is coming. Get to light or shelter, or sleep in a bed." });
+        else if (e.phase === "night" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "night", title: "Night has fallen. Stay near light." });
+        else if (e.phase === "dawn" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "dawn", title: `Day ${e.day} begins`, tone: "good" });
         break;
       case "world_event":
         if (e.state !== "start") {
           const done = e.state === "done";
           notices.push("minor", {
-            key: "world_event", replace: true, title: e.text || (done ? "You finished the street event." : "The street event is over."),
-            ...(done ? { tone: "good" as const } : {}), ms: 4200,
+            key: "world_event", replace: true, title: e.text || (done ? "Street event done" : "Street event missed"),
+            sub: done ? "Street event done" : "Street event missed", ...(done ? { tone: "good" as const } : {}), ms: 4200,
           });
         }
         break;
@@ -160,10 +150,8 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
       case "busted": {
         const cost = moneyText(spec, e.cost);
         notices.push("major", {
-          key: "busted", replace: true, title: "You were arrested",
-          body: lean
-            ? (cost ? `It cost you ${cost}.` : undefined)
-            : `${cost ? `It cost you ${cost}. ` : ""}You keep your weapons and start again at the nearest station or safehouse.`,
+          key: "busted", replace: true, title: "You were arrested", sub: "Busted",
+          body: `${cost ? `It cost you ${cost}. ` : ""}You keep your weapons and are let go at the nearest station or safehouse. Next time, get out of sight until the stars fade.`,
         });
         break;
       }

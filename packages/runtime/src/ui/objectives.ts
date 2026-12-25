@@ -1,4 +1,4 @@
-import { MESSAGE_POLICY, textStyleOf, type GameSpec, type ObjectiveTarget, type QuestView, type SimState } from "@gen/spec";
+import type { GameSpec, ObjectiveTarget, QuestView, SimState } from "@gen/spec";
 
 export function goalText(spec: GameSpec): string {
   return (spec.text.goal || "").trim() || (spec.meta.synopsis || "").trim() || (spec.meta.tagline || "").trim();
@@ -16,7 +16,7 @@ function restatesGoal(goal: Set<string>, line: string): boolean {
   return shared >= 0.7 * goal.size;
 }
 
-export function introLines(spec: GameSpec, max: number = MESSAGE_POLICY[textStyleOf(spec).density].introLines): string[] {
+export function introLines(spec: GameSpec): string[] {
   const goalLine = goalText(spec);
   const goal = sameWords(goalLine);
   const goalWords = contentWords(goalLine);
@@ -28,7 +28,7 @@ export function introLines(spec: GameSpec, max: number = MESSAGE_POLICY[textStyl
     seen.add(k);
     out.push(line.trim());
   }
-  return out.slice(0, Math.max(0, max));
+  return out;
 }
 
 export function questLine(q: QuestView): string {

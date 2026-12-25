@@ -18,7 +18,7 @@ const site = (opt("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.verc
 const api0 = apiBase(site, opt("api"));
 const out = opt("out", join("study-runs", cfg.slug));
 const resume = args.includes("--resume");
-const accessCode = process.env.STUDY_ACCESS_CODE ?? "";
+const accessCode = process.env.STUDY_ACCESS_CODE ?? "TOMAVIAFRIENDS";
 await mkdir(out, { recursive: true });
 
 const stateFile = join(out, "state.json");
@@ -62,14 +62,13 @@ const record = async (job, note) => {
 
 if (!state.jobId) {
   const t0 = Date.now();
-  const r = await api("POST", "/api/jobs", { prompt: cfg.prompt, ...(accessCode ? { accessCode } : {}), ...(cfg.model ? { model: cfg.model } : {}) });
+  const r = await api("POST", "/api/jobs", { prompt: cfg.prompt, accessCode, ...(cfg.model ? { model: cfg.model } : {}) });
   state.intakeMs = Date.now() - t0;
   state.intakeStatus = r.status;
   if (r.status !== 201) {
     state.error = r.data;
     await save();
     log(`intake refused: ${r.status} ${JSON.stringify(r.data).slice(0, 300)}`);
-    if (r.status === 401 && !accessCode) log("the site asks for an access code: set STUDY_ACCESS_CODE");
     process.exit(1);
   }
   state.jobId = r.data.job.id;

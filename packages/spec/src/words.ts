@@ -118,8 +118,6 @@ const IRREGULAR: Record<string, string> = {
 };
 const INVARIANT = new Set(["fish", "sheep", "deer", "moose", "series", "species", "gold", "silver", "money", "dust", "ore", "glass", "ash", "salt", "sand", "honey", "wool", "silk", "bread", "meat", "tea", "ink", "wax"]);
 
-const ONE_ENDING_IN_AS = new Set(["atlas", "canvas", "gas", "bias", "alias"]);
-
 function pluralWord(word: string): string {
   const lower = word.toLowerCase();
   const keep = (s: string) => (word[0] === word[0]!.toUpperCase() ? s[0]!.toUpperCase() + s.slice(1) : s);
@@ -128,8 +126,6 @@ function pluralWord(word: string): string {
   if (INVARIANT.has(lower)) return word;
   if (/ss$/i.test(word)) return `${word}es`;
   if (/[^aeiou]s$/i.test(word) || /[aeiou]{2}s$/i.test(word)) return word;
-  if (/(us|is)$/i.test(word) || ONE_ENDING_IN_AS.has(lower)) return `${word}es`;
-  if (/s$/i.test(word)) return word;
   if (/(ch|sh|x|z)$/i.test(word)) return `${word}es`;
   if (/[^aeiou]y$/i.test(word)) return `${word.slice(0, -1)}ies`;
   if (/[^aeiou]o$/i.test(word) && /(potato|tomato|hero|echo)$/i.test(word)) return `${word}es`;

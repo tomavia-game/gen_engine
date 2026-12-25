@@ -45,11 +45,11 @@ export function placeCheck(g: Game, item: string, x: number, y: number): PlaceCh
   if (blockIdxAt(g, cell)) return { ok: false, why: "Something is in the way.", block: idx };
   if (tile === Tile.Water) return { ok: false, why: "You cannot build on water.", block: idx };
   if (tile !== Tile.Empty) return { ok: false, why: "Something is in the way.", block: idx };
-  if (scache(g).keepClear?.[cell]) return { ok: false, why: "You cannot build on a road or in front of a door.", block: idx };
+  if (scache(g).keepClear?.[cell]) return { ok: false, why: "Keep roads and doors clear.", block: idx };
   if (def.solid) {
-    if (overlapsPlayer(g, x, y)) return { ok: false, why: "You are standing in the way.", block: idx };
+    if (overlapsPlayer(g, x, y)) return { ok: false, why: "You are standing there.", block: idx };
     if (occupied(g, cell, p)) return { ok: false, why: "Something is in the way.", block: idx };
-    if (wouldTrap(g, cell)) return { ok: false, why: "You would be shut in if you built there.", block: idx };
+    if (wouldTrap(g, cell)) return { ok: false, why: "You would be stuck.", block: idx };
   } else if (def.object && occupiedByObject(g, cell)) return { ok: false, why: "Something is in the way.", block: idx };
   return { ok: true, why: "", block: idx };
 }
@@ -99,8 +99,8 @@ export function placeBlock(g: Game, item: string, x: number, y: number): PlaceCh
   if (d.log.length > LOG_MAX * 3) d.log.splice(0, d.log.length - LOG_MAX * 3);
   if (def.object) spawnPlacedObject(g, cell);
   g.emit({ t: "block", state: "placed", block: def.id, x, y, progress: 1 });
-  if (def.kind === "station") g.hint("station", `Stand beside your ${def.name} and press {craft} to make more things.`);
-  if (def.object === "bed") g.hint("bed", "You can sleep here at night with {interact}. Sleeping also saves the game.");
+  if (def.kind === "station") g.hint("station", `Stand by your ${def.name} and open crafting with {craft} to use it.`);
+  if (def.object === "bed") g.hint("bed", "Sleep in your bed with {interact} when night falls. It also saves your game.");
   g.signal("block_placed", def.id, 1);
   return chk;
 }
@@ -121,7 +121,7 @@ export function setBuild(g: Game, item: string): void {
     s.mode = "playing";
     if (s.open) s.open.menu = null;
   }
-  g.hint("build_mode", "Press {attack} to place a block and {secondary} to remove one. Press {build} to stop building.");
+  g.hint("build_mode", "Place with {attack}, take blocks down with {secondary}. {build} leaves build mode.");
 }
 
 function heldBlockItems(g: Game): string[] {

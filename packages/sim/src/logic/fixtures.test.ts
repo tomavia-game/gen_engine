@@ -113,7 +113,7 @@ describe("Emberwake (side)", () => {
     all = talkAt(g, 16.5);
     expect(g.state.player.abilities).toContain("dash");
     expect(all.some((e) => e.t === "ability" && e.ability === "dash")).toBe(true);
-    expect(all.some((e) => e.t === "hint" && e.about === "dash" && e.text === "Press {dash} to dash, also in the air.")).toBe(true);
+    expect(all.some((e) => e.t === "hint" && e.about === "dash" && e.text === "Press {dash} to dash through the air.")).toBe(true);
     all = walkTo(g, () => g.state.areaId === "frozen_stair" && g.state.mode === "playing", 1);
     all = all.concat(run(g, 2));
     expect(main().text).toBe("Find the Beacon Key");

@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { SUITE_IDS, type SuiteId } from "../src/record";
@@ -32,7 +31,7 @@ if (cmd === "pack") {
   for (const run of newest()) for (const it of run.items) if (it.flags?.kind) kindOf.set(it.item, it.flags.kind);
   const refs = suite !== "image-gen" ? undefined : (item: string) => {
     const pool = manifest.assets.filter((a) => a.kind === kindOf.get(item)).sort((a, b) => a.id.localeCompare(b.id));
-    return [0.2, 0.5, 0.8].map((f) => pool[Math.floor(pool.length * f)]).filter((a) => !!a).map((a) => `library/${a!.file}`).filter((f) => existsSync(path.join(REPO, f)));
+    return [0.2, 0.5, 0.8].map((f) => pool[Math.floor(pool.length * f)]).filter((a) => !!a).map((a) => path.join(REPO, "library", a!.file));
   };
   const key = await pack({ suite, runs: newest(), briefs, sampleFile: (p) => path.join(r.samples, p.slice(r.samplesUrl.length + 1)), ...(refs ? { references: refs } : {}), outDir: path.join(out, "packets") });
   await mkdir(path.dirname(keyFile), { recursive: true });

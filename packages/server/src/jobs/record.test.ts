@@ -1,15 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Job } from "@gen/spec";
 import { makeTestServer, pollJob, req } from "../testing";
-import { ENGINE_FAULT, ENGINE_FAULT_REASON } from "../../../pipeline/src/stages/engine-fault";
-import { fakePipeline, type PipelineImpl } from "../pipeline/index";
-import { ENGINE_FAULT_CODE, UNPROVEN_MESSAGE } from "./failure";
+import { UNPROVEN_MESSAGE } from "./failure";
 import { capRecord, failureDetail, RECORD_MAX_BYTES, type StoredBuildRecord } from "./record";
 
-async function run(prompt: string, env: Record<string, string> = {}, overrides: { pipeline?: PipelineImpl } = {}) {
-  const t = makeTestServer({ SHOTS_WAIT_MS: "0", ...env }, overrides);
+async function run(prompt: string, env: Record<string, string> = {}) {
+  const t = makeTestServer({ SHOTS_WAIT_MS: "0", ...env });
   const { job } = (await (await t.handler(req("POST", "/api/jobs", { prompt }))).json()) as { job: Job };
   await t.handler(req("POST", `/api/jobs/${job.id}/start`, {}));
   const end = await pollJob(t.handler, job.id, (j) => j.status === "done" || j.status === "failed");
@@ -93,43 +91,9 @@ describe("the build record (issue #47)", () => {
     expect(Buffer.byteLength(capRecord({ ...rec, changes: [big, big] }))).toBeLessThanOrEqual(RECORD_MAX_BYTES);
   });
 
-  it("a crash of our own test player: the stage, the kind, the sentence, the stack in the record and one log line (issue #293)", async () => {
-    const crash = { stage: "playtest", seed: 7, message: "Cannot read properties of undefined (reading 'maxClimb')", frames: ["at SideNav.canHop (nav-side.ts:251:25)", "at SideNav.edges (nav-side.ts:415:21)"] };
-    const pipeline: PipelineImpl = {
-      ...fakePipeline,
-      runPipeline: async (_input, host) => {
-        await host.progress({ stage: "assets", status: "running", pct: 50 });
-        await host.progress({ stage: "verify", status: "running", pct: 86 });
-        await host.progress({ stage: "repair", status: "running", pct: 88 });
-        throw Object.assign(new Error(ENGINE_FAULT_REASON), {
-          name: "PipelineError",
-          detail: { code: ENGINE_FAULT, reason: ENGINE_FAULT_REASON, stage: "repair", crashes: [crash], issues: ["playtest.bot_error : crashed", "verify.stage_failed : inject threw"] },
-        });
-      },
-    };
-    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      const { end, raw } = await run("a game that breaks the bot", {}, { pipeline });
-      expect(end.failure).toMatchObject({ kind: "engine", stage: "repair", codes: ["playtest.bot_error", "verify.stage_failed"], told: true });
-      expect(end.error).toBe(ENGINE_FAULT_REASON);
-      expect(JSON.stringify(end)).not.toMatch(/maxClimb|nav-side/);
-      const rec = JSON.parse(raw!) as StoredBuildRecord;
-      expect(rec.pipeline?.crashes).toEqual([crash]);
-      const lines = errors.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("engine fault"));
-      expect(lines).toEqual([`[gen/server] job ${end.id} engine fault (failed), 1 crash; first in playtest (seed 7): ${crash.message} ${crash.frames.join(" < ")}`]);
-    } finally {
-      errors.mockRestore();
-    }
-  });
-
-  it("the server knows the engine fault by the pipeline's own code", () => {
-    expect(ENGINE_FAULT_CODE).toBe(ENGINE_FAULT);
-  });
-
   it("reads a failed run's detail without trusting its shape", () => {
     expect(failureDetail(new Error("x"))).toBeUndefined();
     expect(failureDetail({ detail: "text" })).toBeUndefined();
     expect(failureDetail({ detail: { notes: ["a", 3], issues: "no" } })).toEqual({ notes: ["a"] });
-    expect(failureDetail({ detail: { notes: ["a"], crashes: [{ message: 3 }, null] } })).toEqual({ notes: ["a"] });
   });
 });

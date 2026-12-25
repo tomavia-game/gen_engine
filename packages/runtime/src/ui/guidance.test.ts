@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { Flag, type QuestView, type SimEvent, type SimState } from "@gen/spec";
 import { controlWord, parseTokens, plainText } from "./tokens";
-import { dodge, formatDistance, hitOf, labelText, nearFade, placeWaypoint } from "./waypoint";
+import { dodge, formatDistance, nearFade, placeWaypoint } from "./waypoint";
 import { BRIEFING_MS, LANES, Notices } from "./notices";
 import { activeQuests, goalText, nextStep, questLine, waypointTarget } from "./objectives";
 import { interactTarget } from "./labels";
@@ -98,32 +98,6 @@ describe("waypoint geometry", () => {
     const out = dodge({ x: 760, y: 150 }, { left: 200, right: 20, up: 20, down: 20 }, [tracker], { left: 40, top: 40, right: 760, bottom: 560 }, 6);
     expect(out.x).toBe(760);
     expect(out.y).toBe(250 + 6 + 20);
-  });
-
-  it("finds a way past widgets that send it back and forth", () => {
-    const menu = { left: 380, top: 4, right: 560, bottom: 40 };
-    const money = { left: 500, top: 44, right: 560, bottom: 58 };
-    const weapon = { left: 480, top: 60, right: 560, bottom: 110 };
-    const buttons = { left: 360, top: 124, right: 560, bottom: 210 };
-    const ext = { left: 90, right: 18, up: 18, down: 18 };
-    const widgets = [menu, money, weapon, buttons];
-    const out = dodge({ x: 540, y: 26 }, ext, widgets, { left: 26, top: 26, right: 542, bottom: 294 }, 6);
-    for (const r of widgets) {
-      expect(out.x + ext.right <= r.left || out.x - ext.left >= r.right || out.y + ext.down <= r.top || out.y - ext.up >= r.bottom).toBe(true);
-    }
-  });
-
-  it("tells when the name over a target sits under a card, and lets the pin alone", () => {
-    const card = { left: 20, top: 20, right: 270, bottom: 60 };
-    const name = { left: 40, right: 40, up: 70, down: -50 };
-    expect(hitOf({ x: 250, y: 110 }, name, [card])).toBe(card);
-    expect(hitOf({ x: 250, y: 135 }, name, [card])).toBeUndefined();
-    expect(hitOf({ x: 320, y: 110 }, name, [card])).toBeUndefined();
-  });
-
-  it("a target's name starts with a capital", () => {
-    expect(labelText("the way to Beacon Summit")).toBe("The way to Beacon Summit");
-    expect(labelText("Fen")).toBe("Fen");
   });
 
   it("leaves an arrow alone when nothing is in the way", () => {

@@ -40,8 +40,6 @@ export interface Config {
   telemetryMaxAutoSessionsPerGamePerDay: number;
   telemetryMaxSessionsPerSenderPerGamePerDay: number;
   telemetryMaxAutoSessionsPerSenderPerGamePerDay: number;
-  telemetryMaxProbeSessionsPerGamePerDay: number;
-  telemetryMaxProbeSessionsPerSenderPerGamePerDay: number;
   telemetrySalt?: string;
 
   env: Record<string, string | undefined>;
@@ -115,10 +113,8 @@ export function loadConfig(env: Env = process.env): Config {
     telemetryMaxBatchesPerGamePerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY", 6_000),
     telemetryMaxSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY", 300),
     telemetryMaxAutoSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY", 200),
-    telemetryMaxSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 20),
+    telemetryMaxSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 2),
     telemetryMaxAutoSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 40),
-    telemetryMaxProbeSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_PROBE_SESSIONS_PER_GAME_PER_DAY", 100),
-    telemetryMaxProbeSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_PROBE_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 50),
     telemetrySalt: env.TELEMETRY_SALT?.trim() || undefined,
     env,
   };

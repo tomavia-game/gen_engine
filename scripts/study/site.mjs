@@ -41,13 +41,3 @@ export async function checkpoint(page, response) {
     throw new CheckpointError(`no app on ${page.url()} (title "${title}")`);
   }
 }
-
-export function watchBlockedFiles(page) {
-  let blocked = null;
-  page.on("response", (r) => {
-    if ((r.status() === 403 || r.status() === 429) && /\/_next\//.test(r.url())) blocked ??= { status: r.status(), url: r.url() };
-  });
-  return () => {
-    if (blocked) throw new CheckpointError(`HTTP ${blocked.status} for the app's own file ${blocked.url}`);
-  };
-}

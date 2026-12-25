@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HUD_AUTO_KITS, TEST_PLAYER, TEST_PLAYER_NOTE, type GameBundle, type GameRecord, type Job } from "@gen/spec";
+import { TEST_PLAYER, TEST_PLAYER_NOTE, type GameBundle, type GameRecord, type Job } from "@gen/spec";
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 import { makeTestServer, pollJob, req } from "./testing";
 import { FAILED_MESSAGE } from "./jobs/run";
@@ -30,7 +30,7 @@ describe("full flow", () => {
     expect(started.status).toBe(200);
     const { job: j1 } = await body<{ job: Job }>(started);
     expect(j1.status).toBe("running");
-    expect(j1.answers).toEqual({ view: "top", camera: "chase", difficulty: "standard", length: "standard", features: "interiors,bystanders", hud: "auto", notes: "" });
+    expect(j1.answers).toEqual({ view: "top", camera: "chase", difficulty: "standard", length: "standard", features: "interiors,bystanders", notes: "" });
     const token = j1.editToken!;
     expect(token).toMatch(/^[A-Za-z0-9_-]{20,}$/);
 
@@ -212,44 +212,6 @@ describe("full flow", () => {
     expect((await handler(req("GET", "/api/games?before=soon"))).status).toBe(400);
   });
 
-  it("lists ordinary games alone with variants=0: full pages and every game once when the newest games are variants", async () => {
-    const { handler, deps } = makeTestServer();
-    const record = (id: string, title: string, at: number) => ({ id, title, tagline: "", synopsis: "", view: "side" as const, render: "2d" as const, version: 1, specUrl: "", assetsUrl: "", thumbUrl: "", published: true, createdAt: at, publishedAt: at, editTokenHash: "", jobId: "", draftKey: "", draftAssetsKey: "" });
-    const mark = (key: string) => ({ set: "hud-test", key, label: `Look ${key}`, tag: "HUD", name: "A test set", question: "Which one?" });
-    for (let n = 1; n <= 7; n++) await deps.storage.putGame(record(`plaingame000000${n}`, `G${n}`, 1000 + n));
-    for (let n = 1; n <= 9; n++) await deps.storage.putGame({ ...record(`variantgame0000${n}`, `V${n}`, n === 9 ? 1003.5 : 2000 + n), variant: mark(`A${n}`) });
-
-    const list = async (query: string) => body<{ games: GameRecord[]; next?: number }>(await handler(req("GET", `/api/games?${query}`)));
-    const first = await list("limit=3&variants=0");
-    expect(first.games.map((g) => g.title)).toEqual(["G7", "G6", "G5"]);
-    expect(first.next).toBe(1005);
-
-    const seen: string[] = [];
-    let before: number | undefined;
-    let pages = 0;
-    for (;;) {
-      const page = await list(`limit=3&variants=0${before ? `&before=${before}` : ""}`);
-      expect(page.games.some((g) => g.variant)).toBe(false);
-      seen.push(...page.games.map((g) => g.title));
-      pages++;
-      if (!page.next) break;
-      before = page.next;
-    }
-    expect(seen).toEqual(["G7", "G6", "G5", "G4", "G3", "G2", "G1"]);
-    expect(pages).toBe(3);
-    expect((await list("limit=7&variants=0")).next).toBeUndefined();
-
-    const all = await list("limit=3");
-    expect(all.games.map((g) => g.title)).toEqual(["V8", "V7", "V6"]);
-    expect(all.games[0]!.variant).toMatchObject({ set: "hud-test", key: "A8" });
-    expect((await list("limit=3&variants=1")).games).toEqual(all.games);
-    expect((await list("limit=50")).games).toHaveLength(16);
-    expect((await handler(req("GET", "/api/games?variants=no"))).status).toBe(400);
-
-    const sets = await body<{ sets: { set: string; games: GameRecord[] }[] }>(await handler(req("GET", "/api/variants")));
-    expect(sets.sets.map((s) => [s.set, s.games.length])).toEqual([["hud-test", 9]]);
-  });
-
   it("a failed job makes no game", async () => {
     const { handler, deps } = makeTestServer();
     const orig = console.error;
@@ -266,26 +228,6 @@ describe("full flow", () => {
     } finally {
       console.error = orig;
     }
-  });
-
-  it("the fixture sheet asks how the screen should look, and the answer reaches the spec", async () => {
-    const { handler } = makeTestServer({ SHOTS_WAIT_MS: "50" });
-    const make = async (answers: Record<string, string>) => {
-      const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "a knight climbs a frozen mountain" })));
-      await handler(req("POST", `/api/jobs/${job.id}/start`, { answers }));
-      const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
-      expect(done.status).toBe("done");
-      const { game } = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${done.gameId}`)));
-      return { job, spec: (await body<GameBundle>(await handler(req("GET", pathOf(game.specUrl))))).spec };
-    };
-    const picked = await make({ hud: "pixel" });
-    const q = picked.job.questions!.find((x) => x.id === "hud")!;
-    expect(q).toMatchObject({ kind: "one", group: "World", default: "auto", advanced: true, text: "How should the screen look?" });
-    expect(q.options.map((o) => o.id)).toEqual(["auto", ...HUD_AUTO_KITS]);
-    expect(q.options.every((o) => o.label && o.hint)).toBe(true);
-    expect(picked.spec.meta.hud).toEqual({ kit: "pixel" });
-    expect((await make({})).spec.meta.hud).toBeUndefined();
-    expect((await make({ hud: "auto" })).spec.meta.hud).toBeUndefined();
   });
 
   it("the difficulty answer reaches the spec, the game card and the playtest line", async () => {
@@ -467,9 +409,6 @@ describe("validation and errors", () => {
 
   it("reports health", async () => {
     const { handler } = makeTestServer();
-    expect(await body(await handler(req("GET", "/api/health")))).toEqual({
-      ok: true, storage: "local", pipeline: "fake", telemetry: true,
-      telemetryCounts: { today: expect.objectContaining({ accepted: 0 }), yesterday: expect.objectContaining({ accepted: 0 }) },
-    });
+    expect(await body(await handler(req("GET", "/api/health")))).toEqual({ ok: true, storage: "local", pipeline: "fake", telemetry: true });
   });
 });

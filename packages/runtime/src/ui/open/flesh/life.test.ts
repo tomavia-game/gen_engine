@@ -70,6 +70,7 @@ describe("companion strip and event card", () => {
   it("shows the engine's event text and the time left; only the timer while quiet", () => {
     const event = { kind: "mugging", text: "Someone is being robbed to the north in Harbor Row. Stop the thief.", x: 1, y: 2, timeLeft: 64.2 };
     const html = render(ctx(city, stateWith({ event, companions: [], nearby: null })));
+    expect(html).toContain("Street event");
     expect(html).toContain(event.text);
     expect(html).toContain("1:05");
     const quiet = render(ctx(city, stateWith({ event, companions: [], nearby: null })), true);

@@ -10,8 +10,6 @@ export interface Budget {
   narrativeMs: number;
   textRepairMinMs: number;
   textRepairMs: number;
-  textEditorMinMs: number;
-  textEditorMs: number;
   comprehensionMs: number;
   repairMs: number;
   fullVerifyMs: number;
@@ -35,8 +33,6 @@ export const REGIONAL_BUDGET: Budget = {
   narrativeMs: 50_000,
   textRepairMinMs: 85_000,
   textRepairMs: 40_000,
-  textEditorMinMs: 50_000,
-  textEditorMs: 25_000,
   comprehensionMs: 20_000,
   repairMs: 45_000,
   fullVerifyMs: 30_000,
@@ -58,8 +54,6 @@ export const OPEN_BUDGET: Budget = {
   narrativeMs: 90_000,
   textRepairMinMs: 150_000,
   textRepairMs: 60_000,
-  textEditorMinMs: 125_000,
-  textEditorMs: 60_000,
   comprehensionMs: 30_000,
   repairMs: 60_000,
   fullVerifyMs: 60_000,

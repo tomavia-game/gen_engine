@@ -1,8 +1,6 @@
 import { HUMAN_PASS, HUMAN_WAVES, type Difficulty, type GameSpec, type Issue } from "@gen/spec";
 import type { WaveStat } from "../bot";
-import { enemyCost } from "../hurt";
 import { issue } from "../shared";
-import type { RegionStats } from "../types";
 
 export interface WaveRegionResult {
   region: string;
@@ -37,20 +35,16 @@ export function judgeWaves(waves: readonly WaveStat[], difficulty: Difficulty): 
   return out;
 }
 
-export function easeWaves(spec: GameSpec, r: WaveRegionResult, difficulty: Difficulty, entering: Record<string, number>, floor: number, seen?: RegionStats): Record<string, number> {
+export function easeWaves(spec: GameSpec, r: WaveRegionResult, difficulty: Difficulty, entering: Record<string, number>, floor: number): Record<string, number> {
   const w = HUMAN_WAVES[difficulty];
   const regionFalls = HUMAN_PASS[difficulty].regionFalls;
-  const cost = seen ? enemyCost(seen, []) : undefined;
-  const falls = cost ? Math.min(r.falls, cost.falls) : r.falls;
-  const hpLost = seen?.hurt && cost ? (r.hpLost * (cost.damage + seen.hurt.boss)) / Math.max(1, seen.damage) : r.hpLost;
-  const byFalls = falls > regionFalls ? 1 / (1 + falls - regionFalls) : 1;
-  const byHealth = hpLost > w.hpLost[1] ? w.hpLost[1] / hpLost : 1;
+  const byFalls = r.falls > regionFalls ? 1 / (1 + r.falls - regionFalls) : 1;
+  const byHealth = r.hpLost > w.hpLost[1] ? w.hpLost[1] / r.hpLost : 1;
   const mul = Math.max(0.4, Math.min(0.85, byFalls, byHealth));
   const out: Record<string, number> = {};
-  if (byFalls === 1 && byHealth === 1) return out;
   const reg = spec.regions.find((x) => x.id === r.region);
   const summons = new Set(reg?.boss ? (spec.bosses.find((b) => b.id === reg.boss)?.phases ?? []).flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean) : []);
-  for (const e of (reg?.enemies ?? []).filter((x) => !summons.has(x.enemy) && (!cost || !seen?.hurt || cost.hurt.has(x.enemy)))) {
+  for (const e of (reg?.enemies ?? []).filter((x) => !summons.has(x.enemy))) {
     const k = `${e.enemy}.damage`;
     const was = entering[k] ?? 1;
     out[k] = r2(Math.min(was, Math.max(floor, was * mul)));

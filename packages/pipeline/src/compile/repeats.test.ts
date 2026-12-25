@@ -37,12 +37,4 @@ describe("a giver's repeat line follows the quest (#138)", () => {
     expect(log.length).toBeGreaterThan(0);
     expect(errors(parseSpec(s)).filter((c) => !before.includes(c))).toEqual([]);
   });
-
-  it("compiling a game that already has them adds none twice", () => {
-    const s = heron();
-    followingRepeats(s, () => {});
-    const once = structuredClone(s.dialogues);
-    followingRepeats(s, () => {});
-    expect(s.dialogues).toEqual(once);
-  });
 });

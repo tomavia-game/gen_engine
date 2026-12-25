@@ -46,7 +46,7 @@ const taxi: JobKindImpl = {
     if (s.phase === "pickup") {
       const fare = liveEntity(g, s.ent);
       if (s.entKind === "ped" && (!fare || !fare.alive)) {
-        if (fare && !fare.alive) return endJob(g, "failed", "your passenger was hurt.");
+        if (fare && !fare.alive) return endJob(g, "failed", "the fare was hurt.");
         return findFare(g, run);
       }
       if (fare) holdFare(fare, s.x, s.y);
@@ -56,13 +56,13 @@ const taxi: JobKindImpl = {
       if (!dest) return findFare(g, run);
       stepTo(g, run, "ride", dest, true, job);
       const go = rideWords(g, job.vehicle).go;
-      g.emit({ t: "job", job: job.id, state: "step", pay: 0, text: `You have a passenger. ${capital(go)} to ${dest.label === "the marked door" ? "the marked stop" : dest.label}.` });
+      g.emit({ t: "job", job: job.id, state: "step", pay: 0, text: `Fare on board: ${dest.label === "the marked door" ? `${go} to the marked stop` : `${go} to ${dest.label}`}.` });
       return;
     }
     if (s.phase === "ride") {
-      if (s.limit >= 0 && s.t > s.limit) return endJob(g, "failed", "your passenger got out because you took too long.");
+      if (s.limit >= 0 && s.t > s.limit) return endJob(g, "failed", "the fare ran out of patience.");
       if (!arrived(g, run)) return;
-      completeStep(g, job, run, "You dropped off your passenger.");
+      completeStep(g, job, run, "Fare delivered.");
       findFare(g, run);
     }
   },
@@ -117,7 +117,7 @@ const courier: JobKindImpl = {
     if (s.phase === "load") {
       if (!arrived(g, run)) return;
       run.carried = JOBS.courierLoad;
-      g.emit({ t: "job", job: job.id, state: "step", pay: 0, text: `${JOBS.courierLoad} ${parcels(g, job, JOBS.courierLoad)} picked up.` });
+      g.emit({ t: "job", job: job.id, state: "step", pay: 0, text: `${JOBS.courierLoad} ${parcels(g, job, JOBS.courierLoad)} loaded.` });
       return nextDoor(g, job, run);
     }
     if (s.phase === "deliver") {
@@ -214,7 +214,7 @@ function huntKind(far: boolean): JobKindImpl {
         s.y = Math.round(e.y * 100) / 100;
         return;
       }
-      completeStep(g, job, run, far ? `You defeated ${s.label} and collected the bounty.` : `You stopped ${s.label}.`);
+      completeStep(g, job, run, far ? `Bounty collected: ${s.label} is down.` : `${capital(s.label)} stopped.`);
       s.ent = 0;
       s.entKind = "";
       place(g, run, job);
@@ -244,8 +244,8 @@ const rampage: JobKindImpl = {
   tick(g, job, run) {
     const s = run.step;
     const n = felled(g, job.faction);
-    for (let i = 0; i < n; i++) completeStep(g, job, run, `You have defeated ${run.done + 1} of ${s.label}.`);
-    if (s.t > s.limit) return endJob(g, "done", `Time is up. You defeated ${run.done}.`);
+    for (let i = 0; i < n; i++) completeStep(g, job, run, `${capital(s.label)}: ${run.done + 1} down.`);
+    if (s.t > s.limit) return endJob(g, "done", `Time is up: ${run.done} down.`);
     run.ents = run.ents.filter((id) => liveEntity(g, id)?.alive);
     const members = g.spec.factions?.find((f) => f.id === job.faction)?.members ?? [];
     if (members.length && run.ents.length < JOBS.rampageAlive && g.d.state.tick % 30 === 0) {

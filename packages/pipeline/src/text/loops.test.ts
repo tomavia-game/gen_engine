@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { SIM_ROOM_CLEARED, parseSpec, type GameSpec } from "@gen/spec";
 import { draftPromiseSentences, plainTextIssues, runPromiseSentences } from "@gen/verify";
 import { enforcePlainText } from "./templates";
-import { RUN_LINE, RUN_TRUTH, loopLines, timeLimitLine } from "./loops";
+import { RUN_LINE, RUN_TRUTH, loopLines } from "./loops";
 import { ROOM_UPGRADE_RULE_ID } from "../compile/rooms";
 
 const DIR = path.join(__dirname, "../../../../docs/study/2026-12-16/data/paper-fox");
@@ -85,23 +85,3 @@ describe("a game that offers the choice after every cleared room (#221)", () => 
   });
 });
 
-describe("a deadline the prompt names (#294)", () => {
-  const rooftop = (JSON.parse(readFileSync(path.join(__dirname, "../../../../docs/study/2026-12-23/data/rooftop-post/config.json"), "utf8")) as { prompt: string }).prompt;
-  const LINE = 'You wrote "before the post office closes", but the game has no time limit.';
-
-  it("is said when the shipped game has no time limit", () => {
-    const s = foxFold();
-    expect(loopLines(rooftop, s, s)).toContain(LINE);
-    expect(timeLimitLine("Race against the clock to the tower.", s)).toBe('You wrote "against the clock", but the game has no time limit.');
-  });
-
-  it("is not said when the game has one, or none was asked for", () => {
-    const s = foxFold();
-    s.lose.timeLimit = 300;
-    expect(timeLimitLine(rooftop, s)).toBe("");
-    const t = foxFold();
-    t.quests[0]!.stages[0]!.timer = 2;
-    expect(timeLimitLine(rooftop, t)).toBe("");
-    for (const ok of ["A calm garden game with no time limit.", "Barricade the house before each night.", "Climb past the clock face.", "Move the cargo before the port authority closes in.", "Learn to swim before the last island."]) expect(timeLimitLine(ok, foxFold()), ok).toBe("");
-  });
-});

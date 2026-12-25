@@ -110,7 +110,7 @@ export const CONTROL_ACTIONS: readonly ControlAction[] = [
   act("craft", "Crafting or bag", "intent", "menus", OPEN, OPEN, BOTH, EVERY),
   act("inventory", "Bag", "intent", "menus", OPEN, [], BOTH, EVERY),
   act("build", "Build mode", "intent", "menus", OPEN, OPEN, BOTH, EVERY),
-  act("help", "Help", "system", "menus", ALL, [], KEYS, EVERY),
+  act("help", "What now?", "system", "menus", ALL, [], KEYS, EVERY),
   act("pause", "Pause", "system", "menus", ALL, [], KEYS, EVERY),
 
   act("view", "Change the camera", "intent", "camera", OPEN, [], BOTH, EVERY),
@@ -265,7 +265,7 @@ const KEY_LABELS: Record<string, string> = {
   Backquote: "`", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Semicolon: ";", Quote: "'",
   Comma: ",", Period: ".", Slash: "/", Backspace: "Backspace", Delete: "Delete", Insert: "Insert", Home: "Home", End: "End",
   PageUp: "Page Up", PageDown: "Page Down", NumpadAdd: "Num +", NumpadSubtract: "Num -", NumpadMultiply: "Num *", NumpadDivide: "Num /",
-  NumpadDecimal: "Num .", Mouse0: "Left mouse", Mouse1: "Middle mouse", Mouse2: "Right mouse",
+  NumpadDecimal: "Num .", Mouse0: "LMB", Mouse1: "MMB", Mouse2: "RMB",
 };
 const PAD_LABELS: Record<string, string> = { Up: "D-Up", Down: "D-Down", Left: "D-Left", Right: "D-Right" };
 
@@ -374,7 +374,7 @@ export function controlIssues(kind: ControlKind, controls: ControlsSpec | null |
         if (!validInput(device, input)) {
           issues.push({ code: "bad_input", device, action: id, input, message: `"${input.slice(0, 16)}" is not a key or button that can be used.` });
         } else if (isMouse(input) && a.type !== "button") {
-          issues.push({ code: "bad_input", device, action: id, input, message: `${a.name} cannot be on a mouse button. Choose a key.` });
+          issues.push({ code: "bad_input", device, action: id, input, message: `${a.name} needs a key, not a mouse button.` });
         } else if (reservedInput(kind, device, input) && !defaults[id]!.includes(input)) {
           issues.push({ code: "reserved", device, action: id, input, message: `${inputLabel(device, input)} is kept for the menus and cannot be ${a.name}.` });
         } else if (device === "gamepad" && kind === "open" && (input === "LT" || input === "RT") && !defaults[id]!.includes(input)) {
@@ -493,11 +493,11 @@ export interface ControlPreset {
 }
 
 export const CONTROL_PRESETS: readonly ControlPreset[] = [
-  { id: "wasd", device: "keyboard", name: "WASD", hint: "Move with W, A, S and D or the arrow keys. This is the usual layout." },
-  { id: "arrows", device: "keyboard", name: "Arrow keys", hint: "Move with the arrow keys and attack with A, S and D." },
-  { id: "left_handed", device: "keyboard", name: "Left-handed", hint: "Move with I, J, K and L and attack with F, D and S." },
-  { id: "pad_standard", device: "gamepad", name: "Standard", hint: "This is the usual controller layout." },
-  { id: "pad_swapped", device: "gamepad", name: "Swapped face buttons", hint: "A and B swap places, and so do X and Y." },
+  { id: "wasd", device: "keyboard", name: "WASD", hint: "Move with W A S D or the arrows. The usual layout." },
+  { id: "arrows", device: "keyboard", name: "Arrow keys", hint: "Move with the arrows; attacks on A, S and D." },
+  { id: "left_handed", device: "keyboard", name: "Left-handed", hint: "Move with I J K L; actions under the left hand, mouse on the left." },
+  { id: "pad_standard", device: "gamepad", name: "Standard", hint: "The usual controller layout." },
+  { id: "pad_swapped", device: "gamepad", name: "Swapped face buttons", hint: "A and B change places, and X and Y." },
 ];
 
 export function presetControls(id: string, kind: ControlKind): ControlsSpec {

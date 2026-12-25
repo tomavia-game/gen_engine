@@ -62,10 +62,10 @@ export function PublishDialog({
         <h2 id="publish-h">Publish “{game.title}”?</h2>
         <div id="publish-d" className={styles.dialogText}>
           <p>
-            Right now only this browser can open the game. <strong>If you publish it, anyone with the link can play it</strong>,
-            and it is listed in the gallery.
+            Right now only this browser can open the game. <strong>Publishing makes the link public</strong>: anyone who has it can play,
+            no account needed, and the game may appear in the gallery.
           </p>
-          <p>When you send the link to someone, they see the title picture with it.</p>
+          <p>Its title card becomes the picture people see when the link is shared.</p>
         </div>
         {error ? (
           <p role="alert" className={styles.dialogError}>

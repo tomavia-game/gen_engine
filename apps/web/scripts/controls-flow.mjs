@@ -353,7 +353,7 @@ try {
     const t = await rowText(page, "special");
     assert(s === "The usual controls", `summary "${s}", Special row "${t}"`);
     assert(tab === "true", "the Controller tab did not open");
-    assert(!/Left mouse/.test(t), `Special row "${t}"`);
+    assert(!/LMB/.test(t), `Special row "${t}"`);
     return `Special row "${t.trim()}"`;
   });
 
@@ -376,7 +376,7 @@ try {
     lines.push(await captureOnSheet(page, "jump", 0, "KeyZ"));
     assert(lines[0] === "Jump is now Z.", `status "${lines[0]}"`);
     lines.push(await captureOnSheet(page, "attack", 0, "KeyX"));
-    assert(lines[1] === "Attack is now X and Left mouse.", `status "${lines[1]}"`);
+    assert(lines[1] === "Attack is now X and LMB.", `status "${lines[1]}"`);
     const s = await sheetSummary(page);
     assert(s === "WASD, 2 changes", `summary "${s}"`);
     await page.locator("[data-testid=controls-row-attack]").scrollIntoViewIfNeeded();

@@ -36,7 +36,6 @@ export interface GameInput extends InputSource {
   setBuilding(on: boolean): void;
   setPromptContext(ctx: PromptContext): void;
   readonly sneaking: boolean;
-  clearSneak?(): void;
   takeIntent(): OpenIntent | null;
   controls(): RawControls;
   readonly pointer: Vec | null;
@@ -336,7 +335,6 @@ export function createDomInput(options: DomInputOptions): GameInput {
     get sneaking() {
       return core.sneaking;
     },
-    clearSneak: () => core.clearSneak(),
     takeIntent: () => core.takeIntent(),
     controls: () => core.controls(),
     touch,

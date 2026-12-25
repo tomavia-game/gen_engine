@@ -62,9 +62,6 @@ const BODY_THINGS = new Set(["cloud", "plant", "nest", "turret", "pipe", "golem"
 
 const HOLDERS = new Set(["ammo", "box", "bag", "crate", "parcel", "pot"]);
 
-const CONTAINERS = new Set(["box", "bag", "crate", "parcel", "pot"]);
-const CONTENTS = new Set(["food", "drink", "money", "ammo"]);
-
 const COLLECTIVE = new Set(["cloud", "swarm", "flock", "pile", "stack", "heap", "string", "bundle", "pair", "bunch", "mass", "group", "cluster", "handful", "roll",
   "box", "pack", "packet", "bag", "pouch", "case", "sack", "carton", "tin", "crate"]);
 
@@ -158,7 +155,6 @@ export function kindOf(need: SlotNeed): Kind | undefined {
     }
     if (of === PEOPLE_OF) for (const t of [...toks(first), ...toks(need.name ?? "")]) if (PEOPLE_OF.has(stem(t))) groups.add(PEOPLE_OF.get(stem(t))!);
   }
-  if (head === "item" && need.prefer[0] === "key" && heads.has(stem("card"))) groups.add("key");
   const titles = (head === "npc" || head === "player") && need.name ? toks(need.name).map(stem).filter((t) => TRADE_TITLES.has(t)) : [];
   const trades = new Set<string>();
   if (head === "player" || head === "npc" || head === "ped") for (const t of toks(first)) if (PEOPLE_OF.has(stem(t))) trades.add(PEOPLE_OF.get(stem(t))!);
@@ -193,10 +189,9 @@ function wordsOf(a: Asset) {
   const name = new Set(nameToks);
   const last = nameToks[nameToks.length - 1] ?? "";
   const headGroup = THING_OF.get(last) ?? (namesFigure(last) ? "figure" : undefined);
-  const contents = new Set(a.kind === "item" && CONTAINERS.has(headGroup ?? "") ? nameToks.slice(0, -1).filter((t) => CONTENTS.has(THING_OF.get(t) ?? "")) : []);
-  const modifiers = new Set(headGroup ? nameToks.slice(0, -1).filter((t) => THING_OF.has(t) && THING_OF.get(t) !== headGroup && !contents.has(t)) : []);
+  const modifiers = new Set(headGroup ? nameToks.slice(0, -1).filter((t) => THING_OF.has(t) && THING_OF.get(t) !== headGroup) : []);
   const words = [...nameToks, ...a.tags.flatMap(toks), ...a.roles.flatMap(toks)].map(stem).filter((t) => !modifiers.has(t));
-  const all = new Set(headGroup && HOLDERS.has(headGroup) ? words.filter((t) => !THING_OF.has(t) || THING_OF.get(t) === headGroup || contents.has(t)) : words);
+  const all = new Set(headGroup && HOLDERS.has(headGroup) ? words.filter((t) => !THING_OF.has(t) || THING_OF.get(t) === headGroup) : words);
   const out = { all, name };
   assetWords.set(a, out);
   return out;

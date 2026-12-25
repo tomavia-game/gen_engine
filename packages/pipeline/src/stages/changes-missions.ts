@@ -109,23 +109,6 @@ function align(spec: GameSpec, before: QuestStage[], after: QuestStage[]): [numb
   return out;
 }
 
-const SMALL = new Set(["the", "a", "an", "of", "at", "in", "on", "to", "and", "with", "your", "for", "from", "near", "by", "it", "its"]);
-const wordsOf = (t: string) => new Set(t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !SMALL.has(w)).map((w) => w.replace(/s$/, "")));
-const AT_A_THING = new Set(["activate", "reach", "discover"]);
-
-function sameStep(spec: GameSpec, b: QuestStage, a: QuestStage): boolean {
-  const [x, y] = [b.objective, a.objective];
-  if (x.type === "talk" && y.type === "choice") {
-    const who = spec.npcs.find((n) => n.id === x.ref);
-    const talk = spec.dialogues.find((d) => d.id === who?.dialogue);
-    return !!talk?.nodes.some((n) => n.choices.some((c) => c.do.some((d) => d.do === "set_flag" && d.ref === y.ref)));
-  }
-  if (!AT_A_THING.has(x.type) || x.type !== y.type) return false;
-  const [was, is] = [wordsOf(b.text), wordsOf(a.text)];
-  const shared = [...was].filter((w) => is.has(w)).length;
-  return shared >= 3 && shared >= 0.6 * Math.min(was.size, is.size);
-}
-
 function couldNot(nm: Names, o: Objective): string {
   switch (o.type) {
     case "chase": {
@@ -223,7 +206,7 @@ export interface MissionLines {
   counts: string[];
 }
 
-function questLines(authored: GameSpec, spec: GameSpec, nm: Names, before: Quest, after: Quest, out: MissionLines): void {
+function questLines(authored: GameSpec, nm: Names, before: Quest, after: Quest, out: MissionLines): void {
   const only = before.stages.length === 1 && after.stages.length === 1 ? after.stages[0]!.objective : undefined;
   if (only && only.type === "talk" && only.ref === after.mission?.giver && before.stages[0]!.objective.type !== "talk") {
     out.steps.push(`${cap(stepNoun(nm, before.stages[0]!))} in ${quoted(after)} became a talk with ${nm.person(only.ref) || "the person who gives the mission"}: it was already done the moment the mission began.`);
@@ -231,12 +214,6 @@ function questLines(authored: GameSpec, spec: GameSpec, nm: Names, before: Quest
   }
   const pairs = align(authored, before.stages, after.stages);
   const kept = new Set(pairs.map(([i]) => i));
-  const taken = new Set(pairs.map(([, j]) => j));
-  before.stages.forEach((b, i) => {
-    if (kept.has(i)) return;
-    const j = after.stages.findIndex((a, k) => !taken.has(k) && sameStep(spec, b, a));
-    if (j >= 0) (kept.add(i), taken.add(j));
-  });
   const title = quoted(after);
   for (const [i, j] of pairs) {
     const b = before.stages[i]!;
@@ -312,7 +289,7 @@ export function missionLines(authored: GameSpec, spec: GameSpec): MissionLines {
   const order = [...spec.quests].sort((a, b) => Number(b.mission?.kind === "finale") - Number(a.mission?.kind === "finale"));
   for (const q of order) {
     const before = authored.quests.find((x) => x.id === q.id);
-    if (before && q.mission) questLines(authored, spec, nm, before, q, out);
+    if (before && q.mission) questLines(authored, nm, before, q, out);
   }
   toolLines(authored, spec, nm, out);
   return out;

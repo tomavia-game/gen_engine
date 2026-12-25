@@ -21,11 +21,11 @@ export function ResumeBanner() {
     <aside className={styles.banner} aria-label="Game in progress">
       <span className={styles.dot} aria-hidden="true" />
       <p className={styles.text}>
-        <strong>We are still making your game:</strong> <em>“{short}”</em>
+        <strong>Still in the workshop:</strong> <em>“{short}”</em>
       </p>
       <div className={styles.actions}>
         <Link href={`/make/${encodeURIComponent(entry.id)}`} className="btn btn-brass">
-          Go to it
+          Return to it
         </Link>
         <button
           type="button"

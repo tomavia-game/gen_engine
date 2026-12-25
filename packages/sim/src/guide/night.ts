@@ -23,7 +23,7 @@ export function nightGuide(g: Game, step: GuideView | null): GuideView | null {
       if (!light) return null;
       return {
         instruction: `Place ${indefinite(light.name)} here and stay in its light until morning.`,
-        reason: night ? "It is night, and enemies are coming out." : "Night is coming, and enemies come out then.",
+        reason: night ? "It is night, and the dark is dangerous." : "Night is coming, and the dark is dangerous.",
         target: null, after,
       };
     }
@@ -31,7 +31,7 @@ export function nightGuide(g: Game, step: GuideView | null): GuideView | null {
     if (s.bed !== undefined) target.entity = s.bed;
     const view: GuideView = {
       instruction: night ? `It is night. Go back to ${s.label}.` : `Go back to ${s.label} before dark.`,
-      reason: night ? "Enemies come out at night. Shelter or light protects you." : `Night falls in about ${untilNight(g)}, and enemies come out then.`,
+      reason: night ? "The dark is dangerous: shelter and light keep you safe." : `Night falls in about ${untilNight(g)}, and the dark is dangerous.`,
       target, after,
     };
     if (light) view.how = `Or place ${indefinite(light.name)} where you stand and stay in its light.`;

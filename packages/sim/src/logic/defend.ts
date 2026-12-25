@@ -95,7 +95,7 @@ export function defendFalls(g: Game, t: Entity): boolean {
     e.x += e.x < t.x ? -3 : 3;
   }
   const name = capitalize(definite(g.spec.objects.find((x) => x.id === t.ref)?.name || "target"));
-  g.emit({ t: "toast", text: `${name} was destroyed. Defend it again.` });
+  g.emit({ t: "toast", text: `${name} fell. Defend it again: keep enemies off it until the time is up.` });
   g.d.guideDirty = true;
   return true;
 }

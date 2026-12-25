@@ -47,11 +47,11 @@ export function ResultsTable({ entries, metrics, best, caption, unranked, suiteM
                       </>
                     ) : notesFor?.has(e.subject.id) ? (
                       <a href="#run-notes" className={styles.notReported} title="This run does not report this measure; the notes on the runs below say more">
-                        not reported, see notes
+                        — not reported, see notes
                       </a>
                     ) : (
                       <span className={styles.notReported} title="This run does not report this measure">
-                        not reported
+                        — not reported
                       </span>
                     )}
                   </td>
@@ -111,7 +111,7 @@ export function FlagTableView({ table, subjects, itemLabel }: { table: FlagTable
                         {cell.reps.length > 1 && cell.reps.some((r) => r.value === undefined) ? <span className={styles.cellSpread}>set in {flagCount(cell)} repetitions</span> : null}
                       </>
                     ) : (
-                      <span className={styles.notReported}>not set</span>
+                      <span className={styles.notReported}>— not set</span>
                     )}
                   </td>
                 );

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GEN_PEOPLE_SEEN, GEN_ROOM_PEOPLE, parseSpec, PROPERTY, type GameSpec, type Issue } from "@gen/spec";
+import { parseSpec, PROPERTY, type GameSpec, type Issue } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld } from "@gen/worldgen";
 import { CODES } from "../codes";
@@ -35,39 +35,6 @@ function beaconGate(n: number): GameSpec {
   s.objects[0]!.gate = { kind: "items", ref: "beacon_key", n };
   return s;
 }
-
-describe("world stage: people the player must find (#316)", () => {
-  const ronin = () => parseSpec((JSON.parse(readFileSync(join(examples, "../../../docs/study/2026-12-23/bundles/ronin-bridge.json"), "utf8")) as { spec: unknown }).spec);
-  const hiddenIn = (world: ReturnType<typeof buildWorld>, gen?: number) => {
-    const s = ronin();
-    if (gen) s.meta.gen = gen;
-    return note(checkWorldCounts(s, world, { fix: false }).issues).filter((i) => i.code === "world.person_hidden");
-  };
-
-  it("is an error for a game of generator version 3 and silent for a stored one", () => {
-    const published = buildWorld(ronin());
-    const found = hiddenIn(published, GEN_PEOPLE_SEEN);
-    for (const name of ["Fumi", "Tomoe", "Jiro"]) expect(found.some((i) => i.message.includes(name)), name).toBe(true);
-    expect(found.every((i) => i.severity === "error")).toBe(true);
-    expect(hiddenIn(published)).toEqual([]);
-  });
-
-  it("finds nobody hidden in the same game built at version 3", () => {
-    const s = ronin();
-    s.meta.gen = GEN_PEOPLE_SEEN;
-    expect(hiddenIn(buildWorld(s), GEN_PEOPLE_SEEN)).toEqual([]);
-  });
-
-  it("is an error for a person hidden in a room of an open world from GEN_ROOM_PEOPLE on (#327)", () => {
-    const s = parseSpec((JSON.parse(readFileSync(join(examples, "../../../docs/study/2026-12-14/bundles/ringside-couriers.json"), "utf8")) as { spec: unknown }).spec);
-    const published = buildWorld(s);
-    const found = () => note(checkWorldCounts(s, published, { fix: false }).issues).filter((i) => i.code === "world.person_hidden");
-    expect(found()).toEqual([]);
-    s.meta.gen = GEN_ROOM_PEOPLE;
-    expect(found().map((i) => i.severity)).toEqual(["error"]);
-    expect(found()[0]!.message).toContain("int_pims_garage");
-  });
-});
 
 describe("world stage: count logic on controlled specs", () => {
   it("too few copies for a gate: a small shortfall is lowered, a large one is an error (and static agrees)", () => {
@@ -134,7 +101,6 @@ describe("world stage: count logic on controlled specs", () => {
 
   it("a repeatable drop satisfies any count", () => {
     const s = fixture("top_lanternfox");
-    Object.assign(s.enemies.find((e) => e.id === "marsh_slime")!, { archetype: "spawner", minion: "reed_stalker" });
     s.quests.push(make.quest({ id: "hoard", title: "Hoard", auto: true, stages: [{ text: "Gather glim", objective: { type: "collect", ref: "glim", n: 500 } }] }));
     s.objects[0]!.gate = { kind: "items", ref: "glim", n: 300 };
     s.regions[1]!.connections[1]!.gate = { kind: "items", ref: "glim", n: 300 };
@@ -155,11 +121,8 @@ describe("world stage: count logic on controlled specs", () => {
     expect(peak).toBeLessThan(20);
     const shop = codes(r.issues, "world.shop_unaffordable");
     expect(shop.map((i) => i.path)).toEqual(["npcs[1].shop[1].price"]);
-    expect(r.spec.npcs[1]!.shop.map((e) => e.price)).toEqual([5, Math.floor(r.counts.usual.get("glim")!)]);
     expect(shop[0]!.message).toContain(`flare_kit for 20 glim, but the player never holds more than ${peak} glim`);
-    const nest = fixture("top_lanternfox");
-    Object.assign(nest.enemies.find((e) => e.id === "marsh_slime")!, { archetype: "spawner", minion: "reed_stalker" });
-    expect(codes(worldCheck(nest).issues, "world.shop_unaffordable")).toEqual([]);
+    expect(codes(worldCheck(fixture("top_lanternfox")).issues, "world.shop_unaffordable")).toEqual([]);
   });
 
   it("an open world counts mission rewards, herd produce and side jobs as money (#115)", () => {
@@ -261,8 +224,7 @@ describe("world stage: count logic on controlled specs", () => {
   for (const name of ["side_emberwake", "top_lanternfox"]) {
     it(`fixture ${name} has no world issues`, () => {
       const r = worldCheck(FIXTURES[name]!);
-      const known = name === "top_lanternfox" ? ["world.shop_unaffordable:npcs[1].shop[1].price:true"] : [];
-      expect(r.issues.map((i) => `${i.code}:${i.path}:${i.fixed}`), describeIssues(r.issues)).toEqual(known);
+      expect(r.issues, describeIssues(r.issues)).toEqual([]);
       expect(r.counts.entered.size).toBe(3);
     });
   }
@@ -277,28 +239,6 @@ describe("world stage: count logic on controlled specs", () => {
     const sparse = codes(r.issues, "world.sparse_region");
     expect(sparse.map((i) => [i.path, i.severity]), describeIssues(r.issues)).toEqual([[`regions[${s.regions.findIndex((x) => x.id === "marsh_road")}]`, "warn"]]);
     expect(sparse[0]!.message).toMatch(/marsh_road holds 1 enemy in \d+ walkable tiles/);
-  });
-
-  it("a key item lying twice, an item sealed from an unarmed hero and a fight's place outside the fight are warnings on a stored game, errors at version 3 (#307, #299, #328)", () => {
-    for (const [slug, code] of [["museum-night", "world.item_doubled"], ["pharaoh-tiles", "world.item_sealed"], ["white-cell", "world.fight_place_outside"]] as const) {
-      const bundle = join(dirname(fileURLToPath(import.meta.url)), "../../../../docs/study/2026-12-23/bundles", `${slug}.json`);
-      const s = parseSpec(JSON.parse(readFileSync(bundle, "utf8")).spec);
-      const world = buildWorld({ ...s, meta: { ...s.meta, gen: undefined } });
-      const severity = (gen?: number) => new Set(codes(note(checkWorldCounts({ ...s, meta: { ...s.meta, gen } }, world, { fix: false }).issues), code).map((i) => i.severity));
-      expect(severity(), slug).toEqual(new Set(["warn"]));
-      expect(severity(3), slug).toEqual(new Set(["error"]));
-    }
-  });
-
-  it("a payer behind a door that needs its payment is an error at version 3 (#307)", () => {
-    const bundle = join(dirname(fileURLToPath(import.meta.url)), "../../../../docs/study/2026-12-23/bundles/rooftop-post.json");
-    const s = parseSpec(JSON.parse(readFileSync(bundle, "utf8")).spec);
-    for (const r of s.regions) r.beats = r.beats.filter((b) => b.ref !== "sail_jacket");
-    s.objects.push({ ...structuredClone(s.objects.find((o) => o.id === "door_market")!), id: "door_lanes", region: "laundry_lanes", gate: { kind: "ability", ref: "glide", n: 1 } });
-    const beats = s.regions.find((r) => r.id === "laundry_lanes")!.beats;
-    beats.splice(beats.findIndex((b) => b.ref === "washline_mailbox"), 0, { beat: "key_door", ref: "door_lanes" });
-    const found = codes(note(checkWorldCounts(s, buildWorld(s), { fix: false }).issues), "world.payer_behind_payment");
-    expect(found.map((i) => i.severity)).toEqual(["error"]);
   });
 
   it("covers every world code", () => {

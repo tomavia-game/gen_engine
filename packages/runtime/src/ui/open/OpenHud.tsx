@@ -4,6 +4,7 @@ import { useHud } from "../context";
 import { Icon } from "../icons";
 import { TokenText } from "../TokenText";
 import { formatTime } from "../labels";
+import { nextStep, questLine } from "../objectives";
 import { formatDistance } from "../waypoint";
 import { UI_ATTR } from "../../input/dom";
 import { Minimap, type RouteInfo } from "./Minimap";
@@ -19,7 +20,6 @@ import { ammoLine, ammoWords } from "./ammo";
 import { touchLayout } from "../../input/touch";
 import { FleshHud } from "./flesh";
 import { StepExtras } from "./flesh/ClarityHud";
-import { useScreen } from "../screenText";
 
 const uiAttr = { [UI_ATTR]: "" };
 
@@ -121,7 +121,7 @@ function MenuButtons(): ReactElement {
   return (
     <div className="gx-ow-mbtns">
       {btn("map", "map", "Map")}
-      {btn("bag", hasBag ? "hammer" : "bag", hasBag ? "Crafting" : "Bag")}
+      {btn("bag", hasBag ? "hammer" : "bag", hasBag ? "Crafting" : "Items")}
       {spec.open?.arsenal && kind === "touch" ? btn("wheel", "wheel", "Weapons") : null}
       {spec.blocks?.some((b) => b.item) ? btn("build", "block", "Build") : null}
     </div>
@@ -162,8 +162,8 @@ function Cluster(): ReactElement {
 }
 
 function MissionCard({ q }: { q: QuestView }): ReactElement {
-  const { spec } = useHud();
-  const t = useScreen().tracker;
+  const { spec, state } = useHud();
+  const step = nextStep(state, q);
   const timer = timerText(q);
   const low = q.timeLeft !== undefined && q.timeLeft >= 0 && q.timeLeft < TIMER_LOW;
   const race = raceText(spec, q);
@@ -172,18 +172,13 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
   const showBar = !race && q.goal > 1;
   return (
     <div className={`gx-chip gx-quest is-main gx-ow-mission kind-${kind}`} role="region" aria-label={`${KIND_LABEL[kind]}: ${q.title}`}>
-      {t?.title ? (
-        <>
-          <div className="gx-ow-mhead">
-            <span className="gx-ow-kind">{KIND_LABEL[kind]}</span>
-            {steps ? <span className="gx-ow-step">{steps}</span> : null}
-          </div>
-          <div className="gx-ow-mtitle gx-display">{q.title}</div>
-        </>
-      ) : null}
-      <div className="gx-quest-text gx-ow-instr">{t?.line}</div>
-      {t && !t.next && t.why ? <div className="gx-next-why">{t.why}</div> : null}
-      {!t?.detour ? <StepExtras count={!race && !showBar} /> : null}
+      <div className="gx-ow-mhead">
+        <span className="gx-ow-kind">{KIND_LABEL[kind]}</span>
+        {steps ? <span className="gx-ow-step">{steps}</span> : null}
+      </div>
+      <div className="gx-ow-mtitle gx-display">{q.title}</div>
+      <div className="gx-quest-text gx-ow-instr">{questLine(q)}</div>
+      {!step?.detour ? <StepExtras guide={state.guide} count={!race && !showBar} /> : null}
       {race ? (
         <div className="gx-quest-prog" aria-label={race}>
           <div className="gx-bar"><div className="gx-bar-fill" style={{ width: `${Math.min(100, (q.progress / Math.max(1, q.goal)) * 100)}%` }} /></div>
@@ -201,17 +196,17 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
           <OwIcon name="timer" />{timer}
         </div>
       ) : null}
-      {t?.fails.length ? (
-        <ul className="gx-ow-fails" aria-label="Mission rules">
-          {t.fails.map((f) => <li key={f}><OwIcon name="warn" />{f}</li>)}
+      {q.fails?.length ? (
+        <ul className="gx-ow-fails" aria-label="The mission fails if you break these">
+          {q.fails.map((f) => <li key={f}><OwIcon name="warn" />{f}</li>)}
         </ul>
       ) : null}
-      {t?.next ? (
+      {step?.detour ? (
         <div className="gx-next">
           <span className="gx-next-k"><Icon name="crit" />Next</span>
-          <span className="gx-next-text">{t.next}</span>
-          {t.why ? <span className="gx-next-why">{t.why}</span> : null}
-          <StepExtras then={false} />
+          <span className="gx-next-text">{step.instruction}</span>
+          {step.reason ? <span className="gx-next-why">{step.reason}</span> : null}
+          <StepExtras guide={state.guide ? { ...state.guide, after: [] } : null} />
         </div>
       ) : null}
     </div>
@@ -222,9 +217,8 @@ function WayOut(): ReactElement | null {
   const { state, world } = useHud();
   const inside = mapView(world, state)?.inside ?? "";
   const t = state.guide?.target;
-  const scr = useScreen();
-  if (!inside || (t && t.area === state.areaId) || (scr.density !== "full" && !scr.pulse)) return null;
-  return <div className="gx-chip gx-ow-wayout"><OwIcon name="pin" /><span>The way out is the gold door on the minimap.</span></div>;
+  if (!inside || (t && t.area === state.areaId)) return null;
+  return <div className="gx-chip gx-ow-wayout"><OwIcon name="pin" /><span>You are inside {inside}. The way out is the gold door on the minimap.</span></div>;
 }
 
 function MissionPanel(): ReactElement | null {
@@ -232,16 +226,15 @@ function MissionPanel(): ReactElement | null {
   const q = activeMission(state) ?? state.quests.find((x) => x.state === "active" && x.main) ?? null;
   const wayOut = kind === "touch" ? null : <WayOut />;
   if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} />{wayOut}</div>;
-  const scr = useScreen();
-  const lean = scr.density !== "full";
-  const hasMarkers = (!lean || scr.pulse) && state.open?.markers.some((m) => m.icon === "story" || m.icon === "finale" || m.icon === "side" || m.icon === "activity");
+  const step = nextStep(state);
+  const hasMarkers = state.open?.markers.some((m) => m.icon === "story" || m.icon === "finale" || m.icon === "side" || m.icon === "activity");
   return (
     <div className="gx-ow-panel" data-gx-avoid="">
       <div className="gx-chip gx-quest is-main gx-ow-mission">
         <div className="gx-quest-title"><Icon name="flag" /><span>Next</span></div>
-        <div className="gx-quest-text gx-ow-instr">{scr.tracker?.line || "Find a job"}</div>
-        {scr.tracker?.why ? <div className="gx-next-why">{scr.tracker.why}</div> : null}
-        <StepExtras />
+        <div className="gx-quest-text gx-ow-instr">{step?.instruction || "Find a job: mission markers are on the map."}</div>
+        {step?.reason ? <div className="gx-next-why">{step.reason}</div> : null}
+        <StepExtras guide={state.guide} />
         {hasMarkers ? (
           <div className="gx-ow-tipline">Coloured markers on the map are jobs. To see them all, {openKeyWord("map", kind, view)}.</div>
         ) : null}
@@ -300,7 +293,7 @@ function VehicleGauge(): ReactElement | null {
   );
 }
 
-export function BuildBar(): ReactElement | null {
+function BuildBar(): ReactElement | null {
   const { state, spec, send, sound } = useHud();
   const b = state.open?.build;
   if (!b) return null;
@@ -310,7 +303,7 @@ export function BuildBar(): ReactElement | null {
   return (
     <div className="gx-ow-build" data-gx-avoid="" {...uiAttr}>
       <div className={`gx-chip gx-ow-build-status${b.ok ? " is-ok" : " is-bad"}`} role="status">
-        {b.ok ? <><OwIcon name="block" />{name}: <TokenText text="{attack}" /> to place, <TokenText text="{secondary}" /> to mine</>
+        {b.ok ? <><OwIcon name="block" />Place the {name}: <TokenText text="{attack}" /> places, <TokenText text="{secondary}" /> mines</>
           : <><OwIcon name="warn" />Can't place here: {b.why || "something is in the way"}</>}
       </div>
       <div className="gx-ow-hotbar">

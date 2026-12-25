@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameBundle, GameSpec } from "@gen/spec";
-import { atCurrentSim, neverHarder, rebalanceBundle, reverify, sameHuman, SIM_CHANGES, simChangesOf } from "./rebalance";
-import { SIM_BOSS_ROOM, SIM_SWITCH_STAYS, SIM_VERSION } from "@gen/spec";
+import { atCurrentSim, rebalanceBundle, reverify, sameHuman, SIM_CHANGES, simChangesOf } from "./rebalance";
+import { SIM_VERSION } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 
 const raw = JSON.parse(readFileSync(new URL("../../verify/src/dynamic/human/fixtures/bitbounce.v1.json", import.meta.url), "utf8")) as { spec: GameSpec; balance: Record<string, number> };
@@ -77,40 +77,6 @@ describe("reverify at the current simulation version (named games only)", () => 
     expect(atCurrentSim({ ...city, meta: { ...city.meta, sim: 2 } }).lines).toEqual(cityLines.slice(1));
   });
 
-  it("tells only a side-view game whose boss lives in a hub or a climb about the boss's room (SIM_BOSS_ROOM)", () => {
-    const spec = structuredClone(shipped().spec);
-    const home = spec.regions.find((r) => r.boss)!;
-    const lines = (layout: string) => {
-      home.layout = layout as typeof home.layout;
-      return atCurrentSim({ ...spec, meta: { ...spec.meta, sim: 3 } }).lines;
-    };
-    const [line] = SIM_CHANGES.filter((c) => c.line.startsWith("A boss with a room of its own")).map((c) => c.line);
-    expect(simChangesOf(SIM_BOSS_ROOM)).toContain(line);
-    expect(lines("side_hub")).toEqual([line, SIM_CHANGES.find((c) => c.v === SIM_SWITCH_STAYS && c.line.startsWith("A switch that opened"))!.line]);
-    expect(lines("side_linear")).toEqual([]);
-  });
-
-  it("tells a regional game with a switched door, or a step that hunts foes, about its version 4 rule, and an open world about neither", () => {
-    const stays = "A switch that opened a door stays on", hunts = "A step that asks you to defeat more of a foe";
-    const told = (spec: GameSpec) => atCurrentSim({ ...spec, meta: { ...spec.meta, sim: 3 } }).lines.join("\n");
-    const spec = structuredClone(shipped().spec);
-    spec.quests[0]!.stages[0]!.objective = { type: "defeat", ref: spec.enemies[0]!.id, to: "", n: 1 };
-    expect(told(spec)).toContain(hunts);
-    for (const s of Object.values(FIXTURES)) if (s!.open) {
-      expect(told(s!)).not.toContain(stays);
-      expect(told(s!)).not.toContain(hunts);
-    }
-    expect(simChangesOf(4).filter((l) => l.startsWith(stays) || l.startsWith(hunts))).toHaveLength(2);
-  });
-
-  it("tells only a game with a gated pickup about it (SIM_PICKUP_GATE)", () => {
-    const spec = structuredClone(shipped().spec);
-    const lines = () => atCurrentSim({ ...spec, meta: { ...spec.meta, sim: 3 } }).lines.filter((l) => l.includes("stays where it lies"));
-    expect(lines()).toEqual([]);
-    spec.objects.push({ id: "locked_item", type: "pickup", name: "Locked Item", region: spec.regions[0]!.id, at: "", gate: { kind: "ability", ref: "dash", n: 1 }, item: spec.items[0]!.id, flag: "", text: "", hidden: false });
-    expect(lines()).toHaveLength(1);
-  });
-
   it("every line fits the republish report, which keeps four lines of 200 characters", () => {
     for (const c of SIM_CHANGES) expect(c.line.length, c.line).toBeLessThanOrEqual(200);
     for (const spec of Object.values(FIXTURES)) expect(atCurrentSim(spec!).lines.length).toBeLessThanOrEqual(4);
@@ -129,41 +95,5 @@ describe("reverify at the current simulation version (named games only)", () => 
     expect(atCurrentSim(spec).spec.meta.sim).toBe(SIM_VERSION);
     const current = { ...spec, meta: { ...spec.meta, sim: SIM_VERSION } };
     expect(atCurrentSim(current)).toEqual({ spec: current, lines: [] });
-  });
-});
-
-describe("an enemy the fresh balance no longer eases (#301)", () => {
-  it("keeps the published, softer number on a republish", async () => {
-    expect(neverHarder({}, { "night_guard.damage": 0.35 }, shipped().spec)).toEqual({ balance: { "night_guard.damage": 0.35 }, kept: ["night_guard.damage"] });
-    const stored = JSON.parse(readFileSync(new URL("../../../docs/study/2026-12-23/data/pharaoh-tiles/bundle.json", import.meta.url), "utf8")) as GameBundle;
-    const out = await rebalanceBundle(stored);
-    expect(out.report.balance["jackal_statue.damage"] ?? 1).toBeGreaterThanOrEqual(1);
-    expect(out.bundle.balance["jackal_statue.damage"]).toBe(0.35);
-    expect(out.kept).toEqual(["jackal_statue.damage"]);
-  }, 300_000);
-});
-
-describe("the hazard factor on a republish (#301)", () => {
-  it("keeps the lower of the published and the fresh number", () => {
-    const spec = shipped().spec;
-    expect(neverHarder({}, { "hazard.damage": 0.5 }, spec)).toEqual({ balance: { "hazard.damage": 0.5 }, kept: ["hazard.damage"] });
-    expect(neverHarder({ "hazard.damage": 0.67 }, { "hazard.damage": 0.5 }, spec).balance).toEqual({ "hazard.damage": 0.5 });
-    expect(neverHarder({ "hazard.damage": 0.5 }, { "hazard.damage": 0.67 }, spec)).toEqual({ balance: { "hazard.damage": 0.5 }, kept: [] });
-  });
-
-  it("is still there after a whole re-balance that measured no fall on hazards", async () => {
-    const before = shipped();
-    const out = await rebalanceBundle({ ...before, spec: { ...before.spec, meta: { ...before.spec.meta, sim: SIM_VERSION } }, balance: { ...before.balance, "hazard.damage": 0.5 } });
-    expect(out.report.balance["hazard.damage"]).toBeUndefined();
-    expect(out.bundle.balance["hazard.damage"]).toBe(0.5);
-    expect(out.kept).toContain("hazard.damage");
-  }, 120_000);
-
-  it("is told only to a game whose hazards are softer", () => {
-    const spec = shipped().spec;
-    const said = (balance?: Record<string, number>) => atCurrentSim(spec, balance).lines.filter((l) => l.startsWith("Spikes, pits and traps"));
-    expect(said()).toEqual([]);
-    expect(said({ "hazard.damage": 1 })).toEqual([]);
-    expect(said({ "hazard.damage": 0.5 })).toHaveLength(1);
   });
 });

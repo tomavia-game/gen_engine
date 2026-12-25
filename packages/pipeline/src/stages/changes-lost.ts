@@ -1,5 +1,4 @@
-import { HAZARD_EASE, type GameSpec, type Gate } from "@gen/spec";
-import { bossLosses, calls, shields } from "../text/boss-lines";
+import type { GameSpec, Gate } from "@gen/spec";
 
 type Spec = GameSpec;
 type Quest = Spec["quests"][number];
@@ -200,7 +199,6 @@ export function castLines(authored: Spec, spec: Spec): string[] {
 
 export function fightLines(authored: Spec, spec: Spec): string[] {
   const out: string[] = [];
-  const losses = bossLosses(authored, spec);
   for (const b of authored.bosses) {
     const now = spec.bosses.find((x) => x.id === b.id);
     if (!now) continue;
@@ -208,9 +206,6 @@ export function fightLines(authored: Spec, spec: Spec): string[] {
     const parts: string[] = [];
     if (now.toughness < b.toughness) parts.push("it has less health");
     if (power(now) < power(b)) parts.push("its attacks are softer");
-    const loss = losses.find((l) => l.boss.id === b.id);
-    if (loss?.helpers) parts.push(now.phases.some(calls) ? "it calls helpers less often" : "it no longer calls helpers");
-    if (loss?.shield) parts.push(now.phases.some(shields) ? "it hides behind a shield less often" : "it no longer hides behind a shield");
     if (now.phases.length < b.phases.length) parts.push(`the fight has ${now.phases.length} stages instead of ${b.phases.length}`);
     if (parts.length) out.push(`The boss ${q(b.name)} was made easier ${WHY}: ${list(parts)}.`);
   }
@@ -288,8 +283,6 @@ export function balanceLines(spec: Spec, balance: Record<string, number> | undef
     const g = groups.get(key);
     if (g) out.push(`${list(g.names)} ${PHRASE[key]!(g.names.length === 1, size(g.by))}.`);
   }
-  const hazards = 1 - (balance?.[HAZARD_EASE.key] ?? 1);
-  if (hazards >= BALANCE_TOLD) out.push(`The game's hazards (spikes, pits and traps) hurt less than written (${size(hazards)} less damage each time): the playtest found them too hard for the difficulty you chose.`);
   return out;
 }
 

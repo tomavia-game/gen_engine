@@ -174,7 +174,7 @@
  ],
  "base": {
   "matched": 14,
-  "poor": 3,
+  "poor": 2,
   "wrong_kind": 0,
   "generated": 1,
   "reused": 0,
@@ -205,15 +205,6 @@
     "why": "the judge of kind saw another kind of thing",
     "outcome": "rejected",
     "name": "Icicle Imp"
-   },
-   {
-    "slot": "landmark:beacon_dais",
-    "how": "poor",
-    "look": "Beacon Dais circular stone platform with a giant unlit brazier",
-    "asset": "prop_snow_ice_marker",
-    "why": "a dai drawn by Ice Marker; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
-    "outcome": "not_eligible",
-    "name": "Beacon Dais"
    }
   ],
   "judged": {
@@ -233,6 +224,6 @@
   ]
  },
  "stateImages": [],
- "needsNewArt": 4,
+ "needsNewArt": 3,
  "madeNewArt": 1
 }

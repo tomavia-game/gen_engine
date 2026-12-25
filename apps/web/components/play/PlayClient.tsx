@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { TelemetryStatus } from "@gen/runtime";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameBundle, GameRecord } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import { getEditToken, getJobEntryForGame, isGalleryNoteSeen, markGalleryNoteSeen } from "../../lib/creator";
@@ -27,40 +26,13 @@ const TELEMETRY = { endpoint: "/api/telemetry", build: process.env.NEXT_PUBLIC_G
 
 const TELEMETRY_NOTE = "This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.";
 
-const NOT_RECORDED: Record<string, string> = {
-  off: "play data is switched off on this site.",
-  draft: "this game is still a draft.",
-  unpublished: "this game is not published.",
-  session_cap: "this connection has reached today's limit of recorded plays for this game.",
-  game_cap: "this game has reached today's limit of recorded plays.",
-  unknown_game: "the server does not know this game.",
-  switched_off: "you switched play data off.",
-  browser: "your browser asks sites not to track you.",
-};
-
-function recordingLine(s: TelemetryStatus): string | null {
-  if (s.state === "refused" || s.state === "stopped") return `Not recorded: ${NOT_RECORDED[s.why ?? ""] ?? "the server did not keep this play."}`;
-  if (s.state === "waiting") return `Not reaching the server: ${s.queued} ${s.queued === 1 ? "report is" : "reports are"} waiting and will be sent when the connection is back.`;
-  return s.sent > 0 ? `Recording: ${s.sent} ${s.sent === 1 ? "report" : "reports"} sent.` : null;
-}
-
-const isProbe = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("probe") === "1";
-
-export interface VariantSibling {
-  id: string;
-  key: string;
-  label: string;
-}
-
-export function PlayClient({ initial, siblings }: { initial: GameRecord; siblings?: VariantSibling[] }) {
+export function PlayClient({ initial }: { initial: GameRecord }) {
   const [game, setGame] = useState(initial);
   const [access, setAccess] = useState<Access>(initial.published ? "ok" : "checking");
   const [editToken, setEditToken] = useState<string>();
   const [savant, setSavant] = useState(game.model === "savant");
   const [bundle, setBundle] = useState<GameBundle>();
   const [telemetryOn, setTelemetryOn] = useState(false);
-  const [recording, setRecording] = useState<TelemetryStatus>();
-  const telemetry = useMemo(() => ({ ...TELEMETRY, probe: isProbe(), onStatus: setRecording }), []);
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const [toast, setToast] = useState<string>();
@@ -108,11 +80,9 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
     };
   }, [noteOpen, game.id]);
 
-  const closeNote = useCallback(() => setNoteOpen(false), []);
-  const onPlayStart = useCallback(() => {
+  function closeNote() {
     setNoteOpen(false);
-    setDataCard(false);
-  }, []);
+  }
 
   useEffect(() => {
     if (access !== "ok") return;
@@ -147,9 +117,9 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
   }, []);
 
   useEffect(() => {
-    if (!bundle || !telemetryOn || showNotice) return;
+    if (!bundle || !telemetryOn) return;
     setDataCard(true);
-  }, [bundle, telemetryOn, showNotice]);
+  }, [bundle, telemetryOn]);
   useEffect(() => {
     if (!dataCard) return;
     const stage = stageRef.current;
@@ -173,7 +143,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
 
   async function share() {
     const url = `${window.location.origin}/g/${encodeURIComponent(game.id)}`;
-    const note = game.published ? "" : " Nobody else can open it until you publish it.";
+    const note = game.published ? "" : " Only you can open it until you publish.";
     if (navigator.share) {
       try {
         await navigator.share({ title: game.title, text: game.tagline, url });
@@ -198,7 +168,6 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
   }, [game.id]);
   const onSaveControls = useSaveControls(game.id, editToken, reloadGame, flash);
 
-  const recordingText = recording ? recordingLine(recording) : null;
   const isCreator = Boolean(editToken);
   const creator = useCreatorArea({ game, editToken, onNewVersion: setGame });
 
@@ -207,8 +176,8 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
       <div className={styles.missing}>
         <div className={`parchment ruled ${styles.missingCard}`}>
           <Emblem size={44} />
-          <h1>This game is private</h1>
-          <p>Only the person who made it can open it. You can play other games in the gallery or make your own.</p>
+          <h1>This game isn’t public yet</h1>
+          <p>It is an early draft that only its maker can open. You can play other games in the gallery or make your own.</p>
           <div className={styles.missingActions}>
             <Link href="/gallery" className="btn btn-seal">
               Browse the gallery
@@ -236,8 +205,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
             balance={bundle.balance}
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
-            telemetry={telemetryOn ? telemetry : undefined}
-            onStart={onPlayStart}
+            telemetry={telemetryOn ? TELEMETRY : undefined}
             onSaveControls={onSaveControls}
             className={styles.player}
           />
@@ -246,7 +214,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
 
       {!bundle || stageEmpty || showNotice ? (
         <div className={styles.curtain} data-state={loadError ? "error" : showNotice ? "notice" : bundle ? "empty" : "loading"}>
-          <p className={styles.curtainKicker}>{game.open ? "Open-world game" : game.view === "side" ? "Side-scrolling game" : "Top-down game"}</p>
+          <p className={styles.curtainKicker}>{game.open ? "An open-world adventure" : game.view === "side" ? "A side-scrolling adventure" : "A top-down adventure"}</p>
           <h1 className={styles.curtainTitle}>{game.title}</h1>
           <p className={styles.curtainTagline}>{game.tagline}</p>
           {showNotice && !loadError ? (
@@ -266,10 +234,10 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
               </button>
             </div>
           ) : bundle ? (
-            <p className={styles.curtainStatus}>The game could not start because this copy of the site was built without the game player.</p>
+            <p className={styles.curtainStatus}>The stage is set, but the player hasn’t arrived. (The game runtime isn’t connected in this build.)</p>
           ) : (
             <p className={styles.curtainStatus} role="status">
-              <span className="spinner" aria-hidden="true" /> Loading the game…
+              <span className="spinner" aria-hidden="true" /> Unrolling the map…
             </p>
           )}
           {telemetryOn ? (
@@ -296,24 +264,6 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
         </Link>
         <div className={styles.barTitle}>
           <span className={styles.barName}>{game.title}</span>
-          {game.variant ? (
-            <nav className={styles.variantNav} aria-label={`Versions of ${game.variant.name}`} data-testid="variant-nav">
-              <Link href={`/variants#set-${game.variant.set}`} className={styles.variantTag} title={game.variant.question} data-testid="variant-tag">
-                Variant
-              </Link>
-              {(siblings ?? []).map((s) =>
-                s.id === game.id ? (
-                  <span key={s.id} className={styles.variantKey} aria-current="page" title={s.label}>
-                    {s.key}
-                  </span>
-                ) : (
-                  <a key={s.id} href={`/g/${encodeURIComponent(s.id)}`} className={styles.variantKey} title={s.label}>
-                    {s.key}
-                  </a>
-                ),
-              )}
-            </nav>
-          ) : null}
           {!game.published ? <span className={styles.privateTag}>Private</span> : null}
           {game.mature ? <span className={styles.matureTag}>Mature</span> : null}
           {difficultyLabel(game.difficulty) ? (
@@ -328,8 +278,8 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
             </span>
           ) : null}
           {telemetryOn ? (
-            <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" aria-label="Play data: what is recorded and how to turn it off" data-testid="telemetry-tag" data-state={recording?.state ?? "sending"}>
-              {recording?.state === "waiting" ? "Play data: waiting" : recording?.state === "refused" || recording?.state === "stopped" ? "Play data: off" : "Play data"}
+            <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" aria-label="Play data: what is recorded and how to turn it off" data-testid="telemetry-tag">
+              Play data
             </button>
           ) : null}
         </div>
@@ -382,25 +332,13 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
               <Glyph name="close" size={16} />
             </button>
           </div>
-          {jobNoteGroups.length ? (
-            <details className={styles.creatorNoteMore}>
-              <summary>{jobNoteGroups.map((g) => g.heading).join(", ")}</summary>
-              <JobNotes groups={jobNoteGroups} className={styles.creatorNotes} />
-            </details>
-          ) : null}
+          <JobNotes groups={jobNoteGroups} className={styles.creatorNotes} />
         </div>
       ) : null}
 
       {telemetryOn && dataCard && !noteOpen ? (
         <div id="telemetry-card" className={styles.dataCard} role="note" data-testid="telemetry-card">
-          <div className={styles.dataCardText}>
-            <p>{TELEMETRY_NOTE}</p>
-            {recording && recordingText ? (
-              <p data-testid="telemetry-status" data-state={recording.state}>
-                {recordingText}
-              </p>
-            ) : null}
-          </div>
+          <p>{TELEMETRY_NOTE}</p>
           <button type="button" className={styles.dataCardClose} onClick={() => setDataCard(false)} aria-label="Close this notice">
             OK
           </button>
@@ -410,7 +348,7 @@ export function PlayClient({ initial, siblings }: { initial: GameRecord; sibling
       {portrait.show ? (
         <div className={styles.rotate} role="note">
           <Glyph name="rotate" size={26} className={styles.rotateIcon} />
-          <span>The game is easier to see with your phone turned sideways.</span>
+          <span>Turn your phone sideways for the best view.</span>
           <button type="button" className={styles.rotateClose} onClick={portrait.dismiss} aria-label="Dismiss">
             <Glyph name="close" size={16} />
           </button>

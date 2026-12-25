@@ -71,7 +71,7 @@ export async function pack(o: PackOptions): Promise<PacketKey> {
       key.folders[folder]![letter] = { run: e.run, item: e.item, rep: e.rep };
     }
     const refs = o.references?.(entries[0]!.item) ?? [];
-    if (refs.length) await writeFile(path.join(dir, "refs.md"), `# Style references\n\nPictures of the same kind from the game's art library. Open them from the repository:\n\n${refs.map((r) => `- \`${r}\``).join("\n")}\n`);
+    for (const [i, r] of refs.entries()) if (existsSync(r)) await copyFile(r, path.join(dir, `ref-${i + 1}${path.extname(r)}`));
     await writeFile(path.join(dir, "brief.md"), `# Brief\n\n${o.briefs[entries[0]!.item] ?? entries[0]!.item}\n`);
   }
   return key;

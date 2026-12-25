@@ -50,10 +50,6 @@ export function pick(schema: JsonSchema, keys: string[]): JsonSchema {
   };
 }
 
-export function join(a: JsonSchema, b: JsonSchema): JsonSchema {
-  return { type: "object", properties: { ...a.properties, ...b.properties }, required: [...(a.required ?? []), ...(b.required ?? [])], additionalProperties: false };
-}
-
 export function validate(value: unknown, schema: JsonSchema, path = "$", out: string[] = [], limit = 20): string[] {
   if (out.length >= limit) return out;
   switch (schema.type) {

@@ -57,7 +57,7 @@ describe("the guide at dusk and at night", () => {
     run(g, 31);
     const gd = g.state.guide!;
     expect(gd.instruction).toBe("Go back to Fennick's Clearing before dark.");
-    expect(gd.reason).toMatch(/^Night falls in about \d+ seconds, and enemies come out then\.$/);
+    expect(gd.reason).toMatch(/^Night falls in about \d+ seconds, and the dark is dangerous\.$/);
     expect(Math.hypot(gd.target!.x - 34.5, gd.target!.y - 34.5)).toBeLessThan(2);
     while (core(g).phase !== "night") {
       const t = g.state.guide?.target;

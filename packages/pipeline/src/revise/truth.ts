@@ -182,7 +182,7 @@ export function textOfSame(spec: GameSpec, other: GameSpec, path: string): strin
 }
 
 export function mendSources(stored: GameSpec, spec: GameSpec, wrote: GameSpec = spec): { spec: GameSpec; lines: string[] } {
-  const hits = mechanicPromiseHits(spec).filter((h) => (h.kind === "source" || h.kind === "carrier") && !!h.replace && !!h.sentence && textOfSame(spec, stored, h.path) !== textOfSame(spec, wrote, h.path));
+  const hits = mechanicPromiseHits(spec).filter((h) => h.kind === "source" && !!h.replace && !!h.sentence && textOfSame(spec, stored, h.path) !== textOfSame(spec, wrote, h.path));
   if (!hits.length) return { spec, lines: [] };
   const out = clone(spec);
   const lines: string[] = [];

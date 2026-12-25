@@ -12,7 +12,6 @@ describe("the axes of a game with no fighting (study #49)", () => {
     const text = axesText(axes("none"));
     expect(text).toContain(NO_FIGHTING);
     expect(text).toMatch(/no bosses/);
-    expect(text).toMatch(/Creatures that hurt the player are fighting too: name none in the plan/);
     expect(text).toMatch(/won by finishing its main quest or its finale/);
   });
 

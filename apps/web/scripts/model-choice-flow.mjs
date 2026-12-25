@@ -151,7 +151,7 @@ async function makeGame(page, prompt, savant, label) {
   while (!/\/g\//.test(page.url())) {
     assert(Date.now() < deadline, `${label} was not ready in time`);
     assert(!(await page.getByText(/The build stopped/).isVisible().catch(() => false)), `${label}: the build failed`);
-    const onProgress = await page.getByText(/^(In progress|Finished)$/).first().isVisible().catch(() => false);
+    const onProgress = await page.getByText(/In the workshop|Fresh from the workshop/).first().isVisible().catch(() => false);
     if (onProgress) {
       const t = page.getByTestId("model-tag");
       const n = await t.count().catch(() => 0);

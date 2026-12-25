@@ -56,7 +56,7 @@ export const survivalSystem: OpenSystem = {
     }
     if (g.d.state.tick % 30 === 0 && !g.d.hints.includes("craft")) {
       const r = anyCraftable(g);
-      if (r) g.hint("craft", `You can make ${plural(itemName(g, r.item))} now. Press {craft}.`);
+      if (r) g.hint("craft", `You can make ${plural(itemName(g, r.item))} now. Open crafting with {craft}.`);
     }
   },
 

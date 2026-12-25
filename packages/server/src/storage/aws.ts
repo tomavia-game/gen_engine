@@ -14,11 +14,8 @@ import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type Feedbac
 import { dayKey } from "../util";
 import {
   EMPTY_MANIFEST,
-  PRIVATE_DOC_NAME,
   PLAY_DATA_PARTS,
-  listedBy,
   type PlayData,
-  type PublishedFilter,
   TELEMETRY_DAY_RE,
   telemetryKey,
   telemetryMinute,
@@ -48,7 +45,6 @@ const SALT_TTL = 2 * DAY;
 const PLAY_DATA_PK = "teldata";
 const GUARD_PK = "telguard";
 const GUARD_HEAD = "state";
-const DOC_HEAD = "head";
 const GUARD_TTL = 30 * DAY;
 const PLAY_DATA_HEAD = "head";
 export const PLAY_DATA_CHUNK = 300_000;
@@ -59,7 +55,6 @@ export function asciiJson(value: unknown): string {
 
 const chunkSk = (part: string, i: number) => `${part}#${String(i).padStart(3, "0")}`;
 const SHOTS_STARTED = "~started";
-const FILTERED_READ = 50;
 
 export class AwsStorage implements Storage {
   readonly kind = "aws" as const;
@@ -187,9 +182,7 @@ export class AwsStorage implements Storage {
     return cards;
   }
 
-  async listPublishedGames(limit: number, before?: number, only?: PublishedFilter): Promise<StoredGame[]> {
-    const listed = listedBy(only);
-    const read = (left: number) => (only?.variants === false ? Math.max(left, FILTERED_READ) : left);
+  async listPublishedGames(limit: number, before?: number): Promise<StoredGame[]> {
     const games: StoredGame[] = [];
     let start: Record<string, unknown> | undefined;
     do {
@@ -200,14 +193,11 @@ export class AwsStorage implements Storage {
           KeyConditionExpression: before === undefined ? "gsi1pk = :p" : "gsi1pk = :p AND gsi1sk < :b",
           ExpressionAttributeValues: { ":p": "published", ...(before === undefined ? {} : { ":b": before }) },
           ScanIndexForward: false,
-          Limit: read(limit - games.length),
+          Limit: limit - games.length,
           ExclusiveStartKey: start,
         }),
       );
-      for (const it of res.Items ?? []) {
-        const game = JSON.parse(it.doc as string) as StoredGame;
-        if (listed(game)) games.push(game);
-      }
+      for (const it of res.Items ?? []) games.push(JSON.parse(it.doc as string) as StoredGame);
       start = res.LastEvaluatedKey;
     } while (start && games.length < limit);
     return games.slice(0, limit);
@@ -412,62 +402,6 @@ export class AwsStorage implements Storage {
       return JSON.parse(text) as unknown;
     }
     throw new Error("telemetry guard: the stored state is being rewritten");
-  }
-
-  private docPk(name: string): string {
-    if (!PRIVATE_DOC_NAME.test(name)) throw new Error(`Invalid private doc name: ${name}`);
-    return `teldoc#${name}`;
-  }
-
-  async putPrivateDoc(name: string, value: unknown): Promise<void> {
-    const pk = this.docPk(name);
-    const gen = randomBytes(6).toString("hex");
-    const ttl = this.nowSec() + 365 * DAY;
-    const before = await this.queryPk(pk, true);
-    const text = asciiJson(value);
-    const n = Math.max(1, Math.ceil(text.length / PLAY_DATA_CHUNK));
-    const written = new Set<string>();
-    for (let i = 0; i < n; i++) {
-      const sk = chunkSk("chunk", i);
-      written.add(sk);
-      await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk, sk, gen, ttl, s: text.slice(i * PLAY_DATA_CHUNK, (i + 1) * PLAY_DATA_CHUNK) } }));
-    }
-    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk, sk: DOC_HEAD, gen, n, ttl } }));
-    for (const it of before) {
-      const sk = String(it.sk);
-      if (sk !== DOC_HEAD && !written.has(sk)) await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk, sk } }));
-    }
-  }
-
-  async getPrivateDoc(name: string): Promise<unknown | null> {
-    const pk = this.docPk(name);
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const items = await this.queryPk(pk);
-      const head = items.find((it) => it.sk === DOC_HEAD);
-      if (!head) return null;
-      const n = Number(head.n);
-      if (!Number.isInteger(n) || n < 1 || n > 999) return null;
-      const bySk = new Map(items.map((it) => [String(it.sk), it]));
-      let text = "";
-      let torn = false;
-      for (let i = 0; i < n && !torn; i++) {
-        const it = bySk.get(chunkSk("chunk", i));
-        if (!it || it.gen !== head.gen || typeof it.s !== "string") torn = true;
-        else text += it.s;
-      }
-      if (torn) continue;
-      try {
-        return JSON.parse(text) as unknown;
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  }
-
-  async deletePrivateDoc(name: string): Promise<void> {
-    const pk = this.docPk(name);
-    for (const it of await this.queryPk(pk, true)) await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk, sk: String(it.sk) } }));
   }
 
   private async queryPk(pk: string, keysOnly = false): Promise<Record<string, unknown>[]> {

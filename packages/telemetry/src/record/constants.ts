@@ -2,7 +2,6 @@ export const RECORD = {
   sampleSeconds: 1,
 
   stuckFirst: 45,
-  stuckTail: 20,
   stuckCap: 360,
   idleSpeed: 0.2,
   idleRadius: 1.5,
@@ -10,12 +9,6 @@ export const RECORD = {
   farTiles: 24,
   closeShare: 0.25,
   closeMin: 4,
-  pushShare: 0.5,
-  pushSpeed: 1,
-  spellActions: 4,
-
-  idleSeconds: 10,
-  pathSeconds: 5,
 
   attackerSeconds: 4,
   nearFoe: 3,

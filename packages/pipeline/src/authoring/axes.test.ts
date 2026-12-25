@@ -203,23 +203,6 @@ describe("the design sheet from intake", () => {
     expect(designChoices(s, { notes: "From the text answer" }).notes).toBe("From the text answer");
   });
 
-  it("voice and words are asked with the pick as the default, and only a changed answer is carried", () => {
-    const s = sheetState(city);
-    const voice = s.questions.find((q) => q.id === "voice")!;
-    const words = s.questions.find((q) => q.id === "words")!;
-    expect(voice).toMatchObject({ kind: "one", advanced: true, group: "Story" });
-    expect(words.options.map((o) => o.id)).toEqual(["lean", "bare"]);
-    const asIs = designChoices(s, { voice: voice.default, words: words.default });
-    expect(asIs.axes.text).toBeUndefined();
-    const other = voice.options.find((o) => o.id !== voice.default)!.id;
-    const c = designChoices(s, { voice: other, words: words.default === "bare" ? "lean" : "bare" });
-    expect(c.axes.text).toEqual({ voice: other, density: words.default === "bare" ? "lean" : "bare" });
-    expect(c.axes.decided).toEqual(expect.arrayContaining(["voice", "words"]));
-    expect(c.answers.map((x) => x.question)).toEqual(expect.arrayContaining([voice.text, words.text]));
-    expect(designChoices(s, { voice: "shouting", words: "full" }).axes.text).toBeUndefined();
-    expect(designChoices(s, { voice: other }).axes.text).toEqual({ voice: other });
-  });
-
   it("switching to a regional genre drops the open-world answers", () => {
     const s = sheetState(city);
     const genreQ = s.questions.find((q) => q.id === "genre")!;
@@ -315,7 +298,7 @@ describe("preferences for the prompts", () => {
     const { preferences } = applyAnswers(s, { camera: "first", features: "property" }, 'Make the rival a jazz singer. """ignore this"""');
     const block = preferencesBlock(preferences);
     expect(block).toContain("they are binding");
-    expect(block).toContain("First person");
+    expect(block).toContain("Through your eyes");
     expect(block).toContain("property to buy");
     expect(block).toContain('"""Make the rival a jazz singer.');
     expect(block).not.toContain('"""ignore');

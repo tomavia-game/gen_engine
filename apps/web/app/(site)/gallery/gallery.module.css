@@ -14,11 +14,6 @@
   font-size: 1.05rem;
 }
 
-.variants a {
-  color: var(--brass-300);
-  font-weight: 650;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
@@ -53,101 +48,4 @@
   justify-content: center;
   gap: 12px;
   margin-top: 40px;
-}
-
-.sets {
-  display: grid;
-  gap: 10px;
-  margin-top: clamp(48px, 7vw, 80px);
-  padding-top: clamp(24px, 4vw, 40px);
-  border-top: 1px solid rgba(216, 177, 105, 0.22);
-}
-.setsTitle {
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-variation-settings: "opsz" 72, "SOFT" 80;
-  font-weight: 520;
-}
-.setsLede {
-  max-width: 720px;
-  color: var(--text-muted);
-}
-.setList {
-  display: grid;
-  gap: 8px;
-  list-style: none;
-  padding: 0;
-  margin: 10px 0 0;
-}
-.setRow {
-  position: relative;
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px 16px;
-  padding: 14px 18px;
-  border-radius: var(--radius);
-  background: var(--ink-850);
-  border: 1px solid rgba(216, 177, 105, 0.16);
-  transition: border-color 0.25s;
-}
-.setRow:hover,
-.setRow:focus-within {
-  border-color: rgba(236, 208, 143, 0.55);
-}
-.setTag {
-  justify-self: start;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  background: rgba(216, 177, 105, 0.92);
-  color: #1a1408;
-}
-.setBody {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.setName {
-  font-size: 1.12rem;
-  font-variation-settings: "opsz" 48, "SOFT" 80;
-}
-.setLink {
-  color: var(--text);
-  text-decoration: none;
-}
-.setLink::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.setLink:focus-visible {
-  outline: none;
-}
-.setRow:has(.setLink:focus-visible) {
-  outline: 3px solid var(--brass-300);
-  outline-offset: 3px;
-}
-.setQuestion {
-  color: var(--text-muted);
-  font-size: 0.92rem;
-  line-height: 1.4;
-}
-.setCount {
-  color: var(--brass-400);
-  font-size: 0.85rem;
-  font-weight: 650;
-  white-space: nowrap;
-}
-@media (max-width: 560px) {
-  .setRow {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 12px 14px;
-  }
-  .setBody {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
 }

@@ -1,9 +1,5 @@
 import type { GameSpec } from "@gen/spec";
-import { mechanicPromiseHits, nameForms, presentEnemyKinds } from "@gen/verify";
 import { guardsKept, hurtingEnemies } from "@gen/verify/peace-enemies";
-import { usedEnemies } from "@gen/verify/structure";
-import { repairMechanicPromises } from "../text/mechanics";
-import { fallback } from "../text/stale";
 
 export const CALM_LINE = "You asked for no fighting:";
 export const GUARD_LINE = "Guards can still hurt you if they catch you: sneaking past them is the game.";
@@ -56,27 +52,4 @@ export function calmPeace(spec: GameSpec, log: (msg: string) => void): void {
   spec.rules = spec.rules.filter((r) => r.do.length > 0);
   log(calmLine(names));
   if (guardsKept(spec) && spec.regions.some((r) => r.enemies.length)) log(GUARD_LINE);
-}
-
-function namesPlacedEnemy(spec: GameSpec, sentence: string): boolean {
-  const placed = presentEnemyKinds(spec);
-  return spec.enemies.some((e) => placed.has(e.id) && nameForms(e.name).some((f) => sentence.includes(f.trim().replace(/^the\s+/i, ""))));
-}
-
-export function dropUnplaced(spec: GameSpec, log: (msg: string) => void): void {
-  if (spec.open) return;
-  const used = usedEnemies(spec);
-  if (spec.enemies.every((e) => used.has(e.id))) return;
-  const untrue = mechanicPromiseHits(spec).filter((h) => h.kind === "enemy" && h.certain);
-  if (untrue.length) {
-    const world = untrue.some((h) => namesPlacedEnemy(spec, h.sentence)) ? undefined : null;
-    for (const line of repairMechanicPromises(spec, fallback, world, new Set(["enemy"])).rewrites) log(line);
-  }
-  const said = new Set(mechanicPromiseHits(spec).filter((h) => h.kind === "enemy").map((h) => h.claim));
-  for (;;) {
-    const gone = spec.enemies.find((e) => !used.has(e.id) && !said.has(e.name) && !JSON.stringify({ ...spec, enemies: spec.enemies.filter((x) => x.id !== e.id) }).includes(`"${e.id}"`));
-    if (!gone) return;
-    spec.enemies = spec.enemies.filter((e) => e.id !== gone.id);
-    log(`enemy ${gone.id}: removed, nothing in the game places it`);
-  }
 }

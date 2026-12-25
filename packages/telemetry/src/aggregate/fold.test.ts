@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TelemetryBatch } from "@gen/spec";
-import { canonical, foldBatch as foldSanitized, mergeAcc, newGameAcc, type GameAcc } from "./acc";
+import { canonical, foldBatch as foldSanitized, mergeAcc, newGameAcc, withoutEarlyPositions, type GameAcc } from "./acc";
 import { sanitizeBatch } from "./closed";
 import { summarizeGame } from "./summary";
 import { SAMPLE_GAME as GAME, closedFor, shuffled, synthSessions } from "./testing";
@@ -69,6 +69,16 @@ describe("fold", () => {
     expect(sanitizeBatch(outside, CLOSED).batch.grid![0]!.c).toEqual([0, 3]);
   });
 
+  it("holds positions back below the session floor", () => {
+    const acc = newGameAcc(GAME.id);
+    for (const b of synthSessions(GAME, 2, 3)) foldBatch(acc, b);
+    const out = withoutEarlyPositions(acc, 3);
+    expect(out.versions["1"]!.grid).toEqual({});
+    expect(out.versions["1"]!.hot).toEqual({});
+    expect(out.versions["1"]!.posHeld).toBeGreaterThan(0);
+    expect(acc.versions["1"]!.grid).not.toEqual({});
+  });
+
   it("refuses a batch of another game", () => {
     expect(() => foldBatch(newGameAcc("othergame1"), batches[0]!)).toThrow();
   });
@@ -108,20 +118,20 @@ describe("people", () => {
   const batches = synthSessions(GAME, 12, 5);
   const fold = (acc: GameAcc, b: TelemetryBatch, newSender: boolean) => foldSanitized(acc, sanitizeBatch(b, CLOSED).batch, { newSender });
 
-  it("count the batches the route marked newSender, whatever their number, in people's section only, and merge by adding", () => {
+  it("count first batches marked newSender, in people's section only, and merge by adding", () => {
     const whole = newGameAcc(GAME.id);
     const halves = [newGameAcc(GAME.id), newGameAcc(GAME.id)];
     let s = 0;
-    for (const [i, b] of batches.entries()) {
+    for (const b of batches) {
       if (b.seq === 0) s++;
-      const mark = s % 2 === 1 && batches[i + 1]?.s !== b.s;
+      const mark = b.seq === 0 ? s % 2 === 1 : true;
       fold(whole, b, mark);
       fold(halves[s % 2]!, b, mark);
     }
     expect(whole.versions["1"]!.people).toBe(6);
     expect(canonical(mergeAcc(structuredClone(halves[0]!), halves[1]!))).toEqual(canonical(whole));
     const auto = newGameAcc(GAME.id);
-    for (const b of batches) fold(auto, { ...b, auto: true }, true);
+    for (const b of batches) fold(auto, { ...b, auto: true }, b.seq === 0);
     expect(auto.auto!["1"]!.people).toBe(0);
     expect(auto.versions).toEqual({});
   });
@@ -135,47 +145,5 @@ describe("people", () => {
     const s = summarizeGame(old, 0);
     expect(s.fared.people).toBe(0);
     expect(s.fared.confidence).toBe("low");
-  });
-});
-
-describe("what the page reports about itself", () => {
-  const closed = { ...CLOSED, vehicles: ["car_a"], weapons: ["w_sword"] };
-  const head = { ...synthSessions(GAME, 1, 7)[0]!, grid: undefined, acts: undefined, fps: undefined, rebound: undefined, played: 60, wall: 80 };
-  const page: TelemetryBatch[] = [
-    {
-      ...head, seq: 0, scr: "l", load: "slow", hid: 20, idle: 10, menu: 5.5, veh: { car_a: 12.5 }, wpn: { w_sword: 3 }, dmg: { hazard: 4, grunt: 6 },
-      ev: [{ e: "begin", t: 0 }, { e: "ui", t: 5, w: "map", dt: 4 }, { e: "fault", t: 9, why: "audio_failed" }],
-    },
-    { ...head, seq: 1, scr: "l", wall: 100, lost: 2, veh: { car_a: 7.5 }, wpn: { w_sword: 1 }, ev: [{ e: "ui", t: 50, w: "map", dt: 2 }, { e: "cam", t: 55, to: "first" }] },
-  ];
-  const acc = (batches: TelemetryBatch[]) => {
-    const a = newGameAcc(GAME.id);
-    for (const b of batches) foldSanitized(a, sanitizeBatch(b, closed).batch);
-    return a;
-  };
-
-  it("fills the summary's sections, in any fold or merge order", () => {
-    const s = summarizeGame(acc(page), 0);
-    expect(s.devices.screen).toEqual({ l: 1 });
-    expect(s.devices.load).toEqual({ slow: 1 });
-    expect(s.faults).toEqual({ audio_failed: 1 });
-    expect(s.panels).toEqual({ map: { opens: 2, seconds: 6 } });
-    expect(s.time).toEqual({ hidden: 0.1, idle: 0.05, menu: 0.0275 });
-    expect(s.uses).toEqual({ vehicles: { car_a: 20 }, weapons: { w_sword: 4 }, damage: { hazard: 4, grunt: 6 } });
-    expect(s.lostBatches).toBe(2);
-    expect(canonical(acc([page[1]!, page[0]!]))).toEqual(canonical(acc(page)));
-    expect(canonical(mergeAcc(acc([page[1]!]), acc([page[0]!])))).toEqual(canonical(acc(page)));
-  });
-
-  it("an accumulator stored before these counts existed loads, merges and leaves the sections out", () => {
-    const old = acc([{ ...head, ev: [{ e: "begin", t: 0 }] }]);
-    delete old.versions["1"]!.page;
-    const s = summarizeGame(old, 0);
-    for (const k of ["faults", "panels", "time", "uses", "lostBatches"] as const) expect(s[k], k).toBeUndefined();
-    expect(s.devices.screen).toBeUndefined();
-    expect(summarizeGame(mergeAcc(old, acc(page)), 0).panels).toEqual({ map: { opens: 2, seconds: 6 } });
-    const older = acc([head]);
-    delete older.versions["1"]!.page;
-    expect(summarizeGame(mergeAcc(acc(page), older), 0).lostBatches).toBe(2);
   });
 });

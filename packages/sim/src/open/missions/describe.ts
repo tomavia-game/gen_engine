@@ -1,8 +1,7 @@
 import { Flag, MISSION, placeInSentence, type Objective } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
-import { blockDef, canMine, craftPlan, homeSpot, mineVerb, reachableBlock, shutOff, shutWords, sourcesOf, stationSpot, toolItem } from "../../guide/open";
-import { openReach } from "../../guide/walk";
+import { blockDef, canMine, craftPlan, homeSpot, mineVerb, nearestBlock, sourcesOf, stationSpot, toolItem } from "../../guide/open";
 import type { Plan, Planner, Spot } from "../../guide/plan";
 import { ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS } from "../../guide/registry";
 import { itemCount, itemName, itemOne, itemPlural, landmarkName, npcName } from "../../guide/names";
@@ -217,7 +216,7 @@ function gather(p: Planner, o: Objective, q: QuestData | null): Plan | null {
   }
   let spot: Spot | null = null;
   if (g.area.open) {
-    const hit = reachableBlock(g, new Set(use.map((b) => b.id)), p.c.px, p.c.py);
+    const hit = nearestBlock(g, new Set(use.map((b) => b.id)), p.c.px, p.c.py);
     if (hit) spot = { area: g.area.id, x: hit.x, y: hit.y, label: indefinite(blockDef(g.spec, hit.block)?.name ?? b0.name) };
   }
   let where = spot ? p.c.where(spot.area, spot) : "";
@@ -228,19 +227,14 @@ function gather(p: Planner, o: Objective, q: QuestData | null): Plan | null {
       for (const d of g.world.areas[aid]!.open?.districts ?? []) {
         if (!regions.has(d.regionId)) continue;
         const dd = aid === p.c.area ? (d.center.x - p.c.px) ** 2 + (d.center.y - p.c.py) ** 2 : 1e12;
-        const far = openReach(g) && shutOff(g, { area: p.c.area, x: p.c.px, y: p.c.py }, { area: aid, ...d.center }) ? dd + 1e13 : dd;
-        if (far < bd) (bd = far), (spot = { area: aid, x: d.center.x, y: d.center.y, label: placeInSentence(p.k.regionName(d.regionId)) }), (where = p.c.where(aid, d.center));
+        if (dd < bd) (bd = dd), (spot = { area: aid, x: d.center.x, y: d.center.y, label: placeInSentence(p.k.regionName(d.regionId)) }), (where = p.c.where(aid, d.center));
       }
     }
   }
   const low = !ok.length ? blocks.reduce((a, x) => (x.tier < a.tier ? x : a)) : null;
   const lowTool = low ? toolItem(g.spec, low.tool, low.tier) : "";
   const reason = p.guiding && low && lowTool ? `${capitalize(plural(low.name))} need ${itemOne(k, lowTool)} to mine.` : "";
-  const own: Plan = { text: sentence(`${mineVerb(b0)} ${what}${where ? ` ${where}` : ""}${soFar(have, n)}`), reason, spot };
-  const plan = p.go(own);
-  if (plan || !spot || !openReach(g)) return plan;
-  const shut = shutWords(p, spot);
-  return shut ? p.acquire(o.ref, p.c.inv(o.ref) + left) ?? { ...own, reason: shut, spot: null } : plan;
+  return p.go({ text: sentence(`${mineVerb(b0)} ${what}${where ? ` ${where}` : ""}${soFar(have, n)}`), reason, spot });
 }
 
 function craft(p: Planner, o: Objective, q: QuestData | null): Plan | null {

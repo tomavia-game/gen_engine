@@ -30,34 +30,18 @@ const HINTS: [Setting, RegExp][] = [
   ["scifi", /\b(neon|futures?|space|planets?)\b/],
 ];
 
-const ownWords = (spec: GameSpec) => [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.player.look.tags].join(" ").toLowerCase();
-
-function namedSettings(spec: GameSpec): Set<Setting> {
-  const words = ownWords(spec);
-  const named = new Set<Setting>();
-  for (const [s, re] of WORDS) if (re.test(words)) named.add(s);
-  if (onStation(spec)) named.add("scifi");
-  return named;
-}
-
 const NAMED = 3;
 const HINTED = 1;
-
-const AGES: Setting[] = ["frontier", "medieval", "wasteland", "scifi", "modern"];
-
-export function otherAges(spec: GameSpec): Setting[] {
-  const own = settingOf(spec);
-  if (!own || !AGES.includes(own) || !namedSettings(spec).has(own)) return [];
-  return AGES.filter((s) => s !== own && !(own === "scifi" && s === "modern"));
-}
 
 export function settingOf(spec: GameSpec): Setting | undefined {
   if (onStation(spec)) return "scifi";
   const score = new Map<Setting, number>();
   const add = (s: Setting, n: number) => score.set(s, (score.get(s) ?? 0) + n);
   for (const r of spec.regions) for (const [s, n] of Object.entries(BIOME_VOTES[r.biome] ?? {})) add(s as Setting, n);
-  const words = ownWords(spec);
-  const named = namedSettings(spec);
+  const words = [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.player.look.tags].join(" ").toLowerCase();
+  const named = new Set<Setting>();
+  for (const [s, re] of WORDS) if (re.test(words)) named.add(s);
+  if (onStation(spec)) named.add("scifi");
   for (const s of named) add(s, NAMED);
   for (const [s, re] of HINTS) if (!named.has(s) && re.test(words)) add(s, HINTED);
   const ranked = [...score].sort((a, b) => b[1] - a[1]);
@@ -84,18 +68,6 @@ export function namesStation(text: string): boolean {
 
 export function onStation(spec: GameSpec): boolean {
   return namesStation([spec.meta.title, spec.meta.tagline, spec.meta.synopsis].join(" "));
-}
-
-const OPEN_SKY = new Set(["meadow", "forest", "autumn_woods", "farm", "village", "city", "beach", "mountain", "swamp", "jungle", "snow", "desert", "ruins", "castle", "temple", "sky_islands", "haunted", "candyland", "alien", "volcano", "space_station", "factory", "harbor", "suburbs", "downtown"]);
-const OUTSIDE = /\b(planets?|moons?|surface|outside|outdoors?|asteroids?|craters?|valleys?|islands?|jungle planet|canyons?|plains?|landing site|crash site|outer hull|exterior|solar arrays?|spacewalk)\b/;
-const INSIDE = /\b(bunkers?|cargo holds?|engine rooms?|crew quarters|submarines?|lower decks?|hydroponics)\b/;
-
-export function indoorBackdrop(spec: GameSpec, biome: string, depth: string | undefined): string | undefined {
-  if (spec.open || !OPEN_SKY.has(biome)) return undefined;
-  const here = spec.regions.filter((r) => r.biome === biome);
-  if (!here.length || here.some((r) => OUTSIDE.test(r.name.toLowerCase()))) return undefined;
-  if (!onStation(spec) && !here.every((r) => INSIDE.test(r.name.toLowerCase()))) return undefined;
-  return depth === "near" ? "space_station" : depth === "mid" && biome === "factory" ? "factory" : "lab";
 }
 
 const PERIOD = /\b(18\d0s|19[0-5]0s|(?:roaring )?twenties|thirties|forties|prohibition|bootleg\w*|speakeas\w*|noir|gaslight|gas-lit|gaslit|victorian|edwardian|steampunk|art deco|jazz age|depression-era|great depression)\b/;

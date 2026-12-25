@@ -176,7 +176,7 @@ describe("the story of an open world (P1)", () => {
       const npcs = a.skeleton!.npcs!;
       for (let i = 0; i < 14; i++) npcs.push({ ...npcs[0]!, id: `extra_npc_${i}`, name: `Extra Person ${i}`, shop: [] });
       const d = a.narrative!.dialogues![0]!;
-      d.starts = [...Array.from({ length: OPEN_CAPS.starts + 2 }, (_, i) => ({ node: d.nodes[0]!.id, if: [{ test: "flag" as const, ref: `f${i}`, op: "is" as const, n: 0 }] })), ...d.starts];
+      d.starts = [...Array.from({ length: 8 }, (_, i) => ({ node: d.nodes[0]!.id, if: [{ test: "flag" as const, ref: `f${i}`, op: "is" as const, n: 0 }] })), ...d.starts];
       for (let i = 0; i < 8; i++) d.nodes[0]!.do.push({ do: "set_flag", ref: `f${i}`, n: 0, at: "", text: "" });
     }));
     expect(spec.quests.length).toBe(OPEN_CAPS.quests);

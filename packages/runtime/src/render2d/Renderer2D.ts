@@ -1,12 +1,11 @@
 import { Container, Rectangle, RendererType, Sprite, autoDetectRenderer, type Renderer as PixiRenderer } from "pixi.js";
-import { SIDE, Tile, t5, topWalkSpeed, type Area, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
+import { Tile, type Area, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
 import { paletteById } from "@gen/design";
 import type { Renderer, RendererInit } from "../contracts";
 import { AssetLibrary } from "../assets/library";
-import { biomeLook, isRoom } from "../assets/biomes";
+import { biomeLook } from "../assets/biomes";
 import { hex, luma, mix } from "../assets/color";
 import { Camera } from "./camera";
-import { cameraFeelFor } from "./feel2d";
 import { T, makeSceneCtx, makeSharedTextures, tileAt, type SceneCtx, type SharedTextures, type ViewRect } from "./context";
 import { SkyLayer } from "./sky";
 import { buildSideTerrain, type TerrainLight } from "./terrain/side";
@@ -18,7 +17,6 @@ import { Particles } from "./particles";
 import { Fx } from "./fx";
 import { LightApplyFilter, LightLayer } from "./lighting";
 import { Weather } from "./weather";
-import { SightLayer } from "./sight";
 import { TelegraphLayer } from "./telegraphs";
 import { BloomFilter, PostFilter, bloomFor, treatmentAccent } from "./post";
 import { buildOpenScene, emptyDecor, openSlotKeys, type OpenScene } from "./open";
@@ -99,13 +97,11 @@ export class Renderer2D implements Renderer {
   private bloom: BloomFilter | null = null;
 
   private cam = new Camera("side");
-  private feelTop = 1;
   private particles!: Particles;
   private fx!: Fx;
   private lights!: LightLayer;
   private weather!: Weather;
   private telegraphs!: TelegraphLayer;
-  private readonly sight = new SightLayer();
   private entities!: EntityLayer;
   private cur: AreaScene | null = null;
 
@@ -217,12 +213,10 @@ export class Renderer2D implements Renderer {
       palette,
       look,
       biome: area.biome,
-      room: isRoom(area),
       view: area.view,
       fx: this.fx,
       lights: this.lights,
       telegraphs: this.telegraphs,
-      sight: this.sight,
       cam: this.cam,
       quality: this.quality,
     };
@@ -233,11 +227,6 @@ export class Renderer2D implements Renderer {
     const ctx = makeSceneCtx({ renderer: this.r, lib: this.lib, spec: this.spec, quality: this.quality, tex: this.tex }, area);
     const view = area.view;
     this.cam.setView(view);
-    const feel = area.open ? null : cameraFeelFor(this.spec, view);
-    if (feel || this.cam.feel) this.cam.setZoom(feel ? feel.zoom : 1);
-    this.cam.feel = feel;
-    this.fx.feel = feel;
-    this.feelTop = view === "side" ? t5(SIDE.runSpeed, this.spec.player.speed) : topWalkSpeed(this.spec);
     this.cam.resize(this.cssW, this.cssH);
     const sky = new SkyLayer(ctx, area.lighting);
     this.skyRoot.addChild(sky.container);
@@ -255,13 +244,13 @@ export class Renderer2D implements Renderer {
       const t = buildSideTerrain(ctx);
       terrain = t;
       containers.push(decor.far, t.back, decor.back, t.main, decor.mid);
-      containers.push(this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, t.front, decor.front);
+      containers.push(this.entities.layer, this.particles.normal, this.particles.add, t.front, decor.front);
     } else {
       const t = buildTopTerrain(ctx);
       terrain = t;
       for (const s of t.sorted) this.entities.layer.addChild(s);
       for (const s of decor.sorted) this.entities.layer.addChild(s);
-      containers.push(t.ground, decor.far, decor.back, decor.mid, this.sight.g, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
+      containers.push(t.ground, decor.far, decor.back, decor.mid, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
       cover = { fader: new CoverFader([...t.cover, ...(decor.cover ?? [])]), wall: (b) => t.wallCover(b) };
       decor.coverManaged = !this.debugOff.has("cover");
     }
@@ -344,7 +333,6 @@ export class Renderer2D implements Renderer {
     const area = this.cur.area;
     const playerId = state.player?.entity ?? -1;
 
-    this.fx.playerId = playerId;
     for (const ev of events) {
       this.fx.handle(ev);
       switch (ev.t) {
@@ -352,7 +340,6 @@ export class Renderer2D implements Renderer {
           this.entities.onAttack(ev.id, ev.weapon, ev.kind, ev.dir, ev.combo);
           break;
         case "move_fx":
-          if (ev.fx === "land" && ev.id === playerId) this.fx.landed(ev.x, ev.y);
           if (ev.fx === "land" || ev.fx === "ground_pound") this.entities.onLand(ev.id);
           else if (ev.fx === "jump" || ev.fx === "double_jump" || ev.fx === "wall_jump" || ev.fx === "bounce") this.entities.onJump(ev.id);
           break;
@@ -375,7 +362,6 @@ export class Renderer2D implements Renderer {
 
     this.lights.begin(dt);
     this.telegraphs.begin(dt);
-    this.sight.begin();
     this.entities.view = this.lastView;
     if (state.areaId === area.id || !state.areaId) this.entities.sync(state.entities, state.tick, alpha, animDt, playerId);
 
@@ -407,8 +393,7 @@ export class Renderer2D implements Renderer {
       const want = n ? solid / n : 1;
       this.cam.solidBelow += (want - this.cam.solidBelow) * Math.min(1, dt * 2);
     }
-    this.cam.update(dt, target, { x: pe?.vx ?? 0, y: pe?.vy ?? 0 }, pe?.facing ?? 1, !!pe && (pe.flags & 2) !== 0, bounds, pe?.dir ?? 0);
-    if (pe && this.fx.feel && ts > 0) this.fx.motion(animDt, { x: pp.x, y: pp.y, vx: pe.vx, vy: pe.vy, facing: pe.facing, grounded: (pe.flags & 2) !== 0 }, this.feelTop);
+    this.cam.update(dt, target, { x: pe?.vx ?? 0, y: pe?.vy ?? 0 }, pe?.facing ?? 1, !!pe && (pe.flags & 2) !== 0, bounds);
     const ppt = this.cam.ppt;
     const k = ppt / T;
     for (const root of [this.worldRoot, this.overlayRoot]) {

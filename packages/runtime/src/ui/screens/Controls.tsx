@@ -228,6 +228,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
     );
     return (
       <div className="gx-ctl-touch">
+        <p className="gx-ctl-line">On a touch screen the stick moves you and the buttons do the rest.</p>
         <div className="gx-ctl-opt" role="group" aria-label="Stick side">
           <span>Stick side</span>
           {opt("data-gx-ctl-stick", "left", t.stick === "left", "Left", { stick: "left" })}
@@ -257,6 +258,9 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
       >
         <div className="gx-modal-head">
           <h2 className="gx-modal-title gx-display">Controls</h2>
+          <span className="gx-modal-sub" style={{ display: "inline-flex", alignItems: "center", gap: ".4em" }}>
+            <Glyph action="back" /> {capture ? "stop" : "back"}
+          </span>
         </div>
         <div className="gx-ctl-tabs" role="tablist" aria-label="Device">
           {(["keyboard", "gamepad", "touch"] as const).map((t) => (
@@ -279,7 +283,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
         </div>
         <div className="gx-ctl-statusline">
           <p className={`gx-ctl-status${status?.bad ? " is-bad" : ""}`} role="status" aria-live="polite" data-gx-ctl-status={status?.bad ? "bad" : "ok"}>
-            {status?.text ?? (tab === "touch" ? "Choose the side for the stick and the size of the buttons." : "Choose Change on a row, then press the new key.")}
+            {status?.text ?? (tab === "touch" ? "Choose where the stick sits and how big the buttons are." : "Choose Change on a row, then press the new key.")}
           </p>
           {undo && !capture ? (
             <button
@@ -308,7 +312,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
             onClick={() => {
               if (!changed) return;
               if (capture) stopCapture();
-              apply({ player: {}, issues: [], message: "Your controls were reset to this game's own." });
+              apply({ player: {}, issues: [], message: "Back to this game's controls." });
             }}
           >
             <Icon name="restart" /> Reset to this game's controls
@@ -335,7 +339,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
               >
                 <Icon name="flag" /> {saving ? "Saving..." : "Save as this game's controls"}
               </button>
-              <small className="gx-ctl-line">This publishes a new version of the game. Everyone who plays it gets these controls.</small>
+              <small className="gx-ctl-line">Everyone who plays this game gets these controls. It makes a new version of the game.</small>
               {saved ? <small className={`gx-ctl-line${saved.bad ? " is-bad" : ""}`} data-gx-ctl-saved={saved.bad ? "bad" : "ok"} role="status">{saved.text}</small> : null}
             </div>
           ) : null}

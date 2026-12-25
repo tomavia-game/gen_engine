@@ -76,7 +76,7 @@ export function setLookLabels(on: boolean): void {
 export function openBindingLabel(action: OpenAction, kind: Kind): string[] {
   const bound = boundLabels(action, kind, "open", lookLabels);
   if (bound) return bound;
-  if (action === "view") return kind === "keyboard" ? ["Y"] : kind === "gamepad" ? ["RS"] : ["Camera"];
+  if (action === "view") return kind === "keyboard" ? ["Y"] : kind === "gamepad" ? ["RS"] : ["View"];
   if (action === "sneak") return kind === "keyboard" ? ["Q"] : kind === "gamepad" ? ["LS"] : ["Sneak"];
   if (action === "option") return kind === "keyboard" ? ["T"] : kind === "gamepad" ? ["X"] : ["Tap"];
   if (action === "option2") return kind === "keyboard" ? ["U"] : kind === "gamepad" ? ["Y"] : ["Tap"];
@@ -98,8 +98,8 @@ export function openBindingLabel(action: OpenAction, kind: Kind): string[] {
       case "exit": return ["E"];
       case "camera": return lookLabels ? ["Mouse", "Z X"] : ["Z X"];
       case "select": return ["1-9"];
-      case "place": return ["Left mouse", "J"];
-      case "mine": return ["Right mouse", "K"];
+      case "place": return ["LMB", "J"];
+      case "mine": return ["RMB", "K"];
       case "target": return ["Mouse"];
     }
   }

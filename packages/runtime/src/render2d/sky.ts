@@ -1,5 +1,4 @@
 import { Container, Sprite, type Texture } from "pixi.js";
-import { roofed } from "../assets/biomes";
 import { hex, lighten, mix } from "../assets/color";
 import { rng } from "../assets/hash";
 import { backdropCanvas, cloudCanvas, makeCanvas } from "../assets/procedural";
@@ -9,10 +8,8 @@ import type { Camera } from "./camera";
 interface Layer {
   row: Container;
   tiles: Sprite[];
-  below: Container;
-  belowTiles: Sprite[];
+  fill: Sprite;
   haze: Sprite;
-  hazeBelow: Sprite;
   tex: Texture;
   px: number;
   py: number;
@@ -26,50 +23,6 @@ function gradientCanvas(stops: [number, string][], h = 256): HTMLCanvasElement {
   for (const [o, col] of stops) grad.addColorStop(o, col);
   g.fillStyle = grad;
   g.fillRect(0, 0, 2, h);
-  return c;
-}
-
-export const LAYER_SHIFT = 0.18;
-
-export function layerSpan(screenH: number, bottomShare: number, camOffY: number, py: number): { bottom: number; bandH: number } {
-  const max = LAYER_SHIFT * screenH;
-  return { bottom: screenH * bottomShare - Math.max(-max, Math.min(max, camOffY * py)), bandH: screenH * (1 - bottomShare) + max };
-}
-
-export const BAND_SHADE: readonly [number, number][] = [[0, 0], [0.35, 0.15], [1, 0.45]];
-
-function bandCanvas(tex: Texture): HTMLCanvasElement {
-  const w = 64, h = 128;
-  const [c, g] = makeCanvas(w, h);
-  const [, mg] = makeCanvas(1, 1);
-  const res = tex.source.resource as CanvasImageSource | undefined;
-  const k = tex.source.resolution;
-  const f = tex.frame;
-  const rows = Math.max(1, Math.round(f.height * 0.02));
-  let mean = "rgb(128,128,128)";
-  if (res) {
-    mg.imageSmoothingQuality = "high";
-    mg.drawImage(res, f.x * k, (f.y + f.height - rows) * k, f.width * k, rows * k, 0, 0, 1, 1);
-    const [r, gr, b, a] = mg.getImageData(0, 0, 1, 1).data;
-    if (a) mean = `rgb(${r},${gr},${b})`;
-  }
-  g.fillStyle = mean;
-  g.fillRect(0, 0, w, h);
-  if (res) {
-    g.imageSmoothingQuality = "high";
-    g.drawImage(res, f.x * k, (f.y + f.height - rows) * k, f.width * k, rows * k, 0, 0, w, h);
-  }
-  const even = g.createLinearGradient(0, 0, 0, h);
-  const clear = mean.replace("rgb", "rgba").replace(")", ",0)");
-  even.addColorStop(0, clear);
-  even.addColorStop(0.45, mean);
-  even.addColorStop(1, mean);
-  g.fillStyle = even;
-  g.fillRect(0, 0, w, h);
-  const shade = g.createLinearGradient(0, 0, 0, h);
-  for (const [o, a] of BAND_SHADE) shade.addColorStop(o, `rgba(0,0,0,${a})`);
-  g.fillStyle = shade;
-  g.fillRect(0, 0, w, h);
   return c;
 }
 
@@ -93,8 +46,7 @@ export class SkyLayer {
     const r = rng(ctx.area.w * 7 + ctx.area.h);
     const night = lighting === "night" || lighting === "dark";
     const key = hex(palette.key);
-    const farKey = ctx.area.backdrop.length >= 3 ? ctx.area.backdrop.slice(-3)[0]! : `backdrop:${ctx.area.biome}:far`;
-    if (!roofed(ctx.look, lib.choose(farKey)?.asset)) {
+    if (!ctx.look.indoor) {
       const glow = new Sprite(lib.canvasTexture("horizon-glow", () => gradientCanvas([[0, "rgba(255,255,255,0)"], [0.75, "rgba(255,255,255,0.55)"], [1, "rgba(255,255,255,0.2)"]], 64)));
       glow.tint = night ? mix(key, hex(palette.shadow), 0.6) : key;
       glow.blendMode = "add";
@@ -149,27 +101,20 @@ export class SkyLayer {
         tint = mix(tints[i]!, haze, hazeAmt[i]!);
       }
       const row = new Container();
-      const below = new Container();
-      const bandTex = lib.canvasTexture(`backdrop-band:${real ? slotKey : `${ctx.area.biome}:${depths[i]}:${ctx.look.indoor}`}:${real ? "art" : "drawn"}`, () => bandCanvas(tex));
+      const fill = new Sprite(ctx.tex.white);
+      fill.tint = mix(tint, 0x000000, 0.45);
       const hazeTex = lib.canvasTexture("haze-grad", () => gradientCanvas([[0, "rgba(255,255,255,0)"], [1, "rgba(255,255,255,1)"]], 64));
       const hz = new Sprite(hazeTex);
       hz.tint = haze;
       hz.alpha = hazeAmt[i]! * 0.9;
-      const hzBelow = new Sprite(hazeTex);
-      hzBelow.tint = haze;
-      hzBelow.alpha = hz.alpha;
-      this.container.addChild(below, row, hz, hzBelow);
-      const layer: Layer = { row, tiles: [], below, belowTiles: [], haze: hz, hazeBelow: hzBelow, tex, px: pxs[i]!, py: 0.04 + i * 0.04, bottom: bottoms[i]!, heightTiles: real ? real.choice.asset?.tiles ?? 7 : 0 };
+      this.container.addChild(fill, row, hz);
+      const layer: Layer = { row, tiles: [], fill, haze: hz, tex, px: pxs[i]!, py: 0.04 + i * 0.04, bottom: bottoms[i]!, heightTiles: real ? real.choice.asset?.tiles ?? 7 : 0 };
       for (let n = 0; n < 4; n++) {
         const s = new Sprite(tex);
         s.anchor.set(0, 1);
         s.tint = tint;
         row.addChild(s);
         layer.tiles.push(s);
-        const b = new Sprite(bandTex);
-        b.tint = tint;
-        below.addChild(b);
-        layer.belowTiles.push(b);
       }
       this.layers.push(layer);
     }
@@ -202,36 +147,30 @@ export class SkyLayer {
       const h = L.heightTiles ? L.heightTiles * ppt * 0.85 : screenH * 0.55;
       const scale = h / L.tex.height;
       const w = L.tex.width * scale;
-      const { bottom, bandH } = layerSpan(screenH, L.bottom, camOffY, L.py);
+      const bottom = screenH * L.bottom - Math.max(-0.18 * screenH, Math.min(0.18 * screenH, camOffY * L.py));
       const off = ((((-cam.x * ppt * L.px) % w) + w) % w) - w;
       const need = Math.ceil(screenW / w) + 2;
-      for (let i = L.tiles.length; i < need; i++) {
-        const s = new Sprite(L.tex);
-        s.anchor.set(0, 1);
-        s.tint = L.tiles[0]!.tint;
-        L.row.addChild(s);
-        L.tiles.push(s);
-        const b = new Sprite(L.belowTiles[0]!.texture);
-        b.tint = s.tint;
-        L.below.addChild(b);
-        L.belowTiles.push(b);
-      }
       for (let i = 0; i < L.tiles.length; i++) {
-        const s = L.tiles[i]!, b = L.belowTiles[i]!;
-        s.visible = b.visible = i < need;
+        const s = L.tiles[i]!;
+        s.visible = i < need;
         s.scale.set(scale);
         s.position.set(Math.round(off + i * w), bottom);
-        b.position.set(s.x, bottom - 1);
-        b.width = Math.ceil(w) + 1;
-        b.height = bandH + 1;
       }
+      if (need > L.tiles.length) {
+        for (let i = L.tiles.length; i < need; i++) {
+          const s = new Sprite(L.tex);
+          s.anchor.set(0, 1);
+          s.tint = L.tiles[0]!.tint;
+          L.row.addChild(s);
+          L.tiles.push(s);
+        }
+      }
+      L.fill.position.set(0, bottom - 4);
+      L.fill.width = screenW;
+      L.fill.height = Math.max(0, screenH - bottom + 8);
       L.haze.position.set(0, bottom - h * 0.55);
       L.haze.width = screenW;
       L.haze.height = h * 0.55;
-      L.hazeBelow.position.set(0, bottom + bandH);
-      L.hazeBelow.width = screenW;
-      L.hazeBelow.height = bandH;
-      L.hazeBelow.scale.y = -Math.abs(L.hazeBelow.scale.y);
     }
   }
 

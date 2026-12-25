@@ -1,17 +1,14 @@
-import { overLimit, wholeSentences, wordCount, writtenTextStyle, type GameSpec } from "@gen/spec";
-import { voiceBlock } from "@gen/design";
-import { plainTextIssues, stepsGivenBy, textKinds, writtenLimits, type PlainIssue } from "@gen/verify";
+import type { GameSpec } from "@gen/spec";
+import { plainTextIssues, stepsGivenBy, type PlainIssue } from "@gen/verify";
 import { S } from "../schema/builder";
-import { TEXT_REPAIR_LEGACY_SYSTEM, TEXT_REPAIR_SYSTEM } from "../prompts/stages";
+import { TEXT_REPAIR_SYSTEM } from "../prompts/stages";
 import { build } from "../stages/repair";
-import { keepStrongLanguage, leaveOutStrongLanguage } from "./language";
+import { keepStrongLanguage } from "./language";
 import { timed, type Run, type Sections } from "../stages/context";
-import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, writtenProblems, type ComprehensionAnswer, type Judgement } from "./comprehension";
+import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, type ComprehensionAnswer, type Judgement } from "./comprehension";
 import { comprehendMissions, missionFallbackFixes, missionNote, missionsFailed, withMissionCandidates } from "./comprehension";
-import { coldRead, together, writeLines, problemsOf } from "./editor";
 import { getText, keyForPath } from "./keys";
-import { factsRead, makeTrue, untrueOf, type FactsRead } from "./truth";
-import { LONG_FORM, goalTemplate, stepPhrase } from "./templates";
+import { goalTemplate, stepPhrase } from "./templates";
 import { budgetOf } from "../util/budget";
 import { promiseFallback, promiseLines } from "../stages/consistency";
 
@@ -61,7 +58,7 @@ export function textFacts(spec: GameSpec): string {
     `Items: ${spec.items.map((i) => `${i.name} (${i.kind}${i.ref ? ` ${i.ref}` : ""}${i.desc ? `: ${i.desc}` : ""})`).join("; ") || "none"}.`,
     `Enemies: ${spec.enemies.map((e) => `${e.name} (${e.archetype})`).join("; ") || "none"}. Bosses: ${spec.bosses.map((b) => `${b.name} (${b.phases.flatMap((p) => p.attacks.map((a) => a.pattern)).filter((x, i, a) => a.indexOf(x) === i).join(", ")})`).join("; ") || "none"}.`,
     ...spec.quests.map((q) => `Quest "${q.title}"${q.main ? " (main)" : ""}: ${q.stages.map((s, i) => `${i + 1}. ${stepPhrase(spec, s.objective)}`).join("; ")}.`),
-    `Winning requires: ${goalTemplate(spec, LONG_FORM)}`,
+    `Winning requires: ${goalTemplate(spec)}`,
   ];
   return lines.join("\n");
 }
@@ -72,14 +69,10 @@ export interface Candidate {
   problems: string[];
 }
 
-const CODE_ONLY: ReadonlySet<string> = new Set(["text.cut_off", "text.xp_promise", "text.run_promise", "text.draft_promise", "text.ending_act", "text.long_talk"]);
+const CODE_ONLY: ReadonlySet<string> = new Set(["text.cut_off", "text.xp_promise", "text.run_promise", "text.draft_promise", "text.ending_act"]);
 
-export function paidIssues(issues: readonly PlainIssue[], spec?: GameSpec): PlainIssue[] {
-  const paid = issues.filter((i) => !CODE_ONLY.has(i.code));
-  const limits = spec && writtenLimits(spec);
-  if (!limits) return paid;
-  const leftOut = new Set(textKinds(spec).filter((k) => !limits.byKind[k.kind].words).map((k) => k.path));
-  return paid.filter((i) => i.path !== "text.intro" && !/^regions\[\d+\]\.intro$/.test(i.path) && !leftOut.has(i.path));
+export function paidIssues(issues: readonly PlainIssue[]): PlainIssue[] {
+  return issues.filter((i) => !CODE_ONLY.has(i.code));
 }
 
 function candidates(spec: GameSpec, issues: PlainIssue[], comp: Judgement | null): Candidate[] {
@@ -97,9 +90,7 @@ function candidates(spec: GameSpec, issues: PlainIssue[], comp: Judgement | null
     if (m) spec.dialogues[Number(m[1])]?.nodes.forEach((_, ni) => add(`dialogues[${m[1]}].nodes[${ni}].text`, ni === 0 ? msg : undefined));
     else add(i.path, msg);
   }
-  if (comp && !comp.pass && writtenTextStyle(spec)) {
-    for (const problem of writtenProblems(comp)) add("text.goal", problem);
-  } else if (comp && !comp.pass) {
+  if (comp && !comp.pass) {
     const problems = comprehensionProblems(comp).join(" ");
     add("text.goal", problems);
     spec.text.intro.forEach((_, k) => add(`text.intro[${k}]`, k === 0 ? problems : undefined));
@@ -139,96 +130,41 @@ export function promiseFallbackFixes(spec: GameSpec): Record<string, string> {
   return out;
 }
 
-function keepsToStyle(spec: GameSpec): (path: string, text: string) => boolean {
-  const limits = writtenLimits(spec);
-  if (!limits) return () => true;
-  const kinds = new Map(textKinds(spec).map((k) => [k.path, k.kind]));
-  return (path, text) => {
-    const kind = kinds.get(path);
-    return wordCount(text) <= wordCount(getText(spec, path) ?? "") && (!kind || !overLimit(text, limits.byKind[kind]));
-  };
-}
-
-const REWRITE = "Rewrite the lines that have problems, and any other listed line that needs to change so the conversation reads well. Keep each speaker's voice in a short final clause at most. Return only the lines you change, with their paths exactly as listed.";
-const CUT = "Fix the lines that have problems by cutting. Every fix is a cut: a rewritten line never has more words than the line it replaces, and it stays inside the limit for its kind. Do not add a place, a name or an instruction: the tracker and the marker show those. Hold the game's voice in spoken lines. Return only the lines you change, with their paths exactly as listed.";
-
-function castOf(run: Run, spec: GameSpec): string {
-  const cast = run.story?.cast ?? spec.npcs.map((n) => ({ name: n.name, wants: n.bible.wants, relation: n.bible.personality, voice: n.bible.voice }));
-  const event = run.story?.rival?.event ?? "";
-  return cast.length ? `# The cards\n${cast.map((c) => `- ${c.name}: ${c.wants} ${c.relation} Tends to: ${c.voice}`).join("\n")}${event ? `\n- Between the opponent and the player: ${event}` : ""}` : "";
-}
-
-async function secondLook(run: Run, sections: Sections, first: ReadonlyMap<string, readonly string[]>): Promise<{ sections: Sections; edited: number; again: number }> {
-  const about = run.story?.premise ?? run.premise ?? "";
-  const call = () => ({ models: run.models, timeoutMs: run.deadline.callTimeout(budgetOf(run).textEditorMs), log: run.log, ...(about ? { about } : {}) });
-  const keep = (from: Sections, fixes: Record<string, string>): Sections => ({ ...from, textFixes: { ...(from.textFixes ?? {}), ...fixes } });
-  const now = (from: Sections) => build(run, from, { enforce: false }).spec;
-  const start = now(sections);
-  const people = castOf(run, start);
-  const empty: FactsRead = { passed: new Set(), failed: new Map() };
-  const [read, facts] = await timed(run, "text_editor", () => Promise.all([
-    coldRead(call(), start).catch((err: unknown) => { run.log(`[text_editor] failed: ${String((err as Error).message).slice(0, 200)}`); return new Map<string, string[]>(); }),
-    factsRead(call(), start, people ? { story: people } : {}).catch(() => empty),
-  ]));
-  const untrue = new Map(textKinds(start).flatMap((l) => (facts.failed.has(l.text) ? [[l.path, facts.failed.get(l.text)!] as const] : [])));
-  const faults = together(first, read, untrue, untrueOf(start), problemsOf(start));
-  const fixes = faults.size ? await timed(run, "text_repair", () => writeLines(call(), start, { label: "text_repair", people, problems: faults })) : {};
-  let next = keep(sections, fixes);
-  const still = new Set(textKinds(now(next)).map((l) => l.text));
-  const done = await timed(run, "text_again", () => makeTrue({
-    call, spec: () => now(next), put: (more) => { next = keep(next, more); }, rewrites: 1, ...(people ? { story: people } : {}),
-    write: (problems) => writeLines(call(), now(next), { label: "text_again", people, problems }),
-    time: () => run.deadline.has(budgetOf(run).textEditorMinMs - 15_000),
-    start: { passed: facts.passed, failed: new Map([...facts.failed].filter(([text]) => still.has(text))) },
-  }));
-  run.notes.push(`facts read: ${facts.failed.size + done.wrong} lines false, ${done.dropped} left out or put plainly, ${done.unread} not read, ${done.kept.length} kept`);
-  return { sections: next, edited: Object.keys(fixes).length, again: done.rewritten };
-}
-
 export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise<Record<string, string>> {
   if (!cands.length) return {};
-  const style = writtenTextStyle(spec);
-  const steps = style ? [] : spec.dialogues.flatMap((d) => stepsGivenBy(spec, d.id).map((st) => `- ${spec.npcs.find((n) => n.dialogue === d.id)?.name ?? d.id} gives: ${stepPhrase(spec, spec.quests.find((q) => q.id === st.quest)!.stages[st.stage]!.objective)}`));
+  const steps = spec.dialogues.flatMap((d) => stepsGivenBy(spec, d.id).map((st) => `- ${spec.npcs.find((n) => n.dialogue === d.id)?.name ?? d.id} gives: ${stepPhrase(spec, spec.quests.find((q) => q.id === st.quest)!.stages[st.stage]!.objective)}`));
   const user = [
-    style ? voiceBlock(style) : "",
     `The game's names and facts (use these exact names):\n${textFacts(spec)}`,
     steps.length ? `What each quest-giver must tell the player:\n${steps.join("\n")}` : "",
     `Lines to rewrite (path: current text; then what is wrong):\n${cands.slice(0, 40).map((c) => `- ${c.path}: ${JSON.stringify(c.text)}${c.problems.length ? `\n  problem: ${c.problems.join(" ")}` : ""}`).join("\n")}`,
-    style ? CUT : REWRITE,
+    "Rewrite the lines that have problems, and any other listed line that needs to change so the conversation reads well. Keep each speaker's voice in a short final clause at most. Return only the lines you change, with their paths exactly as listed.",
   ].filter(Boolean).join("\n\n");
   type Out = { lines?: { path?: string; text?: string }[] };
   const out = await timed(run, "text_repair", () =>
     run.models.json<Out>({
-      role: "mid", label: "text_repair", system: style ? TEXT_REPAIR_SYSTEM : TEXT_REPAIR_LEGACY_SYSTEM, user, schema: textRepairSchema().json, schemaName: "text_repair",
+      role: "mid", label: "text_repair", system: TEXT_REPAIR_SYSTEM, user, schema: textRepairSchema().json, schemaName: "text_repair",
       effort: "low", maxTokens: 12000, timeoutMs: run.deadline.callTimeout(budgetOf(run).textRepairMs),
     }),
   );
   const allowed = new Set(cands.map((c) => c.path));
-  const inStyle = keepsToStyle(spec);
   const fixes: Record<string, string> = {};
   for (const l of out.lines ?? []) {
     const p = String(l.path ?? "").trim();
     const t = String(l.text ?? "").trim();
-    if (allowed.has(p) && t && inStyle(p, t)) fixes[keyForPath(spec, p)] = t;
+    if (allowed.has(p) && t) fixes[keyForPath(spec, p)] = t;
   }
   return fixes;
 }
 
-export function comprehensionFallback(spec: GameSpec, sections: Sections): Sections {
-  const goal = goalTemplate(spec);
-  const limits = writtenLimits(spec);
-  if (limits) return withOpening(sections, goal, spec.text.intro.slice(0, limits.introLines));
+function comprehensionFallback(spec: GameSpec, sections: Sections): Sections {
   const t = truthOf(spec);
+  const goal = goalTemplate(spec);
   const intro = [`Your goal: ${goal.charAt(0).toLowerCase()}${goal.slice(1)}`, t.firstStep ? `First, ${t.firstStep.charAt(0).toLowerCase()}${t.firstStep.slice(1)}.` : ""].filter(Boolean);
   const rest = spec.text.intro.filter((l) => !intro.includes(l)).slice(0, Math.max(0, 4 - intro.length - 1));
-  return withOpening(sections, goal, [...intro, ...rest.slice(-1)]);
-}
-
-function withOpening(sections: Sections, goal: string, intro: string[]): Sections {
   const fixes = { ...(sections.textFixes ?? {}) };
   delete fixes["text.goal"];
   for (const k of Object.keys(fixes)) if (k.startsWith("text.intro")) delete fixes[k];
-  const tables = { ...(sections.tables ?? ({} as NonNullable<Sections["tables"]>)), goal, intro };
+  const tables = { ...(sections.tables ?? ({} as NonNullable<Sections["tables"]>)), goal, intro: [...intro, ...rest.slice(-1)] };
   return { ...sections, tables: tables as Sections["tables"], textFixes: fixes };
 }
 
@@ -248,19 +184,8 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
   if (promises) run.notes.push(`consistency: ${promises} giver lines promise what their missions do not have`);
 
   if (!measure) {
-    const paid = paidIssues(before, raw);
-    if (wholeSentences(raw.meta.text) && !run.deadline.has(budgetOf(run).textEditorMinMs)) run.notes.push("text editor: skipped, too little time left");
-    else if (wholeSentences(raw.meta.text)) {
-      try {
-        const listed = withPromiseCandidates(raw, withMissionCandidates(raw, candidates(raw, [], first), missions?.looks ?? [], missions?.judged ?? null));
-        const look = await secondLook(run, sections, new Map(listed.filter((c) => c.problems.length).map((c) => [c.path, c.problems])));
-        res.rewritten = look.edited + look.again;
-        sections = look.sections;
-        run.notes.push(`text editor: ${look.edited} lines rewritten or left out, ${look.again} written once more`);
-      } catch (err) {
-        run.log(`[text_editor] failed: ${String((err as Error).message).slice(0, 200)}`);
-      }
-    } else if ((paid.length || (first && !first.pass) || missionsBad || promises) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
+    const paid = paidIssues(before);
+    if ((paid.length || (first && !first.pass) || missionsBad || promises) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
       try {
         const fixes = await textRepair(run, raw, withPromiseCandidates(raw, withMissionCandidates(raw, candidates(raw, paid, first), missions?.looks ?? [], missions?.judged ?? null)));
         res.rewritten = Object.keys(fixes).length;
@@ -302,13 +227,6 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
         sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...kept } };
         final = build(run, sections).spec;
         run.notes.push(`mature: ${Object.keys(kept).length} lines keep the strong language the creator asked for`);
-      }
-    } else {
-      const mild = leaveOutStrongLanguage(final);
-      if (Object.keys(mild).length) {
-        sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...mild } };
-        final = build(run, sections).spec;
-        run.notes.push(`text: ${Object.keys(mild).length} lines lost strong language nobody asked for`);
       }
     }
     res.issuesAfter = plainTextIssues(final).map(describe);

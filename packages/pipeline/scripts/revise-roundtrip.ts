@@ -42,7 +42,7 @@ const kindOf = (line: string) => line.split(":")[0]!.replace(/\.\d+/g, "");
 
 function noop(spec: GameSpec, withPin: boolean): GameSpec {
   const d = decompile(spec);
-  let s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}), text: d.text };
+  let s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
   const run = { seed: spec.meta.seed, axes: d.axes };
   if (!withPin) return build(run, s).spec;
   s = pinText(spec, s, build(run, s).spec);
@@ -60,7 +60,7 @@ if (args.includes("--rate")) {
     let spec: GameSpec;
     try { spec = parseSpec(j.spec); } catch { continue; }
     const d = decompile(spec);
-    const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}), text: d.text };
+    const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
     const r = await rebuildGate({ seed: spec.meta.seed, axes: d.axes }, spec, s);
     all++;
     if (r.ok) sections++;

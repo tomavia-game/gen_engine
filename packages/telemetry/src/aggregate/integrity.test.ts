@@ -50,7 +50,7 @@ describe("M1: one batch cannot invent sessions", () => {
     expect(dropped).toBe(240);
     const acc = newGameAcc("integrity01");
     foldBatch(acc, batch, { newSender: true });
-    expect(acc.versions["1"]).toMatchObject({ ses: 0, began: 0, won: 0, lost: 0 });
+    expect(acc.versions["1"]).toMatchObject({ ses: 0, began: 0, won: 0, lost: 0, people: 0 });
   });
 
   it("a seq 0 batch with 240 begin, 240 end won and 240 first reaches of one stage adds exactly one of each", () => {
@@ -206,7 +206,8 @@ describe("m1: ids named like Object.prototype members", () => {
       epochs: async () => [1],
     });
     const r1 = await run([...honestRows(first), ...honestRows(late1), { batch: proto, newSender: false }], NOW - 20 * 3_600_000);
-    expect(r1.games).toEqual([...games, "hasownproperty"].sort());
+    expect(r1.games).toEqual([...games].sort());
+    expect(r1.pending).toEqual(["hasownproperty"]);
     expect(r1.dropped).toBe(3);
     const r2 = await run([...honestRows(second), ...honestRows(late2)], NOW - 10 * 3_600_000);
     expect(r2.games).toEqual([...games, "hasownproperty"].sort());

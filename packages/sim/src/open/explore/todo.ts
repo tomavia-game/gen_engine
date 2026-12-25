@@ -36,7 +36,7 @@ export const exploreTodo: TodoSource = (g: Game, here) => {
   const things = left === 1 ? "1 hidden thing is" : `${left} hidden things are`;
   return [{
     id: `secret:${district}`, kind: "secret", title: "Hidden things",
-    text: `${things} still to find in ${name}. They shine when you are near them.`,
+    text: `${things} still to find in ${name}. Look for a glint.`,
     area: a.id, x: best.x, y: best.y, dist: todoDist(here, a.id, best.x, best.y),
   } satisfies TodoView];
 };

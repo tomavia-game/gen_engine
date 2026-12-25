@@ -20,8 +20,6 @@ export const secs = (ticks: number): number => {
   return s < 0 ? 0 : s > 86_400 ? 86_400 : s;
 };
 
-export const wallSecs = (ms: number): number => secs((ms * 60) / 1000);
-
 export const stageIx = (n: number): number => clampInt(n, 0, 63);
 
 export const count = (n: number): number => clampInt(n, 0, 1_000_000);

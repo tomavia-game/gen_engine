@@ -5,8 +5,6 @@ import { driveIntent, driveVector } from "./drive";
 import type { OpenIntent } from "./openBindings";
 import { optionCommand, promptStack } from "./prompts";
 import type { Vec } from "./stick";
-import { handlingFor } from "../feel";
-import { LookShaper } from "./feelLook";
 
 export interface FrameContext {
   renderer: Pick<Renderer, "screenToWorld" | "view" | "turnCamera" | "turnCameraBy" | "lookBy" | "lookRate"> | null;
@@ -32,16 +30,7 @@ export function lookCursor(px: number, py: number, look: number, hit: { x: numbe
 
 export const DRAG_RAD_PER_PX = 0.0065;
 
-type OpenInput = InputSource & Pick<GameInput, "setProfile" | "setDriving" | "takeIntent" | "controls" | "pointer" | "touchTarget" | "twinStick"> & Partial<Pick<GameInput, "setLook" | "setPromptContext" | "setBuilding" | "clearSneak">>;
-
-const STEP = 1 / 60;
-const shapers = new WeakMap<InputSource, LookShaper>();
-
-function shaperFor(input: InputSource, look: LookShaper["look"]): LookShaper {
-  let s = shapers.get(input);
-  if (!s || s.look !== look) shapers.set(input, (s = new LookShaper(look)));
-  return s;
-}
+type OpenInput = InputSource & Pick<GameInput, "setProfile" | "setDriving" | "takeIntent" | "controls" | "pointer" | "touchTarget" | "twinStick"> & Partial<Pick<GameInput, "setLook" | "setPromptContext" | "setBuilding">>;
 
 function openInput(input: InputSource): OpenInput | null {
   const i = input as Partial<OpenInput>;
@@ -116,9 +105,7 @@ export function readFrame(input: InputSource, ctx: FrameContext): InputFrame {
   game.setDriving(!!vehicle);
   game.setBuilding?.(!!open?.build);
   const stack = promptStack(state, spec);
-  const H = handlingFor(spec);
-  const hops = !!H && (!!H.move.jump || !!H.move.mantle);
-  game.setPromptContext?.({ jump: stack.jump, padOptions: stack.padOptions, hop: hops });
+  game.setPromptContext?.({ jump: stack.jump, padOptions: stack.padOptions });
   const frame = input.read(ctx.aimFrom);
   const c = game.controls();
   const view0 = renderer?.view?.();
@@ -126,17 +113,7 @@ export function readFrame(input: InputSource, ctx: FrameContext): InputFrame {
   game.setLook?.(looking);
   const turnable = typeof renderer?.turnCamera === "function";
 
-  if (looking && H && !vehicle) {
-    const L = CAMERA.look;
-    const aim = state.feel?.aim ?? 0;
-    const shaper = shaperFor(input, H.camera.look);
-    const k = shaper.scale(aim);
-    renderer!.lookBy!((c.look.x * L.mouse + c.touchLook.x * L.touch) * k, -(c.look.y * L.mouse + c.touchLook.y * L.touch) * k);
-    const s = shaper.stick(c.padAim.x + c.touchAim.x, c.padAim.y + c.touchAim.y, STEP, aim);
-    renderer!.lookRate?.(c.turnKeys * L.key * k + s.x * L.stick, -s.y * L.stick);
-    frame.aimX = 0;
-    frame.aimY = 0;
-  } else if (looking) {
+  if (looking) {
     const L = CAMERA.look;
     renderer!.lookBy!(c.look.x * L.mouse + c.touchLook.x * L.touch, -(c.look.y * L.mouse + c.touchLook.y * L.touch));
     const yawRate = c.turnKeys * L.key + (c.padAim.x + c.touchAim.x) * L.stick;
@@ -214,10 +191,6 @@ export function readFrame(input: InputSource, ctx: FrameContext): InputFrame {
       }
     }
   }
-  if (!vehicle && !spec.open.explore && !hops) frame.buttons &= ~Button.Jump;
-  if (H && !vehicle && frame.buttons & Button.Sneak && frame.buttons & (Button.Dash | Button.Jump) && state.feel?.stance === "crouch") {
-    game.clearSneak?.();
-    frame.buttons &= ~Button.Sneak;
-  }
+  if (!vehicle && !spec.open.explore) frame.buttons &= ~Button.Jump;
   return frame;
 }

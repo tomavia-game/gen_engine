@@ -149,7 +149,7 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
   };
 
   const jobs: { item: SuiteItem; rep: number }[] = [];
-  for (const item of earlier ? covered : wanted) for (let rep = 1; rep <= reps; rep++) jobs.push({ item, rep });
+  for (const item of wanted) for (let rep = 1; rep <= reps; rep++) jobs.push({ item, rep });
   const done: EvalItem[] = [...kept.values()];
   const clock = opts.clock ?? Date.now;
   let left = 0;
@@ -189,10 +189,6 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
       await flush(false);
     }
   }));
-  if (earlier?.complete && !ran && !left) {
-    log("nothing to add: the run already holds every result asked for");
-    return { run: earlier, file, left };
-  }
   if (left) {
     log(`out of time: ${left} of ${jobs.length} results not started; the same line with --extend goes on from here`);
     if (ran) await flush(false);

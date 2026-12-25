@@ -82,23 +82,6 @@ function handedOver(m: Model, s: S): Map<string, { start: number; given: number 
   return out;
 }
 
-function notesKept(m: Model, s: S, quest: string): string[] {
-  const doneQuests = [...s.quests].flatMap(([id, k]) => {
-    const q = m.ix.quests.get(id);
-    return q && k >= q.stages.length ? [q] : [];
-  });
-  const gone = new Set(doneQuests.flatMap((q) => q.stages.flatMap((st) => [
-    ...(st.objective.type === "deliver" ? [st.objective.ref] : []),
-    ...[...st.then, ...(st.begin ?? [])].filter((a) => a.do === "take_item").map((a) => a.ref),
-  ])));
-  const held = new Set(doneQuests.flatMap((q) => q.stages.filter((st) => st.objective.type === "collect").map((st) => st.objective.ref)));
-  const stages = m.ix.quests.get(quest)?.stages ?? [];
-  return stages.flatMap(({ objective: o }, i) => {
-    const own = stages.slice(0, i).some((st) => st.objective.type === "collect" && st.objective.ref === o.ref);
-    return o.type === "deliver" && !own && held.has(o.ref) && !gone.has(o.ref) && m.ix.items.get(o.ref)?.kind === "note" ? [o.ref] : [];
-  });
-}
-
 function sealsBroken(spec: GameSpec, s: S): string[] {
   const out = new Set<string>();
   for (const r of spec.regions) {
@@ -142,7 +125,6 @@ function startOf(m: Model, s: S, quest: string, order: number): MissionStart {
       inject[id] = rounds(id, n);
     }
   }
-  for (const id of notesKept(m, s, quest)) inject[id] = Math.max(inject[id] ?? 0, 1);
   const money = storyMoney(m, s);
   if (o.currency && money > 0) inject[o.currency] = money;
   const tools: Record<string, number> = {};

@@ -28,7 +28,6 @@ export interface RegionStats {
   deaths: number;
   maxHp: number;
   entered: number;
-  hurt?: import("./hurt").RegionHurt;
 }
 
 export interface TracePoint {

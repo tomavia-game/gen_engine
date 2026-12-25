@@ -1,5 +1,5 @@
 import type { Dialogue, GameSpec, Npc, Quest } from "@gen/spec";
-import { finaleRegion, forcedEndings, unreachableEndings } from "@gen/verify";
+import { finaleRegion, unreachableEndings } from "@gen/verify";
 import { clip, slug } from "../../util/text";
 import { stagesSplit } from "./stagedrop";
 
@@ -103,20 +103,4 @@ export function dropUnreachableEndings(s: GameSpec): string[] {
   for (const d of s.dialogues) for (const n of d.nodes) (strip(n.do), n.choices.forEach((c) => strip(c.do)));
   for (const r of s.rules) strip(r.do);
   return [...gone].map((id) => `The ending "${titles.get(id) ?? id}" was left out: the mission that put its choice to the player was cut to make the game playable.`);
-}
-
-export function settleForcedEndings(s: Shape, fix: (m: string) => void = () => {}): string[] {
-  const forced = forcedEndings(s as unknown as GameSpec);
-  if (!forced.length) return [];
-  const endings = s.open!.story!.endings;
-  const changes: string[] = [];
-  for (const f of [...forced].reverse()) f.list.splice(f.index, 1);
-  const byDefault = forced.map((f) => endings.findIndex((e) => e.id === f.ending)).filter((i) => i >= 0 && !endings[i]!.if.length).pop();
-  const firstPlain = endings.findIndex((e) => !e.if.length);
-  if (byDefault !== undefined && byDefault > firstPlain) endings.splice(firstPlain, 0, ...endings.splice(byDefault, 1));
-  for (const f of forced) changes.push(`${f.path}: set_ending ${f.ending} ran in every playthrough and beat the player's choice; removed, so the choice decides the ending`);
-  const emptied = new Set(forced.map((f) => f.list).filter((l) => !l.length));
-  s.rules = s.rules.filter((r) => !emptied.has(r.do));
-  changes.forEach(fix);
-  return changes;
 }

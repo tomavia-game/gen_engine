@@ -212,19 +212,6 @@ describe("AwsStorage", () => {
     expect((await storage.listPublishedGames(5, 40)).map((g) => g.id)).toEqual(["g3", "g2", "g1"]);
   });
 
-  it("lists ordinary games alone when asked, reading past any number of newer variants", async () => {
-    const { storage } = setup();
-    const game = (id: string, at: number) => ({ id, title: "", tagline: "", synopsis: "", view: "side" as const, render: "2d" as const, version: 1, specUrl: "", assetsUrl: "", thumbUrl: "", published: true, createdAt: at, publishedAt: at, editTokenHash: "", jobId: "", draftKey: "", draftAssetsKey: "" });
-    for (let n = 1; n <= 6; n++) await storage.putGame(game(`g${n}`, n * 10));
-    for (let n = 1; n <= 11; n++) await storage.putGame({ ...game(`v${n}`, n === 11 ? 35 : 100 + n), variant: { set: "hud-test", key: `A${n % 10}`, label: "", tag: "HUD", name: "", question: "" } });
-    const ordinary = { variants: false };
-    expect((await storage.listPublishedGames(4, undefined, ordinary)).map((g) => g.id)).toEqual(["g6", "g5", "g4", "g3"]);
-    expect((await storage.listPublishedGames(4, 30, ordinary)).map((g) => g.id)).toEqual(["g2", "g1"]);
-    expect((await storage.listPublishedGames(100, undefined, ordinary)).map((g) => g.id)).toEqual(["g6", "g5", "g4", "g3", "g2", "g1"]);
-    expect((await storage.listPublishedGames(3)).map((g) => g.id)).toEqual(["v10", "v9", "v8"]);
-    expect(await storage.listPublishedGames(100, undefined, { variants: true })).toHaveLength(17);
-  });
-
   it("ignores a shots upload until its marker is written", async () => {
     const { ddb, storage } = setup();
     await storage.putShots("job1", [{ label: "a", dataUrl: SHOT }]);
@@ -413,54 +400,6 @@ describe("AwsStorage", () => {
     expect([...ddb.items.values()].filter((it) => it.pk === "telguard").map((it) => it.sk).sort()).toEqual(["chunk#000", "state"]);
     expect(await storage.getTelemetryGuard()).toEqual({ v: 1, s: {} });
     expect(s3.objects.size).toBe(0);
-  });
-
-  it("keeps a private doc in chunks with the head last, drops chunks it no longer needs and deletes every item", async () => {
-    const { ddb, s3, storage } = setup();
-    expect(await storage.getPrivateDoc("playindex")).toBeNull();
-    const big = { v: 1, games: Array.from({ length: 6000 }, (_, i) => ({ id: `game${i}`, note: "ünï ✓ ".repeat(12) })) };
-    const order: string[] = [];
-    const send = ddb.send.bind(ddb);
-    ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
-      if (cmd.constructor.name === "PutCommand") order.push(String(cmd.input.Item.sk));
-      return send(cmd);
-    };
-    await storage.putPrivateDoc("playindex", big);
-    await storage.putPrivateDoc("playprobe", { v: 1 });
-    const items = () => [...ddb.items.values()].filter((it) => it.pk === "teldoc#playindex");
-    expect(order.indexOf("head")).toBeGreaterThan(2);
-    for (const c of items().filter((it) => it.sk !== "head")) {
-      expect(String(c.sk)).toMatch(/^chunk#\d{3}$/);
-      expect(Buffer.byteLength(String(c.s), "utf8")).toBeLessThanOrEqual(300_000);
-      expect(Number(c.ttl)).toBeGreaterThan(Math.floor(Date.now() / 1000));
-    }
-    expect(await storage.getPrivateDoc("playindex")).toEqual(big);
-    await storage.putPrivateDoc("playindex", { v: 1, games: [] });
-    expect(items().map((it) => it.sk).sort()).toEqual(["chunk#000", "head"]);
-    expect(await storage.getPrivateDoc("playindex")).toEqual({ v: 1, games: [] });
-    await storage.deletePrivateDoc("playindex");
-    expect(items()).toEqual([]);
-    expect(await storage.getPrivateDoc("playindex")).toBeNull();
-    expect(await storage.getPrivateDoc("playprobe")).toEqual({ v: 1 });
-    expect(s3.objects.size).toBe(0);
-  });
-
-  it("reads a private doc again when it was torn, and gives up with null while it stays torn", async () => {
-    const { ddb, storage } = setup();
-    await storage.putPrivateDoc("playindex", { v: 1, n: 1 });
-    const chunk = ddb.items.get("teldoc#playindex|chunk#000")!;
-    const whole = { ...chunk };
-    ddb.items.set("teldoc#playindex|chunk#000", { ...whole, gen: "another" });
-    expect(await storage.getPrivateDoc("playindex")).toBeNull();
-    const send = ddb.send.bind(ddb);
-    let queries = 0;
-    ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
-      const res = await send(cmd);
-      if (cmd.constructor.name === "QueryCommand" && ++queries === 1) ddb.items.set("teldoc#playindex|chunk#000", whole);
-      return res;
-    };
-    expect(await storage.getPrivateDoc("playindex")).toEqual({ v: 1, n: 1 });
-    expect(queries).toBe(2);
   });
 
   it("never gives a reader half of a set being written: the previous complete set or null", async () => {

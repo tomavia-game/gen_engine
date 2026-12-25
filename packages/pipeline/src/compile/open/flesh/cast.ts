@@ -1,6 +1,4 @@
-import type { Enemy, Faction, GameSpec, Quest } from "@gen/spec";
-import { storyFoes, type StoryFoe } from "@gen/verify";
-import { figureOf } from "../../../assets/figure";
+import type { GameSpec, Quest } from "@gen/spec";
 
 type Fix = (m: string) => void;
 const story = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "finale";
@@ -49,7 +47,6 @@ export function settleFactionSides(spec: GameSpec, fix: Fix): void {
     const foes = f.members.filter((m) => spawned.has(m));
     if (!foes.length) continue;
     f.members = f.members.filter((m) => !foes.includes(m));
-    for (const m of foes) belong(spec, m);
     fix(`faction ${f.id}: ${foes.join(", ")} ${foes.length === 1 ? "is a foe the districts spawn" : "are foes the districts spawn"}, not the player's allies; removed from its members`);
   }
   const rivals = factions.filter((f) => f.kind === "gang" || f.kind === "raiders");
@@ -69,117 +66,13 @@ export function settleFactionSides(spec: GameSpec, fix: Fix): void {
         r.enemy = below;
       }
       law.ranks = law.ranks.filter((r) => r.enemy);
-      belong(spec, m);
       fix(`faction ${law.id}: ${m} is named for ${to[0]!.id}, not for the law; it belongs to ${to[0]!.id}${ranks.some((r) => r.enemy !== m) ? ", and the law's ranks no longer send it" : ""}`);
     }
   }
 }
 
-const LAW_LOOK = /\b(police(wo)?m[ae]n|police|cops?|officers?|patrol(wo)?m[ae]n|patrol|constables?|sheriffs?|deputy|deputies|marshals?|troopers?|swat|riot|watch(wo)?m[ae]n|guards?|sentr(y|ies)|enforcers?|wardens?|inspectors?|detectives?|agents?|soldiers?)\b/i;
-const CREATURE_LOOK = /\b(creatures?|monsters?|beasts?|flames?|fire(ball)?s?|elementals?|demons?|imps?|swarms?|turrets?|zombies?|barrels?|drums?)\b/i;
-
-export const looksLawful = (e: Enemy): boolean => LAW_LOOK.test(`${e.name} ${e.look.tags}`);
-
-export function looksInhuman(e: Enemy): boolean {
-  if (looksLawful(e)) return false;
-  const species = figureOf(e.look.tags).species ?? figureOf(e.name).species;
-  return species ? species !== "human" : CREATURE_LOOK.test(`${e.name} ${e.look.tags}`);
-}
-
-function belong(spec: GameSpec, id: string): void {
-  const e = spec.enemies.find((x) => x.id === id);
-  if (!e) return;
-  const owner = (spec.factions ?? []).find((f) => f.members.includes(id));
-  if (owner) e.faction = owner.id;
-  else delete e.faction;
-}
-
-function officerOf(spec: GameSpec, law: Faction, gone: Enemy[]): Enemy {
-  const pattern = [...gone].sort((a, b) => a.toughness + a.power - b.toughness - b.power).find((e) => looksLawful(e) && (figureOf(e.look.tags).species ?? "human") === "human");
-  let id = `${law.id}_officer`;
-  for (let n = 2; spec.enemies.some((e) => e.id === id); n++) id = `${law.id}_officer_${n}`;
-  const name = `${law.name.slice(0, 32).trim()} Officer`;
-  if (pattern) return { ...structuredClone(pattern), id, name, faction: law.id };
-  return {
-    id, name, archetype: "chaser", look: { tags: "police officer in a dark blue uniform with a cap and a badge" },
-    toughness: 2, speed: 3, power: 2, aggression: 3, element: "none", flying: false, minion: "", drops: [], behavior: "", faction: law.id,
-  };
-}
-
-export function settleLawFoes(spec: GameSpec, fix: Fix, canMakeOfficer = true): void {
-  const asked = storyFoes(spec);
-  const kind = (id: string) => spec.enemies.find((e) => e.id === id);
-  for (const law of (spec.factions ?? []).filter((f) => f.kind === "law")) {
-    const all = [...new Set([...law.members, ...law.ranks.map((r) => r.enemy), ...spec.enemies.filter((e) => e.faction === law.id).map((e) => e.id)])].filter((m) => kind(m));
-    const leaves = all.filter((m) => asked.has(m) || looksInhuman(kind(m)!));
-    if (!leaves.length) continue;
-    const gone = new Set(leaves);
-    const might = (m: string) => kind(m)!.toughness + kind(m)!.power;
-    const stay = all.filter((m) => !gone.has(m)).sort((a, b) => might(a) - might(b));
-    const first = [...law.ranks].sort((a, b) => a.stars - b.stars)[0]?.enemy ?? "";
-    const needsOfficer = !stay.length || (gone.has(first) && might(stay[0]!) > might(first));
-    if (needsOfficer && !canMakeOfficer) continue;
-    let made = "";
-    if (needsOfficer) {
-      const officer = officerOf(spec, law, leaves.map((m) => kind(m)!));
-      spec.enemies.push(officer);
-      stay.unshift(officer.id);
-      made = officer.id;
-    }
-    law.members = [...law.members.filter((m) => !gone.has(m)), ...(made ? [made] : [])];
-    if (!law.members.length) law.members = [stay[0]!];
-    const standIn = new Map<string, string>();
-    let below = stay[0]!;
-    for (const r of [...law.ranks].sort((a, b) => a.stars - b.stars)) {
-      if (gone.has(r.enemy)) {
-        if (!standIn.has(r.enemy)) standIn.set(r.enemy, below);
-        r.enemy = below;
-      } else if (r.enemy) below = r.enemy;
-    }
-    for (const m of leaves) {
-      belong(spec, m);
-      if (looksLawful(kind(m)!)) postStandIn(spec, m, standIn.get(m) ?? stay[0]!, asked.get(m) ?? []);
-    }
-    for (const q of spec.quests) keepEscapes(q, gone);
-    const why = leaves.map((m) => `${m} (${asked.has(m) ? `the story asks the player to beat it in ${[...new Set(asked.get(m)!.map((x) => x.quest))].join(", ")}` : "not a person"})`);
-    fix(`faction ${law.id}: ${why.join(", ")} left the law${made ? `; ${made} was made to answer its stars` : ""}`);
-  }
-}
-
-function postStandIn(spec: GameSpec, from: string, to: string, uses: StoryFoe[]): void {
-  const spawnsIt = (q: Quest, upTo: number) => q.stages.slice(0, upTo + 1).some((st) => (st.begin ?? []).some((a) => a.do === "spawn_enemy" && a.ref === from));
-  if (uses.some((u) => u.by === "defeat" && !spawnsIt(spec.quests.find((q) => q.id === u.quest)!, u.stage))) return;
-  const cleared = new Set(uses.filter((u) => u.by === "clear").map((u) => u.region));
-  for (const r of spec.regions) {
-    if (r.layout !== "top_open" || cleared.has(r.id)) continue;
-    const had = r.enemies.find((e) => e.enemy === from);
-    if (!had) continue;
-    const same = r.enemies.find((e) => e.enemy === to && (e.when ?? "any") === (had.when ?? "any"));
-    if (!same) had.enemy = to;
-    else {
-      same.weight = Math.min(10, same.weight + had.weight);
-      r.enemies = r.enemies.filter((e) => e !== had);
-    }
-  }
-}
-
-function keepEscapes(q: Quest, gone: Set<string>): void {
-  let fought = false;
-  let starred = false;
-  for (const st of q.stages) {
-    const begin = st.begin ?? [];
-    if (begin.some((a) => a.do === "add_wanted" && a.n > 0)) starred = true;
-    if (st.objective.type === "escape") {
-      if (fought && !starred) st.begin = [...begin, { do: "add_wanted", ref: "", n: 1, at: "", text: "" }];
-      fought = false;
-      starred = false;
-    } else if (gone.has(st.objective.ref) || begin.some((a) => a.do === "spawn_enemy" && gone.has(a.ref))) fought = true;
-  }
-}
-
-export function settleFactionMembers(spec: GameSpec, fix: Fix, canMakeOfficer = true): void {
+export function settleFactionMembers(spec: GameSpec, fix: Fix): void {
   settleFactionSides(spec, fix);
-  settleLawFoes(spec, fix, canMakeOfficer);
   const factions = spec.factions ?? [];
   const rank = (k: string) => HOSTILE_FIRST[k] ?? 2;
   const lists = (m: string) => factions.filter((f) => f.members.includes(m));
@@ -207,7 +100,6 @@ export function settleFactionMembers(spec: GameSpec, fix: Fix, canMakeOfficer = 
       if (!gone.length) continue;
     }
     f.members = f.members.filter((m) => !gone.includes(m));
-    for (const m of gone) belong(spec, m);
     fix(`faction ${f.id}: ${gone.join(", ")} belong to ${[...new Set(gone.map((m) => owner.get(m)))].join(", ")}; removed from its members`);
   }
 }

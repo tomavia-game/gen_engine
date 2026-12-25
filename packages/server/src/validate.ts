@@ -3,7 +3,6 @@ import { badRequest } from "./errors";
 
 export const SHOT_LIMITS = {
   maxShots: 6,
-  // One shot is one table item, which holds at most 400 KB.
   maxDataUrlChars: 390_000,
   maxLabelChars: 32,
 };
@@ -118,12 +117,6 @@ export function parseBefore(raw: string | null): number | undefined {
   const n = Number(raw);
   if (!Number.isInteger(n) || n < 1 || n > 1e14) throw badRequest("before must be a time in milliseconds.");
   return n;
-}
-
-export function parseListVariants(raw: string | null): boolean {
-  if (raw === null || raw === "" || raw === "1") return true;
-  if (raw === "0") return false;
-  throw badRequest("variants must be 0 or 1.");
 }
 
 export function parseRevisionPrompt(value: unknown): string {

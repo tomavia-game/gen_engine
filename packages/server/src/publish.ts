@@ -1,9 +1,9 @@
-import type { GameBundle, MatureTheme, ModelChoice, ReferenceCard, VariantMark } from "@gen/spec";
+import type { GameBundle, MatureTheme, ModelChoice, ReferenceCard } from "@gen/spec";
 import { updateGame } from "./games";
 import { draftKeys, versionKeys } from "./keys";
 import { IMMUTABLE, type Storage, type StoredGame } from "./storage/types";
 
-export type PublishReason = "created" | "revised" | "controls" | "rebalanced" | "manual" | "backfill" | "variant";
+export type PublishReason = "created" | "revised" | "controls" | "rebalanced" | "manual" | "backfill";
 
 export interface PublishCreate {
   jobId: string;
@@ -11,7 +11,7 @@ export interface PublishCreate {
   model?: ModelChoice;
 }
 
-const PUBLISHES_A_DRAFT: ReadonlySet<PublishReason> = new Set<PublishReason>(["manual", "backfill", "variant"]);
+const PUBLISHES_A_DRAFT: ReadonlySet<PublishReason> = new Set<PublishReason>(["manual", "backfill"]);
 
 export interface PublishInput {
   gameId: string;
@@ -22,8 +22,6 @@ export interface PublishInput {
   thumbUrl?: string;
   mature?: { themes: MatureTheme[] };
   reference?: ReferenceCard;
-  variant?: VariantMark;
-  title?: string;
 }
 
 export interface PublishResult {
@@ -67,10 +65,9 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
       throw new PublishError("stale", `Game ${gameId} is at version ${cur.version}, not ${input.expectedVersion}: it changed since this change was started.`);
     }
     const now = Date.now();
-    const title = input.title ?? (cur?.variant ? cur.title : meta.title);
     if (cur && !cur.published && !PUBLISHES_A_DRAFT.has(input.reason)) {
       const kept: StoredGame = {
-        ...cur, title, tagline: meta.tagline, synopsis: meta.synopsis, view: meta.view, render: meta.render,
+        ...cur, title: meta.title, tagline: meta.tagline, synopsis: meta.synopsis, view: meta.view, render: meta.render,
         specUrl: storage.publicUrl(draft.bundle), assetsUrl: storage.publicUrl(draft.assets), thumbUrl: input.thumbUrl ?? cur.thumbUrl,
         ...(input.mature ? { mature: true as const, themes: meta.themes?.length ? meta.themes : input.mature.themes } : {}),
         ...(bundle.spec.open ? { open: true } : {}),
@@ -84,7 +81,7 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
     const next: StoredGame = {
       ...(cur ?? {}),
       id: gameId,
-      title,
+      title: meta.title,
       tagline: meta.tagline,
       synopsis: meta.synopsis,
       view: meta.view,
@@ -108,7 +105,6 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
       updatedAt: now,
       check: undefined,
       history: [...(cur?.history ?? []), { version, at: now, reason: input.reason }].slice(-PUBLISH_HISTORY),
-      ...(input.variant ? { variant: input.variant } : {}),
     };
     if (await storage.putGameIf(next, cur)) claimed = next;
   }
@@ -131,7 +127,6 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
 }
 
 async function storeReference(storage: Storage, input: PublishInput, game: StoredGame): Promise<ReferenceCard | undefined> {
-  if (game.variant) return undefined;
   try {
     const base = input.reference ?? (await storage.getReference(game.id));
     if (!base) return undefined;

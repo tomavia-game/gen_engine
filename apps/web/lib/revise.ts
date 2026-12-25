@@ -49,7 +49,7 @@ export function attemptsLeft(info: Pick<RevisionInfo, "attempts" | "attemptLimit
   return Math.max(0, info.attemptLimit - info.attempts);
 }
 
-export const ATTEMPTS_USED_TEXT = `This game has had the most edit attempts it allows. Every attempt counts toward this limit, including the ones that were not published and did not use one of your ${REVISION_LIMITS.perGame} edits.`;
+export const ATTEMPTS_USED_TEXT = `This game has had the most edit attempts it allows. Edits that were not published did not use your ${REVISION_LIMITS.perGame} edits, but every attempt counts toward this limit.`;
 
 export function attemptsLeftText(info: Pick<RevisionInfo, "used" | "limit" | "attempts" | "attemptLimit">): string | undefined {
   const a = attemptsLeft(info);
@@ -186,11 +186,11 @@ export function historyOutcomeText(e: Pick<RevisionEntry, "outcome" | "version">
     case "published":
       return e.version === 0 ? "Changed your private draft. It is not in the gallery." : `Made version ${e.version}.`;
     case "unproven":
-      return "We did not make this change, because our playtest bots could not finish the changed game. Your game is unchanged, and this did not use an edit.";
+      return "Not made: our playtest bots could not finish the changed game. Your game is unchanged. This did not use an edit.";
     case "unchanged":
-      return "We found nothing to change, so your game is the same as before. This did not use an edit.";
+      return "Nothing changed: we did not find a change to make. This did not use an edit.";
     default:
-      return "We did not make this change. Your game is unchanged, and this did not use an edit.";
+      return "Not made. Your game is unchanged. This did not use an edit.";
   }
 }
 

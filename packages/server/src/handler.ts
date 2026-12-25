@@ -18,14 +18,12 @@ import { updateGame } from "./games";
 import { REVISION_COUNT_TTL_SECONDS, editsUsed, endRevisionJob, jobsCounter, overEdits, overJobs, revisionJobsStarted, seedEditsUsed, slotCounter } from "./revise/end";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
-import { assertFeedbackKey, createPlayRoutes } from "./playRoutes";
-import { createTelemetryCounts, createTelemetryRoute } from "./telemetry";
-import { parseAnswers, parseBefore, parseFlag, parseLimit, parseListVariants, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText, parseControls, parseStartControls } from "./validate";
+import { createTelemetryRoute } from "./telemetry";
+import { parseAnswers, parseBefore, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText, parseControls, parseStartControls } from "./validate";
 import { saveGameControls } from "./controls/save";
-import { groupVariants, variantGames } from "./variants/list";
 
 export const ATTEMPTS_USED =
-  `This game has had the most edit attempts it allows. Every attempt counts toward this limit, including the ones that were not published and did not use one of your ${REVISION_LIMITS.perGame} edits.`;
+  `This game has had the most edit attempts it allows. Edits that were not published did not use your ${REVISION_LIMITS.perGame} edits, but every attempt counts toward this limit.`;
 
 export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Response>;
 
@@ -55,7 +53,6 @@ function publicGame(g: StoredGame, revisions?: RevisionInfo, mine = false): Game
     ...(g.contentVersion !== undefined ? { contentVersion: g.contentVersion } : {}),
     ...(mine && g.check && g.check.version === g.version ? { check: g.check } : {}),
     ...(revisions ? { revisions } : {}),
-    ...(g.variant ? { variant: g.variant } : {}),
   };
 }
 
@@ -72,8 +69,6 @@ function checkId(id: string): string {
 export function createApiHandler(deps: ServerDeps): ApiHandler {
   const { config, storage, pipeline, launcher } = deps;
   const postTelemetry = createTelemetryRoute(deps);
-  const telemetryCounts = createTelemetryCounts(deps);
-  const playRoutes = createPlayRoutes(deps, telemetryCounts);
 
   async function loadJob(id: string): Promise<StoredJob> {
     const job = await storage.getJob(checkId(id));
@@ -364,16 +359,10 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
   async function listGames(url: URL): Promise<Response> {
     const limit = parseLimit(url.searchParams.get("limit"));
     const before = parseBefore(url.searchParams.get("before"));
-    const variants = parseListVariants(url.searchParams.get("variants"));
-    const found = await storage.listPublishedGames(limit + 1, before, variants ? undefined : { variants: false });
+    const found = await storage.listPublishedGames(limit + 1, before);
     const games = found.slice(0, limit);
     const last = games[games.length - 1];
     return json(200, { games: games.map((g) => publicGame(g)), ...(found.length > limit && last ? { next: last.publishedAt ?? last.createdAt } : {}) });
-  }
-
-  async function listVariants(): Promise<Response> {
-    const sets = groupVariants((await variantGames(storage)).map((g) => publicGame(g)));
-    return json(200, { sets });
   }
 
   async function publishGame(id: string, request: Request, url: URL): Promise<Response> {
@@ -422,7 +411,10 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
   }
 
   async function listFeedback(request: Request, url: URL): Promise<Response> {
-    assertFeedbackKey(config, request, url, "The feedback list needs its key.");
+    if (config.feedbackKey) {
+      const given = (request.headers.get("x-feedback-key") ?? url.searchParams.get("key") ?? "").trim().toLowerCase();
+      if (given !== config.feedbackKey.toLowerCase()) throw new HttpError(401, "unauthorized", "The feedback list needs its key.");
+    }
     const raw = Number(url.searchParams.get("limit"));
     const limit = Number.isInteger(raw) && raw > 0 ? Math.min(raw, FEEDBACK_LIMITS.maxList) : FEEDBACK_LIMITS.maxList;
     const entries = await storage.listFeedback(limit);
@@ -466,7 +458,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
 
     if (resource === "health" && parts.length === 2) {
       allow("GET");
-      const counts = await telemetryCounts();
       const health: ApiHealth = {
         ok: true,
         storage: storage.kind,
@@ -474,7 +465,6 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
         ...(config.createAccessCode ? { accessCode: true } : {}),
         ...(config.models.length ? { models: [...config.models] } : {}),
         ...(config.telemetry ? { telemetry: true } : {}),
-        ...(counts ? { telemetryCounts: counts } : {}),
       };
       return json(200, health);
     }
@@ -497,10 +487,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "telemetry/": ["POST", () => postTelemetry(request, ctx)],
       "games/:id/controls": ["POST", () => saveControls(id, request)],
       "games/:id/feedback": ["POST", () => sendFeedback(id, request, ctx)],
-      "variants/": ["GET", () => listVariants()],
       "feedback/": ["GET", () => listFeedback(request, url)],
-      "play-data/": ["GET", () => playRoutes.listPlayData(request, url)],
-      "play-data/:id": ["GET", () => playRoutes.getPlayData(id, request, url)],
     };
     if (parts.length > 5) throw notFound();
     const shape = parts.length === 2 ? `${resource}/` : `${resource}/:id${action ? `/${parts.slice(3).join("/")}` : ""}`;

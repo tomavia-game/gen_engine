@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { parseSpec, type GameSpec } from "@gen/spec";
-import { neverShown } from "../src/text/shown";
 import { firstLook, renderFirstLook } from "../src/text/comprehension";
 
 function conditions(c: { test: string; ref: string; op: string; n: number }[]): string {
@@ -16,11 +15,9 @@ export function dumpText(spec: GameSpec): string {
   out.push(`# ${spec.meta.title}`, `Tagline: ${spec.meta.tagline}`, `Synopsis: ${spec.meta.synopsis}`, `Goal: ${spec.text.goal || "(none)"}`);
   h("Intro");
   spec.text.intro.forEach((l) => out.push(`- ${l}`));
-  if (spec.open?.story?.acts.length) { h("Acts"); spec.open.story.acts.forEach((a, i) => out.push(`${i + 1}. ${a.title}${a.intro ? `: ${a.intro}` : ""}`)); }
   h("Quests");
   for (const q of spec.quests) {
     out.push(`* ${q.title}${q.main ? " (main)" : ""}${q.auto ? " (starts by itself)" : ""}${q.desc ? `: ${q.desc}` : ""}`);
-    if (q.mission?.giver) out.push(`    card from ${name(q.mission.giver)}: ${q.desc || "(title and first step only)"}`);
     q.stages.forEach((s, i) => out.push(`    ${i + 1}. ${s.text}    [${s.objective.type} ${s.objective.ref}${s.objective.to ? ` -> ${s.objective.to}` : ""}${s.objective.n > 1 ? ` x${s.objective.n}` : ""}]`));
   }
   h("Regions");
@@ -32,7 +29,6 @@ export function dumpText(spec: GameSpec): string {
   for (const n of spec.npcs) {
     const d = spec.dialogues.find((x) => x.id === n.dialogue);
     out.push(`### ${n.name} (${n.role}, ${spec.regions.find((r) => r.id === n.region)?.name ?? n.region})${n.shop.length ? ` sells: ${n.shop.map((s) => `${item(s.item)} ${s.price}`).join(", ")}` : ""}`);
-    for (const b of n.barks ?? []) out.push(`  in passing [${conditions(b.if)}]: ${b.text}`);
     if (!d) { out.push("  (no conversation)"); continue; }
     for (const s of d.starts) out.push(`  entry [${conditions(s.if)}] -> ${s.node}`);
     for (const nd of d.nodes) {
@@ -42,8 +38,6 @@ export function dumpText(spec: GameSpec): string {
       if (acts.length) out.push(`      {${acts.join(", ")}}`);
     }
   }
-  const peds = (spec.peds ?? []).flatMap((p) => (p.lines ?? []).map((l) => `- ${p.name || "Passer-by"}: ${l}`));
-  if (peds.length) { h("Passers-by"); out.push(...peds); }
   h("Items");
   for (const i of spec.items) out.push(`- ${i.name} (${i.kind}): ${i.desc || "(no description)"}`);
   if (spec.upgrades.length) { h("Upgrades"); for (const u of spec.upgrades) out.push(`- ${u.name}: ${u.desc}`); }
@@ -57,13 +51,11 @@ export function dumpText(spec: GameSpec): string {
   const acts: string[] = [];
   const scan = (where: string, list: GameSpec["rules"][number]["do"]) => list.forEach((a) => { if (a.text) acts.push(`- [${where}] ${a.do}: ${a.text}`); });
   spec.rules.forEach((r) => scan(`rule ${r.on} ${r.ref}`.trim(), r.do));
-  spec.quests.forEach((q) => { q.stages.forEach((s, i) => { scan(`${q.id} stage ${i + 1} begins`, s.begin ?? []); scan(`${q.id} stage ${i + 1}`, s.then); }); scan(`${q.id} rewards`, q.rewards); });
+  spec.quests.forEach((q) => { q.stages.forEach((s, i) => scan(`${q.id} stage ${i + 1}`, s.then)); scan(`${q.id} rewards`, q.rewards); });
   out.push(...(acts.length ? acts : ["(none)"]));
   if (spec.text.hints.length) { h("Hints"); spec.text.hints.forEach((x) => out.push(`- ${x.about}: ${x.text}`)); }
   h("Endings");
-  const hidden = neverShown(spec);
-  for (const e of spec.open?.story?.endings ?? []) out.push(`${e.title} [${conditions(e.if)}]: ${e.text}`);
-  out.push(`Win${hidden.has("win.text") ? " (never shown)" : ""}: ${spec.win.text}`, `Lose (shown each time the player goes down in the boss fight): ${spec.lose.text}`);
+  out.push(`Win: ${spec.win.text}`, `Lose: ${spec.lose.text}`);
   h("What the comprehension tester saw");
   out.push(renderFirstLook(firstLook(spec)));
   return out.join("\n") + "\n";

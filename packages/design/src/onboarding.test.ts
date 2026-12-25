@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GENRES } from "./genre_ids";
 import { findProtectedNames } from "./names";
-import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, TEXT_VOICES, available } from "@gen/spec";
-import { pickTextStyle } from "./voices";
+import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, available } from "@gen/spec";
 import {
   CAMERA_OPTIONS, DIFFICULTY_SHEET, FEATURE_DEFAULTS, FEATURE_OPTIONS, ONBOARDING_AXES, QUESTION_GUIDANCE, SHEET_GROUPS, SHEET_PLACE, SIZE_OPTIONS,
   camerasFor, defaultCamera, designSheet, sheetDifficulty, featuresFor, impliedBy, pickOnboardingQuestions, sheetFamily, type AxisId,
@@ -132,20 +131,6 @@ describe("design sheet", () => {
     expect(sheet.find((q) => q.id === "genre")!.default).toBe("top_down_adventure");
   });
 
-  it("every sheet asks how people talk and how much the game says, under More options, with the pick as the default", () => {
-    for (const choice of [choiceOf({ genre: "top_down_adventure", view: "top" }), choiceOf({ genre: "city_sandbox", structure: "open_world", view: "top" }), choiceOf({ genre: "precision_platformer", view: "side", narrative: "light" })]) {
-      const sheet = designSheet({ known: {}, choice });
-      const pick = pickTextStyle({ genre: choice.genre, mood: choice.tone, narrative: choice.narrative });
-      const voice = sheet.find((q) => q.id === "voice")!;
-      const words = sheet.find((q) => q.id === "words")!;
-      expect(voice).toMatchObject({ kind: "one", group: "Story", advanced: true, default: pick.voice });
-      expect(voice.options.map((o) => o.id)).toEqual([...TEXT_VOICES]);
-      expect(words).toMatchObject({ kind: "one", group: "Story", advanced: true, default: pick.density });
-      expect(words.options.map((o) => o.id)).toEqual(["lean", "bare"]);
-      for (const o of [...voice.options, ...words.options]) expect(o.hint, o.id).toBeTruthy();
-    }
-  });
-
   it("a side-view genre is never offered an open world, so no open-world questions (#119)", () => {
     const sheet = designSheet({ known: { genre: "precision_platformer" }, choice: choiceOf({ genre: "precision_platformer", view: "side" }), cameras: ALL_CAMERAS, features: ALL_FEATURES });
     const ids = sheet.map((q) => q.id);
@@ -247,9 +232,9 @@ describe("design sheet", () => {
         const sheet = designSheet({ known: { genre }, choice: choiceOf({ genre, ...extra, difficulty: "tough" }), cameras: ALL_CAMERAS, features: ALL_FEATURES });
         const d = sheet.filter((q) => q.id === "difficulty");
         expect(d, genre).toHaveLength(1);
-        expect(d[0], genre).toMatchObject({ kind: "one", group: "Play", advanced: false, default: "tough", text: "How hard should it be?" });
+        expect(d[0], genre).toMatchObject({ kind: "one", group: "Play", advanced: false, default: "tough", text: "How challenging should it be?" });
         expect(d[0]!.options.map((o) => [o.id, o.label]), genre).toEqual([["relaxed", "Relaxed"], ["standard", "Balanced"], ["tough", "Tough"]]);
-        expect(d[0]!.help).toBe("This sets how hard the fights are and how much time you get. We playtest the game at the level you pick.");
+        expect(d[0]!.help).toBe("Sets how forgiving fights and timers are. The game is playtested with this setting before you get it.");
       }
     }
     for (const o of DIFFICULTY_SHEET) {

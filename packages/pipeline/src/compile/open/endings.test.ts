@@ -1,13 +1,10 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { parseSpec, type GameSpec } from "@gen/spec";
-import { staticCheck, unreachableEndings } from "@gen/verify";
-import { KNOWN_IN_STORED, settleByCode } from "../../stages/repair";
+import type { GameSpec } from "@gen/spec";
+import { unreachableEndings } from "@gen/verify";
 import { compile, type Authoring } from "../compile";
 import { decompile } from "../decompile";
-import { closeLabel, settleForcedEndings } from "./endings";
+import { closeLabel } from "./endings";
 
 const fromFixture = (spec: GameSpec): Authoring => {
   const d = JSON.parse(JSON.stringify(decompile(spec))) as ReturnType<typeof decompile>;
@@ -60,40 +57,5 @@ describe("the choice an ending reads is put to the player before the end (issue 
       const { repairs } = compile(fromFixture(f));
       expect(repairs.filter((r) => /its choice .* was never put/.test(r))).toEqual([]);
     }
-  });
-});
-
-describe("the player's choice decides the ending, not a set_ending of the finale (issue #40)", () => {
-  const smoke = (name: string) => JSON.parse(readFileSync(path.join(__dirname, "../../../smoke-results/round-f", name), "utf8")) as { spec: GameSpec; axes: Authoring["axes"]; sections: object };
-  const overridden = (s: GameSpec) => staticCheck(s).issues.filter((i) => i.code === "open.ending_overridden");
-  const sets = (s: GameSpec) => JSON.stringify([s.quests, s.dialogues, s.rules]).match(/"set_ending"/g)?.length ?? 0;
-
-  for (const [title, file] of [["Raft Home", "i_wash_up_alone_on_a_tropical_island_after_a_shi.json"], ["Engine Nine", "an_open_world_city_where_i_am_a_firefighter_driv.json"]] as const) {
-    it(`${title}: the check reports the shipped game, and the sections compiled again no longer override`, () => {
-      const j = smoke(file);
-      expect(overridden(j.spec).map((i) => i.severity)).toEqual(["error"]);
-      const { spec } = compile({ seed: j.spec.meta.seed, axes: j.axes, ...j.sections } as Authoring);
-      expect(overridden(spec)).toEqual([]);
-      expect(sets(spec)).toBe(0);
-      expect(spec.open!.story!.endings.map((e) => e.id)).toEqual(j.spec.open!.story!.endings.map((e) => e.id));
-    });
-
-    it(`${title}: the stored game is settled forward`, () => {
-      const stored = parseSpec(smoke(file).spec);
-      const r = settleByCode(stored, new Set(["open.ending_overridden"]));
-      expect(r.changes).toHaveLength(1);
-      expect(overridden(r.spec)).toEqual([]);
-      expect(KNOWN_IN_STORED.has("open.ending_overridden")).toBe(true);
-    });
-  }
-
-  it("an ending only the finale named becomes the one shown when no option names another", () => {
-    const s = parseSpec(structuredClone(OPEN_FIXTURES.open_saltmarrow!));
-    const end = (ref: string) => ({ do: "set_ending" as const, ref, n: 0, at: "", text: "" });
-    s.open!.story!.endings = [{ id: "gulls", title: "Gulls", text: "The gulls won.", if: [] }, { id: "press", title: "Press", text: "The press won.", if: [] }];
-    s.dialogues.find((d) => d.id === "marrow_talk")!.nodes.find((n) => n.id === "deal")!.choices[0]!.do.push(end("gulls"));
-    s.quests.find((q) => q.mission?.kind === "finale")!.rewards.unshift(end("press"));
-    expect(settleForcedEndings(s)).toHaveLength(1);
-    expect(s.open!.story!.endings.map((e) => e.id)).toEqual(["press", "gulls"]);
   });
 });

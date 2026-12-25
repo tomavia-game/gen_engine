@@ -43,7 +43,7 @@ describe("exploration prompt", () => {
     expect(promptText(v("vault"))!.text).toBe("Vault over");
     expect(promptText(v("search", "the hidden stash"))).toEqual({ text: "Search the hidden stash", button: "interact" });
     expect(promptText(v("search", "the Torn Letter"))!.text).toBe("Read the Torn Letter");
-    expect(promptText(v("enter"))!.text).toBe("Walk through the door to go in");
+    expect(promptText(v("enter"))!.text).toMatch(/^Go in/);
     expect(promptText(v(""))).toBeNull();
     expect(counterText({ ...v(""), found: 2, total: 12 }, "Brass Gull")).toBe("Brass Gull 2 / 12");
     expect(counterText(v(""), "Brass Gull")).toBeNull();

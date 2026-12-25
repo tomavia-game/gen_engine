@@ -1,5 +1,5 @@
 import { BitmapFont, BitmapText, Container } from "pixi.js";
-import type { FlatCameraFeel, SimEvent } from "@gen/spec";
+import type { SimEvent } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix } from "../assets/color";
 import { rng } from "../assets/hash";
@@ -7,7 +7,6 @@ import type { BiomeLook } from "../assets/biomes";
 import { T, type SharedTextures } from "./context";
 import type { Particles } from "./particles";
 import type { Camera } from "./camera";
-import { FEEL_FX } from "./feel2d";
 
 interface Num {
   t: BitmapText;
@@ -53,10 +52,6 @@ export class Fx {
   onBreak: ((x: number, y: number) => void) | null = null;
   claimExplosion: ((ev: Extract<SimEvent, { t: "explosion" }>) => boolean) | null = null;
   noWater: ((x: number, y: number) => boolean) | null = null;
-  feel: FlatCameraFeel | null = null;
-  playerId = -1;
-  private streakT = 0;
-  private skidT = 0;
 
   constructor(private ps: Particles, private tex: SharedTextures, private palette: Palette, private look: BiomeLook, private cam: Camera, private view: "side" | "top") {
     installFont();
@@ -322,55 +317,6 @@ export class Fx {
     n.t.visible = true;
   }
 
-  private own(n: number, id: number): number {
-    const F = this.feel;
-    return F && id === this.playerId ? Math.max(1, Math.round(n * F.dust)) : n;
-  }
-
-  motion(dt: number, e: { x: number; y: number; vx: number; vy: number; facing: number; grounded: boolean }, top: number): void {
-    const F = this.feel;
-    if (!F) return;
-    const side = this.view === "side";
-    const vx = e.vx, vy = side ? 0 : e.vy;
-    const speed = Math.hypot(vx, vy);
-    this.streakT -= dt;
-    if (F.streak > 0 && speed > top * FEEL_FX.streak.from && this.streakT <= 0) {
-      this.streakT = FEEL_FX.streak.every;
-      const o = this.ps.reset();
-      const ux = vx / speed, uy = vy / speed;
-      const across = (this.r() - 0.5) * FEEL_FX.streak.reach;
-      o.tex = this.tex.particle.dot;
-      o.x = e.x - ux * 0.5 + (side ? 0 : -uy * across);
-      o.y = (side ? e.y - 0.75 + across * 0.9 : e.y - 0.3 + ux * across) - uy * 0.5;
-      o.vx = -ux * speed * 0.35;
-      o.vy = -uy * speed * 0.35;
-      o.life = FEEL_FX.streak.life;
-      o.size = FEEL_FX.streak.size;
-      o.size1 = FEEL_FX.streak.size * 0.4;
-      o.color = lighten(hex(this.palette.haze), 0.5);
-      o.alpha = 0.55 * F.streak;
-      o.alpha1 = 0;
-      o.add = true;
-      o.stretch = 0.09;
-      this.ps.emit(o);
-    }
-    this.skidT -= dt;
-    if (side && e.grounded && e.facing * vx < 0 && Math.abs(vx) > FEEL_FX.skid.speed && this.skidT <= 0) {
-      this.skidT = FEEL_FX.skid.every;
-      this.dust(e.x + Math.sign(vx) * 0.3, e.y, Math.max(1, Math.round(F.dust)), 0.3, 0.5, Math.sign(vx) * 1.5, FEEL_FX.skid.size);
-    }
-  }
-
-  landed(x: number, y: number): void {
-    const F = this.feel;
-    if (!F) return;
-    this.cam.land(1);
-    if (F.ring > 0) {
-      this.ring(x, y, lighten(this.dustColor, 0.3), 0.25, 0.9 * F.ring, 0.3, false, 0.55);
-      this.cam.addTrauma(0.1 * F.ring);
-    }
-  }
-
   handle(ev: SimEvent): void {
     switch (ev.t) {
       case "hit": {
@@ -412,20 +358,20 @@ export class Fx {
       case "move_fx":
         switch (ev.fx) {
           case "jump":
-            this.dust(ev.x, ev.y, this.own(5, ev.id), 0.8, 0.6);
+            this.dust(ev.x, ev.y, 5, 0.8, 0.6);
             break;
           case "double_jump":
             this.ring(ev.x, ev.y, 0xffffff, 0.2, 0.9, 0.3, true, 0.7);
             this.stars(ev.x, ev.y, hex(this.palette.accent), 4, 0.4, 0.5);
             break;
           case "land":
-            this.dust(ev.x, ev.y, this.own(8, ev.id), 1.6, 0.4, 0, 0.36);
+            this.dust(ev.x, ev.y, 8, 1.6, 0.4, 0, 0.36);
             break;
           case "step":
-            if (this.r() < 0.6 * (this.feel && ev.id === this.playerId ? this.feel.dust : 1)) this.dust(ev.x, ev.y, 1, 0.3, 0.3, 0, 0.22);
+            if (this.r() < 0.6) this.dust(ev.x, ev.y, 1, 0.3, 0.3, 0, 0.22);
             break;
           case "dash":
-            this.dust(ev.x, ev.y - 0.5, this.own(6, ev.id), 0.6, 0.2, 0, 0.3);
+            this.dust(ev.x, ev.y - 0.5, 6, 0.6, 0.2, 0, 0.3);
             this.ring(ev.x, ev.y - 0.6, 0xffffff, 0.3, 1.2, 0.25, true, 0.6);
             break;
           case "wall_jump":

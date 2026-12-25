@@ -8,10 +8,7 @@ import { runLadder } from "../src/dynamic/open/ladder";
 
 const [name = "open_saltmarrow", seedArg = "1", which = "all"] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const log = process.argv.includes("--log");
-const feelArg = process.argv.find((a) => a.startsWith("--feel="));
-const raw = name.endsWith(".json") ? ((j) => j.spec ?? j.bundle?.spec ?? j)(JSON.parse(readFileSync(name, "utf8"))) : OPEN_FIXTURES[name];
-const spec = parseSpec(feelArg ? { ...raw, feel: { model: feelArg.slice(7) } } : raw);
-if (feelArg && !spec.feel) throw new Error(`open-playtest: unknown handling model ${feelArg.slice(7)}`);
+const spec = parseSpec(name.endsWith(".json") ? ((j) => j.spec ?? j.bundle?.spec ?? j)(JSON.parse(readFileSync(name, "utf8"))) : OPEN_FIXTURES[name]);
 const seeds = seedArg.split(",").map(Number);
 const plan = missionPlan(spec);
 let cpu = 0;

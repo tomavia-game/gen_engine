@@ -9,6 +9,4 @@ export * from "./calibration";
 export * from "./lessons";
 export * from "./export";
 export * from "./session";
-export * from "./traceId";
-export * from "./trace";
 export { sig3, stableJson } from "./util";

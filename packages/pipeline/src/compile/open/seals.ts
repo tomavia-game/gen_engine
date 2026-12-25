@@ -209,10 +209,12 @@ function applySeal(s: Pick<GameSpec, "regions" | "objects">, seal: FinaleSeal): 
   for (const oi of seal.portals) s.objects[oi]!.gate = { ...seal.gate };
 }
 
-function enters(spec: GameSpec, region: string): boolean {
+function entered(spec: GameSpec): Set<string> {
   const model = buildModel(spec);
-  const goes = (paced: boolean) => search(model, 20_000, { paced, until: (u) => u.regions.has(region) }).union.regions.has(region);
-  return (!!model.open && goes(true)) || goes(false);
+  const r = search(model, 20_000);
+  const out = new Set(r.union.regions);
+  if (!r.complete && model.open) for (const id of search(model, 20_000, { paced: true }).union.regions) out.add(id);
+  return out;
 }
 
 export function provedSeal(spec: GameSpec, seal: FinaleSeal): boolean {
@@ -220,7 +222,7 @@ export function provedSeal(spec: GameSpec, seal: FinaleSeal): boolean {
   try {
     const sealed: GameSpec = JSON.parse(JSON.stringify(spec));
     applySeal(sealed, seal);
-    return enters(sealed, seal.region);
+    return entered(sealed).has(seal.region);
   } catch {
     return true;
   }

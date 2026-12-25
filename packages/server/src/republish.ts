@@ -42,15 +42,10 @@ export const REPAIRS_NOT_KEPT = "the code repairs of the newer checks were not k
 
 export const REPUBLISH_ALL_LIMIT = 200;
 
-export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipeline">, ids: string[] | "all", opts: { apply: boolean; env?: Record<string, string | undefined>; mark?: boolean; sim?: "current"; leftOut?: (variants: number) => void }): Promise<RepublishOutcome[]> {
+export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipeline">, ids: string[] | "all", opts: { apply: boolean; env?: Record<string, string | undefined>; mark?: boolean; sim?: "current" }): Promise<RepublishOutcome[]> {
   const { storage, pipeline } = deps;
   if (opts.sim && ids === "all") throw new Error('sim "current" goes with named games, never with "all"');
-  if (ids === "all") {
-    const listed = await storage.listPublishedGames(REPUBLISH_ALL_LIMIT);
-    const own = listed.filter((g) => !g.variant);
-    if (own.length < listed.length) opts.leftOut?.(listed.length - own.length);
-    ids = own.map((g) => g.id);
-  }
+  if (ids === "all") ids = (await storage.listPublishedGames(REPUBLISH_ALL_LIMIT)).map((g) => g.id);
   const out: RepublishOutcome[] = [];
   for (const id of ids) {
     const row: { id: string; title: string; notes: string[]; version?: number } = { id, title: "", notes: [] };

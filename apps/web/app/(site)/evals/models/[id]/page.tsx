@@ -96,7 +96,7 @@ export default async function ModelPage({ params }: Props) {
         <section className={styles.section} aria-labelledby="lineups">
           <h2 id="lineups">Whole games, as part of a line-up</h2>
           <p className={styles.sectionNote}>
-            Whole games are written by three models together, so these numbers say how the whole line-up did. Each line-up is ranked against the other line-ups.
+            Whole games are written by three models together, so these numbers belong to the line-up, not to {subject.label} alone. Ranks are among line-ups.
           </p>
           {lineupRuns.map((entry) => {
             const suite = suiteById.get(entry.suite);

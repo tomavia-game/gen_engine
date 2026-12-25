@@ -83,7 +83,7 @@ describe("building", () => {
     expect(at(cx + 1, cy)).toMatchObject({ item: "plank_wall_item", block: "plank_wall", x: cx + 1, y: cy, ok: true, why: "" });
     expect(at(cx + 6, cy)).toMatchObject({ ok: false, why: "Too far." });
     expect(at(cx + 1, cy + 1)).toMatchObject({ ok: false, why: "Something is in the way." });
-    expect(at(cx, cy)).toMatchObject({ ok: false, why: "You are standing in the way." });
+    expect(at(cx, cy)).toMatchObject({ ok: false, why: "You are standing there." });
     g.player.dir = Math.PI / 2;
     step(g);
     expect(g.state.open!.build).toMatchObject({ x: cx, y: cy + 1 });
@@ -114,12 +114,12 @@ describe("building", () => {
     expect(placeBlock(g, "plank_wall_item", cx + 1, cy).ok).toBe(true);
     expect(placeBlock(g, "plank_wall_item", cx - 1, cy).ok).toBe(true);
     expect(placeBlock(g, "plank_wall_item", cx, cy + 1).ok).toBe(true);
-    expect(placeCheck(g, "plank_wall_item", cx, cy - 1)).toMatchObject({ ok: false, why: "You would be shut in if you built there." });
+    expect(placeCheck(g, "plank_wall_item", cx, cy - 1)).toMatchObject({ ok: false, why: "You would be stuck." });
     expect(placeBlock(g, "plank_wall_item", cx + 1, cy - 1).ok).toBe(true);
     const home = g.area.anchors[g.spec.open!.home]!;
     place(g, home.x, home.y);
     run(g, 1);
-    expect(placeCheck(g, "plank_wall_item", Math.floor(home.x) + 1, Math.floor(home.y))).toMatchObject({ ok: false, why: "You cannot build on a road or in front of a door." });
+    expect(placeCheck(g, "plank_wall_item", Math.floor(home.x) + 1, Math.floor(home.y))).toMatchObject({ ok: false, why: "Keep roads and doors clear." });
   });
 
   it("build objectives can count placements near home since a stage began", () => {

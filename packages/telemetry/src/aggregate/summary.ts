@@ -3,7 +3,7 @@ import {
   type Confidence, type TelemetryKind,
 } from "@gen/spec";
 import {
-  ATTEMPT_SLOTS, HOT_CELL, canonical, newVerAcc, pageOf, peopleOf,
+  ATTEMPT_SLOTS, HOT_CELL, canonical, newVerAcc, peopleOf, withoutEarlyPositions,
   type BossAcc, type GameAcc, type StageAcc, type VerAcc,
 } from "./acc";
 import type { ClosedSet } from "./closed";
@@ -19,7 +19,7 @@ export function confidenceOf(sessions: number, people: number): Confidence {
 }
 
 export function humanAtFloor(v: VerAcc): boolean {
-  return v.began >= TELEMETRY_LIMITS.minSessionsForPositions;
+  return v.began >= TELEMETRY_LIMITS.minSessionsForPositions && peopleOf(v) >= TELEMETRY_LIMITS.minPeopleForGame;
 }
 
 export function humanOk(v: VerAcc): boolean {
@@ -137,6 +137,11 @@ export function bossStats(b: BossAcc): BossStats {
   }
   quitAt[ATTEMPT_SLOTS - 1] = Math.max(0, fights - wins - given);
   return { fights, attempts: b.at.reduce((s, n) => s + n, 0), wins, wonAt: [...b.won], quitAt };
+}
+
+export function faredOf(acc: GameAcc, epochs?: readonly number[]): GameFared | null {
+  const view = humanView(acc, epochs);
+  return view ? faredOfView(view) : null;
 }
 
 export function faredOfView(view: GameView): GameFared {
@@ -273,7 +278,7 @@ function missionNotes(rows: ReturnType<typeof missionRows>): string[] {
   return notes;
 }
 
-function notesOf(v: VerAcc, timed: boolean): string[] {
+function notesOf(v: VerAcc, positions: boolean): string[] {
   const notes = [
     "Sessions, wins, how many reached and finished each stage, falls, stuck events, help opens and boss attempts are exact counts of what arrived.",
     "Median times come from histograms with buckets a fifth apart, so they are within about a tenth of the true median.",
@@ -285,7 +290,8 @@ function notesOf(v: VerAcc, timed: boolean): string[] {
   if (v.resumesBare > 0) {
     notes.push(`${v.resumesBare} returns did not say when the player had left, so minutes per session also counts some quits the player came back from.`);
   }
-  if (timed) notes.push("Shares of time are of all the time the page was open, the time it was hidden included; idle is play without any input for ten seconds or more.");
+  if (!positions) notes.push(`Positions are left out under ${TELEMETRY_LIMITS.minSessionsForPositions} sessions.`);
+  if (v.posHeld > 0) notes.push(`${v.posHeld} position samples of the first sessions were held back for privacy.`);
   if (v.gridDrop > 0) notes.push(`${v.gridDrop} position grids had a different shape for their area and were dropped.`);
   return notes;
 }
@@ -337,23 +343,6 @@ function bossRow(ref: string, b: BossAcc, difficulty: Difficulty) {
   };
 }
 
-function pageSections(v: VerAcc) {
-  const p = pageOf(v);
-  const some = (r: object) => Object.keys(r).length > 0;
-  const open10 = v.wall10 + p.hid10;
-  const measured = some(p.scr) || p.hid10 + p.idle10 + p.menu10 + p.lost > 0;
-  const seconds = Object.fromEntries(byKey(p.veh10).map(([id, s]) => [id, sig3(s / 10)]));
-  return {
-    ...(some(p.faults) ? { faults: Object.fromEntries(byKey(p.faults)) } : {}),
-    ...(some(p.panels) ? { panels: Object.fromEntries(byKey(p.panels).map(([w, x]) => [w, { opens: x.n, seconds: sig3(x.s10 / 10) }])) } : {}),
-    ...(measured && open10 > 0 ? { time: { hidden: share(p.hid10, open10), idle: share(p.idle10, open10), menu: share(p.menu10, open10) } } : {}),
-    ...(some(p.veh10) || some(p.wpn) || some(p.dmg)
-      ? { uses: { vehicles: seconds, weapons: Object.fromEntries(byKey(p.wpn)), damage: Object.fromEntries(byKey(p.dmg)) } }
-      : {}),
-    ...(measured ? { lostBatches: p.lost } : {}),
-  };
-}
-
 export interface ExportCursor {
   day: string;
   key: string;
@@ -362,19 +351,23 @@ export interface ExportCursor {
 export function summarizeGame(
   acc: GameAcc, now: number, cursor?: ExportCursor | null, epochs?: readonly number[],
   opts: {
+    withholdHuman?: boolean;
     closed?: MissionSet | null;
     autoClosed?: MissionSet | null;
     releases?: number;
   } = {},
 ): GameSummary {
-  const hv = humanView(acc, epochs);
+  const anyHuman = humanView(acc, epochs);
   const av = autoView(acc, epochs);
-  if (!hv && !av) throw new Error(`no play data for ${acc.game}`);
+  if (!anyHuman && !av) throw new Error(`no play data for ${acc.game}`);
+  if (opts.withholdHuman) acc = { ...acc, versions: {} };
+  const hv = opts.withholdHuman ? null : anyHuman;
   const fared = hv ? faredOfView(hv) : {
-    ...faredOfView(av!), sessions: 0, wins: 0, winRate: 0, minutes: 0, minutesToWin: null, fallsPer: 0, stuckPer: 0,
+    ...faredOfView((av ?? anyHuman)!), sessions: 0, wins: 0, winRate: 0, minutes: 0, minutesToWin: null, fallsPer: 0, stuckPer: 0,
     helpPer: 0, pastFirst: 0, quitAt: null, quitShare: 0, people: 0, confidence: "none" as const,
   };
   const v = hv?.v ?? newVerAcc();
+  const positions = v.began >= TELEMETRY_LIMITS.minSessionsForPositions;
   const diff = hv ? difficultyOf(v) : fared.difficulty;
   const ordered = orderedStages(v);
   const quits = quitRows(v, ordered);
@@ -388,7 +381,7 @@ export function summarizeGame(
     .sort((a, b) => b.times - a.times || (a.what < b.what ? -1 : a.what > b.what ? 1 : 0))
     .filter((r, _i, all) => all.filter((x) => x.what === r.what).indexOf(r) < TOP_REPLAYED);
 
-  const hotspots = byKey(v.hot)
+  const hotspots = !positions ? [] : byKey(v.hot)
     .flatMap(([area, cells]) => byKey(cells).map(([key, c]) => {
       const [cx, cy] = key.split(",").map(Number) as [number, number];
       const g: string = majority(c.g, "");
@@ -403,7 +396,7 @@ export function summarizeGame(
     .sort((a, b) => b.count - a.count)
     .slice(0, TOP_HOTSPOTS);
 
-  const heat = byKey(v.grid).map(([area, g]) => heatOf(area, g));
+  const heat = !positions ? [] : byKey(v.grid).map(([area, g]) => heatOf(area, g));
 
   const fpsRec: Record<string, number> = {};
   v.fps.forEach((s, i) => { if (s > 0) fpsRec[FPS_LABELS[i] ?? String(i)] = s; });
@@ -414,7 +407,6 @@ export function summarizeGame(
 
   const all = Object.values(acc.versions);
   const missions = missionRows(v, opts.closed);
-  const page = pageSections(v);
   return GameSummary.parse({
     v: 1,
     game: acc.game,
@@ -427,7 +419,7 @@ export function summarizeGame(
       wins: all.reduce((s, x) => s + endsOf(x).won, 0),
       minutes: sig3(all.reduce((s, x) => s + x.played10, 0) / 600),
     },
-    notes: [...notesOf(v, "time" in page), ...missionNotes(missions)],
+    notes: [...notesOf(v, positions), ...missionNotes(missions)],
     stages: ordered.map(stageRow),
     bosses: byKey(v.bosses).map(([ref, b]) => bossRow(ref, b, diff)),
     quits,
@@ -443,14 +435,11 @@ export function summarizeGame(
       fps: shares(fpsRec),
       actions,
       rebound,
-      ...(Object.keys(pageOf(v).scr).length ? { screen: shares(pageOf(v).scr) } : {}),
-      ...(Object.keys(pageOf(v).load).length ? { load: shares(pageOf(v).load) } : {}),
     },
-    ...page,
     cursor,
     ...(opts.releases !== undefined ? { releases: opts.releases } : {}),
     automated: automatedOf(av, opts.autoClosed !== undefined ? opts.autoClosed : opts.closed),
-    acc: canonical(acc),
+    acc: canonical(withoutEarlyPositions(acc, TELEMETRY_LIMITS.minSessionsForPositions)),
   });
 }
 

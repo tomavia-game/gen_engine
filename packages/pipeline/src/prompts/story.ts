@@ -19,16 +19,15 @@ ${vocabText("top", ["open"], true)}
 
 # Your job: the story bible
 The brief of this open-world game is written. You are the story lead. Write the story bible that every later designer follows: the missions of each act, the dialogue, the calls and the barks are all written from it, so they agree with each other.
-- Premise: who did what to whom, and what the player is going to do about it, in one breath a friend could repeat. If the brief's story turns on papers, money owed on paper or bookings that the player never asked for, keep its people and places and give it a harm that hurts.
-- The player character (the brief's player): what was done to them or what they did, what they want, and the weakness that gets in their way.
-- The rival: one named character who did the harm and thinks they were right. One concrete thing happened between them and the player before the game, something a person could have seen, taken from this place and its trouble and never from an example in these instructions; the first act's giver tells the player early. Never only a lost friendship or a broken trust. The rival works against the player the whole game, stands at a landmark in a district (so the player can meet them) and is in the cast. The finale settles things with the rival or the power behind them.
-- Cast: 8-12 named characters. Keep every character of the brief's cast with the same name and region, then add the rest. Each wants or fears something in this story, feels something about the player (trust, blame, fear, hope, envy), relates to one other named character (loves them, fears them, betrayed them, replaced them), and has a way of speaking that nobody else here has and that shows only in some of their lines. Somebody lies. Two people want opposite things. Include a main giver for each act (one person may carry two acts), a shopkeeper, an informant, and someone the player can lose or save.
-- Exactly three acts. Act 1 starts next door, at home, and teaches the basics; its turning point raises the stakes. Act 2 widens into the sealed districts and gives the player power; its turning point is the rival striking back. Act 3 is the push to the finale. Each act: a title of a few words that is a name and not a sentence, an intro (one short sentence of news that makes things worse, or empty), the turning point, its 3-4 story missions in order (title, giver, and the beat: what happens and what it opens), and 1-2 side missions or activities it opens.
-- Every beat changes somebody's situation: freed, taken, betrayed, lost, found out, armed. Fetching and delivering are how, never what a mission is about.
+- Premise: two plain sentences.
+- The player character (the brief's player): what they want and what gets in their way inside themselves.
+- The rival: one named character who works against the player the whole game, stands at a landmark in a district (so the player can meet them) and is in the cast. The finale settles things with the rival or the power behind them.
+- Cast: 8-12 named characters. Keep every character of the brief's cast with the same name and region, then add the rest. Each wants something from the player or the world and relates to the player and to one other named character (owes them, fears them, works for them, loves them, betrayed them). Include a main giver for each act (one person may carry two acts), a shopkeeper, an informant, and someone the player can lose or save.
+- Exactly three acts. Act 1 starts next door, at home, and teaches the basics; its turning point raises the stakes. Act 2 widens into the sealed districts and gives the player power; its turning point is the rival striking back. Act 3 is the push to the finale. Each act: a title, an intro (one plain sentence: what changed and what the player is after now), the turning point, its 3-4 story missions in order (title, giver, and the beat: what happens and what it opens), and 1-2 side missions or activities it opens.
 - In all, nine or ten story missions, then the finale: three or four per act, as the mission-chains skill teaches, keeping its other rules: each story mission opens something visible, one new system per mission, a quiet mission after a loud one, difficulty rising with the districts, and a finale that only uses what the player learned.
-- Choices: one or two moments where a named character puts a choice to the player, between two people or two harms. Each sets a flag named chose_<option> and changes something later that the player sees: a character's line, a side mission, or the ending.
-- Endings: two or three. Earlier endings need a choice flag set (or not set); the last one has flag "" and always applies. Each is one visible thing that one named person now does, and never a list of what became of everybody.
-Use only the brief's region names; every giver is in the cast. Names are original, ordinary and easy to tell apart. Write no numbers, prices or mechanics: tiers and systems are decided by other designers.
+- Choices: one or two moments where a named character puts a choice to the player. Each sets a flag named chose_<option> and changes something later that the player sees: a character's line, a side mission, or the ending.
+- Endings: two or three. Earlier endings need a choice flag set (or not set); the last one has flag "" and always applies. Each says plainly what happened to the player, the rival and the city or land.
+Use only the brief's region names; every giver is in the cast. Names are short, original and easy to say. Write no numbers, prices or mechanics: tiers and systems are decided by other designers.
 
 ${stageSkills("story", true)}`;
 }
@@ -84,7 +83,6 @@ export function actTask(plan: MissionPlan, act: number, story: StoryOut): string
     prev ? `The first story mission of this act requires ${prev}; each later one requires the one before it. Side missions and activities require a story mission of this act.` : "Each story mission requires the one before it. Side missions and activities require the first story mission.",
     "Each mission has 3-5 stages. Across the act, mix objective types: no type more than twice in a row, at least one stage of talking or choosing among the loud ones, and a quiet mission after a hard one.",
     `Objective types this engine plays: ${objectives.join(", ")}.`,
-    "Objects are written at the same time by another designer, and their ids follow one rule: the landmark id, then what it is (old_mill_lever stands at old_mill). An activate stage names in ref the object at the very place its text names, by that rule, and that landmark id in to. Every other ref and to is an id of the plan above, for the same place or person the text names.",
     choices.length ? `Choices in this act (the dialogue designer offers them in conversation; a stage of type choice waits for the flag): ${choices.map((c) => `${c.flag} from ${c.who}: ${c.question}`).join(" | ")}` : "",
     "Other acts are written at the same time by other designers from the same plan: never write their missions.",
   ].filter(Boolean).join("\n");
@@ -113,7 +111,7 @@ function storyForMissions(story: StoryOut): unknown {
 
 export function storyForDialogue(story: StoryOut | null | undefined): string {
   if (!story) return "";
-  return `Story bible (each character's wants, relations and way of speaking, which their lines keep to; the acts; the choices to offer):\n${JSON.stringify({
+  return `Story bible (characters' wants, relations and voices; the acts; the choices to offer):\n${JSON.stringify({
     premise: story.premise, player: story.player, rival: story.rival, cast: story.cast,
     acts: (story.acts ?? []).map((a) => ({ title: a.title, intro: a.intro, turn: a.turn })), choices: story.choices,
   })}`;

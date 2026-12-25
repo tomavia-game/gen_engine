@@ -67,9 +67,3 @@ export function compass(dx: number, dy: number): string {
   const oct = Math.round(a / (Math.PI / 4));
   return ["east", "northeast", "north", "northwest", "west", "southwest", "south", "southeast"][(oct + 8) % 8]!;
 }
-
-export function snappedCompass(nx: number, ny: number): string {
-  if (Math.abs(nx) < 0.5 * Math.abs(ny)) return compass(0, ny);
-  if (Math.abs(ny) < 0.5 * Math.abs(nx)) return compass(nx, 0);
-  return compass(nx, ny);
-}

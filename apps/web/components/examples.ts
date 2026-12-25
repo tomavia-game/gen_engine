@@ -8,26 +8,26 @@ export const EXAMPLES: ExamplePrompt[] = [
   {
     genre: "Story adventure",
     glyph: "book",
-    prompt: "You run the ferry between three islands. A passenger has gone missing, and you ask the others what they saw.",
+    prompt: "A shy lighthouse keeper rows between foggy islands, returning lost things to the people who miss them.",
   },
   {
     genre: "Action platformer",
     glyph: "sword",
-    prompt: "A firefighter climbs a burning apartment building to reach the people on the roof.",
+    prompt: "A tiny knight with a borrowed sword climbs a frozen mountain to relight the beacon that kept the valley warm.",
   },
   {
     genre: "Dungeon crawler",
     glyph: "key",
-    prompt: "You are locked in the basement of a bank and have to get out past the guards, room by room.",
+    prompt: "Delve beneath a sunken library where the books bite back and every floor rearranges itself overnight.",
   },
   {
     genre: "Survivor arena",
     glyph: "ring",
-    prompt: "Defend a petrol station against waves of zombies until the morning bus arrives.",
+    prompt: "Hold a moonlit vegetable garden against endless waves of hungry snails, picking one odd upgrade at a time.",
   },
   {
-    genre: "Sneaking and puzzles",
+    genre: "Something strange",
     glyph: "spiral",
-    prompt: "You break into a museum at night, get past the guards and switch off the alarms to take one painting.",
+    prompt: "You are the cuckoo who escaped a grandfather clock, and time comes unstitched wherever you fly.",
   },
 ];

@@ -6,7 +6,7 @@ import { actionForTopic } from "../labels";
 import { ItemIcon } from "./Status";
 import { TokenText } from "../TokenText";
 import { hasTokens } from "../tokens";
-import { useDirector } from "../screenText";
+import { goalText, nextStep } from "../objectives";
 import type { Notice } from "../notices";
 import { UI_ATTR } from "../../input/dom";
 import { HelpGlyph } from "../HelpGlyph";
@@ -14,8 +14,9 @@ import { HelpGlyph } from "../HelpGlyph";
 const uiAttr = { [UI_ATTR]: "" };
 
 function Briefing({ id }: { id: number }): ReactElement {
-  const { notices, state, kind } = useHud();
-  const { goal, first } = useDirector().opening(state);
+  const { notices, spec, state, kind } = useHud();
+  const goal = goalText(spec);
+  const first = nextStep(state)?.instruction ?? "";
   return (
     <div className="gx-panel gx-brief" role="status" {...uiAttr} onClick={() => notices.dismiss(id)}>
       <span className="gx-card-k"><Icon name="flag" />Your goal</span>
@@ -23,8 +24,8 @@ function Briefing({ id }: { id: number }): ReactElement {
       {first ? <p className="gx-brief-first"><b>First</b><span>{first}</span></p> : null}
       <span className="gx-brief-foot">
         {kind === "touch"
-          ? <>Tap to close. <HelpGlyph /> shows this again.</>
-          : <><Glyph action="confirm" /> to close, <HelpGlyph /> for help</>}
+          ? <>Tap to close · <HelpGlyph /> shows this again</>
+          : <><Glyph action="confirm" /> close · <HelpGlyph /> what now?</>}
       </span>
     </div>
   );

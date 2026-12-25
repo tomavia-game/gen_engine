@@ -2,20 +2,17 @@ import { createRoot } from "react-dom/client";
 import { StrictMode, useState } from "react";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { SIM_BOSS_BODY, type CreateSim, type GameSpec, type InputFrame, type ResolvedAssets, type Sim, type SimState } from "@gen/spec";
-import { createSim as realSim } from "@gen/sim";
 import { GamePlayer } from "../src/player/GamePlayer";
 import { overrideEngine } from "../src/player/deps";
 import { ScriptedSim } from "./scriptedSim";
 import { worldFor } from "./worlds";
 import { spikeAssets } from "./spikeAssets";
 import { fleshVariant } from "./flesh";
-import { courseSpec, courseWorld, recorded, withFeel, type CourseLog } from "./course";
 
 declare global {
   interface Window {
     __shots?: { label: string; url: string }[];
     __ended?: string;
-    __course?: CourseLog;
   }
 }
 
@@ -25,9 +22,7 @@ const bundle = q.get("bundle") ? ((await (await fetch(`./dist/games/${q.get("bun
 const picked = bundle?.spec ?? FIXTURES[game] ?? FIXTURES.side_emberwake!;
 const fleshed = q.get("flesh") === "1" ? fleshVariant(picked) : picked;
 const controlled: GameSpec = q.get("controls") ? { ...fleshed, controls: JSON.parse(q.get("controls")!) as GameSpec["controls"] } : fleshed;
-const ruled: GameSpec = q.get("bodyRule") ? { ...controlled, meta: { ...controlled.meta, sim: q.get("bodyRule") === "attack" ? SIM_BOSS_BODY : 1 } } : controlled;
-const course = q.get("world") === "course";
-const spec: GameSpec = course ? courseSpec(ruled, q.get("feel"), (q.get("abilities") ?? "").split(",").filter(Boolean)) : withFeel(ruled, q.get("feel"));
+const spec: GameSpec = q.get("bodyRule") ? { ...controlled, meta: { ...controlled.meta, sim: q.get("bodyRule") === "attack" ? SIM_BOSS_BODY : 1 } } : controlled;
 const assets0: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle?.assets ?? spikeAssets("/library/");
 const assets: ResolvedAssets = q.get("fakeart") === "1" ? await fakeCreatureArt(spec, assets0) : assets0;
 
@@ -76,12 +71,6 @@ if (q.get("engine") === "scripted") {
     return sim;
   };
   overrideEngine({ createSim, buildWorld: () => worldFor(scene) });
-}
-
-if (course) {
-  const log: CourseLog = { seed: 0, balance: null, steps: [] };
-  window.__course = log;
-  overrideEngine({ createSim: (o) => recorded(realSim(o), o, log), buildWorld: () => courseWorld(spec, q.has("foe") ? Number(q.get("foe")) : null) });
 }
 
 function App() {

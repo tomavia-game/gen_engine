@@ -1,4 +1,4 @@
-import { GEN_OWN_SPOT, Tile, type Enemy, type GameSpec, type Spawn } from "@gen/spec";
+import { Tile, type Enemy, type GameSpec, type Spawn } from "@gen/spec";
 import { AreaBuilder, type GateSpec, type SpawnProps } from "../canvas";
 import { Content, isFlying } from "../content";
 import { jumper, type Jumper } from "../physics";
@@ -34,7 +34,6 @@ export class SideKit {
       this.optional.add(this.b.spawn("pickup", item, p.x, p.y).uid);
     }
   }
-  readonly reserved: { x0: number; x1: number; y0: number; y1: number }[] = [];
   private jumpers = new Map<string, Jumper>();
 
   constructor(
@@ -93,24 +92,6 @@ export class SideKit {
     const sup = this.b.get(x, gy);
     if (sup !== Tile.Solid && sup !== Tile.OneWay && sup !== Tile.Breakable) return false;
     return free(this.b.get(x, gy - 1)) && free(this.b.get(x, gy - 2));
-  }
-
-  get ownSpots(): boolean {
-    return (this.spec.meta.gen ?? 1) >= GEN_OWN_SPOT;
-  }
-
-  nearestOwn<T extends { x: number; y: number }>(x: number, spots: T[]): T | undefined {
-    const things = this.b.spawns.filter((s) => s.kind === "npc" || s.kind === "object");
-    const isDoor = (s: Spawn) => (s.objectType ?? this.spec.objects.find((o) => o.id === s.ref)?.type) === "door";
-    const near = (p: T, s: Spawn, gap: number) => Math.abs(s.y - p.y) < 3 && Math.abs(s.x - p.x) < (isDoor(s) ? 1.5 : gap);
-    const free = spots
-      .filter((p) => !this.reserved.some((r) => p.x > r.x0 && p.x < r.x1 && p.y > r.y0 && p.y <= r.y1))
-      .sort((p, q) => Math.abs(p.x - x) - Math.abs(q.x - x) || p.x - q.x);
-    for (const gap of [3, 2]) {
-      const hit = free.find((p) => !things.some((s) => near(p, s, gap)));
-      if (hit) return hit;
-    }
-    return undefined;
   }
 
   object(type: string, x: number, gy: number, props?: SpawnProps, extra: Partial<Spawn> = {}): Spawn {

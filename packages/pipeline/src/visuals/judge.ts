@@ -3,7 +3,7 @@ import type { Asset, GameSpec } from "@gen/spec";
 import type { Run } from "../stages/context";
 import type { SlotNeed } from "../assets/slots";
 import { S, validate, type Infer } from "../schema/builder";
-import { SPECIES_KINDS, WILD, figureOf } from "../assets/figure";
+import { SPECIES_KINDS } from "../assets/figure";
 import { PEOPLE_KINDS, THING_KINDS, kindOf, peopleWord, thingWord } from "../assets/kind";
 import { kindContext, wrongKindBy } from "./kind";
 
@@ -61,7 +61,7 @@ export function judgeLook(spec: GameSpec, need: SlotNeed, look: SpriteLook): str
   if (look.figures === "several" && oneBody(need)) return "the picture shows several things where the slot is one figure";
   const name = need.key.startsWith("item:") ? spec.items.find((i) => `item:${i.id}` === need.key)?.name ?? "" : need.key.startsWith("weapon:") ? spec.weapons.find((w) => `weapon:${w.id}` === need.key)?.name ?? "" : "";
   const seen = seenAsset(look, need);
-  const unnamed = seen.name === "Thing" || (["animal", "monster"].includes(look.body) && WILD.has(figureOf(need.text).species ?? ""));
+  const unnamed = seen.name === "Thing";
   const wrong = unnamed ? undefined : wrongKindBy(need, seen, kindContext(spec), name);
   if (wrong && (wrong.by === "picker" || wrong.by === "lexicon")) return wrong.why;
   const k = kindOf(need);

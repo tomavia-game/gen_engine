@@ -1,6 +1,5 @@
-import { Button, Flag, NO_INPUT, SIDE, Tile, sideHandlingOf, type EntityView, type InputFrame } from "@gen/spec";
+import { Button, Flag, NO_INPUT, SIDE, Tile, sideEnvelope, type EntityView, type InputFrame } from "@gen/spec";
 import type { Bot } from "./bot";
-import { EnvelopeMemo } from "./envelope";
 import { AStar, LiveGrid } from "./grid";
 import type { GateRef } from "./knowledge";
 import type { Drive } from "./types";
@@ -43,8 +42,6 @@ interface Macro {
 
 const BASE: Macro = { takeoff: NaN, jump: true, hold: 40, steer: "toward", dir: 0, delay: 0, dashAt: -1, doubleAt: -1, wall: false, drop: false, wait: 0, ladder: -1, plat: "", swim: -1, pound: -1 };
 const HW = SIDE.bodyW / 2;
-const AIR_BRAKE = 1.5;
-const PAD_LIFT = 2.5;
 
 export class SideNav {
   grid!: LiveGrid;
@@ -71,37 +68,30 @@ export class SideNav {
   private hopFail = new Map<string, number>();
   private fail: { goal: string; from: number; t: number } | null = null;
   private airT = 0;
-  private walkDir = 0;
   lastNote = "";
 
-  private readonly tempo: number;
-  private readonly loose: boolean;
-
   constructor(readonly bot: Bot) {
-    const feel = sideHandlingOf(bot.spec);
-    this.tempo = feel?.move.tempo ?? 1;
-    this.loose = !!feel && feel.move.drift < 1;
     this.refresh(true);
   }
 
-  private timed(m: Macro): Macro {
-    const k = this.tempo;
-    if (k === 1) return m;
-    const at = (n: number) => (n > 0 ? Math.max(1, Math.round(n * k)) : n);
-    return { ...m, hold: at(m.hold), delay: at(m.delay), dashAt: at(m.dashAt), doubleAt: at(m.doubleAt) };
-  }
-
-  private readonly envMemo = new EnvelopeMemo();
+  private envKey = "";
+  private envCache!: ReturnType<typeof sideEnvelope>;
   private extra: string[] = [];
   private has(a: string): boolean {
     return this.bot.hasAbility(a) || this.extra.includes(a);
   }
   private get env() {
-    return this.envMemo.get(this.bot.spec.player, [...this.bot.state.player.abilities, ...this.extra]);
+    const ab = [...this.bot.state.player.abilities, ...this.extra];
+    const k = ab.join(",");
+    if (k !== this.envKey) {
+      this.envKey = k;
+      this.envCache = sideEnvelope(this.bot.spec.player, ab);
+    }
+    return this.envCache;
   }
 
   refresh(force = false): void {
-    const sig = `${this.bot.doorSignature()}/${this.bot.gateSignature()}`;
+    const sig = this.bot.doorSignature();
     const abil = this.bot.state.player.abilities.join(",");
     if (!force && sig === this.sig && abil === this.abil) return;
     if (abil !== this.abil) this.failedEdges.clear();
@@ -118,9 +108,8 @@ export class SideNav {
     const g = this.grid;
     for (const [cell, d] of bot.doorCells()) {
       if (g.t[cell] !== Tile.Solid) continue;
-      const open = a.tiles[cell] === Tile.Ladder ? Tile.Ladder : Tile.Empty;
-      if (d.gate && (gatesOpen || bot.canPassGate(d.gate)) && d.gate.kind !== "clear") g.t[cell] = open;
-      if (!d.gate && !d.room) g.t[cell] = open;
+      if (d.gate && (gatesOpen || bot.canPassGate(d.gate)) && d.gate.kind !== "clear") g.t[cell] = Tile.Empty;
+      if (!d.gate && !d.room) g.t[cell] = Tile.Empty;
     }
     const w = a.w;
     const h = a.h;
@@ -146,7 +135,7 @@ export class SideNav {
           transient[y * w + x] = 1;
         }
       } else if (type === "moving_platform") {
-        const path = s.props?.path?.length ? s.props.path : [{ x: s.x, y: s.y }, { x: s.x + 4, y: s.y }];
+        const path = s.props?.path?.length ? s.props.path : [{ x: s.x, y: s.y }];
         this.plats.push({ id: -1, ref: s.ref, path: path.map((p) => ({ x: p.x, y: p.y })), w: pw });
       }
     }
@@ -424,8 +413,6 @@ export class SideNav {
   current(): number {
     const me = this.bot.me();
     if (!(me.flags & Flag.Grounded)) return -1;
-    const under = this.segAt[Math.round(me.y) * this.grid.w + Math.floor(me.x)];
-    if (under !== undefined && under >= 0 && Math.abs(me.y - Math.round(me.y)) <= 0.06) return under;
     for (const P of this.plats) {
       const e = this.platEntity(P);
       if (e && Math.abs(me.y - (e.y - e.h)) < 0.06 && Math.abs(me.x - e.x) < e.w / 2 + HW) return P.id;
@@ -441,31 +428,15 @@ export class SideNav {
     return -1;
   }
 
-  perchUnder(x: number, y: number, room: { x: number; y: number; w: number; h: number }): { x: number; y: number } | null {
-    this.refresh();
-    const cur = this.current();
-    if (cur < 0) return null;
-    const spots = this.segs
-      .filter((s) => s.y > y && s.y > room.y && s.y <= room.y + room.h && s.x0 >= room.x && s.x1 < room.x + room.w)
-      .map((s) => ({ s, x: Math.max(s.x0 + HW + 0.05, Math.min(s.x1 + 1 - HW - 0.05, x)) }))
-      .sort((a, b) => Math.hypot(a.x - x, a.s.y - y) - Math.hypot(b.x - x, b.s.y - y));
-    for (const p of spots.slice(0, 6)) if (this.plan(cur, p.x, p.s.y, 0.6, false)) return { x: p.x, y: p.s.y };
-    return null;
-  }
-
   private platEntity(P: Plat): EntityView | undefined {
     return this.bot.state.entities.find((e) => e.kind === "object" && e.ref === P.ref);
-  }
-
-  private exitAt(tx: number, ty: number) {
-    return this.bot.area.exits.find((e) => tx >= e.rect.x && tx <= e.rect.x + e.rect.w && ty >= e.rect.y && ty <= e.rect.y + e.rect.h);
   }
 
   private isGoal(id: number, tx: number, ty: number, r: number, exit: boolean): boolean {
     if (this.isPlat(id)) return false;
     const s = this.segs[id]!;
     if (exit) {
-      const ex = this.exitAt(tx, ty);
+      const ex = this.bot.area.exits.find((e) => tx >= e.rect.x && tx <= e.rect.x + e.rect.w && ty >= e.rect.y && ty <= e.rect.y + e.rect.h);
       if (ex) {
         const cy = s.y - SIDE.bodyH / 2;
         if (cy >= ex.rect.y - 0.01 && cy <= ex.rect.y + ex.rect.h + 0.01 && s.x1 + 1 > ex.rect.x && s.x0 < ex.rect.x + ex.rect.w) return true;
@@ -507,17 +478,18 @@ export class SideNav {
     ])].filter((a) => !bot.hasAbility(a)).sort();
     if (!grantable.length) return [];
     const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar };
-    const opens = (extra: string[]) => {
-      this.extra = extra;
+    let found = "";
+    for (const a of grantable) {
+      this.extra = [a];
       this.edgeCache.clear();
       this.build();
       const start = this.segAt[old.y * this.grid.w + old.x0] ?? -1;
-      return start >= 0 && !!this.plan(start, tx, ty, r, exit);
-    };
-    const stale = opens([]);
-    const found = stale ? "" : grantable.find((a) => opens([a])) ?? "";
+      if (start >= 0 && this.plan(start, tx, ty, r, exit)) {
+        found = a;
+        break;
+      }
+    }
     this.extra = [];
-    if (stale) this.sig = "";
     Object.assign(this, saved);
     this.edgeCache.clear();
     return found ? [{ kind: "ability", ref: found, n: 1 }] : [];
@@ -527,20 +499,13 @@ export class SideNav {
     const bot = this.bot;
     const doors = [...bot.doorCells().entries()].filter(([c, d]) => d.gate && !bot.canPassGate(d.gate) && this.grid.t[c] === Tile.Solid);
     if (!doors.length) return [];
-    const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar, ladders: this.ladders };
+    const saved = { grid: this.grid, segs: this.segs, plats: this.plats, segAt: this.segAt, byRow: new Map(this.byRow), astar: this.astar };
     const old = this.node(from);
     this.build(true);
     const start = "path" in old ? -1 : this.segAt[old.y * this.grid.w + old.x0] ?? -1;
     const path = start >= 0 ? this.plan(start, tx, ty, r, exit) : null;
     const out: GateRef[] = [];
     if (path) {
-      const goal = this.node(path.at(-1)!);
-      const ex = exit && !("path" in goal) ? this.exitAt(tx, ty) : undefined;
-      const lc = ex ? this.exitLadder(goal as Seg, ex.rect) : -1;
-      for (const [c, d] of lc >= 0 ? doors : []) {
-        const y = Math.floor(c / this.grid.w);
-        if (c % this.grid.w === lc && y >= ex!.rect.y && y < (goal as Seg).y && !out.some((g) => g.kind === d.gate!.kind && g.ref === d.gate!.ref)) out.push(d.gate!);
-      }
       for (let i = 0; i + 1 < path.length; i++) {
         const A = this.node(path[i]!);
         const B = this.node(path[i + 1]!);
@@ -593,8 +558,6 @@ export class SideNav {
       return { kind: "move", input: { ...NO_INPUT, moveY: ty < me.y - 0.5 ? -1 : 1 } };
     }
     if (cur < 0) {
-      const pad = this.padBelow(me);
-      if (pad) return this.leavePad(pad, Math.sign(tx - me.x));
       this.airT++;
       if (this.airT > 240) {
         this.airT = 0;
@@ -603,7 +566,6 @@ export class SideNav {
       return { kind: "move", input: { ...NO_INPUT, moveX: me.flags & Flag.Grounded ? Math.sign(tx - me.x) : 0 } };
     }
     this.airT = 0;
-    if (Math.abs(me.vx) > 1) this.walkDir = Math.sign(me.vx);
     if (bot.tick - this.expireT > 120) {
       this.expireT = bot.tick;
       let any = false;
@@ -637,41 +599,6 @@ export class SideNav {
     if (this.route.length <= 1) return this.openDoors(this.walkOn(cur, tx, exit));
     const next = this.route[1]!;
     return this.openDoors(this.hop(cur, next, tx, ty));
-  }
-
-  private padBelow(me: EntityView): EntityView | undefined {
-    if (me.flags & Flag.Grounded) return undefined;
-    return this.bot.state.entities.find((e) => e.kind === "object" && e.variant === "bounce_pad" && Math.abs(e.x - me.x) < e.w / 2 + HW && me.y <= e.y + 0.1 && e.y - me.y < this.env.jumpHeight * PAD_LIFT);
-  }
-
-  private leavePad(pad: EntityView, toward: number): Drive {
-    const bot = this.bot;
-    const me = bot.me();
-    const dir = (Math.abs(me.vx) > 1 ? Math.sign(me.vx) : 0) || this.walkDir || toward || 1;
-    const edge = pad.w / 2 + HW + 0.5;
-    for (const d of [dir, -dir]) {
-      for (const full of [true, false]) {
-        if (bot.trialsLeft <= 0) break;
-        if (bot.trial(() => this.landsOff(d, full ? Infinity : edge, pad.x))) return { kind: "acted" };
-      }
-    }
-    return { kind: "move", input: { ...NO_INPUT, moveX: dir } };
-  }
-
-  private landsOff(dir: number, reach: number, padX: number): boolean {
-    const bot = this.bot;
-    const deaths = bot.state.stats.deaths;
-    let last = bot.me();
-    let { x, y } = last;
-    for (let t = 0; t < 240; t++) {
-      bot.step({ ...NO_INPUT, moveX: (last.x - padX) * dir < reach ? dir : 0 });
-      last = bot.me();
-      if (bot.state.mode !== "playing" || bot.state.stats.deaths !== deaths) return false;
-      if (Math.abs(last.x - x) > 1.6 || Math.abs(last.y - y) > 1.6) return false;
-      ({ x, y } = last);
-      if (last.flags & Flag.Grounded) return this.current() >= 0;
-    }
-    return false;
   }
 
   private openDoors(d: Drive): Drive {
@@ -891,7 +818,7 @@ export class SideNav {
     if (rise <= 0.01) {
       if (rise < -0.5) add({ jump: false });
       const oc = this.onewayCol(A, B, gx);
-      if (oc >= 0) add({ drop: true, takeoff: oc + 0.5, dir: Math.sign(oc + 0.5 - bot.me().x) || dir });
+      if (oc >= 0) add({ drop: true, takeoff: oc + 0.5 });
       add({});
       add({ hold: 10 });
       add({ hold: 4 });
@@ -950,11 +877,8 @@ export class SideNav {
     return -1;
   }
 
-  private runMacro(raw: Macro, from: number, to: number, gx: number, later: Set<number>): boolean {
+  private runMacro(m: Macro, from: number, to: number, gx: number, later: Set<number>): boolean {
     const bot = this.bot;
-    const m = this.timed(raw);
-    const lock = Math.max(1, Math.round(10 * this.tempo));
-    const away = Math.round(4 * this.tempo);
     let phase: "wait" | "approach" | "air" | "ladder" = m.wait > 0 ? "wait" : m.ladder >= 0 ? "ladder" : "approach";
     let t = 0;
     let airT = 0;
@@ -965,8 +889,7 @@ export class SideNav {
     let held = 0;
     const startDeaths = bot.state.stats.deaths;
     const startY = bot.me().y;
-    const limit = m.ladder >= 0 ? 900 : 420;
-    for (let step = 0; step < limit; step++) {
+    for (let step = 0; step < 420; step++) {
       const me = bot.me();
       if (bot.state.mode !== "playing") {
         if (bot.state.mode === "transition") return later.size > 0 && to === this.route[this.route.length - 1];
@@ -989,7 +912,7 @@ export class SideNav {
         if (Math.abs(dx) > 0.15 && me.anim !== "climb") input.moveX = Math.sign(dx) * 0.6;
         input.moveY = goingUp ? -1 : 1;
         if (t > 30 && grounded && me.anim !== "climb" && Math.abs(me.y - startY) > 0.5) return this.landedOk(to, later);
-        if (t > 300 && me.anim !== "climb") return false;
+        if (t > 300) return false;
       } else if (phase === "approach") {
         let target = m.takeoff;
         if (m.plat) {
@@ -1069,14 +992,14 @@ export class SideNav {
           const side = this.wallSide(me);
           if (wallLock > 0) {
             wallLock--;
-            input.moveX = wallLock > away ? -this.lastWall : this.lastWall * 0.0;
-          } else if (side !== 0 && me.vy > -3 / this.tempo) {
+            input.moveX = wallLock > 4 ? -this.lastWall : this.lastWall * 0.0;
+          } else if (side !== 0 && me.vy > -3) {
             if (bot.held & Button.Jump) input.buttons &= ~Button.Jump;
             else {
               input.buttons |= Button.Jump;
               input.moveX = -side;
               this.lastWall = side;
-              wallLock = lock;
+              wallLock = 10;
               held = 1;
             }
           } else if (side === 0 && airT > 4) {
@@ -1099,8 +1022,7 @@ export class SideNav {
             airT = 0;
           } else return false;
         }
-        if (airT > 260 && me.vy <= 0) return false;
-        if (this.loose && !grounded && input.moveX === 0 && Math.abs(me.vx) > AIR_BRAKE) input.moveX = -Math.sign(me.vx);
+        if (airT > 260) return false;
       }
       bot.step(input);
       t++;

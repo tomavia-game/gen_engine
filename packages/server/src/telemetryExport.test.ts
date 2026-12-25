@@ -3,7 +3,7 @@ import type { GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { versionKeys } from "./keys";
-import { baselinesFromStorage, bundleAreas, closedFromStorage, dryRunPending, epochStarts, epochsFromStorage, exportMode, exportSettleMs, overlayFs, publishedGameIds, publishedSpec, storeLive } from "./telemetryExport";
+import { baselinesFromStorage, bundleAreas, closedFromStorage, dryRunPending, epochStarts, epochsFromStorage, exportMode, exportSettleMs, overlayFs, publishedSpec, storeLive } from "./telemetryExport";
 import type { Storage } from "./storage/types";
 import { makeTestServer, putTestGame } from "./testing";
 
@@ -85,14 +85,6 @@ describe("what a game version's bundle allows", () => {
     expect(await baselinesFromStorage({ getFile: async () => new TextEncoder().encode("{not json") })("gameabcd0001", 1)).toBeNull();
   });
 
-  it("lists every published game over several pages, also when two were published at the same moment", async () => {
-    const { deps } = makeTestServer();
-    const ids = ["pagegame0001", "pagegame0002", "pagegame0003", "pagegame0004", "pagegame0005"];
-    for (const [i, id] of ids.entries()) await deps.storage.putGame({ ...(await putTestGame(deps.storage, id, 1)), publishedAt: 100 + Math.floor(i / 2) });
-    await putTestGame(deps.storage, "draftgame001", 0);
-    for (const size of [2, 3, 50]) expect(await publishedGameIds(deps.storage, size)).toEqual(ids);
-  });
-
   it("stores the live copy only when the export made one", async () => {
     const { deps } = makeTestServer();
     expect(await storeLive(deps.storage, null, 1)).toBe(false);
@@ -117,7 +109,7 @@ describe("what an export run may write (code review 3, m2)", () => {
     }
   });
 
-  it("reads production's held numbers in a dry run, remembers in its folder which it released, and never writes the storage", async () => {
+  it("keeps a dry run's pending numbers in its folder, reads production's for the rest, and never writes the storage", async () => {
     const writes: string[] = [];
     const storage = {
       getTelemetryPending: async (g: string) => (g === "prod0001" ? { game: g, from: "production" } : null),
@@ -128,6 +120,8 @@ describe("what an export run may write (code review 3, m2)", () => {
     const p = dryRunPending<unknown>(storage, fs, "/d/pending");
     expect(await p.load("prod0001")).toEqual({ game: "prod0001", from: "production" });
     expect(await p.load("none0001")).toBeNull();
+    await p.save("prod0001", { game: "prod0001", from: "dry" });
+    expect(await p.load("prod0001")).toEqual({ game: "prod0001", from: "dry" });
     await p.remove("prod0001");
     expect(await p.load("prod0001")).toBeNull();
     expect(writes).toEqual([]);

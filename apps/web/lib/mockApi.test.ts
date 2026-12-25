@@ -242,7 +242,7 @@ describe("mock API", () => {
     const g = (await call("GET", `/games/${id}`, undefined, { "x-edit-token": token })).body.game as GameRecord;
     expect(g.revisions).toMatchObject({ used: 2, attempts: 9, attemptLimit: 9 });
     const tenth = await call("POST", `/games/${id}/revise`, { editToken: token, prompt: "One more" });
-    expect(tenth).toMatchObject({ status: 409, body: { code: "revision_broken", error: "This game has had the most edit attempts it allows. Every attempt counts toward this limit, including the ones that were not published and did not use one of your 3 edits." } });
+    expect(tenth).toMatchObject({ status: 409, body: { code: "revision_broken", error: "This game has had the most edit attempts it allows. Edits that were not published did not use your 3 edits, but every attempt counts toward this limit." } });
   });
 
   it("revises a finished game: hooks, the limit of three, one at a time, history and versions", async () => {

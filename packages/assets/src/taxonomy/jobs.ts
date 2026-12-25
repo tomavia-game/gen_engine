@@ -13,7 +13,6 @@ import { HEROES, NPCS, type CharacterDef } from "./characters";
 import { BOSSES, ENEMIES, THEME_BIOMES } from "./enemies";
 import { EFFECTS, ITEMS, PROJECTILES, WEAPONS_HORIZONTAL, WEAPONS_VERTICAL } from "./items";
 import { FAMILIES, OBJECTS, type Family } from "./objects";
-import { cultureJobs } from "./cultures";
 import { feedbackJobs } from "./jobs_fb";
 import { fleshJobs } from "./jobs_flesh";
 import { openWorldJobs } from "./jobs_ow";
@@ -346,7 +345,6 @@ export function allJobs(): Job[] {
     ...openWorldJobs(uid),
     ...fleshJobs(uid),
     ...feedbackJobs(uid),
-    ...cultureJobs(uid),
   ];
   return [...jobs.filter((j) => j.slice), ...jobs.filter((j) => !j.slice)];
 }

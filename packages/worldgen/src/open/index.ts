@@ -14,7 +14,7 @@ import { addExplore } from "./explore";
 import { buildLots, buildPiers } from "./lots";
 import { placeSites, specialDoors, wireSites, type SpecialDoor } from "./pois";
 import { linkPockets, reachFrom } from "./reach";
-import { arterials, connect, onNetwork, pathNetwork, roadOf, urbanStreets, widenPaths } from "./roads";
+import { arterials, connect, onNetwork, pathNetwork, roadOf, urbanStreets } from "./roads";
 import { scenicPoints } from "./scenic";
 import { cutIslands, isIslands, joinCarNetwork, mendRoadBites } from "./islands";
 import { sealDistricts } from "./seals";
@@ -65,7 +65,6 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
   const home = g.sites.find((s) => s.id === spec.open?.home);
   const sx = home?.door.x ?? g.start.cx, sy = home?.door.y ?? g.start.cy;
   linkPockets(g, sx, sy, (i) => g.surf[i] === S.Cliff && !g.gate[i], (i) => { g.setGround(i, S.Ground); g.keep[i] = 1; });
-  widenPaths(g);
 
   plantFields(g);
   scatterTrees(g);

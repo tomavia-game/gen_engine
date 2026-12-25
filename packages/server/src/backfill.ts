@@ -12,10 +12,9 @@ export interface DraftOutcome {
 
 export async function publishDrafts(deps: Pick<ServerDeps, "storage">, opts: { apply: boolean; limit?: number; only?: string[]; expect?: number }): Promise<DraftOutcome[]> {
   const { storage } = deps;
-  const found = opts.only?.length
+  const drafts = opts.only?.length
     ? (await Promise.all([...new Set(opts.only)].map((id) => storage.getGame(id)))).filter((g): g is NonNullable<typeof g> => !!g && !g.published)
     : await storage.listDraftGames(opts.limit ?? 500);
-  const drafts = found.filter((g) => !g.variant);
   if (opts.apply && opts.expect !== undefined) {
     const would = (await publishDrafts(deps, { ...opts, apply: false, expect: undefined })).filter((r) => r.outcome === "would_publish").length;
     if (would !== opts.expect) throw new Error(`The request expects ${opts.expect} drafts to publish but there are ${would}. Run the dry run again and use its count.`);

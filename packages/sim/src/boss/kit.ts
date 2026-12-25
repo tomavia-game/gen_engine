@@ -1,4 +1,4 @@
-import { SIDE, TOP, t5, topWalkSpeed, type BossAttack, type Telegraph } from "@gen/spec";
+import { SIDE, TOP, t5, type BossAttack, type Telegraph } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
 import type { Game } from "../game";
 import { centerY, enemyShot } from "../ai/helpers";
@@ -36,7 +36,7 @@ export function clampToArena(b: Entity, g: Game, x: number, y: number, m = 1): [
 
 export const playerW = (g: Game) => (g.side ? SIDE.bodyW : TOP.bodyW);
 export const playerH = (g: Game) => (g.side ? SIDE.bodyH : TOP.bodyH);
-export const playerSpeed = (g: Game) => (g.side ? t5(SIDE.runSpeed, g.spec.player.speed) : topWalkSpeed(g.spec));
+export const playerSpeed = (g: Game) => (g.side ? t5(SIDE.runSpeed, g.spec.player.speed) : t5(TOP.moveSpeed, g.spec.player.speed));
 export const pcy = (g: Game) => (g.side ? g.player.y - g.player.h / 2 : g.player.y);
 
 export function atkShotSpeed(g: Game, atk: BossAttack, base: number, perTier: number): number {

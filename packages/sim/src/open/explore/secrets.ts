@@ -34,7 +34,7 @@ export function find(g: Game, d: ExploreData, s: Secret): void {
     const cur = g.spec.progression.currency;
     const amount = Math.max(1, Math.round((ECONOMY.reward[1] ?? 50) * EXPLORE.stashMoney));
     if (cur && g.spec.items.some((i) => i.id === cur)) giveItem(g, cur, amount, { x: s.x, y: s.y });
-    else g.emit({ t: "toast", text: "There is nothing you can use here." });
+    else g.emit({ t: "toast", text: "Nothing useful in here." });
   }
   const found = s.kind === "collectible" ? d.found.filter((id) => c.byId.get(id)?.kind === "collectible").length : d.found.filter((id) => c.byId.get(id)?.kind === "stash").length;
   const total = s.kind === "collectible" ? c.collectibles : s.kind === "stash" ? c.stashes : 0;

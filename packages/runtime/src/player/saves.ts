@@ -14,8 +14,7 @@ export const SAVED_TOAST = "Saved";
 
 export function specHash(spec: GameSpec): string {
   const { controls: _controls, ...game } = spec;
-  const { hud: _hud, ...meta } = spec.meta;
-  const s = JSON.stringify({ ...game, meta });
+  const s = JSON.stringify(game);
   let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);

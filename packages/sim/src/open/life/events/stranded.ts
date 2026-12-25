@@ -7,7 +7,7 @@ import { SAY, pedCalled, sentence, whereFrom } from "../texts";
 import { definite } from "../../../guide/words";
 
 export const STRANDED: EventImpl = {
-  label: "Someone needs a ride",
+  label: "Needs a hand",
   hostile: false,
   unfit(spec: GameSpec) {
     return spec.peds?.length ? "" : "it needs pedestrians (peds) to be the one asking";
@@ -69,9 +69,9 @@ export const STRANDED: EventImpl = {
     say(g, e, pedCalled(g, e.ref), SAY.follow);
   },
   text(g, ev) {
-    if (ev.st === "follow") return sentence(`Take them to ${definite(ev.s.dest ?? "")}, ${whereFrom(g, ev.x, ev.y).replace(/^to the /, "")}. They will pay you there`);
+    if (ev.st === "follow") return sentence(`Take them to ${definite(ev.s.dest ?? "")}, ${whereFrom(g, ev.x, ev.y).replace(/^to the /, "")}. They pay when you get there`);
     return sentence(`Someone ${whereFrom(g, ev.x, ev.y)} needs to get to ${definite(ev.s.dest ?? "")}. Go to them and offer to take them there`);
   },
-  doneText: (_g, ev) => `You took them to ${definite(ev.s.dest ?? "")} and they paid you.`,
-  missedText: () => "The person who needed a ride has left.",
+  doneText: (_g, ev) => `You got them to ${definite(ev.s.dest ?? "")}.`,
+  missedText: () => "They found another way.",
 };

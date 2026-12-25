@@ -1,4 +1,4 @@
-import { NO_INPUT, Tile, topHandlingOf, topWalkSpeed } from "@gen/spec";
+import { NO_INPUT, Tile } from "@gen/spec";
 import type { Bot } from "./bot";
 import { LiveGrid } from "./grid";
 import type { Task } from "./types";
@@ -28,25 +28,9 @@ export function pushSearch(w: number, bx: number, by: number, free: (x: number, 
   return { found: -1, prev };
 }
 
-interface Easing {
-  gain: number;
-  least: number;
-  still: number;
-}
-
-const PLAIN: Easing = { gain: 2.5, least: 0, still: Infinity };
-
-function easing(bot: Bot): Easing & { near: number } {
-  const feel = topHandlingOf(bot.spec);
-  if (!feel) return { ...PLAIN, near: 0.6 };
-  const gain = Math.min(PLAIN.gain, 1 / (1.2 * topWalkSpeed(bot.spec) * feel.move.stop));
-  return { gain, least: 0.25, still: 1, near: Math.max(0.6, 1 / gain) };
-}
-
 export function pushStep(bot: Bot, task: Extract<Task, { kind: "push" }>): boolean {
   const st = bot.sim.state;
-  const off = (e: { x: number; y: number }) => Math.hypot(e.x - task.block.x, e.y - task.block.y);
-  const blockE = st.entities.filter((e) => e.variant === "push_block" && off(e) < 30).sort((p, q) => off(p) - off(q))[0];
+  const blockE = st.entities.find((e) => e.variant === "push_block" && Math.hypot(e.x - task.block.x, e.y - task.block.y) < 30);
   if (!blockE) return false;
   const a = bot.area;
   const grid = new LiveGrid(a, bot.sim);
@@ -70,17 +54,15 @@ export function pushStep(bot: Bot, task: Extract<Task, { kind: "push" }>): boole
   const sx = bx - dx + 0.5;
   const sy = by - dy + 0.5;
   const nav = bot.nav!;
-  const ease = easing(bot);
   for (let i = 0; i < 300; i++) {
     const me = bot.me();
-    if (Math.abs(me.x - sx) < 0.12 && Math.abs(me.y - sy) < 0.12 && Math.hypot(me.vx, me.vy) < ease.still) break;
+    if (Math.abs(me.x - sx) < 0.12 && Math.abs(me.y - sy) < 0.12) break;
     const dr = nav.drive(sx, sy, 0.1, false);
     if (dr.kind === "move") {
       const ddx = sx - me.x;
       const ddy = sy - me.y;
       const d = Math.hypot(ddx, ddy);
-      const push = Math.max(ease.least, Math.min(1, d * ease.gain));
-      const input = d < ease.near ? { ...NO_INPUT, moveX: (ddx / (d || 1)) * push, moveY: (ddy / (d || 1)) * push } : dr.input;
+      const input = d < 0.6 ? { ...NO_INPUT, moveX: (ddx / d) * Math.min(1, d * 2.5), moveY: (ddy / d) * Math.min(1, d * 2.5) } : dr.input;
       bot.step(input);
     } else if (dr.kind === "arrived") break;
     else if (dr.kind === "unreachable") return false;

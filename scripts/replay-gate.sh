@@ -13,8 +13,10 @@
 #   scripts/replay-gate.sh verdicts < replay-output.txt         turn replay.ts output into verdict lines
 #   scripts/replay-gate.sh compare BEFORE.tsv AFTER.tsv         list what changed; exit 1 when a PASS became a FAIL
 #
-# The baseline is docs/feedback/replay/main-before.tsv. A game that already failed
-# there may keep failing; a game that passed there must still pass.
+# The verdicts of main before the feedback round are in
+# docs/feedback/replay/main-before.tsv. A game that already failed there may
+# keep failing; a game that passed there must still pass, or the change that
+# broke it has to be explained in docs/feedback/replay/README.md.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

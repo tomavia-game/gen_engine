@@ -1,6 +1,4 @@
-import type { FlatCameraFeel } from "@gen/spec";
 import { noise1 } from "../assets/hash";
-import { FEEL_FX } from "./feel2d";
 
 export interface CamBounds {
   x: number;
@@ -35,8 +33,6 @@ export class Camera {
   hudBottom = 0;
   limit: CamBounds | null = null;
   zoom = 1;
-  feel: FlatCameraFeel | null = null;
-  private dip = 0;
   private cssW = 960;
   private cssH = 540;
 
@@ -83,54 +79,8 @@ export class Camera {
     this.trauma = Math.min(1, this.trauma + amount);
   }
 
-  land(strength = 1): void {
-    if (this.feel) this.dip = Math.min(FEEL_FX.dip.max, this.dip + this.feel.land * strength);
-  }
-
-  private follow(dt: number, target: { x: number; y: number }, vel: { x: number; y: number }, facing: number, grounded: boolean, bounds: CamBounds | null, F: FlatCameraFeel, dir: number): void {
-    const side = this.view === "side";
-    const unit = (v: number, top: number) => Math.max(-1, Math.min(1, v / top));
-    const leadX = side ? unit(vel.x, 8) * F.lead.run + facing * F.lead.face : unit(vel.x, 6) * F.lead.run + Math.cos(dir) * F.lead.face;
-    const leadY = side ? (vel.y > 10 ? Math.min(3, (vel.y - 10) * 0.25) : 0) : unit(vel.y, 6) * F.lead.run * 0.8 + Math.sin(dir) * F.lead.face * 0.8;
-    const kl = 1 - Math.exp(-dt * F.lead.rate);
-    this.lookX += (leadX - this.lookX) * kl;
-    this.lookY += (leadY - this.lookY) * kl;
-    let wantX = target.x + this.lookX;
-    let wantY = target.y + this.lookY - (side ? this.viewH * (0.12 + 0.1 * this.solidBelow) : 0.4);
-    const dx = wantX - this.x, dy = wantY - this.y;
-    wantX = Math.abs(dx) > F.dead.x ? wantX - Math.sign(dx) * F.dead.x : this.x;
-    wantY = Math.abs(dy) > F.dead.y ? wantY - Math.sign(dy) * F.dead.y : this.y;
-    const c = this.clamp(wantX, wantY, bounds);
-    if (this.slide) {
-      this.slide.t += dt;
-      const k = easeInOut(Math.min(1, this.slide.t / this.slide.dur));
-      this.x = this.slide.fromX + (c.x - this.slide.fromX) * k;
-      this.y = this.slide.fromY + (c.y - this.slide.fromY) * k;
-      if (this.slide.t >= this.slide.dur) this.slide = null;
-    } else {
-      const kx = 1 - Math.exp(-dt * F.follow.x);
-      const ky = 1 - Math.exp(-dt * (side && !grounded && target.y < this.y + 3 ? F.follow.air : F.follow.y));
-      this.x += (c.x - this.x) * kx;
-      this.y += (c.y - this.y) * ky;
-      const cc = this.clamp(this.x, this.y, bounds);
-      this.x = cc.x;
-      this.y = cc.y;
-    }
-    this.trauma = Math.max(0, this.trauma - dt * F.shake.decay);
-    this.dip *= Math.exp(-dt * FEEL_FX.dip.decay);
-    const s = this.trauma * this.trauma;
-    const t = this.time * 22;
-    this.sx = noise1(t, 1) * s * 0.55 * F.shake.amp;
-    this.sy = noise1(t, 2) * s * 0.55 * F.shake.amp + this.dip;
-    this.rot = noise1(t, 3) * s * 0.035 * F.shake.turn;
-  }
-
-  update(dt: number, target: { x: number; y: number }, vel: { x: number; y: number }, facing: number, grounded: boolean, bounds: CamBounds | null, dir = 0): void {
+  update(dt: number, target: { x: number; y: number }, vel: { x: number; y: number }, facing: number, grounded: boolean, bounds: CamBounds | null): void {
     this.time += dt;
-    if (this.feel) {
-      this.follow(dt, target, vel, facing, grounded, bounds, this.feel, dir);
-      return;
-    }
     const side = this.view === "side";
     const leadX = side ? Math.max(-1, Math.min(1, vel.x / 8)) * 3.2 + facing * 0.8 : Math.max(-1, Math.min(1, vel.x / 6)) * 2;
     const leadY = side ? (vel.y > 10 ? Math.min(3, (vel.y - 10) * 0.25) : 0) : Math.max(-1, Math.min(1, vel.y / 6)) * 1.6;

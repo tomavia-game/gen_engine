@@ -84,7 +84,7 @@ describe("side jobs: taxi", () => {
     run(g, 2);
     const s = city(g).run!.step;
     const ev = run(g, Math.ceil((s.limit - s.t) * 60) + 10);
-    expect(jobEvents(ev).find((e) => e.state === "failed")?.text).toMatch(/took too long/);
+    expect(jobEvents(ev).find((e) => e.state === "failed")?.text).toMatch(/patience/);
     expect(city(g).run).toBeNull();
     expect(g.state.open!.job).toBeNull();
   });

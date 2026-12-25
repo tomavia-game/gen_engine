@@ -1,11 +1,9 @@
-import { ARSENAL, Button, FEEL_LIMITS, t5, THROWN_WEAPON_KINDS, type ArsenalView, type Item, type Weapon } from "@gen/spec";
+import { ARSENAL, Button, t5, THROWN_WEAPON_KINDS, type ArsenalView, type Item, type Weapon } from "@gen/spec";
 import type { Game } from "../../game";
 import { takeItem, type ItemKindImpl } from "../../logic/items";
 import type { AmmoHook } from "../../combat/weapons";
 import { crime, type CrimeData } from "./data";
 import { drivingPrimary } from "./vehicles";
-import { emitFeel, fl } from "../../handling/data";
-import { onSwitch } from "../../handling/arms";
 
 const MELEE = new Set(["melee_swing", "melee_thrust", "melee_spin"]);
 const THROWN: ReadonlySet<string> = new Set(THROWN_WEAPON_KINDS);
@@ -71,20 +69,11 @@ export function dry(g: Game, w: Weapon | undefined): boolean {
   return magOf(g, w) <= 0 && reserveOf(g, w) <= 0 && c.reload[w.id] === undefined;
 }
 
-const byRounds = (g: Game) => g.handling?.weapons.reload.style === "rounds";
-
-export function reloadTime(g: Game, w: Weapon): number {
-  const full = t5(ARSENAL.reload, w.speed);
-  const R = g.handling?.weapons.reload;
-  if (!R) return full;
-  return R.style === "rounds" ? Math.max(FEEL_LIMITS.reloadMin, (full * R.mul) / magSize(w)) : full * R.mul;
-}
-
 export function startReload(g: Game, w: Weapon): boolean {
   if (!w.ammo) return false;
   const c = crime(g);
   if (c.reload[w.id] !== undefined || magOf(g, w) >= magSize(w) || reserveOf(g, w) <= 0) return false;
-  c.reload[w.id] = reloadTime(g, w);
+  c.reload[w.id] = t5(ARSENAL.reload, w.speed);
   g.emit({ t: "weapon", weapon: w.id, state: "reload" });
   return true;
 }
@@ -121,7 +110,7 @@ export function applyPrimary(g: Game): void {
   }
 }
 
-export function selectWeapon(g: Game, index: number, quick = false): void {
+export function selectWeapon(g: Game, index: number): void {
   const c = crime(g);
   const w = wheel(g);
   if (!w.length) return;
@@ -133,15 +122,7 @@ export function selectWeapon(g: Game, index: number, quick = false): void {
   const now = weaponDef(g, w[i]!)!;
   magOf(g, now);
   g.emit({ t: "weapon", weapon: now.id, state: "switch" });
-  if (g.handling) onSwitch(g, g.handling, old?.id ?? "", quick);
   applyPrimary(g);
-}
-
-function lastWeapon(g: Game): void {
-  const c = crime(g);
-  const list = wheel(g);
-  const i = list.indexOf(fl(g).last);
-  selectWeapon(g, i >= 0 && i !== c.cur ? i : c.cur - 1, true);
 }
 
 export function addToWheel(g: Game, id: string): void {
@@ -180,10 +161,7 @@ export function tickArsenal(g: Game): void {
   const building = !!g.d.state.open?.build;
   if (list.length > 1 && !building) {
     if (g.pressed(Button.Next)) selectWeapon(g, c.cur + 1);
-    else if (g.pressed(Button.Prev)) {
-      if (g.handling && g.handling.weapons.quick !== null) lastWeapon(g);
-      else selectWeapon(g, c.cur - 1);
-    }
+    else if (g.pressed(Button.Prev)) selectWeapon(g, c.cur - 1);
   }
   const cur = currentWeapon(g);
   if (cur && !building && g.pressed(Button.Reload)) startReload(g, cur);
@@ -193,15 +171,7 @@ export function tickArsenal(g: Game): void {
     delete c.reload[id];
     const w = weaponDef(g, id);
     if (!w) continue;
-    if (byRounds(g)) {
-      const want = Math.min(magSize(w), free(g, c, w));
-      c.mags[id] = Math.min(want, (c.mags[id] ?? 0) + 1);
-      emitFeel(g, "round", c.mags[id]!);
-      if (c.mags[id]! < want) {
-        c.reload[id] = reloadTime(g, w);
-        continue;
-      }
-    } else fill(g, c, w);
+    fill(g, c, w);
     g.emit({ t: "weapon", weapon: id, state: "reloaded" });
   }
   const wv = g.d.state.player.weapons;
@@ -216,10 +186,6 @@ export const ARSENAL_AMMO: AmmoHook = {
   canFire(g, _i, w) {
     if (!hasArsenal(g) || !w.ammo) return true;
     const c = crime(g);
-    if (c.reload[w.id] !== undefined && byRounds(g) && (c.mags[w.id] ?? 0) > 0) {
-      delete c.reload[w.id];
-      g.emit({ t: "weapon", weapon: w.id, state: "reloaded" });
-    }
     if (c.reload[w.id] === undefined && magOf(g, w) > 0) return true;
     if (c.emptyT <= 0 && c.reload[w.id] === undefined) {
       c.emptyT = 0.6;
@@ -255,13 +221,6 @@ export const AMMO_ITEM: ItemKindImpl = {
   },
 };
 
-function reloadShare(g: Game, c: CrimeData, w: Weapon, left: number): number {
-  const step = 1 - left / reloadTime(g, w);
-  if (!byRounds(g)) return step;
-  const want = Math.max(1, Math.min(magSize(w), free(g, c, w)));
-  return ((c.mags[w.id] ?? 0) + step) / want;
-}
-
 export function arsenalView(g: Game): ArsenalView | null {
   if (!hasArsenal(g)) return null;
   const c = crime(g);
@@ -279,6 +238,6 @@ export function arsenalView(g: Game): ArsenalView | null {
     mag: cur?.ammo ? c.mags[cur.id] ?? 0 : -1,
     magMax: cur?.ammo ? magSize(cur) : -1,
     reserve,
-    reload: rl === undefined || !cur ? 1 : Math.round(Math.max(0, Math.min(1, reloadShare(g, c, cur, rl))) * 1000) / 1000,
+    reload: rl === undefined || !cur ? 1 : Math.round(Math.max(0, Math.min(1, 1 - rl / t5(ARSENAL.reload, cur.speed))) * 1000) / 1000,
   };
 }

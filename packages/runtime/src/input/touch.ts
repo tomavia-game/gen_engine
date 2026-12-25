@@ -2,7 +2,6 @@ import { Button, type GameSpec, type SimState } from "@gen/spec";
 import { heldBlockItems } from "./camera";
 import { usesTwinStick } from "./relevance";
 import type { DriveControl, OpenIntent } from "./openBindings";
-import { handlingFor } from "../feel";
 
 export type TouchLayoutMode = "foot" | "drive" | "build";
 
@@ -47,7 +46,7 @@ export function touchLayout(state: SimState, spec: GameSpec): TouchLayout {
   const crafts = (open?.recipes.length ?? 0) > 0 || (spec.recipes?.length ?? 0) > 0;
   addTop({ id: "craft", label: crafts ? "Craft" : "Bag", icon: crafts ? "campfire" : "gem", intent: "craft" });
   if (mode !== "drive" && heldBlockItems(spec, state).length > 0) addTop({ id: "build", label: mode === "build" ? "Done" : "Build", icon: "plus", intent: "build" });
-  if (mode === "foot" && spec.meta.view !== "side") addTop({ id: "view", label: "Camera", icon: "center", intent: "view" });
+  if (mode === "foot" && spec.meta.view !== "side") addTop({ id: "view", label: "View", icon: "center", intent: "view" });
 
   if (mode === "drive") {
     const armed = !!open?.vehicle?.weapon || (open?.arsenal?.weapons.length ?? 0) > 0;
@@ -78,9 +77,8 @@ export function touchLayout(state: SimState, spec: GameSpec): TouchLayout {
   const guns = open?.arsenal?.weapons.length ?? 0;
   if (guns > 0) buttons.push({ id: "reload", label: "Reload", icon: "restart", bit: Button.Reload, at: extra[0]!, size: "small" });
   if (guns > 1) buttons.push({ id: "next", label: "Swap", icon: "chevron", bit: Button.Next, at: extra[1]!, size: "small" });
-  const crouch = !!handlingFor(spec)?.move.crouch;
-  if (state.player.abilities.includes("sneak") || crouch) {
-    buttons.push({ id: "sneak", label: crouch ? "Crouch" : "Sneak", icon: "down", intent: "sneak", at: extra[buttons.length]!, size: "small" });
+  if (state.player.abilities.includes("sneak")) {
+    buttons.push({ id: "sneak", label: "Sneak", icon: "down", intent: "sneak", at: extra[buttons.length]!, size: "small" });
   }
   return { mode, stick: "move", tapToTarget: false, buttons, top, classic: true };
 }

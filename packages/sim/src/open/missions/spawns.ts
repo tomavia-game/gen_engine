@@ -4,7 +4,6 @@ import type { Game } from "../../game";
 import { ACTION_IMPLS } from "../../logic";
 import { spawnEnemy } from "../../spawn";
 import { hostileClear, walkable } from "../core";
-import { landmarkPoint } from "./places";
 
 function placeOf(g: Game, at: string): { x: number; y: number } | null {
   if (!at) return null;
@@ -26,13 +25,10 @@ function chaseTarget(g: Game, ref: string): boolean {
 const clearance = (g: Game): number => Math.max(OPEN_FAIR.minSpawnDistance, hostileClear(g));
 
 export function fairSpots(g: Game, cx: number, cy: number, n: number, flying = false): { x: number; y: number }[] {
-  const min = clearance(g);
-  return spotsClearOf(g, cx, cy, n, g.player, min, min + OPEN_FAIR.missionSpawnReach, flying);
-}
-
-export function spotsClearOf(g: Game, cx: number, cy: number, n: number, p: { x: number; y: number }, min: number, max: number, flying = false): { x: number; y: number }[] {
   const a = g.area;
-  const box = Math.ceil(max);
+  const p = g.player;
+  const min = clearance(g);
+  const box = Math.ceil(min + OPEN_FAIR.missionSpawnReach);
   const x0 = Math.max(1, Math.floor(cx) - box);
   const y0 = Math.max(1, Math.floor(cy) - box);
   const x1 = Math.min(a.w - 2, Math.floor(cx) + box);
@@ -50,6 +46,7 @@ export function spotsClearOf(g: Game, cx: number, cy: number, n: number, p: { x:
   for (let r = 0; r <= 2 && !queue.length; r++)
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && ok(sx + dx, sy + dy)) push(sx + dx, sy + dy);
   const out: { x: number; y: number }[] = [];
+  const max = min + OPEN_FAIR.missionSpawnReach;
   for (let i = 0; i < queue.length && out.length < n; i += 2) {
     const x = queue[i]!;
     const y = queue[i + 1]!;
@@ -63,35 +60,6 @@ export function spotsClearOf(g: Game, cx: number, cy: number, n: number, p: { x:
   return out;
 }
 
-export function sendToPlace(g: Game, a: Action, n: number, clear: number): Entity[] {
-  const at = landmarkPoint(g, a.at);
-  if (!at || at.area !== g.area.id) return [];
-  const flying = g.spec.enemies.find((e) => e.id === a.ref)?.flying;
-  const there = (g.d.state.entities as Entity[]).filter((e) => e.kind === "enemy" && e.alive && !e.gone && Math.abs(e.x - at.x) + Math.abs(e.y - at.y) < 2 * OPEN_FAIR.postReach);
-  const free = (s: { x: number; y: number }) => there.every((e) => Math.abs(e.x - s.x) + Math.abs(e.y - s.y) >= 2);
-  const spots = spotsClearOf(g, at.x, at.y, n + there.length * 4, g.player, clear, OPEN_FAIR.postReach, flying).filter(free);
-  const out: Entity[] = [];
-  if (spots.length < Math.min(n, 4)) return out;
-  for (let i = 0; i < n; i++) {
-    const s = spots[i % spots.length]!;
-    const e = spawnEnemy(g, a.ref, s.x, s.y, true);
-    if (e) (e.room = g.roomOf(e.x, e.y)), out.push(e);
-  }
-  return out;
-}
-
-export function placeIsClear(g: Game, a: Action): boolean {
-  const at = placeOf(g, a.at);
-  return !!at && (at.x - g.player.x) ** 2 + (at.y - g.player.y) ** 2 > (clearance(g) + 3) ** 2;
-}
-
-export function startOutOfSight(g: Game, a: Action): { x: number; y: number } | null {
-  const at = landmarkPoint(g, a.at);
-  if (!at || at.area !== g.area.id) return null;
-  const min = clearance(g) + OPEN_FAIR.postReach;
-  return spotsClearOf(g, g.player.x, g.player.y, 1, at, min, min + OPEN_FAIR.missionSpawnReach)[0] ?? null;
-}
-
 const STEPS = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
 
 export function registerFairSpawns(): void {
@@ -101,7 +69,8 @@ export function registerFairSpawns(): void {
     (g: Game, a: Action) => {
       if (!g.spec.open || !g.area.open || chaseTarget(g, a.ref)) return core(g, a);
       const at = placeOf(g, a.at) ?? { x: g.player.x, y: g.player.y };
-      if (a.at && placeIsClear(g, a)) return core(g, a);
+      const p = g.player;
+      if (a.at && (at.x - p.x) ** 2 + (at.y - p.y) ** 2 > (clearance(g) + 3) ** 2) return core(g, a);
       const def = g.spec.enemies.find((e) => e.id === a.ref);
       const n = Math.max(1, Math.min(12, a.n || 1));
       const spots = fairSpots(g, at.x, at.y, n, def?.flying);

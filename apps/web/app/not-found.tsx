@@ -6,7 +6,7 @@ export default function NotFound() {
     <>
       <SiteHeader />
       <main id="main">
-        <NotFoundCard title="Page not found" text="There is no page at this address. You can look through the gallery or make a game." />
+        <NotFoundCard title="Nothing on this shelf" text="This page doesn’t exist. Perhaps one of these will do instead." />
       </main>
     </>
   );

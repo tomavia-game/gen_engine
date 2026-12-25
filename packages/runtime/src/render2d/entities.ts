@@ -9,18 +9,16 @@ import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt, weaponArt } from "../assets/placeholders";
 import { makeCanvas, poolCanvas } from "../assets/procedural";
 import type { AssetLibrary, Visual, VisualFrame } from "../assets/library";
-import { objectKey, type BiomeLook } from "../assets/biomes";
+import type { BiomeLook } from "../assets/biomes";
 import { T, type SharedTextures } from "./context";
 import type { Fx } from "./fx";
 import type { LightLayer } from "./lighting";
 import type { Camera } from "./camera";
-import type { SightLayer } from "./sight";
 import type { TelegraphLayer } from "./telegraphs";
 import { topLook, topLookInit } from "./open/flesh2d/look";
 import { isStunned, itemIconRef, objectStandIn, walks } from "../assets/stateLook";
 import { isJump, prevPose, ticksSince } from "../render3d/open/smooth";
 import { GHOST_PLAIN, ghostStyle, type CoverBox } from "./cover";
-import { FEEL_FX } from "./feel2d";
 import { drawnBody, mayCover, type DrawnBody } from "./drawn";
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
@@ -56,12 +54,10 @@ export interface EntityEnv {
   palette: Palette;
   look: BiomeLook;
   biome: string;
-  room: boolean;
   view: "side" | "top";
   fx: Fx;
   lights: LightLayer;
   telegraphs: TelegraphLayer;
-  sight: SightLayer;
   cam: Camera;
   quality: "low" | "high";
 }
@@ -197,15 +193,10 @@ export class EntityLayer {
     };
   }
 
-  private squashOf(id: number): number {
-    const F = this.env.fx.feel;
-    return F && id === this.playerId ? F.squash : 1;
-  }
-
   onLand(id: number): void {
     const g = this.gfx.get(id);
     if (g) {
-      g.sq = -0.28 * this.squashOf(id);
+      g.sq = -0.28;
       g.sqV = 0;
     }
   }
@@ -213,7 +204,7 @@ export class EntityLayer {
   onJump(id: number): void {
     const g = this.gfx.get(id);
     if (g) {
-      g.sq = 0.22 * this.squashOf(id);
+      g.sq = 0.22;
       g.sqV = 0;
     }
   }
@@ -319,7 +310,7 @@ export class EntityLayer {
       }
       case "object": {
         const type = this.objectType(e);
-        const key = objectKey(lib, this.env, e.ref, type);
+        const key = lib.has(`object:${e.ref}`) ? `object:${e.ref}` : `objtype:${type}:${biome}`;
         return lib.visual(key, `ph:obj:${type}:${biome}`, () => objectArt(type, look, accent));
       }
       default:
@@ -387,9 +378,8 @@ export class EntityLayer {
 
     const speed = Math.hypot(e.vx, top ? e.vy : 0);
     const grounded = (e.flags & Flag.Grounded) !== 0 || top;
-    const felt = e.kind === "player" ? this.env.fx.feel : null;
     if (!top && grounded && !g.wasGrounded && g.lastVy > 4) {
-      g.sq = -Math.min(0.32, 0.12 + g.lastVy * 0.012) * (felt ? felt.squash : 1);
+      g.sq = -Math.min(0.32, 0.12 + g.lastVy * 0.012);
       g.sqV = 0;
     }
     g.wasGrounded = grounded;
@@ -400,8 +390,7 @@ export class EntityLayer {
       g.sqV += (-k * g.sq - d * g.sqV) * h;
       g.sq += g.sqV * h;
     }
-    const most = felt ? FEEL_FX.squashMax : 0.45;
-    g.sq = Math.max(-most, Math.min(most, g.sq));
+    g.sq = Math.max(-0.45, Math.min(0.45, g.sq));
     let stretch = g.sq + tl.squash;
     let lean = 0, bob = 0, offX = 0;
     const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc";
@@ -424,8 +413,8 @@ export class EntityLayer {
         lean = 0.2 * (e.facing < 0 ? -1 : 1);
         g.trailT -= dt;
         if (g.trailT <= 0) {
-          g.trailT = felt ? FEEL_FX.ghostEvery / Math.max(0.25, felt.ghost) : 0.03;
-          this.ghost(g, x, y, felt ? felt.ghost : 1);
+          g.trailT = 0.03;
+          this.ghost(g, x, y);
         }
       } else if (e.anim === "attack" || e.anim === "cast") {
         const t = Math.min(1, e.animT / 10);
@@ -587,13 +576,12 @@ export class EntityLayer {
     }
     this.drawBar(g, e, x, y, hTiles, dt);
     this.drawMarker(g, e, x, y, hTiles);
-    if (e.sight && e.anim !== "dead" && a > 0) env.sight.draw(e.sight, x, env.view === "side" ? y - e.h / 2 : y);
     for (const tg of e.telegraphs) env.telegraphs.draw(tg);
   }
 
-  private ghost(g: EntityGfx, x: number, y: number, strength = 1): void {
+  private ghost(g: EntityGfx, x: number, y: number): void {
     const o = this.env.fx;
-    o.trail(x, y - 0.7, mix(hex(this.env.palette.key), 0xffffff, 0.5), 0.9, 0.18 * Math.max(1, strength), true);
+    o.trail(x, y - 0.7, mix(hex(this.env.palette.key), 0xffffff, 0.5), 0.9, 0.18, true);
   }
 
   private drawSwing(g: EntityGfx, hTiles: number, dt: number): void {

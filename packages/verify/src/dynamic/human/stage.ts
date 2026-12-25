@@ -1,10 +1,9 @@
 import {
-  HAZARD_EASE, HUMAN, TEST_PLAYER, TEST_PLAYER_NOTE, HUMAN_BOSS_SECONDS, HUMAN_STEER, HUMAN_BUDGET_MS, HUMAN_FIGHT_CAP, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
+  HUMAN, TEST_PLAYER, TEST_PLAYER_NOTE, HUMAN_BOSS_SECONDS, HUMAN_STEER, HUMAN_BUDGET_MS, HUMAN_FIGHT_CAP, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
   type HumanProfile, type HumanRegionResult, type HumanReport, type HumanVerdict, type Injection, type Issue,
 } from "@gen/spec";
 import type { VerifyStage } from "../../pipeline";
 import { playFrom, stepBack } from "../balance";
-import { easeHazards, enemyCost, fallsAllowed, fellWords, hazardFalls, hazardWords } from "../hurt";
 import type { PlaytestRun } from "../bot";
 import type { PlanHints } from "../brain";
 import { endedAtBoss, playthrough, shopIssues } from "../playtest";
@@ -124,10 +123,6 @@ function easeStep(hp0: number, dmg0: number): { hp: number; dmg: number } | null
   return hp === hp0 && dmg === dmg0 ? null : { hp, dmg };
 }
 
-export function sayWhatShips(bosses: HumanBossResult[], balance: Record<string, number>): void {
-  for (const b of bosses) if (b.eased && ![`${b.ref}.hp`, `${b.ref}.damage`].some((k) => (balance[k] ?? 1) < 1)) delete b.eased;
-}
-
 const setKey = (balance: Record<string, number>, key: string, v: number) => {
   if (v === 1) delete balance[key];
   else balance[key] = v;
@@ -194,14 +189,10 @@ export function untestedSaid(name: string, why: UntestedWhy = { kind: "time" }):
   }
 }
 
-export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly EasedUntested[] = [], _firstEased: readonly string[] = [], hardRegions: readonly HumanRegionResult[] = [], notAsWritten: readonly string[] = [], testedHarder: readonly string[] = []): string {
+export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly EasedUntested[] = [], _firstEased: readonly string[] = [], hardRegions: readonly HumanRegionResult[] = [], notAsWritten: readonly string[] = []): string {
   const refs = easedUntested.map((e) => (typeof e === "string" ? e : e.ref));
   const line = humanLineCore(spec, difficulty, profile, bosses, minutes, verdict, unfinished, untested.concat(), refs, hardRegions, notAsWritten);
   const said = easedUntested.map((e) => (typeof e === "string" ? untestedSaid(spec.bosses.find((b) => b.id === e)?.name ?? e) : untestedSaid(spec.bosses.find((b) => b.id === e.ref)?.name ?? e.ref, e.why)));
-  if (testedHarder.length) {
-    const names = testedHarder.map((ref) => spec.bosses.find((b) => b.id === ref)?.name ?? ref);
-    said.push(`${names.join(" and ")} ${names.length > 1 ? "were" : "was"} tested at harder numbers than the game has: the whole game could not be finished at those, so they were taken back.`);
-  }
   return said.length ? `${line} ${said.join(" ")}` : line;
 }
 
@@ -226,7 +217,7 @@ function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanPro
   }
   for (const r of hardRegions.filter((x) => x.verdict === "hard")) {
     const where = spec.regions.find((x) => x.id === r.id)?.name ?? r.id;
-    parts.push(`${who()} fell ${fellWords(r.falls, r.hazards ?? {})}${where}`);
+    parts.push(`${who()} fell ${r.falls} ${r.falls === 1 ? "time" : "times"} in ${where}`);
   }
   const played = !!unfinished && unfinished !== "skipped";
   if (minutes > 0) {
@@ -279,7 +270,6 @@ export const humanStage: VerifyStage = {
       const untested: string[] = [];
       const easedUntested: EasedUntested[] = [];
       const notAsWritten: string[] = [];
-      const testedHarder: string[] = [];
       const seeds = ctx.options.human?.seeds ?? HUMAN_SEEDS;
       const world = worldFor(ctx, main.seed);
       const balance: Record<string, number> = { ...ctx.report.balance };
@@ -504,7 +494,6 @@ export const humanStage: VerifyStage = {
       const cap = playCap(spec, ctx.options.maxSeconds) * profile.timeFactor;
       const entering = { ...balance };
       let easedNote = "";
-      let foesEased = false;
       let wavesHard = false;
       let runEased = false;
       let runLost = false;
@@ -537,7 +526,7 @@ export const humanStage: VerifyStage = {
               const name = (ref: string) => spec.bosses.find((b) => b.id === ref)?.name ?? ref;
               unfinished = r.outcome === "lost" && lost ? `gave up on ${name(lost[0])} after ${tries(Math.max(1, lost[1].attempts - 1))} when playing the whole game` : r.outcome === "lost" ? "lost the game when playing it through" : "did not get to the end when playing it through";
             }
-            const fallLimit = fallsAllowed(spec);
+            const fallLimit = spec.lose.death === "permadeath" ? 0 : pass.regionFalls;
             let runLostAt: { ri: number; name: string } | undefined;
             for (const [id, g0] of Object.entries(run.regions)) {
               const ri = spec.regions.findIndex((x) => x.id === id);
@@ -550,41 +539,28 @@ export const humanStage: VerifyStage = {
               if (reg.boss && !own.length) continue;
               const verdict: HumanVerdict = g.deaths > fallLimit ? "hard" : "ok";
               if (fallLimit === 0 && g.deaths > 0) runLostAt = { ri, name: reg.name };
-              const onHazards = hazardFalls(g0);
-              const hazards = hazardWords(onHazards);
-              regions.push({ id, falls: g.deaths, verdict, ...(verdict === "hard" && hazards ? { hazards: onHazards } : {}) });
+              regions.push({ id, falls: g.deaths, verdict });
               if (verdict === "hard") {
-                const cost = enemyCost(g0, own.map((e) => e.enemy), { rooms: true, ...(fallLimit === 0 ? { least: 0 } : {}) });
-                const toEnemies = Math.min(g.deaths, cost.falls);
-                const foes = toEnemies > 0 ? [...cost.fell].filter((e) => !summons.has(e)) : [];
-                const mul = r2(clamp(1 / (1 + Math.min(g.deaths - fallLimit, toEnemies)), 0.4, 0.85));
+                const mul = r2(clamp(1 / (1 + g.deaths - fallLimit), 0.4, 0.85));
                 const eased: string[] = [];
-                for (const e of foes) {
-                  const k = `${e}.damage`;
+                for (const e of own) {
+                  const k = `${e.enemy}.damage`;
                   const was = entering[k] ?? 1;
                   const next = r2(Math.min(was, Math.max(REGION_FLOOR, was * mul)));
                   balance[k] = Math.min(balance[k] ?? 1, next);
-                  eased.push(`${e} x${balance[k]}`);
+                  eased.push(`${e.enemy} x${balance[k]}`);
                 }
-                const hazardWas = entering[HAZARD_EASE.key] ?? 1;
-                const hazardNow = easeHazards(spec, g.deaths, onHazards, hazardWas);
-                if (hazardNow < hazardWas) {
-                  balance[HAZARD_EASE.key] = Math.min(balance[HAZARD_EASE.key] ?? 1, hazardNow);
-                  because(keep, [HAZARD_EASE.key], `the ${WHO[profile.id]} fell in ${reg.name} (${hazards}) at the stored numbers`);
-                }
-                const hazardSaid = hazardNow < hazardWas ? `hazard damage at x${balance[HAZARD_EASE.key]}` : "";
-                foesEased = eased.length > 0;
-                easedNote = [foesEased ? `its enemies' damage at ${eased.join(", ")}` : "", hazardSaid].filter(Boolean).join(" and ");
-                because(keep, foes.map((e) => `${e}.damage`), `the ${WHO[profile.id]} fell ${toEnemies} ${toEnemies === 1 ? "time" : "times"} to enemies in ${reg.name}${reg.boss ? " before its boss fight" : ""} at the stored numbers`);
-                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} ${g.deaths === 1 ? "fall" : "falls"}${reg.boss ? " outside its boss fight" : ""} in one playthrough (the limit for ${LABEL[difficulty]} game is ${fallLimit}${fallLimit === 0 ? ": one life, so a fall ends the run" : ""})${hazards ? `, ${hazards}` : ""}${eased.length ? `; its enemies' damage is now ${eased.join(", ")}${fallLimit === 0 ? "" : " (not played again with it)"}` : "; its enemies keep their numbers, because they did not cause it"}.${!hazards ? "" : hazardSaid ? ` The whole game now has ${hazardSaid}.` : " Its hazards keep their number."}`,
-                  `${eased.length || !hazards ? `Lower ${id}'s difficulty or thin its enemy mix.` : ""}${hazards ? `${eased.length ? " " : ""}Take a hazards beat out of ${id} or lower its difficulty.` : ""}`));
+                easedNote = eased.join(", ");
+                because(keep, own.map((e) => `${e.enemy}.damage`), `the ${WHO[profile.id]} fell ${g.deaths} ${g.deaths === 1 ? "time" : "times"} in ${reg.name}${reg.boss ? " before its boss fight" : ""} at the stored numbers`);
+                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} ${g.deaths === 1 ? "fall" : "falls"}${reg.boss ? " outside its boss fight" : ""} in one playthrough (the limit for ${LABEL[difficulty]} game is ${fallLimit}${fallLimit === 0 ? ": one life, so a fall ends the run" : ""}); its enemies' damage is now ${easedNote}${fallLimit === 0 ? "" : " (not played again with it)"}. That eases falls to enemies only: a fall from a jump is not told apart in the run and is not addressed by it.`,
+                  `Lower ${id}'s difficulty or thin its enemy mix.`));
               }
             }
             const judged = judgeWaves(bot.waves, difficulty);
             const wavesEased: Record<string, Record<string, number>> = {};
             for (const w of judged) {
               if (w.verdict !== "hard") continue;
-              const ease = easeWaves(spec, w, difficulty, entering, REGION_FLOOR, run.regions[w.region]);
+              const ease = easeWaves(spec, w, difficulty, entering, REGION_FLOOR);
               for (const [k, v] of Object.entries(ease)) balance[k] = Math.min(balance[k] ?? 1, v);
               because(keep, Object.keys(ease), `the waves in ${spec.regions.find((r) => r.id === w.region)?.name ?? w.region} were too hard for the ${WHO[profile.id]} at the stored numbers`);
               wavesEased[w.region] = Object.fromEntries(Object.keys(ease).map((k) => [k, balance[k]!]));
@@ -593,8 +569,7 @@ export const humanStage: VerifyStage = {
             issues.push(...waveIssues(spec, judged, difficulty, profile.id, wavesEased));
             if (runLostAt && r.outcome !== "won" && !Object.values(r.bossFights).some((f) => !f.won)) {
               const at = `regions[${runLostAt.ri}]`;
-              const moved = JSON.stringify(balance) !== JSON.stringify(entering);
-              const again = moved && performance.now() < hardEnd
+              const again = performance.now() < hardEnd
                 ? playthrough(spec, world, { seed: main.seed, skill: TEMPER[profile.id], balance, hints: d.hints, maxSeconds: cap, maxBossAttempts: profile.bossTries, human: new Human(profile, main.seed), deadline: hardEnd })
                 : undefined;
               if (again && !again.bot.clockCut && again.run.result.outcome === "won") {
@@ -605,12 +580,12 @@ export const humanStage: VerifyStage = {
                 unproven = unprovenBeforeRun;
                 unfinished = "";
                 minutes = r1(again.run.result.seconds / 60);
-                issues.push(issue("human.run_eased", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}; with ${easedNote || "its enemies eased"} it played the whole game again and finished.`));
+                issues.push(issue("human.run_eased", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}; with its enemies' damage at ${easedNote} it played the whole game again and finished.`));
               } else {
                 if (again && !again.bot.clockCut) ctx.report.playtests.push({ ...again.run.result, profile: profile.id });
                 runLost = true;
-                issues.push(issue("human.run_lost", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}${!moved ? "; its enemies did not cause the fall, so easing them would change nothing" : again && !again.bot.clockCut ? `, and again with ${easedNote || "its enemies eased"}` : `; there was no time to play it again with ${easedNote || "its enemies eased"}`}. A ${LABEL[difficulty].replace(/^an? /, "")} game with one life must be one its player can finish.`,
-                  `Make ${runLostAt.name} gentler (${moved && (foesEased || !easedNote) ? "fewer or weaker enemies" : "fewer hazards"}, a heal before it), or give the player more health.`));
+                issues.push(issue("human.run_lost", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}${again && !again.bot.clockCut ? `, and again with its enemies' damage at ${easedNote}` : `; there was no time to play it again with its enemies eased (${easedNote})`}. A ${LABEL[difficulty].replace(/^an? /, "")} game with one life must be one its player can finish.`,
+                  `Make ${runLostAt.name} gentler (fewer or weaker enemies, a heal before it), or give the player more health.`));
               }
             }
             const ss = [...bot.stageStarts].sort((a, b) => a.seconds - b.seconds);
@@ -650,15 +625,12 @@ export const humanStage: VerifyStage = {
 
       if (!ended && won && midRun && starts[0] && !unmeasured && !unconfirmed && !issues.some(tooHard)) {
         const at = starts[0].at;
-        const tested = { ...balance };
         const back = stepBack(spec, midRun, balance0, balance, () => playFrom(spec, world, main.seed, balance, d.hints, at, ctx.options.maxSeconds, hardEnd), "the human stage");
         if (back.run) ctx.report.playtests.push(back.run.result);
         ended = true;
         unproven = true;
         ctx.report.balance = balance;
-        const moved = Object.keys(tested).some((k) => balance[k] !== tested[k]);
-        testedHarder.push(...bosses.filter((b) => bossKeys(spec, b.ref).some((k) => (balance[k] ?? 1) < (tested[k] ?? 1))).map((b) => b.ref));
-        issues.push(issue("balance.stepped_back", "", `${back.note}${moved ? ` The ${profile.id} profile was not measured again at these numbers.` : ""}`));
+        issues.push(issue("balance.stepped_back", "", `${back.note} The ${profile.id} profile was not measured again at these numbers.`));
       }
       if (!ended && !unmeasured && !unconfirmed && !issues.some(tooHard)) {
         issues.push(issue("balance.failed", "", `With the multipliers found for the ${profile.id} profile (${JSON.stringify(balance)}) neither the mid-skill bot (${midNote || "not run"}) nor the ${profile.id} profile finished the game.`, "Lower the bosses' toughness or attack power, or give the player a heal before the fight."));
@@ -666,10 +638,9 @@ export const humanStage: VerifyStage = {
       const worst = (xs: HumanVerdict[]): HumanVerdict => (xs.includes("hard") ? "hard" : unproven ? "unproven" : xs.includes("trivial") ? "trivial" : "ok");
       if ((regions.some((r) => r.verdict === "hard") && !runEased) || wavesHard) unproven = true;
       const verdict = runLost ? "hard" : worst(bosses.map((b) => b.verdict));
-      sayWhatShips(bosses, balance);
       const report: HumanReport = {
         version: 1, difficulty, profile: profile.id, seeds, bosses, regions, stages, tightJumps, minutes, verdict,
-        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested, [], regions, notAsWritten, testedHarder), ms: Math.round(performance.now() - t0),
+        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested, [], regions, notAsWritten), ms: Math.round(performance.now() - t0),
       };
       ctx.report.human = report;
       ctx.report.issues.push(...issues);

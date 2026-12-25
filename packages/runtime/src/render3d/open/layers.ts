@@ -10,9 +10,6 @@ export interface LayerSpec {
   make(size: number): HTMLCanvasElement;
 }
 
-export const takesArt = (s: Pick<LayerSpec, "roles">, a: { kind: string; roles: string[] } | null | undefined): boolean =>
-  !!a && a.kind === "texture" && (!s.roles || s.roles.some((r) => a.roles.includes(r)));
-
 function imageOf(t: { source: unknown; frame: { x: number; y: number; width: number; height: number } }): { img: CanvasImageSource; x: number; y: number; w: number; h: number } | null {
   const src = t.source as { resource?: unknown; destroyed?: boolean } | null;
   if (!src) return null;
@@ -101,7 +98,7 @@ export class LayerSet {
       if (!s.slot || this.art.has(i)) return;
       const c = this.lib.choose(s.slot);
       const a = c?.asset;
-      if (!takesArt(s, a)) return;
+      if (!a || a.kind !== "texture" || (s.roles && !s.roles.some((r) => a.roles.includes(r)))) return;
       const t = this.lib.texture(s.slot);
       if (!t) return;
       const im = imageOf(t.tex as never);

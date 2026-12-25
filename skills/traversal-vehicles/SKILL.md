@@ -48,4 +48,4 @@ Getting around is half of an open world. The vehicles fit the theme and the dist
 - Before (look): "a famous Italian sports car".
   After: "low yellow two-seat sports car with black stripes".
 - Before (survival): a horse given at the start in a world of slow walks.
-  After: the Wild Pony (`steed`) roams Sheepback Ridge; tamed with Wheat it becomes the Pony (`mount`, speed 3), the reward of act two's first mission.
+  After: the Wild Pony (`steed`) roams Flintback Hills; tamed with Wheat it becomes the Pony (`mount`, speed 3), the reward of act two's first mission.

@@ -25,8 +25,6 @@ export interface FleshPlan {
   farming: boolean;
   fishing: boolean;
   objectives: FleshObjective[];
-  watch?: string[];
-  calm?: boolean;
 }
 
 const DIFF: Record<string, number> = { relaxed: 1, standard: 2, tough: 3 };
@@ -38,13 +36,13 @@ const EXPLORE_TIERS: Record<OpenFamily, { interiors: number; roofs: number; secr
   survival: { interiors: 1, roofs: 0, secrets: 3 },
 };
 
-export function effectiveFeatures(family: OpenFamily, axes: Pick<Axes, "features" | "animals">): OpenFeature[] {
+export function effectiveFeatures(family: OpenFamily, axes: Pick<Axes, "features">): OpenFeature[] {
   const ok = new Set<string>(featuresFor(family));
-  const on = axes.features ? axes.features.filter((f) => ok.has(f)) : defaultFeatures(family);
-  return axes.animals?.length && ok.has("animals") && !on.includes("animals") ? [...on, "animals"] : on;
+  if (axes.features) return axes.features.filter((f) => ok.has(f));
+  return defaultFeatures(family);
 }
 
-export function fleshPlan(family: OpenFamily, axes: Pick<Axes, "features" | "difficulty" | "size" | "mature"> & Partial<Pick<Axes, "animals" | "combat">>): FleshPlan {
+export function fleshPlan(family: OpenFamily, axes: Pick<Axes, "features" | "difficulty" | "size" | "mature">): FleshPlan {
   const features = effectiveFeatures(family, axes);
   const on = (f: OpenFeature) => features.includes(f);
   const diff = DIFF[axes.difficulty] ?? 2;
@@ -82,10 +80,9 @@ export function fleshPlan(family: OpenFamily, axes: Pick<Axes, "features" | "dif
     farming: on("farming"),
     fishing: on("fishing"),
     objectives: [],
-    ...(axes.animals?.length ? { watch: axes.animals, calm: axes.combat === "none" } : {}),
   };
   plan.objectives = FLESH_OBJECTIVES.filter((o) =>
-    o === "discover" ? true : o === "tail" ? on("stealth") && street : o === "tame" ? plan.animals && !plan.calm : o === "job" ? plan.jobs : plan.property);
+    o === "discover" ? true : o === "tail" ? on("stealth") && street : o === "tame" ? plan.animals : o === "job" ? plan.jobs : plan.property);
   return plan;
 }
 
@@ -123,8 +120,7 @@ export function fleshSystems(p: FleshPlan): string[] {
   if (p.armor) out.push("Body armour that soaks up hits");
   if (p.needs) out.push(p.needs.warmth ? "Hunger and cold: hunt, cook, eat and keep warm" : "Hunger and cooking");
   if (p.farming) out.push("Crops to plant and harvest");
-  if (p.watch?.length) out.push(`Animals to find in the wild: ${p.watch.join(", ")}`);
-  if (p.animals && !p.calm) out.push("Animals to hunt and tame, including one you can ride");
+  if (p.animals) out.push("Animals to hunt and tame, including one you can ride");
   if (p.fishing) out.push("Fishing with a rod");
   return out;
 }
@@ -136,7 +132,7 @@ function streetsFields(p: FleshPlan): Record<string, Sch<unknown>> {
   if (p.life?.talk) {
     f.talk = S.arr(S.obj({
       who: S.str("pedestrian id from the plan, or a kind of passer-by (\"dock worker\")"),
-      lines: S.arr(S.str("One whole sentence from this person's own day; never an instruction, never wise.")),
+      lines: S.arr(S.str("Small talk about the place or the times, under 90 chars, in their voice; never an instruction.")),
       nerve: S.en(NERVES, "flee: runs from trouble; fight: hits back; call: phones the law"),
     }), "2-4 kinds of passer-by, each with 2-4 lines.");
   }
@@ -186,18 +182,18 @@ function findsFields(p: FleshPlan): Record<string, Sch<unknown>> {
   const f: Record<string, Sch<unknown>> = {};
   if (p.notes) {
     f.notes = S.arr(S.obj({
-      name: S.str("What it is and whose: \"Shopping list from the boiler house\""),
-      text: S.str("What it says when read, under 130 chars: one person of this game writing to another for an ordinary reason, with a clue in it."),
+      name: S.str("\"Torn Letter\", \"Miner's Journal\""),
+      text: S.str("What it says when read, under 130 chars: a clue about a place or a person of this game."),
       flag: S.str("lower_snake_case flag reading it sets, or \"\""),
     }), "2-4 notes hidden in the world.");
   }
-  if (p.collectible) f.collectible = S.obj({ name: S.str("What the player collects around the world: a small ordinary thing people here would really lose or leave behind."), lookTags: S.str() });
+  if (p.collectible) f.collectible = S.obj({ name: S.str("What the player collects around the world: \"Brass Gull\"."), lookTags: S.str() });
   return f;
 }
 
 function wildFields(p: FleshPlan): Record<string, Sch<unknown>> {
   const f: Record<string, Sch<unknown>> = {};
-  const kinds = available(CREATURE_KINDS, "top").filter((k) => (k === "fish" ? p.fishing : p.animals && (!p.calm || k === "herd")));
+  const kinds = available(CREATURE_KINDS, "top").filter((k) => (k === "fish" ? p.fishing : p.animals));
   if (kinds.length) {
     f.creatures = S.arr(S.obj({
       name: S.str("Plain animal name: \"Red Deer\", \"Ridge Goat\"."),
@@ -211,8 +207,7 @@ function wildFields(p: FleshPlan): Record<string, Sch<unknown>> {
       gives: S.str("herd: item it gives once a day (milk, wool, eggs); else \"\""),
       night: S.bool("out only at night"),
     }), [
-      p.watch?.length ? `The animals the player comes to see, one entry each, kind herd, food and gives "", no drops: ${p.watch.join(", ")}` : "",
-      p.animals && !p.calm ? "A prey animal that drops raw meat, a herd animal, a pet and a steed (it becomes the player's mount)" : "",
+      p.animals ? "A prey animal that drops raw meat, a herd animal, a pet and a steed (it becomes the player's mount)" : "",
       p.fishing ? "one or two fish that drop a raw fish item" : "",
     ].filter(Boolean).join("; ") + ".");
   }

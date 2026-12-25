@@ -5,9 +5,7 @@ import { clamp, slug } from "../util/text";
 import { timed, type Run } from "../stages/context";
 import { personScale, type SlotNeed } from "./slots";
 import { allNeeds, entityNeeds, judgePick, referencedAssets, resolveNeeds, type Candidate, type OfflinePick } from "./offline";
-import { cultureIn, type Culture } from "./culture";
-import { itemRank, itemScale } from "./items";
-import { figureOf, fitsFigure, isCastSlot, skinHue } from "./figure";
+import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
@@ -18,7 +16,6 @@ import { JUDGE_HOLD_USD, judgeSprite, oneBody } from "../visuals/judge";
 import { checkBaseSprite } from "../visuals/imageCheck";
 import { GENERIC, cardHeroMismatch, lookHead } from "./cardhero";
 import { imageHoldUsd, type ImageCallKind } from "../providers/cost";
-import { GaveUpImage, mayAskAgain, spriteTimeout } from "./secondTry";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -79,15 +76,15 @@ export class AssetJob {
   constructor(private run: Run) {}
 
   private open = 0;
-  private waiting: { go: () => void; giveUp?: () => void }[] = [];
-  private async gated<T>(call: () => Promise<T>, giveUp?: () => void): Promise<T> {
-    if (this.open >= IMAGE_CALLS_AT_ONCE) await new Promise<void>((go, drop) => this.waiting.push({ go, ...(giveUp ? { giveUp: () => (giveUp(), drop(new GaveUpImage())) } : {}) }));
+  private waiting: (() => void)[] = [];
+  private async gated<T>(call: () => Promise<T>): Promise<T> {
+    if (this.open >= IMAGE_CALLS_AT_ONCE) await new Promise<void>((go) => this.waiting.push(go));
     else this.open++;
     try {
       return await call();
     } finally {
       const next = this.waiting.shift();
-      if (next) next.go();
+      if (next) next();
       else this.open--;
     }
   }
@@ -108,15 +105,6 @@ export class AssetJob {
     if (this.imagesUsed >= this.maxImages()) return { outcome: "allowance", why: `the game's image allowance (${this.maxImages()}) went to slots ranked above it` };
     if (this.run.meter.committed + takeHold(kind) > this.maxUsd()) return { outcome: "dollar_cap", why: "the game's spend cap left no room for its image" };
     return { outcome: "not_asked", why: "no image was asked for" };
-  }
-
-  private takeSecond(): boolean {
-    if (this.takeImage()) return true;
-    const last = this.waiting.findLast((w) => w.giveUp);
-    if (!last || this.run.meter.committed > this.maxUsd()) return false;
-    this.waiting.splice(this.waiting.indexOf(last), 1);
-    last.giveUp!();
-    return this.takeImage();
   }
 
   note(key: string, o: SpriteOutcome): void {
@@ -147,7 +135,7 @@ export class AssetJob {
     this.titleCard = timed(this.run, "titlecard", async () => {
       try {
         await this.loadLibrary();
-        const hero = this.titleHeroFor(brief.player?.lookTags ?? "", cultureIn([brief.title, brief.tagline, brief.fantasy, brief.player?.lookTags, ...(brief.regions ?? []).map((r) => r.name)]));
+        const hero = this.titleHeroFor(brief.player?.lookTags ?? "");
         const prompt = [
           `Title card illustration for a 2D video game, wide cinematic composition. ${brief.titleCard || `${brief.fantasy} Set in ${brief.regions?.[brief.regions.length - 1]?.name ?? "its world"}: ${brief.regions?.[brief.regions.length - 1]?.purpose ?? ""} ${brief.twist}`}`,
           `The hero: ${brief.player?.lookTags ?? ""}.`,
@@ -155,7 +143,6 @@ export class AssetJob {
           `Mood: ${brief.tone}.`,
           "Hand-painted storybook style: soft gouache and watercolor texture, thin warm-brown ink linework, gentle light from the upper left, rich slightly muted colors, strong focal point, clear negative space in the upper third.",
           "Absolutely no text, letters, logos, signatures or watermarks anywhere in the image.",
-          "No made-up writing, and no symbols or pictures paired or listed as if they were a lesson, a key or an answer.",
         ].join(" ");
         const req = { label: "titlecard", prompt, ...IMAGE_CALLS.titlecard, transparent: false, format: "jpeg" as const, compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) };
         sent = true;
@@ -174,9 +161,9 @@ export class AssetJob {
     });
   }
 
-  private titleHeroFor(tags: string, culture?: Culture): Asset | undefined {
+  private titleHeroFor(tags: string): Asset | undefined {
     if (!tags.trim() || !this.manifest.assets.length) return undefined;
-    const need: SlotNeed = { key: "player", kind: "character", text: tags, prefer: ["hero"], world: false, genPriority: 100, ...(culture ? { culture } : {}) };
+    const need: SlotNeed = { key: "player", kind: "character", text: tags, prefer: ["hero"], world: false, genPriority: 100 };
     const pick = resolveNeeds(this.manifest, [need]).get("player");
     if (!pick?.slot.asset || pick.poor) return undefined;
     const hero = pick.candidates.find((c) => c.asset.id === pick.slot.asset)?.asset;
@@ -189,12 +176,11 @@ export class AssetJob {
     for (const [k, slot] of Object.entries(slots)) this.picks.set(k, { slot, fit: "good", candidates: [] });
   }
 
-  startEarly(preview: GameSpec, opts: { sprites?: boolean; settled?: Promise<GameSpec> } = {}): void {
-    const settled = opts.settled?.catch((err) => void this.run.log(`[assets] the settled preview failed: ${String((err as Error).message).slice(0, 160)}`));
+  startEarly(preview: GameSpec, opts: { sprites?: boolean } = {}): void {
     this.early = (async () => {
       await this.loadLibrary();
       await this.matchEntities(preview);
-      if (opts.sprites !== false) await this.generateSprites((await settled) ?? preview);
+      if (opts.sprites !== false) await this.generateSprites(preview);
     })().catch((err) => this.run.log(`[assets] early pass failed: ${String((err as Error).message).slice(0, 200)}`));
   }
 
@@ -247,7 +233,6 @@ export class AssetJob {
         if (offline && chosen.score < offline.score * MODEL_MARGIN) continue;
         const kind = kindOf(n);
         if (kind && offline && fitsKind(offline.asset, kind) && !fitsKind(chosen.asset, kind)) continue;
-        if (offline && itemRank(n, chosen.asset) < itemRank(n, offline.asset)) continue;
         const head = lookHead(n.text);
         if (head && !GENERIC.has(head) && offline && offline.asset.kind === n.kind && namesIt(offline.asset, head) && !namesIt(chosen.asset, head)) continue;
         if (isCastSlot(n.key)) {
@@ -257,10 +242,9 @@ export class AssetJob {
       }
       const judged = judgePick(n, chosen);
       const fit: PickFit = judged.kindMismatch ? "wrong_kind" : judged.poor || mp.fit === "poor" ? "poor" : (mp.fit as PickFit);
-      const hue = skinHue(chosen.asset, clamp(Math.round(mp.hue || 0), -180, 180));
-      const scale = itemScale(n, chosen.asset);
+      const hue = clamp(Math.round(mp.hue || 0), -180, 180);
       const alts = cur.candidates.filter((c) => c !== chosen).slice(0, 3).map((c) => c.asset.id);
-      this.picks.set(n.key, { slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}), ...(scale !== 1 ? { scale } : {}) }, fit, candidates: cur.candidates, ...(judged.kindMismatch ? { kindMismatch: judged.kindMismatch } : {}) });
+      this.picks.set(n.key, { slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) }, fit, candidates: cur.candidates, ...(judged.kindMismatch ? { kindMismatch: judged.kindMismatch } : {}) });
     }
     for (const n of needs) if (n.sameAs && this.picks.get(n.sameAs)) this.picks.set(n.key, { ...this.picks.get(n.sameAs)!, slot: { asset: this.picks.get(n.sameAs)!.slot.asset, ...(this.picks.get(n.sameAs)!.slot.hue ? { hue: this.picks.get(n.sameAs)!.slot.hue } : {}) } });
   }
@@ -320,26 +304,12 @@ export class AssetJob {
     const settle = () => void (!settled && ((settled = true), this.settleImage("sprite")));
     let judgeSettled = false;
     const settleJudge = () => void (!judgeSettled && ((judgeSettled = true), this.settleJudge()));
-    const giveUp = () => {
-      this.note(n.key, this.noImageOutcome());
-      settle();
-      settleJudge();
-      this.imagesUsed--;
-    };
     try {
       const view = spec.meta.view === "side" ? "seen from the side, facing right, full body" : "three-quarter top-down view, full body, facing the viewer slightly right";
       const prompt = `${STYLE_BIBLE} A single game sprite on a fully transparent background, ${view}, centred with a little padding, nothing cropped: ${n.text}.${n.kind === "boss" ? " Large, imposing, readable from far away." : ""}`;
-      const ask = async () => sendImage(this.run, { label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: spriteTimeout(this.run) });
-      const askAgain = (err: unknown) => {
-        settle();
-        settleJudge();
-        if (!mayAskAgain(this.run, n.key, err) || !this.takeSecond()) throw err;
-        settled = judgeSettled = false;
-        this.run.log(`[sprite ${n.key}] no answer (${String((err as Error).message).slice(0, 120)}): asked once more with the same prompt`);
-        this.run.notes.push("the hero's image call got no answer and was made once more");
-        return ask();
-      };
-      const img = await timed(this.run, "sprites", () => this.gated(() => ask().catch(askAgain), giveUp).finally(settle));
+      const img = await timed(this.run, "sprites", () =>
+        this.gated(() => sendImage(this.run, { label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) })).finally(settle),
+      );
       const id = `gen:${n.key}`;
       const check = await checkBaseSprite(img.bytes, { oneBody: oneBody(n) });
       if (check.rejected) return this.reject(n.key, check.rejected);
@@ -355,7 +325,6 @@ export class AssetJob {
       this.note(n.key, verdict.judged === "passed" ? { outcome: "generated", why: "made and judged the right kind", judged: "passed" } : { outcome: "generated", why: `made; not judged: ${verdict.why}`, judged: "not_judged", cause: verdict.cause });
       if (verdict.judged === "not_judged") this.run.log(`[sprite ${n.key}] kept on the mechanical checks, not judged: ${verdict.why}`);
     } catch (err) {
-      if (err instanceof GaveUpImage) return this.run.log(`[sprite ${n.key}] not started: ${err.message}`);
       this.run.log(`[sprite ${n.key}] failed: ${String((err as Error).message).slice(0, 200)}`);
       this.note(n.key, { outcome: "failed", why: "its image failed or was refused" });
     } finally {

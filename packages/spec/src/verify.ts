@@ -34,19 +34,11 @@ export interface VerifyReport {
   issues: Issue[];
   playtests: PlaytestResult[];
   balance: Record<string, number>;
-  checklist: { id: string; pass: boolean; note: string; unchecked?: true }[];
+  checklist: { id: string; pass: boolean; note: string }[];
   ms: number;
   human?: import("./human").HumanReport;
   kept?: string[];
   retuned?: Retune[];
-  crashes?: EngineCrash[];
-}
-
-export interface EngineCrash {
-  stage: string;
-  seed?: number;
-  message: string;
-  frames: string[];
 }
 
 export interface Retune {

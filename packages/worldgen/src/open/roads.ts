@@ -1,10 +1,8 @@
-import { GEN_PATH_WIDTH, OPEN, Tile, VEHICLE } from "@gen/spec";
+import { OPEN, Tile } from "@gen/spec";
 import { route, type RouteOpts } from "./astar";
 import { S, dist, type District, type OpenGen, type RoadKind, type Seg } from "./gen";
 import { styleOf } from "./styles";
 import { segDist } from "./terrain";
-
-const PATH_SLACK = 0.3;
 
 export function roadOf(g: OpenGen, role: "avenue" | "street" | "lane" | "path" | "trail"): { kind: RoadKind; w: number } {
   const R = OPEN.road;
@@ -41,31 +39,6 @@ export function carveSeg(g: OpenGen, s: Seg, record = true): void {
       }
     }
   if (record) g.segs.push(s);
-}
-
-export function widenPaths(g: OpenGen): void {
-  if (!g.hasVehicles || (g.spec.meta.gen ?? 1) < GEN_PATH_WIDTH) return;
-  const { N } = g;
-  const kinds = (g.spec.vehicles ?? []).filter((v) => v.kind !== "boat").map((v) => VEHICLE.kind[v.kind as keyof typeof VEHICLE.kind]);
-  const half = Math.max(0, ...kinds.map((k) => (k.w + k.h) / 2)) / 2 + PATH_SLACK;
-  for (const s of g.segs) {
-    if (s.kind === "water") continue;
-    const n = Math.max(1, Math.ceil(dist(s.ax, s.ay, s.bx, s.by) / 0.25));
-    for (let k = 0; k <= n; k++) {
-      const px = s.ax + ((s.bx - s.ax) * k) / n, py = s.ay + ((s.by - s.ay) * k) / n;
-      if (!g.inner(Math.floor(px), Math.floor(py))) continue;
-      const own = g.owner[Math.floor(py) * N + Math.floor(px)];
-      for (let y = Math.floor(py - half); y <= Math.floor(py + half); y++)
-        for (let x = Math.floor(px - half); x <= Math.floor(px + half); x++) {
-          const i = y * N + x;
-          if (!g.inner(x, y) || g.owner[i] !== own || g.corridor[i] || gateCell(g, i) || g.block[i] || g.island?.[i]) continue;
-          if (g.tile[i] === Tile.Water && g.surf[i] === S.Water) { g.setGround(i, S.Bridge); g.elev[i] = Math.max(g.elev[i]!, 1); }
-          else if (g.tile[i] === Tile.Solid && g.surf[i] === S.Cliff) g.setGround(i, S.Path);
-          else if (g.surf[i] !== S.Ground && g.surf[i] !== S.Forest) continue;
-          g.keep[i] = 1;
-        }
-    }
-  }
 }
 
 const gateCell = (g: OpenGen, i: number) => g.gate[i] === 1;

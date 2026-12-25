@@ -259,8 +259,8 @@ describe("labels follow the bindings in force", () => {
     expect(k("steer")).toEqual(["J L"]);
     expect(k("accelerate")).toEqual(["I"]);
     expect(k("brake")).toEqual(["K"]);
-    expect(k("place")).toEqual(["Left mouse", "J"]);
-    expect(k("mine")).toEqual(["Right mouse", "K"]);
+    expect(k("place")).toEqual(["LMB", "J"]);
+    expect(k("mine")).toEqual(["RMB", "K"]);
     expect(k("jump")).toEqual(["N", "Space"]);
     expect(k("horn")).toEqual(["G"]);
     expect(k("dash")).toEqual(["Shift", "Space"]);
@@ -297,7 +297,7 @@ describe("labels follow the bindings in force", () => {
     expect(controlLabel("build", "gamepad", "top", "open")).toEqual(["D-Up"]);
   });
 
-  it("Help and the weapon wheel follow the help and next bindings", () => {
+  it("What now? and the weapon wheel follow the help and next bindings", () => {
     expect(helpKeys("side")).toEqual(new Set(["KeyH", "Tab"]));
     expect(boundLabels("help", "keyboard", "side")).toBeNull();
     expect(wheelInputs()).toEqual({ keys: new Set(["KeyV"]), pad: ["RB"] });

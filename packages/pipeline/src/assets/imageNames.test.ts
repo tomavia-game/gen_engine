@@ -100,7 +100,7 @@ describe("image prompts carry no protected name", () => {
         if (statSync(p).isDirectory()) walk(p);
         else if (/\.ts$/.test(f) && !/\.test\.ts$/.test(f)) {
           const src = readFileSync(p, "utf8");
-          if (/assets[/\\]imagePrompt\.ts$|[/\\]providers[/\\]|prompts[/\\](mature|voice)\.ts$|[/\\]testing[/\\]/.test(p)) continue;
+          if (/assets[/\\]imagePrompt\.ts$|[/\\]providers[/\\]|prompts[/\\]mature\.ts$|[/\\]testing[/\\]/.test(p)) continue;
           if (/models\.image\s*\(/.test(src)) hits.push(p);
         }
       }

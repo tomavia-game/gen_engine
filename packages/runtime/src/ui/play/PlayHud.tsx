@@ -22,7 +22,7 @@ export function PauseButton({ onClick }: { onClick(): void }): ReactElement {
 export function HelpButton(): ReactElement {
   const { openHelp, kind } = useHud();
   return (
-    <button type="button" className="gx-btn gx-pausebtn gx-helpbtn" {...{ [UI_ATTR]: "" }} aria-label="Help" title="Help" onClick={openHelp}>
+    <button type="button" className="gx-btn gx-pausebtn gx-helpbtn" {...{ [UI_ATTR]: "" }} aria-label="What now?" title="What now?" onClick={openHelp}>
       <Icon name="help" />
       {kind !== "touch" ? <span className="gx-helpbtn-key"><HelpGlyph /></span> : null}
     </button>

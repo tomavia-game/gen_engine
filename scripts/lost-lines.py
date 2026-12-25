@@ -12,6 +12,8 @@ it) before it is called a loss. Documents, JSON, tables and images are skipped; 
                                                                        chain of <merged sha> after <base ref>
   scripts/lost-lines.py <repo> <merged sha> <name>=<base>..<tip> ...   named ranges (base: the branch the tip
                                                                        was merged into, just before the merge)
+
+Used by the lead before a release push (docs/FEEDBACK.md, 2026-12-14): 24 merges, no loss.
 """
 import subprocess, sys, re, collections
 repo, merged = sys.argv[1], sys.argv[2]

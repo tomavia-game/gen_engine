@@ -72,12 +72,12 @@ export const MARKER_STYLES: Record<string, MarkerStyle> = {
   rooftop: { color: NEUTRAL, path: P.tower, name: "Rooftop (climb up)", group: "place", z: 3 },
   property: { color: "#0d9488", path: P.coin, name: "Property for sale", group: "place", z: 4 },
   owned: { color: "#16a34a", path: P.house, name: "Your property", group: "place", z: 4 },
-  job: { color: "#ea580c", path: P.wrench, name: "Side job (pays each time)", group: "place", z: 4 },
+  job: { color: "#ea580c", path: P.wrench, name: "Side job (pays per run)", group: "place", z: 4 },
   fishing: { color: NEUTRAL, path: P.anchor, name: "Fishing spot", group: "place", z: 3 },
   door: { color: "#78716c", path: P.door, name: "Door (walk in)", group: "place", z: 1 },
   secret_found: { color: "#a78bfa", path: P.check, name: "Secret found", group: "place", z: 1 },
   companion: { color: "#10b981", path: P.person, name: "Companion", group: "you", z: 6 },
-  custom: { color: NEUTRAL, path: P.dot, name: "Place", group: "place", z: 2 },
+  custom: { color: NEUTRAL, path: P.dot, name: "Point of interest", group: "place", z: 2 },
 };
 
 export function markerStyle(icon: string): MarkerStyle {

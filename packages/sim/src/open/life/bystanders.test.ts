@@ -47,7 +47,7 @@ describe("talking to bystanders", () => {
     const ev = step(g, 1, { buttons: Button.Interact });
     const said = ev.find((x) => x.t === "say") as Extract<SimEvent, { t: "say" }> | undefined;
     expect(said?.id).toBe(e.id);
-    expect(SMALL_TALK.map((line) => line(g))).toContain(said!.text);
+    expect(SMALL_TALK).toContain(said!.text);
   });
 
   it("with two stars the bystander recognises the player and backs off", () => {

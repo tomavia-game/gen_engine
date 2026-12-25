@@ -6,7 +6,6 @@ import { DYNAMIC_STAGES } from "./dynamic";
 import { finishKeep } from "./dynamic/keep";
 import { worldFor } from "./dynamic/shared";
 import { outrankSolver } from "./outrank";
-import { playtestCrashes, stageCrash } from "./crash";
 
 export interface StageContext {
   readonly input: GameSpec;
@@ -83,11 +82,8 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
           message: `Verification stage ${stage.name} threw: ${err instanceof Error ? err.message : String(err)}.`,
           hint: "This is an engine bug, not a spec problem; report it.",
         });
-        (report.crashes ??= []).push(stageCrash(stage.name, err));
       }
     }
-    const crashed = playtestCrashes(report.playtests);
-    if (crashed.length) report.crashes = [...crashed, ...(report.crashes ?? [])];
     const dynamicRan = report.playtests.length > 0 || ctx.ran.includes("playtest");
     if (!dynamicRan) {
       report.issues.push({
