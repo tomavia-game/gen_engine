@@ -229,6 +229,7 @@ export const WorldObject = z.object({
   flag: z.string().default(""),
   text: Text(240).default(""),
   hidden: z.boolean().default(false),
+  owner: z.string().optional(),
 });
 export type WorldObject = z.infer<typeof WorldObject>;
 

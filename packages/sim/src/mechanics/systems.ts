@@ -17,6 +17,13 @@ export interface Mechanic {
   inject?(g: Game, inj: Injection): void;
   signal?(g: Game, type: string, ref: string, n: number): void;
   end?(g: Game, result: "won" | "lost", text: string): string | undefined;
+  greet?(g: Game, npc: string): Greeting | undefined;
+  price?(g: Game, npc: string, item: string, price: number): number;
+}
+
+export interface Greeting {
+  text: string;
+  refuses: boolean;
 }
 
 const MECHANICS: Mechanic[] = [];
@@ -81,5 +88,19 @@ export function mechSignal(g: Game, type: string, ref: string, n: number): void 
 export function mechEnd(g: Game, result: "won" | "lost", text: string): string {
   let out = text;
   for (const m of g.mechanics) out = m.end?.(g, result, out) ?? out;
+  return out;
+}
+
+export function mechGreet(g: Game, npc: string): Greeting | undefined {
+  for (const m of g.mechanics) {
+    const said = m.greet?.(g, npc);
+    if (said) return said;
+  }
+  return undefined;
+}
+
+export function mechPrice(g: Game, npc: string, item: string, price: number): number {
+  let out = price;
+  for (const m of g.mechanics) out = m.price?.(g, npc, item, out) ?? out;
   return out;
 }

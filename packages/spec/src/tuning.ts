@@ -691,3 +691,29 @@ export function blockHits(hardness: number, blockTier: number, toolTier: number,
 export const THROWN_WEAPON_KINDS: readonly string[] = ["thrown_bomb", "boomerang"];
 
 export const FACTS = { startSecond: 12 } as const;
+
+export const REGARD = {
+  deeds: { harm: -1, theft: -2, help: 1, broken_word: -2, waste: -0.5, kindness: 1, killing: -1 },
+  told: 0.5,
+  tellSeconds: 45,
+  every: { harm: 4, theft: 0, help: 0, broken_word: 0, waste: 20, kindness: 0, killing: 20 },
+  sight: 8,
+  hostileNear: 6,
+  priceTimes: { hates: 1.5, cold: 1.2, even: 1, warm: 0.9, loyal: 0.75 },
+  standHealPct: 50,
+  standBelowPct: 40,
+  standBehind: 2.5,
+  leaveFrom: 12,
+} as const;
+
+export const SCARS = {
+  keepClear: 2,
+  settleTicks: 20,
+  maxStructural: 4,
+  tries: 40,
+  poolMin: 6,
+  poolMax: 40,
+  pools: 3,
+  holdersMax: 4,
+  holderGap: 6,
+} as const;

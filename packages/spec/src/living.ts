@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { VocabEntry } from "./vocab";
+import type { Decor, Spawn } from "./world";
 
 const table = <T extends Record<string, VocabEntry>>(t: T): { readonly [K in keyof T]: VocabEntry } => t;
 const ids = <T extends Record<string, unknown>>(t: T) => Object.keys(t) as [keyof T & string, ...(keyof T & string)[]];
@@ -37,6 +38,11 @@ export const NpcMemory = z.object({
 });
 export type NpcMemory = z.infer<typeof NpcMemory>;
 
+export type Deed = NpcMemory["minds"][number];
+export const DEEDS: readonly Deed[] = ["harm", "theft", "help", "broken_word", "waste", "kindness", "killing"];
+const MOST_MIND: readonly Deed[] = ["harm", "theft", "help", "broken_word"];
+export const mindsOf = (memory: Pick<NpcMemory, "minds"> | undefined): readonly Deed[] => (!memory ? [] : memory.minds.length ? memory.minds : MOST_MIND);
+
 export const REGARD_MAX = 3;
 export const regardOf = (n: number): Regard => (n <= -2 ? "hates" : n < 0 ? "cold" : n === 0 ? "even" : n < 2 ? "warm" : "loyal");
 
@@ -58,10 +64,32 @@ export interface ScarChange {
   kind: ScarKind;
   tiles: [index: number, tile: number][];
   hide: string[];
-  show: string[];
+  mat: [index: number, material: number][];
+  spawns: Spawn[];
+  decor?: Decor[];
+  hideDecor?: number[];
   lighting?: string;
   weather?: string;
+  opens: ScarWay[];
+  closes: ScarWay[];
+}
+
+export interface ScarWay {
+  what: "way" | "shortcut" | "secret" | "door";
+  x: number;
+  y: number;
 }
 
 export const GUIDANCE = ["route", "goal"] as const;
 export type Guidance = (typeof GUIDANCE)[number];
+
+export const SCAR_STATES: { readonly [K in ScarKind]: string } = {
+  burned: "Burned",
+  flooded: "Flooded",
+  collapsed: "Fallen in",
+  frozen: "Frozen",
+  overgrown: "Overgrown",
+  emptied: "Abandoned",
+  rebuilt: "Rebuilt",
+  occupied: "Occupied",
+};
