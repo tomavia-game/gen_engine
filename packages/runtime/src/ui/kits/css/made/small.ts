@@ -67,4 +67,24 @@ export const MADE_SMALL = css`
   & .me>*{padding:1.1em 1.4em;gap:.5em}
   & .me .gx-end-title{font-size:1.8em!important}
 }
+@container (max-height:420px) and (max-width:640px){
+  & .gx-ui .gx-levelup .gx-card{padding:.42em .9em!important;min-height:0!important;gap:.8em!important}
+  & .gx-ui .gx-levelup .gx-cards{gap:.35em}
+  & .gx-ui .gx-levelup .gx-card-name{font-size:1.12em}
+  & .gx-ui .gx-levelup .gx-card-icon{width:2.2em;height:2.2em}
+  & .gx-ui .gx-levelup .gx-card-icon .gx-icon{width:1.5em;height:1.5em}
+  & .gx-ui .gx-levelup .gx-card-stacks{padding-top:.1em}
+  &[data-motif="carved"] .gx-ui[data-kind="touch"] .sh-build-item{width:9.6em}
+}
+@container (max-width:640px){
+  &[data-motif="carved"] .gx-ui[data-kind="touch"] .gk-hud :is(.gk-hint,.gx-toast){font-size:.84em;padding:.2em .8em!important}
+}
+@container (max-aspect-ratio:1/1){
+  & .gx-ui[data-kind="touch"] .gk-map>.gk-route{flex-wrap:wrap;column-gap:.5em;row-gap:0;max-width:calc(var(--gk-map)*1.16)}
+  & .gx-ui[data-kind="touch"] .gk-map>.gk-route span{white-space:normal;line-height:1.1}
+  &[data-motif="poster"] .gx-ui[data-kind="touch"] .mo-huge{font-size:2em;padding:.1em .5em .1em .3em}
+  &[data-motif="poster"] .gx-ui[data-kind="touch"] .mo-bill{gap:.5em}
+  &[data-motif="poster"] .gx-ui[data-kind="touch"] .mo-copy{padding-right:.6em;min-width:0}
+  &[data-motif="poster"] .gx-ui[data-kind="touch"] .mo-copy .gk-obj-line{flex-wrap:wrap;gap:0 .5em}
+}
 `;
