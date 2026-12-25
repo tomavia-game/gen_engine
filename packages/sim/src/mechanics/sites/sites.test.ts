@@ -1,5 +1,6 @@
 import { Button, Flag, SITE_TUNING, type BuiltWorld, type GameSpec, type Signature, type Site } from "@gen/spec";
 import { describe, expect, it } from "vitest";
+import { damage } from "../../combat/damage";
 import type { Entity } from "../../entity";
 import { bareSpec, game, world } from "../../test-utils";
 import { input, run, stateHash } from "../../testing";
@@ -168,11 +169,13 @@ describe("the duel", () => {
     e.x = g.player.x + 1;
     expect(e.flags & Flag.Shielded).toBeTruthy();
     const full = e.hp;
-    g.damage?.(e, 50);
-    for (let i = 0; i < 40; i++) g.step(input({ aimX: 1, buttons: i % 8 === 0 ? Button.Attack : 0 }));
+    const hit = () => damage(g, foe(g), 2, { source: g.player.id, element: "none", kb: 0, dirX: 1, dirY: 0, kind: "melee" });
+    expect(hit()).toBe(false);
     expect(foe(g).hp).toBe(full);
     use(g);
     expect(g.state.power!.duel!.open).toBe(true);
+    expect(hit()).toBe(true);
+    expect(foe(g).hp).toBeLessThan(full);
   });
 });
 

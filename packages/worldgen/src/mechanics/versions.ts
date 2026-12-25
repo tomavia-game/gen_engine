@@ -1,4 +1,4 @@
-import { Phase, type Area, type GameSpec } from "@gen/spec";
+import { Phase, Tile, type Area, type GameSpec } from "@gen/spec";
 import { registerWorldMechanic } from "./systems";
 import { powerOf } from "./sites";
 
@@ -19,6 +19,7 @@ export function splitEnemies(area: Area, spec: GameSpec, first: number): Area {
   for (const s of area.spawns) {
     if (s.kind !== "enemy" || wanted.has(s.ref) || shut.some((r) => s.x >= r.x && s.x < r.x + r.w && s.y >= r.y && s.y <= r.y + r.h)) continue;
     const i = Math.floor(area.view === "side" ? s.y - 0.5 : s.y) * area.w + Math.floor(s.x);
+    if (area.tiles[i] !== Tile.Empty) continue;
     phase[i] = TURNS[n++ % TURNS.length]!;
   }
   if (n > first) area.phase = phase;

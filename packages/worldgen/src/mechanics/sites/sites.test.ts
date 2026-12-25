@@ -46,8 +46,18 @@ describe("sites", () => {
       const layouts = [0, 1, 2].map((i) => all[(k + i) % all.length]!);
       const spec = signed(view, { power, finale: k % 2 ? "escape" : "duel" }, layouts, k + 1);
       const bad = checkWorld(spec, buildWorld(spec, k + 1)).issues;
-      expect(bad.map((i) => `${layouts.join()} ${i.message}`)).toEqual([]);
+      expect(bad.map((i) => `${layouts.join()} ${i.area} ${i.what}`)).toEqual([]);
     }
+  });
+
+  it.each(cases)("puts a source for a borrowed $power where it is used, in reach", ({ view, power }) => {
+    const spec = signed(view, { power, limit: "cooldown" });
+    spec.signature!.twists = [{ region: spec.regions[1]!.id, twist: "borrowed" }];
+    const w = buildWorld(spec, 5);
+    expect(checkWorld(spec, w).issues).toEqual([]);
+    const area = w.areas[spec.regions[1]!.id]!;
+    const all = [...area.spawns, ...area.sites!.flatMap((s) => s.spawns ?? [])];
+    expect(all.filter((s) => s.objectType === "power_source").length).toBeGreaterThan(0);
   });
 
   it("is the same world every time", () => {
@@ -85,6 +95,20 @@ describe("sites", () => {
 });
 
 describe("two versions of a place", () => {
+  it.each([["side", SIDE], ["top", TOP]] as const)("never takes a rung or a wall out of either version in %s view", (view, all) => {
+    let split = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const layouts = [0, 1, 2].map((i) => all[(seed + i) % all.length]!);
+      for (const a of Object.values(buildWorld(signed(view, { power: "world_swap" }, layouts, seed), seed).areas))
+        a.phase?.forEach((p, i) => {
+          if (p === Phase.Both) return;
+          split++;
+          expect(a.tiles[i], `${a.id} cell ${i} seed ${seed}`).toBe(0);
+        });
+    }
+    expect(split).toBeGreaterThan(20);
+  });
+
   it("splits the enemies between them, but not the ones a quest or a sealed room needs", () => {
     const spec = signed("top", { power: "world_swap" });
     const w = buildWorld(spec, 4);
