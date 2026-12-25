@@ -68,8 +68,8 @@ describe("people remember across an open world", () => {
   });
 
   it("nobody travels with a player they hate", () => {
-    const { g, friend } = game();
-    for (const q of g.d.quests) q.state = "done";
+    const g = openGame(openSpec("open_saltmarrow", true, (x) => (x.npcs[0]!.memory = structuredClone(MEMORY))));
+    const friend = g.spec.npcs[0]!.id;
     for (const deed of ["theft", "harm"] as const) regardDeed(g, friend, deed);
     expect(recruit(g, friend)).toBe(false);
     expect(run(g, 1).some((e) => e.t === "toast" && e.text.endsWith("will not come with you."))).toBe(true);
