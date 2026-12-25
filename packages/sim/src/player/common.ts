@@ -32,7 +32,7 @@ export function trackSafeSpot(g: Game): void {
   let ok: boolean;
   if (g.side) ok = e.grounded && e.groundRef === 0 && !nearDanger(g, e.x, e.y + 0.5) && !nearDanger(g, e.x, e.y - 0.5);
   else ok = !nearDanger(g, e.x, e.y) && !P.inWater;
-  if (!ok) {
+  if (!ok || g.powerAway) {
     P.groundT = 0;
     return;
   }

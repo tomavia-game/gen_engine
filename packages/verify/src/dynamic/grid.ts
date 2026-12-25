@@ -18,6 +18,12 @@ export class LiveGrid {
         if (live && !isSolidTile(st)) this.t[i] = Tile.Solid;
         else if (!live && isSolidTile(st)) this.t[i] = Tile.Empty;
       }
+    const passed = sim.state.power?.passed ?? [];
+    for (const s of area.sites ?? []) {
+      if (passed.includes(`${area.id}/${s.id}`)) continue;
+      for (let y = s.rect.y; y < s.rect.y + s.rect.h; y++)
+        for (let x = s.rect.x; x < s.rect.x + s.rect.w; x++) this.t[y * this.w + x] = area.tiles[y * this.w + x]!;
+    }
   }
   at(x: number, y: number): number {
     if (x < 0 || x >= this.w || y < 0) return Tile.Solid;

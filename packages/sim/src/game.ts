@@ -65,6 +65,7 @@ export class Game implements Sim {
   q2: Entity[] = [];
   q3: Entity[] = [];
   flipped = false;
+  powerAway = false;
   seenWithin = 24;
 
   constructor(o: SimOptions) {

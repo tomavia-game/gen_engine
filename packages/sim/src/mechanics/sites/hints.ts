@@ -1,0 +1,61 @@
+import { SITE_TUNING, type PowerId, type PowerUse, type Site } from "@gen/spec";
+import type { Game } from "../../game";
+import { siteKey, type SitesData } from "./state";
+
+const WHEN: Record<PowerUse, (name: string) => string> = {
+  tap: (n) => `Press {power} for ${n}.`,
+  hold: (n) => `Hold {power} for ${n}.`,
+  land: (n) => `${n} happens every time you land from a jump.`,
+  strike: (n) => `${n} happens every time you hit something.`,
+  beat: (n) => `${n} happens by itself on a steady beat.`,
+};
+
+const WHAT: Record<PowerId, string> = {
+  gravity_flip: "You fall to the ceiling and walk there until you turn back.",
+  time_stop: "Everything but you stands still for a moment.",
+  recall: "You snap back to where you stood a few seconds ago.",
+  world_swap: "Walls and floors of one version of the place are gone in the other.",
+  size_shift: "Small, you fit through low gaps. Full size, you are heavy and hit harder.",
+  pour: "Throw it where you aim.",
+};
+
+const STUCK: Record<string, string> = {
+  ceiling_walk: "Cross the gap on the ceiling.",
+  over_wall: "Go over the wall on the ceiling, then turn back for the next one.",
+  spike_weave: "Turn over in the clear spots between the spikes.",
+  block_lift: "The loose block falls up with you and presses the plate, which holds the door open.",
+  timed_gate: "Pull the lever, stop time at once, and run through the door before time starts again.",
+  flicker_bridge: "Wait until the bridge appears, stop time, and cross.",
+  shot_steps: "Stop time while the stones are over the gap and cross on them.",
+  far_lever: "Walk from the door to the lever, pull it, and snap back to the door before it shuts.",
+  drop_lever: "Drop down, pull the lever, and snap back up.",
+  vault: "The door shuts behind you. Pull the lever inside, then snap back out.",
+  ghost_walls: "Each wall is only there in one version of the place. Swap at every wall.",
+  split_bridge: "Each stretch of the bridge is only there in one version. Swap on the solid ground between them.",
+  tower: "Swap on every ledge to make the next one appear.",
+  crawl: "Shrink and go through the low gap.",
+  thin_floor: "The thin floor only holds you while you are small.",
+  heavy_plate: "The plate only sinks when you stand on it at full size.",
+  duel: "Its guard drops for a moment when you use {name} close to it. Strike then.",
+  siege: "Their guard drops for a moment when you use {name} close to them. Strike then.",
+};
+
+export const powerLesson = (g: Game, power: PowerId): string => {
+  const s = g.spec.signature!;
+  return `${WHEN[s.use](s.name)} ${WHAT[power]}`;
+};
+
+export const siteHow = (g: Game, s: Site): string => (STUCK[s.kind] ?? "").replace("{name}", g.spec.signature!.name);
+
+export function siteHints(g: Game, s: Site, d: SitesData): void {
+  if (!s.required && s.role !== "bonus") return;
+  const lesson = `power:${s.power}`;
+  if (!g.d.hints.includes(lesson) && d.hereT > 0.6) {
+    g.hint(lesson, powerLesson(g, s.power));
+    d.hereT = 0;
+  }
+  const key = `site:${siteKey(g.area, s)}`;
+  if (d.hereT < SITE_TUNING.stuckHint || g.d.hints.includes(key)) return;
+  const how = siteHow(g, s);
+  if (how) g.hint(key, how);
+}

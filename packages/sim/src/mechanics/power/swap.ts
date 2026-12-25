@@ -21,7 +21,6 @@ function swap(c: PowerContext, on: boolean): boolean {
 }
 
 function showPeople(g: Game, d: PowerData, on: boolean): void {
-  if (!g.area.phase) return;
   const now = phaseNow(on);
   for (const e of g.d.state.entities as Entity[]) {
     if (!TIED.has(e.kind) || e.obj?.hidden) continue;
@@ -50,7 +49,7 @@ registerPower({
     showPeople(c.g, c.d, c.d.on);
   },
   frozen(g, d, e) {
-    if (!g.area.phase || !TIED.has(e.kind)) return false;
+    if (!TIED.has(e.kind)) return false;
     const at = phaseOf(g, e);
     if (at === Phase.Both) return false;
     const away = at !== phaseNow(d.on);

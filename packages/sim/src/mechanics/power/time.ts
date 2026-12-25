@@ -18,7 +18,7 @@ const isStopped = (g: Game, d: PowerData, e: Entity): boolean => {
     case "boss":
       return d.t < BOSS_HOLD;
     case "enemy":
-      return !hasPower(e);
+      return !hasPower(g, e);
     case "projectile":
     case "zone":
       return true;

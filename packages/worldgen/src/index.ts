@@ -17,3 +17,4 @@ export { specialDoorWays, portalWays, type SpecialDoorWay, type PortalWay } from
 export { startBreaksBlocks, everBreaksBlocks, screensSecrets } from "./breaking";
 export { puzzlesOf } from "./top/pen";
 export { copiesOf, mayDouble, neededItems, oneCopySince, singleItems, type PlacedCopy } from "./single";
+export { siteLab, KINDS as SITE_KINDS, FINALE as FINALE_SUFFIX, everAbilities } from "./mechanics/sites";

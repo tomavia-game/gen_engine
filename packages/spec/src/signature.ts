@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { VocabEntry, View } from "./vocab";
+import type { Spawn } from "./world";
 
 const table = <T extends Record<string, VocabEntry>>(t: T): { readonly [K in keyof T]: VocabEntry } => t;
 const ids = <T extends Record<string, unknown>>(t: T) => Object.keys(t) as [keyof T & string, ...(keyof T & string)[]];
@@ -109,6 +110,50 @@ export type Signature = z.infer<typeof Signature>;
 export const SITE_ROLES = ["teach", "test", "twist", "finale", "bonus"] as const;
 export type SiteRole = (typeof SITE_ROLES)[number];
 
+export type SiteCell = [index: number, tile: number, phase: number];
+
+export interface SiteClock {
+  every: number;
+  on: number;
+  at: number;
+}
+
+export interface SiteTrap {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  soft: boolean;
+}
+
+export interface SiteLauncher {
+  x: number;
+  y: number;
+  dirX: number;
+  dirY: number;
+  every: number;
+  at: number;
+  speed: number;
+  range: number;
+  w: number;
+  h: number;
+}
+
+export interface SiteChase {
+  axis: "x" | "y";
+  from: number;
+  to: number;
+  speed: number;
+}
+
+export interface SiteDuel {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  hp: number;
+}
+
 export interface SiteStep {
   do: "go" | "jump_to" | "use" | "aim_use" | "want" | "wait" | "act" | "strike";
   x: number;
@@ -128,6 +173,13 @@ export interface Site {
   goal: { x: number; y: number };
   plan: SiteStep[];
   room?: string;
+  entry?: { x: number; y: number };
+  cells?: SiteCell[];
+  spawns?: Spawn[];
+  traps?: SiteTrap[];
+  shots?: SiteLauncher[];
+  chase?: SiteChase;
+  duel?: SiteDuel;
 }
 
 export interface PowerView {
@@ -149,6 +201,9 @@ export interface PowerView {
   dark?: number;
   twist?: SignatureTwist;
   sources?: { x: number; y: number }[];
+  passed?: string[];
+  front?: { axis: "x" | "y"; at: number; toward: 1 | -1 };
+  duel?: { hp: number; maxHp: number; open: boolean; x: number; y: number };
 }
 
 export interface StuffView {
