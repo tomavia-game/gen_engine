@@ -30,6 +30,7 @@ import { evaluateChecklist } from "./checklist";
 import { checkContentLimits, checkOpen, checkOpenProgress } from "./open";
 import { fixDifficultySteps } from "./ramp";
 import { checkVisualStates } from "./visuals/check";
+import { checkShape, fixShape } from "./shape/check";
 
 export interface Pass {
   name: string;
@@ -45,6 +46,7 @@ export const FIX_PASSES: Pass[] = [
   { name: "bosses", run: fixBossPhases },
   { name: "ramp", run: fixDifficultySteps },
   { name: "wave_text", run: fixWaveText },
+  { name: "shape", run: fixShape },
   { name: "cleanup", run: cleanupEmpty },
 ];
 
@@ -75,6 +77,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "open", run: checkOpen },
   { name: "fairness", run: checkFairness },
   { name: "winlose", run: checkWinLose },
+  { name: "shape", run: checkShape },
   { name: "progress", run: checkProgress },
   { name: "open_progress", run: checkOpenProgress },
   { name: "checklist", run: checklistIssues },

@@ -52,7 +52,7 @@ export function mark(area: Area, taken: Uint8Array, x: number, y: number, r: num
     for (let xx = Math.floor(x) - r; xx <= Math.floor(x) + r; xx++) if (xx >= 0 && yy >= 0 && xx < area.w && yy < area.h) taken[yy * area.w + xx] = 1;
 }
 
-const FIGHTS = new Set(["boss", "miniboss", "ambush", "waves", "gauntlet", "puzzle"]);
+const FIGHTS = new Set(["boss", "miniboss", "ambush", "waves", "gauntlet", "puzzle", "hold"]);
 
 export function protectedCells(area: Area, fights = FIGHTS): Uint8Array {
   const taken = new Uint8Array(area.w * area.h);

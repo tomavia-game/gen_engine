@@ -117,7 +117,14 @@ function defendTargets(g: Game): Entity[] {
   return targets;
 }
 
-export function siegeTarget(g: Game, e: Entity): Entity | undefined {
+export type SiegeHook = (g: Game, e: Entity) => { x: number; y: number } | null | undefined;
+export const SIEGE_HOOKS: SiegeHook[] = [];
+
+export function siegeTarget(g: Game, e: Entity): { x: number; y: number } | undefined {
+  for (const hook of SIEGE_HOOKS) {
+    const t = hook(g, e);
+    if (t !== undefined) return t ?? undefined;
+  }
   if ((g.spec.meta.gen ?? 1) < GEN_SIEGE) return undefined;
   const targets = defendTargets(g);
   if (!targets.length) return undefined;

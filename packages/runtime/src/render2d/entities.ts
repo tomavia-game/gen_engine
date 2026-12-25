@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
-import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
+import { BUILD_LOOK, Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix, mul } from "../assets/color";
 import { flashMemo, flashStep, ghostLook as foeGhost, hitFlash, sizeK, tintedLuma } from "../assets/hitFlash";
@@ -329,7 +329,7 @@ export class EntityLayer {
 
   private objectType(e: EntityView): string {
     const o = this.env.spec.objects.find((x) => x.id === e.ref);
-    return o?.type ?? (e.variant && !e.variant.includes(":") ? e.variant : e.ref);
+    return o?.type ?? (e.variant && !e.variant.includes(":") ? BUILD_LOOK[e.variant] ?? e.variant : e.ref);
   }
 
   private frameFor(g: EntityGfx, e: EntityView, v: Visual): { f: VisualFrame; procedural: boolean } {

@@ -1,4 +1,4 @@
-import type { Cond, GameSpec } from "@gen/spec";
+import { clockOf, shapeFlags, type Cond, type GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 import { forEachActionList } from "./view";
 
@@ -149,14 +149,20 @@ export function flagUses(spec: GameSpec): { sets: FlagUse[]; reads: FlagUse[] } 
   }));
   if (spec.win.kind === "flag" && spec.win.ref) reads.push({ flag: spec.win.ref, path: "win.ref" });
   spec.npcs.forEach((n, ni) => (n.barks ?? []).forEach((b, bi) => conds(b.if, `npcs[${ni}].barks[${bi}].if`)));
+  (spec.endings ?? []).forEach((e, ei) => conds(e.if, `endings[${ei}].if`));
+  const clock = clockOf(spec);
+  clock?.moments.forEach((m, mi) => { if (m.saved) reads.push({ flag: m.saved, path: `shape.moments[${mi}].saved` }); });
   (spec.open?.story?.endings ?? []).forEach((e, ei) => conds(e.if, `open.story.endings[${ei}].if`));
   return { sets, reads };
 }
 
+const COUNTED = /^(?:helped|harmed|saved|lost)_/;
+const countedFlags = (spec: GameSpec, flags: string[]): string[] => (spec.endings?.length || spec.shape ? flags.filter((f) => COUNTED.test(f)) : []);
+
 function checkFlags(ctx: Ctx): void {
   const { sets, reads } = flagUses(ctx.spec);
-  const setNames = new Set(sets.map((s) => s.flag));
-  const readNames = new Set(reads.map((r) => r.flag));
+  const setNames = new Set([...sets.map((s) => s.flag), ...shapeFlags(ctx.spec)]);
+  const readNames = new Set([...reads.map((r) => r.flag), ...countedFlags(ctx.spec, sets.map((s) => s.flag))]);
   const reported = new Set<string>();
   for (const r of reads) {
     if (setNames.has(r.flag) || reported.has(r.flag)) continue;

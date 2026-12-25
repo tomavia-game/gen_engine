@@ -680,6 +680,28 @@ export function objectArt(type: string, look: BiomeLook, accent: number): Placeh
         poly(ctx, [40, 124, 88, 124, 80, 104, 48, 104], css(rock), out, 5);
         poly(ctx, [64, 10, 86, 60, 64, 104, 42, 60], css(n === "on" ? accent : darken(accent, 0.6)), out, 5);
       }, 1.6);
+    case "build_pad":
+      return states(["on"], (ctx) => {
+        ctx.strokeStyle = css(lighten(wood, 0.45));
+        ctx.lineWidth = 5;
+        ctx.setLineDash([14, 9]);
+        ctx.strokeRect(16, 66, 96, 48);
+        ctx.setLineDash([]);
+        for (const [x, y] of [[16, 66], [112, 66], [16, 114], [112, 114]] as const) poly(ctx, [x - 6, y + 10, x + 6, y + 10, x + 6, y - 26, x, y - 34, x - 6, y - 26], css(lighten(wood, 0.3)), out, 4);
+      }, 1.3, 114);
+    case "build_turret":
+      return states(["on"], (ctx) => {
+        poly(ctx, [34, 124, 46, 124, 68, 74, 60, 70], css(wood), out, 5);
+        poly(ctx, [94, 124, 82, 124, 60, 74, 68, 70], css(wood), out, 5);
+        poly(ctx, [22, 72, 98, 60, 100, 72, 24, 86], css(lighten(wood, 0.15)), out, 5);
+        ctx.strokeStyle = out;
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.moveTo(74, 26);
+        ctx.quadraticCurveTo(108, 60, 82, 108);
+        ctx.stroke();
+        poly(ctx, [92, 56, 122, 60, 94, 74], css(accent), out, 4);
+      }, 1.5);
     case "push_block":
     case "breakable":
     case "crusher":

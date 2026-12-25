@@ -1,4 +1,5 @@
 import type { Action, Cond, Gate, Objective, Recipe } from "@gen/spec";
+import { shapeBranches, shapeEager } from "./shape";
 import { INF, type Model } from "./model";
 import { GIVING_OBJECTS } from "../supply";
 import { isFactRule } from "../facts";
@@ -253,9 +254,10 @@ export class Engine {
         if (this.terminal(x)) return [x];
         if (r.once && x.fired.has(r.id)) return [x];
         if (!this.conds(r.if, x, t.region)) return [x];
+        const other = r.if.some(counted) ? [x.clone()] : [];
         if (r.once) x.fired.add(r.id);
         this.union.rules.add(i);
-        return this.run(x, r.do, t.region);
+        return [...this.run(x, r.do, t.region), ...other];
       });
     }
     this.depth--;
@@ -454,8 +456,10 @@ export class Engine {
     const d = this.m.ix.dialogues.get(id);
     if (!d || this.depth > MAX_DEPTH) return [s];
     const at = opened ?? new Map([...s.quests].filter(([q, k]) => k < (this.m.ix.quests.get(q)?.stages.length ?? 0)));
-    const start = d.starts.find((st) => this.conds(st.if, s));
-    if (!start) return [s];
+    const holding = d.starts.filter((st) => this.conds(st.if, s));
+    const sure = holding.findIndex((st) => !st.if.some(counted));
+    const starts = sure < 0 ? holding : holding.slice(0, sure + 1);
+    if (!starts.length) return [s];
     const nodes = new Map(d.nodes.map((x) => [x.id, x] as const));
     const end = (x: S) => this.fire(x, { on: "dialogue_ended", ref: id });
     this.depth++;
@@ -474,7 +478,7 @@ export class Engine {
         });
       });
     };
-    const out = walk(s, start.node, new Set());
+    const out = starts.flatMap((st, i) => walk(i === starts.length - 1 ? s : s.clone(), st.node, new Set()));
     this.depth--;
     return out;
   }
@@ -800,6 +804,8 @@ export class Engine {
 
     for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P, q)) return (x) => this.completeStage(x, q);
     if (this.o) { const step = this.eagerOpen(s); if (step) return step; }
+    const told = shapeEager(this, s);
+    if (told) return told;
 
     for (const c of m.conns) {
       if (s.regions.has(c.to) || !m.ix.regions.has(c.to) || !this.at(P, c.from, c.pos)) continue;
@@ -936,6 +942,7 @@ export class Engine {
       if (relevant) out.push({ label: `use ${ob.type} ${ob.id}`, run: (x) => this.interact(x, ob.id) });
     }
 
+    out.push(...shapeBranches(this, s));
     if (this.o) this.branchesOpen(s, P, out);
     if (this.canDamage(s)) {
       for (const [id, b] of m.bossAt) {
@@ -1111,6 +1118,8 @@ export class Engine {
     }
   }
 }
+
+const counted = (c: Cond) => c.test === "tally";
 
 export function objectiveTargets(o: Objective, objId: string): boolean {
   if (o.type === "activate") return o.ref === objId || (!!o.ref && objId.startsWith(o.ref));

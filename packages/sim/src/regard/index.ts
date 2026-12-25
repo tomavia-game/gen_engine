@@ -108,6 +108,10 @@ export const regardHolds = (have: number, op: string, n: number): boolean => (HO
 COND_IMPLS.regard = (g, c) => regardHolds(regardOfNpc(g, c.ref), c.op, c.n);
 TRIGGER_IMPLS.regard_reached = { match: (r, ref, n) => (!r.ref || r.ref === ref) && r.n === n };
 
+export function forgetAll(g: Game): void {
+  if (regardOn(g.spec)) Object.assign(data(g), { people: {}, words: [], taken: [], helped: [] });
+}
+
 export type { Regard };
 export { did as regardDeed } from "./deeds";
 export { isGone as npcGone, regardOfNpc, regardOn } from "./state";

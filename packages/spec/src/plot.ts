@@ -23,6 +23,22 @@ const ofGate = (g: Gate | undefined): string[] => {
   return kind ? [`${kind}:${g.ref}`] : [];
 };
 
+function shapeNeeds(spec: GameSpec): string[] {
+  const s = spec.shape;
+  switch (s?.kind) {
+    case "heist":
+      return [`item:${s.target}`, ...s.approaches.flatMap((a) => (a.item ? [`item:${a.item}`] : [])), ...s.intel.flatMap((i) => (i.from ? [`person:${i.from}`] : []))];
+    case "clock":
+      return [...s.moments.flatMap((m) => (m.saved ? [`flag:${m.saved}`] : [])), ...s.keep.map((k) => `flag:${k}`)];
+    case "case":
+      return [`person:${s.hearer}`, ...s.clues.map((c) => `${c.from === "person" ? "person" : "object"}:${c.ref}`)];
+    case "hold":
+      return [`object:${s.heart}`];
+    default:
+      return [];
+  }
+}
+
 export function plotPeople(spec: GameSpec): Set<string> {
   const people = new Set(spec.npcs.map((n) => n.id));
   const producers = new Map<string, Producer[]>();
@@ -69,6 +85,7 @@ export function plotPeople(spec: GameSpec): Set<string> {
     ...spec.quests.filter((q) => q.main).map((q) => `quest:${q.id}`),
     ...spec.regions.flatMap((r) => r.connections.flatMap((c) => ofGate(c.gate))),
     ...spec.objects.filter((o) => o.type === "door").flatMap((o) => ofGate(o.gate)),
+    ...shapeNeeds(spec),
     "win:",
   ];
   const seen = new Set<string>(start);
