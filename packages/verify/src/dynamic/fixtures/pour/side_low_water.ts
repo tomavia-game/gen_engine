@@ -7,7 +7,7 @@ export const sideLowWater = {
   },
   brief: { loop: "Cross the harbour, throw water where it helps, reach the pump hall and start the pumps.", fantasy: "One person against a flood.", twist: "Water carries the current that opens every lock.", checklist: [] },
   look: { treatment: "painted", uiTheme: "minimal", sfxKit: "soft", health: "bar", music: { title: "tense", explore: "tense", combat: "tense", boss: "epic" } },
-  player: { name: "Nell Varga", look: { tags: "woman in a yellow raincoat with a fire hose" }, hp: 3, speed: 3, jump: 3, aim: "facing", abilities: [], primary: "wrench", secondary: "" },
+  player: { name: "Nell Varga", look: { tags: "woman in a yellow raincoat with a fire hose" }, hp: 3, speed: 3, jump: 3, aim: "facing", abilities: ["dash"], primary: "wrench", secondary: "" },
   weapons: [{ id: "wrench", name: "Pipe Wrench", kind: "melee_swing", look: { tags: "long steel pipe wrench" }, damage: 3, speed: 3, range: 3, count: 2 }],
   enemies: [
     { id: "looter", name: "Looter", archetype: "chaser", look: { tags: "man in a dark hooded jacket with a crowbar" }, toughness: 2, speed: 2, power: 2 },
@@ -26,7 +26,7 @@ export const sideLowWater = {
   regions: [
     { id: "quay", name: "The Quay", biome: "harbor", layout: "side_linear", size: "S", difficulty: 2, palette: "storm", lighting: "night", weather: "rain", beats: [{ beat: "intro" }, { beat: "platforming" }, { beat: "gauntlet" }, { beat: "rest" }, { beat: "exit" }], enemies: [{ enemy: "guard_dog", weight: 1 }], connections: [{ to: "switch_yard" }], intro: "The Quay" },
     { id: "switch_yard", name: "The Switch Yard", biome: "factory", layout: "side_linear", size: "S", difficulty: 3, palette: "storm", lighting: "night", weather: "rain", beats: [{ beat: "intro" }, { beat: "gauntlet" }, { beat: "rest" }, { beat: "platforming" }, { beat: "exit" }], enemies: [{ enemy: "looter", weight: 2 }, { enemy: "guard_dog", weight: 1 }], connections: [{ to: "pump_hall" }], intro: "The Switch Yard" },
-    { id: "pump_hall", name: "The Pump Hall", biome: "factory", layout: "side_arena", size: "S", difficulty: 4, palette: "storm", lighting: "dark", weather: "none", beats: [{ beat: "rest" }, { beat: "boss" }, { beat: "landmark", ref: "pump_bed" }], boss: "foreman", landmarks: [{ id: "pump_bed", name: "Pump Bed", tags: "concrete floor with a large iron pump" }], intro: "The Pump Hall" },
+    { id: "pump_hall", name: "The Pump Hall", biome: "factory", layout: "side_linear", size: "S", difficulty: 4, palette: "storm", lighting: "dark", weather: "none", beats: [{ beat: "intro" }, { beat: "rest" }, { beat: "boss" }, { beat: "landmark", ref: "pump_bed" }], boss: "foreman", landmarks: [{ id: "pump_bed", name: "Pump Bed", tags: "concrete floor with a large iron pump" }], intro: "The Pump Hall" },
   ],
   start: "quay",
   quests: [{
