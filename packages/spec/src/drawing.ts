@@ -30,6 +30,9 @@ export type DrawingKind = (typeof DRAWING_KINDS)[number];
 export const DRAWING_PARTS = ["body", "head", "arm_back", "arm_front", "leg_back", "leg_front", "wing_back", "wing_front", "tail", "held", "wheel_back", "wheel_front", "extra", "glow"] as const;
 export type DrawingPartId = (typeof DRAWING_PARTS)[number];
 
+export const DRAWING_HOLDS = ["none", "gun", "long", "blade", "heavy", "pole", "lift"] as const;
+export type DrawingHold = (typeof DRAWING_HOLDS)[number];
+
 export const DRAWING_TOKENS = ["dark", "light", "skin", "hair", "cloth", "cloth2", "metal", "wood", "accent", "glow"] as const;
 export type DrawingToken = (typeof DRAWING_TOKENS)[number];
 
@@ -62,6 +65,7 @@ export const Drawing = z.object({
   tiles: z.number().min(0.3).max(8).default(1.6),
   colors: z.partialRecord(z.enum(DRAWING_TOKENS), Hex),
   parts: z.array(DrawingPart).min(1).max(DRAWING_LIMITS.parts),
+  hold: z.enum(DRAWING_HOLDS).optional().catch(undefined),
   by: z.enum(["model", "code"]).default("code"),
 });
 export type Drawing = z.infer<typeof Drawing>;

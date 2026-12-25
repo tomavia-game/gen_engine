@@ -1,3 +1,4 @@
+import { drawnArt } from "./drawnArt";
 import { createRoot } from "react-dom/client";
 import { StrictMode, useState } from "react";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -27,6 +28,7 @@ const fleshed = q.get("flesh") === "1" ? fleshVariant(picked) : picked;
 const controlled: GameSpec = q.get("controls") ? { ...fleshed, controls: JSON.parse(q.get("controls")!) as GameSpec["controls"] } : fleshed;
 const ruled: GameSpec = q.get("bodyRule") ? { ...controlled, meta: { ...controlled.meta, sim: q.get("bodyRule") === "attack" ? SIM_BOSS_BODY : 1 } } : controlled;
 const course = q.get("world") === "course";
+if (q.get("family")) Object.assign(ruled, { look: { ...ruled.look, ...drawnArt(q) } });
 const spec: GameSpec = course ? courseSpec(ruled, q.get("feel"), (q.get("abilities") ?? "").split(",").filter(Boolean)) : withFeel(ruled, q.get("feel"));
 const assets0: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle?.assets ?? spikeAssets("/library/");
 const assets: ResolvedAssets = q.get("fakeart") === "1" ? await fakeCreatureArt(spec, assets0) : assets0;
