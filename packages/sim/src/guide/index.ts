@@ -20,7 +20,7 @@ const known = new WeakMap<Game, Knowledge>();
 
 export function knowledge(g: Game): Knowledge {
   let k = known.get(g);
-  if (!k) {
+  if (!k || k.world !== g.world) {
     k = new Knowledge(g.spec, g.world);
     known.set(g, k);
   }

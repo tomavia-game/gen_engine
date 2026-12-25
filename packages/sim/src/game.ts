@@ -30,7 +30,7 @@ import { refreshGuide } from "./guide";
 import { hintText, openingLessons, pumpHints, queueHint } from "./guide/hints";
 import { openBlockAt, openEntity, openInject, openModes, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
 import "./open/register";
-import { mechEntity, mechFrozen, mechInject, mechPostPlayer, mechPrePlayer, mechSync, mechUi, mechWorld, mechanicsOf, type Mechanic } from "./mechanics/systems";
+import { mechEntity, mechFrozen, mechInject, mechPostPlayer, mechPrePlayer, mechRestore, mechSync, mechUi, mechWorld, mechanicsOf, type Mechanic } from "./mechanics/systems";
 import "./mechanics/register";
 import { feelView } from "./handling/arms";
 import { flatStop } from "./handling/flat";
@@ -39,7 +39,7 @@ const SAVE_VERSION = 1;
 
 export class Game implements Sim {
   readonly spec: GameSpec;
-  readonly world: BuiltWorld;
+  world: BuiltWorld;
   readonly balance: Record<string, number> | undefined;
   readonly handling: Handling | null;
   readonly sideFeel: SideHandling | null;
@@ -458,6 +458,7 @@ export class Game implements Sim {
     this.byId.clear();
     for (const e of liveList) this.byId.set(e.id, e);
     this.player = liveList.find((e) => e.kind === "player")!;
+    mechRestore(this);
     loadArea(this, data.state.areaId, "", null, false, true);
     rebalanceBosses(this);
     this.recalcPlayer(false);

@@ -159,7 +159,7 @@ interface HeldHint {
 export function rankOf(lane: Lane, n: NoticeInput, key: string): MessageRank {
   if (lane === "bark") return "ambient";
   if (lane === "hint") return "instruction";
-  if (n.tone === "boss" || n.kind === "act" || key === "busted" || key.startsWith("mission:")) return "critical";
+  if (n.tone === "boss" || n.kind === "act" || key === "busted" || key.startsWith("scar:") || key.startsWith("mission:")) return "critical";
   if (n.kind === "objective" || n.kind === "briefing" || n.tone === "ability" || n.tone === "wave") return "objective";
   return "feedback";
 }
@@ -512,7 +512,7 @@ export class Director {
       title: q && p.title ? q.title : "",
       line: withoutCount(q && (both || !detour) ? questText : stepLine, beside),
       next: both ? step!.instruction : "",
-      why: step && (this.full || this.level >= 1 || !q) ? step.reason : "",
+      why: step && (this.full || this.level >= 1 || !q || this.spec.meta.guidance === "goal") ? step.reason : "",
       how: p.how === "always" ? (g?.how ?? "").trim() : "",
       then: p.then ? (g?.after?.find((x) => x.trim()) ?? "").trim() : "",
       progress,
@@ -563,6 +563,6 @@ export class Director {
   }
 
   opening(state?: SimState): OpeningText {
-    return { goal: goalText(this.spec), first: state ? nextStep(state)?.instruction ?? "" : "", intro: introLines(this.spec) };
+    return { goal: goalText(this.spec), first: state && this.spec.meta.guidance !== "goal" ? nextStep(state)?.instruction ?? "" : "", intro: introLines(this.spec) };
   }
 }

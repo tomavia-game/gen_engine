@@ -2,12 +2,13 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GEN_PEOPLE_SEEN, GEN_ROOM_PEOPLE, parseSpec, PROPERTY, type GameSpec, type Issue } from "@gen/spec";
+import { GEN_PEOPLE_SEEN, GEN_ROOM_PEOPLE, parseSpec, PROPERTY, Tile, type GameSpec, type Issue } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld } from "@gen/worldgen";
 import { CODES } from "../codes";
 import { createVerify, defaultStages, staticStage, checklistStage } from "../pipeline";
 import { staticCheck } from "../static";
+import { livingTop } from "../fixtures/living";
 import { describeIssues, fixture, make } from "../testkit";
 import { countWorld } from "./count";
 import { checkWorldCounts, openCurrency, worldStage } from "./world";
@@ -299,6 +300,18 @@ describe("world stage: count logic on controlled specs", () => {
     beats.splice(beats.findIndex((b) => b.ref === "washline_mailbox"), 0, { beat: "key_door", ref: "door_lanes" });
     const found = codes(note(checkWorldCounts(s, buildWorld(s), { fix: false }).issues), "world.payer_behind_payment");
     expect(found.map((i) => i.severity)).toEqual(["error"]);
+  });
+
+  it("stops a game whose lasting change cuts a place off, and passes the changes the generator made", () => {
+    const s = staticCheck(livingTop()).spec;
+    const world = buildWorld(s);
+    const broken = () => codes(note(checkWorldCounts(s, world, { fix: false }).issues), "world.scar_breaks");
+    expect(broken()).toEqual([]);
+    const area = world.areas.mill_road!;
+    area.scars!.road_fire!.tiles = area.tiles.map((_, i) => [i, Tile.Solid]);
+    const found = broken();
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.every((i) => i.severity === "error")).toBe(true);
   });
 
   it("covers every world code", () => {
