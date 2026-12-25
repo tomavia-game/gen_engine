@@ -11,7 +11,7 @@ import { openDraft, pickUpgrade } from "./logic/progression";
 import { unsealAll } from "./rooms";
 import type { HitOpts } from "./combat/damage";
 import { deathCard } from "./guide/death";
-import { mechEnd } from "./mechanics/systems";
+import { mechEnd, mechHoldEnd } from "./mechanics/systems";
 
 const ANY = Button.Jump | Button.Attack | Button.Interact;
 const TRANSITION = 0.5;
@@ -255,6 +255,7 @@ export function endGame(g: Game, result: "won" | "lost", text: string): void {
     text = held.text;
     delete g.d.pendingEnd;
   }
+  if (mechHoldEnd(g, result, text)) return;
   text = mechEnd(g, result, text);
   s.mode = result;
   g.d.endText = text;

@@ -15,6 +15,7 @@ const DIRS = [[0, -1], [-1, 0], [1, 0], [0, 1]] as const;
 const LEDGE = 4;
 const HEADROOM = 4;
 const RUN_UP = 4;
+const SITE_ROOM = 2;
 
 const shutDoors = (spec: GameSpec, a: Area) =>
   new Set(a.spawns.filter((s) => s.kind === "object" && (s.objectType ?? spec.objects.find((o) => o.id === s.ref)?.type) === "door" && (s.props?.gate || spec.objects.find((o) => o.id === s.ref)?.gate)).map((s) => s.uid));
@@ -96,10 +97,24 @@ function sideWays(spec: GameSpec, a: Area, from: Vec2, runUp: number): Way[] {
   return out;
 }
 
+export const mouthOf = (w: Way): Vec2 => ({ x: w.rect.x + w.rect.w / 2, y: w.rect.y + w.rect.h / 2 });
+
+const clearOfSites = (a: Area) => (w: Way): boolean =>
+  !a.sites?.some((s) => [w.at, mouthOf(w)].some((p) => inRect(s.rect, p.x, p.y, SITE_ROOM)));
+
 export function waysOf(spec: GameSpec, a: Area, from: Vec2): Way[] {
-  if (a.view !== "side") return topWays(spec, a, from);
-  const roomy = sideWays(spec, a, from, RUN_UP);
-  return roomy.length ? roomy : sideWays(spec, a, from, 0);
+  const clear = clearOfSites(a);
+  if (a.view !== "side") return topWays(spec, a, from).filter(clear);
+  const roomy = sideWays(spec, a, from, RUN_UP).filter(clear);
+  return roomy.length ? roomy : sideWays(spec, a, from, 0).filter(clear);
 }
 
-export const mouthOf = (w: Way): Vec2 => ({ x: w.rect.x + w.rect.w / 2, y: w.rect.y + w.rect.h / 2 });
+export function beforeSites(spec: GameSpec, a: Area, from: Vec2): Reached {
+  const sites = a.sites?.filter((s) => s.required) ?? [];
+  if (!sites.length) return () => false;
+  const tiles = a.tiles.slice();
+  for (const { rect, entry } of sites)
+    for (let y = rect.y; y < rect.y + rect.h; y++)
+      for (let x = rect.x; x < rect.x + rect.w; x++) if (!entry || Math.abs(x + 0.5 - entry.x) > SITE_ROOM || Math.abs(y + 0.5 - entry.y) > SITE_ROOM + 1) tiles[y * a.w + x] = Tile.Solid;
+  return reachedFrom(spec, { ...a, tiles }, from);
+}

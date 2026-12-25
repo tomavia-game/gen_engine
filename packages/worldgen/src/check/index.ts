@@ -25,6 +25,13 @@ export const LIMITS = {
   top: { w: 110, h: 90 },
 };
 
+function siteRoom(area: Area): { w: number; h: number } {
+  const sites = area.sites ?? [];
+  const w = sites.reduce((n, s) => n + s.rect.w, 0);
+  const h = sites.reduce((n, s) => n + s.rect.h, 0);
+  return { w, h };
+}
+
 type Gate = { kind: string; ref: string; n: number };
 const ON_GROUND = -0.4;
 
@@ -104,7 +111,8 @@ function staticIssues(spec: GameSpec, world: BuiltWorld, area: Area, rp: RegionP
   const issues: CheckIssue[] = [];
   const add = (kind: CheckIssue["kind"], what: string) => issues.push({ area: area.id, kind, what });
   const lim = area.view === "top" ? LIMITS.top : area.layout === "side_vertical" ? LIMITS.sideVertical : LIMITS.side;
-  if (area.w > lim.w || area.h > lim.h) add("size", `${area.w}x${area.h} exceeds ${lim.w}x${lim.h}`);
+  const more = siteRoom(area);
+  if (area.w > lim.w + more.w || area.h > lim.h + more.h) add("size", `${area.w}x${area.h} exceeds ${lim.w + more.w}x${lim.h + more.h}`);
   if (area.tiles.length !== area.w * area.h || area.mat.length !== area.w * area.h) add("size", "grid length mismatch");
   for (const e of area.exits) {
     const dest = world.areas[e.toArea];

@@ -1,3 +1,5 @@
+import "./power";
+import "./sites";
 import "../regard";
 import "../scars";
 import "./shape/tally";

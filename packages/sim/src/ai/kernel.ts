@@ -44,7 +44,7 @@ export function updateEnemy(g: Game, e: Entity): void {
   }
   if (enemyGate && g.spec.open && enemyGate(g, e)) return enemyPhysics(g, e, false);
   if (e.ai.wave && besiege(g, e)) return enemyPhysics(g, e, false);
-  if (e.ai.hunt && hunt(g, e)) return enemyPhysics(g, e, false);
+  if ((e.ai.hunt || e.ai.heard > g.d.playTime) && hunt(g, e)) return enemyPhysics(g, e, false);
   if (!(e.beh && !e.beh.off && runBehavior(g, e))) archetypeFor(g, e.arch).update(e, g);
   enemyPhysics(g, e, false);
 }

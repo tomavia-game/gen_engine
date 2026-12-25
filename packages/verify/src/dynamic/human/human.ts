@@ -2,7 +2,7 @@ import { Button, NO_INPUT, type HumanProfile, type InputFrame } from "@gen/spec"
 import { BotRng } from "../skill";
 
 const TICK = 1 / 60;
-const ACTIONS = [Button.Jump, Button.Attack, Button.Secondary, Button.Special, Button.Dash, Button.Interact, Button.Item] as const;
+const ACTIONS = [Button.Jump, Button.Attack, Button.Secondary, Button.Special, Button.Dash, Button.Interact, Button.Item, Button.Power] as const;
 const ATTACKS = Button.Attack | Button.Secondary | Button.Special;
 const NEIGHBOUR: Record<number, number> = {
   [Button.Jump]: Button.Dash, [Button.Dash]: Button.Jump, [Button.Attack]: Button.Secondary, [Button.Secondary]: Button.Attack,

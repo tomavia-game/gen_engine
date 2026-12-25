@@ -69,6 +69,7 @@ export interface PlayerData {
   moved: boolean;
   groundT: number;
   lastHp: number;
+  powerBuf?: number;
 }
 
 export interface AreaMemory {
@@ -103,6 +104,7 @@ export interface GameData {
   slowT: number;
   slowScale: number;
   playTime: number;
+  still?: number;
   areas: Record<string, AreaMemory>;
   checkpoint: { area: string; x: number; y: number };
   sealed: string[];

@@ -1,4 +1,4 @@
-import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, SIM_SWITCH_STAYS, t5, Tile, SIM_STEP_PRESS, type Spawn, type WorldObject } from "@gen/spec";
+import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, SIM_SWITCH_STAYS, SIDE, t5, Tile, TOP, SIM_STEP_PRESS, type Spawn, type WorldObject } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
@@ -97,7 +97,7 @@ function pathPos(path: { x: number; y: number }[], u: number): { x: number; y: n
 
 function rhythm(g: Game, e: Entity): number {
   const period = e.obj!.period || 3;
-  return ((g.d.playTime + (e.obj!.offset ?? 0)) % period) / period;
+  return ((g.d.playTime - (g.d.still ?? 0) + (e.obj!.offset ?? 0)) % period) / period;
 }
 
 function doorShouldOpen(g: Game, e: Entity): boolean {
@@ -190,14 +190,20 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       setAnim(e, e.obj!.on ? "on" : "off");
     },
     canUse: (g, e) => !staysOn(g, e),
+    update(g, e) {
+      const o = e.obj!;
+      if (!o.clock || !o.on) return;
+      o.left = (o.left ?? o.clock.on) - g.dt;
+      if (o.left <= 0) toggleSwitch(g, e);
+    },
     use(g, e) {
-      if (!staysOn(g, e)) toggleSwitch(g, e);
+      if (!staysOn(g, e)) pressSwitch(g, e);
     },
     hit(g, e) {
       if (staysOn(g, e)) return false;
       if ((e.obj!.hitT ?? 0) > g.d.playTime) return false;
       e.obj!.hitT = g.d.playTime + 0.4;
-      toggleSwitch(g, e);
+      pressSwitch(g, e);
       return true;
     },
   },
@@ -207,7 +213,8 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     },
     update(g, e) {
       const o = e.obj!;
-      let pressed = playerTouches(g, e, 0.3) && (!g.side || g.player.grounded);
+      if (o.keep && o.on) return;
+      let pressed = playerTouches(g, e, 0.3) && (!g.side || g.player.grounded) && !(o.heavy && !bears(g));
       if (!pressed) {
         for (const x of g.d.state.entities as Entity[]) {
           if (x === e || !x.alive || (x.kind !== "enemy" && !(x.kind === "object" && x.variant === "push_block"))) continue;
@@ -218,6 +225,10 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
           }
         }
       }
+      if (o.clock && !pressed && o.on) {
+        o.left = (o.left ?? o.clock.on) - g.dt;
+        if (o.left > 0) pressed = true;
+      } else if (pressed) delete o.left;
       if (pressed !== !!o.on) {
         o.on = pressed;
         setAnim(e, pressed ? "on" : "off");
@@ -261,11 +272,12 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
           placeBlock(g, e);
           persist(g, e, "px", o.cx);
           persist(g, e, "py", o.cy);
-          if (g.side && !g.grid.blocked(o.cx, o.cy + 1, 0) && g.grid.at(o.cx, o.cy + 1) !== Tile.OneWay) moveBlock(g, e, 0, 1);
+          if (looseBlock(g, e)) moveBlock(g, e, 0, g.flipped ? -1 : 1);
           else if (!g.side) o.stuck = blockStuck(g, e);
         }
         return;
       }
+      if (g.spec.signature && looseBlock(g, e)) return moveBlock(g, e, 0, g.flipped ? -1 : 1);
       const p = g.player;
       if (o.stuck && resetBlock(g, e)) return;
       const mx = g.input.moveX;
@@ -645,19 +657,36 @@ function topToFeet(e: Entity): void {
 
 function staysOn(g: Game, e: Entity): boolean {
   const o = e.obj!;
+  if (o.clock) return false;
+  if (o.keep) return !!o.on;
   return !!o.on && !!o.flag && !g.spec.open && (g.spec.meta.sim ?? 1) >= SIM_SWITCH_STAYS && !!g.d.state.flags[o.flag]
     && !g.spec.objects.some((x) => x.id === e.ref)
     && !g.spec.quests.some((q) => q.stages.some((st) => st.objective.type === "activate" && st.objective.ref === e.ref));
 }
 
+const bears = (g: Game): boolean => g.player.h >= (g.side ? SIDE.bodyH : TOP.bodyH) - 0.01;
+
+function pressSwitch(g: Game, e: Entity): void {
+  const o = e.obj!;
+  if (!o.clock || !o.on) return toggleSwitch(g, e);
+  o.left = o.clock.on;
+  evt(g, e, "use");
+}
+
+function letGo(g: Game, flag: string): void {
+  for (const x of g.d.state.entities as Entity[]) if (x.variant === "pressure_plate" && x.obj?.flag === flag && x.obj.on) x.obj.left = 0;
+}
+
 function toggleSwitch(g: Game, e: Entity): void {
   const o = e.obj!;
+  if (o.clock) delete o.left;
   const on = !o.on;
   persist(g, e, "on", on);
   setAnim(e, on ? "on" : "off");
   evt(g, e, on ? "on" : "off");
   if (o.flag) setFlagValue(g, o.flag, on);
   if (on) countUse(g, e);
+  if (on && o.cuts) letGo(g, o.cuts);
   g.signal("interact", e.ref, 0);
 }
 
@@ -703,6 +732,13 @@ function moveBlock(g: Game, e: Entity, dx: number, dy: number): void {
   o.slide = 0.2;
   g.grid.set(o.cx, o.cy, Tile.Solid);
   evt(g, e, "use");
+}
+
+function looseBlock(g: Game, e: Entity): boolean {
+  if (!g.side) return false;
+  const { cx, cy } = e.obj!;
+  if (g.flipped) return cy > 1 && !g.grid.blocked(cx, cy - 1, 0) && !blockAt(g, cx, cy - 1, e);
+  return !g.grid.blocked(cx, cy + 1, 0) && g.grid.at(cx, cy + 1) !== Tile.OneWay;
 }
 
 function plateAt(g: Game, cx: number, cy: number): boolean {
@@ -843,6 +879,7 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
     travel: type === "crusher" ? props.h ?? 0 : 0,
     sealRoom: type === "door" ? sp.room ?? "" : "",
   };
+  for (const k of ["clock", "keep", "heavy", "cuts"] as const) if (props[k]) e.obj[k] = props[k];
   if (type === "chest" && g.area.rooms.find((r) => r.id === sp.room)?.beat === "secret") e.obj.secret = true;
   if (props.dir !== undefined) e.dir = props.dir;
   const saved = sp.uid ? memory(g, g.area.id).objs[sp.uid] : undefined;
@@ -873,6 +910,8 @@ export function restoreObject(g: Game, e: Entity): void {
   if (e.obj?.hidden) return;
   OBJECT_IMPLS[e.variant]?.restore?.(g, e);
 }
+
+export const writeObjectCells = writeCells;
 
 export function hitObject(g: Game, e: Entity, dmg: number, element: string, _source: number): boolean {
   if (!e.alive || e.obj?.hidden) return false;

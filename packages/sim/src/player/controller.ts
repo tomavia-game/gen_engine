@@ -4,6 +4,7 @@ import { setFlag } from "../entity";
 import { updateSidePlayer } from "./side";
 import { updateTopPlayer } from "./top";
 import { pct } from "../stats";
+import { turnedPlayer } from "../mechanics/power/gravity";
 
 export function updatePlayer(g: Game): void {
   const e = g.player;
@@ -29,7 +30,8 @@ export function updatePlayer(g: Game): void {
     }
   }
 
-  if (g.side) updateSidePlayer(g);
+  if (g.flipped) turnedPlayer(g, updateSidePlayer);
+  else if (g.side) updateSidePlayer(g);
   else updateTopPlayer(g);
   setFlag(e, Flag.Grounded, g.side ? e.grounded : true);
   if (g.side) {

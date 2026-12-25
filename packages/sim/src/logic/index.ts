@@ -79,6 +79,7 @@ export const TRIGGER_IMPLS: Record<string, TriggerImpl> = {
     },
   },
   dialogue_ended: {},
+  power_used: { match: (r, _ref, n) => !r.n || n % r.n === 0 },
 };
 
 export function compare(a: number, op: string, n: number): boolean {

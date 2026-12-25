@@ -40,6 +40,9 @@ export function checkRules(ctx: Ctx): void {
       case "scarred":
         if (r.ref && !hasAction(spec, "scar", r.ref)) impossible(`nothing causes the lasting change ${r.ref}`, `Add a scar action for ${r.ref}.`);
         break;
+      case "power_used":
+        if (!spec.signature || spec.open) impossible("the game has no signature power", "Trigger on something the player does in this game.");
+        break;
       case "regard_reached":
         if (r.n < -3 || r.n > 3) impossible(`regard ${r.n} is out of -3..3`, "Set n between -3 and 3.");
         break;
