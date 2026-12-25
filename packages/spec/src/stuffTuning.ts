@@ -86,7 +86,7 @@ export const POUR: Record<SubstanceId, PourFeel> = {
   oil: { speed: 13, range: 7.5, splash: 1.2, amount: 2, trail: true, element: "none", damage: 0 },
 };
 
-export const POUR_HAND = { assist: 0.62, streamEvery: 0.14, streamShare: 0.4 } as const;
+export const POUR_HAND = { settles: 8, assist: 0.62, streamEvery: 0.14, streamShare: 0.4 } as const;
 export const POUR_FOE = { every: 4.2, tell: 0.8, near: 2.2, far: 7.5, damage: 0.6 } as const;
 
 export const POUR_STRENGTH: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 0.75, 2: 0.88, 3: 1, 4: 1.15, 5: 1.3 };

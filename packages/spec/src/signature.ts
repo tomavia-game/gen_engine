@@ -169,6 +169,7 @@ export interface Site {
   kind: string;
   power: PowerId;
   substance?: SubstanceId;
+  second?: SubstanceId;
   role: SiteRole;
   required: boolean;
   rect: { x: number; y: number; w: number; h: number };

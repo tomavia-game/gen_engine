@@ -7,10 +7,31 @@ import { throwSubstance } from "../stuff/pour";
 import { hasPower } from "./foes";
 import { registerPower } from "./registry";
 import type { PowerContext } from "./types";
+import { siteAt } from "./where";
 
-const both = (c: PowerContext): boolean => c.signature.power === "pour" && c.signature.second?.power === "pour" && c.d.second;
-const turn = (c: PowerContext): 1 | 2 => (both(c) && c.d.bag.other ? 2 : 1);
-const substanceOf = (c: PowerContext): SubstanceId => (turn(c) === 2 ? c.signature.second!.substance : c.substance) ?? "fire";
+function inHand(c: PowerContext): SubstanceId[] {
+  const s = c.signature;
+  const site = siteAt(c.g);
+  if (site?.power === "pour" && site.substance) return site.second ? [site.substance, site.second] : [site.substance];
+  const own = c.substance ?? "fire";
+  const other = s.power === "pour" && s.second?.power === "pour" && c.d.second ? s.second.substance : undefined;
+  return other && other !== own ? [own, other] : [own];
+}
+
+const turn = (c: PowerContext, held = inHand(c)): 1 | 2 => (held.length > 1 && c.d.bag.other ? 2 : 1);
+const substanceOf = (c: PowerContext): SubstanceId => {
+  const held = inHand(c);
+  return held[turn(c, held) - 1]!;
+};
+
+function settleHand(c: PowerContext): void {
+  const { bag } = c.d;
+  const at = siteAt(c.g)?.id ?? "";
+  bag.idle = ((bag.idle as number) ?? 0) + c.g.dt;
+  if (at === (bag.at ?? "") && (bag.idle as number) < POUR_HAND.settles) return;
+  bag.at = at;
+  bag.other = false;
+}
 
 function cast(c: PowerContext, share: number): void {
   const { g } = c;
@@ -77,14 +98,17 @@ registerPower({
     const hold = c.signature.use === "hold";
     cast(c, hold ? POUR_HAND.streamShare : 1);
     c.d.bag.next = POUR_HAND.streamEvery;
+    c.d.bag.idle = 0;
     if (!hold) c.d.bag.other = !c.d.bag.other;
   },
   tick(c) {
     const { g, d } = c;
     if (c.twist === "foes_have_it") lend(g);
+    settleHand(c);
     if (c.signature.use !== "hold") return;
     if (!d.held && d.bag.flowing) d.bag.other = !d.bag.other;
     d.bag.flowing = d.held;
+    if (d.held) d.bag.idle = 0;
     if (!d.held || !g.player.alive || g.player.stunT > 0) return;
     d.bag.next = ((d.bag.next as number) ?? 0) - g.dt;
     if ((d.bag.next as number) > 0) return;
@@ -92,9 +116,12 @@ registerPower({
     cast(c, POUR_HAND.streamShare);
   },
   view(c, v) {
-    v.substance = substanceOf(c);
-    v.state = turn(c);
-    if (both(c)) v.second = { power: "pour", substance: turn(c) === 2 ? c.substance : c.signature.second!.substance };
+    const held = inHand(c);
+    const now = turn(c, held);
+    v.substance = held[now - 1]!;
+    v.state = now;
+    if (held.length > 1) v.second = { power: "pour", substance: held[2 - now]! };
+    else if (v.second?.power === "pour") delete v.second;
   },
   frozen: (g, d, e) => e.kind === "enemy" && hasPower(g, e) && foeThrows(g, e, (d.power === g.spec.signature!.power ? g.spec.signature!.substance : g.spec.signature!.second?.substance) ?? "fire"),
 });
