@@ -230,11 +230,19 @@ function preyOf(g: Game, e: Entity): Entity | null | undefined {
   return heart;
 }
 
+function inYard(g: Game): boolean {
+  if (!g.area.sites?.length) return true;
+  const r = g.area.rooms.find((x) => x.beat === "hold")?.rect;
+  const { x, y } = g.player;
+  return !r || (x > r.x && x < r.x + r.w && y > r.y && y <= r.y + r.h + 1);
+}
+
 function tick(g: Game): void {
   if (!here(g) || over(g) || g.d.state.mode !== "playing") return;
   const d = holdData(g);
   runBuilds(g);
   if (d.state === "build") {
+    if (!d.reached && !(d.reached = inYard(g))) return;
     d.left -= g.dt;
     if (d.left <= 0) startRound(g);
     return;

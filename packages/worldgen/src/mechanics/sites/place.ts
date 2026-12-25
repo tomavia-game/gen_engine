@@ -9,6 +9,7 @@ export interface Piece {
   w: number;
   up: number;
   down: number;
+  lingers?: boolean;
   seconds(run: number): number;
   place(area: Area, frame: Frame, at: number, id: string): Site;
 }
@@ -241,6 +242,8 @@ export function growArea(area: Area, at: number, cols: number, rowsBelow: number
   area.tiles = tiles;
   area.mat = mat;
   for (const s of area.sites ?? []) for (const c of s.cells ?? []) c[0] = moved.get(c[0])!;
+  const shift = (i: number): number => Math.floor(i / area.w) * w + (i % area.w) + (i % area.w < at ? 0 : cols);
+  if (area.links) area.links = area.links.map((l) => ("from" in l ? { ...l, from: l.from.map(shift), cells: l.cells.map(shift) } : { ...l, cells: l.cells.map(shift) }));
   area.w = w;
   area.h = h;
   if (cols) shiftArea(area, { x: at, y: 0 }, cols, 0);

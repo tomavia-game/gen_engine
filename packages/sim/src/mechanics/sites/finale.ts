@@ -90,7 +90,7 @@ export function chaseTick(g: Game): void {
   const here = currentSite(g, 1) ?? lead;
   putBack(g, here);
   const entry = here.entry!;
-  startFront(g, (c.axis === "x" ? entry.x : entry.y) - toward * ESCAPE_TUNING.gap, c);
+  startFront(g, (c.axis === "x" ? entry.x : entry.y) - toward * (c.gap ?? ESCAPE_TUNING.gap), c);
 }
 
 const lineOf = (g: Game, c: SiteChase, at: number): number[] => {

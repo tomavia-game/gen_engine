@@ -1,4 +1,4 @@
-import { Tile, type Area, type BuiltWorld, type Exit, type Room, type Spawn, type Vec2 } from "@gen/spec";
+import { Stuff, Tile, type Area, type BuiltWorld, type Exit, type Room, type Site, type Spawn, type StuffLink, type Vec2 } from "@gen/spec";
 
 export interface LegendEntry {
   tile?: number;
@@ -20,6 +20,19 @@ export interface AsciiAreaDef {
   biome?: string;
   lighting?: string;
   weather?: string;
+  stuff?: string | string[];
+  links?: StuffLink[];
+  sites?: Site[];
+}
+
+const STUFFS: Record<string, number> = {
+  b: Stuff.Brush, t: Stuff.Timber, o: Stuff.Oil, w: Stuff.Water, i: Stuff.Ice, m: Stuff.Metal, s: Stuff.Socket, p: Stuff.Prop,
+};
+
+export function asciiStuff(map: string | string[], w: number, h: number): number[] {
+  const out: number[] = new Array(w * h).fill(Stuff.None);
+  rows(map).forEach((line, y) => [...line].forEach((ch, x) => { if (STUFFS[ch] && x < w && y < h) out[y * w + x] = STUFFS[ch]!; }));
+  return out;
 }
 
 const TILES: Record<string, number> = {
@@ -95,6 +108,9 @@ export function asciiArea(def: AsciiAreaDef, fallbackId = "main"): Area {
     weather: def.weather ?? "none",
     backdrop: [],
     route: [],
+    ...(def.stuff ? { stuff: asciiStuff(def.stuff, w, h) } : {}),
+    ...(def.links ? { links: def.links } : {}),
+    ...(def.sites ? { sites: def.sites } : {}),
   };
 }
 

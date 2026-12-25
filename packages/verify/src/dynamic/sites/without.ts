@@ -39,7 +39,8 @@ export function passableWithout(spec: GameSpec, world: BuiltWorld, area: string,
       if (bot.state.power?.passed?.includes(key)) return true;
       if (bot.state.mode !== "playing" || bot.state.areaId !== area) return false;
       const t = bot.tick;
-      if (how === "plan") bot.sites!.play();
+      if (how === "plan" && s.power === "pour") bot.decideAndStep();
+      else if (how === "plan") bot.sites!.play();
       else bot.step(rushInput(bot, s));
       if (bot.tick === t) bot.step(NO_INPUT);
     }

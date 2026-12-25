@@ -11,6 +11,7 @@ import type { Plan, Planner } from "../../guide/plan";
 import { definite } from "../../guide/words";
 import { forgetAll } from "../../regard";
 import { unscar } from "../../scars";
+import { forgetStuff } from "../stuff";
 import { mechData, registerMechanic } from "../systems";
 import { addTally, setTally, tallyData } from "./tally";
 import { planCost, say, wayToFlag } from "./talk";
@@ -82,6 +83,7 @@ function newDay(g: Game, c: ClockShape): void {
   d.wave = null;
   unscar(g, kept);
   forgetAll(g);
+  forgetStuff(g);
   d.quests = d.quests.map((q) => (g.spec.quests.find((x) => x.id === q.id)?.main ? q : { id: q.id, state: "inactive", stage: 0, progress: 0, timer: 0, base: 0 }));
   const t = tallyData(g);
   t.names.saved = [];

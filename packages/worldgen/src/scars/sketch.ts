@@ -76,6 +76,7 @@ export function protectedCells(area: Area, fights = FIGHTS): Uint8Array {
     for (let y = rect.y; y < rect.y + rect.h; y++) for (let x = rect.x; x < rect.x + rect.w; x++) mark(area, taken, x, y, 1);
     for (const p of plan) mark(area, taken, p.x, p.y, r);
   }
+  for (const l of area.links ?? []) for (const i of l.cells) mark(area, taken, i % area.w, Math.floor(i / area.w), 1);
   for (let i = 0; i < taken.length; i++) if (area.tiles[i] === Tile.Breakable) mark(area, taken, i % area.w, Math.floor(i / area.w), 1);
   for (const room of area.rooms) {
     if (!fights.has(room.beat) && !(room.seal && fights === FIGHTS)) continue;

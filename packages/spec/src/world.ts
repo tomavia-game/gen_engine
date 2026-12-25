@@ -1,5 +1,5 @@
 import type { ScarChange, ScarKind } from "./living";
-import type { Site, SiteClock } from "./signature";
+import type { Site, SiteClock, StuffLink } from "./signature";
 
 export interface Vec2 {
   x: number;
@@ -115,6 +115,7 @@ export interface Area {
   parent?: string;
   phase?: number[];
   stuff?: number[];
+  links?: StuffLink[];
   sites?: Site[];
   scars?: Record<string, ScarChange>;
   scarred?: ScarKind[];
