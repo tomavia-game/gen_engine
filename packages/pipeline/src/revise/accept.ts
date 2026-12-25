@@ -1,6 +1,7 @@
 import { bossInSentence, placeInSentence, plural, type GameSpec, type Issue, type RevisionArea, type VerifyReport } from "@gen/spec";
 import { evaluateChecklist } from "@gen/verify";
 import { blocking, classify, regionOf, verdict } from "../stages/fixes";
+import { engineFault } from "../stages/engine-fault";
 import { openVerdict } from "../stages/open-ladder";
 import type { RepairResult } from "../stages/repair";
 
@@ -82,6 +83,7 @@ function broken(before: GameSpec, written: GameSpec, after: GameSpec): string[] 
 }
 
 function why(after: GameSpec, report: VerifyReport): { text: string; hint?: string } {
+  if (engineFault(report)) return { text: "our own test player stopped working, which is a fault of ours", hint: "Try the same request again later." };
   if (after.open) {
     const ov = openVerdict(after, report);
     const q = after.quests.find((x) => x.id === ov.unproven[0]);

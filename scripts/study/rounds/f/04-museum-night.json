@@ -1,0 +1,21 @@
+{
+ "order": 4,
+ "slug": "museum-night",
+ "kind": "regional, top view, stealth heist, no fighting, a choice that changes the ending, balanced",
+ "prompt": "A stealth heist at night in a grand museum. I am a retired thief stealing back a painting that was taken from my family. Sneak past guards with torches, cameras and laser beams, find key cards, open the vault, and get out through the roof. I never fight anyone. At the end I choose to keep the painting or give it to the public.",
+ "answers": {
+  "view": "top",
+  "structure": "stages",
+  "combat": "none",
+  "progression": "story",
+  "narrative": "rich",
+  "length": "standard",
+  "difficulty": "standard",
+  "tone": "mysterious"
+ },
+ "controls": {
+  "preset": "wasd"
+ },
+ "revisions": [],
+ "round": "f"
+}

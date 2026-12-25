@@ -1,5 +1,6 @@
 import type { GameSpec } from "./spec";
 import type { BuiltWorld } from "./world";
+import type { FeelFx, FeelView } from "./feel";
 
 export const TICK_HZ = 60;
 export const DT = 1 / TICK_HZ;
@@ -105,6 +106,15 @@ export interface Telegraph {
   t: number;
 }
 
+export interface GuardSight {
+  dir: number;
+  half: number;
+  range: number;
+  near: number;
+  alert: boolean;
+  rays: number[];
+}
+
 export interface EntityView {
   id: number;
   kind: EntityKind;
@@ -130,6 +140,7 @@ export interface EntityView {
   light: number;
   say?: string;
   level?: number;
+  sight?: GuardSight;
 }
 
 export interface ObjectiveTarget {
@@ -153,11 +164,13 @@ export interface QuestView {
   timeLeft?: number;
   fails?: string[];
   instruction: string;
+  brief?: string;
   target: ObjectiveTarget | null;
 }
 
 export interface GuideView {
   instruction: string;
+  brief?: string;
   reason: string;
   target: ObjectiveTarget | null;
   how?: string;
@@ -234,6 +247,7 @@ export interface SimState {
   open?: OpenView;
   deathText?: string;
   deathTitle?: string;
+  feel?: FeelView;
 }
 
 export interface ClockView {
@@ -548,7 +562,8 @@ export type SimEvent =
   | { t: "property"; property: string; state: "bought" | "income"; n: number }
   | { t: "busted"; cost: number }
   | { t: "sell"; item: string; n: number; money: number }
-  | { t: "lesson"; about: string; state: "show" | "done" };
+  | { t: "lesson"; about: string; state: "show" | "done" }
+  | { t: "feel"; fx: FeelFx; id: number; x: number; y: number; n?: number };
 
 export interface SimOptions {
   spec: GameSpec;

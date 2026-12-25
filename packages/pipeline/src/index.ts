@@ -31,3 +31,5 @@ export { buildReferenceCard, referenceCheck, buildPack, queryOf, similarity, clo
 export { rebalanceBundle, reverify, atCurrentSim, SIM_CHANGES, type ReverifyOptions, RebalanceError, BIAS_PREFIX, type ReverifyResult, sameBalance, sameHuman, type RebalanceOptions, type RebalanceResult, type RebalanceCode } from "./rebalance";
 export { verifyKeeping } from "./keep";
 export { mendDecidingChoices } from "./compile/deciding";
+export { mendFinalFate } from "./compile/fates";
+export * as variantSets from "./variants/set";

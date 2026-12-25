@@ -20,6 +20,7 @@ export function slotName(spec: GameSpec, key: string): string | undefined {
     case "item": return byId(spec.items);
     case "weapon": return byId(spec.weapons);
     case "object": return byId(spec.objects);
+    case "landmark": return byId(spec.regions.flatMap((r) => r.landmarks));
     case "vehicle": return byId(openTables(spec).vehicles);
     case "ped": return byId(openTables(spec).peds);
     case "block": return byId(openTables(spec).blocks);

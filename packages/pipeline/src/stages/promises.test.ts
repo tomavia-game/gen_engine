@@ -90,6 +90,18 @@ describe("no fighting (sky-shepherd-02, -03)", () => {
     expect(errs).toEqual([]);
   });
 
+  it("a region that is full of beats keeps room for the challenge that replaces its boss", () => {
+    const game = JSON.parse(readFileSync(new URL("../../smoke-results/text-before/a_rowing_adventure_across_foggy_islands_to_reach.json", import.meta.url), "utf8"));
+    const before = parseSpec(game.spec);
+    expect(before.regions[0]!.beats).toHaveLength(16);
+    const { spec } = peaceFix(true).apply(before);
+    const beats = spec.regions[0]!.beats;
+    expect(beats.length).toBeLessThanOrEqual(16);
+    expect(beats.some((b) => b.beat === "hazards")).toBe(true);
+    for (const b of before.regions[0]!.beats) if (b.beat === "treasure") expect(beats).toContainEqual(b);
+    expect(fightsIn(spec)).toEqual([]);
+  });
+
   it("a combat: none sheet answer is a promise even when the brief wrote none", () => {
     const s = clone(FIXTURES.top_lanternfox!);
     const r = peaceFix(true).apply(s);
@@ -360,3 +372,16 @@ describe("a promised step that changed kind is told as kept in another form (iss
   });
 });
 
+describe("a promise about a number of waves (#329)", () => {
+  const heart = (n: number): GameSpec => {
+    const s = parseSpec(JSON.parse(readFileSync(new URL("../../../../docs/study/2026-12-23/bundles/white-cell.json", import.meta.url), "utf8")).spec);
+    s.brief.checklist.find((c) => c.check === "has_waves")!.n = n;
+    return s;
+  };
+  it("Heart Guard's ten waves keep the promise of ten: no line for the creator", () => {
+    expect(promiseNotes(heart(10), heart(10)).filter((l) => /wave/.test(l))).toEqual([]);
+  });
+  it("a promise of eleven is told with the number the game has", () => {
+    expect(promiseNotes(heart(11), heart(11))).toContain('You asked for "Germs pour in as waves that grow bigger, and you must survive 10 of them"; the game has 10 waves of enemies.');
+  });
+});

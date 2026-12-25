@@ -1,13 +1,14 @@
-import { Tile, type Area, type BeatRef } from "@gen/spec";
+import { GEN_OWN_GATES, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
-import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
+import { flagSetSomewhere, gateReady, gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { abilitiesAt } from "../plan";
 import { connector, keyNook, type ChunkCtx } from "./chunks";
 import { FILLERS, SIDE_CHUNKS, pickChunk } from "./table";
 import { decorateSide, finishSide, landmarkSetPiece } from "./finish";
 import { fillSideEnemies } from "./fill";
+import type { ExitPlan } from "../plan";
 import { SideKit } from "./kit";
 import { Lin } from "./lin";
 import { abilityObstacle } from "./obstacles";
@@ -18,7 +19,7 @@ const MAX_W = 266;
 
 type Step =
   | { t: "beat"; beat: BeatRef; index: number }
-  | { t: "nook"; index: number; item?: string; flag?: string }
+  | { t: "nook"; index: number; paidIndex?: number; item?: string; flag?: string }
   | { t: "extra"; kind: "landmark" | "npc" | "door" | "objects"; hosts: HostSet; ref?: string; index: number }
   | { t: "filler"; index: number };
 
@@ -65,7 +66,7 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   for (const [index, dp] of doorPlans) if (dp.nook) {
     const di = steps.findIndex((s) => s.t === "beat" && s.index === index);
     const at = Math.max(Math.min(1, di), di - 1);
-    steps.splice(at, 0, { t: "nook", index, ...dp.nook });
+    steps.splice(at, 0, { t: "nook", index, paidIndex: steps[at]?.index, ...dp.nook });
   }
   const want = Math.max(0, Math.round({ S: 2, M: 3, L: 5 }[region.size] + Math.max(0, 7 - beats.length) * 0.5) - fillerCut);
   const calmStep = (s: Step | undefined) => !s || s.t !== "beat" || !TENSE.has(s.beat.beat);
@@ -92,13 +93,30 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   L.run(4);
 
   const placedDoors: GateSpec[] = [];
+  const ownGates = (spec.meta.gen ?? 1) >= GEN_OWN_GATES;
+  const forward = plan.exits.filter((e) => !e.back);
+  const exitDoors: { gate: GateSpec; ref: string }[] = [];
+  const besidePath = (gate: GateSpec, ref: string | undefined, index: number, hasNook: boolean): "exit" | "room" | undefined => {
+    if (!ownGates) return undefined;
+    if (forward.length > 1 && forward.some((e) => sameGate(gateSpec(e.gate), gate)) && !(ref && exitDoors.some((d) => sameGate(d.gate, gate)))) return "exit";
+    return hasNook || opensOnTheWay(ctx, gate, index) ? undefined : "room";
+  };
+  const setAside = (c: ChunkCtx, where: "exit" | "room", gate: GateSpec, ref: string | undefined) => {
+    const hosted = c.hosts.landmarks.length + c.hosts.npcs.length + c.hosts.objects.length > 0;
+    if (where === "exit" && ref) exitDoors.push({ gate, ref });
+    if (hosted) SIDE_CHUNKS.landmark![0]!(c);
+    if (where === "room") {
+      const room = raisedRoom(L, gate, ref, 3);
+      kit.chest(room.x + 1.5, room.y, kit.content.secretItem());
+    }
+  };
   let prevTense = false;
   let budgetHit = false;
   const used = new Set<unknown>();
   for (const s of steps) {
     if (L.x > MAX_W - 60) { budgetHit = true; if (s.t === "filler") continue; }
     if (L.x > MAX_W * 2 - 90) break;
-    L.setAbilities(abilitiesAt(spec, plan, s.index));
+    L.setAbilities(abilitiesAt(spec, plan, s.index, s.t === "nook" ? s.paidIndex : undefined));
     const hosts: HostSet = s.t === "beat" ? hostPlan.byBeat[s.index]! : s.t === "extra" ? s.hosts : { landmarks: [], npcs: [], objects: [] };
     const c: ChunkCtx = {
       L,
@@ -111,6 +129,8 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
     connector(L, prevTense);
     if (s.t === "beat") {
       const dp = doorPlans.get(s.index);
+      const aside = dp && besidePath(dp.gate, dp.doorRef, s.index, !!dp.nook);
+      if (dp && aside) { setAside(c, aside, dp.gate, dp.doorRef); prevTense = false; continue; }
       if (dp) { c.doorGate = dp.gate; c.doorRef = dp.doorRef; placedDoors.push(dp.gate); }
       const variants = SIDE_CHUNKS[s.beat.beat] ?? SIDE_CHUNKS.platforming!;
       { const v = pickChunk(variants, used, L.abilities, rng); used.add(v); if (process.env.WG_TRACE) console.log("beat", s.beat.beat, v.name, L.x); v(c); }
@@ -127,6 +147,8 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
       const o = spec.objects.find((x) => x.id === s.ref);
       c.doorGate = o?.gate ? { kind: o.gate.kind, ref: o.gate.ref, n: o.gate.n } : undefined;
       c.doorRef = s.ref;
+      const aside = c.doorGate && besidePath(c.doorGate, s.ref, s.index, false);
+      if (c.doorGate && aside) { setAside(c, aside, c.doorGate, s.ref); prevTense = false; continue; }
       if (c.doorGate) placedDoors.push(c.doorGate);
       SIDE_CHUNKS.key_door![0]!(c);
       prevTense = false;
@@ -138,9 +160,40 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
 
   L.setAbilities(abilitiesAt(spec, plan, region.beats.length));
   connector(L, prevTense);
-  const forward = plan.exits.filter((e) => !e.back);
-  for (const e of forward) {
-    if (e.gate?.kind === "ability") {
+  const hall = L.x - 0.5;
+  const hallY = L.gy;
+  const last = ownGates ? lastExits(forward) : forward;
+  const takeDoor = (g: GateSpec | undefined) => {
+    const k = exitDoors.findIndex((d) => sameGate(d.gate, g));
+    return k < 0 ? undefined : exitDoors.splice(k, 1)[0]!.ref;
+  };
+  for (const e of forward.filter((x) => !last.includes(x)).sort((p, q) => Number(!!p.gate) - Number(!!q.gate))) {
+    const g = gateSpec(e.gate);
+    const ref = takeDoor(g);
+    L.run(3);
+    const foot = L.x - 0.5;
+    if (g && ref) {
+      const room = raisedRoom(L, g, ref, 3);
+      b.exit(e.to, { x: room.x + 2, y: room.y - 3, w: 1, h: 3 }, exitGateFor(e.gate));
+      b.anchor(`to:${e.to}`, room.porch, room.y);
+      b.decoKey(`objtype:door:${region.biome}`, room.x + 2.5, room.y, "back");
+    } else {
+      const passed = placedDoors.some((p) => sameGate(p, g));
+      doorwayExit(L, e, L.x + 2, passed ? exitGateFor(e.gate) : g);
+      L.run(5);
+    }
+    if (plan.incoming.includes(e.to) && !b.anchors[`from:${e.to}`]) b.anchor(`from:${e.to}`, foot, L.gy);
+  }
+  for (const e of last) {
+    const ref = ownGates ? takeDoor(gateSpec(e.gate)) : undefined;
+    if (ref) {
+      L.run(3);
+      const d = L.gatehouse(2);
+      kit.door(d + 0.5, L.gy, gateSpec(e.gate), {}, ref);
+      placedDoors.push(gateSpec(e.gate)!);
+      b.waypoint(d + 0.5, L.gy);
+      L.run(3);
+    } else if (e.gate?.kind === "ability") {
       L.run(3);
       if (!abilityObstacle(L, e.gate.ref, false)) {
         const d = L.gatehouse(2);
@@ -157,18 +210,14 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
     }
   }
   const x0 = L.x;
-  L.run(6 + Math.max(0, forward.length - 1) * 5);
+  L.run(6 + Math.max(0, last.length - 1) * 5);
   L.wp();
-  const step = Math.max(1, Math.min(2, L.rise));
-  forward.forEach((e, k) => {
-    const last = k === forward.length - 1;
-    const ex = last ? L.x - 1 : x0 + 3 + k * 5;
-    const fy = last ? L.gy : L.gy - step;
-    if (!last) kit.platform(ex - 1, fy, 3);
-    b.exit(e.to, { x: ex, y: fy - 4, w: 1, h: 4 }, exitGateFor(e.gate));
-    b.anchor(`to:${e.to}`, ex - 1 + 0.5, fy);
-    if (!last) b.decoKey(`objtype:door:${region.biome}`, ex + 0.5, fy, "back");
+  last.forEach((e, k) => {
+    if (k < last.length - 1) { doorwayExit(L, e, x0 + 3 + k * 5, exitGateFor(e.gate)); return; }
+    b.exit(e.to, { x: L.x - 1, y: L.gy - 4, w: 1, h: 4 }, exitGateFor(e.gate));
+    b.anchor(`to:${e.to}`, L.x - 1.5, L.gy);
   });
+  if (ownGates && last.some((e) => e.gate)) for (const from of plan.incoming) if (!b.anchors[`from:${from}`] && (forward.length > 1 || forward[0]!.to !== from)) b.anchor(`from:${from}`, hall, hallY);
   for (const from of plan.incoming) if (!b.anchors[`from:${from}`]) b.anchor(`from:${from}`, L.x - 3.5, L.gy);
   if (!forward.length) b.anchor("goal", L.x - 3.5, L.gy);
   b.waypoint(L.x - 1.5, L.gy);
@@ -186,6 +235,56 @@ export function exitGateFor(g: Parameters<typeof gateSpec>[0]): GateSpec | undef
   return g && g.kind !== "key" ? gateSpec(g) : undefined;
 }
 
+function lastExits(forward: ExitPlan[]): ExitPlan[] {
+  const twin = forward.find((e) => e.gate?.kind === "key" && forward.some((o) => o !== e && sameGate(gateSpec(o.gate), gateSpec(e.gate))));
+  if (twin) return forward.filter((e) => sameGate(gateSpec(e.gate), gateSpec(twin.gate)));
+  return forward.length ? [forward.find((e) => !e.gate) ?? forward[forward.length - 1]!] : [];
+}
+
+function doorwayExit(L: Lin, e: ExitPlan, x: number, gate: GateSpec | undefined) {
+  const { kit, b } = L;
+  const y = L.gy - Math.max(1, Math.min(2, L.rise));
+  kit.platform(x - 1, y, 3);
+  b.exit(e.to, { x, y: y - 4, w: 1, h: 4 }, gate);
+  b.anchor(`to:${e.to}`, x - 0.5, y);
+  b.decoKey(`objtype:door:${b.biome}`, x + 0.5, y, "back");
+}
+
+function opensOnTheWay(ctx: LayoutCtx, gate: GateSpec, index: number): boolean {
+  const { spec, plan, world } = ctx;
+  const beats = plan.region.beats;
+  const end = beats.findIndex((x) => x.beat === "exit" || x.beat === "boss");
+  const passed = (at: string) => index >= (end > 0 ? end : beats.length) || beats.some((x, i) => i < index && x.beat === "landmark" && x.ref === at);
+  const earlier = (region: string) => (world.regions.get(region)?.order ?? 99) < plan.order;
+  if (gate.kind === "flag") {
+    const sources = spec.objects.filter((o) => o.flag === gate.ref);
+    return sources.length ? sources.some((o) => earlier(o.region) || (o.region === plan.region.id && passed(o.at))) : flagSetSomewhere(spec, gate.ref);
+  }
+  if (gateReady(ctx, gate, index)) return true;
+  return gate.kind === "key" && spec.objects.some((o) => o.region === plan.region.id && o.item === gate.ref && o.type !== "door" && passed(o.at));
+}
+
+function raisedRoom(L: Lin, gate: GateSpec, ref: string | undefined, inner: number): { x: number; y: number; porch: number } {
+  const { kit } = L;
+  const lift = Math.floor(L.j.H + 1.6) + 1;
+  const rise = Math.min(3, L.rise);
+  L.run(2);
+  for (let up = rise; up < lift; up += rise) {
+    kit.platform(L.x, L.gy - up, 3);
+    L.run(3);
+  }
+  const y = L.gy - lift;
+  kit.platform(L.x, y, 6);
+  L.run(6);
+  const d = L.x;
+  kit.block(d, y, inner + 2, 1);
+  kit.block(d, y - 4, inner + 2, 1);
+  kit.block(d + inner + 1, y - 4, 1, 4);
+  kit.door(d + 0.5, y, gate, {}, ref);
+  L.run(inner + 4);
+  return { x: d + 1, y, porch: d - 0.5 };
+}
+
 function leverNook(c: ChunkCtx, flag: string) {
   const { L } = c;
   L.run(3);
@@ -201,7 +300,10 @@ function leverNook(c: ChunkCtx, flag: string) {
 
 function hostAt(kit: SideKit, hosts: HostSet, x: number, gy: number) {
   const offsets = [0, -3.5, 3.5, -6, 6, -8, 8];
-  placeHosts(kit.b, kit.spec, hosts, { x, y: gy }, (i) => {
+  const own = (ox: number) => (kit.ownSpots ? kit.nearestOwn(ox, groundAround(kit, x, gy)) : undefined);
+  placeHosts(kit.b, kit.spec, hosts, (!hosts.landmarks.length && own(x)) || { x, y: gy }, (i) => {
+    const spot = own(x + offsets[i % offsets.length]!);
+    if (spot) return spot;
     for (let k = i; k < offsets.length + i; k++) {
       const ox = x + offsets[k % offsets.length]!;
       if (kit.standable(Math.floor(ox), gy)) return { x: ox, y: gy };
@@ -209,4 +311,20 @@ function hostAt(kit: SideKit, hosts: HostSet, x: number, gy: number) {
     return { x: x + i * 0.8, y: gy };
   }, (id, lx, ly) => landmarkSetPiece(kit, id, lx, ly));
   if (hosts.npcs.length) kit.safe.push({ x, y: gy, r: 6 });
+}
+
+function groundAround(kit: SideKit, x: number, gy: number): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  const door = (cx: number, y: number) => kit.b.spawns.some((s) => !!s.props?.h && Math.abs(s.x - cx) < 1 && Math.abs(s.y - y) < 3);
+  for (const dir of [-1, 1]) {
+    let y = gy;
+    for (let k = dir < 0 ? 0 : 1; k <= 14; k++) {
+      const cx = Math.floor(x) + dir * k;
+      const next = [0, -1, 1, -2, 2].map((d) => y + d).find((t) => kit.standable(cx, t) && kit.b.get(cx, t) === Tile.Solid);
+      if (next === undefined || door(cx + 0.5, next)) break;
+      y = next;
+      out.push({ x: cx + 0.5, y });
+    }
+  }
+  return out;
 }

@@ -1,7 +1,8 @@
 import type { Entity } from "../entity";
 import { Team } from "../entity";
 import type { Game } from "../game";
-import { lockedText } from "../guide/hints";
+import { SIM_PICKUP_GATE, type GameSpec } from "@gen/spec";
+import { lockedText, takeText } from "../guide/hints";
 
 export interface GateSpec {
   kind: string;
@@ -34,7 +35,7 @@ export const GATE_IMPLS: Record<string, GateImpl> = {
     open: (g, _gate, at) => {
       const room = at ? g.roomOf(at.x, g.side ? at.y - 0.1 : at.y) : g.d.state.roomId;
       for (const e of g.d.state.entities as Entity[]) {
-        if (!e.alive || e.team !== Team.Hostile || (e.kind !== "enemy" && e.kind !== "boss")) continue;
+        if (!e.alive || e.team !== Team.Hostile || (e.kind !== "enemy" && e.kind !== "boss") || e.ai.sentBy) continue;
         if (room ? e.room === room : at && Math.abs(e.x - at.x) < 12 && Math.abs(e.y - at.y) < 9) return false;
       }
       return true;
@@ -54,6 +55,12 @@ export function gateOpen(g: Game, gate: GateSpec | undefined | null, at?: Entity
 
 export function gateConsume(g: Game, gate: GateSpec | undefined | null): void {
   if (gate) GATE_IMPLS[gate.kind]?.consume?.(g, gate);
+}
+
+export const pickupsGated = (spec: GameSpec): boolean => (spec.meta.sim ?? 1) >= SIM_PICKUP_GATE;
+
+export function pickupNeed(g: Game, gate: GateSpec, item: string): string {
+  return takeText(g, gate, item);
 }
 
 export function gateNeed(g: Game, gate: GateSpec, subject = "This way"): string {

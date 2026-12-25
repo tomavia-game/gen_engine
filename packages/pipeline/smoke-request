@@ -7,3 +7,16 @@
 # @out savant-b
 # @env MODEL_PRESET=savant
 # a small top-down game about a lighthouse keeper's cat who relights three lamps
+
+# 2026-12-24, study round F: the four games the live site's browser check kept from being made there, and the two
+# whose builds failed on 2026-12-23, on the branch that holds the round's fixes. No images. Comment the lines out
+# again in the commit that records the results.
+@branch claude/amazing-volta-w138a6
+@concurrency 1
+@out round-f
+# [bundle white-cell] [review] [answers view=top structure=arena combat=hands_free progression=level_ups narrative=light length=quick difficulty=standard tone=intense] I am a white blood cell defending a human heart. Viruses and bacteria pour in from the veins in waves that grow bigger. My antibodies fire by themselves while I move and dodge, and I choose one of three upgrades each time I level up. Survive ten waves and beat the giant Fever Virus.
+# [bundle rooftop-post] [review] [answers view=side structure=stages combat=none progression=abilities narrative=light length=quick difficulty=tough tone=playful] A parkour game across the rooftops of a sunny seaside city. I am a bike messenger whose bike was stolen, so I run: sprint, wall jump, slide and swing over gaps to deliver five letters before the post office closes. No fighting. I learn a new move on each street, and the last delivery is the clock tower.
+# [bundle derelict-nine] [review] [answers view=side structure=connected combat=ranged progression=abilities narrative=some length=long difficulty=standard tone=spooky] Science-fiction horror on a dead space station. I am the engineer sent to find out why it went silent. One connected station seen from the side: explore dark decks with a torch and a plasma cutter, find a jetpack, magnet boots and access cards that open old doors, read crew logs, and destroy the thing in the reactor core.
+# [bundle engine-nine] [review] [answers structure=open_world camera=chase size=M difficulty=standard tone=heroic features=interiors,bystanders,side_jobs] An open-world city where I am a firefighter. Drive the fire engine to emergencies, put out burning buildings, carry people out before the roof falls, chase an arsonist across the city, and earn money for better gear and a faster truck. In the last mission the harbour refinery is on fire and the arsonist is inside.
+# [bundle palm-castaway] [review] [answers structure=open_world camera=first size=M difficulty=standard tone=heroic features=hunger,animals,fishing,secrets] I wash up alone on a tropical island after a shipwreck. A survival open world: gather wood, stone and coconuts, craft an axe, a spear and a fire, build a shelter before night, hunt boar and fish in the lagoon, explore a jungle temple and a volcano, and build a raft to sail home.
+# [bundle savanna-lens] [review] [answers structure=open_world camera=chase size=M difficulty=relaxed combat=none tone=cozy features=animals,bystanders,secrets] A peaceful open world on an African savanna with no weapons. I am a wildlife photographer with an old jeep. Drive between the waterhole, the acacia forest and the red cliffs, find and photograph lions, elephants, giraffes and rare birds, help the rangers, camp at night, and win the magazine cover with a picture of the white rhino.

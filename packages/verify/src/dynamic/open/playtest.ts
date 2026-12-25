@@ -1,4 +1,4 @@
-import { Flag, WANTED, type BuiltWorld, type GameSpec, type Issue, type PlaytestResult, type Sim } from "@gen/spec";
+import { Flag, SIM_ACTIVATE_FRESH, WANTED, type BuiltWorld, type GameSpec, type Issue, type PlaytestResult, type Sim } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { MissionPlan, MissionStart } from "../../open/plan";
 import { missionPlan } from "../../open/plan";
@@ -414,6 +414,10 @@ export function shortRaceIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
   return out;
 }
 
+function wonUnplayed(spec: GameSpec, q: GameSpec["quests"][number], k: number): boolean {
+  return q.mission?.kind === "finale" && k === q.stages.length - 1 && (spec.meta.sim ?? 1) >= SIM_ACTIVATE_FRESH;
+}
+
 export function unplayedIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
   const seen = new Map<string, { qi: number; k: number; seeds: number[] }>();
   for (const r of runs) {
@@ -435,7 +439,8 @@ export function unplayedIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
     const o = st.objective;
     out.push(issue("playtest.open_stage_unplayed", `quests[${qi}].stages[${k}]`,
       `Mission "${q.title}" (${q.id}), stage ${k + 1} "${st.text}" (${o.type}${o.ref ? ` ${o.ref}` : ""}) passed in the moment it began (seed ${seeds.join(", ")}): the player never plays it.`,
-      "Drop the stage, or ask for something the player has not done yet: a talk that is not to the mission's own giver right after taking it, a place the mission has not just been at, a pursuit that is on when the stage begins."));
+      "Drop the stage, or ask for something the player has not done yet: a talk that is not to the mission's own giver right after taking it, a place the mission has not just been at, a pursuit that is on when the stage begins.",
+      wonUnplayed(spec, q, k) ? "error" : undefined));
   }
   return out;
 }

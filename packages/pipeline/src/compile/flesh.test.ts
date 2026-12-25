@@ -244,12 +244,14 @@ describe("mission stages that use the new objectives", () => {
     mission(a, "m3_runner").stages.push(stage("buy", "Quay Loft"));
     mission(a, "m4_witness").stages.splice(1, 0, stage("tail", "captain_marrow", "pier_four"));
     mission(a, "m2_hot_cargo").stages.push(stage("discover", "", "", 40));
+    mission(a, "m5_relays").stages.push(stage("discover", "", "", 40));
     mission(a, "a_courier_rounds").stages.push(stage("job", "", "", 2));
     const { spec } = compile(a);
     const q = (id: string) => spec.quests.find((x) => x.id === id)!;
     expect(q("m3_runner").stages.at(-1)!.objective).toMatchObject({ type: "buy", ref: spec.properties![0]!.id, n: 1 });
     expect(q("m4_witness").stages[1]!.objective).toMatchObject({ type: "tail", ref: "captain_marrow", to: "pier_four" });
-    const disc = q("m2_hot_cargo").stages.at(-1)!.objective;
+    expect(q("m2_hot_cargo").stages.map((s) => s.objective.type)).not.toContain("discover");
+    const disc = q("m5_relays").stages.at(-1)!.objective;
     expect(disc.type).toBe("discover");
     expect(disc.n).toBeLessThan(40);
     expect(q("a_courier_rounds").stages.at(-1)!.objective).toMatchObject({ type: "job", n: 2 });

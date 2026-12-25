@@ -1,4 +1,4 @@
-import { BALANCE_WINDOW, HUMAN_STEER, type BuiltWorld, type GameSpec, type Injection, type Issue } from "@gen/spec";
+import { BALANCE_WINDOW, HAZARD_EASE, HUMAN_STEER, type BuiltWorld, type GameSpec, type Injection, type Issue } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
 import { Bot, type PlaytestRun } from "./bot";
@@ -7,6 +7,7 @@ import { WorldKnowledge } from "./knowledge";
 import { playthrough, runIssues } from "./playtest";
 import { dyn, issue, stageBudget, timed, worldFor } from "./shared";
 import { humanOn } from "./human/on";
+import { easeHazards, enemyCost, hazardFalls, hazardWords } from "./hurt";
 import { because, keepOf, refOf, type KeepState } from "./keep";
 
 export interface BalanceTargets {
@@ -119,34 +120,43 @@ function miss(m: FightSample, t: BalanceTargets): number {
 
 export function balanceRegions(spec: GameSpec, run: PlaytestRun, t = TARGETS, why?: Map<string, string>): Record<string, number> {
   const out: Record<string, number> = {};
+  const costly = new Set<string>();
+  const ease = (ids: Iterable<string>, mul: number, said: string) => {
+    for (const id of ids) {
+      const k = `${id}.damage`;
+      if (why && mul < 1 && !why.has(k)) why.set(k, said);
+      out[k] = out[k] === undefined ? mul : Math.min(out[k]!, mul);
+    }
+  };
+  const times = (n: number) => `${n} ${n === 1 ? "time" : "times"}`;
   for (const [id, r] of Object.entries(run.regions)) {
     const reg = spec.regions.find((x) => x.id === id);
-    if (!reg || !reg.enemies.length) continue;
-    let mul = 1;
+    if (!reg) continue;
+    const onHazards = hazardFalls(r);
+    const eased = easeHazards(spec, (r.hurt?.falls ?? []).filter((f) => !f.fight).length, onHazards, 1);
+    if (eased < 1) ease(["hazard"], eased, `the playtest bot fell in ${reg.name} (${hazardWords(onHazards)}) at the stored numbers`);
+    if (!reg.enemies.length) continue;
+    const mix = reg.enemies.map((e) => e.enemy);
     if (reg.boss) {
       const f = run.result.bossFights[reg.boss];
       const rooms = Math.max(0, r.deaths - (f ? (f.won ? f.attempts - 1 : f.attempts) : 0));
-      if (rooms > 0) mul = clamp(1 / (1 + rooms), 0.35, 0.9);
-      if (mul === 1) continue;
+      const cost = enemyCost(r, mix, { rooms: true });
+      const falls = Math.min(rooms, cost.falls);
+      if (falls === 0) continue;
       const summons = new Set((spec.bosses.find((b) => b.id === reg.boss)?.phases ?? []).flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean));
-      for (const e of reg.enemies) {
-        if (summons.has(e.enemy)) continue;
-        const k = `${e.enemy}.damage`;
-        if (why && !why.has(k)) why.set(k, `the playtest bot fell ${rooms} ${rooms === 1 ? "time" : "times"} in ${reg.name} before its boss fight at the stored numbers`);
-        out[k] = out[k] === undefined ? mul : Math.min(out[k]!, mul);
-      }
+      ease([...cost.fell].filter((e) => !summons.has(e)), clamp(1 / (1 + falls), 0.35, 0.9), `the playtest bot fell ${times(falls)} to enemies in ${reg.name} before its boss fight at the stored numbers`);
       continue;
     }
-    const share = r.damage / Math.max(1, r.maxHp);
-    if (r.deaths > 0 || share > t.regionMaxShare) mul = clamp(t.regionMaxShare / Math.max(share, t.regionMaxShare * (1 + r.deaths)), 0.35, 0.9);
-    else if (share < t.regionMinShare && r.seconds > 20) mul = 1.25;
-    if (mul === 1) continue;
-    for (const e of reg.enemies) {
-      const k = `${e.enemy}.damage`;
-      if (why && mul < 1 && !why.has(k)) why.set(k, `the playtest bot ${r.deaths > 0 ? `fell ${r.deaths} ${r.deaths === 1 ? "time" : "times"}` : `lost ${Math.round(share * 100)}% of its health`} in ${reg.name} at the stored numbers`);
-      out[k] = out[k] === undefined ? mul : Math.min(out[k]!, mul);
-    }
+    const total = r.damage / Math.max(1, r.maxHp);
+    const cost = enemyCost(r, mix);
+    const share = cost.damage / Math.max(1, r.maxHp);
+    if (r.deaths > 0 || total > t.regionMaxShare) for (const e of mix) costly.add(`${e}.damage`);
+    if (cost.falls > 0 || share > t.regionMaxShare) {
+      const mul = clamp(t.regionMaxShare / Math.max(share, t.regionMaxShare * (1 + cost.falls)), 0.35, 0.9);
+      ease(share > t.regionMaxShare ? cost.hurt : cost.fell, mul, `the playtest bot ${cost.falls > 0 ? `fell ${times(cost.falls)} to enemies` : `lost ${Math.round(share * 100)}% of its health to enemies`} in ${reg.name} at the stored numbers`);
+    } else if (r.deaths === 0 && total < t.regionMinShare && r.seconds > 20) ease(mix, 1.25, "");
   }
+  for (const k of costly) if (out[k]! > 1) delete out[k];
   for (const k of Object.keys(out)) out[k] = r2(out[k]!);
   return out;
 }
@@ -162,7 +172,7 @@ function keptRegions(spec: GameSpec, run: PlaytestRun, t: BalanceTargets, keep: 
     }
     if (mul >= 1) continue;
     const was = keep.start[k] ?? 1;
-    const next = r2(Math.min(was, Math.max(0.35, was * mul)));
+    const next = r2(Math.min(was, Math.max(k === HAZARD_EASE.key ? HAZARD_EASE.floor : 0.35, was * mul)));
     if (next === was) continue;
     out[k] = next;
     because(keep, [k], why.get(k) ?? "a region asked for it to be eased");
@@ -289,10 +299,9 @@ export function stepBack(spec: GameSpec, lost: PlaytestRun, start: Record<string
     run = confirm();
     if (run.result.outcome === "won") return { run, note: `The mid-skill bot lost after ${by} made the game harder, though it won it as played; ${steps.join("; ")} and won again.` };
   }
-  const all = movedKeys(start, balance);
-  restore(all);
-  steps.push(`set ${say(all)} back`);
-  return { note: `The mid-skill bot did not finish with the numbers of ${by}, though it won the game as played; ${steps.join("; ")}: the game ships at the numbers it was won with.` };
+  const kept = movedKeys(start, balance);
+  const back = steps.length ? `${steps.join("; ")}` : "nothing was made harder, so nothing is taken back";
+  return { note: `The mid-skill bot did not finish with the numbers of ${by}, though it won the game as played at harder ones; ${back}${kept.length ? `. What was made easier stays: ${kept.map((k) => `${k} x${balance[k] ?? 1}`).join(", ")}` : ""}.` };
 }
 
 export const balanceStage: VerifyStage = {

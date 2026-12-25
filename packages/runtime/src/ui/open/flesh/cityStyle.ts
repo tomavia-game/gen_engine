@@ -14,6 +14,7 @@ export const CITY_CSS = `
 .gx-city-short{margin:0;color:var(--gx-ink-dim);font-size:.9em}
 .gx-city-tally{display:flex;align-items:center;gap:.8em;font-size:.88em;color:var(--gx-ink-dim)}
 .gx-city-tally>span{display:inline-flex;align-items:center;gap:.25em}
+.gx-city-tally .gx-img,.gx-city-tally .gx-icon{width:1.2em;height:1.2em}
 .gx-city-stop{margin-left:auto;min-height:2em;padding:.2em .8em}
 .gx-city-go{align-self:flex-start}
 .gx-city-prompt.is-owned .gx-city-k{color:var(--gx-good)}

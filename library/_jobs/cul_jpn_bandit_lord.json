@@ -1,0 +1,110 @@
+{
+ "job": "cul_jpn_bandit_lord",
+ "group": "cul_jpn_foes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_jpn_bandit_lord",
+   "kind": "boss",
+   "name": "Katana Bandit Lord",
+   "tags": [
+    "katana",
+    "bandit",
+    "lord",
+    "boss",
+    "japan",
+    "japanese",
+    "samurai",
+    "armour",
+    "beard",
+    "cloak",
+    "dash combo",
+    "sweep melee",
+    "charge",
+    "teleport strike",
+    "red"
+   ],
+   "desc": "A boss, a tall man bandit lord of old Japan with a grey beard and a topknot, black lacquered plate armour with a red maple leaf crest on the chest, a long worn dark cloak and a long curved katana held in his right hand; suits dash_combo, sweep_melee, charge, teleport_strike attack patterns.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain"
+   ],
+   "file": "boss/bos_jpn_bandit_lord.webp",
+   "w": 1939,
+   "h": 975,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 511,
+      "h": 500,
+      "px": 228,
+      "py": 500
+     }
+    ],
+    "tell": [
+     {
+      "x": 513,
+      "y": 8,
+      "w": 567,
+      "h": 492,
+      "px": 323,
+      "py": 492
+     }
+    ],
+    "attack": [
+     {
+      "x": 1082,
+      "y": 51,
+      "w": 857,
+      "h": 449,
+      "px": 274,
+      "py": 449
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 502,
+      "w": 545,
+      "h": 473,
+      "px": 271,
+      "py": 473
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.83,
+   "colors": [
+    "#372a26",
+    "#58433b",
+    "#984538",
+    "#a66949",
+    "#796358"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "melee",
+    "dash_combo",
+    "sweep_melee",
+    "charge",
+    "teleport_strike",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_bandit_lord#0",
+    "batch": "cul_jpn_foes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:04:20.735Z"
+}

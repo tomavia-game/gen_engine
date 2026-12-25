@@ -30,15 +30,17 @@ export interface LoadOptions {
 export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pipeline">, env: Record<string, string | undefined>, opts: LoadOptions = {}): Promise<ReferenceCard[]> {
   const { storage, pipeline } = deps;
   const { stats } = opts;
-  const [stored, published] = await Promise.all([storage.listReferences(), storage.listPublishedGames(REFERENCE_GAMES_SCAN)]);
+  const [stored, listed] = await Promise.all([storage.listReferences(), storage.listPublishedGames(REFERENCE_GAMES_SCAN)]);
+  const published = listed.filter((g) => !g.variant);
   const live = new Set(published.map((g) => g.id));
   const cards: ReferenceCard[] = [];
   let checks = 0;
   for (const card of stored) {
     if (live.has(card.gameId)) cards.push(card);
-    else if (published.length >= REFERENCE_GAMES_SCAN && checks < ORPHAN_CHECKS) {
+    else if (listed.length >= REFERENCE_GAMES_SCAN && checks < ORPHAN_CHECKS) {
       checks++;
-      if ((await storage.getGame(card.gameId))?.published) cards.push(card);
+      const game = await storage.getGame(card.gameId);
+      if (game?.published && !game.variant) cards.push(card);
     }
   }
   const have = new Set(stored.map((c) => c.gameId));

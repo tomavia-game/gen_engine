@@ -3,7 +3,7 @@ import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
 import { Glyph } from "../Glyph";
 import { UI_ATTR } from "../../input/dom";
-import { goalText } from "../objectives";
+import { useDirector } from "../screenText";
 import { TitleBackdrop, TitleScreen } from "../screens/TitleIntro";
 import { OwIcon } from "./icons";
 import { injectOpenStyles } from "./styles";
@@ -27,7 +27,7 @@ function ContinueMenu({ active, save }: { active: boolean; save: { label: string
   const [ask, setAsk] = useState(false);
   const [failed, setFailed] = useState(false);
   const sent = useRef(false);
-  const goal = goalText(spec);
+  const goal = useDirector().opening().goal;
   const cont = () => {
     if (sent.current) return;
     sound("ui_select");

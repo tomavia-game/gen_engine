@@ -1,5 +1,5 @@
 import { cache } from "react";
-import type { GameRecord } from "@gen/spec";
+import type { GameRecord, VariantSetView } from "@gen/spec";
 import { handleApi } from "./apiHandler";
 
 const origin = () => (process.env.API_ORIGIN ?? "").replace(/\/+$/, "");
@@ -23,7 +23,7 @@ export const getGameRecord = cache(async (id: string): Promise<GameRecord | null
 
 export async function listPublished(limit = 24, before?: number): Promise<{ games: GameRecord[]; next?: number; error?: string }> {
   try {
-    const res = await call(`/api/games?limit=${limit}${before ? `&before=${before}` : ""}`);
+    const res = await call(`/api/games?limit=${limit}&variants=0${before ? `&before=${before}` : ""}`);
     if (!res.ok) return { games: [], error: `status ${res.status}` };
     const body = (await res.json()) as { games?: GameRecord[]; next?: number };
     return { games: body.games ?? [], ...(typeof body.next === "number" ? { next: body.next } : {}) };
@@ -31,6 +31,17 @@ export async function listPublished(limit = 24, before?: number): Promise<{ game
     return { games: [], error: String(err) };
   }
 }
+
+export const listVariantSets = cache(async (): Promise<{ sets: VariantSetView[]; error?: string }> => {
+  try {
+    const res = await call("/api/variants");
+    if (!res.ok) return { sets: [], error: `status ${res.status}` };
+    const body = (await res.json()) as { sets?: VariantSetView[] };
+    return { sets: body.sets ?? [] };
+  } catch (err) {
+    return { sets: [], error: String(err) };
+  }
+});
 
 export async function fetchAsset(url: string): Promise<{ bytes: ArrayBuffer; type: string } | null> {
   try {

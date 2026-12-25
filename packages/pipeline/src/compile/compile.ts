@@ -1,8 +1,11 @@
+import { settleCollectedAgain } from "./open/again";
+import { settleDistrictClears } from "./open/clears";
+import { settleNights } from "./open/nights";
 import {
   ABILITIES, BEATS, BOSS_MOVEMENT, BOSS_PATTERNS, ELEMENTS, EMOTES, ITEM_KINDS, LIGHTING, MUSIC_MOODS, SFX_KITS, TREATMENTS,
   UI_THEMES, UPGRADE_STATS, WEAPON_KINDS, WEATHER, ENEMY_ARCHETYPES, LAYOUTS, OBJECTIVES, available, parseSpec,
   type Behavior, type Boss, type BossAttack, type ChecklistItem, type Dialogue, type DialogueNode, type Enemy, type GameSpec,
-  type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
+  type HudSpec, type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
 } from "@gen/spec";
 import { settleBoughtVehicles } from "./open/bought";
 import { settleGivingAltars } from "./open/altars";
@@ -10,7 +13,7 @@ import { settleRunsDry } from "./open/rundry";
 import { settleSealedTeleports } from "./open/sealed-teleport";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
-import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
+import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, type FeelSpec, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
 import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
@@ -23,6 +26,7 @@ import { breakStageCycles, carryShopHeals, closeSandbox, closeSurvival, tierPric
 import { settleAmmo } from "./open/ammo";
 import { dropRouteToGiver, settleHeldCollects, splitSiblingActivates } from "./open/sense";
 import { settleMetStages } from "./open/met";
+import { settleNewPlaces } from "./open/newplaces";
 import { settleItemNames, settlePlaceNames } from "./open/names";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
 import { alignToolLadder } from "./open/tiers";
@@ -36,28 +40,47 @@ import { newTables, normActions, normConds, normGate, normObjective, normTrigger
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
-import { settleGenVersion } from "./gen";
+import { settleGenVersion, settleOpenGenVersion } from "./gen";
+import { joinChoiceFlags, settleBossChoice } from "./bosschoice";
+import { settleHud } from "./hud";
 import { attachOrphans, dropHollowChoices, sourceNeededItems } from "./orphans";
 import { guardPylons } from "./guard";
 import { oneBossPerArena } from "./bossarena";
 import { settleNamedLand } from "./placebiome";
 import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
 import { settleSimVersion } from "./sim";
+import { settleFeel } from "./feel";
+import { settleTextStyle } from "./text";
+import type { TextStyle } from "@gen/spec";
 import { offerUpgradeAfterRooms } from "./rooms";
 import { dropDoubleTakes } from "./handovers";
+import { settleGifts } from "./gifts";
 import { buildAccusation } from "./accusation";
 import { adoptAccusation } from "./adopt";
 import { questionBeforeAccusing } from "./questioning";
-import { calmPeace } from "../stages/calm";
+import { calmPeace, dropUnplaced } from "../stages/calm";
+import { followStart, servedGiverRepeats } from "./repeats";
 import { promisesPeace } from "@gen/verify/peace";
+import { settleWaveRewards } from "./wave-rewards";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
+import { countLine } from "./counts";
+import { gateFinale } from "./finale";
 import { buildClueShowing } from "./clues";
 import { honestRescues } from "./rescue";
-import { stripBannerNames } from "./banners";
+import { clipBanner, stripBannerNames } from "./banners";
+import { placeFacts } from "./facts";
+import { MAKE_STATION, settleMaking } from "./making";
+import { ANIMAL_CHECK, MAKE_CHECK, READ_CHECK } from "@gen/verify";
+import { placeReadings, readableKinds } from "./reading";
+import { objectiveBySay } from "./open/stagewords";
+import { settleAnimals } from "./open/animals";
 import { decideChoices } from "./deciding";
-import { settleEndingChoices } from "./open/endings";
+import { endEveryOption } from "./fates";
+import { settleChoiceAfterWin } from "./winchoice";
+import { fittingOpenings, openingsLine } from "./openings";
+import { settleEndingChoices, settleForcedEndings } from "./open/endings";
 import { settleChoiceEffects } from "./open/choicefx";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
@@ -74,7 +97,7 @@ import { settleKeySources } from "./open/keysource";
 import { settleSources } from "./open/sources";
 import { regionOrder, solve } from "./solver";
 import { SHOP_MAX_OPEN } from "./open/closure";
-import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, inOpenMode, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
+import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
 
 export interface Authoring {
   seed: number;
@@ -88,6 +111,9 @@ export interface Authoring {
   elements?: boolean;
   sim?: number;
   runs?: number;
+  feel?: FeelSpec | null;
+  hud?: HudSpec | null;
+  text?: TextStyle | null;
 }
 
 export interface CompileResult {
@@ -105,7 +131,7 @@ const MAX_BEATS = 16;
 
 export const AUTHORED_STAGES_MAX = 8;
 
-export const OPEN_CAPS = { quests: 24, dialogues: 28, npcs: 16, items: 40, objects: 40, starts: 6 } as const;
+export const OPEN_CAPS = { quests: 24, dialogues: 28, npcs: 16, items: 40, objects: 40, starts: 40 } as const;
 
 export function compile(a: Authoring): CompileResult {
   const oc = openContext(a.open, a.axes);
@@ -202,6 +228,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       desc: "",
     };
   });
+  const reads = oc ? "" : str(list(brief.checklist).find((c) => c.check === READ_CHECK)?.ref);
+  if (reads) readableKinds(items, reads, fix);
   const itemById = new Map(items.map((i) => [i.id, i]));
   const addItem = (base: string, name: string, kind: Item["kind"], ref: string, tags: string): string => {
     const id = t.item.add(base, name);
@@ -497,13 +525,13 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   rawQuests.forEach((q, i) => {
     const stages = list(q.stages)
       .map((s) => {
-        const objective = normObjective(s.objective, ctx);
+        const objective = normObjective(oc && q.mission ? objectiveBySay(s, ctx, objects, regions, q, fix) : s.objective, ctx);
         if (!objective) return null;
         const stage = { text: clip(s.text || defaultStageText(objective, ctx), 80), objective, then: normActions(s.then, ctx, 6, { winText }) };
         return oc && q.mission ? { ...stage, ...stageExtras(s, objective, ctx, winText) } : stage;
       })
       .filter((s): s is NonNullable<typeof s> => !!s)
-      .slice(0, AUTHORED_STAGES_MAX);
+      .filter(((n) => (s) => s.objective.to === MAKE_STATION || n++ < AUTHORED_STAGES_MAX)(0));
     if (!stages.length) return fix(`quest ${questIds[i]}: no stage had a valid objective; dropped`);
     quests.push({
       id: questIds[i]!, title: clip(q.title || titleCase(questIds[i]!), 50), desc: clip(q.desc, 200), main: bool(q.main), auto: bool(q.auto),
@@ -516,7 +544,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const dialogues: Dialogue[] = [];
   const writtenFor = new Map<string, string>();
   rawDialogues.forEach((d, i) => {
-    const dlg = normDialogue(d, dialogueIds[i]!, ctx, winText);
+    const dlg = normDialogue(d, dialogueIds[i]!, ctx, winText, quests, npcs);
     if (!dlg) return fix(`dialogue ${dialogueIds[i]}: no usable nodes; dropped`);
     const owner = t.npc.resolve(d.npc) || t.npc.resolve(dlg.nodes.find((x) => t.npc.has(x.who))?.who);
     dialogues.push(dlg);
@@ -565,14 +593,16 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     fix(`npc ${npc.id}: no dialogue arrived; added a one-line greeting`);
   }
 
+  ctx.makes = list(brief.checklist).some((c) => c.check === MAKE_CHECK);
   const rules: Rule[] = [];
   const ruleIds = new Set<string>();
+  const teaches = list(brief.checklist).some((c) => c.check === "fact_per_region");
   for (const r of list(sk.rules).slice(0, 24)) {
     const trig = normTrigger(r.on, r.ref, r.n, ctx);
     if (!trig) continue;
     const doActs = normActions(r.do, ctx, 6, { winText });
     if (!doActs.length) continue;
-    const id = uniqueSlug(slug(r.id, `rule_${rules.length + 1}`), ruleIds);
+    const id = uniqueSlug(slug(teaches || reads ? str(r.id).replace(teaches && reads ? /^(?:fact|read)_/i : teaches ? /^fact_/i : /^read_/i, "rule_") : r.id, `rule_${rules.length + 1}`), ruleIds);
     const conds = normConds(r.if, ctx);
     for (const c of conds) {
       if (c.test === "flag" && c.op === "is" && !(trig.on === "flag_set" && trig.ref === c.ref) && doActs.some((x) => x.do === "set_flag" && x.ref === c.ref)) {
@@ -750,8 +780,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     sealPromised(regions, start, quests, npcs, fix);
     fixSeals(regions, start, items, quests, fix, { layout: open.layout, vehicles });
     settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix, animalGives(c, ctx, items));
-    settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
-    settleGivingAltars({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, rules, dialogues }, fix, animalGives(c, ctx, items));
+    settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, rules }, home, fix, animalGives(c, ctx, items, true));
+    settleGivingAltars({ items, player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, rules, dialogues }, fix, animalGives(c, ctx, items));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
     settleBoughtVehicles({ items, npcs, quests }, fix);
@@ -770,6 +800,11 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (story) open.story = story;
     if (story?.endings.length) settleEndingChoices({ quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleEndingChoices>[0], fix);
     settleChoiceEffects({ quests, npcs, dialogues, rules, objects }, fix);
+    if (story?.endings.length) {
+      const shape = { quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleForcedEndings>[0];
+      settleForcedEndings(shape, fix);
+      rules.splice(0, rules.length, ...shape.rules);
+    }
     buildBarks(narr.barks, ctx, npcs, quests, fix, open.story?.acts.length ?? 0);
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
@@ -879,28 +914,35 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
 
-  {
-    const waveGifts = new Set(rules.filter((r) => r.on === "wave_cleared").flatMap((r) => r.do).filter((x) => x.do === "give_item" && x.ref).map((x) => x.ref));
-    if (!oc && waveGifts.size) for (const r of regions) {
-      const before = r.beats.length;
-      r.beats = r.beats.filter((b) => !(b.beat === "treasure" && waveGifts.has(b.ref)));
-      if (r.beats.length < before) fix(`region ${r.id}: ${before - r.beats.length} treasure of wave rewards removed; a wave_cleared rule gives them`);
-    }
-  }
+  if (!oc) settleWaveRewards(draftSpec(), fix);
 
   {
     const renewable = (item: string) => !!ow && (ow.blocks.some((b) => b.abundance > 0 && b.drops.some((d) => d.item === item)) || ow.recipes.some((r) => r.item === item));
     const need = new Map<string, number>();
+    const handed = new Map<string, number>();
     const want = (item: string, n: number) => item && need.set(item, Math.max(need.get(item) ?? 0, n));
+    const acts = [...rules.flatMap((r) => r.do), ...quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => [...s.then, ...(s.begin ?? [])])]), ...dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)]))];
+    const written = (item: string, beats: readonly string[]) => player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0)
+      + regions.reduce((s, r) => s + r.beats.filter((b) => beats.includes(b.beat) && b.ref === item).length, 0)
+      + objects.filter((o) => o.item === item && ["chest", "pickup", "breakable"].includes(o.type)).length
+      + acts.filter((x) => (x.do === "give_item" || x.do === "spawn_item") && x.ref === item).reduce((s, x) => s + Math.max(1, x.n), 0);
+    const kept = (item: string, n: number) => n <= MAX_REQUIRED_COPIES || renewable(item) || written(item, ["treasure", "secret"]) >= n;
     for (const q of quests) for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") {
-      if (st.objective.n > MAX_REQUIRED_COPIES && !renewable(st.objective.ref)) (fix(`quest ${q.id}: needed ${st.objective.n} ${st.objective.ref}; lowered to ${MAX_REQUIRED_COPIES}`), (st.objective.n = MAX_REQUIRED_COPIES));
+      if (!kept(st.objective.ref, st.objective.n)) {
+        fix(`quest ${q.id}: needed ${st.objective.n} ${st.objective.ref}; lowered to ${MAX_REQUIRED_COPIES}`);
+        fix(countLine(q.title, st.objective.n, MAX_REQUIRED_COPIES, items.find((i) => i.id === st.objective.ref)?.name ?? st.objective.ref));
+        st.objective.n = MAX_REQUIRED_COPIES;
+      }
       want(st.objective.ref, st.objective.n);
+      if (!ow && a.sim === undefined && st.objective.type === "deliver") {
+        handed.set(st.objective.ref, (handed.get(st.objective.ref) ?? 0) + st.objective.n);
+        want(st.objective.ref, handed.get(st.objective.ref)!);
+      }
     }
     for (const g of [...regions.flatMap((r) => r.connections), ...objects].map((x) => x.gate)) if (g?.kind === "items") {
-      if (g.n > MAX_REQUIRED_COPIES) (fix(`items gate on ${g.ref} lowered from ${g.n} to ${MAX_REQUIRED_COPIES}`), (g.n = MAX_REQUIRED_COPIES));
+      if (!kept(g.ref, g.n)) (fix(`items gate on ${g.ref} lowered from ${g.n} to ${MAX_REQUIRED_COPIES}`), (g.n = MAX_REQUIRED_COPIES));
       want(g.ref, g.n);
     }
-    const acts = [...rules.flatMap((r) => r.do), ...quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((s) => [...s.then, ...(s.begin ?? [])])]), ...dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)]))];
     for (const [item, n] of need) {
       const repeatable = npcs.some((x) => x.shop.some((s) => s.item === item)) || enemies.some((e) => e.drops.some((d) => d.item === item)) || bosses.some((b) => b.drops.some((d) => d.item === item)) || renewable(item);
       if (repeatable) continue;
@@ -908,10 +950,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
         b.beat = "treasure";
         fix(`region ${r.id}: secret ${item} is needed by a quest or a gate; now a treasure there, which the world places`);
       }
-      let have = player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0);
-      have += regions.reduce((s, r) => s + r.beats.filter((b) => b.beat === "treasure" && b.ref === item).length, 0);
-      have += objects.filter((o) => o.item === item && ["chest", "pickup", "breakable"].includes(o.type)).length;
-      have += acts.filter((x) => (x.do === "give_item" || x.do === "spawn_item") && x.ref === item).reduce((s, x) => s + Math.max(1, x.n), 0);
+      const have = written(item, ["treasure"]);
       if (have >= n) continue;
       const route = order.map((id) => regionById.get(id)!).filter((r, i, all) => i < all.length - 1 || all.length === 1);
       for (let k = 0; k < n - have; k++) {
@@ -1043,17 +1082,23 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settleBoatRides(spec as unknown as GameSpec, fix);
   if (ow) settleDistrictsBehind(spec as unknown as GameSpec, fix);
   if (ow) settleRides(spec as unknown as GameSpec, fix);
-  if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
+  if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix, !oc?.settings);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
+  if (ow) settleAnimals(spec as unknown as GameSpec, fix);
   if (ow) settleSources(spec as unknown as GameSpec, fix);
   if (ow) settleDistrictWaves(spec as unknown as GameSpec, fix);
   if (ow) (settleCompanionTiming(spec as unknown as GameSpec, fix), settleFactionMembers(spec as unknown as GameSpec, fix));
   if (ow) settleKeySources(spec as unknown as GameSpec, fix);
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   if (ow) settleHeldCollects(spec as unknown as GameSpec, fix);
+  if (ow) settleDistrictClears(spec as unknown as GameSpec, fix);
+  if (ow) settleCollectedAgain(spec as unknown as GameSpec, fix);
+  if (ow) settleNights(spec as unknown as GameSpec, fix);
+  if (ow) settleNewPlaces(spec as unknown as GameSpec, fix);
   if (ow) settleMetStages(spec as unknown as GameSpec, fix);
   if (ow) settlePlaceNames(spec as unknown as GameSpec, fix);
   if (ow) settleItemNames(spec as unknown as GameSpec, fix);
+  if (!ow) settleMaking(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
   if (!ow) settleUnspentCurrency(spec as unknown as GameSpec, fix);
   dropSpentAdvances(spec as unknown as GameSpec, fix);
@@ -1072,20 +1117,34 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow) buildClueShowing(spec as unknown as GameSpec, fix);
   if (!ow) honestRescues(spec as unknown as GameSpec, fix);
   stripBannerNames(spec as unknown as GameSpec, fix);
+  if (!ow) joinChoiceFlags(spec as unknown as GameSpec, fix);
+  if (!ow) settleBossChoice(spec as unknown as GameSpec, fix);
   if (!ow) attachOrphans(spec as unknown as GameSpec, fix);
   if (!ow) dropHollowChoices(spec as unknown as GameSpec, fix);
   if (!ow) adoptAccusation(spec as unknown as GameSpec, fix);
   if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
+  if (!ow) settleChoiceAfterWin(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
+  if (!ow) endEveryOption(spec as unknown as GameSpec, fix);
   if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   if (!ow) sourceNeededItems(spec as unknown as GameSpec, fix);
+  if (!ow && a.sim === undefined) settleGifts(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   if (rush) offerPowerAfterBosses(spec as unknown as GameSpec, regionOrder({ regions, start }), fix);
   if (!ow && (a.sim ?? SIM_VERSION) >= SIM_DEFEND) guardPylons(spec as unknown as GameSpec, fix);
-  if (!ow) settleGenVersion(spec as unknown as GameSpec);
+  (ow ? settleOpenGenVersion : settleGenVersion)(spec as unknown as GameSpec, a.sim === undefined);
   settleSimVersion(spec as unknown as GameSpec, a.sim);
+  settleTextStyle(spec as unknown as GameSpec, a.text, a.axes);
   if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
-  return { spec: parseSpec(spec), repairs: ctx.repairs };
+  if (!ow && a.sim === undefined) gateFinale(spec as unknown as GameSpec, fix);
+  placeFacts(spec as unknown as GameSpec, list(sk.facts).map((x) => ({ region: t.region.resolve(x.region), fact: str(x.fact) })), fix);
+  if (!ow) placeReadings(spec as unknown as GameSpec, list(sk.readings).map((x) => ({ item: t.item.resolve(x.item), texts: arr(x.texts).map(str) })), fix);
+  if (!ow) servedGiverRepeats(spec as unknown as GameSpec, fix);
+  settleHud(spec as unknown as GameSpec, { genre: a.axes.genre, mature: a.axes.mature, kit: a.axes.hud, stored: a.hud });
+  const built = parseSpec(spec);
+  if (!ow && promisesPeace(built)) dropUnplaced(built, fix);
+  settleFeel(built, a.feel, a.axes.handling);
+  return { spec: built, repairs: ctx.repairs };
 }
 
 export function upgradePercent(stat: string, amount: number): number {
@@ -1173,7 +1232,7 @@ function dedupeBy<T>(xs: T[], key: (x: T) => string): T[] {
 export function regionBanner(name: string, line: string): string {
   const l = line.replace(/\s+/g, " ").trim();
   if (!l || l.toLowerCase() === name.toLowerCase()) return name;
-  if (l.toLowerCase().startsWith(name.toLowerCase())) return clip(l, 80);
+  if (l.toLowerCase().startsWith(name.toLowerCase())) return clipBanner(name, l, 80);
   const full = `${name}: ${l}`;
   return full.length <= 80 ? full : name;
 }
@@ -1341,7 +1400,7 @@ function pageChoices(nodes: DialogueNode[], extra: Map<string, DialogueNode["cho
   }
 }
 
-function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue | null {
+function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string, quests: Quest[], npcs: Npc[]): Dialogue | null {
   const rawNodes = list(d.nodes).slice(0, 40);
   const ids: string[] = [];
   const alias = new Map<string, string>();
@@ -1378,7 +1437,9 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
     .map((s) => ({ node: alias.get(str(s.node)) ?? alias.get(slug(s.node, "")) ?? "", if: normConds(s.if, ctx) }))
     .filter((s) => s.node);
   const open = starts.find((s) => !s.if.length);
-  const kept = [...starts.filter((s) => s.if.length).slice(0, inOpenMode() ? OPEN_CAPS.starts : 4), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
+  const written = starts.filter((s) => s.if.length);
+  const fit = fittingOpenings(written.filter((s) => !followStart(s)), nodes, quests, OPEN_CAPS.starts);
+  const kept = [...written.filter((s) => fit.includes(s) || followStart(s)), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
   if (open && starts.indexOf(open) < starts.length - 1 && starts.some((s, i) => i > starts.indexOf(open) && s.if.length)) ctx.repairs.push(`dialogue ${id}: conditional starts moved ahead of the unconditional one`);
   const reach = new Set(kept.map((s) => s.node));
   for (const q = [...reach]; q.length; ) {
@@ -1392,6 +1453,9 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
     ctx.flagsSet.add(flag);
     ctx.repairs.push(`dialogue ${id}: first-meeting node ${nodes[0]!.id} was unreachable; it now opens the first conversation`);
   }
+  const unheard = [...new Set(written.map((s) => s.node))].filter((n) => !reach.has(n) && !kept.some((s) => s.node === n)).length;
+  const lost = unheard + Math.max(0, list(d.nodes).length - rawNodes.length);
+  if (lost) ctx.repairs.push(openingsLine(npcs.find((n) => n.id === owner)?.name ?? "A character", lost));
   return { id, starts: kept, nodes };
 }
 
@@ -1438,6 +1502,12 @@ function normCheck(c: Rec, ctx: Ctx, bosses: Boss[]): Omit<ChecklistItem, "id"> 
     case "min_quests":
     case "min_dialogue_nodes":
       n = Math.max(1, n);
+      break;
+    case MAKE_CHECK:
+    case "text_per_item":
+    case ANIMAL_CHECK:
+    case "fact_per_region":
+      ref = str(c.ref);
       break;
     default:
       break;

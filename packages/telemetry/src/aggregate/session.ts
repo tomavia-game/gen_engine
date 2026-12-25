@@ -5,6 +5,9 @@ export const SESSION_CAPS = {
   falls: 300,
   stuck: 80,
   help: 120,
+  fault: 40,
+  ui: 400,
+  cam: 100,
   mission: 200,
   restarts: 40,
   quits: 60,
@@ -151,6 +154,8 @@ export class SessionGuard {
           return upTo("quits", SESSION_CAPS.quits);
         case "resume":
           return upTo("resumes", get("quits"));
+        case "fault": case "ui": case "cam":
+          return upTo(e.e, SESSION_CAPS[e.e]);
       }
     };
     const ev: TelemetryEvent[] = [];

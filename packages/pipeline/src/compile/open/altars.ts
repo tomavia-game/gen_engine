@@ -1,6 +1,7 @@
-import type { Action, GameSpec } from "@gen/spec";
+import type { Action, GameSpec, Rule } from "@gen/spec";
+import { clip } from "../../util/text";
 
-type Spec = Pick<GameSpec, "player" | "npcs" | "quests" | "objects" | "enemies" | "bosses" | "regions"> & { recipes?: GameSpec["recipes"]; blocks?: GameSpec["blocks"]; rules?: GameSpec["rules"]; dialogues?: GameSpec["dialogues"] };
+type Spec = Partial<Pick<GameSpec, "items">> & Pick<GameSpec, "player" | "npcs" | "quests" | "objects" | "enemies" | "bosses" | "regions"> & { recipes?: GameSpec["recipes"]; blocks?: GameSpec["blocks"]; rules?: GameSpec["rules"]; dialogues?: GameSpec["dialogues"] };
 
 const GIVING = new Set(["chest", "pickup", "breakable"]);
 
@@ -28,7 +29,61 @@ export function handedOut(s: Spec): Set<string> {
   return out;
 }
 
+type WorldObject = GameSpec["objects"][number];
+
+const gives = (acts: readonly Action[], item: string) => acts.some((a) => a.do === "give_item" && a.ref === item);
+const words = (name: string) => name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+
+export const givingRule = (rules: readonly Rule[] | undefined, o: Pick<WorldObject, "id">, item: string): Rule | undefined =>
+  (rules ?? []).find((r) => r.on === "interact" && r.ref === o.id && gives(r.do, item));
+
+export function sharedTail(a: string, b: string): string {
+  const [x, y] = [words(a), words(b)];
+  let n = 0;
+  while (n < x.length && n < y.length && x[x.length - 1 - n] === y[y.length - 1 - n]) n++;
+  return x.slice(x.length - n).join(" ");
+}
+
+export function giveRuleFor(rules: Rule[], o: WorldObject, item: { id: string; name: string }): Rule {
+  let id = `use_${o.id}`;
+  for (let n = 2; rules.some((r) => r.id === id); n++) id = `use_${o.id}_${n}`;
+  const text = clip(`You got a ${item.name} at the ${o.name || "altar"}.`.replace(/\ba ([AEIOU])/, "an $1").replace("the The ", "the "), 120);
+  return {
+    id, on: "interact", ref: o.id, n: 0, if: [], once: true,
+    do: [{ do: "give_item", ref: item.id, n: 1, at: "", text: "" }, { do: "toast", ref: "", n: 0, at: "", text }],
+  };
+}
+
+function settleRuledGivers(s: Spec, fix: (m: string) => void): void {
+  const rules = s.rules;
+  if (!rules) return;
+  const delivered = (o: WorldObject) => s.quests.some((q) => q.stages.some((st) => st.objective.type === "deliver" && st.objective.to === o.id));
+  const altars = s.objects.filter((o) => o.type === "altar" && o.item && !delivered(o));
+  for (const lead of altars.filter((o) => givingRule(rules, o, o.item))) {
+    const id = lead.item;
+    if (!id) continue;
+    const item = s.items?.find((i) => i.id === id);
+    const alike = altars.filter((o) => {
+      if (o === lead || o.item !== id) return false;
+      if (givingRule(rules, o, id)) return true;
+      const tail = sharedTail(o.name, lead.name);
+      return !!tail && (tail.includes(" ") || ` ${words(item?.desc ?? "").join(" ")} `.includes(` ${tail} `));
+    });
+    for (const o of [lead, ...alike]) {
+      o.item = "";
+      const own = givingRule(rules, o, id);
+      if (own) own.if = own.if.filter((c) => !(o.flag && c.test === "flag" && c.ref === o.flag && c.op === "not"));
+      else rules.push(giveRuleFor(rules, o, item ?? { id, name: id.replace(/_/g, " ") }));
+      for (const q of s.quests) for (const st of q.stages) {
+        if (st.objective.type === "activate" && st.objective.ref === o.id && gives(st.then, id)) st.then = st.then.filter((a) => !(a.do === "give_item" && a.ref === id));
+      }
+      fix(`object ${o.id}: an altar that ${o === lead ? "its own rule makes a giver of" : `is one of the ${lead.name}'s kind, which gives`} ${id} took ${id} instead (an altar takes its item); it asks for nothing and gives one when used`);
+    }
+  }
+}
+
 export function settleGivingAltars(s: Spec, fix: (m: string) => void, also: readonly string[] = []): void {
+  settleRuledGivers(s, fix);
   const given = handedOut(s);
   for (const id of also) given.add(id);
   for (const o of s.objects) {

@@ -1,5 +1,6 @@
 import { OPEN_FAIR, PROPERTY, type Property } from "@gen/spec";
 import type { Game } from "../../game";
+import { listOf } from "../../guide/words";
 import { core, emitSave, openArea } from "../core";
 import { currency, giveMoney, money, takeMoney } from "../crime";
 import { tierOf } from "../missions/deps";
@@ -63,8 +64,8 @@ export function grantProperty(g: Game, p: Property, paid: number): void {
   }
   if (propertyHere(g)?.id === p.id) d.at = p.id;
   g.emit({ t: "property", property: p.id, state: "bought", n: paid });
-  const what = [p.safehouse ? "a safehouse: you can rest, heal and save here" : "", p.vehicle ? "a vehicle waits outside" : "", incomeOf(p) ? `it earns ${incomeOf(p)} a day, collected here` : ""].filter(Boolean);
-  g.emit({ t: "toast", text: `${p.name} is yours${what.length ? `: ${what.join("; ")}` : ""}.` });
+  const gives = [p.safehouse ? "a place to heal and save" : "", p.vehicle ? "a vehicle outside" : "", incomeOf(p) ? `${incomeOf(p)} a day` : ""].filter(Boolean);
+  g.emit({ t: "toast", text: `You bought ${p.name}.${gives.length ? ` It gives you ${listOf(gives)}.` : ""}` });
   g.signal("property_bought", p.id, 1);
   g.d.guideDirty = true;
 }
@@ -99,14 +100,14 @@ function visit(g: Game, p: Property): void {
     g.emit({ t: "property", property: p.id, state: "income", n: bank });
   }
   if (!p.safehouse) {
-    if (bank > 0) g.emit({ t: "toast", text: `Collected ${bank} from ${p.name}.` });
+    if (bank > 0) g.emit({ t: "toast", text: `You collected ${bank} from ${p.name}.` });
     return;
   }
   const pl = g.player;
   pl.hp = pl.maxHp;
   g.d.state.player.hp = pl.hp;
   emitSave(g);
-  g.emit({ t: "toast", text: bank > 0 ? `${p.name}: collected ${bank}, healed and saved.` : `${p.name}: healed and saved.` });
+  g.emit({ t: "toast", text: bank > 0 ? `${p.name}: you collected ${bank}, your health is full and the game is saved.` : `${p.name}: your health is full and the game is saved.` });
 }
 
 export function nearOwnedSafehouse(g: Game, x: number, y: number): boolean {

@@ -34,8 +34,8 @@ const DEFAULT = () => new Set<MechanicKind>(MECHANIC_REPAIR_ON);
 describe("the repair acts only for the detectors switched on", () => {
   it("by default exactly the detectors an independent reader found without a false hit or a bad repair may repair", () => {
     expect([...MECHANIC_REPAIR.kinds].sort()).toEqual([...MECHANIC_REPAIR_ON].sort());
-    expect(MECHANIC_REPAIR_ON).toEqual(expect.arrayContaining(["ability", "buy", "kill", "set", "dead", "absent"]));
-    for (const off of ["gift", "source", "guard", "enemy", "effect"]) expect(MECHANIC_REPAIR_ON).not.toContain(off);
+    expect(MECHANIC_REPAIR_ON).toEqual(expect.arrayContaining(["ability", "buy", "kill", "set", "dead", "absent", "enemy"]));
+    for (const off of ["gift", "source", "guard", "effect"]) expect(MECHANIC_REPAIR_ON).not.toContain(off);
   });
 
   it("by default the hits of every other detector stay warnings and their text is left alone, string by string", () => {
@@ -85,14 +85,15 @@ describe("the text pass keeps mechanic promises (#50), every detector switched o
     expect(enemies(before).length).toBeGreaterThan(0);
     expect(enemies(after).length).toBe(enemies(before).length);
     expect(s.regions[1]!.intro).toBe(was["regions[1].intro"]);
-    expect(before.length - after.length).toBe(1);
-    expect(before.find((h) => !after.some((a) => a.path === h.path && a.sentence === h.sentence))!.sentence).toMatch(/Snow Globes/);
+    const others = (hs: MechanicHit[]) => hs.filter((h) => h.kind !== "gate");
+    expect(others(before).length - others(after).length).toBe(1);
+    expect(others(before).find((h) => !after.some((a) => a.path === h.path && a.sentence === h.sentence))!.sentence).toMatch(/Snow Globes/);
   });
 
   it("rewrites from what the spec knows: the real source, and drops the sentence after a hand-over that spoke of it (logged)", () => {
     const { s: da, res } = pass("drowned-archive");
     expect(da.items.find((i) => i.id === "book_shield")!.desc).toBe("Lets you block Ink Shots. Find it in a chest in Upper Stacks.");
-    expect(da.items.find((i) => i.id === "vault_key")!.desc).toBe("Opens the Ink Warden's door in the Ink Vault. Find it in a chest in Ink Vault.");
+    expect(da.items.find((i) => i.id === "vault_key")!.desc).toBe("Find it in a chest in Ink Vault.");
     expect(da.dialogues[2]!.nodes[0]!.text).toBe("Thank you, Miss Ada! Now talk to Ivo at Ivo's Raft in the Drowned Stacks.");
     expect(res.rewrites).toContain(`dialogues[2].nodes[0].text: dropped "It blocks Ink Shots and opens the way down." with the sentence before it`);
     expect(da.dialogues[3]!.nodes[0]!.text).toMatch(/Take this Cork Vest so you can swim there\./);

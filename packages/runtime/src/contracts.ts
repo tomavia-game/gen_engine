@@ -1,5 +1,5 @@
 import type {
-  Area, BuiltWorld, CameraMode, ControlDevice, ControlIssue, ControlKind, ControlsSpec, GameSpec, InputFrame, ResolvedAssets, ResolvedControls,
+  Area, BuiltWorld, CameraMode, ControlDevice, ControlIssue, ControlKind, ControlsSpec, FeelStance, GameSpec, InputFrame, ResolvedAssets, ResolvedControls,
   SimEvent, SimState, UiCommand,
 } from "@gen/spec";
 
@@ -94,6 +94,14 @@ export interface TelemetryChoice {
   set(on: boolean): void;
 }
 
+export interface TelemetryStatus {
+  state: "sending" | "waiting" | "refused" | "stopped";
+  sent: number;
+  queued: number;
+  lost: number;
+  why?: string;
+}
+
 export interface CameraChoice {
   current(): CameraMode;
   modes(): CameraMode[];
@@ -115,6 +123,7 @@ export interface GamePlayerProps {
   assets: ResolvedAssets;
   balance?: Record<string, number>;
   seed?: number;
+  onStart?(): void;
   onEnd?(result: "won" | "lost", state: SimState): void;
   onShots?(shots: { label: string; blob: Blob }[]): void;
   className?: string;
@@ -123,5 +132,16 @@ export interface GamePlayerProps {
   renderer?: "auto" | "2d" | "3d";
   quality?: "low" | "high";
   onSaveControls?(controls: ControlsSpec): Promise<{ ok: boolean; message: string }>;
-  telemetry?: { endpoint: string; build?: string } | false;
+  telemetry?: { endpoint: string; build?: string; probe?: boolean; onStatus?: (s: TelemetryStatus) => void } | false;
+}
+
+export interface FeelCue {
+  stance: FeelStance;
+  sprint: boolean;
+  spread: number;
+  rest: number;
+  aim: number;
+  sights: boolean;
+  swap: number;
+  ready: boolean;
 }

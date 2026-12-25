@@ -9,5 +9,5 @@ export function deathScreenTitle(state: Pick<SimState, "deathTitle">): string {
 }
 
 export function timesDownText(deaths: number): string {
-  return deaths > 0 ? `Knocked down ${deaths} ${deaths === 1 ? "time" : "times"}` : "";
+  return deaths > 1 ? `You have been knocked down ${deaths} times.` : "";
 }

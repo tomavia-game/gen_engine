@@ -2,7 +2,8 @@ import { Tile, districtAt, type Area, type BuiltWorld, type GameSpec, type Spawn
 import { planWorld } from "../plan";
 import { demandOfSpec } from "../open/demand";
 import { doorCells } from "./top";
-import { progress, reachIssuesOf, staticIssuesOf, type CheckIssue, type CheckReport } from "./index";
+import { roomPeopleSeen } from "../open/interior";
+import { hiddenIssues, progress, reachIssuesOf, staticIssuesOf, type CheckIssue, type CheckReport } from "./index";
 
 export interface SupplyCount {
   item: string;
@@ -251,6 +252,7 @@ export function checkOpenWorldAll(spec: GameSpec, world: BuiltWorld): OpenCheckR
     const rp = plan.regions.get(a.id);
     if (rp) issues.push(...staticIssuesOf(spec, w2, a, rp));
     issues.push(...reachIssuesOf(spec, a, prog));
+    if (roomPeopleSeen(spec)) issues.push(...hiddenIssues(spec, a));
   }
   return { ...rep, ok: issues.length === 0, issues };
 }

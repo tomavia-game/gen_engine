@@ -407,6 +407,12 @@
   color: var(--brass-300);
   text-align: center;
 }
+.pollError p {
+  margin: 0;
+}
+.pollError button {
+  margin-top: 10px;
+}
 
 .notebook {
   grid-area: notes;

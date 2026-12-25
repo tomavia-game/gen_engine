@@ -162,20 +162,18 @@ describe("a single sample", () => {
     expect(ids(rankMetric([run("a", two(382)), run("b", two(290))], higher).ranked)).toEqual(["a", "b"]);
   });
 
-  it("holds on the committed results: whole games over the one game every line-up shipped are shown, not ranked", () => {
+  it("holds on the committed results: whole games are ranked over the games every line-up shipped, and never over one game", () => {
     const index = JSON.parse(readFileSync(path.resolve(__dirname, "../../../evals/index.json"), "utf8")) as { suites: { id: string; metrics: (RankMetric & { scope?: string })[] }[]; runs: (RankEntry & { suite: string })[] };
     const games = index.runs.filter((x) => x.suite === "games");
     const common = index.suites.find((x) => x.id === "games")!.metrics.filter((m) => m.scope === "common" && m.better !== "none");
     expect(common.length).toBeGreaterThan(5);
-    const onOne = common.filter((m) => games.some((g) => g.latest && g.summary[m.id]?.items === 1));
-    expect(onOne.map((m) => m.id)).toContain("common.worldComplexity");
-    for (const m of onOne) {
+    for (const m of common) {
       const r = rankMetric(games, m);
-      expect(r.ranked, m.id).toEqual([]);
-      expect(r.unranked.length, m.id).toBeGreaterThan(0);
+      for (const row of r.ranked) expect(row.stat.items, `${m.id} ${row.entry.id}`).toBeGreaterThan(1);
+      expect(new Set(r.ranked.map((row) => row.stat.itemsKey)).size, m.id).toBeLessThanOrEqual(1);
     }
     const cx = rankMetric(games, common.find((m) => m.id === "common.worldComplexity")!);
-    expect(cx.unranked.map((u) => u.reason)).toEqual([UNRANKED.single, UNRANKED.single]);
+    expect(cx.ranked.length).toBeGreaterThan(1);
   });
 });
 

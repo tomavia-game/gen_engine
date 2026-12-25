@@ -6,12 +6,13 @@ import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt } from "../assets/placeholders";
 import { animalArt } from "./open/flesh/wild";
 import type { AssetLibrary, Visual } from "../assets/library";
-import type { BiomeLook } from "../assets/biomes";
+import { objectKey, type BiomeLook } from "../assets/biomes";
 import { cardGeometry, makeBillboardMaterial, type CardUniforms, type SharedUniforms } from "./billboard";
 import type { Frame3, TexBridge } from "./textures";
 import type { BlobLayer } from "./blobs";
 import type { Fx3 } from "./fx";
 import type { Lighting } from "./lighting";
+import type { Sight3 } from "./sight";
 import type { Telegraphs3 } from "./telegraphs";
 import { fadeAlpha } from "./billboard";
 import { viewFacing } from "./facing";
@@ -46,9 +47,11 @@ export interface EntEnv {
   palette: Palette;
   look: BiomeLook;
   biome: string;
+  room: boolean;
   fx: Fx3;
   lights: Lighting;
   telegraphs: Telegraphs3;
+  sight: Sight3;
   blobs: BlobLayer;
   quality: "low" | "high";
   glowTex: THREE.Texture;
@@ -325,7 +328,7 @@ export class Entities3 {
       }
       case "object": {
         const type = this.objectType(e);
-        const key = lib.has(`object:${e.ref}`) ? `object:${e.ref}` : `objtype:${type}:${biome}`;
+        const key = objectKey(lib, this.env, e.ref, type);
         return { key, v: lib.visual(key, `ph:obj:${type}:${biome}`, () => objectArt(type, look, accent)) };
       }
       default:
@@ -588,6 +591,7 @@ export class Entities3 {
     if (e.kind === "player") this.drawGhost(g, f.tex, self ? 0 : a);
     this.drawBar(g, e, x, y, z + gz + hh, dt, fade > 0);
     this.drawMarker(g, e, x, y, z + gz + hh, fade > 0);
+    if (e.sight && e.anim !== "dead" && a > 0) env.sight.draw(e.sight, x, y, gz + 0.04);
     for (const tg of e.telegraphs) env.telegraphs.draw(tg, env.ground ? env.ground(tg.x, tg.y) + 0.03 : undefined);
   }
 

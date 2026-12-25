@@ -6,6 +6,7 @@ import { itemCount, itemName, itemOne, landmarkName } from "./names";
 import type { Plan, Planner, Spot } from "./plan";
 import { ITEM_SOURCES, GATE_GUIDES, ROUTE_GUIDES } from "./registry";
 import { rideWords } from "./ride";
+import { openReach, walked } from "./walk";
 import { capitalize, definite, indefinite, inPlace, plural, sentence } from "./words";
 
 export function blockIds(g: Game): readonly string[] {
@@ -42,7 +43,7 @@ function editsByCell(g: Game): Map<number, number> {
   return m;
 }
 
-export function nearestBlock(g: Game, ids: ReadonlySet<string>, x: number, y: number, radius = 64): { x: number; y: number; block: string } | null {
+export function nearestBlock(g: Game, ids: ReadonlySet<string>, x: number, y: number, radius = 64, ok?: (cell: number) => boolean): { x: number; y: number; block: string } | null {
   const a = g.area;
   const layer = a.open?.block;
   if (!layer || !ids.size) return null;
@@ -63,7 +64,7 @@ export function nearestBlock(g: Game, ids: ReadonlySet<string>, x: number, y: nu
       const b = edits.get(c) ?? layer[c]!;
       if (!b || !want.has(b)) continue;
       const d = (tx + 0.5 - x) ** 2 + (ty + 0.5 - y) ** 2;
-      if (d < bd) (bd = d), (best = c);
+      if (d < bd && (!ok || ok(c))) (bd = d), (best = c);
     }
   }
   for (const [c, b] of edits) {
@@ -71,10 +72,28 @@ export function nearestBlock(g: Game, ids: ReadonlySet<string>, x: number, y: nu
     const tx = c % a.w;
     const ty = Math.floor(c / a.w);
     const d = (tx + 0.5 - x) ** 2 + (ty + 0.5 - y) ** 2;
-    if (d < bd) (bd = d), (best = c);
+    if (d < bd && (!ok || ok(c))) (bd = d), (best = c);
   }
   if (best < 0) return null;
   return { x: (best % a.w) + 0.5, y: Math.floor(best / a.w) + 0.5, block: table[edits.get(best) ?? layer[best]!] ?? "" };
+}
+
+export function reachableBlock(g: Game, ids: ReadonlySet<string>, x: number, y: number): { x: number; y: number; block: string } | null {
+  if (!openReach(g)) return nearestBlock(g, ids, x, y);
+  const w = g.area.w;
+  const beside = (seen: Uint8Array) => (c: number) => !!(seen[c] || seen[c - w] || seen[c + w] || (c % w > 0 && seen[c - 1]) || (c % w < w - 1 && seen[c + 1]));
+  const find = (seen: Uint8Array) => nearestBlock(g, ids, x, y, 64, beside(seen)) ?? nearestBlock(g, ids, x, y, Infinity, beside(seen));
+  const hit = find(walked(g));
+  if (hit) return hit;
+  const table = blockIds(g);
+  const layer = g.area.open!.block;
+  const edits = editsByCell(g);
+  const soft = table.map((id) => {
+    const b = blockDef(g.spec, id);
+    return !!b && canMine(g, b);
+  });
+  const slot = table.filter((_, i) => soft[i]).join(",");
+  return (slot ? find(walked(g, slot, (c) => soft[edits.get(c) ?? layer[c]!] ?? false)) : null) ?? nearestBlock(g, ids, x, y);
 }
 
 const WALLS = new WeakMap<object, Map<number, number[][]>>();
@@ -204,7 +223,7 @@ function blockSpot(p: Planner, blocks: Block[]): Spot | null {
   const g = p.g;
   const ids = new Set(blocks.map((b) => b.id));
   if (g.area.open) {
-    const hit = nearestBlock(g, ids, c.px, c.py);
+    const hit = reachableBlock(g, ids, c.px, c.py);
     if (hit) {
       const b = blocks.find((x) => x.id === hit.block)!;
       return { area: c.area, x: hit.x, y: hit.y, label: indefinite(b.name) };
@@ -218,7 +237,8 @@ function blockSpot(p: Planner, blocks: Block[]): Spot | null {
     for (const d of a.open?.districts ?? []) {
       if (!regions.has(d.regionId)) continue;
       const dd = id === c.area ? (d.center.x - c.px) ** 2 + (d.center.y - c.py) ** 2 : 1e12;
-      if (dd < bd) (bd = dd), (best = { area: id, x: d.center.x, y: d.center.y, label: placeInSentence(d.name) });
+      const far = openReach(g) && shutOff(g, { area: c.area, x: c.px, y: c.py }, { area: id, x: d.center.x, y: d.center.y }) ? dd + 1e13 : dd;
+      if (far < bd) (bd = far), (best = { area: id, x: d.center.x, y: d.center.y, label: placeInSentence(d.name) });
     }
   }
   return best;
@@ -495,6 +515,29 @@ function blockingCrossing(g: Game, from: string, to: string): { gate: GateSpec; 
   if (!any) return null;
   for (const step of any) if (!crossingOpen(g, step.edge.gate, step.edge.to)) return { gate: step.edge.gate!, into: step.edge.to };
   return null;
+}
+
+interface At {
+  area: string;
+  x: number;
+  y: number;
+}
+
+function crossingBetween(g: Game, a: At, b: At): { gate: GateSpec; into: string } | null {
+  const from = districtOfSpot(g, a.area, a.x, a.y);
+  const to = districtOfSpot(g, b.area, b.x, b.y);
+  return from && to && from !== to ? blockingCrossing(g, from, to) : null;
+}
+
+export const shutOff = (g: Game, a: At, b: At): boolean => !!g.spec.open && !!crossingBetween(g, a, b);
+
+export function shutWords(p: Planner, s: Spot): string {
+  const g = p.g;
+  const block = crossingBetween(g, { area: p.c.area, x: p.c.px, y: p.c.py }, s);
+  if (!block) return "";
+  const place = placeInSentence(p.k.regionName(block.into));
+  const seal = block.gate.kind === "tool" ? sealOf(g.spec, block.gate) : undefined;
+  return seal ? sentence(`The way to ${place} is shut by ${definite(seal.name)}. You need ${toolPhrase(p, block.gate.ref, block.gate.n)} to break it`) : sentence(`The way to ${place} is still shut`);
 }
 
 function districtRoute(p: Planner, s: Spot): Plan | null | undefined {

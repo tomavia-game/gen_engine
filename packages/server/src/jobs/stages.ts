@@ -4,11 +4,11 @@ export const STAGE_LABELS: Record<StageId, string> = {
   intake: "Reading your idea",
   brief: "Designing the game",
   skeleton: "Planning the world",
-  fill: "Writing, casting and painting",
-  assets: "Choosing the art",
+  fill: "Writing the story and the levels",
+  assets: "Choosing the pictures",
   verify: "Playtesting",
   repair: "Fixing what the playtest found",
-  publish: "Packaging",
+  publish: "Saving the game",
 };
 
 export const STAGE_ORDER = Object.keys(STAGE_LABELS) as StageId[];
@@ -24,8 +24,8 @@ export function initialStages(intakeStatus: StageStatus["status"], intakeMs?: nu
 
 export const REVISION_STAGE_LABELS: Partial<Record<StageId, string>> = {
   intake: "Reading your change",
-  fill: "Rewriting",
-  assets: "Choosing the art",
+  fill: "Making the change",
+  assets: "Choosing the pictures",
   verify: "Playtesting the new version",
   repair: "Fixing what the playtest found",
   publish: "Publishing the new version",

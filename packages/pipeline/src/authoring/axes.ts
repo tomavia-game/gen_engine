@@ -1,8 +1,11 @@
 import {
-  GENRES, OPEN_LENGTH_MINUTES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
+  FEATURE_OPTIONS, GENRES, OPEN_LENGTH_MINUTES, ONBOARDING_AXES, axisById, defaultFeatures, designSheet, featuresFor, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
   type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
-import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, type CameraMode, type OnboardingQuestion, type OpenFeature, type View } from "@gen/spec";
+import {
+  ANY_FEEL_MODEL_IDS, CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, TEXT_VOICES, flatFeelView, isHudKit,
+  type AnyFeelModel, type CameraMode, type HudKitId, type OnboardingQuestion, type OpenFeature, type TextDensity, type TextVoice, type View,
+} from "@gen/spec";
 import type { IntakeOut } from "./intake";
 import { clamp, clip, num, slug, str } from "../util/text";
 import { preferenceLines } from "../prompts/preferences";
@@ -26,13 +29,20 @@ export interface Axes {
   references: { name: string; feel: string }[];
   implies: Implies;
   camera?: CameraMode;
+  handling?: AnyFeelModel;
   size?: "S" | "M" | "L";
   features?: OpenFeature[];
+  hud?: HudKitId;
   notes?: string;
   mature?: boolean;
   decided?: SheetId[];
   solitary?: boolean;
+  facts?: string;
+  makes?: string;
+  reads?: string;
+  animals?: string[];
   permadeath?: boolean;
+  text?: { voice?: TextVoice; density?: Exclude<TextDensity, "full"> };
 }
 
 export interface IntakeState {
@@ -71,7 +81,9 @@ export function choiceFromIntake(o: Partial<IntakeOut>): { known: Partial<AxisCh
 }
 
 export const OPEN_WORLD_WORDS = /\bopen[- ]?world\b|\bsandbox\b|\bfree[- ]?roam(ing)?\b/i;
-const CITY_WORDS = /\b(city|cities|cars?|driv(e|er|ing)|getaway|gangs?|police|cops?|sheriff|heists?|crime|criminal|cartel|smuggl\w+|mob|mafia|syndicate)\b/i;
+const CITY_WORDS = /\b(city|cities|cars?|getaway|gangs?|police|cops?|sheriff|heists?|crime|criminal|cartel|smuggl\w+|mob|mafia|syndicate)\b/i;
+const DRIVE_WORDS = /\bdriv(e|er|ing)\b/i;
+const WILDERNESS_WORDS = /\b(wildlife|safari|savannah?|national park|nature reserve|wilderness)\b/i;
 const SURVIVAL_WORDS = /\b(surviv\w+|craft\w*|mining|mine (ore|rock|stone|iron)|gather\w*|chop\w*|build (a|an|your|my) (shelter|camp|base|home|house|fort|cabin))\b/i;
 
 const SURVIVAL_DOES: readonly RegExp[] = [
@@ -105,7 +117,7 @@ export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoi
   const asked = OPEN_WORLD_WORDS.test(prompt) || !!named;
   const described = asked ? undefined : openFamilyFromWords(prompt);
   if (!asked && !described) return read;
-  const city = CITY_WORDS.test(prompt);
+  const city = CITY_WORDS.test(prompt) || (DRIVE_WORDS.test(prompt) && !WILDERNESS_WORDS.test(prompt));
   const genre = named ?? described ?? (city ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) ? "survival_sandbox" : "open_adventure");
   const set: Partial<AxisChoice> = {};
   for (const [axis, value] of [["structure", "open_world"], ["genre", genre], ["view", "top"]] as const) {
@@ -162,6 +174,13 @@ export function openOnlyWhenAsked(prompt: string, o: Partial<IntakeOut>, read: {
   }
   if (next.structure === "open_world") next.structure = axisById("structure").fallback;
   return { known, choice: next };
+}
+
+export function openKindOf(prompt: string, secondary: string, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
+  if (read.choice.structure !== "open_world" || isOpenGenre(read.choice.genre)) return read;
+  const words = namedSandbox(prompt) ?? openFamilyFromWords(prompt) ?? (CITY_WORDS.test(prompt) ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) || secondary === "survival_sandbox" ? "survival_sandbox" : "open_adventure");
+  if (!optionIds("genre").includes(words)) return read;
+  return { known: read.known.genre ? { ...read.known, genre: words } : read.known, choice: { ...read.choice, genre: words, view: "top" } };
 }
 
 function recipeView(genre: GenreId): View | undefined {
@@ -229,21 +248,27 @@ export function questionsFromIntake(o: Partial<IntakeOut>, known: Partial<AxisCh
 export interface SheetOptions {
   cameras?: readonly string[];
   features?: readonly string[];
+  animals?: boolean;
   offerOpen?: boolean;
 }
 
 export function sheetFromIntake(o: Partial<IntakeOut>, known: Partial<AxisChoice>, choice: AxisChoice, opts: SheetOptions = {}): { questions: OnboardingQuestion[]; questionAxis: Record<string, SheetId> } {
   const tailored = questionsFromIntake(o, known, choice);
   const upFront = Object.values(tailored.questionAxis);
-  const sheet = designSheet({ known, choice, secondaryGenre: str(o.secondaryGenre), upFront, cameras: opts.cameras, features: opts.features, ...(opts.offerOpen ? { offerOpen: true } : {}) });
+  const sheet = designSheet({ known, choice, secondaryGenre: str(o.secondaryGenre), upFront, cameras: opts.cameras, features: opts.features, ...(opts.offerOpen ? { offerOpen: true } : {}), ...(opts.animals ? { animals: true } : {}) });
   const questions: OnboardingQuestion[] = [];
   const questionAxis: Record<string, SheetId> = {};
   for (const s of sheet) {
     const mine = !s.advanced && s.id !== "difficulty" && !(opts.offerOpen && s.id === "genre") ? tailored.questions.find((q) => tailored.questionAxis[q.id] === s.id) : undefined;
-    questions.push(toQuestion(s, mine));
+    questions.push(toQuestion(s, mine && s.id === "genre" && isOpenGenre(s.default) && !opts.offerOpen ? openKinds(mine, s) : mine));
     questionAxis[s.id] = s.id;
   }
   return { questions, questionAxis };
+}
+
+function openKinds(mine: OnboardingQuestion, s: SheetQuestion): OnboardingQuestion | undefined {
+  const options = mine.options.filter((o) => s.options.some((x) => x.id === o.id));
+  return options.length > 1 && options.some((o) => o.id === s.default) ? { ...mine, options, default: s.default } : undefined;
 }
 
 function toQuestion(s: SheetQuestion, tailored: OnboardingQuestion | undefined): OnboardingQuestion {
@@ -295,6 +320,7 @@ export interface DesignChoices {
   features: OpenFeature[];
   notes: string;
   answers: PickedAnswer[];
+  dropped?: string[];
 }
 
 const SIZES = ["S", "M", "L"] as const;
@@ -316,17 +342,22 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   const choice = { ...state.choice };
   const picked: PickedAnswer[] = [];
   let camera: CameraMode | undefined;
+  let handling: AnyFeelModel | undefined;
   let size: DesignChoices["size"];
   let features: OpenFeature[] | undefined;
+  let hud: HudKitId | undefined;
+  let voice: TextVoice | undefined;
+  let words: "lean" | "bare" | undefined;
   let text = "";
   const given = new Set<string>();
+  const sent = new Set<string>();
   const decided = new Set<SheetId>(Object.keys(state.known ?? {}).filter((k) => state.known?.[k as AxisId]) as AxisId[]);
   for (const q of state.questions) {
     const target = state.questionAxis[q.id];
     if (!target) continue;
     const kind = q.kind ?? "one";
     const ans = answers[q.id];
-    if (typeof ans === "string" && (target === "camera" || target === "features") && ans !== q.default) given.add(target);
+    if (typeof ans === "string") (sent.add(target), ans !== q.default && given.add(target));
     if (kind === "text") {
       text = typeof ans === "string" ? ans : "";
       continue;
@@ -340,10 +371,26 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     }
     const opt = q.options.find((x) => x.id === ans) ?? q.options.find((x) => x.id === q.default);
     if (!opt) continue;
+    if (target === "voice" || target === "words") {
+      if (typeof ans !== "string" || ans !== opt.id || ans === q.default) continue;
+      if (target === "voice" && (TEXT_VOICES as readonly string[]).includes(opt.id)) voice = opt.id as TextVoice;
+      else if (target === "words" && (opt.id === "lean" || opt.id === "bare")) words = opt.id;
+      else continue;
+      decided.add(target);
+      picked.push({ question: q.text, kind: "one", picked: [{ label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] });
+      continue;
+    }
     if (isAxis(target)) choice[target] = opt.id;
     else if (target === "camera" && Object.hasOwn(CAMERA_MODES, opt.id)) camera = opt.id as CameraMode;
     else if (target === "size" && (SIZES as readonly string[]).includes(opt.id)) size = opt.id as DesignChoices["size"];
-    else continue;
+    else if (target === "handling") {
+      const model = ANY_FEEL_MODEL_IDS.find((m) => m === opt.id);
+      if (!model) continue;
+      handling = model;
+    } else {
+      if (target === "hud" && isHudKit(opt.id)) hud = opt.id;
+      continue;
+    }
     decided.add(target);
     picked.push(target === "difficulty" ? axisAnswer("difficulty", opt) : { question: q.text, kind: "one", picked: [{ label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] });
   }
@@ -357,15 +404,29 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   const family = sheetFamily(choice, base.secondaryGenre);
   const open = !!family;
   if (family !== sheetFamily(state.choice, base.secondaryGenre)) {
-    if (!given.has("camera")) camera = undefined;
-    if (!given.has("features")) features = undefined;
+    if (!sent.has("camera")) camera = undefined;
+    if (!sent.has("features")) features = undefined;
+    else if (family && features && !given.has("features")) features = [...new Set([...features, ...defaultFeatures(family)])];
   }
+  const dropped: string[] = [];
+  if (family && features) {
+    const ok = featuresFor(family, Object.keys(OPEN_FEATURES));
+    const off = features.filter((f) => !ok.includes(f));
+    features = features.filter((f) => ok.includes(f));
+    if (off.length && sent.has("features")) dropped.push(`This kind of open world cannot have everything you ticked. Left out: ${off.map((f) => FEATURE_OPTIONS[f].label.toLowerCase()).join(", ")}.`);
+    if (off.length) for (const x of picked) if (x.kind === "many") x.picked = x.picked.filter((y) => !off.some((f) => FEATURE_OPTIONS[f].label === y.label));
+  }
+  const unused = open ? [] : [["camera", "the camera"], ["size", "the world size"], ["features", "the extra systems"]].filter(([id]) => given.has(id!)).map(([, name]) => name);
+  if (unused.length) dropped.push(`The kind of game you picked is not an open world, so it does not use ${unused.join(", ")} you chose.`);
   const out: Axes = {
     ...axes,
     ...(open && camera ? { camera } : {}),
+    ...(handling && flatFeelView(handling) === (open ? null : axes.view) ? { handling } : {}),
     ...(open && size ? { size } : {}),
     ...(open && features ? { features } : {}),
+    ...(hud ? { hud } : {}),
     ...(note ? { notes: note } : {}),
+    ...(voice || words ? { text: { ...(voice ? { voice } : {}), ...(words ? { density: words } : {}) } } : {}),
     decided: [...decided],
   };
   return {
@@ -375,6 +436,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     features: out.features ?? [],
     notes: note,
     answers: picked,
+    ...(dropped.length ? { dropped } : {}),
   };
 }
 

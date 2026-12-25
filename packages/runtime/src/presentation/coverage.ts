@@ -114,6 +114,7 @@ export const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   busted: { t: "busted", cost: 50 },
   sell: { t: "sell", item: "hide", n: 2, money: 30 },
   lesson: { t: "lesson", about: "move", state: "show" },
+  feel: { t: "feel", fx: "draw", id: 1, x: 10, y: 5, n: 0.4 },
 };
 
 export const SAMPLE_ENTITY: EntityView = {
@@ -288,7 +289,14 @@ const EVENT_ROWS: Row[] = [
   ...(["bought", "income"] as const).map((s) => ev("property", s, { ...NW4, open3d: S(CITY3, /o\?\.properties/, "the property sign turns owned"), audio: A, hud: S(CITYH, /propert/, "the property prompt and bank") })),
   ev("busted", null, { ...NW4, audio: A, hud: H }),
   ev("sell", null, { ...NW4, audio: A, hud: S("ui/open/flesh/CitySell.tsx", /shop_sell/, "the sell list updates") }),
-  ...(["show", "done"] as const).map((s) => ev("lesson", s, { ...NW4, audio: A, hud: S(CLARH, /state\.open\?\.tutorial/, "the lesson card") })),
+  ...(["show", "done"] as const).map((s) => ev("lesson", s, { ...NW4, audio: A, hud: S(CLARH, /useScreen\(\)\.lesson/, "the lesson card") })),
+  ev("feel", null, {
+    r2d: REG, r3d: REG,
+    open3d: S(VM, /ev\.t === "feel"/, "the first-person hands holster, draw, load a round and kick; the camera rig (render3d/open/rig.ts) reads state.feel for stance, sights, landing and recoil"),
+    open2d: W("handling shows in how the player moves; the 2D open view has no hands and no camera pose"),
+    audio: A,
+    hud: W("the HUD reads state.feel (aim, bloom, draw); the event itself is not news"),
+  }),
 ];
 
 const WPLAN3 = "render3d/open/wreckPlan.ts", FX3F = "render3d/fx.ts";

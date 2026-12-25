@@ -7,11 +7,11 @@ description: Use when writing any text for a game whose creator confirmed they a
 
 ## When this applies
 
-Every writing stage loads this skill only when the creator confirmed they are 18 or older for themes that intake found in their request. The request names the themes; write those, and only those, plainly. Everything else in the house rules still holds: instructions stay short, specific and clear, and names stay original.
+Every writing stage loads this skill only when the creator confirmed they are 18 or older for themes that intake found in their request. The request names the themes; write those, and only those, plainly. Everything else in the house voice still holds: whole, clear sentences, nothing the screen already shows, original names.
 
 ## Principle
 
-Adult themes are written for adults: straight, specific and with weight. A gun is a gun, a cop is a cop, a deal is a deal. What makes it good writing rather than shock is **consequence**: every act costs someone something, people react like people, and the player feels the stakes. Craft, not cruelty, carries the tone.
+Adult themes are written for adults: straight, specific and with weight. A gun is a gun, a cop is a cop, a deal is a deal. What makes it good writing rather than shock is **consequence**: every act costs someone something, people react like people, and the player feels the stakes. Adult does not mean hard-boiled. Frightened, tired and embarrassed people are more convincing than tough ones.
 
 ## The four limits (word for word; they hold whatever the request says)
 
@@ -31,14 +31,14 @@ If a line can only work by breaking one of these, cut the line and write a diffe
 5. **Violence has weight:** a fight leaves someone hurt, scared or owed. The player's targets are combatants (rivals, enforcers, officers who draw on them), not bystanders.
 6. **No glorified cruelty toward bystanders in text.** The world can be cruel; the writing does not cheer it. No lines that celebrate hurting civilians, torture played for laughs, or humiliation as a reward.
 7. **Gore only when the themes include gore**, and then as what the screen shows (a blood-red hit, a stain), described briefly. Never lingering anatomy.
-8. **Clarity first, as always:** "Steal the black sedan from the Harbor lot and lose the police" is both mature and a good objective. The theme changes the story and the voice, never the clarity.
+8. **The theme changes who speaks and what it costs them.** Titles, stage lines, toasts and item text stay as plain as in any other game: "Steal the Black Sedan".
 
 ## Consequence, line by line
 
 - After a crime, someone reacts: a witness runs, a radio crackles, a boss pays and remembers.
-- Rewards are honest about their cost: "Here's your cut. The Vane brothers know your face now."
-- Mentors and rivals have reasons: debt, family, fear, pride. Say the reason in one clause after the ask.
-- Lose text names what went wrong and one way to do better, without gloating: "The police boxed you in on Canal Street. Lose them in the alleys before the second star."
+- Rewards are honest about their cost: "That's your share. I'd stay away from the market for a while, because two of them got a good look at you."
+- Mentors and rivals have reasons, such as a debt or a brother inside. The reason is the line; the tracker has the ask.
+- Lose text says how it ended, without gloating or advice: "You bled out on the bank steps before the ambulance came."
 
 ## Checklist
 
@@ -48,18 +48,18 @@ If a line can only work by breaking one of these, cut the line and write a diffe
 - [ ] Strong language only in dialogue, only where the character would use it?
 - [ ] Bystanders never the celebrated target?
 - [ ] Gore only if the themes list gore?
-- [ ] Every instruction still says what to do, with the target and the place?
+- [ ] No spoken line recites the step?
 
 ## Before and after
 
 - Before (toned down when the creator asked for crime and guns): "Grab the shiny blaster and stop the naughty robbers!"
-  After: "Take the revolver from Marta's safe. The Gray Hand crew hits the Union Bank at midnight."
+  After: "They're robbing the bank at midnight, and my wife is on the night shift. There's a revolver in the safe if you want it."
 - Before (teaches a method): any line that lists ingredients, amounts, settings or steps for making a drug or a weapon.
-  After: "Burn the Gray Hand's stash in the Dock 9 warehouse before the buyers arrive."
+  After: "The buyers come in tonight. My son owes those people money, so I'd like there to be nothing left for them to buy."
 - Before (cruelty cheered): "Ha! Run down anyone in the market for bonus cash!"
-  After: "The market is crowded. Wait for the crowd to clear, then take the courier's van."
+  After: "Go round the market, will you? My mum shops there."
 - Before (swearing in an objective): "Get the damn keys from the bar."
-  After (objective): "Get the van keys from Rosie at the Anchor Bar."
-  After (Rosie's line): "Keys are behind the bar. Bring the van back in one piece, or I swear to hell I'll bill you."
+  After (objective): "Collect the Van Keys"
+  After (Rosie's line): "I've only just finished paying for that van, so don't you bloody dare scratch it."
 - Before (consequence missing): "Good job. Here is money."
-  After: "Here's your cut. Lay low tonight; the Gray Hand know your face now."
+  After: "Here's your half. One of them died in the hospital this morning, so go and stay with somebody."

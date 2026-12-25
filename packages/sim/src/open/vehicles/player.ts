@@ -1,8 +1,9 @@
-import { Button, Flag, SIM_STEP_VEHICLE, TOP, VEHICLE } from "@gen/spec";
+import { Button, Flag, SIM_STEP_PRESS, SIM_STEP_VEHICLE, TOP, VEHICLE } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { setAnim, setFlag } from "../../entity";
 import type { Game } from "../../game";
 import { hurtPlayer } from "../../combat/damage";
+import { goalEntity } from "../../objects";
 import { rideWords } from "../../guide/ride";
 import { vdata } from "./data";
 import { steer, integrate } from "./drive";
@@ -61,10 +62,12 @@ export function stepWantsVehicle(g: Game, v: Entity): boolean {
 
 export function otherInteractCloser(g: Game, v: Entity): boolean {
   if ((g.spec.meta.sim ?? 1) >= SIM_STEP_VEHICLE && stepWantsVehicle(g, v)) return false;
+  const goal = (g.spec.meta.sim ?? 1) >= SIM_STEP_PRESS ? goalEntity(g) : -1;
   const p = g.player;
   const dv = edgeDist(g, v);
   for (const e of g.d.state.entities as Entity[]) {
     if (e === v || !(e.flags & Flag.Interactable) || e.kind === "vehicle") continue;
+    if (e.id === goal) return true;
     const d = Math.sqrt((e.x - p.x) ** 2 + (e.y - p.y) ** 2) - Math.max(e.w, e.h) / 2;
     if (d <= dv) return true;
   }
@@ -125,8 +128,8 @@ function finishEnter(g: Game, v: Entity): void {
   g.hint(
     "drive",
     st.impl.handbrake
-      ? `Steer with {move}: push where you want to go. Hold {handbrake} to brake hard and drift. {interact} gets you ${off}.`
-      : `Steer with {move}: push where you want to go. Hold {dash} to gallop. {interact} gets you ${off}.`,
+      ? `Push {move} in the direction you want to go. Hold {handbrake} to brake hard and drift. Press {interact} to get ${off}.`
+      : `Push {move} in the direction you want to go. Hold {dash} to gallop. Press {interact} to get ${off}.`,
   );
 }
 
@@ -179,7 +182,7 @@ export function throwRider(g: Game, v: Entity, speed: number): void {
   hurtPlayer(g, Math.max(1, Math.round((p.maxHp * VEHICLE.throwDamagePct) / 100)), {
     source: v.id, element: "none", kb: Math.min(10, speed * 0.5), dirX: v.vx / m, dirY: v.vy / m, kind: "contact",
   });
-  g.hint("thrown", "Hard crashes throw you off a bike. Ease off before corners.");
+  g.hint("thrown", "You fall off if you crash hard, so slow down before corners.");
 }
 
 export function playerVehicleTick(g: Game): boolean {

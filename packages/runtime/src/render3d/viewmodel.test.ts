@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { Flag, VEHICLE_KINDS, type OpenView, type SimState } from "@gen/spec";
+import { Flag, VEHICLE_KINDS, type GameSpec, type OpenView, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { testState } from "../audio/testkit";
+import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { PALETTES } from "@gen/design";
 import { ViewModel, actPose, heldKind, seatView, twoHanded, type SeatView } from "./viewmodel";
@@ -93,6 +94,38 @@ describe("heldKind", () => {
     expect(holding("fists")).toBe("fists");
     expect(holding("iron_sword", vale)).toBe("blade");
     expect(holding("sling", vale)).toBe("throw");
+  });
+
+  const named = (name: string, tags: string, kind = "melee_swing", id = "w") => {
+    const base = city.weapons.find((w) => w.kind === "melee_swing")!;
+    const spec = { ...city, weapons: [{ ...base, id, name, kind, look: { ...base.look, tags } }] } as GameSpec;
+    return holding(id, spec);
+  };
+
+  it("#349: the Stone Axe of the stored game is held as an axe, whatever its look says", () => {
+    const { spec } = JSON.parse(readFileSync(new URL("../../../../docs/study/2026-12-23/bundles/palm-castaway.json", import.meta.url), "utf8")) as { spec: GameSpec };
+    const axe = spec.weapons.find((w) => w.id === "stone_axe")!;
+    expect(axe.look?.tags).toMatch(/blade/);
+    expect(holding("stone_axe", spec)).toBe("axe");
+  });
+
+  it("#349: the name's own noun decides before the id, and the id before the look", () => {
+    const blade = "chipped steel blade, wooden handle";
+    const table: [string, string, string][] = [
+      ["Stone Axe", "melee_swing", "axe"], ["Hand Axe", "melee_swing", "axe"], ["Hand Axe", "boomerang", "axe"], ["Hatchet", "melee_swing", "axe"], ["Woodcutter's Battleaxe", "melee_swing", "axe"],
+      ["Axe of the Sword Saint", "melee_swing", "axe"], ["Ice Pick", "melee_swing", "pick"], ["Iron Pickaxe", "melee_swing", "pick"], ["Old Shovel", "melee_swing", "shovel"],
+      ["War Hammer", "melee_swing", "club"], ["Driftwood Club", "melee_swing", "club"], ["Oar", "melee_swing", "club"],
+      ["Bone Spear", "melee_thrust", "blade"], ["Bone Knife", "melee_swing", "blade"], ["Squire Longsword", "melee_swing", "blade"], ["Axe Knight's Sword", "melee_swing", "blade"],
+      ["Brass Knuckles", "melee_swing", "fists"], ["Fists", "melee_swing", "fists"],
+      ["Hunter's Bow", "ranged_shot", "bow"], ["Crossbow", "ranged_shot", "rifle"], ["Hunting Rifle", "ranged_charge", "rifle"], ["Stun Pistol", "ranged_shot", "pistol"], ["Flare Gun", "ranged_shot", "pistol"],
+      ["Throwing Spear", "ranged_shot", "blade"], ["Throwing Stones", "ranged_shot", "throw"],
+    ];
+    for (const [name, kind, want] of table) expect(named(name, blade, kind), `${name} (${kind})`).toBe(want);
+    expect(named("Harpoon Gun", "iron harpoon launcher", "ranged_charge")).toBe("rifle");
+    expect(named("Old Faithful", blade, "melee_swing", "fire_axe")).toBe("axe");
+    expect(named("Old Faithful", "iron hatchet with a bright blade")).toBe("axe");
+    expect(named("Old Faithful", blade)).toBe("blade");
+    expect(named("Old Faithful", "long wooden handle")).toBe("club");
   });
 
   it("holds the rod while a line is out", () => {

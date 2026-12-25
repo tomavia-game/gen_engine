@@ -73,7 +73,7 @@ export class FakeModels implements Models {
       skeleton_people: d.skeleton,
       skeleton_regions: d.skeleton,
       skeleton_logic: d.skeleton,
-      rules: { rules: d.skeleton.rules },
+      rules: { rules: d.skeleton.rules, ...(d.skeleton.facts ? { facts: d.skeleton.facts } : {}) },
       narrative: d.narrative,
       encounters: d.encounters,
       tables: d.tables,
@@ -235,7 +235,7 @@ export function fakeStory(spec: GameSpec): StoryOut {
   return {
     premise: `${spec.brief.fantasy} ${spec.text.goal}`.trim(),
     player: { name: spec.player.name, want: spec.text.goal, flaw: "Trusts too easily." },
-    rival: { name: rival?.name ?? "", want: rival?.bible.wants ?? "", method: "Works through others." },
+    rival: { name: rival?.name ?? "", want: rival?.bible.wants ?? "", event: "", method: "Works through others." },
     cast: spec.npcs.map((n) => ({ name: n.name, role: n.role, wants: n.bible.wants, relation: "Knows the player.", voice: n.bible.voice, region: region(n.region) })),
     acts: [1, 2, 3].map((a) => ({
       title: `Act ${a}`,

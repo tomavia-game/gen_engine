@@ -31,22 +31,31 @@ export class IdTable {
     return this.ids.length;
   }
 
-  resolve(ref: unknown, within?: readonly string[], minScore = 0.5): string {
+  exact(ref: unknown, within?: readonly string[]): string {
     const r = String(ref ?? "").trim();
     if (!r) return "";
     const ok = (id: string) => !within || within.includes(id);
     if (this.nameOf.has(r) && ok(r)) return r;
-    const s = slug(r, "");
-    for (const key of [r, r.toLowerCase(), s]) {
+    for (const key of [r, r.toLowerCase(), slug(r, "")]) {
       const hit = this.alias.get(key);
       if (hit && ok(hit)) return hit;
     }
+    return "";
+  }
+
+  resolve(ref: unknown, within?: readonly string[], minScore = 0.5, prefer: readonly string[] = []): string {
+    const r = String(ref ?? "").trim();
+    if (!r) return "";
+    const ok = (id: string) => !within || within.includes(id);
+    const known = this.exact(r, within);
+    if (known) return known;
+    const s = slug(r, "");
     let best = "";
     let bestScore = minScore;
     for (const id of this.ids) {
       if (!ok(id)) continue;
       const sc = Math.max(nearScore(s, id), nearScore(r, this.nameOf.get(id)!));
-      if (sc > bestScore || (sc === bestScore && !best)) {
+      if (sc > bestScore || (sc === bestScore && (!best || (prefer.includes(id) && !prefer.includes(best))))) {
         best = id;
         bestScore = sc;
       }

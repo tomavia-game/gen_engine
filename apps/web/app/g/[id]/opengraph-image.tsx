@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { fetchAsset, getGameRecord } from "../../../lib/server/data";
 
-export const alt = "A game from the gen_engine workshop";
+export const alt = "A game made with gen_engine";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamic = "force-dynamic";
@@ -67,8 +67,8 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const [game, fontList] = await Promise.all([getGameRecord(id), fonts()]);
   const visible = game && game.published ? game : null;
   const card = visible?.thumbUrl ? await asDataUrl(visible.thumbUrl) : null;
-  const title = visible?.title ?? "A game from the workshop";
-  const tagline = visible?.tagline ?? "Described in a sentence, played in the browser.";
+  const title = visible?.title ?? "A game made with gen_engine";
+  const tagline = visible?.tagline ?? "It plays in your browser.";
   const titleSize = title.length > 28 ? 68 : title.length > 18 ? 84 : 100;
 
   if (card) {

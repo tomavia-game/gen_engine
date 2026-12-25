@@ -367,7 +367,7 @@ describe("modes and hints", () => {
     expect(g.state.mode).toBe("playing");
     expect(has(ev, (e) => e.t === "hint" && e.about === "move" && e.text === "Use {move} to walk.")).toBe(true);
     spawnEnemy(g, "mill_rat", g.player.x + 4, g.player.y, false);
-    expect(has(run(g, 2), (e) => e.t === "hint" && e.about === "attack" && e.text === "Press {attack} to swing the Lantern. Press it twice in a row for a combo.")).toBe(true);
+    expect(has(run(g, 2), (e) => e.t === "hint" && e.about === "attack" && e.text === "Press {attack} to swing the Lantern. Press it twice quickly for a combo.")).toBe(true);
   });
 
   it("a time limit counts down and loses", () => {

@@ -6,21 +6,22 @@ export interface PaceShort {
   personMinutes: number;
 }
 
-export function paceShort(spec: GameSpec, playtests: VerifyReport["playtests"]): PaceShort | null {
+export function paceShort(spec: GameSpec, playtests: VerifyReport["playtests"], humanMinutes = 0): PaceShort | null {
   if (spec.open || !spec.meta.minutes) return null;
   const won = playtests.filter((p) => p.outcome === "won");
   const mid = won.filter((p) => p.skill === "mid");
   const runs = (mid.length ? mid : won).map((p) => p.seconds).sort((a, b) => a - b);
   if (!runs.length) return null;
   const median = runs[Math.floor((runs.length - 1) / 2)]!;
-  const personMinutes = (median * PACE.personPerMidBot) / 60;
+  const played = humanMinutes > 0;
+  const personMinutes = played ? humanMinutes : (median * PACE.personPerMidBot) / 60;
   if (personMinutes >= PACE.shortShare * spec.meta.minutes) return null;
   const about = Math.max(1, Math.round(personMinutes));
   return {
     personMinutes,
     issue: {
       code: "pace.short", severity: "warn", path: "meta.minutes", fixed: false,
-      message: `The mid bot finished in ${Math.round(median)} s; a person would take about ${about} min, under ${Math.round(PACE.shortShare * 100)}% of the ${spec.meta.minutes} min the game asks for.`,
+      message: `The mid bot finished in ${Math.round(median)} s; ${played ? "our test player took" : "a person would take"} about ${about} min, under ${Math.round(PACE.shortShare * 100)}% of the ${spec.meta.minutes} min the game asks for.`,
       hint: "Add places, quests or challenge, or ask for a shorter game.",
     } as Issue,
     line: `The game is shorter than asked: about ${about} minute${about === 1 ? "" : "s"} for a first play, against the ${spec.meta.minutes} minutes you chose.`,

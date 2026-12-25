@@ -58,15 +58,15 @@ export function ControlsSave({ game }: { game: Pick<GameRecord, "title"> }) {
           </span>
           <h2 id="controls-h">The controls of “{game.title}”</h2>
           <div id="controls-d" className={styles.dialogText}>
-            <p>Change the controls in the game: Pause, then Controls.</p>
+            <p>To change the controls, pause the game and open Controls.</p>
             <p>
-              Then choose <strong>Save as this game&rsquo;s controls</strong> there to make them the game&rsquo;s own. Everyone who plays it then
-              starts with them, and players can still change them for themselves.
+              Then choose <strong>Save as this game&rsquo;s controls</strong>. Everyone who plays the game then
+              starts with these controls, and each player can still change their own.
             </p>
           </div>
           <div className={styles.dialogActions}>
             <button type="button" className="btn btn-seal" onClick={() => setOpen(false)} autoFocus>
-              Got it
+              OK
             </button>
           </div>
         </div>

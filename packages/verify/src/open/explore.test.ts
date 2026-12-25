@@ -35,6 +35,19 @@ describe("exploration checks", () => {
     expect(issues.some((i) => i.code === "open.explore_climb" && i.severity === "warn")).toBe(true);
   });
 
+  it("warns when a discover stage counts places behind its own mission", () => {
+    const written = (gated: boolean) => staticCheck(city((s) => {
+      if (!gated) for (const r of s.regions) for (const c of r.connections) delete c.gate;
+      const m1 = s.quests.find((q) => q.id === "m1_wheels")!;
+      m1.stages.push({ ...m1.stages[0]!, text: "Find 2 new places", objective: { type: "discover", ref: "", n: 2, to: "" } as never, begin: [], fail: [] });
+    })).issues.filter((i) => i.code === "open.discover_shut");
+    const found = written(true);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ severity: "warn" });
+    expect(found[0]!.message).toMatch(/only 0 can still be new/);
+    expect(written(false)).toEqual([]);
+  });
+
   it("flags discover stages that cannot be met", () => {
     const issues = run(city((s) => {
       s.open!.explore!.secrets = 0;

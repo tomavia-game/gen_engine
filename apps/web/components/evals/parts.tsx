@@ -22,7 +22,7 @@ export function JudgedTag({ about }: { about?: string }) {
 
 export function LabelledTag({ about }: { about?: string }) {
   return (
-    <span className={styles.labelledTag} data-badge="labelled" title={about ? `Scored in code against labels written by models, not by people. ${about}` : "Scored in code against labels written by models, not by people"}>
+    <span className={styles.labelledTag} data-badge="labelled" title={about ? `Scored in code against labels that models wrote. ${about}` : "Scored in code against labels that models wrote"}>
       against model-written labels
     </span>
   );

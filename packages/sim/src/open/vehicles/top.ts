@@ -1,4 +1,4 @@
-import { SIM_DRIVE_FLOOR, TOP, VEHICLE, type GameSpec, type Vehicle } from "@gen/spec";
+import { SIM_DRIVE_FLOOR, VEHICLE, topSprintMul, topWalkSpeed, type GameSpec, type Vehicle } from "@gen/spec";
 
 const tier = <T>(table: readonly T[], t: number): T => table[Math.max(1, Math.min(5, Math.round(t))) - 1]!;
 
@@ -11,7 +11,7 @@ export function tierTop(def: Pick<Vehicle, "kind" | "speed">): number {
 }
 
 export function sprintSpeed(spec: GameSpec): number {
-  return tier(TOP.moveSpeed, spec.player.speed) * TOP.sprintMul;
+  return topWalkSpeed(spec) * topSprintMul(spec);
 }
 
 export function driveFloor(spec: GameSpec, kind: string): number {

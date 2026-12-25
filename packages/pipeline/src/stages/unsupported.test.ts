@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { CostMeter } from "../providers/cost";
@@ -5,14 +7,14 @@ import { FakeModels, VirtualClock, fakeHost, fakeIntake } from "../testing/fake"
 import { runPipelineDetailed } from "../run";
 import type { IntakeState } from "../authoring/axes";
 import { intake } from "./intake";
-import { unsupportedNotice, unsupportedRequest } from "./unsupported";
+import { missingMoves, movesNotice, unsupportedNotice, unsupportedRequest } from "./unsupported";
 
 const SPEC = FIXTURES.top_lanternfox!;
 
-async function runIntake(prompt: string, genre?: string) {
+async function runIntake(prompt: string, genre?: string, view: "top" | "side" = "top") {
   const clock = new VirtualClock();
   const meter = new CostMeter();
-  const models = new FakeModels(SPEC, clock, meter, { answers: { intake: () => fakeIntake("top", {}, genre) } });
+  const models = new FakeModels(SPEC, clock, meter, { answers: { intake: () => fakeIntake(view, {}, genre) } });
   return intake(prompt, fakeHost().host, { models, meter, clock });
 }
 
@@ -120,4 +122,52 @@ describe("the notice reads as a sentence for every kind that cannot be made (iss
     }
     expect(seen.size).toBe(ASKS.length);
   });
+});
+
+describe("moves the engine lacks are said before anything is spent (#294)", () => {
+  const ROOFTOP = (JSON.parse(readFileSync(fileURLToPath(new URL("../../../../docs/study/2026-12-23/data/rooftop-post/config.json", import.meta.url)), "utf8")) as { prompt: string }).prompt;
+  const names = (prompt: string, view: "top" | "side" = "side", open = false) => missingMoves(prompt, view, open).map((m) => m.name);
+
+  it("Rooftop Post names the moves it lacks and what stands in for them", async () => {
+    const r = await runIntake(ROOFTOP, "precision_platformer", "side");
+    expect(r.notice).toBe("This engine does not have every move you asked for. Missing in a game seen from the side: sprint, slide and swing. The closest to sprint and slide is a dash. The closest to swing is a glide or a double jump.");
+    expect(r.notice!.length).toBeLessThanOrEqual(400);
+  });
+
+  it("a move turned down, a move the engine has and other uses of the words give none", async () => {
+    for (const ok of [
+      "A platformer with no swinging, only running.", "Run and jump over the rooftops, no sliding or swinging.", "Without jumping, sliding or swinging, cross the city.",
+      "I wall jump and dash up a tower.", "wall jumps, a mid-air dash, swinging pendulums, spinning gears and falling platforms",
+      "Dash and swing my sword at the bandits.", "A slide puzzle in an old house.", "Jump, swing a hammer and glide.",
+      "Slide down walls and jump off them.", "Lanterns swinging in the wind over a quiet town.", "Sprint through the city.",
+    ]) expect(names(ok), ok).toEqual([]);
+    expect((await runIntake("I wall jump and dash up a clock tower.", "precision_platformer", "side")).notice).toBeUndefined();
+  });
+
+  it("finds them however they are asked for", () => {
+    expect(names("Swing across the canyon on vines.")).toEqual(["swing"]);
+    expect(names("A ninja with a grappling hook.")).toEqual(["grappling hook"]);
+    expect(names("I can jump, wall run and power slide.")).toEqual(["slide", "wall run"]);
+    expect(names("No swinging from ropes, but I slide under the pipes.")).toEqual(["slide"]);
+  });
+
+  it("offers only what the view has", () => {
+    expect(names("Sprint, slide and roll through the woods.", "top")).toEqual(["slide"]);
+    expect(movesNotice("Swing over the gaps.", "top")).toContain("Nothing it has comes close to swing.");
+    expect(movesNotice("Swing between the rooftops.", "top", true)).toContain("Missing in an open world: swing. The closest to swing is a leap over small gaps.");
+  });
+
+  it("the brief is told not to use the missing moves' words", async () => {
+    const brief = async (prompt: string) => {
+      const clock = new VirtualClock();
+      const meter = new CostMeter();
+      const models = new FakeModels(SPEC, clock, meter);
+      const h = fakeHost();
+      const i = await intake(prompt, h.host, { models, meter, clock });
+      await runPipelineDetailed({ jobId: "j", gameId: "g", prompt, answers: {}, intake: i.state, seed: 7 }, h.host, { models, meter, clock, stopAfter: "static" });
+      return models.requests.find((q) => q.label === "brief")!.user;
+    };
+    expect(await brief(ROOFTOP)).toMatch(/moves this engine does not have: .*slide and swing/);
+    expect(await brief("a fox courier in a haunted marsh")).not.toMatch(/moves this engine does not have/);
+  }, 120_000);
 });

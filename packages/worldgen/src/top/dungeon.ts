@@ -1,9 +1,11 @@
 import { Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
+import { opensSecrets } from "../breaking";
 import { SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
 import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { exitGateFor } from "../side/linear";
+import { ownStairs, stairsColumn } from "./ways";
 import { decorateTop, landmarkTop } from "./decor";
 import { TopKit, type Rect } from "./kit";
 import { alcoves, carveRoom, centre, fillPockets, furnishPurpose, type Purpose, type Shape } from "./rooms";
@@ -208,9 +210,12 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
 
   const lastRoom = mainRooms[mainRooms.length - 1]!;
   const forward = plan.exits.filter((e) => !e.back);
+  const stairs: number[] = [];
   forward.forEach((e, k) => {
     const lr = lastRoom.rect;
-    const x = Math.floor(lr.x + lr.w / 2) - 2 + k * 3;
+    const middle = Math.floor(lr.x + lr.w / 2) - 2 + k * 3;
+    const x = ownStairs(spec) ? stairsColumn((cx, cy) => b.get(cx, cy) === Tile.Empty, lr, middle, stairs) : middle;
+    stairs.push(x);
     const y = lr.y;
     kit.carve(x, y - 1); kit.carve(x + 1, y - 1); kit.carve(x, y); kit.carve(x + 1, y);
     kit.keep.add((y - 1) * W + x); kit.keep.add((y - 1) * W + x + 1);
@@ -316,7 +321,10 @@ export function corridorBetween(kit: TopKit, l: Link, c: Corr) {
     for (let d = -1; d <= 2; d++) for (let e = -1; e <= 2; e++) kit.carve(c.horiz ? c.mid + d : c.ax + d, c.horiz ? c.by + e : c.mid + e);
     kit.b.deco("rock", (c.horiz ? c.mid : c.ax) - 0.4, (c.horiz ? c.by : c.mid) - 0.5, "mid", { scale: 0.8 });
   }
-  if (l.secret) {
+  if (l.secret && opensSecrets(kit.spec)) {
+    const [x, y] = c.horiz ? [c.mid, c.by] : [c.bx, c.mid];
+    for (const dx of [0.5, 1.5]) kit.b.deco("hanging", x + dx, y + 1.5, "mid", { sway: true });
+  } else if (l.secret) {
     if (c.horiz) { kit.b.set(c.mid, c.by, Tile.Breakable); kit.b.set(c.mid, c.by + 1, Tile.Breakable); kit.b.set(c.mid + 1, c.by, Tile.Breakable); kit.b.set(c.mid + 1, c.by + 1, Tile.Breakable); }
     else { kit.b.set(c.bx, c.mid, Tile.Breakable); kit.b.set(c.bx + 1, c.mid, Tile.Breakable); kit.b.set(c.bx, c.mid + 1, Tile.Breakable); kit.b.set(c.bx + 1, c.mid + 1, Tile.Breakable); }
   }

@@ -1,8 +1,10 @@
 import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
-import { SETTINGS, onStation, settingOf } from "./setting";
+import { SETTINGS, onStation, otherAges, settingOf } from "./setting";
 import { ARID_FROM, STATION_STREETS, aridWorld, type SlotNeed } from "./slots";
-import { isThrown } from "./shots";
+import { headNouns, isThrown, singular } from "./shots";
+import { cultureOf, inTheWild } from "./culture";
+import { isBuildingName, isStrayWreck } from "./sights";
 
 export interface PoolStep {
   roles: string[];
@@ -13,6 +15,8 @@ export interface PoolStep {
 export interface OpenNeed extends SlotNeed {
   steps?: PoolStep[];
   pool?: (a: Asset) => boolean;
+  namesake?: (a: Asset) => boolean;
+  building?: boolean;
   avoid?: string[];
   paint?: number;
 }
@@ -20,7 +24,12 @@ export interface OpenNeed extends SlotNeed {
 export const STREET_BIOMES = new Set(["downtown", "suburbs", "harbor", "city"]);
 const PAVED = new Set(["downtown", "residential", "industrial", "harbor", "oldtown", "park"]);
 const SETTLED = new Set([...PAVED, "village", "farmland"]);
-const STREET_FALLBACK: Record<string, string | undefined> = { road: "path", sidewalk: "floor", facade: "wall", roof: undefined, marking: undefined };
+const BUILT_LIKE: Record<string, { biome: string; stuff: string }> = {
+  temple: { biome: "jungle", stuff: "stone" }, swamp: { biome: "jungle", stuff: "hut" },
+  ruins: { biome: "castle", stuff: "stone" }, crypt: { biome: "castle", stuff: "stone" }, dungeon: { biome: "castle", stuff: "stone" }, library: { biome: "castle", stuff: "townhouse" },
+  volcano: { biome: "mountain", stuff: "stone" }, cave: { biome: "mountain", stuff: "stone" }, crystal_cave: { biome: "mountain", stuff: "stone" },
+  sewer: { biome: "city", stuff: "brick" }, alien: { biome: "lab", stuff: "scifi" },
+};
 
 const LAW_CARS = new Set<Vehicle["kind"]>(["car", "fast_car"]);
 
@@ -53,7 +62,32 @@ export function vehicleHead(name: string | undefined): string | undefined {
 }
 const nameHas = (a: Asset, word: string): boolean => (a.name.toLowerCase().match(/[a-z]+/g) ?? []).some((t) => t === word || t === `${word}s` || t === `${word}es`);
 
+const tail = (name: string): [string, string] => {
+  const w = name.toLowerCase().replace(/[’']s\b/g, "").split(/[^a-z]+/).filter(Boolean).map(singular);
+  return [w.at(-2) ?? "", w.at(-1) ?? ""];
+};
+const ANYWHERE = new Set(["meadow", "village", "city", "downtown", "suburbs", "harbor", "factory", "farm"]);
+
+function namesakeOf(name: string, kind: string, look: string): ((a: Asset) => boolean) | undefined {
+  const [before, last] = tail(name);
+  if (!isBuildingName(last)) return undefined;
+  return (a) => {
+    const [b, l] = tail(a.name);
+    if (l !== last || !a.roles.includes("structure") || a.roles.includes("block") || !(!a.biomes.length || a.biomes.some((x) => ANYWHERE.has(x)))) return false;
+    return (before === b && !!b) || (kind === "landmark" && (a.name.toLowerCase() === last || (b.length > 3 && look.toLowerCase().includes(b))));
+  };
+}
+
 export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
+  const pool = anyPool(manifest, need);
+  if (!need.key.startsWith("vehicle:") || need.prefer[0] !== "heavy") return pool;
+  const said = `${need.name ?? ""} ${need.text}`.toLowerCase();
+  const plain = pool.filter((a) => (a.name.toLowerCase().match(ONE_JOB) ?? []).every((w) => said.includes(w)));
+  return plain.length ? plain : pool;
+}
+const ONE_JOB = /\b(tanker|tow|garbage|tractor|crawler|hauler|bus|police)\b/g;
+
+function anyPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
   const head = need.key.startsWith("vehicle:") && !need.key.startsWith("vehicle:_") && !need.prefer.includes("siren") && WHEELED.has(need.prefer[0] ?? "") ? vehicleHead(need.name) : undefined;
   if (head) {
     const named = manifest.assets.filter((a) => a.kind === "vehicle" && !a.roles.includes("wreck") && !a.roles.includes("police") && a.roles.some((r) => WHEELED.has(r)) && nameHas(a, head));
@@ -62,12 +96,18 @@ export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
     if (!ownKind.length && fit.length) return fit;
   }
   if (need.pool) {
-    const own = manifest.assets.filter((a) => a.kind === need.kind && need.pool!(a));
+    const own = manifest.assets.filter((a) => a.kind === need.kind && need.pool!(a) && !isStrayWreck(a, need.text));
+    const same = need.namesake ? manifest.assets.filter((a) => a.kind === need.kind && need.namesake!(a)) : [];
+    if (same.length && !own.some((a) => need.namesake!(a))) return same;
+    const houses = need.building ? own.filter((a) => isBuildingName(tail(a.name)[1])) : [];
+    if (houses.length) return houses;
     if (own.length) return own;
   }
   for (const s of need.steps ?? []) {
     const wreck = s.roles.includes("wreck");
-    const pool = manifest.assets.filter((a) => a.kind === (s.kind ?? need.kind) && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
+    let pool = manifest.assets.filter((a) => a.kind === (s.kind ?? need.kind) && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
+    const whole = pool.filter((a) => !isStrayWreck(a, need.text));
+    if (whole.length || (need.world && !wreck)) pool = whole;
     const fit = need.avoid?.length ? pool.filter((a) => !a.roles.some((r) => need.avoid!.includes(r))) : pool;
     if (fit.length) return fit;
     if (pool.length) return pool;
@@ -91,6 +131,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   const otherSettings = setting ? SETTINGS.filter((s) => s !== setting) : [];
   const station = onStation(spec);
   const arid = !station && aridWorld(spec);
+  const wild = inTheWild({ culture: cultureOf(spec) });
 
   for (const v of vehicles) {
     const roles = [v.kind];
@@ -162,15 +203,19 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       const steps: PoolStep[] = l.poi === "landmark"
         ? [{ roles: ["structure"], biome: r.biome }, { roles: ["poi", "landmark"] }]
         : [
+          ...(wild ? [{ roles: [l.poi, "african_savanna"] }] : []),
           ...(setting ? [{ roles: ["poi", l.poi, setting], biome: r.biome }] : []),
           ...(setting ? [{ roles: ["poi", l.poi, setting] }] : []),
           { roles: ["poi", l.poi], biome: r.biome }, { roles: ["poi", l.poi] }, { roles: ["structure"], biome: r.biome }, { roles: ["poi"] },
         ];
       out.push(need({ key: slot.poi(l.poi, r.biome), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, prefer: [l.poi, "structure", ...(setting ? [setting] : [])], steps, avoid: otherSettings }));
       const kind = l.poi;
+      const namesake = namesakeOf(l.name, kind, l.tags);
       out.push(need({
         key: slot.landmark(l.id), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, steps, avoid: otherSettings,
         prefer: [kind, ...(kind === "landmark" ? [] : ["poi"]), ...(setting ? [setting] : []), "structure"],
+        ...(namesake ? { namesake: (a: Asset) => namesake(a) && !a.roles.some((x) => otherSettings.includes(x as never)) } : {}),
+        ...(kind === "landmark" && isBuildingName(headNouns(l.name)[0] ?? "") ? { building: true } : {}),
         pool: (a) => {
           if (a.roles.includes("block") || a.roles.some((x) => otherSettings.includes(x as never))) return false;
           const here = a.biomes.includes(r.biome);
@@ -183,18 +228,19 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
     const built = SETTLED.has(style) || r.landmarks.some((l) => !!l.poi);
     const parts = ["road", ...(PAVED.has(style) ? ["marking", "sidewalk"] : []), ...(built ? ["facade", "roof"] : [])];
     for (const part of parts) {
-      const alt = STREET_FALLBACK[part];
+      const like = BUILT_LIKE[r.biome];
       const steps: PoolStep[] = [
+        ...(wild ? [{ roles: [part, "african_savanna"] }] : []),
         ...(station && STATION_STREETS.includes(r.biome) ? [{ roles: [part], biome: "space_station" }] : []),
         ...(arid && ARID_FROM.includes(r.biome) ? [{ roles: [part], biome: "desert" }] : []),
         { roles: [part], biome: r.biome },
         ...(STREET_BIOMES.has(r.biome) ? [{ roles: [part], biome: "city" }] : []),
-        ...(alt ? [{ roles: [alt], biome: r.biome }] : []),
+        ...(like ? [{ roles: [part], biome: like.biome }] : []),
         ...(STREET_BIOMES.has(r.biome) ? [] : [{ roles: [part], biome: "village" }]),
         { roles: [part] },
       ];
       out.push(need({ key: slot.terrain(r.biome, part as "road"), kind: "texture", text: `${r.biome} ${part}`, biome: r.biome, role: part, world: true, steps,
-        ...(part === "facade" ? { prefer: ["storey"] } : {}) }));
+        ...(part === "facade" ? { prefer: ["storey", ...(like ? [like.stuff] : [])] } : {}) }));
     }
   }
   return dedupe(out);
@@ -228,7 +274,10 @@ export function refineThrown(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
 }
 
 export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
-  if (!isOpenWorld(spec)) return needs;
+  if (!isOpenWorld(spec)) {
+    const avoid = otherAges(spec);
+    return avoid.length ? needs.map((n) => (/^(player|npc:|enemy:|boss:)/.test(n.key) ? ({ ...n, avoid } as OpenNeed) : n)) : needs;
+  }
   const city = spec.open!.family === "city" || spec.open!.family === "both";
   const setting = settingOf(spec);
   const cast = setting && setting !== "modern" ? setting : city ? "modern" : undefined;
@@ -293,7 +342,7 @@ export function refineWorldNeeds(needs: SlotNeed[]): SlotNeed[] {
   return needs.map((n): SlotNeed => {
     const [head, type = "", biome = ""] = n.key.split(":");
     if (head === "terrain" && STREET_PARTS.has(biome) && !STREET_BIOMES.has(type)) {
-      return { ...n, steps: [{ roles: [biome], biome: type }, { roles: [biome], biome: "village" }, { roles: [biome] }] } as OpenNeed;
+      return { ...n, steps: [{ roles: [biome], biome: type }, ...(BUILT_LIKE[type] ? [{ roles: [biome], biome: BUILT_LIKE[type].biome }] : []), { roles: [biome], biome: "village" }, { roles: [biome] }] } as OpenNeed;
     }
     if (head !== "objtype") return n;
     if (!CITY_FAMILY[biome]) return n;

@@ -2,9 +2,11 @@ import { Container, FillGradient, Graphics, Sprite, TilingSprite, type Texture }
 import { Tile } from "@gen/spec";
 import { css, darken, hex, lighten, mix } from "../../assets/color";
 import { rng } from "../../assets/hash";
+import { isRoom, roomSurface } from "../../assets/biomes";
 import { makeCanvas } from "../../assets/procedural";
 import { T, tileAt, type SceneCtx, type ViewRect } from "../context";
 import { flat, roundLoop, rowRuns, toShapes, traceLoops } from "./contours";
+import { drawWallRim } from "./rim";
 import { surfaceFill } from "./surfaces";
 import { naturalWallMask } from "./walls";
 import type { TerrainLight } from "./side";
@@ -43,7 +45,7 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
   const floorKey = area.materials[baseMat]?.key || `terrain:${area.biome}:floor`;
   const floorAsset = ctx.lib.choose(floorKey)?.asset;
   const indoorFloor = !!floorAsset && /plank|wood|board|tile|carpet|parquet|brick/.test(`${floorAsset.name} ${floorAsset.tags.join(" ")} ${floorAsset.desc}`.toLowerCase());
-  const baseKeys = !look.indoor && indoorFloor ? [`terrain:${area.biome}:ground`] : [floorKey, `terrain:${area.biome}:floor`];
+  const baseKeys = isRoom(area) ? roomSurface(ctx.lib, area, [floorKey, `terrain:${area.biome}:floor`]) : !look.indoor && indoorFloor ? [`terrain:${area.biome}:ground`] : [floorKey, `terrain:${area.biome}:floor`];
   const baseFill = surfaceFill(ctx, baseKeys, look.floorStyle, floorCol, 3, "floor");
   const floorG = new Graphics();
   floorG.rect(-2 * T, -2 * T, (area.w + 4) * T, (area.h + 4) * T).fill({ texture: baseFill.texture, matrix: baseFill.matrix, textureSpace: "global" });
@@ -178,12 +180,13 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
   const wallMats = new Map<number, number>();
   for (let i = 0; i < area.tiles.length; i++) if (isWall(area.tiles[i]!) && area.mat[i]) wallMats.set(area.mat[i]!, (wallMats.get(area.mat[i]!) ?? 0) + 1);
   const wallMat = [...wallMats.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
-  let wallFace = surfaceFill(ctx, [area.materials[wallMat]?.key, `terrain:${area.biome}:wall`], look.wallStyle, mix(look.wall, hex(palette.mid), 0.1), 2.5, "wall");
+  const wallKeys = roomSurface(ctx.lib, area, [area.materials[wallMat]?.key, `terrain:${area.biome}:wall`]);
+  let wallFace = surfaceFill(ctx, wallKeys, look.wallStyle, mix(look.wall, hex(palette.mid), 0.1), 2.5, "wall");
   const leafy = !look.indoor && (look.floorStyle === "grass" || look.capKind === "grass" || look.capKind === "moss" || look.capKind === "leaves");
   if (leafy && !wallFace.real) wallFace = surfaceFill(ctx, [], "grass", mix(darken(look.foliage, 0.45), shadowCol, 0.3), 2.5, "wallface-leafy");
   const wallTopFill = leafy
     ? surfaceFill(ctx, [], "grass", mix(darken(look.foliage, 0.25), shadowCol, 0.25), 2.5, "walltop-leafy")
-    : surfaceFill(ctx, look.indoor ? [`terrain:${area.biome}:wall`] : [`terrain:${area.biome}:ground`], look.indoor ? look.wallStyle : look.wallStyle, look.wallTop, 2.5, "walltop");
+    : surfaceFill(ctx, look.indoor ? roomSurface(ctx.lib, area, [`terrain:${area.biome}:wall`]) : [`terrain:${area.biome}:ground`], look.indoor ? look.wallStyle : look.wallStyle, look.wallTop, 2.5, "walltop");
   const outline = mix(darken(look.wall, 0.65), shadowCol, 0.5);
   const breakables = new Map<number, Graphics>();
   const natural = usesNaturalWalls(ctx);
@@ -377,9 +380,8 @@ function buildNaturalWalls(ctx: SceneCtx, ground: Container, sorted: Container[]
       for (const hl of s.holes) g.poly(flat(roundLoop(hl, 0.45, 4), T));
       g.cut();
     }
-    const rim = leafy ? mix(shadowCol, 0x10200c, 0.6) : shadowCol;
-    for (const [sw, a] of [[3.5, 0.12], [2, 0.14], [0.9, 0.15]] as const) g.poly(outer).stroke({ width: sw * T, color: rim, alpha: a, alignment: 1, join: "round" });
   }
+  drawWallRim(g, w, h, mask.mass, leafy ? mix(shadowCol, 0x10200c, 0.6) : shadowCol);
   ground.addChild(g);
 
   const planted: Sprite[] = [];

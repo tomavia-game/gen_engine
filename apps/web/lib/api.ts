@@ -1,4 +1,5 @@
-import type { ApiHealth, ApproveJobRequest, FeedbackListItem, SendFeedbackRequest, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, ReviseGameRequest, Shot, ControlsSpec, SaveControlsRequest } from "@gen/spec";
+import type { ApiHealth, ApproveJobRequest, FeedbackListItem, SendFeedbackRequest, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, PlayDataGameResponse, PlayDataListResponse, ReviseGameRequest, Shot, ControlsSpec, SaveControlsRequest } from "@gen/spec";
+import type { ErrorCode } from "@gen/server/errors";
 import { getAccessCode } from "./creator";
 import { offeredModels } from "./models";
 
@@ -6,11 +7,13 @@ export class ApiError extends Error {
   readonly status: number;
   readonly transient: boolean;
   readonly code?: string;
-  constructor(message: string, status: number, transient: boolean, code?: string) {
+  readonly outside: boolean;
+  constructor(message: string, status: number, transient: boolean, code?: string, outside = false) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.transient = transient;
+    this.outside = outside;
     if (code) this.code = code;
   }
 }
@@ -34,30 +37,50 @@ export interface ApiClientOptions {
 }
 
 const FRIENDLY: Record<number, string> = {
-  0: "We couldn't reach the workshop. Check your connection and try again.",
-  404: "We couldn't find that.",
+  0: "We couldn't reach the server. Check your connection and try again.",
+  404: "We couldn't find what you asked for.",
   413: "That was too large to send.",
-  429: "The workshop is busy right now. Give it a minute and try again.",
+  429: "The server is busy. Wait a minute and try again.",
 };
 
+const OWN_CODES: Record<ErrorCode, true> = {
+  bad_request: true,
+  invalid_json: true,
+  payload_too_large: true,
+  unauthorized: true,
+  forbidden: true,
+  not_found: true,
+  method_not_allowed: true,
+  conflict: true,
+  rate_limited: true,
+  budget_exhausted: true,
+  refused: true,
+  invalid_telemetry: true,
+  unknown_game: true,
+  unavailable: true,
+  revision_limit: true,
+  revision_running: true,
+  revision_broken: true,
+  revisions_off: true,
+  internal: true,
+};
+
+function ownError(body: unknown): { message: string; code?: ErrorCode } | undefined {
+  if (!body || typeof body !== "object") return undefined;
+  const { error, code } = body as { error?: unknown; code?: unknown };
+  if (typeof error !== "string" || !error) return undefined;
+  if (code === undefined) return { message: error };
+  return typeof code === "string" && Object.hasOwn(OWN_CODES, code) ? { message: error, code: code as ErrorCode } : undefined;
+}
+
+export const UNREACHABLE = "We can't reach the server right now.";
+
 async function errorFromResponse(res: Response): Promise<ApiError> {
-  let message = "";
-  let code: string | undefined;
-  try {
-    const body: unknown = await res.json();
-    if (body && typeof body === "object") {
-      const b = body as { error?: unknown; message?: unknown; code?: unknown };
-      if (typeof b.code === "string") code = b.code;
-      if (typeof b.error === "string") message = b.error;
-      else if (b.error && typeof b.error === "object" && typeof (b.error as { message?: unknown }).message === "string") {
-        message = (b.error as { message: string }).message;
-      } else if (typeof b.message === "string") message = b.message;
-    }
-  } catch {
-  }
   const status = res.status;
-  if (!message) message = FRIENDLY[status] ?? (status >= 500 ? "Something went wrong in the workshop. Please try again." : `Request failed (${status}).`);
-  return new ApiError(message, status, isTransientStatus(status), code);
+  const own = ownError(await res.json().catch(() => undefined));
+  if (own) return new ApiError(own.message, status, isTransientStatus(status), own.code);
+  const message = FRIENDLY[status] ?? (status >= 500 ? "Something went wrong on our side. Please try again." : `${UNREACHABLE} Please try again in a moment.`);
+  return new ApiError(message, status, isTransientStatus(status), undefined, true);
 }
 
 export function backoffDelay(attempt: number, baseMs: number, maxMs: number, rand: () => number = Math.random): number {
@@ -103,13 +126,13 @@ export function createApiClient(opts: ApiClientOptions = {}) {
         try {
           return (await res.json()) as T;
         } catch {
-          throw new ApiError("The workshop sent back something we couldn't read.", res.status, false);
+          throw new ApiError("We couldn't read the server's answer. Please try again.", res.status, false, undefined, true);
         }
       }
       lastError = await errorFromResponse(res);
       const canRetry =
         policy === "idempotent" ? lastError.transient : policy === "unprocessed-only" ? NOT_PROCESSED.has(res.status) : false;
-      if (!canRetry) throw lastError;
+      if (!canRetry || (lastError.outside && res.status < 500)) throw lastError;
       lastWait = retryAfterMs(res);
     }
     throw lastError ?? new ApiError(FRIENDLY[0], 0, true);
@@ -123,6 +146,11 @@ export function createApiClient(opts: ApiClientOptions = {}) {
   });
   const path = (p: string) => `${base}/api${p}`;
   const enc = encodeURIComponent;
+
+  const keyed = (key?: string): RequestInit => {
+    const init = json("GET");
+    return key ? { ...init, headers: { ...(init.headers as Record<string, string>), "x-feedback-key": key } } : init;
+  };
 
   let healthOnce: Promise<ApiHealth | null> | undefined;
   function health(): Promise<ApiHealth | null> {
@@ -197,6 +225,12 @@ export function createApiClient(opts: ApiClientOptions = {}) {
       const init = json("GET");
       init.headers = { ...(init.headers as Record<string, string>), "x-feedback-key": key };
       return (await request<{ feedback: FeedbackListItem[] }>(path("/feedback"), init, "idempotent")).feedback;
+    },
+    async listPlayData(key?: string): Promise<PlayDataListResponse> {
+      return request<PlayDataListResponse>(path("/play-data"), keyed(key), "idempotent");
+    },
+    async getPlayData(id: string, key?: string): Promise<PlayDataGameResponse> {
+      return request<PlayDataGameResponse>(path(`/play-data/${enc(id)}`), keyed(key), "idempotent");
     },
     async listGames(limit = 24): Promise<GameRecord[]> {
       return (await request<{ games: GameRecord[] }>(path(`/games?limit=${limit}`), json("GET"), "idempotent")).games;

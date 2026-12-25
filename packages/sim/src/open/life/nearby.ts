@@ -46,7 +46,7 @@ export function actsFor(g: Game, e: Entity): Act[] {
     if (rec.state === "down") return [{ id: "revive", label: `Help ${name} up` }];
     if (hasTalk(g, e.ref)) out.push({ id: "talk", label: `Talk to ${name}` });
     out.push(rec.state === "wait" ? { id: "follow", label: `Tell ${name} to follow you` } : { id: "wait", label: `Tell ${name} to wait here` });
-    out.push({ id: "dismiss", label: `Part ways with ${name}` });
+    out.push({ id: "dismiss", label: `Tell ${name} to leave` });
     return out;
   }
   if (recruitable(g, e.ref)) {

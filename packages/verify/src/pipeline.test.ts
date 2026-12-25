@@ -49,6 +49,7 @@ describe("verify", () => {
     expect(seen).toEqual(["playtest:static,checklist"]);
     expect(full.report.balance).toEqual({ enemyHp: 0.9 });
     expect(full.report.issues.find((i) => i.code === "verify.stage_failed")?.message).toMatch(/inject threw: boom/);
+    expect(full.report.crashes).toEqual([{ stage: "inject", message: "boom", frames: expect.arrayContaining([expect.stringMatching(/^at .*pipeline\.test\.ts/)]) }]);
     expect(full.report.ok).toBe(false);
     expect(full.report.issues.some((i) => i.code === "verify.playtests_skipped")).toBe(false);
 

@@ -9,10 +9,14 @@ import { checkFairness, fixBossPhases } from "./fairness";
 import { checkWaves, fixWaveText } from "./waves";
 import { checkQuests } from "./quests";
 import { checkChoices } from "./choices";
+import { checkAfterWin } from "./afterwin";
+import { checkChoiceEnds } from "./choice-ends";
 import { checkSpentAdvances } from "./spent";
 import { checkChests } from "./chests";
 import { checkPeaceEnemies } from "./peace-enemies";
 import { checkStoryDoors } from "./storydoors";
+import { checkFinale } from "./finale";
+import { checkGifts } from "./gifts";
 import { checkUnshownClues } from "./clues";
 import { checkUnneededAbilities } from "./unneeded";
 import { checkShieldElsewhere } from "./shield";
@@ -52,10 +56,14 @@ export const CHECK_PASSES: Pass[] = [
   { name: "dialogue", run: checkDialogue },
   { name: "quests", run: checkQuests },
   { name: "choices", run: checkChoices },
+  { name: "choice_ends", run: checkChoiceEnds },
+  { name: "after_win", run: checkAfterWin },
   { name: "spent", run: checkSpentAdvances },
   { name: "chests", run: checkChests },
   { name: "peace_enemies", run: checkPeaceEnemies },
   { name: "story_doors", run: checkStoryDoors },
+  { name: "finale", run: checkFinale },
+  { name: "gifts", run: checkGifts },
   { name: "clues", run: checkUnshownClues },
   { name: "unneeded", run: checkUnneededAbilities },
   { name: "shield", run: checkShieldElsewhere },

@@ -48,20 +48,20 @@ function interactText(g: Game): string {
   const gd = g.d.state.guide;
   const who = gd?.target?.label ?? "";
   if (who && /^Talk to /.test(gd?.instruction ?? "") && g.spec.npcs.some((n) => n.name === who)) {
-    return `Walk up to ${who} and press {interact} to talk. People with a job for you have a marker over them.`;
+    return `Press {interact} beside ${who} to talk.`;
   }
-  return "Press {interact} beside people, doors and things to use them. A marker over someone means they have a job for you.";
+  return "Press {interact} beside a person to talk, or beside a door to go in.";
 }
 
 const MOVE: Lesson = {
   about: "move",
-  text: () => "Walk with {move}. The beacon and the line on the ground lead to your next step.",
+  text: () => "Use {move} to walk. Follow the line to the next goal.",
   done: (g, t) => Math.hypot(g.player.x - t.from.x, g.player.y - t.from.y) >= MOVE_TILES || driving(g),
 };
 
 const LOOK: Lesson = {
   about: "look",
-  text: () => "Turn the camera with {camera} to look around.",
+  text: () => "Use {camera} to look around.",
   done: (g, t) => saw(t, "look") || g.d.playTime - t.at >= LOOK_SECONDS,
 };
 
@@ -73,7 +73,7 @@ const INTERACT: Lesson = {
 
 const MAP: Lesson = {
   about: "map",
-  text: () => "Press {map} to open the map. It shows where you are, every job on offer and the way to your next step.",
+  text: () => "Press {map} to open the map.",
   done: (_g, t) => saw(t, "map"),
 };
 
@@ -83,7 +83,7 @@ const DRIVE: Lesson = {
     const v = vehicles(g)[0];
     const what = indefinite(!v || v.kind === "car" || v.kind === "fast_car" || v.kind === "heavy" ? "car" : v.kind === "bike" ? "bike" : v.name);
     const w = rideWords(g, v?.id ?? "");
-    return `Walk up to ${what} and press {interact} to ${w.getIn}. Steer with {move}; press {exit} to ${w.getOut}.`;
+    return `Press {interact} beside ${what} to ${w.getIn}, and press {exit} to ${w.getOut}.`;
   },
   done: (g) => driving(g),
 };
@@ -91,7 +91,7 @@ const DRIVE: Lesson = {
 const WANTED: Lesson = {
   about: "wanted",
   when: (g) => (g.d.state.open?.wanted?.level ?? 0) > 0,
-  text: (g) => `${lawName(g).replace(/^the /, "The ")} are after you. Get out of their sight and leave the search circle on the minimap until the stars go out.`,
+  text: (g) => `${lawName(g).replace(/^the /, "The ")} are after you. Get out of their sight and leave the circle on the map.`,
   done: (g) => (g.d.state.open?.wanted?.level ?? 0) === 0,
 };
 
@@ -99,7 +99,7 @@ const GATHER: Lesson = {
   about: "gather",
   text: (g) => {
     const b = firstBlock(g);
-    return b ? `Walk up to ${indefinite(b.name)} and hit it with {attack} to ${b.verb} it. What drops goes into your bag.` : "Hit trees, plants and rocks with {attack} to gather what they drop.";
+    return b ? `Hit ${indefinite(b.name)} with {attack} to ${b.verb} it.` : "Hit trees and rocks with {attack}.";
   },
   done: (_g, t) => saw(t, "block_mined"),
 };
@@ -109,7 +109,7 @@ const CRAFT: Lesson = {
   when: (g, t) => t.done.includes("gather") || g.d.playTime > 60,
   text: (g) => {
     const item = firstRecipe(g);
-    return `Press {craft} to open crafting.${item ? ` Make ${indefinite(item)} from what you gathered.` : ""}`;
+    return `Press {craft} to make things.${item ? ` You can start with ${indefinite(item)}.` : ""}`;
   },
   done: (_g, t) => saw(t, "crafted"),
 };
@@ -119,7 +119,7 @@ const BUILD: Lesson = {
   when: (g) => hasBlockItem(g),
   text: (g) => {
     const b = (g.spec.blocks ?? []).find((x) => x.item && (g.d.state.player.inventory[x.item] ?? 0) > 0);
-    return `Press {build} to hold ${b ? definite(b.name) : "a block"}, aim at a free spot and press {attack} to place it.`;
+    return `Press {build} to hold ${b ? definite(b.name) : "a block"}, then {attack} to place it.`;
   },
   done: (_g, t) => saw(t, "block_placed"),
 };

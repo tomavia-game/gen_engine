@@ -1,4 +1,6 @@
-import type { GameSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
+import type {
+  EngineCrash, FeelSpec, GameSpec, HudSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus, TextStyle,
+} from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { StoryOut } from "../authoring/story";
@@ -20,6 +22,9 @@ export interface Sections {
   open?: OpenSections;
   sim?: number;
   runs?: number;
+  feel?: FeelSpec | null;
+  hud?: HudSpec | null;
+  text?: TextStyle | null;
 }
 
 export interface Run {
@@ -38,6 +43,7 @@ export interface Run {
   creatorNotes?: string;
   lessons?: Lesson[];
   story?: StoryOut | null;
+  premise?: string;
   references?: ReferencePack | null;
   referenceCheck?: ReferenceCheckSummary;
   takenNames?: string[];
@@ -47,6 +53,7 @@ export interface Run {
   notes: string[];
   progress(stage: StageId, status: StageStatus["status"], pct: number, extra?: { note?: string; reveal?: Partial<Reveal> }): Promise<void>;
   stageStatus?: Map<StageId, StageStatus["status"]>;
+  crashes?: EngineCrash[];
 }
 
 export async function timed<T>(run: Run, label: string, fn: () => Promise<T>): Promise<T> {

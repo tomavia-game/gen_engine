@@ -8,21 +8,21 @@ const roofs = (h: HowCtx) => (h.g.spec.open?.explore?.roofs ?? 0) > 0 && h.g.has
 
 function discover(h: HowCtx): string {
   const ref = h.o?.ref ?? "";
-  if (ref === "collectible") return `Walk over a find to pick it up; the marker shows the nearest.${roofs(h) ? " Some are up on roofs: press {jump} at a ladder to climb." : ""}`;
+  if (ref === "collectible") return `Walk over each one.${roofs(h) ? " Some are on roofs. Climb ladders with {jump}." : ""}`;
   if (ref === "secret") {
-    const up = roofs(h) ? " Some are up on roofs: press {jump} at a ladder to climb." : "";
-    return `Look for a glint. Press {interact} to search a stash or read a note; walk over a find to pick it up.${up}`;
+    const up = roofs(h) ? " Some are on roofs. Climb ladders with {jump}." : "";
+    return `Look for something shiny and press {interact}.${up}`;
   }
-  return `Walk or ${rideWords(h.g).go} to the marker. A place counts as found once you reach it.`;
+  return `Walk or ${rideWords(h.g).go} to the marker.`;
 }
 
 export function registerExploreHow(): void {
   registerTodoSource(exploreTodo);
   registerHow("discover", discover);
-  registerHow("step:search", () => "Walk up to it and press {interact}.");
-  registerHow("step:climb_up", () => "Stand at its foot and press {jump} to climb up.");
-  registerHow("step:climb_down", () => "Stand at the top and press {jump} to climb down.");
-  registerHow("step:roof_jump", () => "Walk to the edge facing the next roof and press {jump} to jump across.");
-  registerHow("step:zip", () => "Stand at the post and press {jump} to ride the zip line.");
-  registerHow("step:drop", () => "Walk to the edge and press {jump} to drop down. A drop from high up hurts a little.");
+  registerHow("step:search", () => "Press {interact} beside it.");
+  registerHow("step:climb_up", () => "Press {jump} at the bottom.");
+  registerHow("step:climb_down", () => "Press {jump} at the top.");
+  registerHow("step:roof_jump", () => "Press {jump} at the edge facing the next roof.");
+  registerHow("step:zip", () => "Press {jump} at the post.");
+  registerHow("step:drop", () => "Press {jump} at the edge. A long drop hurts.");
 }

@@ -6,7 +6,7 @@ import { chunkCanvases, drawGround, drawLabel, drawMarker, drawPlayer, drawRoute
 import { markerStyle } from "./markers";
 import { lockMarkers } from "./locks";
 import { fleshMarkers, restyleMarkers } from "./fleshMarkers";
-import { formatDistance } from "../waypoint";
+import { formatDistance, labelText } from "../waypoint";
 
 const REACH_FOOT = 30;
 const REACH_DRIVE = 62;
@@ -23,7 +23,7 @@ export function useRouteMemo() {
   return useRef<{ from: Pt; to: Pt; pts: Pt[]; at: number } | null>(null);
 }
 
-export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): ReactElement {
+export function Minimap({ onRoute, shape = "round" }: { onRoute?(r: RouteInfo | null): void; shape?: "round" | "square" }): ReactElement {
   const { store, spec, world, camera } = useHud();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const memo = useRouteMemo();
@@ -50,7 +50,7 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
       if (!o || !mv || !mv.player || w <= 0) return;
       const room = mv.inside ? world.areas[s.areaId] : undefined;
       if (room) {
-        const r = drawRoom(ctx, room, s, w, h, camera?.().yaw ?? 0, pal.dark);
+        const r = drawRoom(ctx, room, s, w, h, camera?.().yaw ?? 0, pal.dark, shape);
         const key = r ? `${r.label}|${formatDistance(r.dist)}|false` : "";
         if (key !== lastRoute) {
           lastRoute = key;
@@ -70,7 +70,8 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
 
       ctx.save();
       ctx.beginPath();
-      ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
+      if (shape === "square") ctx.rect(0, 0, w, h);
+      else ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
       ctx.clip();
       ctx.fillStyle = pal.dark ? "#0b1020" : "#d9ccb0";
       ctx.fillRect(0, 0, w, h);
@@ -133,12 +134,12 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [store, spec, world, camera, pal, memo]);
+  }, [store, spec, world, camera, pal, memo, shape]);
 
   return <canvas ref={canvasRef} className="gx-ow-minimap-canvas" aria-hidden />;
 }
 
-function drawRoom(ctx: CanvasRenderingContext2D, room: Area, s: SimState, w: number, h: number, yaw: number, dark: boolean): { label: string; dist: number } | null {
+function drawRoom(ctx: CanvasRenderingContext2D, room: Area, s: SimState, w: number, h: number, yaw: number, dark: boolean, shape: "round" | "square" = "round"): { label: string; dist: number } | null {
   const me = s.entities.find((e) => e.id === s.player.entity);
   let x0 = room.w, y0 = room.h, x1 = 0, y1 = 0;
   for (let y = 0; y < room.h; y++)
@@ -155,7 +156,8 @@ function drawRoom(ctx: CanvasRenderingContext2D, room: Area, s: SimState, w: num
   const cam: Cam = { cx, cy, scale: (w * 0.92) / span, rot: -yaw, w, h };
   ctx.save();
   ctx.beginPath();
-  ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
+  if (shape === "square") ctx.rect(0, 0, w, h);
+  else ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
   ctx.clip();
   ctx.fillStyle = dark ? "#0b1020" : "#3a3328";
   ctx.fillRect(0, 0, w, h);
@@ -220,7 +222,7 @@ function drawRoom(ctx: CanvasRenderingContext2D, room: Area, s: SimState, w: num
   if (!out && target && me) {
     const p = toScreen(cam, target.x, target.y);
     drawMarker(ctx, markerStyle("target"), p.x, p.y, 7.5, true);
-    best = { label: target.label || "Target", dist: Math.hypot(target.x - me.x, target.y - me.y) };
+    best = { label: labelText(target.label || "Target"), dist: Math.hypot(target.x - me.x, target.y - me.y) };
   }
   if (me) {
     const p = toScreen(cam, me.x, me.y);

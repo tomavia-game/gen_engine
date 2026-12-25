@@ -1,4 +1,4 @@
-import type { BuiltWorld, CameraMode, ControlsSummary, GameSpec, ResolvedAssets, ResolvedControls, Sim, SimEvent, SimState } from "@gen/spec";
+import { loadClassOf, screenClassOf, type BuiltWorld, type CameraMode, type ControlsSummary, type FaultWord, type GameSpec, type ResolvedAssets, type ResolvedControls, type ScreenClass, type Sim, type SimEvent, type SimState } from "@gen/spec";
 import type { AudioEngine, CameraChoice, ControlsChoice, GamePlayerProps, GraphicsChoice, InputSource, Renderer, TelemetryChoice } from "../contracts";
 import { createRenderer2D } from "../render2d";
 import { createRenderer3D } from "../render3d";
@@ -17,7 +17,8 @@ import { createFallbackInput } from "./fallbackInput";
 import { runShots } from "./shots";
 import { createSaves, type GameSaves } from "./saves";
 import { runAfterRestart, seedOfRun } from "./runs";
-import { browserSaysNo, createCollector, resolveCreateRecorder, setTelemetryPref, telemetryAllowed, type Collector } from "../telemetry";
+import { feelCue } from "../feel";
+import { browserAskedFirst, createCollector, gameVersion, resolveCreateRecorder, setTelemetryPref, telemetryAllowed, whyNotAllowed, type Collector } from "../telemetry";
 
 export type PlayerStatus = "loading" | "ready" | "nowebgl" | "error" | "lost";
 
@@ -57,6 +58,10 @@ export class PlayerController {
   private ready = false;
   private areaShown = "";
   private tel: Collector | null = null;
+  private startedAt = 0;
+  private loadSeconds: number | undefined;
+  private screen: ScreenClass | null = null;
+  private startFault: FaultWord | null = null;
   telemetry: TelemetryChoice | null = null;
 
   constructor(private host: HTMLElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
@@ -146,6 +151,7 @@ export class PlayerController {
       if (kind === "3d") {
         got = "2d";
         reason = "failed";
+        this.fault("renderer_failed");
         try {
           next = await this.mount("2d");
         } catch {
@@ -182,6 +188,7 @@ export class PlayerController {
   }
 
   async start(): Promise<void> {
+    this.startedAt = performance.now();
     const { spec, assets, balance, onShots } = this.props;
     const buildWorld = resolveBuildWorld();
     const createSim = resolveCreateSim();
@@ -221,6 +228,7 @@ export class PlayerController {
       }
       renderer = fallback;
       this.kind = "2d";
+      this.startFault = "renderer_failed";
       this.cb.onRenderer?.("2d", "failed");
     }
     this.renderer = renderer;
@@ -290,6 +298,8 @@ export class PlayerController {
     return this.sim?.state ?? null;
   }
 
+  private started = false;
+
   private frame = (now: number): void => {
     if (this.destroyed) return;
     this.raf = requestAnimationFrame(this.frame);
@@ -300,6 +310,7 @@ export class PlayerController {
     this.last = now;
     if (this.watch && !this.paused && !this.hidden && this.watch.add(gap)) {
       this.watch = null;
+      this.fault("renderer_fallback");
       void this.switchTo("2d", "slow");
       return;
     }
@@ -338,10 +349,15 @@ export class PlayerController {
       if (area && this.areaShown && !events.some((e) => e.t === "area")) void renderer.setArea(area);
       this.areaShown = shown;
     }
+    if (!this.started && sim.state.mode !== "title") {
+      this.started = true;
+      this.props.onStart?.();
+    }
     this.saves?.handle(events);
     this.audio!.handle(events, sim.state);
     this.store!.publish(sim.state, events, false);
     renderer.frame(sim.state, events, alpha, this.paused || this.hidden ? 0 : dt);
+    if (this.loadSeconds === undefined) this.tellLoaded();
   };
 
   private lastHit = { at: Number.NEGATIVE_INFINITY, kill: false };
@@ -352,7 +368,15 @@ export class PlayerController {
     const play = !!input && !this.paused && !this.ended && (!isGameInput(input) || input.mode === "game");
     const show = play && !!mode && mode !== "overhead" && !this.sim?.state.open?.vehicle;
     const hint = show && !!input && input.kind === "keyboard" && isGameInput(input) && !input.lookLocked;
-    return { show, hint, hitAge: (performance.now() - this.lastHit.at) / 1000, kill: this.lastHit.kill };
+    const state = show ? this.sim?.state : undefined;
+    return {
+      show,
+      hint,
+      hitAge: (performance.now() - this.lastHit.at) / 1000,
+      kill: this.lastHit.kill,
+      feel: state ? feelCue(this.spec, state) : null,
+      reload: state?.open?.arsenal?.reload,
+    };
   };
 
   private aimFrom(state: SimState): { x: number; y: number } | undefined {
@@ -363,6 +387,7 @@ export class PlayerController {
   setPaused(p: boolean): void {
     if (this.paused === p) return;
     this.paused = p;
+    this.tel?.signal({ t: "paused", on: p });
     this.clock.reset();
     this.audio?.setPaused(p || this.hidden);
     this.audio?.ui("pause");
@@ -415,6 +440,7 @@ export class PlayerController {
       next = await this.mount(this.kind);
     } catch {
       next = null;
+      if (this.kind === "3d") this.fault("renderer_failed");
     }
     this.switching = false;
     if (this.destroyed) {
@@ -469,6 +495,7 @@ export class PlayerController {
     const r = this.host.getBoundingClientRect();
     const c = this.canvas.getBoundingClientRect();
     this.box = { w: r.width, h: r.height, ox: c.left - r.left, oy: c.top - r.top };
+    this.tellScreen();
     if (r.width > 0 && r.height > 0) this.renderer?.resize(r.width, r.height, window.devicePixelRatio || 1);
   };
 
@@ -488,8 +515,14 @@ export class PlayerController {
   private bindContext(): void {
     this.unwatchContext?.();
     const canvas = this.canvas;
-    const lost = () => this.cb.onStatus("lost");
-    const restored = () => this.cb.onStatus("ready");
+    const lost = () => {
+      this.fault("webgl_lost");
+      this.cb.onStatus("lost");
+    };
+    const restored = () => {
+      this.fault("webgl_restored");
+      this.cb.onStatus("ready");
+    };
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
     this.unwatchContext = () => {
@@ -502,13 +535,36 @@ export class PlayerController {
 
   help = (): void => this.tel?.signal({ t: "help" });
 
+  private fault(why: FaultWord): void {
+    this.tel?.signal({ t: "fault", why });
+  }
+
+  private tellLoaded(): void {
+    this.loadSeconds = (performance.now() - this.startedAt) / 1000;
+    this.tel?.signal({ t: "device", load: loadClassOf(this.loadSeconds) });
+  }
+
+  private tellScreen(): void {
+    const scr = this.box.w > 0 ? screenClassOf(this.box.w) : null;
+    if (!scr || scr === this.screen) return;
+    this.screen = scr;
+    this.tel?.signal({ t: "device", scr });
+  }
+
+  private tellNotRecording(): void {
+    const t = this.props.telemetry;
+    if (!t) return;
+    const why = whyNotAllowed() ?? (gameVersion(this.props.version) < 1 ? "draft" : undefined);
+    t.onStatus?.({ state: "stopped", sent: 0, queued: 0, lost: 0, ...(why ? { why } : {}) });
+  }
+
   private startTelemetry(): void {
     const t = this.props.telemetry;
     if (!t || this.props.onShots || !this.props.gameId) return;
     let offHere = false;
     this.telemetry = {
       enabled: () => !offHere && telemetryAllowed(),
-      blocked: () => browserSaysNo(),
+      blocked: () => browserAskedFirst(),
       set: (on) => {
         setTelemetryPref(on);
         offHere = !on;
@@ -521,6 +577,7 @@ export class PlayerController {
       },
     };
     this.tel = this.newCollector();
+    if (this.startFault) this.fault(this.startFault);
     const input = this.input;
     if (input) this.cleanups.push(input.onKindChange((inp) => this.tel?.signal({ t: "device", inp })));
     const unsub = this.playerControls?.choice.subscribe(() => this.tellRebound());
@@ -538,7 +595,10 @@ export class PlayerController {
     const tel = createCollector({
       spec: this.spec, world: this.world, props: this.props, createRecorder: resolveCreateRecorder(),
       inp: this.input.kind, r: this.kind, cam: this.hasCamera ? this.cameraMode : undefined,
+      width: this.box.w, loadSeconds: this.loadSeconds,
     });
+    if (!tel) this.tellNotRecording();
+    if (tel && this.paused) tel.signal({ t: "paused", on: true });
     const sum = this.controlsSummary();
     const rebound = sum ? [...new Set([...sum.player.keyboard, ...sum.player.gamepad])].sort() : [];
     if (tel && rebound.length) tel.signal({ t: "rebound", actions: rebound });

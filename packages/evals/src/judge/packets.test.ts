@@ -38,6 +38,20 @@ describe("judge packets", () => {
     expect(new Set(orders).size).toBeGreaterThan(1);
   });
 
+  it("lists the style references by their path and copies none of them", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "judge-"));
+    const runs = [run("m1")];
+    mkdirSync(path.join(dir, "samples/vector/m1"), { recursive: true });
+    for (const it of runs[0]!.items) writeFileSync(path.join(dir, "samples", it.samples![0]!.slice("/eval-samples/".length)), it.item);
+    await pack({
+      suite: "vector", runs, briefs: {}, sampleFile: (p) => path.join(dir, "samples", p.slice("/eval-samples/".length)),
+      references: (item) => [`library/${item}-a.webp`, `library/${item}-b.webp`], outDir: path.join(dir, "packets"),
+    });
+    const folder = path.join(dir, "packets/vector/tree-r1");
+    expect(readdirSync(folder).sort()).toEqual(["A.webp", "brief.md", "refs.md"]);
+    expect(readFileSync(path.join(folder, "refs.md"), "utf8")).toContain("- `library/tree-a.webp`\n- `library/tree-b.webp`\n");
+  });
+
   it("merges every valid score, keeps each judge's score and reports what it ignored", async () => {
     const { runs, key } = await packed();
     const letterOf = (folder: string, runId: string) => Object.entries(key.folders[folder]!).find(([, v]) => v.run === runId)![0];

@@ -1,0 +1,21 @@
+{
+ "order": 6,
+ "slug": "derelict-nine",
+ "kind": "regional, side view, science-fiction horror, one connected world with new moves, long, balanced",
+ "prompt": "Science-fiction horror on a dead space station. I am the engineer sent to find out why it went silent. One connected station seen from the side: explore dark decks with a torch and a plasma cutter, find a jetpack, magnet boots and access cards that open old doors, read crew logs, and destroy the thing in the reactor core.",
+ "answers": {
+  "view": "side",
+  "structure": "connected",
+  "combat": "ranged",
+  "progression": "abilities",
+  "narrative": "some",
+  "length": "long",
+  "difficulty": "standard",
+  "tone": "spooky"
+ },
+ "controls": {
+  "preset": "wasd"
+ },
+ "revisions": [],
+ "round": "f"
+}

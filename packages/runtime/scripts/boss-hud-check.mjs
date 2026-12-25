@@ -73,7 +73,7 @@ async function run(game, sizeName) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route(/^https:\/\//, (r) => r.abort());
-  await page.goto(`http://localhost:${port}/player.html?${g.query}&renderer=2d`);
+  await page.goto(`http://localhost:${port}/player.html?${g.query}&renderer=2d&hud=classic`);
   await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 600000 });
   const ctl = (fn, a) => page.evaluate(fn, a);
   const S = () => ctl(() => {

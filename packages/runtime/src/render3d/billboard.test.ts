@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { CAMERA } from "@gen/spec";
-import { CARD_NEAR_FADE, SCENERY_NEAR_FADE, buildBatch, cardNearFade, makeBillboardMaterial, makeShared, nearCardGlsl } from "./billboard";
+import { CARD_NEAR_FADE, SCENERY_NEAR_FADE, buildBatch, cardNearFade, makeBillboardMaterial, makeShared, nearCardGlsl, personToShow } from "./billboard";
 
 function compiled(mat: THREE.Material, lib: "lambert" | "depth"): { vertex: string; fragment: string } {
   const src = THREE.ShaderLib[lib];
@@ -68,5 +68,23 @@ describe("scenery cards' lens fade (#194)", () => {
     expect((on.material as THREE.Material).customProgramCacheKey()).not.toBe((off.material as THREE.Material).customProgramCacheKey());
     const ent = makeBillboardMaterial({ map: tex, shared: makeShared(), lean: 0.4, fade: true });
     expect(compiled(ent.mat, "lambert").fragment).not.toContain("nearCard");
+  });
+});
+
+describe("the person of a room behind its furniture (#327)", () => {
+  it("scenery that opens for the player opens for the person too, and only such scenery", () => {
+    const map = new THREE.Texture();
+    const shared = makeShared();
+    expect(shared.uSeePerson.value.w).toBe(0);
+    const scenery = makeBillboardMaterial({ map, shared, instanced: true, seeThru: true });
+    expect(compiled(scenery.mat, "lambert").fragment).toContain("seePerson(vViewDepth);");
+    expect(compiled(scenery.depth, "depth").fragment).not.toContain("seePerson");
+    expect(compiled(makeBillboardMaterial({ map, shared }).mat, "lambert").fragment).not.toContain("seePerson");
+  });
+
+  it("is the named person nearest the player", () => {
+    const e = (id: number, kind: string, x: number) => ({ id, kind, x, y: 0 });
+    expect(personToShow([e(1, "player", 0), e(2, "npc", 6), e(3, "npc", 2), e(4, "object", 1)], { x: 0, y: 0 })?.id).toBe(3);
+    expect(personToShow([e(1, "player", 0)], { x: 0, y: 0 })).toBeUndefined();
   });
 });

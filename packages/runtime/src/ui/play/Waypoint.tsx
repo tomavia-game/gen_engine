@@ -2,9 +2,10 @@ import { useEffect, useRef, type ReactElement } from "react";
 import type { SimState } from "@gen/spec";
 import { useHud } from "../context";
 import { waypointTarget } from "../objectives";
-import { dodge, formatDistance, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
+import { useDirector } from "../screenText";
+import { dodge, formatDistance, hitOf, labelText, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
 
-const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,[data-gx-avoid]";
+const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,.gk-r:not(.gk-fx,.gk-aim,.gk-hero)>.gk-el:not(:empty),.gk-hero .gk-health>*,.gk-caption,[data-gx-avoid]";
 
 function rectOf(el: Element, origin: DOMRect): Rect {
   const r = el.getBoundingClientRect();
@@ -17,6 +18,7 @@ function playerOf(s: SimState) {
 
 export function Waypoint(): ReactElement | null {
   const { project, drawnTop, store, view } = useHud();
+  const director = useDirector();
   const ref = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<SVGSVGElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
@@ -32,6 +34,7 @@ export function Waypoint(): ReactElement | null {
     let avoid: Rect[] = [];
     let em = 16;
     let last = { name: "", dist: "", mode: "", side: "" };
+    let pulse = false;
     const hide = () => {
       if (last.mode !== "none") {
         el.style.opacity = "0";
@@ -70,13 +73,16 @@ export function Waypoint(): ReactElement | null {
       });
       const dist = pe ? Math.hypot(tx - pe.x, ty - pe.y) : Infinity;
       let opacity = nearFade(dist);
+      let covered = false;
       let x = p.x, y = p.y, side = "";
       if (p.mode === "on") {
         if (o && Math.abs(o.x - x) < 2.4 * em && Math.abs(o.y - y) < 2.4 * em) opacity = Math.min(opacity, 0.3);
+        const lw = labelRef.current?.offsetWidth ?? 0, lh = labelRef.current?.offsetHeight ?? 0;
         if (s.open) {
-          const lw = labelRef.current?.offsetWidth ?? 0;
-          const ext = { left: Math.max(1.2 * em, lw / 2), right: Math.max(1.2 * em, lw / 2), up: 3.4 * em, down: 0.4 * em };
-          ({ x, y } = dodge({ x, y }, ext, avoid, { left: inset, top: inset, right: w - inset, bottom: h - inset }, 0.5 * em));
+          const ext = { left: Math.max(1.2 * em, lw / 2), right: Math.max(1.2 * em, lw / 2), up: 3.3 * em + lh, down: 0.4 * em };
+          ({ x, y } = dodge({ x, y }, ext, avoid, { left: Math.max(inset, ext.left), top: Math.max(inset, ext.up), right: w - Math.max(inset, ext.right), bottom: h - inset }, 0.5 * em));
+        } else {
+          covered = !!hitOf({ x, y }, { left: lw / 2, right: lw / 2, up: 3.3 * em + lh, down: -3.3 * em }, avoid);
         }
       } else {
         const c = Math.cos(p.angle), sn = Math.sin(p.angle);
@@ -87,21 +93,25 @@ export function Waypoint(): ReactElement | null {
           : side === "left" ? { left: r, right: reach + lw, up: r, down: r }
           : side === "top" ? { left: Math.max(r, lw / 2), right: Math.max(r, lw / 2), up: r, down: reach + lh }
           : { left: Math.max(r, lw / 2), right: Math.max(r, lw / 2), up: reach + lh, down: r };
-        ({ x, y } = dodge({ x, y }, ext, avoid, { left: inset, top: inset, right: w - inset, bottom: h - inset }, 0.5 * em));
+        const across = side === "top" || side === "bottom" ? Math.min(w / 2, Math.max(inset, lw / 2 + 0.4 * em)) : inset;
+        x = Math.max(across, Math.min(w - across, x));
+        ({ x, y } = dodge({ x, y }, ext, avoid, { left: across, top: inset, right: w - across, bottom: h - inset }, 0.5 * em));
         if (arrowRef.current) arrowRef.current.style.transform = `rotate(${p.angle}rad)`;
       }
       el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       el.style.opacity = opacity.toFixed(2);
+      if (labelRef.current) labelRef.current.style.visibility = covered ? "hidden" : "";
       const distText = p.mode === "edge" && Number.isFinite(dist) ? formatDistance(dist) : "";
+      if (pulse !== director.pulsing) el.dataset.pulse = (pulse = director.pulsing) ? "1" : "0";
       if (last.mode !== p.mode) el.dataset.mode = p.mode;
       if (last.side !== side) el.dataset.side = side;
-      if (last.name !== t.label && nameRef.current) nameRef.current.textContent = t.label;
+      if (last.name !== t.label && nameRef.current) nameRef.current.textContent = labelText(t.label);
       if (last.dist !== distText && distRef.current) distRef.current.textContent = distText;
       last = { name: t.label, dist: distText, mode: p.mode, side };
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [project, drawnTop, store, view]);
+  }, [project, drawnTop, store, view, director]);
 
   if (!project) return null;
   return (

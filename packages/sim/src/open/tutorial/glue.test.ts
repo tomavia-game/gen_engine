@@ -38,7 +38,7 @@ describe("how lines of the new objectives and steps", () => {
   it("the systems' lines replace the placeholders the guide started with", () => {
     expect(howLine("job", ctx(g))).toMatch(/\{option\}/);
     expect(howLine("buy", ctx(g))).toMatch(/\{option\}/);
-    expect(howLine("discover", ctx(g, { type: "discover", ref: "secret" }))).toMatch(/glint/);
+    expect(howLine("discover", ctx(g, { type: "discover", ref: "secret" }))).toMatch(/something shiny/);
     expect(howLine("discover", ctx(g, { type: "discover", ref: "" }))).toMatch(/marker/);
   });
 
@@ -137,7 +137,7 @@ describe("free-roam sources", () => {
     expect(goat?.text).toMatch(/Feed the Ridge Goat Wheat/);
     expect(list.some((t) => t.id === "tame:fox")).toBe(false);
     wd(g).hunger = 0.05;
-    expect(buildTodo(g).find((t) => t.id === "need:hunger")?.text).toMatch(/hungry/);
+    expect(buildTodo(g).find((t) => t.id === "need:hunger")?.text).toMatch(/hungry/i);
   });
 
   it("a street event in progress, and a companion who can be asked along", () => {

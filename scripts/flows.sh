@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-# Combined browser flows: every stream's browser flow, one after another, against ONE local
-# site running the real API with the fixture pipeline (no model calls, a fresh data folder).
-#
-# Each stream's own tests prove its own screens. This run is what catches one stream's merge
-# breaking another stream's screen. The lead runs it after each merge into the integration
-# branch and before every push to main; anyone can run it before handing in a milestone.
+# Every browser flow, one after another, against ONE local site running the real API with the
+# fixture pipeline (no model calls, a fresh data folder). Run it before every push to main.
 #
 #   scripts/flows.sh                  # all flows
 #   scripts/flows.sh revise gallery   # only these
@@ -13,8 +9,7 @@
 #
 # A flow is one line in FLOWS below: a name and a command, where {base} is the site and {out}
 # a folder for its screenshots. A flow script takes --base and --out, prints one PASS or FAIL
-# line per step, exits non-zero when a step fails, and makes no model call
-# (docs/feedback/FLOWS.md has the rules and what each flow covers).
+# line per step, exits non-zero when a step fails, and makes no model call.
 #
 # One headless browser at a time: each flow runs under scripts/heavy.sh --browser.
 set -uo pipefail
@@ -25,7 +20,7 @@ out="${FLOWS_OUT:-${TMPDIR:-/tmp}/gen-flows}"
 base="${FLOWS_BASE:-http://localhost:$port}"
 
 FLOWS=(
-  "gallery|node apps/web/scripts/auto-gallery-check.mjs --base {base} --out {out}/gallery"
+  "gallery|node apps/web/scripts/auto-gallery-check.mjs --base {base} --out {out}/gallery --data {out}/data"
   "revise|node apps/web/scripts/revise-flow.mjs --base {base} --out {out}/revise"
   "evals|node apps/web/scripts/evals-check.mjs --base {base} --out {out}/evals"
   "state|node packages/runtime/scripts/state-flow.mjs --base {base} --out {out}/state"
@@ -33,6 +28,8 @@ FLOWS=(
   "difficulty|node apps/web/scripts/difficulty-flow.mjs --base {base} --out {out}/difficulty"
   "model|node apps/web/scripts/model-choice-flow.mjs --base {base} --out {out}/model"
   "controls|node apps/web/scripts/controls-flow.mjs --base {base} --out {out}/controls"
+  "variants|node apps/web/scripts/variants-flow.mjs --base {base} --out {out}/variants --data {out}/data"
+  "hud|node packages/runtime/scripts/hud-flow.mjs --base {base} --out {out}/hud"
 )
 
 mkdir -p "$out"
@@ -71,7 +68,7 @@ if [ -z "${FLOWS_BASE:-}" ]; then
   curl -sf -m 10 "$base/api/health" > /dev/null || { echo "the site did not answer on $base; see $out/server.log" >&2; exit 2; }
   # The dev server compiles a page on its first request; load the first pages once so a flow's
   # first click does not race that compile.
-  for page in / /gallery /evals; do curl -s -m 120 -o /dev/null "$base$page" || true; done
+  for page in / /gallery /evals /variants; do curl -s -m 120 -o /dev/null "$base$page" || true; done
 fi
 echo "site: $(curl -s -m 10 "$base/api/health")"
 

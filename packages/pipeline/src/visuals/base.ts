@@ -1,5 +1,7 @@
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets, VisualBaseCoverage, VisualBaseHow, VisualBaseItem, VisualBaseOutcome } from "@gen/spec";
-import type { SlotNeed } from "../assets/slots";
+import { landmarkNeeds, type SlotNeed } from "../assets/slots";
+import { itemMismatch } from "../assets/items";
+import { unnamedSight } from "../assets/kind";
 import { openNeeds } from "../assets/open";
 import { POOR_TEXT_SCORE, entityNeeds, rank } from "../assets/offline";
 import { kindContext, wrongKind, type KindContext } from "./kind";
@@ -61,7 +63,7 @@ export function classifyPick(spec: GameSpec, n: SlotNeed, id: string | undefined
   if (!id) return { how: "none" };
   if (id.startsWith("gen:")) return { how: "generated" };
   if (id.startsWith("ref:")) return { how: "reused" };
-  const wrong = wrongKind(n, a, o.ctx, nameOf(spec, n.key), o.slotAsset) ?? (o.fit === "wrong_kind" ? "the picker found no asset of the kind the look names" : undefined);
+  const wrong = wrongKind(n, a, o.ctx, nameOf(spec, n.key), o.slotAsset) ?? (a ? itemMismatch(n, a) : undefined) ?? (o.fit === "wrong_kind" ? "the picker found no asset of the kind the look names" : undefined);
   if (wrong) return { how: "wrong_kind", wrong };
   const poor = o.fit ? o.fit === "poor" || o.fit === "none" : offlinePoor(o.manifest, n, id);
   if (poor) return { how: "poor" };
@@ -96,6 +98,15 @@ export function baseCoverage(spec: GameSpec, resolved: ResolvedAssets, manifest:
     const w = whyNoImage(spec, n, input);
     const what = c.wrong ?? c.trade ?? (c.cardHero ? `the title card refuses it as the hero (${c.cardHero})` : undefined);
     all.push({ ...base, how: c.how, ...(id ? { asset: id } : {}), why: what ? `${what}; ${w.why}` : w.why, outcome: w.outcome });
+  }
+  for (const n of landmarkNeeds(spec)) {
+    const id = slotAsset(n.key);
+    const a = id ? assetOf(id) : undefined;
+    const wrong = a && unnamedSight(n, a);
+    if (!wrong) continue;
+    const name = slotName(spec, n.key);
+    const w = whyNoImage(spec, n, input);
+    all.push({ slot: n.key, look: n.text.slice(0, 120), ...(name ? { name } : {}), need: n, prominence: prominence(spec, n), how: "poor", asset: id!, why: `${wrong}; ${w.why}`, outcome: w.outcome });
   }
   all.sort((a, b) => b.prominence - a.prominence || a.slot.localeCompare(b.slot));
   const count = (h: VisualBaseHow) => all.filter((x) => x.how === h).length;

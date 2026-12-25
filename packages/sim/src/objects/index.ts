@@ -1,17 +1,18 @@
-import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, t5, Tile, type Spawn, type WorldObject } from "@gen/spec";
+import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, SIM_SWITCH_STAYS, t5, Tile, SIM_STEP_PRESS, type Spawn, type WorldObject } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
 import type { Game } from "../game";
+import { hazardDamage } from "../stats";
 import { memory } from "../area";
 import { HIT_D, HIT_U, moveBody } from "../world/collide";
 import { damage, hurtPlayer, kill, overlap } from "../combat/damage";
 import { regionDifficulty, spawnPickup } from "../spawn";
-import { gateConsume, gateNeed, gateOpen, type GateSpec } from "../logic/gates";
+import { gateConsume, gateNeed, gateOpen, pickupNeed, pickupsGated, type GateSpec } from "../logic/gates";
 import { giveItem, takeItem } from "../logic/items";
 import { startTell } from "../ai/helpers";
 import { interactNpc } from "../logic/dialogue";
-import { deliveryWanted, tryDeliver } from "../logic/quests";
+import { altarAskedFor, deliveryWanted, tryDeliver } from "../logic/quests";
 import { defendFalls } from "../logic/defend";
 import { openSign, requestTransition, setCheckpoint, openCampfire } from "../modes";
 import { setFlagValue } from "../logic";
@@ -69,12 +70,10 @@ function playerTouches(g: Game, e: Entity, shrink = 0.1): boolean {
   return g.player.alive && overlap(g, g.player, e, shrink);
 }
 
-const hazardDmg = (g: Game) => Math.max(1, Math.round(g.d.state.player.maxHp * FEEL.hazardDamagePct));
-
 function hurtByHazard(g: Game, e: Entity): void {
   const p = g.player;
   const dx = p.x - e.x;
-  hurtPlayer(g, e.obj!.dmg ?? hazardDmg(g), { source: e.id, element: e.element, kb: 6, dirX: Math.sign(dx) || 1, dirY: g.side ? 0 : Math.sign(p.y - e.y), kind: "contact" });
+  hurtPlayer(g, e.obj!.dmg ?? hazardDamage(g.spec, g.d.state.player.maxHp, g.balance), { source: e.id, element: e.element, kb: 6, dirX: Math.sign(dx) || 1, dirY: g.side ? 0 : Math.sign(p.y - e.y), kind: "contact" });
 }
 
 function pathPos(path: { x: number; y: number }[], u: number): { x: number; y: number } {
@@ -190,11 +189,12 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       e.obj!.hittable = true;
       setAnim(e, e.obj!.on ? "on" : "off");
     },
-    canUse: () => true,
+    canUse: (g, e) => !staysOn(g, e),
     use(g, e) {
-      toggleSwitch(g, e);
+      if (!staysOn(g, e)) toggleSwitch(g, e);
     },
     hit(g, e) {
+      if (staysOn(g, e)) return false;
       if ((e.obj!.hitT ?? 0) > g.d.playTime) return false;
       e.obj!.hitT = g.d.playTime + 0.4;
       toggleSwitch(g, e);
@@ -350,6 +350,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       const item = e.obj?.item ?? "";
       const p = item ? spawnPickup(g, item, e.x, e.y, 1) : null;
       if (p && e.uid) p.uid = e.uid;
+      if (p) lockPickup(g, p, e.obj?.gate);
       g.remove(e);
     },
   },
@@ -357,7 +358,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     init(_g, e) {
       setAnim(e, e.obj!.used ? "on" : "off");
     },
-    canUse: (g, e) => (!e.obj!.used && altarReady(g, e) && !deliveryWanted(g, e.ref, false)) || (gateOpen(g, e.obj!.gate, e) && deliveryWanted(g, e.ref)),
+    canUse: (g, e) => (!e.obj!.used && altarReady(g, e) && !deliveryWanted(g, e.ref, false)) || (gateOpen(g, e.obj!.gate, e) && deliveryWanted(g, e.ref)) || (!!e.obj!.used && altarAskedFor(g, e.ref)),
     use(g, e) {
       const o = e.obj!;
       if (deliveryWanted(g, e.ref)) {
@@ -365,6 +366,12 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
         evt(g, e, "use");
         g.signal("interact", e.ref, 0);
         if (o.used || deliveryWanted(g, e.ref, false) || !altarReady(g, e)) return;
+      }
+      if (o.used) {
+        evt(g, e, "use");
+        countUse(g, e);
+        g.signal("interact", e.ref, 0);
+        return;
       }
       gateConsume(g, o.gate);
       if (o.item) {
@@ -557,7 +564,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       if (!playerTouches(g, e, 0)) return;
       if (g.side) {
         if (p.vy < 0) return;
-        p.vy = -g.env.jumpSpeed * 1.45;
+        p.vy = -g.jumpSpeed * 1.45;
         p.grounded = false;
         g.d.pl.jumping = false;
         g.d.pl.airDash = 1;
@@ -636,6 +643,13 @@ function topToFeet(e: Entity): void {
   e.y += e.h;
 }
 
+function staysOn(g: Game, e: Entity): boolean {
+  const o = e.obj!;
+  return !!o.on && !!o.flag && !g.spec.open && (g.spec.meta.sim ?? 1) >= SIM_SWITCH_STAYS && !!g.d.state.flags[o.flag]
+    && !g.spec.objects.some((x) => x.id === e.ref)
+    && !g.spec.quests.some((q) => q.stages.some((st) => st.objective.type === "activate" && st.objective.ref === e.ref));
+}
+
 function toggleSwitch(g: Game, e: Entity): void {
   const o = e.obj!;
   const on = !o.on;
@@ -700,14 +714,30 @@ function plateAt(g: Game, cx: number, cy: number): boolean {
   return false;
 }
 
+export const blockHolds = (g: Game, plate: Entity): boolean =>
+  (g.d.state.entities as Entity[]).some((x) => x.alive && x.kind === "object" && x.variant === "push_block" && overlap(g, x, plate, 0.3));
+
+export function blockReaches(g: Game, block: Entity, plate: Entity): boolean {
+  if (g.side) return true;
+  const o = block.obj!;
+  const to = new Set([Math.floor(plate.y) * g.area.w + Math.floor(plate.x)]);
+  return pushReaches(g, block, o.cx, o.cy, to) || pushReaches(g, block, o.sx, o.sy, to);
+}
+
 function blockStuck(g: Game, e: Entity): boolean {
   const o = e.obj!;
   const plates = new Set<number>();
   const w = g.area.w;
   for (const x of g.d.state.entities as Entity[]) if (x.alive && x.variant === "pressure_plate") plates.add(Math.floor(x.y) * w + Math.floor(x.x));
   if (!plates.size) return false;
-  const start = o.cy * w + o.cx;
-  if (plates.has(start)) return false;
+  return !pushReaches(g, e, o.cx, o.cy, plates);
+}
+
+function pushReaches(g: Game, e: Entity, bx: number, by: number, plates: Set<number>): boolean {
+  const o = e.obj!;
+  const w = g.area.w;
+  const start = by * w + bx;
+  if (plates.has(start)) return true;
   const free = (x: number, y: number) => (x === o.cx && y === o.cy) || (!g.grid.blocked(x, y, 0) && g.grid.at(x, y) !== Tile.Pit && !blockAt(g, x, y, e));
   const seen = new Set<number>([start]);
   const queue = [start];
@@ -718,12 +748,12 @@ function blockStuck(g: Game, e: Entity): boolean {
     for (const [dx, dy] of PUSH_DIRS) {
       const n = (cy + dy) * w + cx + dx;
       if (seen.has(n) || !free(cx + dx, cy + dy) || !free(cx - dx, cy - dy)) continue;
-      if (plates.has(n)) return false;
+      if (plates.has(n)) return true;
       seen.add(n);
       queue.push(n);
     }
   }
-  return true;
+  return false;
 }
 
 const PUSH_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
@@ -745,7 +775,7 @@ function resetBlock(g: Game, e: Entity): boolean {
   persist(g, e, "px", o.cx);
   persist(g, e, "py", o.cy);
   evt(g, e, "use");
-  g.emit({ t: "toast", text: "The block was stuck, so it slid back to where it started." });
+  g.emit({ t: "toast", text: "The block slid back to its start." });
   return true;
 }
 
@@ -784,7 +814,11 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
   if (type === "pickup") {
     const item = props.item ?? def?.item ?? "";
     const waits = (props.hidden ?? def?.hidden ?? false) && revealed(g).has(def?.id ?? sp.ref) && !(sp.uid && memory(g, g.area.id).objs[sp.uid]?.revealed);
-    if (!waits) return item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
+    if (!waits) {
+      const e = item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
+      if (e) lockPickup(g, e, props.gate ?? def?.gate);
+      return e;
+    }
   }
   const impl = OBJECT_IMPLS[type];
   if (!impl) {
@@ -952,6 +986,14 @@ export function updateObject(g: Game, e: Entity): void {
   OBJECT_IMPLS[e.variant]?.update?.(g, e);
 }
 
+function lockPickup(g: Game, e: Entity, gate: { kind: string; ref?: string; n?: number } | null | undefined): void {
+  if (gate && pickupsGated(g.spec)) e.obj!.gate = { kind: gate.kind, ref: gate.ref ?? "", n: gate.n ?? 1 };
+}
+
+export const pickupPull = (g: Game): number => (g.has("magnet") ? FEEL.magnetRange : 1.6) * (1 + (g.mods.pickup_range ?? 0) / 100);
+
+const PICKUP_TELL = 1.6;
+
 function updatePickup(g: Game, e: Entity): void {
   const p = g.player;
   if (!p.alive) return;
@@ -966,8 +1008,17 @@ function updatePickup(g: Game, e: Entity): void {
   const dy = py - ey;
   const d = Math.hypot(dx, dy);
   const range = FEEL.pickupRange * (1 + (g.mods.pickup_range ?? 0) / 100);
-  const magnet = (g.has("magnet") ? FEEL.magnetRange : 1.6) * (1 + (g.mods.pickup_range ?? 0) / 100);
+  const magnet = pickupPull(g);
+  if (o.gate && !gateOpen(g, o.gate, e)) {
+    if (d > PICKUP_TELL * 2) o.told = false;
+    else if (d < PICKUP_TELL && !o.told) {
+      o.told = true;
+      g.emit({ t: "hint", about: "locked", text: pickupNeed(g, o.gate, e.ref) });
+    }
+    return;
+  }
   if (d < range) {
+    gateConsume(g, o.gate);
     g.remove(e);
     if (e.uid) memory(g, g.area.id).gone.push(e.uid);
     giveItem(g, e.ref, o.n ?? 1, { x: e.x, y: ey });
@@ -991,7 +1042,7 @@ function openPull(e: Entity, goal: number): number {
   return e.variant === "sign" ? 3 : 1;
 }
 
-function goalEntity(g: Game): number {
+export function goalEntity(g: Game): number {
   const s = g.d.state;
   const t = s.guide?.target;
   if (t?.entity !== undefined && t.area === g.area.id) return t.entity;
@@ -1006,6 +1057,7 @@ export function interactPass(g: Game): void {
   let bd = Infinity;
   const look = g.input.look !== undefined && Number.isFinite(g.input.look) && !g.side ? g.input.look : undefined;
   const wanted = g.spec.open ? -1 : g.d.state.guide?.target?.entity ?? -1;
+  const stepPress = (g.spec.meta.sim ?? 1) >= SIM_STEP_PRESS;
   const list = g.d.state.entities as Entity[];
   const goal = g.spec.open ? goalEntity(g) : -1;
   for (let i = 0; i < list.length; i++) {
@@ -1024,7 +1076,7 @@ export function interactPass(g: Game): void {
     if (!ok) continue;
     let d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
     if (look !== undefined) d *= 1 + 2 * (1 - (d > 1e-6 ? ((e.x - p.x) * Math.cos(look) + (e.y - p.y) * Math.sin(look)) / Math.sqrt(d) : 1));
-    if (e.kind === "npc" && e.id === wanted) d = -1;
+    if (e.id === wanted && (stepPress || e.kind === "npc")) d = -1;
     if (g.spec.open) d *= openPull(e, goal);
     if (d < bd) {
       bd = d;

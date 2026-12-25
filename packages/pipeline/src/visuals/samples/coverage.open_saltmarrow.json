@@ -582,13 +582,22 @@
   }
  ],
  "base": {
-  "matched": 62,
-  "poor": 4,
-  "wrong_kind": 0,
+  "matched": 61,
+  "poor": 19,
+  "wrong_kind": 1,
   "generated": 0,
   "reused": 0,
   "none": 0,
   "items": [
+   {
+    "slot": "item:bribe_file",
+    "how": "wrong_kind",
+    "look": "Bribe File brown folder stamped with the Harbor Watch seal",
+    "asset": "itm_hidden_package",
+    "why": "a file drawn by Hidden Package; no image was asked for (the bundle carries no record of the job's images)",
+    "outcome": "not_asked",
+    "name": "Bribe File"
+   },
    {
     "slot": "enemy:syndicate_driver",
     "how": "poor",
@@ -624,10 +633,145 @@
     "why": "never generated: seen too little in play to spend an image on (nothing in the game places, gives, sells or asks for it)",
     "outcome": "not_eligible",
     "name": "Watch Memo"
+   },
+   {
+    "slot": "landmark:bounty_board",
+    "how": "poor",
+    "look": "Bounty Board board of wanted posters by the fish market",
+    "asset": "prop_poi_dockmaster_hut",
+    "why": "a board drawn by Dockmaster Hut; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Bounty Board"
+   },
+   {
+    "slot": "landmark:cab_rank",
+    "how": "poor",
+    "look": "Gull Cabs taxi rank with a striped awning and a row of yellow cabs",
+    "asset": "prop_poi_taxi_rank",
+    "why": "a cab drawn by Taxi Rank; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Gull Cabs"
+   },
+   {
+    "slot": "landmark:gull_hall",
+    "how": "poor",
+    "look": "Gull Hall old fish warehouse with a brass gull over the door",
+    "asset": "prop_poi_dockside_tavern",
+    "why": "a hall drawn by Dockside Tavern; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Gull Hall"
+   },
+   {
+    "slot": "landmark:lighthouse_point",
+    "how": "poor",
+    "look": "Lighthouse Point red and white lighthouse at the end of the breakwater",
+    "asset": "prop_poi_radio_tower",
+    "why": "a point drawn by Radio Tower; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Lighthouse Point"
+   },
+   {
+    "slot": "landmark:palm_bungalow",
+    "how": "poor",
+    "look": "Palm Bungalow pink bungalow with a pool and a for sale sign",
+    "asset": "prop_poi_suburban_house",
+    "why": "a bungalow drawn by Suburban House; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Palm Bungalow"
+   },
+   {
+    "slot": "landmark:palm_gazebo",
+    "how": "poor",
+    "look": "Palm Gazebo white gazebo in a little park with palm trees",
+    "asset": "prop_poi_plaza_fountain",
+    "why": "a gazebo drawn by Plaza Fountain; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Palm Gazebo"
+   },
+   {
+    "slot": "landmark:parcel_lockers",
+    "how": "poor",
+    "look": "Parcel Lockers wall of green parcel lockers beside a van bay",
+    "asset": "prop_poi_courier_depot",
+    "why": "a locker drawn by Courier Depot; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Parcel Lockers"
+   },
+   {
+    "slot": "landmark:pier_four",
+    "how": "poor",
+    "look": "Pier Four wooden pier with stacked shipping containers and a crane",
+    "asset": "prop_crane_pier",
+    "why": "a four drawn by Crane Pier; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Pier Four"
+   },
+   {
+    "slot": "landmark:quay_loft",
+    "how": "poor",
+    "look": "Quay Loft narrow loft over a boat shed with a for sale sign",
+    "asset": "prop_poi_apartment_block",
+    "why": "a loft drawn by Apartment Block; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Quay Loft"
+   },
+   {
+    "slot": "landmark:queen_office",
+    "how": "poor",
+    "look": "The Penthouse penthouse office with mirrored walls and a city view",
+    "asset": "prop_lab_hazard_sign",
+    "why": "a penthouse drawn by Hazard Sign; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "The Penthouse"
+   },
+   {
+    "slot": "landmark:relay_yard",
+    "how": "poor",
+    "look": "Relay Yard fenced yard of humming power relays and cables",
+    "asset": "prop_poi_warehouse_lot",
+    "why": "a yard drawn by Warehouse Lot; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Relay Yard"
+   },
+   {
+    "slot": "landmark:safehouse_loft",
+    "how": "poor",
+    "look": "Juno's Loft narrow brick building with a fire escape and a green door",
+    "asset": "prop_poi_brick_row_house",
+    "why": "a loft drawn by Brick Row House; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Juno's Loft"
+   },
+   {
+    "slot": "landmark:scrap_lot",
+    "how": "poor",
+    "look": "Scrap Lot lot of crushed cars where the Syndicate's crews hang out",
+    "asset": "prop_poi_courier_depot",
+    "why": "a lot drawn by Courier Depot; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Scrap Lot"
+   },
+   {
+    "slot": "landmark:velvet_room",
+    "how": "poor",
+    "look": "The Velvet Room velvet-curtained lounge with a purple neon bird over the door",
+    "asset": "prop_poi_nightclub",
+    "why": "a room drawn by Nightclub; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "The Velvet Room"
+   },
+   {
+    "slot": "landmark:watch_post",
+    "how": "poor",
+    "look": "Watch Post police notice board under a blue lamp",
+    "asset": "prop_poi_courier_depot",
+    "why": "a post drawn by Courier Depot; never generated: a world piece (tile, backdrop or prop) drawn from the biome's set: never generated",
+    "outcome": "not_eligible",
+    "name": "Watch Post"
    }
   ],
   "made": []
  },
- "needsNewArt": 4,
+ "needsNewArt": 20,
  "madeNewArt": 0
 }

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { UI_THEMES, controlKind, type GameSpec } from "@gen/spec";
+import { UI_THEMES, controlKind, handlingOf, type FeelView, type GameSpec } from "@gen/spec";
 import { Hud } from "../src/ui";
+import { Crosshair } from "../src/ui/camera/Crosshair";
+import { feelCue } from "../src/feel";
 import { replaceRetiredFiles } from "../src/assets/retired";
 import { createDomInput, type GameInput } from "../src/input/dom";
 import { readFrame } from "../src/input/camera";
@@ -33,6 +35,25 @@ function withText<T extends ScenarioSetup>(setup: T): T {
   return { ...setup, spec, state };
 }
 
+const CROSS = ["rest", "wide", "reload", "swap", "sights"] as const;
+type Cross = (typeof CROSS)[number];
+const cross = (CROSS as readonly string[]).includes(q.get("cross") ?? "") ? (q.get("cross") as Cross) : null;
+
+function withCross<T extends ScenarioSetup & Partial<OpenSetup>>(setup: T): T {
+  if (!cross || !setup.state.open) return setup;
+  const spec: GameSpec = { ...setup.spec, feel: { model: "tactical" } };
+  const hip = handlingOf(spec)?.weapons.hip ?? 0;
+  const open = setup.state.open;
+  const feel: FeelView = {
+    stance: "stand", sprint: false, kick: 0, rise: 0, z: 0, land: 0,
+    aim: cross === "sights" ? 1 : 0,
+    bloom: cross === "wide" ? hip + 6 : cross === "sights" ? hip * 0.25 : hip,
+    draw: cross === "swap" ? 0.4 : 1,
+  };
+  const arsenal = open.arsenal ? { ...open.arsenal, reload: cross === "reload" ? 0.45 : 1 } : open.arsenal;
+  return { ...setup, spec, state: { ...setup.state, feel, open: { ...open, arsenal } } };
+}
+
 function App(): ReactElement {
   const base: GameSpec = useMemo(
     () => (theme && theme in UI_THEMES ? { ...fixture, look: { ...fixture.look, uiTheme: theme as GameSpec["look"]["uiTheme"] } } : fixture),
@@ -42,7 +63,7 @@ function App(): ReactElement {
     if (!openName) return scenario(base, name);
     const o = openScenario(openName, q.get("game"));
     const themed = theme && theme in UI_THEMES ? { ...o.spec, look: { ...o.spec.look, uiTheme: theme as GameSpec["look"]["uiTheme"] } } : o.spec;
-    return { ...o, spec: themed };
+    return withCross({ ...o, spec: themed });
   })()), [base]);
   const spec = setup.spec;
   const assets = useMemo(() => replaceRetiredFiles(mockAssets(spec, q.get("card") === "1")), [spec]);
@@ -155,6 +176,7 @@ function App(): ReactElement {
             controls={controls}
           />
         ) : null}
+        {cross ? <Crosshair status={() => ({ show: true, hint: false, hitAge: -1, kill: false, feel: feelCue(spec, sim.state), reload: sim.state.open?.arsenal?.reload })} /> : null}
       </div>
     </>
   );

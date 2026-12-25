@@ -29,12 +29,20 @@ export const runFile = (run: Pick<EvalRun, "id" | "suite">) => `runs/${run.suite
 
 const json = (v: unknown) => JSON.stringify(v, null, 1) + "\n";
 
+const writing = new Map<string, Promise<void>>();
+let parts = 0;
+
 export async function writeRun(root: string, run: EvalRun): Promise<string> {
   const file = path.join(root, runFile(run));
-  await mkdir(path.dirname(file), { recursive: true });
-  const part = `${file}.part-${process.pid}`;
-  await writeFile(part, json(EvalRun.parse(run)));
-  await rename(part, file);
+  const text = json(EvalRun.parse(run));
+  const write = (writing.get(file) ?? Promise.resolve()).catch(() => undefined).then(async () => {
+    await mkdir(path.dirname(file), { recursive: true });
+    const part = `${file}.part-${process.pid}-${++parts}`;
+    await writeFile(part, text);
+    await rename(part, file);
+  });
+  writing.set(file, write);
+  await write;
   return file;
 }
 

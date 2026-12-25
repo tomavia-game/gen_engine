@@ -17,6 +17,7 @@ export interface EditFacts {
   label: string;
   flagged: number;
   edits: number;
+  stateRefused: number;
   usable?: { mean: number; n: number };
   jarHurt?: { n: number; faithMin: number; faithMax: number; passed: number };
 }
@@ -42,6 +43,7 @@ export interface MethodFacts {
   vectorBoard: RankGroup[];
   vectorNotAllValid: string[];
   imageChecks?: { passed: number; of: number };
+  imageChecksBy: { label: string; passed: number; of: number }[];
   styleFirst: string[];
   speed?: { fast: string; slow: string; ratio: number; fastUsd?: number; slowUsd?: number };
   edits: EditFacts[];
@@ -86,10 +88,12 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
   const image = img ? { sheets: img.items.filter((i) => !isEdit(i.id)).length, edits: img.items.filter((i) => isEdit(i.id)).length, editModels: imgRuns.filter((x) => x.run.items.some((i) => isEdit(i.item))).map((x) => x.e.subject.label) } : undefined;
   const checksId = metricOf(img, (m) => m.category === "validity" && m.scope !== "edits" && !m.id.startsWith("edit."))?.id ?? "checksPassed";
   let imageChecks: MethodFacts["imageChecks"];
-  for (const { run } of imgRuns) {
+  const imageChecksBy: MethodFacts["imageChecksBy"] = [];
+  for (const { e, run } of imgRuns) {
     const sheets = run.items.filter((i) => !isEdit(i.item));
     if (!sheets.length) continue;
     const passed = sheets.filter((i) => i.metrics[checksId] === 1).length;
+    imageChecksBy.push({ label: e.subject.label, passed, of: sheets.length });
     if (!imageChecks || passed / sheets.length < imageChecks.passed / imageChecks.of) imageChecks = { passed, of: sheets.length };
   }
   const imgLatest = latestRuns(index, "image-gen");
@@ -123,6 +127,7 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
       label: e.subject.label,
       flagged: its.filter((i) => i.flags?.limbSuspect !== undefined).length,
       edits: its.length,
+      stateRefused: its.filter((i) => i.metrics.stateCheckPassed === 0).length,
       ...(usable ? { usable: { mean: usable.mean, n: usable.n } } : {}),
       ...(jar.length && faith.length ? { jarHurt: { n: jar.length, faithMin: Math.min(...faith), faithMax: Math.max(...faith), passed: jar.filter((i) => i.metrics.checksPassed === 1 || i.metrics.editsPassed === 1).length } } : {}),
     });
@@ -192,6 +197,7 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
     vectorBoard,
     vectorNotAllValid,
     ...(imageChecks ? { imageChecks } : {}),
+    imageChecksBy,
     styleFirst,
     ...(speed ? { speed } : {}),
     edits,

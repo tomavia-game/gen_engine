@@ -1,4 +1,4 @@
-import type { Objective, QuestView } from "@gen/spec";
+import { SIM_ACTIVATE_FRESH, type Objective, type QuestView } from "@gen/spec";
 import type { QuestData } from "../data";
 import type { Entity } from "../entity";
 import { Team } from "../entity";
@@ -9,6 +9,7 @@ import { takeItem } from "./items";
 import { stageInstruction } from "../guide";
 import { openSignal, openStage } from "../open/systems";
 import { reachedWavesRemain, waveRegions } from "./waves";
+import { defeatedOf } from "./foes-left";
 import { tickDefend } from "./defend";
 
 export interface ObjectiveImpl {
@@ -24,6 +25,20 @@ function repeatedActivate(g: Game, q: QuestData, ref: string): boolean {
     if (o?.type === "activate" && o.ref === ref) return true;
   }
   return false;
+}
+
+function countsAfresh(g: Game, ref: string): boolean {
+  if (!g.spec.open || (g.spec.meta.sim ?? 1) < SIM_ACTIVATE_FRESH) return false;
+  return ref === "altar" || g.spec.objects.some((x) => x.id === ref && x.type === "altar");
+}
+
+export function altarAskedFor(g: Game, ref: string): boolean {
+  if (!countsAfresh(g, ref)) return false;
+  return g.d.quests.some((q) => {
+    if (q.state !== "active") return false;
+    const o = objectiveOf(g, q);
+    return o?.type === "activate" && (o.ref === ref || o.ref === "altar") && (g.d.used[o.ref] ?? 0) - q.base < o.n;
+  });
 }
 
 export function handedInLater(g: Game, q: QuestData, item: string): number {
@@ -86,7 +101,7 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
     base: (g, o) => (g.spec.bosses.some((b) => b.id === o.ref) ? 0 : g.d.killsBy[o.ref] ?? 0),
     progress: (g, o, q) => {
       if (g.spec.bosses.some((b) => b.id === o.ref)) return g.d.bossesDown.includes(o.ref) ? o.n : 0;
-      return (g.d.killsBy[o.ref] ?? 0) - q.base;
+      return defeatedOf(g, o.ref, o.n, q.base);
     },
   },
   collect: { progress: (g, o, q) => (g.d.state.player.inventory[o.ref] ?? 0) + (g.d.gained?.[o.ref] ?? 0) + handedInLater(g, q, o.ref) },
@@ -94,7 +109,7 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
   deliver: { progress: (_g, _o, q) => q.got?.[q.stage] ?? 0 },
   activate: {
     base: (g, o) => g.d.used[o.ref] ?? 0,
-    progress: (g, o, q) => (g.d.used[o.ref] ?? 0) - (repeatedActivate(g, q, o.ref) ? q.base : 0),
+    progress: (g, o, q) => (g.d.used[o.ref] ?? 0) - (repeatedActivate(g, q, o.ref) || countsAfresh(g, o.ref) ? q.base : 0),
   },
   survive: {
     base: (g) => g.d.wavesCleared,

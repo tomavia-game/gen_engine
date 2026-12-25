@@ -29,6 +29,15 @@ const cases: Case[] = [
     after: (_s, issues) => expect(issues.find((i) => i.code === "text.count_mismatch")?.message).toMatch(/asks for 7 Ember Shard, but the game asks for 5/),
   },
   {
+    name: "an item's text that quotes a price the shop does not ask", fixture: L,
+    mutate: (s) => {
+      const row = s.npcs.flatMap((n) => n.shop)[0]!;
+      const money = s.items.find((i) => i.id === s.progression.currency)!.name;
+      s.items.find((i) => i.id === row.item)!.desc = `Buy it for ${row.price + 7} ${money}.`;
+    },
+    want: [{ code: "text.price_mismatch", path: /^items\[\d+\]\.desc$/, severity: "warn" }],
+  },
+  {
     name: "text promising an ability whose item is never placed", fixture: E,
     mutate: (s) => {
       s.meta.tagline = "Earn the air dash with the Ember Boots and relight the beacon.";
@@ -543,6 +552,15 @@ const cases: Case[] = [
     want: [{ code: "object.story_door_ungated", severity: "warn" }],
   },
   {
+    name: "a game that ends on an altar usable from the start", fixture: E,
+    mutate: (s) => {
+      const q = s.quests.find((x) => x.id === s.win.ref)!;
+      s.objects.push({ id: "last_altar", type: "altar", name: "Last Altar", region: s.start, at: "", item: "", flag: "", text: "", hidden: false, look: { tags: "stone altar" } } as unknown as (typeof s.objects)[number]);
+      q.stages.push({ text: "Use the Last Altar", objective: { type: "activate", ref: "last_altar", to: "", n: 1 }, then: [] } as unknown as (typeof q.stages)[number]);
+    },
+    want: [{ code: "finale.early", severity: "warn", path: /^quests\[\d+\]\.stages\[\d+\]\.objective$/ }],
+  },
+  {
     name: "no fighting promised, an enemy still placed", fixture: L,
     mutate: (s) => {
       s.brief.checklist.push({ id: "c_peace", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 0 });
@@ -642,6 +660,18 @@ const cases: Case[] = [
     want: [{ code: "item.wave_and_chest", path: "regions[1].beats[2]" }],
   },
   {
+    name: "a paid key also in a chest before the step, and a delivery's item handed out twice", fixture: L,
+    mutate: (s) => {
+      const npc = s.npcs.find((n) => n.region === s.start)!;
+      s.items.push({ ...structuredClone(s.items[0]!), id: "sealed_note", name: "Sealed Note", kind: "quest" }, { ...structuredClone(s.items[0]!), id: "odd_blade", name: "Odd Blade", kind: "quest" });
+      s.regions.find((r) => r.id === s.start)!.beats.splice(1, 0, { beat: "treasure", ref: "odd_blade" });
+      s.player.items.push({ item: "sealed_note", n: 1 });
+      s.rules.push({ id: "note_again", on: "game_start", ref: "", n: 0, if: [], once: true, do: [{ do: "give_item", ref: "sealed_note", n: 1, at: "", text: "" }] });
+      s.quests[0]!.stages.unshift({ text: "Bring the Sealed Note", objective: { type: "deliver", ref: "sealed_note", to: npc.id, n: 1 }, then: [{ do: "give_item", ref: "odd_blade", n: 1, at: "", text: "" }] });
+    },
+    want: [{ code: "item.before_payment", path: "regions[0].beats[1]" }, { code: "item.oversupplied", path: /^rules\[\d+\]\.do\[0\]$/ }],
+  },
+  {
     name: "a defend game with nothing to defend", fixture: L,
     mutate: (s) => {
       s.text.goal = "Guard the Beacon Stone through the night.";
@@ -658,6 +688,24 @@ const cases: Case[] = [
       ask.choices[1]!.do[1]!.ref = "letter_kept";
     },
     want: [{ code: "choice.decides_nothing", path: "quests[0].stages[4].objective" }, { code: "choice.label_spoils", path: "dialogues[3].nodes[1].choices[0]" }],
+  },
+  {
+    name: "a final choice with an answer that ends nothing (#306)", fixture: L,
+    mutate: (s) => {
+      s.quests[0]!.stages.at(-1)!.objective = { type: "choice", ref: "letter_given", to: "", n: 1 };
+      const ask = s.dialogues[3]!.nodes[1]!;
+      ask.text = "What will you do with the letter?";
+      ask.choices[0]!.text = "Give the letter back";
+      ask.choices[0]!.do = [{ do: "set_flag", ref: "letter_given", n: 0, at: "", text: "" }];
+      ask.choices[1]!.text = "Keep the letter";
+      ask.choices[1]!.do = [{ do: "set_flag", ref: "letter_kept", n: 0, at: "", text: "" }];
+    },
+    want: [{ code: "choice.option_no_end", path: "dialogues[3].nodes[1].choices[1]" }],
+  },
+  {
+    name: "a line that waits for the quest that wins the game (#315)", fixture: L,
+    mutate: (s) => { s.dialogues[0]!.starts.unshift({ node: s.dialogues[0]!.nodes[0]!.id, if: [{ test: "quest", ref: s.win.ref, op: "done", n: 0 }] }); },
+    want: [{ code: "win.waits_on_win", path: "dialogues[0].starts[0]" }],
   },
   {
     name: "flag read but never set; flag set but never read", fixture: L,
@@ -778,6 +826,95 @@ const cases: Case[] = [
       { code: "text.region_intro", path: "regions[1].intro" },
       { code: "text.wordy", path: "rules[2].do[0].text" },
     ],
+  },
+  {
+    name: "a written style: a long goal, a tell, a line that names everything, a speech", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean" };
+      s.text.intro = ["You must find the ancient key.", "The post office shut last week."];
+      const d = s.dialogues[0]!;
+      d.nodes = ["a", "b", "c"].map((id, i) => ({ ...d.nodes[0]!, id, text: `Rent is ${["low", "due Friday", "up again"][i]}.`, choices: [], do: [], next: ["b", "c", "end"][i]! }));
+      d.starts = [{ node: "a", if: [] }];
+      d.nodes[0]!.text = `Ask ${s.regions[0]!.name}, ${s.regions[1]!.name} and ${s.regions[2]!.name}.`;
+    },
+    want: [
+      { code: "text.same_shape", path: "dialogues[0].nodes[2].text", severity: "warn" },
+      { code: "text.over_limit", path: "text.intro", severity: "warn" },
+      { code: "text.tell", path: "text.intro[0]", severity: "warn" },
+      { code: "text.recites", path: "dialogues[0].nodes[0].text", severity: "warn" },
+      { code: "text.long_talk", path: "dialogues[0]", severity: "warn" },
+    ],
+  },
+  {
+    name: "whole-sentence rules: clipped pairs all through, one phrase and one fact in every mouth, a stock title, an item that says its name", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      s.quests[0]!.title = "The Last Lantern";
+      s.items[0]!.name = "Iron Pick";
+      s.items[0]!.desc = "A pick made of iron.";
+      const d = s.dialogues[0]!;
+      d.nodes = Array.from({ length: 50 }, (_, i) => ({ ...d.nodes[0]!, id: `n${i}`, text: `I'd rather you paid. Barge ${i} sank.`, choices: [], do: [], next: i < 49 ? `n${i + 1}` : "end" }));
+      d.nodes[0]!.text = "This changes everything.";
+      d.nodes[1]!.text = "The carrier brought me a dry crate with a split lid on Sunday.";
+      d.nodes[2]!.text = "On Sunday the carrier brought a dry crate with a split lid.";
+      d.starts = [{ node: "n0", if: [] }];
+    },
+    want: [
+      { code: "text.sign", path: "dialogues[0].nodes[0].text", severity: "warn" },
+      { code: "text.retold", path: "dialogues[0].nodes[2].text", severity: "warn" },
+      { code: "text.rhythm", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.even", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.repeats", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.restates", path: "items[0].desc", severity: "warn" },
+      { code: "text.stock_title", path: "quests[0].title", severity: "warn" },
+    ],
+  },
+  {
+    name: "whole-sentence rules: everybody explains, everybody talks about papers, a boss teaches the fight, a goal with nothing to win", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      const d = s.dialogues[0]!;
+      d.nodes = Array.from({ length: 40 }, (_, i) => ({ ...d.nodes[0]!, id: `n${i}`, text: `Crew ${i} left because the receipt was never signed.`, choices: [], do: [], next: i < 39 ? `n${i + 1}` : "end" }));
+      d.starts = [{ node: "n0", if: [] }];
+      s.bosses[0]!.intro = "Step back before my swing lands.";
+      s.text.goal = `Defeat ${s.bosses[0]!.name}.`;
+    },
+    want: [
+      { code: "text.reasons", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.paperwork", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.coaches", path: "bosses[0].intro", severity: "warn" },
+      { code: "text.goal_unfit", path: "text.goal", severity: "warn" },
+    ],
+  },
+  {
+    name: "whole-sentence rules: second thoughts hung on facts, a tip behind a greeting, a boss phase that only sounds good, a count from nowhere", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      const d = s.dialogues[0]!;
+      const say = (id: number, text: string) => ({ ...d.nodes[0]!, id: `n${id}`, text, choices: [], do: [], next: id < 5 ? `n${id + 1}` : "end" });
+      s.enemies[0]!.name = "Marsh Bull";
+      d.nodes = [say(0, "The mill is gone, and you were not there."), say(1, "He took the boat, and she let him."), say(2, "The lamp is out, and nobody will light it."), say(3, "Sit down first. The Marsh Bull charges in a straight line."), say(4, "My son is missing, and you never asked."), say(5, "I built that wall, and he sold it.")];
+      d.starts = [{ node: "n0", if: [] }];
+      s.rules.push({ id: "phase_two", on: "boss_phase", ref: s.bosses[0]!.id, n: 2, if: [], once: true, do: [{ do: "banner", ref: "", n: 0, at: "", text: "The words reach it." }] });
+      const q = s.quests[0]!;
+      q.stages[0]!.objective = { ...q.stages[0]!.objective, type: "collect", ref: s.items[0]!.id, n: 3 };
+      q.stages[0]!.text = `Collect 8 ${s.items[0]!.name}`;
+    },
+    want: [
+      { code: "text.joined", path: /^dialogues\[0\]\.nodes\[\d+\]\.text$/, severity: "warn" },
+      { code: "text.tip_shares", path: "dialogues[0].nodes[3].text", severity: "warn" },
+      { code: "text.phase_banner", path: /^rules\[\d+\]\.do\[0\]\.text$/, severity: "warn" },
+      { code: "text.count_mismatch", path: "quests[0].stages[0].text", severity: "warn" },
+    ],
+  },
+  {
+    name: "whole-sentence rules: a losing text that tells of winning", fixture: L,
+    mutate: (s) => {
+      s.meta.text = { voice: "plain", density: "lean", rules: 2 };
+      s.win.text = "Ana lights the harbour lamp and calls her brother home.";
+      s.lose.text = "Ana lights the harbour lamp, and her brother comes home again.";
+    },
+    want: [{ code: "text.untrue", path: "lose.text", severity: "warn" }],
   },
   {
     name: "no goal sentence; a quest-giver who never names the place", fixture: L,
@@ -943,7 +1080,8 @@ describe("mutation suite", () => {
       "pace.short",
       "text.condition_unkept", "text.stray_item", "text.stray_place",
       "visual.state_uncovered",
-      ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
+      "stealth.nothing_to_pass",
+      ...Object.keys(CODES).filter((k) => k === "text.wrong_direction" || k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
       ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));

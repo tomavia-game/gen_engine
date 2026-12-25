@@ -252,6 +252,17 @@ export class Bot {
     return s;
   }
 
+  gateSignature(): string {
+    let s = "";
+    let last: GateRef | undefined;
+    for (const d of this.doorCells().values()) {
+      if (!d.gate || d.gate === last) continue;
+      last = d.gate;
+      s += this.canPassGate(d.gate) ? "o" : "x";
+    }
+    return s;
+  }
+
   reportBlockers(gates: GateRef[]): void {
     const k = taskKey(this.task);
     const prev = this.blockers.get(k);
@@ -793,9 +804,15 @@ export class Bot {
       const r = this.area.rooms.find((x) => x.id === st.roomId)?.rect;
       const hidden = r ? st.entities.filter((e) => (e.kind === "enemy" || e.kind === "boss") && e.hp > 0 && e.x >= r.x && e.x <= r.x + r.w && e.y >= r.y && e.y <= r.y + r.h) : [];
       hidden.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y));
-      const foe = hidden[0];
-      if (foe) {
-        const dr = this.nav!.drive(foe.x, foe.y, 0.6, false);
+      for (const foe of this.side ? hidden : hidden.slice(0, 1)) {
+        const dr = this.driveInRoom(foe, 0.6);
+        if (this.side && dr.kind === "acted") return null;
+        if (this.side && dr.kind === "arrived") {
+          const beat = st.tick % 60;
+          const buttons = (beat < 24 ? Button.Jump : 0) | (beat % 12 === 0 ? Button.Attack : 0);
+          this.step(Combat.merge(this.withPresses({ ...NO_INPUT, moveX: Math.sign(foe.x - me.x) * 0.25, buttons }), fight, this.side));
+          return null;
+        }
         if (dr.kind === "move") {
           this.step(Combat.merge(this.withPresses({ ...dr.input, buttons: dr.input.buttons | ((st.tick & 15) === 0 ? Button.Attack : 0) }), fight, this.side));
           return null;
@@ -804,7 +821,8 @@ export class Bot {
     }
     const foe = this.combat.target;
     if (fight.engaged && foe && foe.hp > 0) {
-      const dr = this.nav!.drive(foe.x, foe.y, 1.0, false);
+      const dr = sealed ? this.driveInRoom(foe, 1.0) : this.nav!.drive(foe.x, foe.y, 1.0, false);
+      if (sealed && this.side && dr.kind === "acted") return null;
       if (dr.kind === "move") {
         this.step(Combat.merge(this.withPresses(dr.input), { ...fight, aim: fight.aim }, this.side));
         return null;
@@ -868,9 +886,18 @@ export class Bot {
     return { x: x - GUARD_REACH, y: y - GUARD_REACH, w: 2 * GUARD_REACH, h: 2 * GUARD_REACH };
   }
 
+  private driveInRoom(foe: EntityView, r: number): Drive {
+    const dr = this.nav!.drive(foe.x, foe.y, r, false);
+    if (dr.kind !== "unreachable" || !(this.nav instanceof SideNav) || this.area.layout === "side_linear") return dr;
+    const room = this.area.rooms.find((x) => x.id === this.sim.state.roomId)?.rect;
+    const perch = room ? this.nav.perchUnder(foe.x, foe.y, room) : null;
+    return perch ? this.nav.drive(perch.x, perch.y, 0.6, false) : dr;
+  }
+
   private sealedIn(): boolean {
     const st = this.sim.state;
     if (!st.roomId) return false;
+    if (this.side && st.sealFoes?.length) return true;
     for (const s of this.area.spawns) {
       if (s.room !== st.roomId || s.kind !== "object" || this.know.typeOf(s) !== "door" || this.know.gateOf(s)) continue;
       const e = st.entities.find((x) => x.kind === "object" && x.ref === s.ref);

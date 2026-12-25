@@ -12,7 +12,7 @@ import { Toasts } from "../../play/NoticeViews";
 
 function SneakBadge({ quiet }: { quiet: boolean }): ReactElement | null {
   const { state, game } = useHud();
-  const on = !!state.open?.stealth?.sneaking || (!!game?.sneaking && !state.open?.vehicle);
+  const on = !!state.open?.stealth?.sneaking || (!!game?.sneaking && !state.open?.vehicle && state.player.abilities.includes("sneak"));
   if (quiet || !on || state.mode !== "playing") return null;
   return <div className="gx-ow-chips"><div className="gx-chip gx-ow-tag is-sneak" role="status">Sneaking</div></div>;
 }
@@ -59,7 +59,7 @@ function useTouchAnchors(on: boolean): void {
   }, [on]);
 }
 
-export function FleshHud({ quiet }: { quiet: boolean }): ReactElement {
+export function FleshHud({ quiet, toasts = true }: { quiet: boolean; toasts?: boolean }): ReactElement {
   useInsertionEffect(() => injectFleshStyles(), []);
   const { kind } = useHud();
   useTouchAnchors(kind === "touch");
@@ -70,7 +70,7 @@ export function FleshHud({ quiet }: { quiet: boolean }): ReactElement {
       <div className="gx-fl-top">
         <StoryCall quiet={quiet} />
         <LifeHud quiet={quiet} />
-        {!quiet && kind === "touch" ? <Toasts /> : null}
+        {toasts && !quiet && kind === "touch" ? <Toasts /> : null}
       </div>
       <div className="gx-fl-bottom">
         <PromptStack quiet={quiet} />
@@ -78,7 +78,7 @@ export function FleshHud({ quiet }: { quiet: boolean }): ReactElement {
         <ClarityHud quiet={quiet} />
       </div>
       <div className="gx-fl-col">
-        {!quiet && kind !== "touch" ? <Toasts /> : null}
+        {toasts && !quiet && kind !== "touch" ? <Toasts /> : null}
         <WildHud quiet={quiet} />
         <ExploreHud quiet={quiet} />
         <SneakBadge quiet={quiet} />

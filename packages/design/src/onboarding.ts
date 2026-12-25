@@ -1,10 +1,12 @@
 import {
-  CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, available,
+  CAMERA_MODES, FEEL_MODELS, OPEN_FEATURES, PLAN_LIMITS, SIDE_FEEL_MODELS, TOP_FEEL_MODELS, available,
   type AimMode, type CameraMode, type Difficulty, type MusicMood, type OpenFamily, type OpenFeature, type SfxKit, type TreatmentId, type UiThemeId, type WeaponKind,
 } from "@gen/spec";
 import { GENRES, type GenreId } from "./genre_ids";
 import { recipeFor } from "./genres";
+import { HUD_SHEET } from "./hud";
 import { OPEN_GENRES, openFamilyFor } from "./open";
+import { VOICE_CARDS, WORDS_OPTIONS, pickTextStyle } from "./voices";
 
 export type AxisId = "view" | "genre" | "combat" | "structure" | "progression" | "narrative" | "tone" | "length" | "difficulty";
 
@@ -43,35 +45,35 @@ export interface OnboardingAxis {
 }
 
 const GENRE_LABELS: Record<GenreId, [string, string]> = {
-  action_platformer: ["Run, jump and fight", "Bright stages, satisfying jumps and a boss at the top."],
-  precision_platformer: ["Tricky jumping challenge", "Tight, tough jumps with instant retries and a summit to reach."],
-  metroidvania_lite: ["Explore a connected world", "Find new powers that open paths you saw earlier."],
-  run_and_gun: ["Blast your way forward", "Non-stop shooting through stages that end in huge bosses."],
-  top_down_adventure: ["Classic adventure", "A village, the wilds beyond and a dungeon with a monster at the bottom."],
-  dungeon_crawler: ["Dungeon delve", "Locked doors, keys, traps and treasure, deeper and deeper."],
-  roguelite_chambers: ["One more run", "Fight room to room, pick a power-up when you level up; dying starts a fresh run."],
-  survivor_arena: ["Survive the horde", "Your weapons fire on their own; level up and outlast waves of enemies."],
-  twin_stick_shooter: ["Aim and shoot", "Move one way, shoot another, and dodge through bullet patterns."],
-  boss_rush: ["Boss after boss", "Nothing but big, handcrafted boss fights, one after another."],
-  story_adventure: ["A story with choices", "Meet characters, help them, and make a choice the ending remembers."],
-  cozy_exploration: ["Cosy wander", "No pressure: explore, help people and find little treasures."],
-  stealth_puzzle: ["Sneak and solve", "Slip past guards and solve rooms of switches and blocks."],
-  collectathon: ["Treasure hunt", "Stages packed with things to find and a collection to complete."],
-  city_sandbox: ["City of crime", "Roam a whole city: take jobs, steal cars, lose the police and take on the gangs."],
-  survival_sandbox: ["Gather, craft and build", "Chop, mine and build a home in the wilds; better tools open new lands and nights get dangerous."],
-  open_adventure: ["Open adventure", "Roam a big land of your choosing, take missions from the people you meet and ride to the final battle."],
+  action_platformer: ["Run, jump and fight", "Stages with platforms and enemies, and a boss at the end."],
+  precision_platformer: ["Tricky jumping challenge", "Hard jumps with little or no fighting. You restart at once when you fall."],
+  metroidvania_lite: ["Explore a connected world", "The areas are linked, and new abilities let you reach places you had to pass by earlier."],
+  run_and_gun: ["Run and shoot", "Side-on stages with a lot of shooting and a large boss at the end of each."],
+  top_down_adventure: ["Village and dungeon adventure", "You start in a village, travel through the country around it and fight a boss in a dungeon."],
+  dungeon_crawler: ["Dungeon crawl", "Several floors of rooms with locked doors, keys, traps and treasure."],
+  roguelite_chambers: ["Short runs that start over", "You fight from room to room and pick an upgrade at each level. If you die, you start again from the first room."],
+  survivor_arena: ["Survive waves of enemies", "Your weapons fire on their own. You move, collect experience and choose upgrades until time runs out."],
+  twin_stick_shooter: ["Aim and shoot", "You move and aim separately, so you can shoot in one direction while you run in another."],
+  boss_rush: ["Only boss fights", "A series of boss fights with no levels in between."],
+  story_adventure: ["A story with choices", "You talk to people and help them, and one of your choices decides the ending."],
+  cozy_exploration: ["Relaxed exploring", "You explore, help people and collect things, with little or no danger."],
+  stealth_puzzle: ["Sneak and solve", "You get past guards without being seen and solve rooms of switches and blocks."],
+  collectathon: ["Treasure hunt", "Each stage has a set of hidden things to find."],
+  city_sandbox: ["Open city with crime", "One whole city where you take jobs, steal cars, fight gangs and get chased by the police."],
+  survival_sandbox: ["Gather, craft and build", "You cut wood, mine and build a home. Better tools let you reach new areas, and enemies come out at night."],
+  open_adventure: ["Open adventure", "One large map in any setting you like. People you meet give you missions, and the last one is a big fight."],
 };
 
 export const ONBOARDING_AXES: readonly OnboardingAxis[] = [
   {
     id: "view",
-    question: "How should we look at the world?",
+    question: "Which way should the game be seen from?",
     why: "Side view means gravity, jumping and stages; top view means free movement, rooms and towns. Usually implied by the genre or words like 'jump', 'platformer', 'dungeon', 'top-down', 'zelda-like'. Ask only when the genre fits both.",
     impact: 5,
     fallback: "side",
     options: [
-      { id: "side", label: "From the side", desc: "Run and jump across platforms, like a storybook seen edge-on.", implies: { view: "side", tags: ["platforming", "movement"] } },
-      { id: "top", label: "From above", desc: "Roam in every direction through towns, fields and dungeons.", implies: { view: "top", tags: ["exploration", "dungeon"] } },
+      { id: "side", label: "From the side", desc: "You run and jump across platforms, and gravity pulls you down.", implies: { view: "side", tags: ["platforming", "movement"] } },
+      { id: "top", label: "From above", desc: "You look down on the map and walk in any direction.", implies: { view: "top", tags: ["exploration", "dungeon"] } },
     ],
   },
   {
@@ -104,11 +106,11 @@ export const ONBOARDING_AXES: readonly OnboardingAxis[] = [
     impact: 4,
     fallback: "close",
     options: [
-      { id: "close", label: "Up close", desc: "Swords, claws or a trusty lantern: strike, dodge, strike again.", implies: { weapons: ["melee_swing", "melee_thrust"], aim: "facing", tags: ["combat", "game_feel"] } },
-      { id: "ranged", label: "From a distance", desc: "Bows, spells or blasters: keep your distance and aim.", implies: { weapons: ["ranged_shot", "ranged_charge"], aim: "twin_stick", tags: ["weapons", "twin_stick"] } },
-      { id: "mixed", label: "A bit of both", desc: "A close-range main attack plus something to throw or shoot.", implies: { weapons: ["melee_swing", "ranged_shot", "thrown_bomb", "boomerang"], aim: "facing", tags: ["combat", "weapons"] } },
-      { id: "hands_free", label: "Automatic", desc: "Your attacks fire by themselves; you focus on moving and choosing upgrades.", implies: { weapons: ["auto_shot", "orbit", "aura"], aim: "auto", xp: true, tags: ["survivor", "draft"] } },
-      { id: "none", label: "No fighting", desc: "Sneak, explore, solve and talk your way through.", implies: { weapons: ["none"], difficulty: "relaxed", tags: ["cozy", "stealth", "puzzle"] } },
+      { id: "close", label: "Up close", desc: "A sword, a club or your hands. You have to get near enemies to hit them.", implies: { weapons: ["melee_swing", "melee_thrust"], aim: "facing", tags: ["combat", "game_feel"] } },
+      { id: "ranged", label: "From a distance", desc: "A bow, spells or a gun. You aim and try to keep enemies away from you.", implies: { weapons: ["ranged_shot", "ranged_charge"], aim: "twin_stick", tags: ["weapons", "twin_stick"] } },
+      { id: "mixed", label: "Both", desc: "Your main attack is close-range, and you also have something to throw or shoot.", implies: { weapons: ["melee_swing", "ranged_shot", "thrown_bomb", "boomerang"], aim: "facing", tags: ["combat", "weapons"] } },
+      { id: "hands_free", label: "Automatic", desc: "Your weapons attack on their own while you move and choose upgrades.", implies: { weapons: ["auto_shot", "orbit", "aura"], aim: "auto", xp: true, tags: ["survivor", "draft"] } },
+      { id: "none", label: "No fighting", desc: "You explore, solve puzzles, sneak past people or talk to them.", implies: { weapons: ["none"], difficulty: "relaxed", tags: ["cozy", "stealth", "puzzle"] } },
     ],
   },
   {
@@ -118,27 +120,27 @@ export const ONBOARDING_AXES: readonly OnboardingAxis[] = [
     impact: 4,
     fallback: "stages",
     options: [
-      { id: "stages", label: "A journey of stages", desc: "One place after another, each with its own look and challenge.", implies: { tags: ["pacing", "teach_test_twist"] } },
-      { id: "connected", label: "One connected world", desc: "Places link together and new powers open old paths.", implies: { genres: ["metroidvania_lite", "top_down_adventure"], tags: ["gating", "backtracking"] } },
-      { id: "town_and_dungeons", label: "A town and dungeons", desc: "A home base with people to meet, and dangerous places nearby.", implies: { view: "top", genres: ["top_down_adventure", "dungeon_crawler"], tags: ["town", "dungeon"] } },
-      { id: "runs", label: "Short runs", desc: "A fresh run every time through chains of rooms.", implies: { view: "top", genres: ["roguelite_chambers"], death: "permadeath", xp: true, tags: ["roguelite", "draft"] } },
-      { id: "arena", label: "One big arena", desc: "Hold out in one place as things get wilder.", implies: { genres: ["survivor_arena"], tags: ["survivor", "waves"] } },
-      { id: "bosses", label: "Just the bosses", desc: "Skip the walking: fight one big boss after another.", implies: { genres: ["boss_rush"], tags: ["boss"] } },
-      { id: "open_world", label: "A big open world", desc: "One seamless world to roam, with missions to take and a final goal.", implies: { view: "top", genres: ["city_sandbox", "survival_sandbox", "open_adventure"], minutes: [30, 45], tags: ["open_world", "missions"] } },
+      { id: "stages", label: "Separate stages", desc: "You finish one place and go on to the next.", implies: { tags: ["pacing", "teach_test_twist"] } },
+      { id: "connected", label: "One connected world", desc: "The areas are linked, and new abilities let you into parts that were closed before.", implies: { genres: ["metroidvania_lite", "top_down_adventure"], tags: ["gating", "backtracking"] } },
+      { id: "town_and_dungeons", label: "A town and dungeons", desc: "A safe town with people and shops, and dangerous places outside it.", implies: { view: "top", genres: ["top_down_adventure", "dungeon_crawler"], tags: ["town", "dungeon"] } },
+      { id: "runs", label: "Short runs", desc: "A run is a chain of rooms. If you die, you start a new one with different rooms.", implies: { view: "top", genres: ["roguelite_chambers"], death: "permadeath", xp: true, tags: ["roguelite", "draft"] } },
+      { id: "arena", label: "One big arena", desc: "You stay in one large space while more and stronger enemies arrive.", implies: { genres: ["survivor_arena"], tags: ["survivor", "waves"] } },
+      { id: "bosses", label: "Only bosses", desc: "A series of boss fights with nothing in between.", implies: { genres: ["boss_rush"], tags: ["boss"] } },
+      { id: "open_world", label: "A big open world", desc: "One large map that you can cross freely, with missions to take and a goal that ends the game.", implies: { view: "top", genres: ["city_sandbox", "survival_sandbox", "open_adventure"], minutes: [30, 45], tags: ["open_world", "missions"] } },
     ],
   },
   {
     id: "progression",
-    question: "How should your hero grow stronger?",
+    question: "How should your character get stronger?",
     why: "Chooses ability items, upgrades, xp drafts, shops and collectibles. Ask for adventures and platformers; runs and arenas already use drafts.",
     impact: 3,
     fallback: "abilities",
     options: [
-      { id: "abilities", label: "New moves", desc: "Find boots, wings or tools that let you go new places.", implies: { tags: ["abilities", "gating"] } },
-      { id: "gear", label: "Gear and a shop", desc: "Earn coins, buy better gear and supplies.", implies: { shop: true, tags: ["economy", "shop"] } },
-      { id: "level_ups", label: "Level-up choices", desc: "Pick one of three power-ups whenever you level up.", implies: { xp: true, tags: ["draft", "upgrades"] } },
-      { id: "collection", label: "Collect them all", desc: "Find hidden treasures that open the way forward.", implies: { tags: ["collectibles", "secrets"] } },
-      { id: "story", label: "Through the story", desc: "You grow by helping people and making choices.", implies: { tags: ["quests", "story"] } },
+      { id: "abilities", label: "New moves", desc: "You find abilities, such as a double jump, that let you reach new places.", implies: { tags: ["abilities", "gating"] } },
+      { id: "gear", label: "Gear and a shop", desc: "You earn money and buy better equipment and supplies.", implies: { shop: true, tags: ["economy", "shop"] } },
+      { id: "level_ups", label: "Level-up choices", desc: "You choose one of three upgrades each time you level up.", implies: { xp: true, tags: ["draft", "upgrades"] } },
+      { id: "collection", label: "Things to collect", desc: "You look for hidden items, and finding enough of them opens the next area.", implies: { tags: ["collectibles", "secrets"] } },
+      { id: "story", label: "By following the story", desc: "You get stronger by finishing quests for people.", implies: { tags: ["quests", "story"] } },
     ],
   },
   {
@@ -148,26 +150,26 @@ export const ONBOARDING_AXES: readonly OnboardingAxis[] = [
     impact: 3,
     fallback: "some",
     options: [
-      { id: "light", label: "Just the action", desc: "A line or two to set the scene, then straight to playing.", implies: { tags: ["pacing", "onboarding"] } },
-      { id: "some", label: "A little story", desc: "A few characters, a goal worth caring about and a satisfying ending.", implies: { tags: ["dialogue", "endings"] } },
-      { id: "rich", label: "Story first", desc: "Memorable characters, side quests and a choice that changes the ending.", implies: { genres: ["story_adventure"], tags: ["dialogue", "choices", "quests", "story"] } },
+      { id: "light", label: "Very little", desc: "One or two lines at the start, and then you play.", implies: { tags: ["pacing", "onboarding"] } },
+      { id: "some", label: "Some", desc: "A few characters, a goal they care about and an ending.", implies: { tags: ["dialogue", "endings"] } },
+      { id: "rich", label: "A lot", desc: "More characters and conversations, side quests, and a choice that changes the ending.", implies: { genres: ["story_adventure"], tags: ["dialogue", "choices", "quests", "story"] } },
     ],
   },
   {
     id: "tone",
-    question: "What should it feel like?",
+    question: "What mood should it have?",
     why: "Sets look and sound (treatment, palettes, UI theme, sound kit and music) and the mood of the wording. It never makes game text vaguer: a mysterious game still says plainly what to do. Usually readable from the prompt's nouns and adjectives; ask only when the prompt is neutral.",
     impact: 3,
     fallback: "heroic",
     options: [
-      { id: "heroic", label: "Bright and heroic", desc: "Sunny skies, brave music and a big adventure.", implies: { treatment: ["painted"], uiTheme: ["parchment"], sfxKit: ["soft"], music: ["adventurous", "epic", "triumphant"], palettes: ["verdant_dawn", "sunny_meadow", "golden_hour", "sky_blue"], tags: ["atmosphere"] } },
-      { id: "cozy", label: "Warm and cosy", desc: "Soft colours, gentle music and friendly faces.", implies: { treatment: ["painted", "dream"], uiTheme: ["cozy"], sfxKit: ["soft"], music: ["cozy", "serene", "playful"], palettes: ["golden_hour", "verdant_dawn", "blossom_spring", "moonlit_town"], difficulty: "relaxed", tags: ["cozy"] } },
-      { id: "playful", label: "Silly and playful", desc: "Bouncy music, bold colours and things that make you smile.", implies: { treatment: ["painted", "pixel"], uiTheme: ["cozy", "pixel"], sfxKit: ["chiptune", "soft"], music: ["playful", "adventurous"], palettes: ["candy_pop", "sunny_meadow", "sunlit_shore"], tags: ["game_feel"] } },
-      { id: "mysterious", label: "Mysterious", desc: "Fog, ruins and quiet places that hide secrets.", implies: { treatment: ["painted", "silhouette"], uiTheme: ["minimal", "parchment"], sfxKit: ["soft", "eerie"], music: ["mysterious", "serene", "melancholy"], palettes: ["misty_morning", "crystal_glow", "deep_cave", "ashen_ruin"], tags: ["secrets", "atmosphere"] } },
-      { id: "spooky", label: "Spooky", desc: "Lanterns in the dark, creaking crypts and things that go bump.", implies: { treatment: ["painted", "noir", "silhouette"], uiTheme: ["spooky"], sfxKit: ["eerie"], music: ["eerie", "mysterious", "tense"], palettes: ["haunted_violet", "deep_cave", "moonlit_town", "toxic_swamp"], tags: ["lighting", "tension"] } },
-      { id: "intense", label: "Tense and intense", desc: "Danger everywhere, pounding music and fights that test you.", implies: { treatment: ["painted", "noir"], uiTheme: ["minimal", "neon"], sfxKit: ["crunchy"], music: ["tense", "frantic", "epic"], palettes: ["ember_dusk", "lava_core", "storm_teal", "rust_works"], difficulty: "tough", tags: ["combat", "difficulty"] } },
-      { id: "bittersweet", label: "Bittersweet", desc: "A quiet, wistful journey with a hopeful ending.", implies: { treatment: ["painted", "dream"], uiTheme: ["minimal", "parchment"], sfxKit: ["soft"], music: ["melancholy", "serene", "triumphant"], palettes: ["autumn_rust", "frost_moon", "misty_morning", "golden_hour"], tags: ["story", "endings"] } },
-      { id: "retro_scifi", label: "Neon sci-fi", desc: "Glowing cities, space stations and synth music.", implies: { treatment: ["pixel", "painted"], uiTheme: ["neon", "pixel"], sfxKit: ["chiptune", "crunchy"], music: ["mechanical", "tense", "frantic"], palettes: ["neon_night", "starfield", "clean_lab", "alien_bloom"], tags: ["atmosphere"] } },
+      { id: "heroic", label: "Bright and heroic", desc: "Daylight colours and adventurous music.", implies: { treatment: ["painted"], uiTheme: ["parchment"], sfxKit: ["soft"], music: ["adventurous", "epic", "triumphant"], palettes: ["verdant_dawn", "sunny_meadow", "golden_hour", "sky_blue"], tags: ["atmosphere"] } },
+      { id: "cozy", label: "Warm and cosy", desc: "Soft colours, slow music and friendly people.", implies: { treatment: ["painted", "dream"], uiTheme: ["cozy"], sfxKit: ["soft"], music: ["cozy", "serene", "playful"], palettes: ["golden_hour", "verdant_dawn", "blossom_spring", "moonlit_town"], difficulty: "relaxed", tags: ["cozy"] } },
+      { id: "playful", label: "Silly and playful", desc: "Strong colours, bouncy music and jokes.", implies: { treatment: ["painted", "pixel"], uiTheme: ["cozy", "pixel"], sfxKit: ["chiptune", "soft"], music: ["playful", "adventurous"], palettes: ["candy_pop", "sunny_meadow", "sunlit_shore"], tags: ["game_feel"] } },
+      { id: "mysterious", label: "Mysterious", desc: "Fog, ruins, quiet music and hidden places to find.", implies: { treatment: ["painted", "silhouette"], uiTheme: ["minimal", "parchment"], sfxKit: ["soft", "eerie"], music: ["mysterious", "serene", "melancholy"], palettes: ["misty_morning", "crystal_glow", "deep_cave", "ashen_ruin"], tags: ["secrets", "atmosphere"] } },
+      { id: "spooky", label: "Spooky", desc: "Dark places, scary music and monsters.", implies: { treatment: ["painted", "noir", "silhouette"], uiTheme: ["spooky"], sfxKit: ["eerie"], music: ["eerie", "mysterious", "tense"], palettes: ["haunted_violet", "deep_cave", "moonlit_town", "toxic_swamp"], tags: ["lighting", "tension"] } },
+      { id: "intense", label: "Tense", desc: "Dark or fiery colours, fast music and harder fights.", implies: { treatment: ["painted", "noir"], uiTheme: ["minimal", "neon"], sfxKit: ["crunchy"], music: ["tense", "frantic", "epic"], palettes: ["ember_dusk", "lava_core", "storm_teal", "rust_works"], difficulty: "tough", tags: ["combat", "difficulty"] } },
+      { id: "bittersweet", label: "Bittersweet", desc: "A sad story with slow music and a hopeful ending.", implies: { treatment: ["painted", "dream"], uiTheme: ["minimal", "parchment"], sfxKit: ["soft"], music: ["melancholy", "serene", "triumphant"], palettes: ["autumn_rust", "frost_moon", "misty_morning", "golden_hour"], tags: ["story", "endings"] } },
+      { id: "retro_scifi", label: "Neon sci-fi", desc: "Cities or space stations with glowing colours and electronic music.", implies: { treatment: ["pixel", "painted"], uiTheme: ["neon", "pixel"], sfxKit: ["chiptune", "crunchy"], music: ["mechanical", "tense", "frantic"], palettes: ["neon_night", "starfield", "clean_lab", "alien_bloom"], tags: ["atmosphere"] } },
     ],
   },
   {
@@ -177,21 +179,21 @@ export const ONBOARDING_AXES: readonly OnboardingAxis[] = [
     impact: 2,
     fallback: "standard",
     options: [
-      { id: "quick", label: "A quick game", desc: "About five to eight minutes: a coffee-break adventure.", implies: { minutes: [5, 8] } },
-      { id: "standard", label: "An evening snack", desc: "About ten to fifteen minutes with a proper ending.", implies: { minutes: [10, 15] } },
-      { id: "long", label: "Something to sink into", desc: "Twenty to thirty minutes with more places and secrets.", implies: { minutes: [20, 30] } },
+      { id: "quick", label: "Short", desc: "About five to eight minutes.", implies: { minutes: [5, 8] } },
+      { id: "standard", label: "Medium", desc: "About ten to fifteen minutes.", implies: { minutes: [10, 15] } },
+      { id: "long", label: "Long", desc: "About twenty to thirty minutes, with more places to visit.", implies: { minutes: [20, 30] } },
     ],
   },
   {
     id: "difficulty",
-    question: "How challenging should it be?",
+    question: "How hard should it be?",
     why: "Sets meta difficulty, death rule and boss tempo. Read from words like 'hard', 'brutal', 'relaxing', 'for my kid'. Default standard.",
     impact: 2,
     fallback: "standard",
     options: [
-      { id: "relaxed", label: "Relaxed", desc: "Gentle enemies and lots of second chances.", implies: { difficulty: "relaxed", tags: ["cozy"] } },
-      { id: "standard", label: "Balanced", desc: "A fair challenge that most players can finish.", implies: { difficulty: "standard" } },
-      { id: "tough", label: "Bring it on", desc: "Hard fights and tricky jumps for practised hands.", implies: { difficulty: "tough", tags: ["difficulty"] } },
+      { id: "relaxed", label: "Relaxed", desc: "Enemies do less damage, and dying costs you very little.", implies: { difficulty: "relaxed", tags: ["cozy"] } },
+      { id: "standard", label: "Balanced", desc: "Most players can finish it.", implies: { difficulty: "standard" } },
+      { id: "tough", label: "Tough", desc: "Hard fights and difficult jumps, for people who play a lot.", implies: { difficulty: "tough", tags: ["difficulty"] } },
     ],
   },
 ];
@@ -345,36 +347,46 @@ export function impliedBy(answers: Partial<Record<AxisId, string>>): Implies {
 export type SheetGroup = "World" | "Play" | "Story" | "Systems";
 export const SHEET_GROUPS: readonly SheetGroup[] = ["World", "Play", "Story", "Systems"];
 
-export type SheetId = AxisId | "camera" | "size" | "features" | "notes";
-export const SHEET_ONLY: readonly SheetId[] = ["camera", "size", "features", "notes"];
+export type SheetId = AxisId | "camera" | "size" | "features" | "notes" | "handling" | "voice" | "words" | "hud";
+export const SHEET_ONLY: readonly SheetId[] = ["camera", "size", "features", "notes", "handling", "voice", "words", "hud"];
 
 export const SHEET_PLACE: Readonly<Record<SheetId, { group: SheetGroup; help: string }>> = {
-  genre: { group: "World", help: "Decides the kind of game: how it is laid out, the enemies and the bosses." },
-  view: { group: "World", help: "Side view means jumping across stages; top view means roaming in every direction." },
-  structure: { group: "World", help: "Decides how the places connect and how many there are." },
+  genre: { group: "World", help: "This decides how the game is laid out and which enemies and bosses it has." },
+  view: { group: "World", help: "From the side you jump across platforms. From above you can walk in any direction." },
+  structure: { group: "World", help: "This decides how many places there are and how they connect." },
   size: { group: "World", help: "How big the world is and how far apart its districts are." },
   camera: { group: "World", help: "The camera the game starts in." },
-  combat: { group: "Play", help: "Decides the weapons you get and how you aim them." },
-  progression: { group: "Play", help: "Decides what you earn as you go: new moves, gear, level-up choices or collectibles." },
-  difficulty: { group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it." },
-  length: { group: "Play", help: "Sets the play time, and with it the number of places and quests." },
-  narrative: { group: "Story", help: "Decides how many characters, conversations and side quests there are." },
-  tone: { group: "Story", help: "Sets the look, the music and the mood of the writing." },
-  notes: { group: "Story", help: "A character, a place, a rule, a twist: we follow it where it fits the game." },
-  features: { group: "Systems", help: "Optional systems for the open world. Anything left unticked is left out." },
+  handling: { group: "Play", help: "How moving, looking around and shooting work." },
+  hud: { group: "World", help: "This changes where things are on the screen and how the menus look. The game plays the same." },
+  combat: { group: "Play", help: "This decides which weapons you get and how you aim them." },
+  progression: { group: "Play", help: "This decides what you are given for playing on, such as new moves, equipment or upgrades." },
+  difficulty: { group: "Play", help: "This sets how hard the fights are and how much time you get. We playtest the game at the level you pick." },
+  length: { group: "Play", help: "A longer game has more places and quests." },
+  narrative: { group: "Story", help: "This decides how many characters, conversations and side quests there are." },
+  tone: { group: "Story", help: "This sets the colours, the music and how people talk." },
+  voice: { group: "Story", help: "How the people in the game talk. The one already selected suits the kind of game you chose." },
+  words: { group: "Story", help: "How much text the game shows. The next step and its marker are always on screen." },
+  notes: { group: "Story", help: "For example a character's name, a place that has to be in the game, or a rule." },
+  features: { group: "Systems", help: "Only the ones you tick are added to the open world." },
 };
 
-export const SHEET_TEXT: Readonly<Record<"camera" | "size" | "features" | "notes", string>> = {
+export const HANDLING_AUTO = "auto";
+
+export const SHEET_TEXT: Readonly<Record<"camera" | "size" | "features" | "notes" | "handling" | "voice" | "words" | "hud", string>> = {
+  voice: "How should people talk?",
+  words: "How much should the game say?",
   camera: "How should the camera follow you?",
+  handling: "How should the controls feel?",
+  hud: "How should the screen look?",
   size: "How big should the world be?",
   features: "Which extra systems should the world have?",
-  notes: "Anything else we should know?",
+  notes: "Is there anything else you want in the game?",
 };
 
 export const DIFFICULTY_SHEET: readonly { id: Difficulty; label: string; hint: string }[] = [
-  { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Gentle enemies, plenty of second chances." },
-  { id: "standard", label: "Balanced", hint: "For someone who plays now and then. A fair challenge most players finish." },
-  { id: "tough", label: "Tough", hint: "For practised players. Hard fights and tricky jumps." },
+  { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Enemies do less damage, and dying costs you very little." },
+  { id: "standard", label: "Balanced", hint: "For someone who plays now and then. Most players can finish it." },
+  { id: "tough", label: "Tough", hint: "For practised players. The fights and jumps are hard." },
 ];
 
 export function sheetDifficulty(read: string | undefined): Difficulty {
@@ -382,9 +394,9 @@ export function sheetDifficulty(read: string | undefined): Difficulty {
 }
 
 export const CAMERA_OPTIONS: Readonly<Record<CameraMode, { label: string; desc: string }>> = {
-  overhead: { label: "From above", desc: "A raised view of you and the streets around: the widest view, easiest for driving and building." },
-  chase: { label: "Behind your shoulder", desc: "Third person, just behind you; turn the view with the mouse or right stick." },
-  first: { label: "Through your eyes", desc: "First person: look around with the mouse or right stick and aim where you look." },
+  overhead: { label: "From above", desc: "You see the most of the area around you, which makes driving and building easier." },
+  chase: { label: "Behind your shoulder", desc: "Third person. You turn the camera with the mouse or the right stick." },
+  first: { label: "First person", desc: "You see what your character sees, and look around with the mouse or the right stick." },
 };
 
 export const CAMERA_DEFAULTS: Readonly<Record<OpenFamily, CameraMode[]>> = {
@@ -395,24 +407,24 @@ export const CAMERA_DEFAULTS: Readonly<Record<OpenFamily, CameraMode[]>> = {
 };
 
 export const SIZE_OPTIONS: readonly { id: "S" | "M" | "L"; label: string; desc: string }[] = [
-  { id: "S", label: "Compact", desc: "A few close districts, quick to cross on foot." },
-  { id: "M", label: "Roomy", desc: "Districts worth a ride between them." },
-  { id: "L", label: "Sprawling", desc: "A big map with long rides and more to find off the road." },
+  { id: "S", label: "Small", desc: "A few districts close together. You can cross it on foot." },
+  { id: "M", label: "Medium", desc: "The districts are far enough apart that you will want a vehicle or a mount." },
+  { id: "L", label: "Large", desc: "It takes a long time to cross, and there is more to find away from the roads." },
 ];
 
 export const FEATURE_OPTIONS: Readonly<Record<OpenFeature, { label: string; families: OpenFamily[] }>> = {
   interiors: { label: "Buildings to search", families: ["city", "core"] },
   rooftops: { label: "Rooftops to climb", families: ["city", "core"] },
   secrets: { label: "Hidden stashes", families: ["city", "core", "survival"] },
-  bystanders: { label: "People who talk back", families: ["city", "core"] },
-  street_events: { label: "Things that happen without a mission", families: ["city", "core", "survival"] },
+  bystanders: { label: "People in the street you can talk to", families: ["city", "core"] },
+  street_events: { label: "Random events in the street", families: ["city", "core", "survival"] },
   companions: { label: "Allies who follow you", families: ["city", "core", "survival"] },
   stealth: { label: "Sneaking", families: ["city", "core"] },
   side_jobs: { label: "Side jobs for cash", families: ["city", "core"] },
   property: { label: "Property to buy", families: ["city"] },
   hunger: { label: "Hunger and cooking", families: ["survival", "core"] },
   farming: { label: "Farming", families: ["survival"] },
-  animals: { label: "Animals to hunt and tame", families: ["survival", "core"] },
+  animals: { label: "Animals to hunt and tame", families: ["city", "survival", "core"] },
   fishing: { label: "Fishing", families: ["survival", "core"] },
 };
 
@@ -450,6 +462,8 @@ export function sheetFamily(choice: Partial<Record<AxisId, string>>, secondary =
   return openFamilyFor(choice.genre ?? "", secondary) || (choice.structure === "open_world" ? "core" : "");
 }
 
+const OPEN_GENRE_OF: Readonly<Record<OpenFamily, GenreId>> = { city: "city_sandbox", survival: "survival_sandbox", core: "open_adventure", both: "city_sandbox" };
+
 export const OPEN_LENGTH_MINUTES: Readonly<Record<string, [number, number]>> = { quick: [20, 30], standard: [30, 45], long: [45, 60] };
 
 const MINUTE_WORDS: Readonly<Record<number, string>> = { 20: "twenty", 30: "thirty", 45: "forty-five", 60: "sixty" };
@@ -479,6 +493,7 @@ export interface SheetInput {
   upFront?: readonly AxisId[];
   cameras?: readonly string[];
   features?: readonly string[];
+  animals?: boolean;
   offerOpen?: boolean;
 }
 
@@ -498,6 +513,19 @@ function genreOptions(choice: Record<AxisId, string>, family: OpenFamily | "", o
     return !view || view === "any" || v === "any" || v === view;
   });
   return [...new Set([choice.genre, ...fits])].filter((g) => (GENRES as readonly string[]).includes(g)).slice(0, MAX_GENRE_OPTIONS);
+}
+
+const FLAT_HANDLING_HELP = "This sets how your character moves and dodges, and how the camera follows. We can also choose for you.";
+
+function handlingQuestion(models: Readonly<Record<string, { name: string; desc: string }>>, help: string): SheetQuestion {
+  return {
+    id: "handling", kind: "one", ...SHEET_PLACE.handling, help, text: SHEET_TEXT.handling,
+    options: [
+      { id: HANDLING_AUTO, label: "Choose for me", hint: "We choose one that suits the game." },
+      ...Object.entries(models).map(([id, m]) => ({ id, label: m.name, hint: m.desc })),
+    ],
+    default: HANDLING_AUTO, advanced: true,
+  };
 }
 
 export function designSheet(input: SheetInput): SheetQuestion[] {
@@ -531,7 +559,8 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
       .filter((o): o is AxisOption => !!o)
       .map((o) => ({ id: o.id, label: o.label, hint: (axis.id === "length" && family && openLengthHint(o.id)) || o.desc }));
     if (options.length < 2) continue;
-    const def = options.some((o) => o.id === choice[axis.id]) ? choice[axis.id] : options[0]!.id;
+    const kind = axis.id === "genre" && family ? OPEN_GENRE_OF[family] : "";
+    const def = [choice[axis.id], kind].find((id) => options.some((o) => o.id === id)) || options[0]!.id;
     out.push({ id: axis.id, kind: "one", ...SHEET_PLACE[axis.id], text: axis.question, options, default: def, advanced: !upFront.has(axis.id) });
   }
   const genreAsked = out.find((q) => q.id === "genre")?.options.some((o) => Object.hasOwn(OPEN_GENRES, o.id)) ?? false;
@@ -547,19 +576,34 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
         default: defaultCamera(family || "core", input.cameras)!, advanced: !family,
       });
     }
+    out.push(handlingQuestion(FEEL_MODELS, onlyOpen(SHEET_PLACE.handling.help)));
     out.push({
       id: "size", kind: "one", ...SHEET_PLACE.size, help: onlyOpen(SHEET_PLACE.size.help), text: SHEET_TEXT.size,
       options: SIZE_OPTIONS.map((s) => ({ id: s.id, label: s.label, hint: s.desc })), default: "M", advanced: true,
     });
     const feats = featuresFor(asFamily, input.features);
     if (feats.length) {
+      const on = defaultFeatures(family || "core", input.features);
+      if (input.animals && feats.includes("animals") && !on.includes("animals")) on.push("animals");
       out.push({
         id: "features", kind: "many", ...SHEET_PLACE.features, help: onlyOpen(SHEET_PLACE.features.help), text: SHEET_TEXT.features,
         options: feats.map((f) => ({ id: f, label: FEATURE_OPTIONS[f].label, hint: OPEN_FEATURES[f].desc })),
-        default: defaultFeatures(family || "core", input.features).join(","), max: feats.length, advanced: true,
+        default: on.join(","), max: feats.length, advanced: true,
       });
     }
+  } else if (recipe && recipe.view !== "any") {
+    out.push(handlingQuestion(recipe.view === "side" ? SIDE_FEEL_MODELS : TOP_FEEL_MODELS, FLAT_HANDLING_HELP));
   }
+  const style = pickTextStyle({ genre: choice.genre, mood: choice.tone, narrative: choice.narrative });
+  out.push({
+    id: "voice", kind: "one", ...SHEET_PLACE.voice, text: SHEET_TEXT.voice,
+    options: Object.values(VOICE_CARDS).map((c) => ({ id: c.voice, label: c.label, hint: c.hint })), default: style.voice, advanced: true,
+  });
+  out.push({
+    id: "words", kind: "one", ...SHEET_PLACE.words, text: SHEET_TEXT.words,
+    options: WORDS_OPTIONS.map((w) => ({ id: w.id, label: w.label, hint: w.hint })), default: style.density, advanced: true,
+  });
+  out.push({ id: "hud", kind: "one", ...SHEET_PLACE.hud, text: SHEET_TEXT.hud, options: HUD_SHEET.map((k) => ({ id: k.id, label: k.label, hint: k.hint })), default: "auto", advanced: true });
   out.push({ id: "notes", kind: "text", ...SHEET_PLACE.notes, text: SHEET_TEXT.notes, options: [], default: "", max: PLAN_LIMITS.notesChars, advanced: false });
   const rank = (q: SheetQuestion) => SHEET_GROUPS.indexOf(q.group);
   return out

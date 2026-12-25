@@ -1,5 +1,6 @@
 import { Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
+import { opensSecrets } from "../breaking";
 import { INDOOR, SIZE_MUL } from "../content";
 import { planHosts, type HostSet } from "../hosts";
 import { gateReady, gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
@@ -9,6 +10,7 @@ import { roomBeat, terrainFirst } from "./beats";
 import { decorateTop } from "./decor";
 import { fillTopEnemies } from "./fill";
 import { TopKit, type Rect } from "./kit";
+import { buildPens } from "./pen";
 
 interface Site {
   x: number;
@@ -227,6 +229,7 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
   }
   b.waypoint(end.x + 1.5, end.y + 2.5);
   fillTopEnemies(kit);
+  buildPens(kit, ar);
   decorateTop(kit);
   return b.finish();
 }
@@ -365,6 +368,14 @@ function flood(kit: TopKit, x: number, y: number, keep: (y: number) => boolean):
 
 function hideTrail(kit: TopKit, from: Site, s: Site) {
   const mx = Math.round(from.x + (s.x - from.x) * 0.72), my = Math.round(from.y + (s.y - from.y) * 0.72);
+  if (opensSecrets(kit.spec)) {
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      if (kit.b.get(mx + dx, my + dy) !== Tile.Empty) continue;
+      kit.b.setFloor(mx + dx, my + dy, kit.floorMat);
+      if ((dx + dy) % 2 === 0) kit.b.deco("bush", mx + dx + 0.5, my + dy + 0.5, "mid", { sway: true, scale: 1.2 });
+    }
+    return;
+  }
   for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (kit.b.get(mx + dx, my + dy) === Tile.Empty) kit.b.set(mx + dx, my + dy, Tile.Breakable);
   kit.b.deco("bush", mx + 0.5, my + 0.5, "mid", { sway: true, scale: 1.3 });
 }

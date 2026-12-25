@@ -29,9 +29,9 @@ export const WILD_TRIGGERS: Record<string, TriggerImpl> = {
 
 export function foodHint(spec: Pick<GameSpec, "open" | "creatures">, item: { id: string; name: string }): string {
   const tamed = (spec.creatures ?? []).find((c) => c.food === item.id);
-  if (tamed) return `${item.name} tames ${/s$/i.test(tamed.name) ? tamed.name : `a ${tamed.name}`}: walk up to one and press {interact} to feed it. Keep some for that.`;
+  if (tamed) return `${item.name} tames ${/s$/i.test(tamed.name) ? tamed.name : `a ${tamed.name}`}. Walk up to one and press {interact} to feed it, so keep some for that.`;
   return (spec.open?.needs?.hunger ?? 0) > 0
-    ? `Eat ${item.name} with {item}, or from your inventory. Food fills your hunger and heals a little.`
+    ? `Eat ${item.name} with {item}, or from your inventory. It makes you less hungry and heals you a little.`
     : `Eat ${item.name} with {item}, or from your inventory, to heal a little.`;
 }
 

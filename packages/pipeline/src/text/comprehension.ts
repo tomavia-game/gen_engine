@@ -1,4 +1,4 @@
-import type { GameSpec, Quest } from "@gen/spec";
+import { writtenTextStyle, type GameSpec, type Quest } from "@gen/spec";
 import { mentions, targetOf, winNames } from "@gen/verify";
 import { S, type Infer } from "../schema/builder";
 import { timed, type Run } from "../stages/context";
@@ -17,6 +17,7 @@ export interface FirstLook {
   conversation: { who: string; lines: string[] } | null;
   quest: { title: string; stages: string[] } | null;
   marker?: string;
+  tracker?: string;
 }
 
 export interface Truth {
@@ -111,7 +112,15 @@ function walkConversation(spec: Spec, npc: Spec["npcs"][number], from: string | 
   return { lines, paths };
 }
 
+const trackerLine = (when: string, step: string) => `${when}: the tracker reads "${step}" and a marker stands on that spot.`;
+
 export function firstLook(spec: Spec): FirstLook {
+  const look = openingLook(spec);
+  const step = writtenTextStyle(spec) ? truthOf(spec).firstStep : "";
+  return step ? { ...look, tracker: trackerLine("On screen while playing", step) } : look;
+}
+
+function openingLook(spec: Spec): FirstLook {
   const q = firstQuest(spec);
   if (spec.open && q?.mission) {
     const g = missionGiver(spec, q);
@@ -138,6 +147,7 @@ export function renderFirstLook(l: FirstLook): string {
     l.intro.length ? `Opening lines:\n${l.intro.map((x) => `- ${x}`).join("\n")}` : "Opening lines: (none)",
     l.quest ? `Quest log: "${l.quest.title}"\n${l.quest.stages.map((s, i) => `- step ${i + 1}: ${s}`).join("\n")}` : "Quest log: (empty)",
     l.marker ?? "",
+    l.tracker ?? "",
     l.conversation ? `Your first conversation (with ${l.conversation.who}):\n${l.conversation.lines.join("\n")}` : "No one talks to you at the start.",
   ].filter(Boolean).join("\n\n");
 }
@@ -173,6 +183,12 @@ export function judge(answer: ComprehensionAnswer, truth: Truth): Judgement {
   return { pass: goal && step && place, goal, step, place, answer: a, truth };
 }
 
+export function writtenProblems(j: Judgement): string[] {
+  const out: string[] = [];
+  if (!j.goal) out.push(`A first-time tester could not tell the goal (they answered "${j.answer.goal}"). Winning requires ${j.truth.goalNames.map((n) => `"${n}"`).join(" or ") || "finishing the main quest"}: the goal must name it.`);
+  return out;
+}
+
 export function comprehensionProblems(j: Judgement): string[] {
   const out: string[] = [];
   if (!j.goal) out.push(`A first-time tester could not tell the goal (they answered "${j.answer.goal}"). Winning requires ${j.truth.goalNames.map((n) => `"${n}"`).join(" or ") || "finishing the main quest"}: the goal and the first intro line must say so plainly.`);
@@ -192,6 +208,7 @@ export interface MissionLook {
   offer: string;
   lines: string[];
   paths: string[];
+  tracker?: string;
 }
 
 export interface MissionTruth {
@@ -278,7 +295,7 @@ export function missionLooks(spec: Spec, max = MISSION_LOOK_MAX): MissionLook[] 
       seen = walkConversation(spec, g, entry?.node ?? d.nodes[0]?.id);
     }
     const place = q.mission!.at ? lmOf(spec, q.mission!.at)?.name ?? "" : "";
-    out.push({ key: `M${out.length + 1}`, quest: q.id, title: q.title, giver: g?.name ?? place, offer: q.desc, lines: seen.lines, paths: [`quests[${i}].desc`, ...seen.paths] });
+    out.push({ key: `M${out.length + 1}`, quest: q.id, title: q.title, giver: g?.name ?? place, offer: q.desc, lines: seen.lines, paths: [`quests[${i}].desc`, ...seen.paths], ...(writtenTextStyle(spec) ? { tracker: trackerLine("On screen once you accept", missionTruth(spec, q).step) } : {}) });
     done.add(q.id);
     for (const a of q.rewards) if (a.do === "set_flag" && a.ref) flags.add(a.ref);
   }
@@ -290,6 +307,7 @@ export function renderMissionLooks(looks: MissionLook[]): string {
     `${l.key}. Map marker: "${l.giver ? `${l.giver}: ` : ""}${l.title}"`,
     `Offer card: "${l.title}". ${l.offer || "(no description)"}`,
     l.lines.length ? `What ${l.giver} says when you walk up:\n${l.lines.join("\n")}` : `${l.giver || "Nobody"} says nothing before the offer card.`,
+    ...(l.tracker ? [l.tracker] : []),
   ].join("\n")).join("\n\n");
 }
 
@@ -339,7 +357,7 @@ export function missionProblem(j: MissionJudgement, title: string): string {
 }
 
 export function withMissionCandidates<C extends { path: string; text: string; problems: string[] }>(spec: Spec, cands: C[], looks: MissionLook[], js: MissionJudgement[] | null): C[] {
-  if (!js) return cands;
+  if (!js || writtenTextStyle(spec)) return cands;
   const out = new Map<string, C>(cands.map((c) => [c.path, { ...c, problems: [...c.problems] }]));
   for (const j of js) {
     if (j.pass) continue;
@@ -347,6 +365,7 @@ export function withMissionCandidates<C extends { path: string; text: string; pr
     if (!l) continue;
     const problem = missionProblem(j, l.title);
     l.paths.forEach((path, k) => {
+      if (looks.some((x) => x !== l && x.paths.includes(path))) return;
       const text = getText(spec, path);
       if (text === undefined) return;
       const c = out.get(path) ?? ({ path, text, problems: [] } as unknown as C);
@@ -359,6 +378,7 @@ export function withMissionCandidates<C extends { path: string; text: string; pr
 
 export function missionFallbackFixes(spec: Spec, js: MissionJudgement[] | null): Record<string, string> {
   const fixes: Record<string, string> = {};
+  if (writtenTextStyle(spec)) return fixes;
   for (const j of js ?? []) {
     if (j.pass) continue;
     const qi = spec.quests.findIndex((q) => q.id === j.quest);

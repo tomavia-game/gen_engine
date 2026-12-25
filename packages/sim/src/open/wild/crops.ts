@@ -45,11 +45,11 @@ export const isGrown = (g: Game, cell: number) => cropStage(g, cell) >= NEEDS.gr
 export function plantCheck(g: Game, seed: Item, cell: number): string {
   const a = g.area;
   if (!a.open || cell < 0) return "You can only plant outdoors.";
-  if (!cropOf(g, seed)) return "That does not grow.";
+  if (!cropOf(g, seed)) return "That cannot be planted.";
   const here = blockDef(g, blockIdxAt(g, cell));
   if (here && here.kind !== "soil") return "Something is growing or standing there.";
   if (g.grid.tiles[cell] !== Tile.Empty && !(here?.kind === "soil")) return g.grid.tiles[cell] === Tile.Water ? "Seeds do not grow in water." : "You cannot plant there.";
-  if (hasSurvival(g) && scache(g).keepClear?.[cell]) return "Keep roads and doors clear.";
+  if (hasSurvival(g) && scache(g).keepClear?.[cell]) return "You cannot plant on a road or in front of a door.";
   return "";
 }
 
@@ -71,14 +71,14 @@ export function plant(g: Game, seedId: string, cell: number): string {
   if (why) return why;
   const crop = cropOf(g, seed)!;
   const idx = blockTable(g).byId.get(crop.id) ?? 0;
-  if (!idx) return "That does not grow.";
+  if (!idx) return "That cannot be planted.";
   takeItem(g, seed.id, 1);
   const d = wd(g);
   setCell(g, cell, Tile.Empty, idx);
   d.crops[cell] = clockSeconds(g);
   d.grown = d.grown.filter((c) => c !== cell);
   g.emit({ t: "block", state: "placed", block: crop.id, x: cellX(g, cell), y: cellY(g, cell), progress: 1 / NEEDS.growStages });
-  g.hint("crop", `${crop.name} grows on its own, even while you are away. Harvest it with {interact} once it is grown.`);
+  g.hint("crop", `${crop.name} grows while you are away. Harvest it with {interact}.`);
   return "";
 }
 

@@ -90,7 +90,7 @@ const SYNONYMS: Record<string, string[]> = {
 };
 const ACTIONS = new Set(["toss", "throw", "shot", "shots", "strike", "blast", "volley", "barrage", "rain", "storm", "whirl", "spin", "burst", "fling", "lob", "west", "east", "north", "south", "a", "b", "c", "i", "ii", "iii"]);
 
-const singular = (w: string) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
+export const singular = (w: string) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 
 export function headNouns(name: string): string[] {
   const words = name.toLowerCase().split(/\s+of\s+/)[0]!.replace(/'s\b/g, "").split(/[^a-z-]+/).filter(Boolean);

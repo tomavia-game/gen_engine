@@ -1,0 +1,124 @@
+{
+ "job": "cul_jpn_smith",
+ "group": "cul_jpn_people",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_jpn_smith",
+   "kind": "character",
+   "name": "Woman Blacksmith",
+   "tags": [
+    "woman",
+    "blacksmith",
+    "npc",
+    "chibi",
+    "japan",
+    "japanese",
+    "smith",
+    "forge",
+    "village",
+    "humanoid",
+    "merchant",
+    "dark",
+    "broad",
+    "strong",
+    "old"
+   ],
+   "desc": "NPC: a broad strong woman blacksmith of old Japan with a cloth tied round her hair, rolled-up sleeves, a soot-stained leather apron over a dark work kimono and a hammer in one hand.",
+   "biomes": [
+    "temple",
+    "village",
+    "castle",
+    "autumn_woods",
+    "mountain"
+   ],
+   "file": "character/npc_jpn_smith.webp",
+   "w": 1304,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 186,
+      "h": 320,
+      "px": 103,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 188,
+      "y": 2,
+      "w": 206,
+      "h": 318,
+      "px": 100,
+      "py": 318
+     },
+     {
+      "x": 396,
+      "y": 3,
+      "w": 212,
+      "h": 317,
+      "px": 106,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 610,
+      "y": 28,
+      "w": 203,
+      "h": 292,
+      "px": 95,
+      "py": 292
+     }
+    ],
+    "cast": [
+     {
+      "x": 815,
+      "y": 5,
+      "w": 228,
+      "h": 315,
+      "px": 105,
+      "py": 315
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1045,
+      "y": 6,
+      "w": 259,
+      "h": 314,
+      "px": 164,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.855,
+   "colors": [
+    "#382418",
+    "#f7b77a",
+    "#573928",
+    "#875836",
+    "#997756"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant",
+    "east_asian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_jpn_smith#1",
+    "batch": "cul_jpn_people"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:03:48.081Z"
+}

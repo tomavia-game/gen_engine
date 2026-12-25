@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Button, CAMERA, Flag, type GameSpec, type InputFrame } from "@gen/spec";
 import { Game } from "../game";
-import { stateHash } from "../testing";
+import { playHash, stateHash } from "../testing";
 import { inputs, openGame, openSpec } from "../open/core/test-helpers";
 import { spawnEnemy, spawnNpc } from "../spawn";
 import { aimDir } from "./aim";
 
-const GOLDEN: Record<string, number> = { open_saltmarrow: 694517520, open_sundered_vale: 2864712925 };
+const GOLDEN: Record<string, number> = { open_saltmarrow: 3052056358, open_sundered_vale: 416662979 };
+const GOLDEN_PLAY: Record<string, number> = { open_saltmarrow: 1431547529, open_sundered_vale: 792779658 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
   const g = openGame(openSpec(id, true), {}, 3);
@@ -33,6 +34,10 @@ describe("look absent: the old behaviour exactly", () => {
       const keyed = stateHash(replay(id, (t) => ({ ...s(t), look: undefined })));
       expect(keyed).toBe(plain);
       expect(plain).toBe(GOLDEN[id]);
+    });
+
+    it(`${id}: the same stream ends in the recorded play, whatever the wording of the guide`, () => {
+      expect(playHash(replay(id, stream(7)))).toBe(GOLDEN_PLAY[id]);
     });
   }
 });

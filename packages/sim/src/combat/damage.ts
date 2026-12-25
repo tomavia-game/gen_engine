@@ -12,6 +12,7 @@ import { objectBroken } from "../objects";
 import { onEnemyKilled } from "../logic/progression";
 import { playerDie } from "../modes";
 import { memory } from "../area";
+import { knockPlayer } from "../handling/flat";
 
 export interface HitOpts {
   source: number;
@@ -47,7 +48,7 @@ export function damage(g: Game, t: Entity, amount: number, o: HitOpts): boolean 
   const src = g.get(o.source);
   const byPlayer = src ? src.team === Team.Player : false;
   if (byPlayer) g.d.state.stats.damageDealt += dmg;
-  const k = o.kb * (1 - t.kbResist);
+  const k = o.kb * (1 - t.kbResist) * (byPlayer && g.flatImpact ? g.flatImpact.push : 1);
   if (k > 0.05 && t.kind !== "boss" && t.kind !== "object") {
     push(g, t, k, o.dirX, o.dirY);
     t.staggerT = FEEL.staggerTime * (1 - t.kbResist);
@@ -116,20 +117,23 @@ export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
     if (o.kind !== "hazard") {
       P.hurtLock = FEEL.playerHurtLock;
       const dx = o.dirX || (o.dirY ? 0 : -e.facing);
+      const I = g.flatImpact;
+      const kb = I ? FEEL.playerKnockback * I.recoil : FEEL.playerKnockback;
       if (g.side) {
-        e.vx = Math.sign(dx) * FEEL.playerKnockback;
-        e.vy = -5;
+        e.vx = Math.sign(dx) * kb;
+        e.vy = g.sideFeel ? -5 / g.sideFeel.move.tempo : -5;
         e.grounded = false;
       } else {
         const m = Math.hypot(dx, o.dirY) || 1;
-        e.vx = (dx / m) * FEEL.playerKnockback;
-        e.vy = (o.dirY / m) * FEEL.playerKnockback;
+        e.vx = (dx / m) * kb;
+        e.vy = (o.dirY / m) * kb;
       }
+      if (I) knockPlayer(g, I.hold);
     }
     P.swing = null;
     P.pound = 0;
     P.climbing = false;
-    g.hitstop(FEEL.hitstopPlayerHurt);
+    g.hitstop(FEEL.hitstopPlayerHurt, true);
     g.shake(FEEL.shakePlayerHurt);
     g.emit({ t: "flash", color: "#d23c3c" });
     if (!o.noStatus) ELEMENT_IMPLS[o.element]?.apply(g, e, dmg, o);
@@ -205,7 +209,7 @@ export function contactDamage(g: Game): void {
       if (prevBottom <= e.y - e.h + 0.35) {
         const ws = g.wstats[0];
         damage(g, e, ws ? ws.dmg : 16, { source: p.id, element: "none", kb: 2, dirX: 0, dirY: 1, kind: "stomp" });
-        p.vy = -g.env.jumpSpeed * FEEL.stompBounceMul;
+        p.vy = -g.jumpSpeed * FEEL.stompBounceMul;
         P.jumping = true;
         P.cut = false;
         P.airDash = 1;

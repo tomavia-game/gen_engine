@@ -14,6 +14,7 @@ import { applyUpgrade, openDraft } from "./progression";
 import { completeStage, questSignal, startQuest, syncQuestViews, tickQuestTimers, updateQuests } from "./quests";
 import { startDialogue } from "./dialogue";
 import { updateWaves } from "./waves";
+import { markSent, sentRoom, sentSpot } from "./sent";
 import { pumpHints } from "../guide/hints";
 import { rideWords } from "../guide/ride";
 import { capitalize } from "../guide/words";
@@ -205,11 +206,15 @@ export const ACTION_IMPLS: Record<string, (g: Game, a: Action) => void> = {
   spawn_enemy: (g, a) => {
     const at = pointOf(g, a.at);
     const def = g.spec.enemies.find((e) => e.id === a.ref);
-    const n = Math.max(1, Math.min(12, a.n || 1));
+    const n = sentRoom(g, firing, Math.max(1, Math.min(12, a.n || 1)));
+    const settle = sentSpot(g, firing, at, !!def?.flying);
     for (let i = 0; i < n; i++) {
-      const p = at ? findSpot(g, at.x, at.y, 0, 2.5, def?.flying) : findSpot(g, g.player.x, g.player.y, 8, 11, def?.flying);
-      const e = spawnEnemy(g, a.ref, p.x, p.y, true);
-      if (e) e.room = g.roomOf(e.x, g.side ? e.y - 0.1 : e.y);
+      const found = at ? findSpot(g, at.x, at.y, 0, 2.5, def?.flying) : findSpot(g, g.player.x, g.player.y, 8, 11, def?.flying);
+      const p = settle ? settle(found) : found;
+      const e = p && spawnEnemy(g, a.ref, p.x, p.y, true);
+      if (!e) continue;
+      e.room = g.roomOf(e.x, g.side ? e.y - 0.1 : e.y);
+      markSent(g, e, firing);
     }
   },
   spawn_item: (g, a) => {
@@ -270,6 +275,7 @@ export const ACTION_IMPLS: Record<string, (g: Game, a: Action) => void> = {
 };
 
 let depth = 0;
+let firing: Rule | null = null;
 
 export function runActions(g: Game, actions: readonly Action[]): void {
   if (depth > 8) {
@@ -303,7 +309,13 @@ export function setVar(g: Game, name: string, n: number): void {
 
 function fireRule(g: Game, rule: Rule): void {
   if (rule.once) g.d.rulesFired.push(rule.id);
-  runActions(g, rule.do);
+  const outer = firing;
+  firing = rule;
+  try {
+    runActions(g, rule.do);
+  } finally {
+    firing = outer;
+  }
 }
 
 export function signal(g: Game, type: Trigger, ref: string, n: number): void {
@@ -368,7 +380,7 @@ function checkExits(g: Game): void {
   if (riding) {
     if (d.exitRide !== inside.id) {
       const w = rideWords(g);
-      g.emit({ t: "hint", about: "door_vehicle", text: `${capitalize(w.getOut)} to go in. You cannot ${w.go} inside.` });
+      g.emit({ t: "hint", about: "door_vehicle", text: `${capitalize(w.getOut)} before you go in. You cannot ${w.go} inside.` });
     }
     d.exitRide = inside.id;
     return;

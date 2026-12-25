@@ -36,6 +36,7 @@ export function openPlaytestStage(ctx: StageContext): void {
     const hardEnd = clockMs !== undefined ? (ctx.startedAt ?? d.t0) + clockMs : undefined;
     const h = openHumanForStage(ctx.spec, rep, (seed) => worldFor(ctx, seed), plan, { budgetMs: ctx.options.human?.budgetMs, seeds: ctx.options.human?.seeds, ...(hardEnd !== undefined ? { hardEnd } : {}) });
     ctx.report.issues.push(...h.issues);
+    if (h.eased && Object.keys(h.eased).length) ctx.report.balance = { ...(ctx.report.balance ?? {}), ...h.eased };
     if (h.result) {
       HUMANS.set(ctx, h.result);
       if (Object.keys(h.result.steered).length) ctx.report.balance = { ...(ctx.report.balance ?? {}), ...h.result.steered };

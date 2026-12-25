@@ -67,6 +67,20 @@ export function epochsFromStorage(storage: Pick<Storage, "getGame">): (game: str
   };
 }
 
+export async function publishedGameIds(storage: Pick<Storage, "listPublishedGames">, pageSize = 200): Promise<string[]> {
+  const ids = new Set<string>();
+  let before: number | undefined;
+  for (;;) {
+    const page = await storage.listPublishedGames(pageSize, before);
+    const known = ids.size;
+    for (const g of page) ids.add(g.id);
+    const last = page[page.length - 1];
+    if (page.length < pageSize || !last) return [...ids].sort();
+    const at = last.publishedAt ?? last.createdAt;
+    before = ids.size > known ? at + 1 : at;
+  }
+}
+
 export type BaselineLike = { stages: Record<string, number>; bosses: Record<string, { attempts: number; seconds: number }> };
 
 export function baselinesFromStorage(storage: Pick<Storage, "getFile">): (game: string, version: number) => Promise<BaselineLike | null> {
@@ -88,6 +102,50 @@ export function baselinesFromStorage(storage: Pick<Storage, "getFile">): (game: 
       if (typeof b?.ref === "string" && typeof b.tries === "number" && typeof b.seconds === "number") bosses[b.ref] = { attempts: b.tries, seconds: b.seconds };
     }
     return Object.keys(stages).length || Object.keys(bosses).length ? { stages, bosses } : null;
+  };
+}
+
+export interface CatalogExtraLike {
+  game: string;
+  version: number;
+  areas: Record<string, { region: string; w: number; h: number }>;
+  bot: BaselineLike | null;
+}
+
+export function catalogsFromStorage<C>(
+  storage: Pick<Storage, "getFile">,
+  build: (spec: GameSpec, extra: CatalogExtraLike) => C,
+): (game: string, version: number) => Promise<C | null> {
+  const bots = baselinesFromStorage(storage);
+  return async (game, version) => {
+    const spec = await publishedSpec(storage, game, version);
+    if (!spec) return null;
+    try {
+      const world = buildWorld(spec, spec.meta.seed);
+      const areas = Object.fromEntries(Object.entries(world.areas).map(([id, a]) => [id, { region: a.regionId, w: a.w, h: a.h }]));
+      return build(spec, { game, version, areas, bot: await bots(game, version) });
+    } catch {
+      return null;
+    }
+  };
+}
+
+export function trackingFs(fs: ExportFsLike): { fs: ExportFsLike; changed: string[] } {
+  const changed: string[] = [];
+  return {
+    changed,
+    fs: {
+      read: (p) => fs.read(p),
+      list: (p) => fs.list(p),
+      async write(p, text) {
+        changed.push(p);
+        await fs.write(p, text);
+      },
+      async remove(p) {
+        changed.push(p);
+        await fs.remove(p);
+      },
+    },
   };
 }
 
@@ -160,7 +218,6 @@ export interface ExportFsLike {
 
 export interface PendingStoreLike<A> {
   load(game: string): Promise<A | null>;
-  save(game: string, acc: A): Promise<void>;
   remove(game: string): Promise<void>;
 }
 
@@ -172,7 +229,6 @@ export function dryRunPending<A>(storage: Pick<Storage, "getTelemetryPending">, 
       if (text !== null) return JSON.parse(text) as A | null;
       return (await storage.getTelemetryPending(game)) as A | null;
     },
-    save: (game, acc) => fs.write(path(game), JSON.stringify(acc)),
     remove: (game) => fs.write(path(game), "null"),
   };
 }

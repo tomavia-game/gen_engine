@@ -7,17 +7,19 @@ import { PALETTE_IDS, vocabFor } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
 
 export const CHECK_KINDS = ChecklistItem.shape.check.options;
+export const BRIEF_CHECK_KINDS: ChecklistItem["check"][] = CHECK_KINDS.filter((k) => k !== "fact_per_region" && k !== "makes_item" && k !== "text_per_item" && k !== "has_animals");
 export const OPS = ["is", "not", "eq", "ne", "lt", "le", "gt", "ge", "inactive", "active", "done"] as const;
 const BEHAVIOR_DOS = BehaviorStep.shape.do.options;
 const BEHAVIOR_WHENS = BehaviorTransition.shape.when.options;
 
 export const briefSchema = (view: View, open = false) =>
   S.obj({
-    title: S.str("Evocative, original, 1-4 words. No subtitle colon."),
-    tagline: S.str("One line, under 90 characters, that says what the player does (not only the mood)."),
+    title: S.str("Two to six ordinary words after the one thing in this game a player would tell a friend about. Never The Last ..., never two nouns pushed together, no subtitle colon."),
+    tagline: S.str("One plain sentence that tells a stranger who they play and what is going on. Not a slogan."),
     tone: S.str(),
     minutes: S.int("Intended length of one playthrough in minutes (5-40)."),
     difficulty: S.en(["relaxed", "standard", "tough"]),
+    story: S.str("Who did what to whom, and what the player is going to do about it, in one breath. No papers, accounts or bookings unless the request is about them."),
     fantasy: S.str("The player fantasy in one sentence: who you get to be."),
     loop: S.str("The core loop in one or two sentences: what the player does minute to minute and why it is satisfying."),
     twist: S.str("The signature twist that makes this game itself, in one sentence."),
@@ -41,8 +43,8 @@ export const briefSchema = (view: View, open = false) =>
     }), "Items that matter to progression or the story: keys, ability items, quest items, the currency, healing. 3-10."),
     cast: S.arr(S.obj({
       name: S.str(),
-      role: S.str("Their function: mentor, shopkeeper, rival, quest giver, comic relief, mystery..."),
-      concept: S.str("Personality and secret in one sentence."),
+      role: S.str("What they do in the game: mentor, shopkeeper, rival, quest giver..."),
+      concept: S.str("What was done to them or what they did, what they want now, and what they feel about the player, in one or two plain sentences."),
       region: S.str("Name of the region (from regions below) where they live."),
     })),
     regions: S.arr(S.obj({
@@ -62,8 +64,8 @@ export const briefSchema = (view: View, open = false) =>
     }), "4-8 enemies with distinct roles; introduce one new threat per region."),
     bosses: S.arr(S.obj({
       name: S.str(),
-      title: S.str("Epithet, e.g. Keeper of the Long Night"),
-      concept: S.str("What it is, why it is here, and how the fight tests what the player learned."),
+      title: S.str("What people there call them or what their job is, in ordinary words, or \"\""),
+      concept: S.str("What they did in the story, why the player will be glad to beat them, and how the fight tests what the player learned."),
       phases: S.arr(S.str(), "One short line per phase (1-4) naming attack pattern ids."),
       region: S.str("Region name of its arena."),
     }), "Usually one final boss; a boss rush has several; add a mid-game boss only if it serves the arc."),
@@ -72,11 +74,11 @@ export const briefSchema = (view: View, open = false) =>
     choice: S.str("A meaningful dialogue choice and its consequence in play, or \"\" if the game has no choices."),
     checklist: S.arr(S.obj({
       text: S.str("A requirement in plain words."),
-      check: S.en(CHECK_KINDS),
+      check: S.en(BRIEF_CHECK_KINDS),
       ref: S.str("The id-like value the check needs (ability, archetype, layout, weapon kind, item kind, objective type), the boss name for boss_min_phases, or \"\"."),
       n: S.int("Count the check needs, or 0."),
     }), "5-7 requirements that make this game what the prompt asked for."),
-    designNotes: S.arr(S.str(), "3 short teaser notes for the loading screen (under 70 chars each), e.g. \"The lighthouse beam is your only weapon\"."),
+    designNotes: S.arr(S.str(), "3 plain facts for the creator to read while the game is built (under 70 chars each): something the player will do, somewhere they will go, something that is unusual about how it plays. Whole sentences, no trivia about the cast."),
     titleCard: S.str("A painterly title-card scene: the hero in a striking moment against the most iconic place, composition and light. No text or letters."),
   });
 export type BriefOut = Infer<ReturnType<typeof briefSchema>>;
@@ -140,7 +142,7 @@ export const skeletonSchema = (view: View, open = false) =>
     })),
     npcs: S.arr(S.obj({
       id: S.str(), name: S.str(), role: S.str(), lookTags: S.str(),
-      personality: S.str(), voice: S.str("How they talk: rhythm, verbal tics, what they call the player."), wants: S.str(),
+      personality: S.str("What they feel about the player, and why, in one sentence."), voice: S.str("How much they talk, and one way of speaking nobody else in this game has. Whole sentences."), wants: S.str("What they want or fear in the story, in one sentence."),
       region: S.str("region id"), at: S.str("landmark id in that region, or \"\""),
       shop: S.arr(S.obj({ item: S.str(), price: S.int(open ? "price tier 1-5" : undefined) })),
     })),
@@ -167,13 +169,13 @@ export const skeletonSchema = (view: View, open = false) =>
       boss: S.str("boss id fought here, or \"\""),
       landmarks: S.arr(S.obj({ id: S.str(), name: S.str(), tags: S.str("what it looks like") })),
       connections: S.arr(S.obj({ to: S.str("region id"), gate: gate(open) })),
-      intro: S.str("One plain line about what is here (an enemy, a person, an item, the boss), under 60 chars, without the region name, or \"\"."),
+      intro: S.str("Leave \"\": the banner shows the region's name alone."),
     })),
     start: S.str("region id"),
     quests: S.arr(S.obj({
-      id: S.str(), title: S.str("Imperative naming the overall task, under 40 chars: \"Relight the Great Beacon\"."), desc: S.str("One plain sentence on why."), main: S.bool(), auto: S.bool(),
+      id: S.str(), title: S.str("What people in the game would call this job, after what is at stake in it. No stock title shapes."), desc: S.str("Usually \"\"; one short sentence on who is in trouble when the title does not say it."), main: S.bool(), auto: S.bool(),
       stages: S.arr(S.obj({
-        text: S.str("Tracker line: a verb, the target's exact name and its place, under 60 chars: \"Find the Brass Key in the Old Well\"."),
+        text: S.str("Tracker line: a verb and the target's exact name, no place: \"Find the Brass Key\"."),
         objective: S.obj({ type: S.en(vocabFor(OBJECTIVES, undefined, open)), ref: S.str(), to: S.str(), n: S.int() }),
         then: S.arr(action(open)),
       })),
@@ -192,7 +194,19 @@ export const skeletonSchema = (view: View, open = false) =>
     win: S.obj({ kind: S.en(["quest", "boss", "flag", "survive"]), ref: S.str(), n: S.num() }),
     lose: S.obj({ death: S.en(["respawn", "permadeath"]), timeLimit: S.int("seconds, 0 = none") }),
   });
-export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>>;
+export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>> & { facts?: FactsOut["facts"]; readings?: ReadingsOut["readings"] };
+
+export const factsSchema = () =>
+  S.obj({
+    facts: S.arr(S.obj({ region: S.str("region id"), fact: S.str("One true, well-known statement under 90 characters, or \"\"") }), "One entry per region listed under Facts to teach."),
+  });
+export type FactsOut = Infer<ReturnType<typeof factsSchema>>;
+
+export const readingsSchema = () =>
+  S.obj({
+    readings: S.arr(S.obj({ item: S.str("item id"), texts: S.arr(S.str("What this copy says, one to three short sentences under 220 characters"), "One text per copy, in the order the player finds them") }), "One entry per item listed under Things to read."),
+  });
+export type ReadingsOut = Infer<ReturnType<typeof readingsSchema>>;
 
 export const SKELETON_PARTS = {
   fighters: ["player", "weapons", "enemies", "bosses"],
@@ -214,7 +228,7 @@ export const BARK_WHEN = ["always", "flag", "not_flag", "quest_done", "quest_act
 const barksSchema = () =>
   S.arr(S.obj({
     npc: S.str("npc id who says it"),
-    text: S.str("Under 100 chars, in their voice: a greeting, or a reaction to what the player did. Never an instruction or the next step."),
+    text: S.str("A whole sentence from their own day, or a reaction to what the player did. Never an instruction or the next step."),
     when: S.en(BARK_WHEN, "always: the everyday greeting; flag/not_flag: once a choice flag is set or while it is not; quest_done/quest_active/quest_waiting: after, during or before a mission; act: from that story act on; night/day"),
     ref: S.str("the flag or mission id for when, the act number for act, or \"\""),
   }), "Open worlds: 2-4 lines per named character, one with when always.");
@@ -229,7 +243,7 @@ export const narrativeSchema = (open = false) =>
       nodes: S.arr(S.obj({
         id: S.str(),
         who: S.str("npc id, \"player\" or \"narrator\""),
-        text: S.str("Under 200 chars. Information first (what to do, where, what it needs, what you get), then at most one short clause of the character's voice."),
+        text: S.str("One to three whole, ordinary sentences of what the screen cannot show. Never the step itself."),
         emote: S.en(EMOTES),
         next: S.str("node id or \"end\" (ignored when choices exist)"),
         choices: S.arr(S.obj({ text: S.str(), next: S.str(), if: S.arr(cond()), do: S.arr(action()) })),
@@ -244,12 +258,12 @@ export const encountersSchema = (open = false) =>
   S.obj({
     bosses: S.arr(S.obj({
       boss: S.str("boss id"),
-      intro: S.str("Line before the fight, under 140 chars."),
-      defeat: S.str("Line on defeat, under 140 chars."),
+      intro: S.str("What they want, fear or resent, as a threat to the player: one whole sentence of about ten words, or \"\" for an animal or a machine."),
+      defeat: S.str("One short human thing this person says now that they have lost, or \"\"."),
       drops: S.arr(S.obj({ item: S.str(), chance: S.num() })),
       phases: S.arr(S.obj({
         untilHpPct: S.int("phase lasts until health falls to this percent; strictly decreasing; last phase 0"),
-        bark: S.str("under 100 chars; at least one line per boss says how to avoid an attack"),
+        bark: S.str("usually \"\"; at most one phase in the game has one angry sentence, never about how they fight"),
         attacks: S.arr(S.obj({
           pattern: S.en(available(BOSS_PATTERNS)), power: S.int("tier"), speed: S.int("tier"),
           element: S.en(available(ELEMENTS)), minion: S.str("enemy id for summon/shield_phase, else \"\""),
@@ -280,13 +294,13 @@ export type EncountersOut = Infer<ReturnType<typeof encountersSchema>>;
 
 export const tablesSchema = () =>
   S.obj({
-    goal: S.str("The player's goal in one plain sentence naming what winning requires, under 150 chars: \"Defeat Gorvald on Frost Peak and relight the Great Beacon.\""),
-    tagline: S.str("Under 100 chars; says what the player does."),
-    synopsis: S.str("Two or three sentences for the title screen, under 380 chars: who you are, what you must do, how."),
-    intro: S.arr(S.str(), "2-4 opening lines, each under 150 chars: the goal, then the first step with target and place, then at most one line of setting."),
-    items: S.arr(S.obj({ id: S.str(), desc: S.str("What it does in play and where it matters, then optional flavour; under 110 chars") })),
-    winText: S.str("What the player achieved, by name, under 200 chars."),
-    loseText: S.str("What happened and one useful tip for the next try, under 200 chars."),
+    goal: S.str("Who or what the player is up against and what for, in one sentence that makes sense alone, with the name winning requires."),
+    tagline: S.str("One plain sentence that tells a stranger who they play and what was done to them or theirs. Not a slogan, not a list."),
+    synopsis: S.str("Two or three plain sentences for the title screen: who you are, what happened, what you want."),
+    intro: S.arr(S.str(), "At most one line: the last thing that happened before play starts, which the goal does not already say; [] is fine."),
+    items: S.arr(S.obj({ id: S.str(), desc: S.str("One true sentence about what it does.") }), "Only items that do something their name does not tell. Leave the rest out."),
+    winText: S.str("Who is safe, free or gone now, in one or two short whole sentences."),
+    loseText: S.str("What happened, in one whole sentence."),
     look: S.obj({
       treatment: S.en(available(TREATMENTS)),
       uiTheme: S.en(available(UI_THEMES)),

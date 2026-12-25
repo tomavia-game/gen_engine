@@ -5,112 +5,114 @@ import { capitalize, indefinite } from "./words";
 
 const guns = (g: Game) => !!g.spec.open?.arsenal;
 
-const attackWords = (g: Game) => (guns(g) ? "Aim at it and press {attack} to fire" : "Hit it with {attack}");
+const attackWords = (g: Game) => (guns(g) ? "Aim and press {attack}" : "Hit it with {attack}");
 
 const rideRef = (h: HowCtx) => (h.o && ["drive", "steal", "race", "chase"].includes(h.o.type) ? h.o.ref : h.gate?.kind === "vehicle" ? h.gate.ref : "");
 
 const enterVehicle: HowGuide = (h) =>
-  h.driving ? "Steer with {move}. Follow the route on the minimap." : `Walk up to it and press {interact} to ${rideWords(h.g, rideRef(h)).getIn}, then steer with {move}.`;
+  h.driving ? "Steer with {move}." : `Press {interact} beside it to ${rideWords(h.g, rideRef(h)).getIn}.`;
 
 const reach: HowGuide = ({ g, driving }) => {
   const car = !driving && (g.spec.vehicles ?? []).some((v) => v.traffic > 0 || v.kind === "mount");
   const w = rideWords(g);
-  return `Follow the route on the minimap to the marker.${car ? ` Press {interact} beside ${indefinite(w.noun)} to ${w.getIn} and get there faster.` : ""}`;
+  return car ? `Follow the route. ${capitalize(indefinite(w.noun))} is faster: {interact} to ${w.getIn}.` : "Follow the route.";
 };
 
-const talk: HowGuide = ({ name }) => (name ? `Walk up to ${name} and press {interact}.` : "Walk up to them and press {interact}.");
+const talk: HowGuide = ({ name }) => (name ? `Press {interact} beside ${name}.` : "Press {interact} beside them.");
 
-const fight: HowGuide = ({ g }) => `${attackWords(g)}. Keep moving with {move} so you are hard to hit.`;
+const fight: HowGuide = ({ g }) => `${attackWords(g)}. Keep moving.`;
 
 const STEPS: Record<string, HowGuide> = {
   "step:talk": talk,
-  "step:buy": ({ name }) => `Press {interact} beside ${name || "the seller"} to open the shop, then pick what you want.`,
-  "step:pickup": () => "Walk over it to pick it up.",
-  "step:open": () => "Stand next to it and press {interact} to open it.",
+  "step:buy": ({ name }) => `Press {interact} beside ${name || "the seller"} to shop.`,
+  "step:pickup": () => "Walk over it.",
+  "step:open": () => "Press {interact} beside it.",
   "step:break": ({ g }) => `${attackWords(g)} until it breaks.`,
-  "step:use": () => "Stand next to it and press {interact}.",
+  "step:use": () => "Press {interact} beside it.",
+  "step:push": () => "Walk up against it to push it one step.",
+  "step:stand": () => "Walk onto it and stand there.",
   "step:fight": fight,
-  "step:mine": () => "Stand next to it and hit it with {attack}. The best tool you carry is used for you.",
-  "step:craft": ({ name }) => `Press {craft} to open crafting, pick ${name || "the recipe"} and make it.`,
-  "step:station": () => "Press {build} to hold a block from your bag, aim at a free spot and press {attack} to place it.",
-  "step:place": () => "Press {build}, pick the block, aim at a free spot and press {attack} to place it.",
+  "step:mine": () => "Hit it with {attack}.",
+  "step:craft": ({ name }) => `Press {craft} and make ${name || "it"}.`,
+  "step:station": () => "Press {build}, aim at a free spot, then {attack}.",
+  "step:place": () => "Press {build}, aim at a free spot, then {attack}.",
   "step:enter_vehicle": enterVehicle,
   "step:reach": reach,
   "step:enter": ({ g, driving }) =>
-    `${driving ? `${capitalize(rideWords(g).getOut)}, then walk` : "Walk"} through its door to go in. The marker shows the door.`,
-  "step:leave": () => "Walk out through the door to go back outside.",
+    `${driving ? `${capitalize(rideWords(g).getOut)}, then go` : "Go"} in through its door.`,
+  "step:leave": () => "Walk out through the door.",
 };
 
 const OBJECTIVES: Record<string, HowGuide> = {
   reach,
   talk,
   defeat: fight,
-  collect: () => "Walk over them to pick them up. Open containers with {interact}.",
-  deliver: ({ name }) => `Carry it to ${name || "them"}, walk up and press {interact} to hand it over.`,
+  collect: () => "Walk over them. {interact} opens containers.",
+  deliver: ({ name }) => `Press {interact} beside ${name || "them"} to hand it over.`,
   activate: ({ g, o }) => {
     const ref = o?.ref ?? "";
     const obj = g.spec.objects.find((x) => x.id === ref);
     switch (obj?.type ?? ref) {
       case "door": {
-        if (!obj?.gate) return "Stand next to it and press {interact}.";
+        if (!obj?.gate) return "Press {interact} beside it.";
         const key = obj.gate.kind === "key" ? g.spec.items.find((i) => i.id === obj.gate!.ref)?.name : "";
-        return key ? `Walk up to it with the ${key}. It opens by itself.` : "Walk up to it. It opens by itself once you have what it needs.";
+        return key ? `Bring the ${key} to it.` : "It opens once you have what it needs.";
       }
-      case "checkpoint": return "Walk onto it. It lights up when it counts.";
-      case "pressure_plate": return "Walk onto it and stand there.";
+      case "checkpoint": return "Walk onto it.";
+      case "pressure_plate": return "Stand on it.";
       case "breakable":
       case "pylon": return `${attackWords(g)} until it breaks.`;
-      default: return "Stand next to it and press {interact}.";
+      default: return "Press {interact} beside it.";
     }
   },
-  survive: ({ g }) => `Stay alive: keep moving with {move} and ${guns(g) ? "fire with {attack}" : "fight back with {attack}"}.`,
-  choice: () => "Talk to them with {interact} and pick an answer.",
-  defend: ({ g }) => `Stay close to it and ${guns(g) ? "shoot" : "hit"} anything that attacks it with {attack}.`,
+  survive: ({ g }) => `Keep moving. ${guns(g) ? "Fire" : "Hit back"} with {attack}.`,
+  choice: () => "Talk with {interact} and pick an answer.",
+  defend: ({ g }) => `Stay close. ${guns(g) ? "Shoot" : "Hit"} what attacks it with {attack}.`,
   clear: fight,
-  escape: ({ g }) => `Get out of their sight and ${rideWords(g).go} or run out of the search circle on the minimap. The stars go out when you are clear.`,
+  escape: ({ g }) => `Break their line of sight, then ${rideWords(g).go} or run out of the search circle.`,
   chase: ({ g, o }) => {
     const vehicle = !!o && (g.spec.vehicles ?? []).some((v) => v.id === o.ref);
     return vehicle
-      ? `Keep up with it in a vehicle and ram it, or ${guns(g) ? "shoot it with {attack}" : "hit it"}, until it is wrecked.`
-      : `Run them down and ${guns(g) ? "shoot them with {attack}" : "hit them with {attack}"} until they fall.`;
+      ? `Ram it or ${guns(g) ? "shoot it with {attack}" : "hit it"} until it is wrecked.`
+      : `Catch them and ${guns(g) ? "shoot" : "hit"} with {attack} until they fall.`;
   },
   race: (h) => {
     const w = rideWords(h.g, rideRef(h));
     return h.driving
-      ? `${w.Go} through each checkpoint in order. The next one is marked on the minimap.`
+      ? `${w.Go} through each checkpoint in order.`
       : `Press {interact} beside ${indefinite(w.noun)} to ${w.getIn}, then ${w.go} through each checkpoint in order.`;
   },
   escort: ({ g, o, name }) => {
     const who = o ? g.spec.npcs.find((n) => n.id === o.ref)?.name ?? "" : name;
     const w = rideWords(g);
-    return `${who ? `${who} follows` : "They follow"} you on foot and rides with you ${w.on} ${indefinite(w.noun)}. Do not get too far ahead.`;
+    return `${who ? `${who} follows` : "They follow"} you, on foot or ${w.on} ${indefinite(w.noun)}. Stay close.`;
   },
   steal: (h) => {
     const w = rideWords(h.g, rideRef(h));
-    return h.driving ? `${w.Go} it with {move} to the marker. ${w.wreck ? "Avoid crashing it" : "Keep it out of harm's way"}.` : `Walk up to it and press {interact} to ${w.getIn}.`;
+    return h.driving ? `${w.Go} it to the marker. ${w.wreck ? "Don't crash it" : "Keep it safe"}.` : `Press {interact} beside it to ${w.getIn}.`;
   },
-  destroy: ({ g }) => `${attackWords(g)} until it breaks. Ram vehicles to wreck them.`,
-  gather: () => "Stand next to it and hit it with {attack}. What it drops goes into your bag.",
-  craft: ({ name }) => `Press {craft} to open crafting, pick ${name || "it"} and make it.`,
-  build: () => "Press {build}, pick the block, aim at a free spot and press {attack} to place it.",
+  destroy: ({ g }) => `${attackWords(g)}, or ram it if possible.`,
+  gather: () => "Hit it with {attack}.",
+  craft: ({ name }) => `Press {craft} and make ${name || "it"}.`,
+  build: () => "Press {build}, aim at a free spot, then {attack}.",
   drive: enterVehicle,
-  tail: () => "Stay behind them, not too close and not too far. Keep out of their sight.",
-  discover: ({ g }) => `Explore: walk or ${rideWords(g).go} somewhere new. Places you find appear on the map.`,
-  tame: () => "Walk up slowly with the food it likes and press {interact} to feed it.",
-  job: () => "Go to the job's marker and press {interact} to start the work.",
-  buy: () => "Walk up to the sign and press {interact} to buy it.",
+  tail: () => "Stay behind them, but not so close they notice.",
+  discover: ({ g }) => `Walk or ${rideWords(g).go} somewhere new.`,
+  tame: () => "Bring food it likes and press {interact} beside it.",
+  job: () => "Press {interact} at the job's marker.",
+  buy: () => "Press {interact} at the sign.",
 };
 
 const GATES: Record<string, HowGuide> = {
-  "gate:key": () => "Walk up to it with the key in your bag and it opens.",
-  "gate:items": () => "Walk up to it with enough in your bag and it opens.",
-  "gate:ability": () => "Once you can, walk or jump through.",
-  "gate:flag": () => "It opens on its own once that is done.",
-  "gate:quest": () => "It opens on its own once that job is done.",
+  "gate:key": () => "Bring the key to it.",
+  "gate:items": () => "Bring enough to it.",
+  "gate:ability": () => "Come back when you can get through.",
+  "gate:flag": () => "It opens once that is done.",
+  "gate:quest": () => "It opens once that job is done.",
   "gate:boss": fight,
   "gate:clear": fight,
-  "gate:tool": () => "Stand next to it with the tool in your bag and hit it with {attack}. The best tool you carry is used for you.",
-  "gate:rep": () => "Do jobs for them to earn their trust. Mission rewards say how much trust you gain.",
+  "gate:tool": () => "Carry the tool and hit it with {attack}.",
+  "gate:rep": () => "Do jobs for them to earn their trust.",
   "gate:vehicle": enterVehicle,
 };
 

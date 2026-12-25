@@ -1,4 +1,4 @@
-import { Tile, type Area, type BeatRef } from "@gen/spec";
+import { GEN_OWN_GATES, GEN_OWN_SHAFT, GEN_SECRET_HOLLOW, GEN_SHUT_ROOMS, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { INDOOR, SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
@@ -31,13 +31,37 @@ function fixShortcutLevers(kit: SideKit, edges: Edge[]) {
       const left = reach.stand.has(e.fl! * b.w + e.wx! - 1) || reach.stand.has(e.fl! * b.w + e.wx! - 2);
       const right = reach.stand.has(e.fl! * b.w + e.wx! + 2) || reach.stand.has(e.fl! * b.w + e.wx! + 3);
       if (!left && !right) continue;
-      sw.x = (left ? e.wx! - 3 : e.wx! + 4) + 0.5;
+      const to = (left ? e.wx! - 3 : e.wx! + 4) + 0.5;
+      const spot = kit.ownSpots ? leverSpot(kit, sw, to, left ? e.wx! - 12 : e.wx! + 2, left ? e.wx! : e.wx! + 14, e.fl!, reach) : undefined;
+      sw.x = spot?.x ?? to;
       sw.y = e.fl!;
       opened.add(e.doorUid!);
       changed = true;
     }
     if (!changed) break;
   }
+}
+
+function leverSpot(kit: SideKit, sw: Area["spawns"][number], x: number, x0: number, x1: number, fl: number, reach: ReturnType<typeof sideReach>) {
+  const k = kit.b.spawns.indexOf(sw);
+  kit.b.spawns.splice(k, 1);
+  const spots = floorSpots(kit, x0, x1, [fl]).filter((p) => reach.stand.has(fl * kit.b.w + Math.floor(p.x)));
+  const hit = kit.nearestOwn(x, spots);
+  kit.b.spawns.splice(k, 0, sw);
+  return hit;
+}
+
+function floorSpots(kit: SideKit, x0: number, x1: number, rows: number[]): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  for (let x = x0; x < x1; x++) {
+    const y = rows.find((r) => kit.b.get(x, r) === Tile.Solid && kit.b.get(x, r - 1) === Tile.Empty && kit.b.get(x, r - 2) === Tile.Empty);
+    if (y !== undefined) out.push({ x: x + 0.5, y });
+  }
+  return out;
+}
+
+function ownSpot(kit: SideKit, r: Box, x: number): { x: number; y: number } {
+  return (kit.ownSpots && kit.nearestOwn(x, floorSpots(kit, r.x0 + 1, r.x1 - 1, [r.floor, r.floor - 1, r.floor - 2]))) || { x, y: r.floor };
 }
 
 const CW = 22;
@@ -67,6 +91,7 @@ interface Edge {
   switchUid?: string;
   wx?: number;
   fl?: number;
+  hx?: number;
 }
 
 export function buildSideHub(ctx: LayoutCtx): Area {
@@ -217,10 +242,12 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   for (const c of cells) { const r = box(c); b.fill(r.x0, r.top, r.x1 - r.x0, r.floor - r.top, Tile.Empty, 0); }
   const keepClear: { x0: number; x1: number; y0: number; y1: number }[] = [];
   const sideOpen = (cell: Cell, d: number) => edges.some((e) => (e.a === cell.id || e.b === cell.id) && cells[e.a === cell.id ? e.b : e.a]!.j === cell.j && cells[e.a === cell.id ? e.b : e.a]!.i === cell.i + d) || (cell === entry && (cell.i === 0 ? -1 : 1) === d) || (cell === goal && (goal.i === 0 ? -1 : goal.i === C - 1 ? 1 : 0) === d);
+  const shuts = (spec.meta.gen ?? 1) >= GEN_SHUT_ROOMS;
   for (const e of edges) carveEdge(kit, cells[e.a]!, cells[e.b]!, e, box, keepClear, spec, sideOpen);
   for (const e of edges) {
     const a = cells[e.a]!, c = cells[e.b]!;
     if (e.kind !== "open" || a.j !== c.j || !rng.chance(0.35)) continue;
+    if (shuts && [a, c].some((x) => x.beats.some((m) => FIGHTS.has(m.beat.beat)))) continue;
     const l = a.i < c.i ? box(a) : box(c);
     b.fill(l.x1, l.top + 2, 2, l.floor - l.top - 2, Tile.Empty, 0);
   }
@@ -242,18 +269,20 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   const gb = box(goal);
   const forward = plan.exits.filter((e) => !e.back);
   const goalSide: "L" | "R" | "T" = goal.i === 0 ? "L" : goal.i === C - 1 ? "R" : "T";
+  const ownGates = (spec.meta.gen ?? 1) >= GEN_OWN_GATES;
   const jEnd = kit.jumper(abilitiesAt(spec, plan, beats.length));
   forward.forEach((e, k) => {
     let rect: { x: number; y: number; w: number; h: number };
     let anchor: { x: number; y: number };
     const exitSide = goalSide !== "T" && k > 0 ? "T" : goalSide;
     if (exitSide === "T") {
-      const hx = gb.x0 + 4 + (goalSide === "T" ? k : k - 1) * 5;
+      const want = gb.x0 + 4 + (goalSide === "T" ? k : k - 1) * 5;
+      const hx = (spec.meta.gen ?? 1) >= GEN_OWN_SHAFT ? ownShaft(kit, gb, want) : want;
       b.fill(hx, 0, 3, gb.top, Tile.Empty, 0);
       for (let y = 0; y < gb.floor; y++) b.set(hx + 1, y, Tile.Ladder);
       rect = { x: hx, y: 0, w: 3, h: 1 };
       anchor = { x: hx + 1.5, y: gb.floor };
-      keepClear.push({ x0: hx - 2, x1: hx + 5, y0: gb.top, y1: gb.floor });
+      keepClear.push({ x0: hx - 2, x1: hx + 5, y0: ownGates ? 0 : gb.top, y1: gb.floor });
     } else {
       const ey = gb.floor - 4 - k * 0;
       const wx = goalSide === "L" ? 0 : W - 1;
@@ -263,7 +292,8 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       keepClear.push({ x0: goalSide === "L" ? gb.x0 - 1 : gb.x1 - 8, x1: goalSide === "L" ? gb.x0 + 8 : gb.x1 + 1, y0: gb.floor - 8, y1: gb.floor });
     }
     const g = gateSpec(e.gate);
-    const needDoor = exitSide !== "T" || goalSide === "T" || g?.kind === "key";
+    const needDoor = exitSide !== "T" || (!ownGates && (goalSide === "T" || g?.kind === "key"));
+    const passed = placedDoors.some((p) => sameGate(p, g));
     const own = g ? exitDoors.find((d) => sameGate(d.gate, g)) : undefined;
     if (g && own && !placedDoors.some((p) => sameGate(p, g))) {
       if (exitSide === "T") b.spawn("object", own.doorRef, rect.x + 1.5, rect.y + 2, { props: { w: 3, h: 1, gate: { ...g } } });
@@ -275,11 +305,24 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       else kit.door(anchor.x - 2.5, gb.floor, g);
       placedDoors.push(g);
     }
-    b.exit(e.to, rect, exitGateFor(e.gate));
+    b.exit(e.to, rect, ownGates && exitSide === "T" && !passed && !own ? g : exitGateFor(e.gate));
     b.anchor(`to:${e.to}`, anchor.x, anchor.y);
   });
   for (const from of plan.incoming) if (!b.anchors[`from:${from}`]) b.anchor(`from:${from}`, (gb.x0 + gb.x1) / 2, gb.floor);
   if (!forward.length) b.anchor("goal", (gb.x0 + gb.x1) / 2, gb.floor);
+
+  const hollows = new Map<number, Hollow>();
+  const hides = (spec.meta.gen ?? 1) >= GEN_SECRET_HOLLOW;
+  if (hides) for (const c of cells) for (const m of c.beats) {
+    if (m.beat.beat !== "secret") continue;
+    const rooms = cells.filter((x) => x !== c && !x.beats.some((y) => FIGHTS.has(y.beat.beat)) && !lateLeaves.some((l) => l.leaf === x));
+    for (const x of [c, ...rooms.sort((p, q) => Math.abs(p.order - c.order) - Math.abs(q.order - c.order) || p.id - q.id)]) {
+      const sides = ([-1, 1] as const).filter((d) => !sideOpen(x, d) && hollowFits(kit, box(x), d));
+      if (!sides.length) continue;
+      hollows.set(m.index, carveHollow(kit, box(x), rng.pick(sides), keepClear));
+      break;
+    }
+  }
 
   for (const c of [...path, ...side]) {
     const r = box(c);
@@ -291,16 +334,17 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       kit.trail(pts);
     }
     const gapW = Math.max(1, Math.min(3, maxGapAt(j, 0) - 2));
-    c.beats.forEach((m, k) => fillBeat(kit, c, m.beat, m.index, c.hosts[k] ?? { landmarks: [], npcs: [], objects: [] }, r, k, c.beats.length, gapW));
+    c.beats.forEach((m, k) => fillBeat(kit, c, m.beat, m.index, c.hosts[k] ?? { landmarks: [], npcs: [], objects: [] }, r, k, c.beats.length, gapW, hides ? hollows.get(m.index) ?? "none" : undefined));
     for (let k = c.beats.length; k < c.hosts.length; k++) placeHostsIn(kit, c.hosts[k]!, r, k);
-    if (c.extras.includes("key") && c.nookItem) kit.chest(rng.pick([r.x0 + 3.5, r.x1 - 3.5]), r.floor, c.nookItem);
-    if (c.extras.includes("flag") && c.nookFlag) kit.object("switch", (r.x0 + r.x1) / 2, r.floor, { flag: c.nookFlag });
+    if (c.extras.includes("key") && c.nookItem) { const p = ownSpot(kit, r, rng.pick([r.x0 + 3.5, r.x1 - 3.5])); kit.chest(p.x, p.y, c.nookItem); }
+    if (c.extras.includes("flag") && c.nookFlag) { const p = ownSpot(kit, r, (r.x0 + r.x1) / 2); kit.object("switch", p.x, p.y, { flag: c.nookFlag }); }
     if (!c.beats.length && !c.extras.length && c !== entry) {
       if (kit.content.enemies.length && rng.chance(0.6)) kit.enemies(Math.max(1, kit.content.count(1.5)), r.x0 + 2, r.x1 - 2, { y0: r.top + 1, y1: r.floor + 1 });
       else { const it = kit.content.secretItem(); if (it) b.spawn("pickup", it, (r.x0 + r.x1) / 2, r.floor); }
     }
     kit.zone({ x0: r.x0, x1: r.x1, y0: r.top, y1: r.floor, beat: c.beats[0]?.beat.beat ?? "room", mood: c.beats.some((m) => ["rest", "npc", "shop", "intro"].includes(m.beat.beat)) ? "calm" : "tense" });
   }
+  if (shuts) shutRooms(kit, cells, edges, goal, box);
   for (const c of path) { const r = box(c); b.waypoint((r.x0 + r.x1) / 2, r.floor); }
   fixShortcutLevers(kit, edges);
   decorateSide(kit);
@@ -356,6 +400,7 @@ function carveEdge(kit: SideKit, a: Cell, c: Cell, e: Edge, box: (c: Cell) => Bo
     void hostCell;
     const hx = door ? (dir < 0 ? host.x0 + 1 : host.x1 - 2) : Math.floor((up.x0 + up.x1) / 2) + kit.rng.int(-4, 4);
     b.fill(hx - 1, up.floor, 3, down.top - up.floor, Tile.Empty, 0);
+    e.hx = hx;
     if (!shaft) for (let y = up.floor; y < down.floor; y++) b.set(hx, y, Tile.Ladder);
     keep.push({ x0: hx - 4, x1: hx + 5, y0: up.top, y1: down.floor });
     if (shaft) {
@@ -365,6 +410,7 @@ function carveEdge(kit: SideKit, a: Cell, c: Cell, e: Edge, box: (c: Cell) => Bo
       const px = hx - 2 * dir;
       b.fill(px, host.top, 1, host.floor - 3 - host.top, Tile.Solid);
       kit.door(px + 0.5, host.floor, e.gate, {}, e.doorRef);
+      kit.reserved.push({ x0: dir < 0 ? host.x0 : px, x1: dir < 0 ? px + 1 : host.x1, y0: host.top, y1: host.floor });
     }
   }
 }
@@ -405,6 +451,79 @@ function raisedSill(kit: SideKit, ability: string, j: ReturnType<SideKit["jumper
   if (!canJump(j, 1, rise)) return false;
   kit.b.fill(wx, fl - rise, 1, rise, Tile.Solid);
   return true;
+}
+
+interface Hollow {
+  x: number;
+  y: number;
+}
+
+const FIGHTS = new Set(["boss", "miniboss", "waves", "ambush", "combat_room"]);
+
+function shutRooms(kit: SideKit, all: Cell[], edges: Edge[], goal: Cell, box: (c: Cell) => Box) {
+  const b = kit.b;
+  const doorway = (room: string, x: number, floor: number) => {
+    if (b.spawns.some((s) => s.props?.h === 3 && Math.abs(s.x - x) < 2 && s.y === floor)) return;
+    for (let y = floor - 3; y < floor; y++) if (b.get(Math.floor(x), y) !== Tile.Empty) return;
+    kit.door(x, floor, undefined, { room });
+  };
+  const hatch = (room: string, x: number, row: number) => {
+    if (b.spawns.some((s) => s.props?.w === 3 && s.props.h === 1 && Math.abs(s.x - x) < 3 && Math.abs(s.y - row - 1) < 2)) return;
+    kit.object("door", x, row + 1, { w: 3, h: 1 }, { room });
+  };
+  for (const c of all) {
+    const r = box(c);
+    const room = b.rooms.find((m) => m.seal && m.rect.x === r.x0 && m.rect.y === r.top)?.id;
+    if (!room) continue;
+    for (const e of edges) {
+      if (e.a !== c.id && e.b !== c.id) continue;
+      const o = all[e.a === c.id ? e.b : e.a]!;
+      if (o.j === c.j) doorway(room, o.i < c.i ? r.x0 - 0.5 : r.x1 + 0.5, r.floor);
+      else hatch(room, e.hx! + 0.5, o.j > c.j ? r.floor : r.top - 1);
+    }
+    if (c !== goal) continue;
+    for (const x of b.exits.filter((x) => kit.plan.exits.some((p) => !p.back && p.to === x.toArea))) {
+      if (x.rect.y === 0 && x.rect.h === 1) hatch(room, x.rect.x + 1.5, r.top - 1);
+      else doorway(room, x.rect.x === 0 ? r.x0 - 0.5 : r.x1 + 0.5, r.floor);
+    }
+  }
+}
+
+function ownShaft(kit: SideKit, r: Box, want: number): number {
+  const b = kit.b;
+  const fits = (hx: number) => {
+    for (let x = hx - 1; x <= hx + 3; x++) if (b.get(x, r.floor) !== Tile.Solid || b.get(x, r.top - 1) !== Tile.Solid || kit.reserved.some((k) => x >= k.x0 && x < k.x1 && r.floor > k.y0 && r.top < k.y1)) return false;
+    return true;
+  };
+  for (let d = 0; d < r.x1 - r.x0; d++) for (const hx of [want + d, want - d]) if (hx > r.x0 + 1 && hx + 4 < r.x1 && fits(hx)) return hx;
+  return want;
+}
+
+const HOLLOW = { deep: 1, face: 1, gap: 2, step: 2 };
+const HOLLOW_W = HOLLOW.deep + HOLLOW.face + HOLLOW.gap + HOLLOW.step;
+
+function hollowFits(kit: SideKit, r: Box, dir: -1 | 1): boolean {
+  const b = kit.b;
+  for (let k = 0; k <= HOLLOW_W; k++) {
+    const x = dir < 0 ? r.x0 + k : r.x1 - 1 - k;
+    if (b.get(x, r.floor) !== Tile.Solid || b.get(x, r.top - 1) !== Tile.Solid) return false;
+    for (let y = r.top; y < r.floor; y++) if (b.get(x, y) !== Tile.Empty) return false;
+  }
+  return true;
+}
+
+function carveHollow(kit: SideKit, r: Box, dir: -1 | 1, keep: { x0: number; x1: number; y0: number; y1: number }[]): Hollow {
+  const b = kit.b;
+  const col = (k: number) => (dir < 0 ? r.x0 + k : r.x1 - 1 - k);
+  const face = HOLLOW.deep;
+  for (let k = 0; k <= face; k++) b.fill(col(k), r.top, 1, r.floor - 2 - r.top, Tile.Solid);
+  b.fill(col(face), r.floor - 2, 1, 2, Tile.Breakable);
+  for (let k = face + 1 + HOLLOW.gap; k < HOLLOW_W; k++) b.set(col(k), r.floor - 1, Tile.Solid);
+  keep.push({ x0: Math.min(col(0), col(HOLLOW_W)), x1: Math.max(col(0), col(HOLLOW_W)) + 1, y0: r.top, y1: r.floor });
+  kit.reserved.push({ x0: Math.min(col(0), col(HOLLOW_W - 1)), x1: Math.max(col(0), col(HOLLOW_W - 1)) + 1, y0: r.top, y1: r.floor });
+  const at = { x: (col(0) + col(face - 1) + 1) / 2, y: r.floor };
+  kit.safe.push({ ...at, r: face + 1 + HOLLOW.gap });
+  return at;
 }
 
 function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; y0: number; y1: number }[], jumpH: number) {
@@ -457,19 +576,27 @@ function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; 
 
 function placeHostsIn(kit: SideKit, hosts: HostSet, r: Box, k: number) {
   const cx = (r.x0 + r.x1) / 2 + (k % 2 ? 5 : -5);
-  placeHosts(kit.b, kit.spec, hosts, { x: cx, y: r.floor }, (i) => ({ x: Math.max(r.x0 + 1.5, Math.min(r.x1 - 1.5, cx + (i % 2 ? -3 : 3) * Math.ceil(i / 2))), y: r.floor }), (id, x, y) => landmarkSetPiece(kit, id, x, y));
+  placeHosts(kit.b, kit.spec, hosts, hosts.landmarks.length ? { x: cx, y: r.floor } : ownSpot(kit, r, cx), (i) => ownSpot(kit, r, Math.max(r.x0 + 1.5, Math.min(r.x1 - 1.5, cx + (i % 2 ? -3 : 3) * Math.ceil(i / 2)))), (id, x, y) => landmarkSetPiece(kit, id, x, y));
 }
 
-function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: HostSet, r: Box, k: number, n: number, gapW: number) {
+function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: HostSet, r: Box, k: number, n: number, gapW: number, hollow?: Hollow | "none") {
   const b = kit.b;
   const content = kit.content;
   const slotX = r.x0 + ((k + 0.5) * (r.x1 - r.x0)) / n;
   const room = `${beat.beat}_${index}`;
   const yb = { y0: r.top + 1, y1: r.floor + 1 };
   switch (beat.beat) {
-    case "rest": kit.checkpoint(slotX, r.floor); break;
-    case "treasure": case "choice": kit.chest(slotX, r.floor, content.treasureItem(beat)); break;
+    case "rest": { const p = ownSpot(kit, r, slotX); kit.checkpoint(p.x, p.y); break; }
+    case "treasure": case "choice": { const p = ownSpot(kit, r, slotX); kit.chest(p.x, p.y, content.treasureItem(beat)); break; }
     case "secret": {
+      if (hollow) {
+        const item = content.secretItem();
+        const at = hollow === "none" ? ownSpot(kit, r, slotX) : hollow;
+        if (item && hollow !== "none") b.spawn("pickup", item, at.x, at.y);
+        else kit.object("breakable", at.x, at.y, item ? { item } : undefined);
+        b.anchor(`secret:${index}`, at.x, at.y);
+        break;
+      }
       const left = c.i === 0 ? false : kit.rng.chance(0.5);
       const fx = left ? r.x0 : r.x1 - 1;
       const item = content.secretItem();
@@ -518,12 +645,12 @@ function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: Ho
       break;
     case "teach": case "intro": case "npc": case "shop": case "landmark": case "key_door": case "puzzle": default: {
       const hint = beat.beat === "teach" ? content.hint(beat.ref) : undefined;
-      if (hint) kit.sign(slotX - 2, r.floor, hint);
+      if (hint) { const p = ownSpot(kit, r, slotX - 2); kit.sign(p.x, p.y, hint); }
       break;
     }
   }
   if (hosts.landmarks.length || hosts.npcs.length || hosts.objects.length) {
-    placeHosts(b, kit.spec, hosts, { x: slotX, y: r.floor }, (i) => ({ x: Math.max(r.x0 + 1.5, Math.min(r.x1 - 1.5, slotX + (i % 2 ? -3 : 3) * Math.ceil(i / 2))), y: r.floor }), (id, x, y) => landmarkSetPiece(kit, id, x, y));
+    placeHosts(b, kit.spec, hosts, hosts.landmarks.length ? { x: slotX, y: r.floor } : ownSpot(kit, r, slotX), (i) => ownSpot(kit, r, Math.max(r.x0 + 1.5, Math.min(r.x1 - 1.5, slotX + (i % 2 ? -3 : 3) * Math.ceil(i / 2)))), (id, x, y) => landmarkSetPiece(kit, id, x, y));
     if (hosts.npcs.length) kit.safe.push({ x: slotX, y: r.floor, r: 6 });
   }
 }

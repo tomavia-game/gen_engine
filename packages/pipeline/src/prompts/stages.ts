@@ -12,7 +12,8 @@ Studio rules:
 - Original work only. Never use names, characters, places, logos or level designs of existing games, films, books or franchises, even when the player mentions them. Borrow only feel and mechanics, described generically.
 - Design for fun first: a clear core loop, a fantasy the player wants, one signature twist that shows up in play (not only in text), escalating challenge with breathers, and a satisfying finale.
 - Respect the player's time: the game should be completable in its stated length by an average player.
-- Player-facing text tells the player what to do: plain, specific and short, in second person, using the game's own names for places, people and things. A twelve-year-old must understand every line on the first read. Personality comes after the information, never instead of it. No riddles, no ellipses, no markup, no emoji.
+- The story is something done to somebody, and the player is going to do something about it. It fits in one breath, and everybody in it wants, fears or resents something.
+- Write little for the player to read. Each line is one idea in a short, whole, everyday sentence that a stranger understands without having read anything else. The engine's tracker and marker already say what to do and where. Leaving a text empty is better than filling it. No riddles, no clipped fragments, no wisecracks, no markup, no emoji.
 - Every id you write is lower_snake_case and every reference uses an id that exists.`;
 
 export function designKnowledge(view: View, genres: string[], tags: string[], n = 6): string {
@@ -29,7 +30,7 @@ export function designKnowledge(view: View, genres: string[], tags: string[], n 
 const optionLabel = (axis: AxisId, id: string) => axisById(axis).options.find((o) => o.id === id)?.label ?? id;
 
 export const NO_FIGHTING =
-  "No fighting, and that is a promise to the creator: no bosses, no quest or mission stage that defeats, clears or chases anything, no combat beats, no gate opened by beating a boss or clearing a place, every weapon of kind none (or no weapon), no companion who fights. The game is won by finishing its main quest or its finale, never by a fight. The climax is a set-piece of timing, puzzles or a chase the player runs, and the checklist includes the no-fighting requirement.";
+  "No fighting, and that is a promise to the creator: no bosses, no quest or mission stage that defeats, clears or chases anything, no combat beats, no gate opened by beating a boss or clearing a place, every weapon of kind none (or no weapon), no companion who fights. The game is won by finishing its main quest or its finale, never by a fight. The climax is a set-piece of timing, puzzles or a chase the player runs, and the checklist includes the no-fighting requirement. Creatures that hurt the player are fighting too: name none in the plan or in any line unless the request itself asks to dodge or sneak past them. What the player dodges is the place itself: tides, falling rocks, steam, spikes.";
 
 export function axesText(axes: Axes): string {
   const imp = axes.implies ?? {};
@@ -87,22 +88,23 @@ ${vocabText(view, ["all"], open)}
 
 # Your job: the design brief
 You are the creative director. Write the design brief that every later stage builds from. Think like a designer shipping a small, excellent game:
+- Story, first of all: who did what to whom, and what the player is going to do about it, in one breath (the story-stakes skill). When the request names a deed, such as a heist, a race, an escape or a siege, that deed is the story and its biggest scene: a heist robs a bank, a train or a vault of a fortune, and people get hurt over it. Everything below serves the story: the regions are where it happened, the items are what it is about, the bosses are the people or monsters who did it.
 - Core loop: what the player does every 10 seconds, every minute, and every region.
 - Player fantasy: who they get to be.
 - Signature twist: one idea that makes this game itself, and exactly how it is built from the vocabulary above (abilities, weapon kinds, objects, rules, quests, gates, lighting). A twist that cannot be built from the vocabulary does not exist.
-- Cast: 2-5 characters with wants and secrets; give the mentor or quest-giver a reason to care and a clear ask (what they want the player to do, and where). Every character exists to tell the player something useful: an ask, what a shop sells, a direction, a warning about a specific enemy or boss attack.
+- Cast: 2-5 characters. Each was hurt by the story, did the hurting, or stands to gain from it. Say what they want, what they feel about the player, and what they lose if it goes wrong. Two of them want opposite things. Leave out quirks, props and trades that have nothing to do with it.
 - Regions: 2-6, in play order, each with a purpose (what it teaches or tests) and a signature moment; difficulty climbs with a breather before the finale. Prefer fewer, richer regions for short games.
 - Enemies: each with a job (pressure, zoning, punishing camping, protecting others). Introduce at most one or two new threats per region.
-- Bosses: the final boss tests what the game taught; describe phases using attack pattern ids. Mid bosses only when they guard a key progression moment.
+- Bosses: somebody or something the player will be glad to beat, because of what it did in the story. A person who means harm, a monster or a killing machine; never a frightened animal, a victim, a vehicle out of control or a tool. The final boss tests what the game taught; describe phases using attack pattern ids. Mid bosses only when they guard a key progression moment.
 - Progression arc: what the player gains and what each gain opens.
-- Narrative beats in order, and one meaningful choice with a visible consequence when the game has any story.
+- Narrative beats in order, each changing somebody's situation (freed, taken, betrayed, lost, found out), and one meaningful choice between two people or two harms, with a visible consequence, when the game has any story.
 - Weapons and key items: the player's attacks by weapon kind, and the items that drive progression (keys, ability items, quest items, currency, healing).
-- Checklist: 5-7 requirements, each mapped to a machine check, that make this the game the player asked for.
+- Checklist: 5-7 requirements that make this the game the player asked for, each mapped to a machine check that proves the whole sentence. When a check proves only part (has_ability light proves a light, not torches lit in order), write that part as its own requirement and the rest as a second one with check manual. What a place teaches is always manual. The creator is told what was not checked.
 - Design notes: 3-4 short teasers for the loading screen.
 - Title card: a striking painted scene, no text.
-Match the request's scope and tone exactly. If the request is odd or small, make that the heart of the game rather than turning it into a generic adventure.
+Match the request's scope and tone exactly: an action idea is dangerous from its first minute, and a cosy one stays gentle while somebody in it still wants something badly. If the request is odd or small, make that the heart of the game rather than turning it into a generic adventure.
 Make it mechanically engaging: every region has something to dodge, fight, solve or master (enemies, hazards, puzzles, timing), the game builds to a climax (a boss, or a set-piece challenge where the genre has no boss), and at least one mechanic grows with the player (an ability, a weapon, an upgrade, a harder use of a known trick). When the axes say no fighting, keep it playful rather than empty: puzzles, light hazards, timing and secrets, not only walking and talking.
-Be concise: every text field is one sentence of at most 20 words; lists stay at the sizes given. Names are short, distinct and easy to say; later stages turn every name you give into an id and players read them in instructions ("Find the Brass Key in the Old Well"), so name things plainly.${open ? `\n${OPEN_BRIEF}` : ""}
+Be concise: every text field is one sentence of at most 20 words; lists stay at the sizes given. Names are plain, particular to this place and easy to tell apart; later stages turn every name you give into an id and the engine prints them in the tracker ("Find the Brass Key"), so name things plainly. Key items are things worth having in themselves, such as a weapon, a cure, a way in or somebody's belongings, and never a document unless the request is about documents.${open ? `\n${OPEN_BRIEF}` : ""}
 
 ${stageSkills("brief", open)}`;
 }
@@ -219,20 +221,20 @@ Contract (the engine relies on it):
 - Weapons: kind plus tiers; count, spread, pierce, bounce, homing and arc tune ranged kinds.
 - Enemies: 4-8 with distinct archetypes and jobs. Tiers rise with the region they belong to. spawner and splitter enemies name a minion enemy id. drops reference item ids with chance 0..1.
 - Bosses: one per boss arena; toughness tier 2 or 3 (4 only for a tough finale), so a fight lasts about 40-60 of the player's hits; movement; scale 1-2.
-- NPCs: personality, voice and wants make the character bible used to write their dialogue. Place each in a region (and at a landmark id of that region when it fits). Shopkeepers list shop items with integer prices in the currency.
+- NPCs: personality, voice and wants are the card their dialogue is written from. personality is what they feel about the player and why; voice is how much they talk and one way of speaking nobody else in this game has; wants is what they want or fear in the story. If two of them could swap lines, change one. Place each in a region (and at a landmark id of that region when it fits). Shopkeepers list shop items with integer prices in the currency.
 - Items: ability items name the ability in ref; weapon items name a weapon id; upgrade items name an upgrade id; keys open gates; heal and consumable items set n as a heal percent; the currency item sets n as its value.
-- Objects: at most 10 that matter; doors and gated objects carry a gate; chests give an item; switches, plates and torches set a flag; signs carry text that gives a direction or a rule in plain words ("North: Frost Peak. The Ice Gate needs the Frost Key."); portals carry a destination region id in text.
+- Objects: at most 10 that matter; doors and gated objects carry a gate; chests give an item; switches, plates and torches set a flag; signs carry one short sentence somebody in this world put up for a reason, such as a warning, a threat or a reward ("Looters will be shot by the baker."), or ""; portals carry a destination region id in text.
 - Regions: 2-6 in play order with ids, biome, layout, size (S, M, L), difficulty 1-10 rising, lighting, weather, 6-12 ordered beats, landmarks (with ids), and connections to other regions with optional gates. Beat refs: teach -> ability id; npc and shop -> npc id; landmark -> landmark id of this region; treasure and secret -> item id (or ""); key_door -> door object id; boss -> boss id; others "". Start with an intro beat; put a rest beat after each hard stretch; the boss beat comes last in its region. A region with a boss sets boss to its id.
 - Layouts: side_hub only when the design needs backtracking through ability-gated paths; otherwise side_linear or side_vertical (and side_arena for boss arenas).
 - Counts: a collect or deliver objective, or an items gate, needs at most 5 copies of an item, and every copy must exist as a treasure beat, chest or pickup in regions the player passes before it is needed (or come from a shop or enemy drops).
 - Lock and key: every gate must be openable before the player reaches it. A key or ability item appears as a treasure beat (or chest, shop, drop, dialogue gift) in a region reachable without that gate, before the gate. Ability gates use abilities the player earns; teach each ability right after its pickup.
-- Quests: one main quest (main true, auto true) of 4-7 stages that follow the narrative beats and end the game; at most two side quests, started by dialogue (start_quest) or auto. Use then actions only where something must happen at that moment. Objectives complete by themselves when the player does the thing. Quest titles and stage lines follow the writing-objectives skill: a verb first, the target's exact name, and the place ("Find the Brass Key in the Old Well"). then and rewards are actions. Every main-quest stage must be completable whichever dialogue choices the player made: let choices change lines, rewards, rules and side content, never which object a main objective needs. Hidden objects that a main objective needs must be revealed by a rule or action that always fires.
-- Rules: 3-5 rules that make the world react: the twist's mechanics, consequences of the choice, music or lighting changes, boss phase moments, and toasts or banners that say what just changed and what to do next ("The gate to Beacon Crown is open."). Each rule has a trigger, optional conditions and actions. Region entry banners are written on the regions themselves, so do not add rules for them.
+- Quests: one main quest (main true, auto true) of 4-7 stages that follow the narrative beats and end the game; at most two side quests, started by dialogue (start_quest) or auto. Use then actions only where something must happen at that moment. Objectives complete by themselves when the player does the thing. Quest titles and stage lines follow the writing-objectives skill: a title is the name of the job, never a sentence and never a moral; a stage line is a verb and the target's exact name with no place ("Find the Brass Key"). then and rewards are actions. Every main-quest stage must be completable whichever dialogue choices the player made: let choices change lines, rewards, rules and side content, never which object a main objective needs. Hidden objects that a main objective needs must be revealed by a rule or action that always fires.
+- Rules: 3-5 rules that make the world react: the twist's mechanics, consequences of the choice, music or lighting changes, boss phase moments, and a toast only for a change the player could not see happen, as a short sentence ("The mill gate is open."). A banner for a boss's new phase says what the player does now, verb first ("Get off the painted line"). No banner, toast or hint sets a mood: say the fact or leave the text out. Each rule has a trigger, optional conditions and actions. Region entry banners are written on the regions themselves, so do not add rules for them.
 - Progression: currency item id when there is a shop; xp true with a draft of upgrade ids for survivor or roguelite games (6-10 upgrades that change how the player plays).
 - Win: kind quest with the main quest id (most games), boss with the final boss id, flag with a flag a rule or dialogue sets, or survive with n seconds. Lose: respawn unless the game is a run-based roguelite.
 - Look tags everywhere something is visible: concrete, visual, under 140 characters (species or form, silhouette, colours, materials, held items). They are used to find and paint art, so be specific and consistent with the world's palette. No names of existing characters.
-- Region intro: one plain line about what is in the region (an enemy to watch for, a person to find, an item, the boss), without the region's name (code puts the name first), or "".
-Keep names short and memorable. Keep every reference consistent with the ids you define.${open ? `\n${OPEN_SKELETON}` : ""}
+- Region intro: leave it "". The banner shows the region's name and nothing else.
+Keep names plain and easy to tell apart. Keep every reference consistent with the ids you define.${open ? `\n${OPEN_SKELETON}` : ""}
 
 ${stageSkills("skeleton", open)}`;
 }
@@ -256,10 +258,10 @@ const PART_TEXT: Record<SkeletonPart, string> = {
 };
 
 export function rulesUser(briefJson: string, digest: string): string {
-  return `Design brief:\n${briefJson}\n\nThe game so far (reference only these ids):\n${digest}\n\nWrite only the rules: 3-5 that make the world react (the twist's mechanics, banners on entering key regions, music or lighting changes, boss phase moments, and the consequence of the brief's choice). Dialogue is being written at the same time; it sets flags named "chose_<option>" for the brief's choice, so react to those names for the choice's consequence. Flags you test must be set somewhere: by dialogue choices, quest actions, switches or your own rules.`;
+  return `Design brief:\n${briefJson}\n\nThe game so far (reference only these ids):\n${digest}\n\nWrite only the rules: 3-5 that make the world react (the twist's mechanics, music or lighting changes, boss phase moments, and the consequence of the brief's choice). Dialogue is being written at the same time; it sets flags named "chose_<option>" for the brief's choice, so react to those names for the choice's consequence. Flags you test must be set somewhere: by dialogue choices, quest actions, switches or your own rules.`;
 }
 
-const OPEN_LOGIC_TEXT = `Write this part of the skeleton: objects, win and lose. ${PARALLEL} Missions are written separately: win is the finale mission or the final boss. Objects stand in planned regions at planned landmarks.`;
+const OPEN_LOGIC_TEXT = `Write this part of the skeleton: objects, win and lose. ${PARALLEL} Missions are written separately: win is the finale mission or the final boss. Objects stand in planned regions at planned landmarks. The mission designers cannot see your objects, so both sides name them by one rule: the id of an object the player uses in a mission is the landmark id, then what it is (old_mill_lever stands at old_mill). Give every place where the brief has the player use something its own object with such an id.`;
 
 export function skeletonUser(prompt: string, axes: Axes, briefJson: string, idPlan: string, part: SkeletonPart, open = false): string {
   return [
@@ -277,27 +279,28 @@ export function narrativeSystem(view: View, open = false): string {
 ${vocabText(view, ["logic"], open)}
 
 # Your job: dialogue
-You are the narrative designer. Write one dialogue graph per NPC. Every conversation exists to tell the player something they can act on; the character's voice (from their bible) colours one short clause after the information.
-- Dialogue graphs: nodes with who (npc id, "player" or "narrator"), text under 200 characters, emote, and next (node id or "end"). A node with choices ignores next; each choice has text, next, optional conditions and actions.
-- Entry points (starts) are checked in order and the first whose conditions hold is used; the last has no conditions. Use them so characters react to progress: before and after their quest (quest op active/done), after the key choice (flag is), after the boss (flag set by a rule or quest). Typical graph: first meeting, a repeat line that restates the current step, and an after-the-event line that points to what is next.
-- You receive, per character, what they must tell the player (the step they give, with the target and place, what they sell, or a useful fact). Their first line says it, with those exact names. Never leave it out, never hint at it instead.
+You are the narrative designer. Write one dialogue graph per NPC. The engine's tracker and marker already show each step and where it is, so a conversation never recites a step. It gives what the screen cannot: what this person wants, what they are afraid of and what they think of the player. People react to what has just happened; they ask, refuse, blame and threaten. They do not give evidence, explain what the listener knows or name their own feelings, and a fact is not followed by ", and" with a feeling or a threat behind it. For every node, ask what the player has just done or chosen and what this person can know: a prisoner has nothing to offer yet, and nobody asks for what is already decided. Before you write a character, read their card (wants, personality, voice) and keep to it: with the names covered, a reader can tell who is talking. Everybody in the game talks about the same events from their own side. A fact is told once, and the first line to mention a person or a thing says in three words who or what it is.
+- Dialogue graphs: nodes with who (npc id, "player" or "narrator"), text, emote, and next (node id or "end"). A node with choices ignores next; each choice has text, next, optional conditions and actions.
+- Entry points (starts) are checked in order and the first whose conditions hold is used; the last has no conditions. Use them so characters react to progress: before and after their quest (quest op active/done), after the key choice (flag is), after the boss (flag set by a rule or quest). Typical graph: a first meeting, and one line when their own job is done, for no more than two or three people in the game. No other visits; let the first meeting answer again, so it says nothing about what has just happened.
+- You receive, per character, what the tracker will show for the step they give, what they sell, or a fact they know. It is there so you never contradict it. Their first line is about who is in trouble, and may name one thing from it. It never repeats the step, and a seller never lists goods: the shop screen does.
 - Actions in dialogue make things happen: start_quest for side quests, give_item for gifts, keys and letters, set_flag to remember choices, grant_ability rarely. Only reference ids that exist in the skeleton. Flags you test must be set somewhere (by you, a rule, or an object).
 - When the brief calls for a choice, write at least one node with two or three choices where at least one choice runs an action (usually set_flag) whose consequence the skeleton or another line pays off. Each choice's text names the action plainly, with its object ("Accuse the gardener", "Burn the ledger"), so no two options read the same: no brackets, no result. When a choice decides the ending, every wrong option runs a lose action whose text says what went wrong and what to try, the right option sets the quest's choice flag, and no rule the player cannot see decides the ending. Name choice flags "chose_<option>" (a rules designer reacts to those names).
-- Keep it short: 3-6 nodes per NPC, up to 8 for the main quest giver. Never mention game mechanics by button names.
+- Few nodes: 1-4 per NPC, up to 7 for the main quest giver, and never more than two lines from a character before the player can answer or leave. The lines of one conversation answer each other, and no two characters open or close the same way. Most lines are one or two short sentences, 5 to 16 words in all. The player's name is said three times in the game at most: in one first meeting, by the opponent and in one alarm. A first meeting may take three. A return visit is one sentence of about ten words. Never mention buttons, the map or markers.
+- Tips: one ally may warn the player about one enemy or boss, once: the enemy, its habit, the answer. The tip is a node of its own with nothing else in it.
 
 ${open ? `${OPEN_NARRATIVE}\n\n` : ""}${stageSkills("narrative", open)}`;
 }
 
 const OPEN_NARRATIVE = `# This game is an open world with a story in acts
 These rules replace the node counts above.
-- Missions are offered by their givers on the map, not by dialogue: never start_quest a mission. The engine writes every mission's steps. A giver briefs their mission in character: what, where and what the player gets, with the step's exact names, then why it matters to them. Never contradict the step, never name a different target or place.
-- Conversations follow the story: conditional starts (quest active or done on the giver's missions, the story's choice flags) so a giver says something new before, during and after each of their missions, ending with one plain start. 4-8 nodes per character, up to 12 for a giver of several missions, at most six conditional starts.
+- Missions are offered by their givers on the map, not by dialogue: never start_quest a mission. The engine writes every mission's steps. The engine shows every step. A giver speaks about their mission in character: who is in trouble, what they are afraid of, what they think of the player for taking it. They never recite the step. Never contradict the step, never name a different target or place.
+- Conversations follow the story: conditional starts (quest active or done on the giver's missions, the story's choice flags) so a giver has something to say about each of their missions, and a reaction when something changed that the player cares about, ending with one plain start. 1-5 nodes per character, up to 8 for a giver of several missions, at most three conditional starts.
 - The story bible's choices: offer each in the named character's conversation as two or three choices whose do sets the flag (set_flag with the bible's flag) and whose text names the action plainly, with its object, so no two options read the same (no brackets, no result); the next line says the consequence. Later lines, starts and barks react to that flag, so the choice is seen.
-- Barks: 2-4 per named character, under 100 characters, in their voice: one everyday greeting (when always) and lines that react to a choice flag or to a mission done or active. A bark is never an instruction or the next step; the engine shows those.
-- The rival taunts and threatens in their own voice, and at least one of their lines reacts to what the player has done.`;
+- Barks: somebody with a conversation has a bark only as a reaction to a choice flag, one for each option at most, and it adds something their conversation does not say. One person in the whole game who has no conversation may have a single bark, about the danger or the rival. A bark is one short whole sentence, never an instruction or the next step.
+- The rival has three or four lines in the whole game. They are about the one thing that happened between them and the player, which somebody else tells the player in one of the first conversations, or they are a plain threat. The rival never begs, never lists what they did for the player and never talks of trust.`;
 
 export function narrativeUser(briefJson: string, skeletonDigest: string, briefing = ""): string {
-  return `Design brief:\n${briefJson}\n\nSkeleton (ids you may reference):\n${skeletonDigest}\n\n${briefing ? `What each character must tell the player (put it in their first line, with these exact names):\n${briefing}\n\n` : ""}Write the dialogues.`;
+  return `Design brief:\n${briefJson}\n\nSkeleton (ids you may reference):\n${skeletonDigest}\n\n${briefing ? `What the screen will show for each character (their step, what they sell, a fact they know). Their lines are about the people in it and never repeat it:\n${briefing}\n\n` : ""}Write the dialogues.`;
 }
 
 export function encountersSystem(view: View, open = false): string {
@@ -307,7 +310,7 @@ ${vocabText(view, ["enemies"], open)}
 
 # Your job: encounters
 You are the combat designer.
-- Bosses: 2-3 phases each (4 only for the last boss of a boss rush). untilHpPct thresholds strictly decrease and the last phase uses 0 (e.g. 66, 33, 0). Power and speed tiers 1-3, 4 only in the finale's last phase: a mid-skill player must be able to win in about a minute. Each phase has 2-4 attacks from the pattern list, mixing one slow big attack with one quick small one; later phases combine known attacks faster (higher speed/power tiers) rather than adding unreadable ones. summon and shield_phase name a minion enemy id. One short bark per phase, plus an intro and a defeat line in the boss's voice: barks may be flavour, but at least one line of each fight hints the pattern in plain words (what the attack looks like and how to avoid it: "My hammer shakes the ground. Jump when I raise it!"), and the defeat line says what changed. Bosses may drop items (ids).
+- Bosses: 2-3 phases each (4 only for the last boss of a boss rush). untilHpPct thresholds strictly decrease and the last phase uses 0 (e.g. 66, 33, 0). Power and speed tiers 1-3, 4 only in the finale's last phase: a mid-skill player must be able to win in about a minute. Each phase has 2-4 attacks from the pattern list, mixing one slow big attack with one quick small one; later phases combine known attacks faster (higher speed/power tiers) rather than adding unreadable ones. summon and shield_phase name a minion enemy id. An intro and a defeat line when the boss is a person who can talk, one sentence of about ten words each. The intro is a threat, or the one thing that happened between them and the player. The defeat line is one short human thing. They never beg and never speak of what they did for the player. They never explain how they fight and never narrate. Leave both empty for animals and machines. Leave every phase's bark empty. Bosses may drop items (ids).
 - Region enemy mixes: for every region with combat, 2-4 enemies by id with relative weights; introduce new enemies gradually, reuse earlier ones in new combinations, and keep the hardest enemies for late regions. Towns and peaceful regions get no enemies.
 - Waves: for regions with a waves beat, waveCount and waveSeconds (e.g. 6 waves of 30 seconds); otherwise 0.
 - Behaviors: leave empty unless one signature enemy needs something no archetype covers; then at most one small state machine.
@@ -325,12 +328,12 @@ export function tablesSystem(view: View, open = false): string {
 ${vocabText(view, ["look"], open)}
 
 # Your job: text and look tables
-You are the writer and art director for the finishing touches. The text must let a new player answer, after a few seconds of reading: what is my goal, what do I do first, and where.
-- goal: one plain sentence naming what winning requires, with the game's names (the boss to defeat, the place to reach, the thing to light, find or deliver).
-- intro: 2-4 lines in this order: the goal in story terms; the first step with its target and place (use the first step you are given, exactly); at most one line of setting or stakes.
-- tagline and synopsis for the title screen: they say what the player does, not only the mood.
-- Item descriptions: what the item does in play and where it matters, in one sentence; optional short flavour after.
-- Win text says what the player achieved, by name; lose text says what happened and gives one useful tip for the next try.
+You are the writer and art director for the finishing touches. The engine shows the goal, the first step and its marker, so there is little left to say. Say it in ordinary whole sentences.
+- goal: one sentence that says who or what the player is up against and what for, and makes sense to somebody who has read nothing else. It uses the name winning requires. The verb fits the target: beat or stop a person, kill a monster, stop a machine, free a prisoner, reach a place.
+- intro: at most one line: the last thing that happened before play starts, done by somebody to somebody. Never the goal again, never the first step, never where the player starts.
+- tagline: one plain sentence that tells a stranger who they play and what was done to them or theirs. Not a slogan, not a list. synopsis: the same story in two short sentences.
+- Item descriptions: only for an item that does something its name does not tell. Leave out money, food, medicine, ammunition, keys and materials: the engine describes those itself. What you write must be true.
+- Win text is one visible thing that one named person now does; lose text says what happened. One or two short whole sentences each, with no moral and no list of what became of everybody.
 - Do not write control or tutorial hints: the engine writes those.
 - Look: treatment (painted fits most games), UI theme, sound kit, health display, and music moods for title, exploration, combat and boss.
 - A palette per region id that fits its biome, lighting and the emotional arc (warm and safe early, colder or stranger toward the finale, a release at the end).
@@ -357,10 +360,15 @@ export function repairUser(briefJson: string, sectionsJson: string, issues: stri
   return `Design brief:\n${briefJson}\n\nIds that exist in the rest of the game:\n${digest}\n\nIssues to fix:\n${issues}\n\nCurrent sections:\n${sectionsJson}\n\nReturn the fixed sections.`;
 }
 
-export const TEXT_REPAIR_SYSTEM = `You are the game's editor. Code checks and a first-time tester found player-facing lines that do not tell the player what to do. You receive the game's names and facts, what each quest-giver must say, and the failing lines with their problems. Rewrite those lines so a new player can act on them, following the skills below.
+export const TEXT_REPAIR_LEGACY_SYSTEM = `You are the game's editor. Code checks and a first-time tester found player-facing lines that do not tell the player what to do. You receive the game's names and facts, what each quest-giver must say, and the failing lines with their problems. Rewrite those lines so a new player can act on them.
 - Use only names from the facts, spelled exactly. Never invent places, people or items.
 - Keep each line's job: a conversation line stays in that character's voice (one short clause of personality, after the information); an objective stays an instruction; a goal stays one sentence.
 - Keep lines short: dialogue under 200 characters, stage lines under 70, quest titles under 44, banners and toasts under 90.
+- Never use names of existing games, characters or franchises.`;
+
+export const TEXT_REPAIR_SYSTEM = `You are the game's editor. Code checks and a first-time tester found player-facing lines that are unclear, read as machine-written or get a fact wrong. You receive the game's names and facts and the failing lines with their problems. Write each of those lines again from nothing, short and whole, following the skills below. Do not trim the old line.
+- Use only names from the facts, spelled exactly. Never invent places, people or items.
+- Keep each line's job and its facts: a spoken line stays in that person's mouth; a stage line stays a verb and its target; a goal stays one sentence that names what winning requires.
 - Never use names of existing games, characters or franchises.
 
 ${stageSkills("text_repair")}`;

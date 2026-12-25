@@ -1,7 +1,7 @@
 import { parseSpec, type ChecklistItem, type GameSpec, type QuestStage } from "@gen/spec";
-import { evaluateChecklist, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, playerWeaponIds, promisesPeace } from "@gen/verify";
+import { evaluateChecklist, evaluateItem, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, itemKindCount, objectiveCount, playerWeaponIds, promisesFacts, promisesPeace, regionsWithoutFact, wavesOf } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
-import { calmPeace } from "./calm";
+import { calmPeace, dropUnplaced } from "./calm";
 import type { Fix } from "./fixes";
 import { keepPromised } from "./tidy";
 
@@ -38,6 +38,10 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
   has_item_kind: { core: () => false, repairs: ["deadLocks (a key no lock asks for goes with its chests)"], guards: ["open_here", "open", "spine", "single"] },
   min_dialogue_nodes: NOTE_ONLY,
   has_waves: NOTE_ONLY,
+  fact_per_region: NOTE_ONLY,
+  makes_item: NOTE_ONLY,
+  text_per_item: NOTE_ONLY,
+  has_animals: NOTE_ONLY,
   manual: NOTE_ONLY,
 };
 
@@ -47,11 +51,36 @@ export function lockPromised(spec: Spec): boolean {
   return spec.brief.checklist.some((c) => !engineGoal(c) && ((c.check === "has_item_kind" && c.ref === "key") || /\b(keys?|locks?|locked)\b/i.test(c.text)));
 }
 
+const NAMES_PUZZLES = /\bpuzzles?\b|\b(pressure|floor)[- ]plates?\b|\bpush[- ]?blocks?\b|\bpush(es|ing)?\b[^.]*\b(blocks?|plates?)\b/i;
+const NO_PUZZLES = /\b(no|not|never|without)\b[^.,;]*\bpuzzles?\b/i;
+
+export function puzzlePromised(spec: Spec): boolean {
+  return spec.brief.checklist.some((c) => !engineGoal(c) && NAMES_PUZZLES.test(c.text) && !NO_PUZZLES.test(c.text));
+}
+
 export function unmet(spec: Spec): { item: ChecklistItem; note: string }[] {
   return evaluateChecklist(spec).flatMap((r) => {
     const item = spec.brief.checklist.find((c) => c.id === r.id);
     return !r.pass && item && item.check !== "manual" ? [{ item, note: r.note }] : [];
   });
+}
+
+export const UNCHECKED_LINE = "Not checked by the build";
+
+export function uncheckedLines(spec: Spec): string[] {
+  const open = new Set(evaluateChecklist(spec).filter((r) => r.unchecked).map((r) => r.id));
+  const asked = [...new Set(spec.brief.checklist.filter((c) => open.has(c.id)).map(quoteOf))];
+  if (!asked.length) return [];
+  const one = asked.length === 1;
+  return [`${UNCHECKED_LINE}: ${list(asked)}. Play the game to see whether it keeps ${one ? "this promise" : "these promises"}.`];
+}
+
+export const FACTS_LINE = "The game was asked to teach one fact in each place";
+
+export function factsLine(spec: Spec): string[] {
+  const none = promisesFacts(spec) ? regionsWithoutFact(spec).map((r) => r.name) : [];
+  if (!none.length) return [];
+  return [none.length === 1 ? `${FACTS_LINE}. This place has none: ${none[0]}.` : `${FACTS_LINE}. These places have none: ${none.join(", ")}.`];
 }
 
 export function coreFailures(spec: Spec): ChecklistItem[] {
@@ -140,6 +169,20 @@ function challengeBeats(view: "side" | "top"): { beat: "hazards" | "platforming"
     : [{ beat: "hazards", ref: "" }, { beat: "hazards", ref: "" }];
 }
 
+const MAX_BEATS = 16;
+const SPARE_BEATS = ["rest", "platforming", "hazards", "puzzle"] as const;
+
+function fitBeats(beats: Spec["regions"][number]["beats"]): Spec["regions"][number]["beats"] {
+  const out = [...beats];
+  while (out.length > MAX_BEATS) {
+    const spare = (kind: string) => out.flatMap((b, i) => (b.beat === kind && !b.ref ? [i] : []));
+    const kind = SPARE_BEATS.find((k) => spare(k).length > (k === "rest" ? 0 : 1)) ?? SPARE_BEATS.find((k) => spare(k).length);
+    if (!kind) break;
+    out.splice(spare(kind).at(-1)!, 1);
+  }
+  return out;
+}
+
 export function peaceFix(addPromise: boolean): Fix {
   return {
     name: "peace",
@@ -153,6 +196,7 @@ export function peaceFix(addPromise: boolean): Fix {
       }
       if (!fightsIn(s).length) {
         calmPeace(s, (m) => changes.push(m));
+        dropUnplaced(s, (m) => changes.push(m));
         return changes.length ? { spec: finish(s), changes } : { spec, changes };
       }
 
@@ -221,6 +265,7 @@ export function peaceFix(addPromise: boolean): Fix {
         if (hadBoss) changes.push(`region ${r.id}: the boss fight is now hazards to get past`);
         if (!r.beats.some((b) => b.beat === "waves")) delete r.waves;
         if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
+        r.beats = fitBeats(r.beats);
         const cut = n - (r.beats.length - (hadBoss ? challengeBeats(s.meta.view).length - 1 : 0)) - (hadBoss ? 1 : 0);
         if (cut > 0) changes.push(`region ${r.id}: ${cut} fight beats removed`);
         for (const c of r.connections) if (c.gate?.kind === "clear" || c.gate?.kind === "boss") (delete c.gate, changes.push(`region ${r.id}: the way to ${c.to} no longer waits for a fight`));
@@ -232,6 +277,7 @@ export function peaceFix(addPromise: boolean): Fix {
         for (const q of s.quests) for (const st of q.stages) (st.then = st.then.filter((a) => a.do !== "spawn_enemy")), st.begin && (st.begin = st.begin.filter((a) => a.do !== "spawn_enemy"));
         for (const r of s.rules) r.do = r.do.filter((a) => a.do !== "spawn_enemy");
       }
+      dropUnplaced(s, (m) => changes.push(m));
       return { spec: finish(s), changes };
     },
   };
@@ -246,6 +292,7 @@ export function keepAbilities(before: Spec, spec: Spec): { spec: Spec; changes: 
 
 const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 const count = (n: number, word: string) => `${NUMBER[n] ?? String(n)} ${word}${n === 1 ? "" : "s"}`;
+const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${NUMBER[n] ?? String(n)} times`);
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const quoteOf = (c: ChecklistItem) => `"${c.text.replace(/[.!\s]+$/, "")}"`;
 
@@ -279,14 +326,30 @@ function instead(spec: Spec, c: ChecklistItem, peace: boolean): string {
     case "min_enemies": return `the game has ${count(spec.enemies.length, "kind")} of enemy`;
     case "min_npcs": return `the game has ${count(spec.npcs.length, "person")} to meet`.replace("persons", "people");
     case "min_quests": return `the game has ${count(spec.quests.length, quests)}`;
-    case "has_objective": return `no ${quests} asks you to ${OBJECTIVE_WORDS[c.ref] ?? "do that"}`;
-    case "has_choice": return "no conversation in the game offers a choice";
-    case "has_shop": return "the game has no shop";
-    case "has_upgrades": return "the game has no upgrades";
+    case "has_objective": {
+      const n = objectiveCount(spec, c.ref);
+      return n ? `the game's ${quests}s ask you to ${OBJECTIVE_WORDS[c.ref] ?? "do that"} ${times(n)}, not ${c.n}` : `no ${quests} asks you to ${OBJECTIVE_WORDS[c.ref] ?? "do that"}`;
+    }
+    case "has_choice": return evaluateItem(spec, { ...c, n: 0 }).pass ? "fewer conversations in the game offer a choice" : "no conversation in the game offers a choice";
+    case "has_shop": {
+      const n = spec.npcs.filter((x) => x.shop.length > 0).length;
+      return n ? `the game has ${count(n, "shop")}` : "the game has no shop";
+    }
+    case "has_upgrades": return evaluateItem(spec, { ...c, n: 0 }).pass ? "the game has fewer upgrades" : "the game has no upgrades";
     case "uses_archetype": return "the game has no enemy of that kind";
-    case "has_item_kind": return "the game has no item of that kind";
+    case "has_item_kind": {
+      const n = itemKindCount(spec, c.ref);
+      return n ? `the game has ${count(n, "item")} of that kind` : "the game has no item of that kind";
+    }
     case "min_dialogue_nodes": return "the game has fewer lines to talk through";
-    case "has_waves": return "the game has no waves of enemies";
+    case "has_waves": {
+      const { waves } = wavesOf(spec);
+      return waves ? `the game has ${count(waves, "wave")} of enemies` : "the game has no waves of enemies";
+    }
+    case "fact_per_region":
+    case "makes_item":
+    case "text_per_item":
+    case "has_animals":
     case "manual": return "";
   }
 }
@@ -353,6 +416,12 @@ export function promiseNotes(authored: Spec, spec: Spec): string[] {
 
 export function peaceBase(authored: Spec): Spec {
   return promisedNoFighting(authored) ? peaceFix(false).apply(authored).spec : authored;
+}
+
+export function artSpec<T extends { checklist?: unknown[] }>(preview: Spec, brief: T, axes: { combat?: string }, rebuild: (brief: T) => Spec): Spec {
+  const promised = withSheetPromises({ brief }, axes).brief;
+  const peace = ((promised.checklist ?? []) as { check?: string; ref?: string }[]).some((c) => c.check === "uses_weapon_kind" && c.ref === "none");
+  return peace ? peaceBase(rebuild(promised)) : peaceBase(preview);
 }
 
 export function restructured(authored: Spec, spec: Spec): boolean {

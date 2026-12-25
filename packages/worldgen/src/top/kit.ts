@@ -3,6 +3,7 @@ import { AreaBuilder, type GateSpec, type SpawnProps } from "../canvas";
 import { Content, isFlying } from "../content";
 import type { RegionPlan } from "../plan";
 import type { Rng } from "../rng";
+import type { PenWish } from "./pen";
 
 export interface Rect { x: number; y: number; w: number; h: number }
 
@@ -20,6 +21,7 @@ export class TopKit {
   readonly floorMat: number;
   readonly pathMat: number;
   readonly keep = new Set<number>();
+  readonly pens: PenWish[] = [];
 
   constructor(readonly b: AreaBuilder, readonly spec: GameSpec, readonly plan: RegionPlan, readonly rng: Rng) {
     this.content = new Content(spec, plan.region, rng.fork("content"));

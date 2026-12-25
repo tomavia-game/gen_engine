@@ -30,7 +30,7 @@ describe("doorways and vehicles (#91)", () => {
       expect(vdata(g).drive).toBe(v.id);
       const hints = ev.filter((e) => e.t === "hint" && e.about === "door_vehicle");
       expect(hints).toHaveLength(1);
-      expect((hints[0] as { text: string }).text).toMatch(ref === "sedan" ? /^Get out to go in\./ : /^Get off to go in\./);
+      expect((hints[0] as { text: string }).text).toMatch(ref === "sedan" ? /^Get out before you go in\./ : /^Get off before you go in\./);
     });
   }
 
@@ -115,7 +115,7 @@ describe("doorways and vehicles (#91)", () => {
     const g = vehicleGame(cityVehicleSpec());
     rideAt(g, "test_horse", 40, 98);
     run(g, 1);
-    expect(howLine("step:enter", { g, name: "", driving: true })).toBe("Get off, then walk through its door to go in. The marker shows the door.");
-    expect(howLine("step:enter", { g, name: "", driving: false })).toBe("Walk through its door to go in. The marker shows the door.");
+    expect(howLine("step:enter", { g, name: "", driving: true })).toBe("Get off, then go in through its door.");
+    expect(howLine("step:enter", { g, name: "", driving: false })).toBe("Go in through its door.");
   });
 });

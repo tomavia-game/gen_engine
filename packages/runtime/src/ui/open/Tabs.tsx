@@ -8,7 +8,7 @@ export function MenuTabs({ current }: { current: OpenMenu }): ReactElement {
   const { spec, send, sound } = useHud();
   const tabs: { menu: OpenMenu; label: string; icon: OwIconName }[] = [
     { menu: "map", label: "Map", icon: "map" },
-    { menu: "inventory", label: "Items", icon: "bag" },
+    { menu: "inventory", label: "Bag", icon: "bag" },
   ];
   if (spec.recipes?.length) tabs.push({ menu: "craft", label: "Crafting", icon: "hammer" });
   return (

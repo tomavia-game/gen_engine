@@ -10,7 +10,8 @@
   "tone": "Cold, quiet and sly: a snowbound seaside hotel of fog",
   "minutes": 15,
   "difficulty": "relaxed",
-  "sim": 3
+  "gen": 3,
+  "sim": 4
  },
  "brief": {
   "loop": "Search rooms for clues, sneak past watchful staff and hazards, then show each clue to the guest it exposes and hear the truth.",
@@ -138,67 +139,6 @@
     {
      "item": "hot_cocoa",
      "chance": 0.3
-    }
-   ],
-   "behavior": ""
-  },
-  {
-   "id": "snow_gull",
-   "name": "Snow Gull",
-   "archetype": "flyer",
-   "look": {
-    "tags": "fat white seagull, grey wings, yellow beak, frost on feathers"
-   },
-   "toughness": 1,
-   "speed": 3,
-   "power": 1,
-   "aggression": 3,
-   "element": "none",
-   "flying": true,
-   "minion": "",
-   "drops": [
-    {
-     "item": "hot_cocoa",
-     "chance": 0.2
-    }
-   ],
-   "behavior": ""
-  },
-  {
-   "id": "steam_pipe",
-   "name": "Steam Pipe",
-   "archetype": "turret",
-   "look": {
-    "tags": "rusty copper cellar pipe with a cracked valve, white steam clouds"
-   },
-   "toughness": 2,
-   "speed": 1,
-   "power": 2,
-   "aggression": 3,
-   "element": "fire",
-   "flying": false,
-   "minion": "",
-   "drops": [],
-   "behavior": ""
-  },
-  {
-   "id": "cellar_rat",
-   "name": "Cellar Rat",
-   "archetype": "swarm",
-   "look": {
-    "tags": "tiny dark grey rat, pink tail, red eyes, running in a pack"
-   },
-   "toughness": 1,
-   "speed": 4,
-   "power": 1,
-   "aggression": 3,
-   "element": "none",
-   "flying": false,
-   "minion": "",
-   "drops": [
-    {
-     "item": "silver_spoon",
-     "chance": 0.1
     }
    ],
    "behavior": ""
@@ -620,7 +560,7 @@
    "at": "old_lighthouse",
    "item": "",
    "flag": "",
-   "text": "Boathouse is north. Felix Dunn waits by the Old Lighthouse. Dash past Snow Gulls.",
+   "text": "Boathouse is north. Felix Dunn waits by the Old Lighthouse.",
    "hidden": false
   },
   {
@@ -938,7 +878,7 @@
      "to": "dining_room"
     }
    ],
-   "intro": "Snow Gulls swoop here. Felix Dunn waits by the Old Lighthouse."
+   "intro": "Felix Dunn waits by the Old Lighthouse."
   },
   {
    "id": "wine_cellar",

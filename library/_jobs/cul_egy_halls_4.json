@@ -1,0 +1,265 @@
+{
+ "job": "cul_egy_halls_4",
+ "group": "cul_egy_props",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_egy_sun_disc",
+   "kind": "prop",
+   "name": "Sun Disc",
+   "tags": [
+    "sun",
+    "disc",
+    "egypt",
+    "egyptian",
+    "structure",
+    "altar",
+    "temple",
+    "gold",
+    "round",
+    "polished",
+    "rays"
+   ],
+   "desc": "A big round polished gold disc with rays engraved round its rim, standing upright on a sandstone altar block.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_egy_sun_disc.webp",
+   "w": 453,
+   "h": 472,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 453,
+      "h": 472,
+      "px": 227,
+      "py": 472
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.968,
+   "colors": [
+    "#d9870a",
+    "#d99b54",
+    "#b96805",
+    "#572705",
+    "#eca724"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "altar",
+    "disc",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_halls_4#1",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_wall_painting",
+   "kind": "prop",
+   "name": "Wall Painting",
+   "tags": [
+    "wall",
+    "painting",
+    "egypt",
+    "egyptian",
+    "structure",
+    "temple",
+    "blue",
+    "wide",
+    "sandstone",
+    "panel",
+    "half"
+   ],
+   "desc": "A wide sandstone wall panel with a half-finished painting of a blue river, two reed boats and papyrus plants, one corner still bare stone, paint pots at its foot.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_wall_painting.webp",
+   "w": 640,
+   "h": 430,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 430,
+      "px": 320,
+      "py": 430
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.657,
+   "colors": [
+    "#d89b54",
+    "#889789",
+    "#b87738",
+    "#572807",
+    "#ebb875"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "painting",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_halls_4#1",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_lamp_shrine",
+   "kind": "prop",
+   "name": "Lamp Shrine",
+   "tags": [
+    "lamp",
+    "shrine",
+    "egypt",
+    "egyptian",
+    "structure",
+    "open",
+    "stone",
+    "carved",
+    "lotus"
+   ],
+   "desc": "A small open stone shrine carved with lotus flowers, a lit clay oil lamp burning on its altar.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_lamp_shrine.webp",
+   "w": 440,
+   "h": 472,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 440,
+      "h": 472,
+      "px": 220,
+      "py": 472
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.926,
+   "colors": [
+    "#da9b54",
+    "#884915",
+    "#582707",
+    "#a86529",
+    "#f5c787"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "shrine",
+    "lamp",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_halls_4#1",
+    "batch": "cul_egy_props"
+   }
+  },
+  {
+   "id": "prop_egy_cat_tomb",
+   "kind": "prop",
+   "name": "Cat Tomb",
+   "tags": [
+    "cat",
+    "tomb",
+    "egypt",
+    "egyptian",
+    "structure",
+    "gold",
+    "green",
+    "painted",
+    "stone",
+    "chest",
+    "sitting"
+   ],
+   "desc": "A painted stone tomb chest with a sitting golden cat statue with green eyes on top.",
+   "biomes": [
+    "desert",
+    "crypt"
+   ],
+   "file": "prop/prop_egy_cat_tomb.webp",
+   "w": 489,
+   "h": 503,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 489,
+      "h": 503,
+      "px": 245,
+      "py": 503
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.898,
+   "colors": [
+    "#d99b54",
+    "#572806",
+    "#b97737",
+    "#ecb975",
+    "#e59817"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "tomb",
+    "cat_statue",
+    "egyptian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cul_egy_halls_4#1",
+    "batch": "cul_egy_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-23T22:21:43.555Z"
+}

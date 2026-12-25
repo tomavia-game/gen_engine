@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Button, Flag, NO_INPUT, SIM_STEP_VEHICLE, TOP, VEHICLE } from "@gen/spec";
+import { Button, Flag, NO_INPUT, SIM_STEP_PRESS, SIM_STEP_VEHICLE, TOP, VEHICLE } from "@gen/spec";
 import { otherInteractCloser, stepWantsVehicle } from "./player";
 import { MASK } from "../../world/grid";
 import { rule } from "../core/test-helpers";
@@ -78,6 +78,23 @@ describe("getting in and out", () => {
       expect(otherInteractCloser(g, v), `sim ${sim}`).toBe(sim < SIM_STEP_VEHICLE);
       (g.state as { guide: unknown }).guide = { instruction: "Talk.", reason: "", how: "", target: { area: g.area.id, x: npc.x, y: npc.y, label: "them" } };
       expect(otherInteractCloser(g, v)).toBe(true);
+    }
+  });
+
+  it("#333, simulation version 4: the person the step points at takes the press over a vehicle standing nearer", () => {
+    for (const sim of [3, SIM_STEP_PRESS]) {
+      const g = vehicleGame(cityVehicleSpec((s) => ((s.meta.sim = sim), (s.player.abilities = s.player.abilities.filter((a) => a !== "hotwire")))));
+      const v = spawnVehicle(g, "sedan", 60, ROAD_Y + 1, { dir: 0, owned: true })!;
+      const npc = spawnNpc(g, g.spec.npcs[0]!.id, 60, ROAD_Y - 2.2)!;
+      standBeside(g, 60, ROAD_Y - 0.6);
+      g.step(NO_INPUT);
+      const step = { instruction: "Talk.", reason: "", how: "", target: { area: g.area.id, x: npc.x, y: npc.y, label: "them", entity: npc.id } };
+      const st = g.state as { guide: unknown };
+      npc.flags |= Flag.Interactable;
+      st.guide = step;
+      expect(otherInteractCloser(g, v), `sim ${sim}`).toBe(sim >= SIM_STEP_PRESS);
+      st.guide = { ...step, target: { area: g.area.id, x: v.x, y: v.y, label: "the Sedan" } };
+      expect(otherInteractCloser(g, v), `sim ${sim}`).toBe(false);
     }
   });
 

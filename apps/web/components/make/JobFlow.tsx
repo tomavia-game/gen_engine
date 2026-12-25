@@ -8,7 +8,7 @@ import type { Job } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import { getJobEntry, rememberGame, saveJobEntry, setActiveJob, type JobEntry } from "../../lib/creator";
 import { jobModel } from "../../lib/models";
-import { isRefusal, opensGameItself, screenFor } from "../../lib/progress";
+import { isRefusal, opensGameItself, pollNotice, screenFor } from "../../lib/progress";
 import { carryControls } from "../../lib/controls";
 import { carryAnswers, startRequest } from "../../lib/sheet";
 import { Failure } from "./Failure";
@@ -80,7 +80,7 @@ export function JobFlow({ id }: { id: string }) {
   async function answerPlan(changes?: string) {
     const token = getJobEntry(id)?.editToken ?? job?.editToken;
     if (!token) {
-      setAnswerError("This browser doesn't hold the key to this build, so only the person who started it can answer the plan.");
+      setAnswerError("Only the person who started this game can answer the plan, from the browser they started it in.");
       return;
     }
     setAnswering(changes ? "change" : "build");
@@ -114,7 +114,7 @@ export function JobFlow({ id }: { id: string }) {
       setActiveJob(fresh.id);
       router.replace(`/make/${encodeURIComponent(fresh.id)}`);
     } catch (err) {
-      setRetryError(err instanceof ApiError ? err.message : "That didn't work either. Please try again in a moment.");
+      setRetryError(err instanceof ApiError ? err.message : "We couldn't start it again. Please try once more in a minute.");
       setRetrying(false);
     }
   }
@@ -125,9 +125,10 @@ export function JobFlow({ id }: { id: string }) {
     return (
       <Failure
         refusal={false}
+        missing
         prompt=""
         retrying={false}
-        message="We couldn't find that build in the workshop. It may have expired, or the link is incomplete."
+        message="It may have expired, or part of the link may be missing."
       />
     );
   }
@@ -136,7 +137,7 @@ export function JobFlow({ id }: { id: string }) {
     return (
       <div className={styles.loading} role="status">
         <span className="spinner" aria-hidden="true" />
-        {error ? `${error.message} Retrying…` : "Opening the workshop…"}
+        {error ? pollNotice(error, false) : "Loading…"}
       </div>
     );
   }
@@ -163,7 +164,7 @@ export function JobFlow({ id }: { id: string }) {
   const startedAt = entry?.startedAt ?? job.createdAt;
   return (
     <>
-      <Progress job={job} reveal={reveal} startedAt={startedAt} pollError={error?.message} />
+      <Progress job={job} reveal={reveal} startedAt={startedAt} pollError={error} />
       {job.status === "needs_shots" ? <ShotTaker job={job} onUploaded={onShotsUploaded} /> : null}
       {job.status === "done" && job.gameId ? (
         <div className={styles.ready} role="status">

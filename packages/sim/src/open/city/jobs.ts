@@ -1,4 +1,4 @@
-import { Flag, JOBS, TOP, missionTimer, type SideJob } from "@gen/spec";
+import { Flag, JOBS, missionTimer, topWalkSpeed, type SideJob } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { rideWords } from "../../guide/ride";
@@ -113,8 +113,8 @@ export function endJob(g: Game, how: "stopped" | "done" | "failed", why = ""): v
   d.run = null;
   d.cd = JOBS.cooldown;
   const name = job?.name ?? run.job;
-  const tally = run.done ? ` ${run.done} done, ${run.earned} earned.` : "";
-  const text = how === "failed" ? `${name} failed: ${why}${tally}` : `${name} over.${why ? ` ${why}` : ""}${tally}`;
+  const tally = run.done ? ` You completed ${run.done} and earned ${run.earned}.` : "";
+  const text = how === "failed" ? `${name} failed: ${why}${tally}` : `${name} finished.${why ? ` ${why}` : ""}${tally}`;
   g.emit({ t: "job", job: run.job, state: how === "failed" ? "failed" : "done", pay: 0, text: text.trim() });
   g.d.guideDirty = true;
 }
@@ -149,7 +149,7 @@ export function stepTo(g: Game, run: JobRun, phase: string, place: Place | { x: 
 export function stepTimer(g: Game, job: SideJob, len: number): number {
   const v = playerVehicle(g);
   const speed = vehicleSpeed(g.spec, job.vehicle || v?.ref || "") || vehicleSpeed(g.spec, v?.ref ?? "");
-  const walk = tierOf(TOP.moveSpeed, g.spec.player.speed);
+  const walk = topWalkSpeed(g.spec);
   return missionTimer(Math.max(1, len), speed || walk, JOBS.timer) + Math.round((len / 100) * JOBS.slackPer100);
 }
 

@@ -62,4 +62,36 @@ export const BIOME_LOOKS: Record<string, BiomeLook> = {
   farm: b(0x7a5536, "soil", 0x8ac04a, "grass", 0x86b04a, "grass", 0xb08a5a, "soil", 0x9a6a46, "wood", 0x8ab450, 0x4fa6c8, "thorns", 0x9a6a3a, 0x6fb046, 0x9a978a),
 };
 
+export const roofed = (look: Pick<BiomeLook, "indoor">, far: { biomes: string[] } | null | undefined): boolean =>
+  look.indoor || (!!far?.biomes.length && far.biomes.every((id) => BIOME_LOOKS[id]?.indoor));
+
 export const biomeLook = (id: string): BiomeLook => BIOME_LOOKS[id] ?? BIOME_LOOKS.forest!;
+
+export const isRoom = (area: { layout: string }): boolean => area.layout === "top_interior";
+
+const OUTDOOR: ReadonlySet<Surface> = new Set(["soil", "grass", "sand", "snow", "rock", "crystal"]);
+const BOARDS = { floor: 0x7a5a40, floorStyle: "wood", path: 0x6a4a34, pathStyle: "wood" } as const;
+const PLANKED = { wall: 0x8a6a4a, wallStyle: "wood", wallTop: 0x5a3f2c } as const;
+
+export function placeLook(area: { biome: string; layout: string }): BiomeLook {
+  const look = biomeLook(area.biome);
+  if (!isRoom(area) || look.indoor) return look;
+  return { ...look, ...(OUTDOOR.has(look.floorStyle) ? BOARDS : {}), ...(OUTDOOR.has(look.wallStyle) ? PLANKED : {}), indoor: true };
+}
+
+const LAID = /\b(?:planks?|boards?|floorboards?|wooden|tiles?|tiled|carpet|parquet|bricks?|concrete|slabs?|panels?|plates?|metal|flagstones?|stone|plaster|stucco|timber|adobe)\b/i;
+const GROWN = /\b(?:grass|moss|mossy|sand|snow|dirt|soil|mud|leaves|ice|lava|hedge|cliff|roots?)\b/i;
+
+export const belongsIndoors = (asset: { desc: string } | null | undefined): boolean => !!asset && LAID.test(asset.desc) && !GROWN.test(asset.desc);
+
+type Chooser = { choose(k: string): { asset?: { desc: string } } | null | undefined };
+
+export function roomSurface(lib: Chooser, area: { biome: string; layout: string }, keys: (string | undefined)[]): (string | undefined)[] {
+  if (!isRoom(area) || biomeLook(area.biome).indoor) return keys;
+  return keys.filter((k) => !!k && belongsIndoors(lib.choose(k)?.asset));
+}
+
+export const objectKey = (lib: { has(k: string): boolean; choose(k: string): { asset?: { roles: string[] } } | null | undefined }, area: { biome: string; room: boolean }, ref: string, type: string): string => {
+  const key = lib.has(`object:${ref}`) ? `object:${ref}` : `objtype:${type}:${area.biome}`;
+  return area.room && lib.choose(key)?.asset?.roles.includes("building") ? `objtype:${type}:indoors` : key;
+};

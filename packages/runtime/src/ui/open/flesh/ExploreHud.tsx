@@ -18,11 +18,10 @@ export function ExploreHud({ quiet }: { quiet: boolean }): ReactElement | null {
   if (!v || quiet || state.mode !== "playing") return null;
   const itemName = spec.items.find((i) => i.id === spec.open?.explore?.collectible)?.name ?? "";
   const count = counterText(v, itemName);
-  if (!count && v.level <= 0) return null;
+  if (!count) return null;
   return (
     <div className="gx-ow-explore gx-ow-chips" {...uiAttr}>
-      {count ? <div className="gx-chip gx-ow-tag" aria-label={count}>{count}</div> : null}
-      {v.level > 0 ? <div className="gx-chip gx-ow-tag is-roof">On the roof</div> : null}
+      <div className="gx-chip gx-ow-tag">{count}</div>
     </div>
   );
 }

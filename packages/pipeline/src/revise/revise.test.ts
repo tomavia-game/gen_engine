@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
-import { runRevisionDetailed, sectionsOf } from "./run";
+import { revisionRecord, runRevisionDetailed, sectionsOf } from "./run";
 import { reviseSetup, settle, triageOut, type EditAnswer } from "./testkit";
 import type { RepairResult } from "../stages/repair";
 import { build } from "../stages/repair";
 import { PipelineError } from "../errors";
+import { ENGINE_FAULT, ENGINE_FAULT_REASON } from "../stages/engine-fault";
 
 vi.setConfig({ testTimeout: 240_000 });
 
@@ -138,6 +139,23 @@ describe("runRevision on the fixture games", () => {
     expect(x.output.outcome).toBe("unproven");
     expect(JSON.stringify(x.input.bundle)).toBe(x.frozen);
     console.log(`unproven (side_emberwake): ${r.ms} ms`);
+  });
+
+  it("a crash of our own test player is not told as the request's fault and costs no second rewrite (#293)", async () => {
+    let builds = 0;
+    const crash = { stage: "playtest", seed: 1, message: "x is undefined", frames: ["at Bot.run (bot.ts:1:1)"] };
+    const verify = async (run: { crashes?: unknown[] }) => {
+      builds++;
+      run.crashes = [crash];
+      const e = new PipelineError(ENGINE_FAULT_REASON);
+      e.detail = { code: ENGINE_FAULT, reason: ENGINE_FAULT_REASON, issues: ["playtest.bot_error : crashed"] };
+      throw e;
+    };
+    const x = await revise(ember, "Add a frost wolf", triageOut({ areas: ["enemies"] }), { revise_skeleton_fighters: () => ({ enemies: [{ ...ember.enemies[0]!, id: "frost_wolf", lookTags: "" }] }) }, { verify: verify as never });
+    expect(builds).toBe(1);
+    expect(x.output.outcome).toBe("unproven");
+    expect(x.output.reason).toMatch(/The fault is ours, not your request's\. Your game is unchanged\.$/);
+    expect(revisionRecord(x.output, x.debug).crashes).toEqual([crash]);
   });
 
   it("says so when the reply changes nothing, without verifying", async () => {

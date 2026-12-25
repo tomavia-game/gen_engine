@@ -437,7 +437,7 @@ export interface DirectResult {
 }
 
 export async function reviseDirect(
-  run: Run, input: RevisionInput, tri: Triage, o: { confirm?: typeof confirmBalance; check?: CheckBossFight; prove?: boolean; review?: (spec: GameSpec) => Promise<GameSpec>; limits?: (spec: GameSpec) => boolean } = {},
+  run: Run, input: RevisionInput, tri: Triage, o: { confirm?: typeof confirmBalance; check?: CheckBossFight; prove?: boolean; stored?: GameSpec; review?: (spec: GameSpec) => Promise<GameSpec>; limits?: (spec: GameSpec) => boolean } = {},
 ): Promise<DirectResult> {
   const before = input.bundle.spec;
   const earlier = input.earlier ?? [];
@@ -507,7 +507,7 @@ export async function reviseDirect(
   if (o.limits?.(spec)) return res({ outcome: "refused", limits: true, rewritten, renamed, look });
   if (o.prove === false) return res({ outcome: "edited", rewritten, renamed, look });
 
-  const proof = await proveDirect(run, before, spec, { balance: input.bundle.balance, bias, carried, balanced: tri.balance.length > 0, allBosses: tri.balance.some((op) => op.target === "game" && op.aspect !== "speed"), ops: tri.balance, ...(o.confirm ? { confirm: o.confirm } : {}), ...(o.check ? { check: o.check } : {}) });
+  const proof = await proveDirect(run, o.stored ?? before, spec, { balance: input.bundle.balance, bias, carried, balanced: tri.balance.length > 0, allBosses: tri.balance.some((op) => op.target === "game" && op.aspect !== "speed"), ops: tri.balance, ...(o.confirm ? { confirm: o.confirm } : {}), ...(o.check ? { check: o.check } : {}) });
   if (proof.failed) {
     const reason = proof.failed === OUT_OF_TIME_REASON ? OUT_OF_TIME : proof.failed === TOO_HARD || proof.failed === NO_FIT ? `${proof.failed} Your game is unchanged.` : `The new version could not be finished by our playtest: ${proof.failed}. Your game is unchanged.`;
     return res({ outcome: "unproven", report: proof.report, reason, rewritten, renamed, look, confirm: proof.confirm });

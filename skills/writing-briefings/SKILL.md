@@ -1,45 +1,45 @@
 ---
 name: writing-briefings
-description: Use when writing a game's goal sentence, title-screen tagline and synopsis, and the intro lines shown before play. Goal first, then the first step, then at most one line of setting.
+description: Use when writing a game's goal sentence, tagline, synopsis, intro line, act titles and act intros. The goal says who or what the player is up against and what for; the rest is the story in one breath.
 ---
 
 # Writing briefings
 
-## Principle
+When play starts, the tracker names the first step and a marker stands on it, so nothing here says where to begin. These lines tell a stranger who is in trouble, who did it and what the player is going to do about it.
 
-Before play the player must learn two things: what winning means, and what to do first. A new player who reads the goal and the intro should be able to say "I have to defeat Gorvald on Frost Peak, and first I go to Mill Town to talk to Mara." Setting and mood are allowed one line, at the end.
+## Rules
 
-## Hard rules
-
-1. **The goal is one plain sentence about what to achieve.** It names what the win needs, with the game's names: the boss to defeat, the place to reach, the thing to light, find or deliver. "Defeat Gorvald on Frost Peak and relight the Great Beacon." Never mood: not "Bring warmth back to a cold world."
-2. **Intro order: goal, first step, setting.**
-   - Line 1: the goal in story terms, plainly. "The Great Beacon is out. Relight it at the top of Frost Peak."
-   - Line 2: the first step, with the target and the place. "Start in Mill Town. Talk to Mara at the Mill."
-   - Line 3 (optional): one line of setting or why it matters. "Without the Beacon, the town freezes."
-   - At most four lines. Each under about 20 words.
-3. **The first step must match the game.** Use the first quest stage's real target and place. If the first stage is "Talk to Mara", the intro says to talk to Mara and where she is.
-4. **Tagline:** a hook that still says what you do: "Climb a frozen mountain to relight the last Beacon." Not "Some fires never go out."
-5. **Synopsis:** two or three sentences: who you are, what you must do, how (the main things you do in play). Name the hero, the main place and the final threat.
-6. **No riddles, no questions as the only content, no "someone must".** Say who: you.
-7. **Act titles and intros (open worlds) are briefings too.** An act title is two to four plain words ("Small Change", "Hot Water"). The act intro is one sentence shown when the act begins: what changed and what the player is after now, with names. "The gulls burned Tilly's Garage. Find out who sold you out in Gull Docks." Not "Darkness gathers."
-
-## Checklist
-
-- [ ] Goal names what winning requires (boss, place, item or object) with exact names?
-- [ ] Intro line 1 says the goal, line 2 says the first step with target and place?
-- [ ] At most one line of mood, and it comes last?
-- [ ] Tagline and synopsis tell the player what they do?
-- [ ] Each act intro says what changed and what the player is after now?
+1. **The goal is who you are up against and what for**, in one sentence that makes sense alone: "Beat the Harbour King and get your brother out of his cells." It uses the name the win requires, spelled as the game spells it; a check looks for it. One place at most, no "to win", no list of steps. The verb fits the target: nobody defeats a horse or a door.
+2. If a deadline can lose the game, the goal or the intro says so.
+3. The tagline is who you play and what was done to you or yours, in one plain sentence. Never a slogan, never a list of what the player does.
+4. The synopsis is the same story with room to breathe: what happened, who did it, what you do now. Two or three short sentences.
+5. The intro line is the last thing that happened before play starts. Never "Your goal:", "First," or "You start in".
+6. An act title says what happens in the act. An act intro is news that makes things worse. Leave it empty when a character will say it.
+7. No accounts, deeds, forms or schedules, unless the creator asked for them.
+8. Promise only what the game has, and use no names from existing games or stories.
 
 ## Before and after
 
-- Before (intro): "Start at home. Listen to the people who are still waiting for their things back."
-  After: "Return the 4 Lost Parcels to their owners in Bramble Town. Start at home: talk to Postmaster Wren at the Post Office. She has the first parcel."
-- Before (intro): "Fog has swallowed most islands. Someone must row their way out."
-  After: "Your goal is to reach the Lighthouse on Gull Rock and light the Lamp. To get there, find the 3 Oars hidden on Fog Isle, then row east. Start by talking to Old Bram at the Dock."
-- Before (goal): "Bring the light home."
-  After: "Defeat the Tide Eater in the Sunken Hall and relight the Library Lamp."
-- Before (intro): "The tide has come into the library, and the shelves are drowning one book at a time."
-  After: "The Library is flooding. Stop the Tide Eater in the Sunken Hall. First, find Archivist Pell in the Reading Room. The water rises every night."
-- Before (tagline): "Some doors open only once."
-  After: "Sneak through the Mansion and steal back Grandma's Pie."
+Never use these lines, their names or their facts.
+
+- Goal.
+  Before: "To win, use the Mail Shelf at the bakery."
+  After: "Beat the Harbour King and get your brother out of his cells."
+- Goal.
+  Before: "Defeat the Night Bear, then contact Radio Voice at the Radio Mast."
+  After: "Kill the bear that has your camp trapped, then call for rescue."
+- Tagline.
+  Before: "One city. One debt. No way out."
+  After: "Your old crew left you for the police, and now you're stealing their cars one by one."
+- Tagline.
+  Before: "A drifter is paid to stop a businessman from buying up land along the railway."
+  After: "You and four strangers are locked in a petrol station, and the dead can smell the shop."
+- Synopsis.
+  Before: "You did five years for Silas Crane. You're out, and Crane has your docks."
+  After: "The king opened the sea gates and drowned his own town. You were his knight. Now you swim back down to get him."
+- Intro.
+  Before: "People have been asking whether their mail will still come."
+  After: "They hanged your partner this morning, and they think you're still in the cell."
+- Act intro.
+  Before: "The company still controls the yards."
+  After: "The twins got out of hospital last night, and they know where you sleep."

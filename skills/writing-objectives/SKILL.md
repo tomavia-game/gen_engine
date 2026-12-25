@@ -1,43 +1,55 @@
 ---
 name: writing-objectives
-description: Use when writing quest titles, quest descriptions and quest stage lines (the tracker text the player sees while playing), so that each one is a short imperative naming the target and the place.
+description: Use when writing quest and mission titles, quest descriptions and stage lines. A title is what people in the game would call this job, a stage line is a verb and its target, a description is one plain sentence of what is at stake, or nothing.
 ---
 
 # Writing objectives
 
-## Principle
+The engine writes the tracker line itself from the objective. The stage line you write is its fallback. The title is what the player calls the job afterwards.
 
-The quest tracker is the player's to-do list. Glancing at it must answer "what do I do right now, and where?" A quest title or stage line is a command with a verb, a target and, when it is not obvious, a place: "Talk to Mara in Mill Town", "Find the Brass Key in the Old Well", "Defeat Gorvald at Frost Peak".
+## Titles
 
-## Hard rules
+Name the job after the one thing in it no other game would have: "Get Teo Off the Roof", "The Goat on Platform Two", "Rob the Two O'Clock Train". It is a name, never a sentence about somebody ("Teo Is on the Roof"), a moral, or the player's own choice as an order.
 
-1. **Start with a verb.** Talk, Find, Bring, Reach, Defeat, Open, Light, Free, Climb, Escape, Collect, Use, Survive, Clear, Return.
-2. **Name the target with the game's exact name.** The npc, item, enemy, boss, object, landmark or region the objective points at.
-3. **Name the place** when the target is not itself a place: "in Mill Town", "at the Old Well", "on Frost Peak". Use the region or landmark name where the target is.
-4. **Match the objective.** The line says what completes the stage. A `deliver` stage says "Bring the Letter to Fen in Reed Hollow", not "Help Fen". A `collect` stage with a count says the count: "Find 3 Moon Seeds in the Garden".
-5. **Short.** Stage lines under about 60 characters, quest titles under about 40. No full stops needed.
-6. **No mood, no mystery.** Never "Face what waits below", "Follow the song", "The last light". Those are not objectives.
-7. **Quest title = the overall task.** "Relight the Great Beacon", "Return Fen's Letters". The description (if any) is one plain sentence on why: "The town is dark until the Beacon burns again."
+- Never a stock shape: "The Last ...", "Who Holds the ...", "... of Your Own", "The Price of ...", "Old Debts", "No Way Out", or anything with ashes, embers, echoes, shadows or blood in it.
+- No riddle, and no paperwork.
+- No two titles in a game share a pattern.
 
-## Checklist
+## Stage lines
 
-- [ ] First word is a verb?
-- [ ] Target named exactly as the game names it?
-- [ ] Place named (region or landmark) unless the target is the place?
-- [ ] Line describes the thing that completes the stage, with the count?
-- [ ] Nothing a player would have to decode?
+1. Verb first, then the target, spelled as the game spells it. A check compares the two.
+2. The verb fits the target. You defeat an enemy, free a prisoner, catch a runaway, stop a machine.
+3. English needs its little words: "Fix the Pump", "Burn the 4 Stills".
+4. No place, unless the place is the target. No reason.
+5. Keep a condition that fails the stage, such as staying unseen, and the count the objective has, never another.
+6. No full stop.
+
+## Descriptions
+
+**It is the job's card**, shown when somebody offers it. A main job gets one plain sentence of who is in trouble or what is at stake. Never the title again, never the steps.
 
 ## Before and after
 
-- Before: "The ember's long road" (quest title)
-  After: "Carry the Ember to Beacon Crown"
-- Before: "Listen to the people who are still waiting for their things back"
-  After: "Talk to Old Bram in Lantern Square"
-- Before: "Someone must row their way out"
-  After: "Reach the Lighthouse on Gull Rock"
-- Before: "Face the singing dark"
-  After: "Defeat the Bone Choir in the Crypt"
-- Before: "Gather what the storm scattered"
-  After: "Find 4 Lost Letters in Reed Hollow"
-- Before: "Help the miller"
-  After: "Bring the Millstone Cog to Mara at the Mill"
+Never use these lines, their names or their facts.
+
+- Title.
+  Before: "Two Claims on the Freight Book"
+  After: "Hide the Witness"
+- Title.
+  Before: "The Last Lantern"
+  After: "Mrs Abara's Boy"
+- Title.
+  Before: "Getting the Radio Working"
+  After: "Call the Helicopter Back"
+- Stage line.
+  Before: "Build the Plank Barricade at the workshop on Rope Street"
+  After: "Build a Plank Barricade"
+- Stage line with a condition.
+  Before: "Tail him unseen"
+  After: "Follow the Hitman without being seen"
+- Description.
+  Before: "Rosa is paying for the box because it contains the money he uses to buy land."
+  After: "He burns one farm a night until the town pays him."
+- Description.
+  Before: "The ship's papers are scattered, so there isn't a full set at camp."
+  After: "Two divers went in on Friday and only one came out."

@@ -1,6 +1,8 @@
 import { useInsertionEffect, type ReactElement } from "react";
 import type { CompanionView } from "@gen/spec";
 import { useHud } from "../../context";
+import { eventLine } from "../../director";
+import { useDirector } from "../../screenText";
 import { UI_ATTR } from "../../../input/dom";
 import { COMPANION_STATE, stripOrder, timeLeftText } from "./life";
 
@@ -17,7 +19,6 @@ const CSS = `
 .gx-life-hp i{display:block;height:100%;background:var(--gx-good,#5fe08f)}
 .gx-life-order{align-self:flex-start;font:inherit;font-size:.8em;font-weight:700;padding:.25em .7em;cursor:pointer;color:inherit;pointer-events:auto}
 .gx-life-event{position:absolute;left:50%;top:calc(var(--gx-et) + 3.4em);transform:translateX(-50%);width:min(24em,56cqw);display:flex;gap:.6em;align-items:flex-start;padding:.5em .8em;animation:gx-rise .2s ease both}
-.gx-life-event .gx-life-kind{font-size:.68em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gx-ow-side,#5cc8ff)}
 .gx-life-event p{margin:.1em 0 0;font-weight:700;line-height:1.3}
 .gx-life-event time{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gx-life-event.is-quiet{width:auto;padding:.25em .6em;font-size:.8em;opacity:.85}
@@ -64,6 +65,7 @@ export function CompanionStrip({ quiet }: { quiet: boolean }): ReactElement | nu
 function EventCard({ quiet }: { quiet: boolean }): ReactElement | null {
   const { state } = useHud();
   const ev = state.open?.event;
+  const density = useDirector().density;
   if (!ev) return null;
   if (quiet) {
     return <div className="gx-chip gx-life-event is-quiet" role="timer"><time>{timeLeftText(ev.timeLeft)}</time></div>;
@@ -71,8 +73,7 @@ function EventCard({ quiet }: { quiet: boolean }): ReactElement | null {
   return (
     <div className="gx-chip gx-life-event" role="status" aria-live="polite">
       <div>
-        <div className="gx-life-kind">Street event</div>
-        <p>{ev.text}</p>
+        <p>{eventLine(density, ev)}</p>
       </div>
       <time aria-label={`${Math.ceil(ev.timeLeft)} seconds left`}>{timeLeftText(ev.timeLeft)}</time>
     </div>

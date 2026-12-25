@@ -11,6 +11,7 @@ import { trackedQuest } from "../open/tutorial/data";
 import { bossName, enemyCount, itemCount, itemOne, landmarkName, npcName } from "./names";
 import { sentence } from "./words";
 import { nightGuide } from "./night";
+import { briefLine } from "./brief";
 
 const REFRESH_TICKS = 30;
 export const NAG_SECONDS = 45;
@@ -81,7 +82,7 @@ export function stageInstruction(g: Game, q: QuestData): { text: string; target:
 
 function instructionIn(c: Ctx, o: Objective, q: QuestData, fallback: string): { text: string; target: ObjectiveTarget | null } {
   let plan: Plan | null = null;
-  const p = new Planner(c, false);
+  const p = new Planner(c, false, !c.g.spec.open && c.g.spec.quests.some((x) => x.id === q.id && !x.main));
   try {
     plan = p.objective(o, q);
   } catch (err) {
@@ -337,17 +338,20 @@ export function recomputeGuide(g: Game): void {
     if (!q || q.id !== v.id) continue;
     if (q.state !== "active") {
       v.instruction = q.state === "done" ? `${v.title}: done.` : "";
+      v.brief = "";
       v.target = null;
       continue;
     }
     const st = g.spec.quests.find((x) => x.id === q.id)?.stages[q.stage];
     const r = st ? instructionIn(c, st.objective, q, st.text) : { text: "", target: null };
     v.instruction = r.text;
+    v.brief = briefLine(c.k, r.text);
     if (!sameTarget(v.target, r.target)) v.target = r.target;
   }
   const step = computeGuide(c);
   const next = bossShieldGuide(g) || sealedRoomGuide(g) || (g.spec.open && nightGuide(g, step)) || step;
   const cur = s.guide;
+  if (next) next.brief = briefLine(c.k, next.instruction);
   if (!next) s.guide = null;
   else if (!cur || cur.instruction !== next.instruction || cur.reason !== next.reason || !sameTarget(cur.target, next.target) || !sameExtras(cur, next)) s.guide = next;
 }

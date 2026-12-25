@@ -7,30 +7,26 @@ import { Icon } from "../icons";
 export function TelemetryRow({ choice }: { choice: TelemetryChoice }): ReactElement {
   const { sound } = useHud();
   const blocked = choice.blocked();
-  const [on, setOn] = useState(() => !blocked && choice.enabled());
-  const note = blocked
-    ? "Off because your browser asks sites not to track you."
-    : "Helps improve future games. No account, name or anything you type is sent.";
+  const [on, setOn] = useState(() => choice.enabled());
+  const note = blocked && !on
+    ? "This is off because your browser asks sites not to track you."
+    : "This helps improve future games. Your account, your name and anything you type are not sent.";
   return (
     <div data-gx-telemetry={on ? "on" : "off"} style={{ display: "flex", flexDirection: "column", gap: ".25em" }}>
       <button
         type="button"
         className="gx-btn"
         aria-pressed={on}
-        aria-disabled={blocked || undefined}
-        {...(blocked ? {} : { [NAV_ATTR]: "" })}
-        style={blocked ? { opacity: 0.6, cursor: "default" } : undefined}
+        {...{ [NAV_ATTR]: "" }}
         onClick={() => {
-          if (blocked) return;
           sound("ui_select");
           const next = !on;
           choice.set(next);
           setOn(next);
         }}
       >
-        <Icon name="scroll" /> Share anonymous play data: {on ? "On" : "Off"}
-        {!blocked && " "}
-        {!blocked && <span style={{ opacity: 0.7, fontWeight: 400 }}>(switch {on ? "off" : "on"})</span>}
+        <Icon name="scroll" /> Share anonymous play data: {on ? "On" : "Off"}{" "}
+        <span style={{ opacity: 0.7, fontWeight: 400 }}>(switch {on ? "off" : "on"})</span>
       </button>
       <span style={{ fontSize: ".8em", opacity: 0.75, lineHeight: 1.35 }}>{note}</span>
     </div>

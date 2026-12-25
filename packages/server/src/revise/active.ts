@@ -4,6 +4,7 @@ import { FAILED_MESSAGE } from "../jobs/run";
 import type { Storage, StoredGame, StoredJob } from "../storage/types";
 import { clearRevising, endRevisionJob } from "./end";
 
+// Longer than the worker's timeout in infra/stack.yaml, or a job that is still running reads as dead.
 export const STALE_JOB_MS = 17 * 60_000;
 export const RESERVED_STALE_MS = 5 * 60_000;
 

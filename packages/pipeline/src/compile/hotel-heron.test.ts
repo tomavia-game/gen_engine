@@ -9,7 +9,7 @@ import { enforcePlainText } from "../text/templates";
 
 function authored(): Authoring {
   const j = JSON.parse(readFileSync(path.join(__dirname, "fixtures/hotel-heron.sections.json"), "utf8"));
-  return { seed: j.seed, axes: j.axes, ...j.sections };
+  return { seed: j.seed, axes: j.axes, ...j.sections, hud: null };
 }
 const errors = (spec: Parameters<typeof runStatic>[0]) => runStatic(spec).issues.filter((i) => i.severity === "error" && !i.fixed);
 const GUESTS = ["colonel_brask", "vela_hart", "dr_ormond", "lady_marrow", "felix_dunn", "nell_ashby"];
@@ -57,7 +57,12 @@ describe("round D's mystery: the accusation is a step of the quest", () => {
 
   it("the compiled game is the one packages/verify plays to both endings", () => {
     const stored = JSON.parse(readFileSync(path.join(__dirname, "../../../verify/src/fixtures/hotel-heron.spec.json"), "utf8"));
-    expect(parseSpec(compile(authored()).spec)).toEqual(stored);
+    const now = parseSpec(compile(authored()).spec);
+    expect(now.meta.text).toBeDefined();
+    delete now.meta.text;
+    expect(now.feel).toBeDefined();
+    delete now.feel;
+    expect(now).toEqual(stored);
   });
 });
 

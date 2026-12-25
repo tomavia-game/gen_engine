@@ -76,7 +76,7 @@ The game is already made and playable. Its creator asked for one change. You rec
 ${job}
 - Keep the game the same game: its names, story, places and style stay as they are unless the request asks to change them. Keep every id you return exactly as it is.
 - When a change touches something written elsewhere (a renamed person is named in dialogue), change it here only if it is in your part; other parts are edited separately.
-- Player-facing text follows the skills below: plain, specific, short, telling the player what to do, using the game's own names.
+- Player-facing text follows the skills below: whole, clear sentences about something particular to this game, in the game's own names.
 - Tiers are 1 to 5; never write raw numbers for health, damage or speed.
 
 ${stageSkills(SECTION_SKILLS[section] ?? "repair", open)}`;
