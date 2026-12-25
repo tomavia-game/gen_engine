@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
+import { BUILD_LOOK, Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix } from "../assets/color";
 import { interactBubble } from "../ui/labels";
@@ -338,7 +338,7 @@ export class Entities3 {
 
   private objectType(e: EntityView): string {
     const o = this.env.spec.objects.find((x) => x.id === e.ref);
-    return o?.type ?? (e.variant && !e.variant.includes(":") ? e.variant : e.ref);
+    return o?.type ?? (e.variant && !e.variant.includes(":") ? BUILD_LOOK[e.variant] ?? e.variant : e.ref);
   }
 
   private frameFor(g: Ent, e: EntityView): { f: Frame3 | null; procedural: boolean } {

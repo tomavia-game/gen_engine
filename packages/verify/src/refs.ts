@@ -3,6 +3,7 @@ import {
   type Action, type Cond, type GameSpec, type Gate,
 } from "@gen/spec";
 import { failKind, openSites } from "./open/refs";
+import { shapeSites } from "./shape/refs";
 import { type Ctx, type Index } from "./context";
 
 export type RefKind =
@@ -343,6 +344,8 @@ export function refSites(spec: GameSpec): RefSite[] {
     set: (v) => { pr.draft[i] = v; }, drop: removeDrop(pr.draft, i, "the draft entry"),
   }));
 
+  shapeSites(spec, { site, push, clearDrop, removeDrop, actions });
+  spec.endings?.forEach((e, ei) => conds(e.if, `endings[${ei}].if`));
   openSites(spec, { site, push, clearDrop, removeDrop, actions, gate });
 
   const w = spec.win;

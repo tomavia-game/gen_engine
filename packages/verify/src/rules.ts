@@ -1,4 +1,4 @@
-import type { Action, GameSpec, Rule } from "@gen/spec";
+import { shapeVars, type Action, type GameSpec, type Rule } from "@gen/spec";
 import type { Ctx } from "./context";
 import { flagUses } from "./dialogue";
 import { usedEnemies } from "./structure";
@@ -9,7 +9,7 @@ const HAZARDS = new Set(["spikes", "saw", "flame_jet", "crusher", "laser_gate", 
 export function checkRules(ctx: Ctx): void {
   const { spec, ix } = ctx;
   const flagsSet = new Set(flagUses(spec).sets.map((s) => s.flag));
-  const varsSet = new Set<string>();
+  const varsSet = new Set<string>(shapeVars(spec));
   forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "set_var" || a.do === "add_var") varsSet.add(a.ref); }));
   const enemies = usedEnemies(spec);
 

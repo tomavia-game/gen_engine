@@ -216,6 +216,7 @@ export class Ctx {
 
   exitDirections(area: string, ex: Exit): string {
     const a = this.g.world.areas[area]!;
+    if (ex.name) return `Go through ${definite(ex.name)} ${inPlace(this.k.regionName(a.regionId))}.`;
     const cx = ex.rect.x + ex.rect.w / 2;
     const cy = ex.rect.y + ex.rect.h / 2;
     const nx = (cx - a.w / 2) / Math.max(1, a.w / 2);

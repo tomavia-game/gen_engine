@@ -169,6 +169,16 @@ export function scar(g: Game, id: string): void {
   g.signal("scarred", id, 0);
 }
 
+export function unscar(g: Game, keep: ReadonlySet<string>): void {
+  if (!g.spec.scars?.length) return;
+  const d = data(g);
+  const left = d.on.filter((id) => keep.has(id));
+  if (left.length === d.on.length) return;
+  const base = baseOf(g);
+  d.on = left;
+  g.world = worldWith(base, left);
+}
+
 export const isScarred = (g: Game, id: string): boolean => !!g.spec.scars?.length && data(g).on.includes(id);
 
 registerMechanic({

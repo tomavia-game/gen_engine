@@ -1,4 +1,4 @@
-import { bossInSentence, bossIsPerson, placeInSentence } from "@gen/spec";
+import { bossInSentence, bossIsPerson, heistOf, heistOpenFlag, placeInSentence } from "@gen/spec";
 import type { Knowledge } from "./knowledge";
 import { count, definite, indefinite, plural, proper } from "./words";
 
@@ -69,6 +69,7 @@ export function weaponName(k: Knowledge, id: string): string {
 }
 
 export function flagOpens(k: Knowledge, flag: string): string {
+  if (heistOf(k.spec)?.approaches.some((a) => heistOpenFlag(a.id) === flag)) return "is shut.";
   const type = (k.flagSpots.get(flag) ?? [])[0]?.type;
   if (type === "switch") return "opens with a switch.";
   if (type === "pressure_plate") return "opens while its pressure plate is held down.";

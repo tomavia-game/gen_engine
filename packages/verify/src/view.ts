@@ -136,4 +136,15 @@ export function forEachActionList(spec: import("@gen/spec").GameSpec, fn: (arr: 
     n.choices.forEach((c, ci) => fn(c.do, `dialogues[${di}].nodes[${ni}].choices[${ci}].do`));
   }));
   spec.rules.forEach((r, ri) => fn(r.do, `rules[${ri}].do`));
+  shapeActions(spec, fn);
+}
+
+function shapeActions(spec: import("@gen/spec").GameSpec, fn: (arr: ActionList, path: string) => void): void {
+  const s = spec.shape;
+  if (s?.kind === "heist") {
+    s.approaches.forEach((a, i) => fn(a.do as ActionList, `shape.approaches[${i}].do`));
+    s.intel.forEach((a, i) => fn(a.do as ActionList, `shape.intel[${i}].do`));
+    fn(s.trouble.do as ActionList, "shape.trouble.do");
+  }
+  if (s?.kind === "clock") s.moments.forEach((m, i) => fn(m.do as ActionList, `shape.moments[${i}].do`));
 }

@@ -1,4 +1,4 @@
-import { Flag, vehicleWords, type EntityView, type GameSpec, type PlayerView, type SimState } from "@gen/spec";
+import { BUILD_LOOK, Flag, holdOf, vehicleWords, type EntityView, type GameSpec, type PlayerView, type SimState } from "@gen/spec";
 import type { Action } from "../input/bindings";
 import { humanize } from "./notices";
 
@@ -44,6 +44,10 @@ export function interactTarget(state: SimState, spec: GameSpec): InteractLabel |
     const item = spec.items.find((i) => i.id === e.ref);
     const name = item?.name ?? humanize(e.ref);
     return { verb: "Take", name, phrase: `Take ${name}` };
+  }
+  if (e.kind === "object" && e.variant in BUILD_LOOK) {
+    const built = holdOf(spec)?.builds.find((b) => b.id === e.ref)?.name;
+    return { verb: "Build", name: built ?? "Empty ground", phrase: built ? `Mend or replace ${built}` : "Build here" };
   }
   const obj = spec.objects.find((o) => o.id === e.ref);
   const generated = !obj && /_o\d+$/.test(e.ref) && !!e.variant;
