@@ -46,8 +46,18 @@ describe("sites", () => {
       const layouts = [0, 1, 2].map((i) => all[(k + i) % all.length]!);
       const spec = signed(view, { power, finale: k % 2 ? "escape" : "duel" }, layouts, k + 1);
       const bad = checkWorld(spec, buildWorld(spec, k + 1)).issues;
-      expect(bad.map((i) => `${layouts.join()} ${i.message}`)).toEqual([]);
+      expect(bad.map((i) => `${layouts.join()} ${i.area} ${i.what}`)).toEqual([]);
     }
+  });
+
+  it.each(cases)("puts a source for a borrowed $power where it is used, in reach", ({ view, power }) => {
+    const spec = signed(view, { power, limit: "cooldown" });
+    spec.signature!.twists = [{ region: spec.regions[1]!.id, twist: "borrowed" }];
+    const w = buildWorld(spec, 5);
+    expect(checkWorld(spec, w).issues).toEqual([]);
+    const area = w.areas[spec.regions[1]!.id]!;
+    const all = [...area.spawns, ...area.sites!.flatMap((s) => s.spawns ?? [])];
+    expect(all.filter((s) => s.objectType === "power_source").length).toBeGreaterThan(0);
   });
 
   it("is the same world every time", () => {

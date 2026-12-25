@@ -157,6 +157,10 @@ function placeCut(area: Area, cut: Cut, at: number, frame: Frame, id: string): S
       const s = step.do === "use" ? cut.plan[i - 1]! : step;
       if (near.some((n) => Math.hypot(n.x - s.x, n.y - s.y) < SOURCE_STEP * 0.6)) continue;
       near.push({ x: s.x, y: s.y });
+      if (step.do === "use") {
+        add("object", "power_source", s.x, s.y, undefined);
+        continue;
+      }
       const q = frame.point(at + s.x, s.y);
       area.spawns.push({ uid: `${id}_src${near.length}`, kind: "object", ref: `${id}_src${near.length}`, objectType: "power_source", ...q });
     }
