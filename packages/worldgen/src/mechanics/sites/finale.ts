@@ -26,6 +26,8 @@ function duelRoom(spec: GameSpec, region: string, e: SiteEnv, foes: string[]): C
   const c = new Cut(e, foes.length > 1 ? "siege" : "duel");
   c.room(4);
   const h = 7;
+  const gate = c.hall(1);
+  c.thing("door", gate + 0.5, c.mid, c.side ? { w: 1, h: 4 } : { w: 1, h: 3 });
   const x = c.side ? c.hall(DUEL_ROOM, h) : c.w;
   if (!c.side) {
     c.block(x, -7, DUEL_ROOM - 6, 15, Tile.Empty);
@@ -54,7 +56,7 @@ function finalePieces(spec: GameSpec, region: string, kind: FinaleKind, rng: Rng
   };
   if (kind === "duel" || kind === "siege") {
     const e = siteEnv(spec, { power: s.power, region, role: "finale", rng: rng.fork("duel") });
-    const foes = e.fights ? duelFoes(spec, region, kind === "siege" ? 3 : 1) : [];
+    const foes = e.fights ? duelFoes(spec, region, kind === "siege" ? 2 : 1) : [];
     if (foes.length) {
       add(1);
       out.push(pieceOf(duelRoom(spec, region, e, foes)));

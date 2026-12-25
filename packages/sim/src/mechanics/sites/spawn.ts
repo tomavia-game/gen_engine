@@ -3,6 +3,7 @@ import { memory, spawnFrom } from "../../area";
 import { setFlag, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { restoreObject } from "../../objects";
+import { openArena } from "./duel";
 import { siteKey } from "./state";
 
 export const ofSite = (s: Site, e: Entity): boolean => e.uid.startsWith(`${s.id}:`);
@@ -20,6 +21,7 @@ export function spawnSite(g: Game, s: Site): void {
     if (e.obj) e.obj.always = true;
     if (s.duel && e.kind === "enemy") guard(g, s, e);
   }
+  if (s.duel) openArena(g, s);
 }
 
 function guard(g: Game, s: Site, e: Entity): void {

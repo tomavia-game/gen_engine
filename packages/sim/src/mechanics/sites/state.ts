@@ -17,13 +17,14 @@ export interface SitesData {
   frontT: number;
   finale: { text: string; state: "wait" | "in" | "done" } | null;
   open: number;
+  duelRest: number;
   resets: number;
 }
 
 export const sitesData = (g: Game): SitesData =>
   mechData(g, "sites", () => ({
     solved: [], passed: [], entered: [], told: [], here: "", hereT: 0, trapT: 0, died: false, shotT: {}, front: null, frontT: 0,
-    finale: null, open: 0, resets: 0,
+    finale: null, open: 0, duelRest: 0, resets: 0,
   }));
 
 export const siteKey = (area: Area, s: Site): string => `${area.id}/${s.id}`;

@@ -107,7 +107,7 @@ export class SiteRunner {
 
   private atRest(): boolean {
     const v = this.power;
-    return v.power === "recall" || v.use === "land" || v.use === "beat" || v.state === (v.twist === "reversed" ? 2 : 1);
+    return v.power === "recall" || v.use === "land" || v.use === "beat" || v.state === this.rest;
   }
 
   private fend(s: Site): boolean {
@@ -197,6 +197,7 @@ export class SiteRunner {
     const q = s.plan[this.i];
     if (!q) return this.walk(s.goal.x, s.goal.y, 0.1);
     if (this.off && (q.do === "want" || q.do === "use")) return this.next();
+    if (this.slipped(s, q)) return;
     switch (q.do) {
       case "go":
         if (this.walkTo(q)) this.next();
@@ -295,29 +296,48 @@ export class SiteRunner {
     return input;
   }
 
+  private get rest(): number {
+    return this.power.twist === "reversed" ? 2 : 1;
+  }
+
+  private landed(): boolean {
+    return !this.bot.side || (this.bot.me().flags & Flag.Grounded) !== 0;
+  }
+
   private want(q: SiteStep): void {
     const v = this.power;
-    const me = this.bot.me();
-    const landed = !this.bot.side || (me.flags & Flag.Grounded) !== 0;
     const lasts = v.use !== "beat" || (v.beatIn ?? 0) >= Math.min((q.seconds ?? 0.6) + (this.bot.human ? 0.25 : 0), (v.beatEvery ?? 9) - 0.15);
-    if (v.state === q.state && lasts && landed) return this.next();
+    if (v.state === q.state && lasts && this.landed()) return this.next();
     if (v.state === q.state && v.use !== "beat") return this.send(NO_INPUT);
-    const rest = v.twist === "reversed" ? 2 : 1;
+    this.turnTo(q.state!);
+  }
+
+  private turnTo(state: number): void {
+    const v = this.power;
     switch (v.use) {
       case "tap":
-        if ((v.ready || q.state === rest) && this.bot.tick - this.pressT > 14) return this.press();
+        if ((v.ready || state === this.rest) && this.bot.tick - this.pressT > 14) return this.press();
         break;
       case "hold":
-        this.hold = q.state !== rest;
+        this.hold = state !== this.rest;
         break;
       case "land":
-        if (landed && this.bot.tick - this.pressT > 40) this.pressT = this.bot.tick;
+        if (this.landed() && this.bot.tick - this.pressT > 40) this.pressT = this.bot.tick;
         if (this.bot.tick - this.pressT < 5) return this.send({ ...NO_INPUT, buttons: Button.Jump });
         break;
       default:
         break;
     }
     this.send(NO_INPUT);
+  }
+
+  private slipped(s: Site, q: SiteStep): boolean {
+    const v = this.power;
+    if (this.off || v.power === "recall" || (v.use !== "tap" && v.use !== "hold") || q.do === "want" || q.do === "use" || !this.landed()) return false;
+    const due = this.wantedAt(s, this.i)?.state ?? this.rest;
+    if (v.state === due || (due !== this.rest && !v.ready)) return false;
+    this.turnTo(due);
+    return true;
   }
 
   private walkTo(q: SiteStep): boolean {
