@@ -17,7 +17,8 @@ New games are invented around one unusual idea: a signature power, substances th
 
 - **Release checks not run:** the replay gate, the open-world acceptance run, the browser flows, the HUD sheets on the merged tree and a fresh build of every variant set.
 - **No generated game has used a power yet**, and Claude has written none of the new games.
-- **Games are short.** Three of four ran 3 to 4 minutes when 12 to 14 were asked for.
+- **Games are short.** Three of four ran 3 to 4 minutes when 12 to 14 were asked for. A likely cause is the repair ladder, which simplifies everything around the unusual idea first. In a run with no model calls that added a power to an older example, it opened every lock, cut a quest and left 3 minutes of 12.
+- **Repair is slow with a power.** That same run took about 3.5 minutes of processor time; without the power it takes about half a minute. A live game has about 5 minutes in all.
 - **Model settings.** The stack keeps its stored model names, so `MODEL_MID` and `MODEL_TOP` must be set for one deploy. `verify-secrets.yml` and `pipeline-smoke.yml` still name the older models.
 - **Open worlds** get no powers or substances, and only a journey or a hold is offered (`SHAPES_PROVED_IN_OPEN_WORLDS` in `packages/pipeline/src/idea/switch.ts`). The bot gets stuck inside the bank of the heist fixture; clock and case have not been played.
 - **Balance.** Nothing eases a hold that is too hard: at Tough the test player lost 2 of 20.

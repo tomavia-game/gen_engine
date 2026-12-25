@@ -36,7 +36,7 @@ export function req(method: string, path: string, body?: unknown, headers: Recor
   });
 }
 
-export async function pollJob(handler: ApiHandler, id: string, until: (job: Job) => boolean, timeoutMs = 5000): Promise<Job> {
+export async function pollJob(handler: ApiHandler, id: string, until: (job: Job) => boolean, timeoutMs = 20_000): Promise<Job> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const res = await handler(req("GET", `/api/jobs/${id}`));

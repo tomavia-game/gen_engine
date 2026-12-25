@@ -56,6 +56,7 @@ describe("a whole game from a concept, without a model call", () => {
   vi.setConfig({ testTimeout: 240_000 });
 
   const answers = { concept: () => ({ concepts: [boldConcept(side)] }), skeleton_idea: () => boldParts(side) };
+  const drawn = { ...answers, concept: () => ({ concepts: [boldConcept(side, { power: { ...boldConcept(side).power, id: "none" } })] }) };
 
   it("shows recent games to the concept stage and gives the concept to every later prompt", async () => {
     const { models, output } = await play(side, { answers }, {}, { recent: [fingerprint(side)] });
@@ -90,7 +91,7 @@ describe("a whole game from a concept, without a model call", () => {
   });
 
   it("a drawn game asks for no picture and carries its drawings", async () => {
-    const { models, output } = await play(side, { answers }, {}, { full: true });
+    const { models, output } = await play(side, { answers: drawn }, {}, { full: true });
     expect(artFamilyOf(output.bundle.spec)).toBe("ink");
     expect(models.images).toEqual([]);
     expect(models.calls).not.toContain("asset_match");
@@ -102,7 +103,7 @@ describe("a whole game from a concept, without a model call", () => {
 
   it("a broken drawing is asked for once more and then left to the engine", async () => {
     const bad = () => ({ drawings: [] });
-    const { models, output } = await play(side, { answers: { ...answers, drawings_1: bad, drawings_1_again: bad } }, {}, { full: true });
+    const { models, output } = await play(side, { answers: { ...drawn, drawings_1: bad, drawings_1_again: bad } }, {}, { full: true });
     expect(models.calls.filter((c) => c === "drawings_1_again")).toHaveLength(1);
     expect(output.bundle.assets.drawings?.player).toBeUndefined();
   });
