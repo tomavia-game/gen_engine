@@ -145,6 +145,10 @@ export interface PowerView {
   beatEvery?: number;
   second?: { power: PowerId; substance?: SubstanceId };
   site?: string;
+  mark?: { x: number; y: number };
+  dark?: number;
+  twist?: SignatureTwist;
+  sources?: { x: number; y: number }[];
 }
 
 export interface StuffView {
@@ -165,6 +169,8 @@ export interface SignatureProof {
   finale: boolean;
   without: "blocked" | "passable" | "unrun";
 }
+
+export const POWER_SOURCE_REACH = 5;
 
 export const SIGNATURE_FLOOR = { sites: 3, regions: 2 } as const;
 

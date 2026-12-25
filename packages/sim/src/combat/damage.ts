@@ -30,6 +30,13 @@ const center = (g: Game, e: Entity) => (g.side ? e.y - e.h / 2 : e.y);
 
 export const HIT_VETOES: ((g: Game, target: Entity, o: HitOpts) => boolean)[] = [];
 
+export const HIT_SCALES: ((g: Game, target: Entity, o: HitOpts) => number)[] = [];
+
+const scaled = (g: Game, t: Entity, o: HitOpts, amount: number): number => {
+  for (let i = 0; i < HIT_SCALES.length; i++) amount *= HIT_SCALES[i]!(g, t, o);
+  return amount;
+};
+
 export function damage(g: Game, t: Entity, amount: number, o: HitOpts): boolean {
   if (!t.alive || t.gone || t.spawnT > 0) return false;
   if (t.kind === "player") return hurtPlayer(g, amount, o);
@@ -41,7 +48,7 @@ export function damage(g: Game, t: Entity, amount: number, o: HitOpts): boolean 
     if (o.kb > 0) push(g, t, o.kb * 0.3, o.dirX, o.dirY);
     return false;
   }
-  const dmg = Math.max(1, Math.round(amount * (arcane ? 1 : 1 - t.armor)));
+  const dmg = Math.max(1, Math.round(scaled(g, t, o, amount) * (arcane ? 1 : 1 - t.armor)));
   t.hp -= dmg;
   t.hurtT = 0;
   t.ai.hit = true;
@@ -105,7 +112,7 @@ export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
     }
   }
   const armor = Math.min(0.75, pct(g.mods, "armor"));
-  let dmg = Math.max(1, Math.round(amount * (1 - armor)));
+  let dmg = Math.max(1, Math.round(scaled(g, e, o, amount) * (1 - armor)));
   if (playerHurtHook && g.spec.open) dmg = playerHurtHook(g, dmg, o);
   e.hp -= dmg;
   e.hurtT = 0;
