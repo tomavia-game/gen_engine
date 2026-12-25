@@ -15,7 +15,7 @@ const all = (name) => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] 
 const FAMILIES = arg("families", "grit,ink,minimal").split(",");
 const PAGES = { flat: "index", deep: "harness3d", open: "harnessOpen", open2: "open2d", sheet: "lookSheet", play: "player" };
 const ENTRIES = { flat: "harness", deep: "harness3d", open: "harnessOpen", open2: "open2d", sheet: "lookSheet", play: "player" };
-const SHEETS = ["figures", "acts", "foes", "things", "places"].map((s) => [`sheet_${s}`, "sheet", `sheet=${s}`]);
+const SHEETS = ["figures", "acts", "foes", "things", "places", "scenes", "covers"].map((s) => [`sheet_${s}`, "sheet", `sheet=${s}`]);
 const PLAYED = [
   ["play_side", "play", "game=side_emberwake"],
   ["play_top", "play", "game=top_lanternfox"],

@@ -61,7 +61,7 @@ export function lightPreset(id: string, p: Palette): LightPreset {
   }
 }
 
-const EASE: Record<string, readonly [number, number]> = { grit: [0.12, 0.75], ink: [0.22, 0.6], minimal: [0.45, 0.6] };
+const EASE: Record<string, readonly [number, number]> = { grit: [0.34, 0.75], ink: [0.22, 0.6], minimal: [0.45, 0.6] };
 
 export function drawnPreset(p: LightPreset, family: string): LightPreset {
   const [open, cast] = EASE[family] ?? [0, 1];

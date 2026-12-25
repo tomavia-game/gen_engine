@@ -12,7 +12,7 @@ const FRONTS = new Set(["shop", "armory", "garage", "clinic", "station", "proper
 export function placeForm(text: string, poi?: string): PlaceForm {
   const t = text.toLowerCase();
   if (poi && FRONTS.has(poi)) return "shop";
-  if (/crane/.test(t)) return "crane";
+  if (/crane/.test(t) && !/paper|origami|fold|bird|feather/.test(t)) return "crane";
   if (/church|chapel|cathedral|bell/.test(t)) return "church";
   if (/tower|lighthouse|spire|antenna|mast|lookout|silo|chimney/.test(t)) return "tower";
   if (/statue|monument|obelisk|idol|fountain|shrine|totem/.test(t)) return "statue";

@@ -22,6 +22,7 @@ export interface DrawnRig {
 export interface BakeOptions {
   px: number;
   still?: boolean;
+  rim?: { color: string; alpha: number };
 }
 
 const AIMS = 6;
@@ -34,6 +35,32 @@ function takeKey(t: Partial<Take> | undefined): string {
 function settled(t: Partial<Take> | undefined): Partial<Take> {
   if (!t) return {};
   return { ...t, ...(t.aim ? { aim: (Math.round((t.aim / (Math.PI / 2)) * AIMS) / AIMS) * (Math.PI / 2) } : {}), ...(t.combo ? { combo: t.combo % 2 } : {}) };
+}
+
+function rimmed(c: HTMLCanvasElement, g: CanvasRenderingContext2D, cols: number, rows: number, fw: number, fh: number, rim: { color: string; alpha: number }, w: number): void {
+  const [s, sg] = makeCanvas(c.width, c.height);
+  sg.drawImage(c, 0, 0);
+  sg.globalCompositeOperation = "source-in";
+  sg.fillStyle = rim.color;
+  sg.fillRect(0, 0, c.width, c.height);
+  const [r, rg] = makeCanvas(c.width, c.height);
+  for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+    const x = col * fw, y = row * fh;
+    rg.save();
+    rg.beginPath();
+    rg.rect(x, y, fw, fh);
+    rg.clip();
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      rg.drawImage(s, x, y, fw, fh, x + Math.cos(a) * w, y + Math.sin(a) * w, fw, fh);
+    }
+    rg.restore();
+  }
+  g.globalCompositeOperation = "destination-over";
+  g.globalAlpha = rim.alpha;
+  g.drawImage(r, 0, 0);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = "source-over";
 }
 
 export class Sheet implements DrawnRig {
@@ -74,7 +101,7 @@ export class Sheet implements DrawnRig {
     const pics = Array.from({ length: n }, (_, i) => inkDrawing(d, t, pose, P.loop ? i / n : n > 1 ? i / (n - 1) : 0, take));
     const k = (this.o.px * d.tiles) / d.h;
     const unit = Math.max(d.h, d.w * 0.7) / 120;
-    const pad = 5 * unit + 2 / k;
+    const pad = 5 * unit + (this.o.rim ? 5 : 2) / k;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const p of pics) {
       const b = p.posed.box;
@@ -103,6 +130,7 @@ export class Sheet implements DrawnRig {
       finish(g, cx, cy, fw, fh, t, d.kind === "figure" ? 0.7 : 1);
       if (t.family === "ink" && d.kind !== "figure" && fh > 90 && d.tiles > 1.4) hatchInto(g, cx, cy, fw, fh, t.dark, 0.5, "left", this.o.px / 96);
     });
+    if (this.o.rim) rimmed(c, g, cols, rows, fw, fh, this.o.rim, Math.max(1.5, this.o.px / 46));
     const tex = Texture.from(c, true);
     this.own(tex);
     const rig = rigFor(d);

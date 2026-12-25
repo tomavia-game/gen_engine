@@ -15,7 +15,7 @@ export const propStyle = (biome: string): PropStyle => OF[biome] ?? "wood";
 const LEAF: Record<PropStyle, string> = { wood: "#4c5f3a", autumn: "#96562c", dry: "#6f7446", cold: "#3d5148", cave: "#5a6a4c", crystal: "#5d6796", lava: "#4a4038", ruin: "#5b6b42", gothic: "#40483c", village: "#5c6f40", urban: "#4a5a42", works: "#5a5f48", lab: "#4f7466", alien: "#3f8078", sea: "#3f7a6c", room: "#5a6a46", tropic: "#3f6a3e" };
 const STONE: Record<PropStyle, string> = { wood: "#6d6b64", autumn: "#6b6258", dry: "#a07b55", cold: "#7d8892", cave: "#55515c", crystal: "#574f7a", lava: "#3c3230", ruin: "#857b66", gothic: "#56525c", village: "#7d766a", urban: "#706d6c", works: "#6a6763", lab: "#8a949b", alien: "#4a5a72", sea: "#5e6f78", room: "#6b6257", tropic: "#6c6d5c" };
 
-export function buildProp(biome: string, cat: DecorCategory, r: Rand, family: ArtFamily): Drawing {
+export function buildProp(biome: string, cat: DecorCategory, r: Rand, family: ArtFamily, indoors = false): Drawing {
   const st = propStyle(biome);
   const plain = family === "minimal";
   const leaf = LEAF[st], stone = STONE[st];
@@ -35,8 +35,12 @@ export function buildProp(biome: string, cat: DecorCategory, r: Rand, family: Ar
     const a: Pt[] = [[cx - rx, base], [cx - rx * 0.95 + j(3), base - ry * 0.5], [cx - rx * 0.45 + j(4), base - ry * 0.95], [cx + rx * 0.2 + j(4), base - ry * 1.05], [cx + rx * 0.8 + j(3), base - ry * 0.62], [cx + rx, base]];
     return [S("cloth2", poly(a)), S("cloth2", poly([a[1]!, a[2]!, [cx - rx * 0.1, base - ry * 0.6], [cx - rx * 0.4, base - ry * 0.24]]), 0.2), !plain ? S("cloth2", poly([a[3]!, a[4]!, a[5]!, [cx + rx * 0.35, base], [cx + rx * 0.14, base - ry * 0.58]]), -0.26) : S("cloth2", poly([a[3]!, a[4]!, a[5]!, [cx + rx * 0.35, base]]), -0.18)];
   };
+  const built = indoors && !["cave", "crystal", "alien", "sea"].includes(st);
   switch (cat) {
     case "tall": {
+      if (built && !modern && st !== "room") return r.chance(0.6)
+        ? make(70, 190, r.between(3, 3.6), [S("cloth2", box(8, 178, 54, 12, 1), -0.1), S("cloth2", box(13, 168, 44, 10, 1)), S("cloth2", poly([[18, 168], [20, 26], [50, 26], [52, 168]])), !plain && S("cloth2", box(27, 28, 3, 138), -0.34), !plain && S("cloth2", box(37, 28, 3, 138), -0.34), S("cloth2", poly([[20, 26], [12, 12], [58, 12], [50, 26]]), 0.1), S("cloth2", box(8, 2, 54, 10, 1))])
+        : make(70, 170, 2.9, [S("metal", box(33, 6, 4, 158), -0.3), S("metal", oval(35, 5, 4), 0.1), S("metal", box(12, 14, 46, 3), -0.2), S("accent", poly([[14, 17], [56, 17], [56, 112], [35, 98], [14, 112]]), -0.12), S("light", poly([[35, 38], [45, 56], [35, 74], [25, 56]]), -0.1), S("metal", poly([[16, 170], [33, 158], [37, 158], [54, 170]]), -0.3)]);
       if (st === "dry") return make(100, 160, r.between(2.6, 3.6), [S("cloth", box(40, 10, 22, 150, 11)), S("cloth", smooth([[40, 92], [14, 90], [10, 78], [10, 48], [18, 42], [26, 48], [27, 72], [40, 76]], 0.4), -0.05), S("cloth", smooth([[60, 74], [84, 72], [88, 62], [88, 34], [80, 28], [73, 34], [72, 56], [60, 58]], 0.4), 0.04), !plain && S("cloth", box(46, 16, 1.6, 140), 0.24), !plain && S("cloth", box(54, 16, 1.6, 140), -0.3)]);
       if (st === "cold" || (st === "wood" && r.chance(0.5))) {
         const n = 5;
@@ -59,7 +63,7 @@ export function buildProp(biome: string, cat: DecorCategory, r: Rand, family: Ar
           const x = 70 + Math.cos(a) * len, y = 34 + Math.sin(a) * len * 0.7 + 14;
           return S("cloth", smooth([[70, 30], [(70 + x) / 2, 26 + Math.sin(a) * len * 0.3], [x, y], [(70 + x) / 2, 40 + Math.sin(a) * len * 0.35]], 0.5), sh);
         };
-        return make(140, 180, r.between(3.6, 4.8), [S("wood", smooth([[60, 180], [66, 120], [64, 70], [68, 32], [76, 32], [75, 72], [79, 120], [78, 180]], 0.5)), frond(3.0, 66, -0.2), frond(0.1, 66, -0.25), frond(-2.6, 58, 0), frond(-0.5, 60, -0.05), frond(2.4, 60, 0.1), frond(0.7, 62, 0.08), frond(-1.6, 34, 0.12)]);
+        return make(140, 180, r.between(3.6, 4.8), [S("wood", smooth([[62, 180], [68, 128], [64, 76], [68, 32], [75, 32], [72, 76], [77, 128], [77, 180]], 0.5)), frond(3.0, 66, -0.2), frond(0.1, 66, -0.25), frond(-2.6, 58, 0), frond(-0.5, 60, -0.05), frond(2.4, 60, 0.1), frond(0.7, 62, 0.08), frond(-1.6, 34, 0.12)]);
       }
       if (st === "room") return make(90, 150, 2.6, [S("wood", box(4, 0, 82, 150, 2), -0.25), ...[0, 1, 2, 3].flatMap((k) => [S("dark", box(10, 8 + k * 36, 70, 28), 0.05), ...Array.from({ length: 4 }, (_, i) => S(r.pick(["accent", "cloth", "cloth2", "light"] as const), box(12 + i * 17 + j(1), 13 + k * 36 + r.between(0, 6), r.between(8, 14), 23 - r.between(0, 4)), -0.15))])]);
       const tree = broadleaf(80, 178, 172, r, plain, st === "village" || st === "autumn" ? 1.1 : 0.95);
@@ -67,6 +71,7 @@ export function buildProp(biome: string, cat: DecorCategory, r: Rand, family: Ar
       return make(160, 180, r.between(4, 5.4), [S("wood", tree.wood), ...tree.masses.map((m) => S("cloth", m.d, tier[m.tier]))]);
     }
     case "bush":
+      if (built && !modern) return make(70, 90, 1.1, [S("cloth", smooth([[34, 60], [14, 48], [6, 24], [22, 30], [26, 4], [38, 24], [54, 8], [52, 32], [66, 34], [54, 52], [38, 60]], 0.4), 0.02), S("cloth", smooth([[34, 60], [30, 34], [44, 26], [42, 50]], 0.4), 0.16), S("cloth2", poly([[16, 58], [54, 58], [48, 90], [22, 90]]), -0.08), S("cloth2", box(13, 54, 44, 8, 1), 0.08)]);
       if (st === "works" || st === "urban" || st === "lab") return make(100, 66, 1.1, [S("metal", box(4, 10, 92, 56, 2), -0.2), S("metal", box(4, 10, 92, 6, 1), 0.15), ...[0, 1, 2, 3, 4].map((i) => S("dark", box(14, 24 + i * 7, 36, 3))), S("accent", box(62, 26, 24, 10, 1)), S("dark", oval(74, 50, 6))]);
       if (st === "crystal") return make(90, 60, 0.9, [S("cloth", poly([[6, 60], [2, 36], [14, 20], [24, 40], [28, 60]])), S("cloth", poly([[24, 60], [26, 24], [42, 4], [54, 30], [54, 60]]), 0.12), S("cloth", poly([[52, 60], [58, 30], [74, 16], [86, 38], [80, 60]]), -0.12)]);
       if (st === "dry") return make(90, 60, 0.75, Array.from({ length: 9 }, (_, i) => S("cloth", poly([[42 + i * 0.8, 60], [6 + i * 9.8, 10 + Math.abs(4 - i) * 6 + j(3)], [48 + i * 0.8, 60]]), j(0.2))));
@@ -85,6 +90,9 @@ export function buildProp(biome: string, cat: DecorCategory, r: Rand, family: Ar
       if (st === "village" || st === "wood" || st === "autumn" || st === "tropic") return make(170, 150, 3.6, [S("light", box(26, 72, 118, 78), -0.2), S("wood", box(26, 72, 6, 78)), S("wood", box(138, 72, 6, 78)), S("wood", box(82, 72, 5, 78)), S("wood", box(26, 104, 118, 5)), S("cloth2", poly([[8, 78], [50, 12], [122, 12], [162, 78]]), -0.1), S("cloth2", poly([[8, 78], [50, 12], [58, 12], [20, 78]]), 0.2), S("cloth2", box(112, 0, 14, 34), 0.1), S("dark", box(98, 108, 26, 42)), S("wood", box(100, 110, 22, 40), -0.2)], [S("glow", box(44, 84, 24, 16))]);
       return make(170, 150, 3.4, [S("cloth2", poly([[6, 150], [8, 40], [18, 30], [26, 40], [40, 28], [42, 150]])), S("cloth2", poly([[116, 150], [118, 52], [130, 60], [142, 48], [158, 56], [162, 150]]), -0.06), S("cloth2", smooth([[40, 60], [44, 26], [80, 6], [118, 24], [120, 62], [108, 58], [98, 40], [80, 32], [60, 42], [52, 62]], 0.3), 0.06), !plain && S("cloth2", box(10, 70, 30, 2), -0.35), !plain && S("cloth2", box(9, 104, 32, 2), -0.35), !plain && S("cloth2", box(120, 92, 40, 2), -0.35), S("cloth2", poly([[46, 150], [58, 136], [82, 134], [96, 150]]), -0.12), st !== "lava" && st !== "gothic" && S("cloth", smooth([[42, 30], [80, 4], [96, 10], [76, 18], [54, 40], [48, 66]], 0.4))]);
     case "light":
+      if (built) return modern || st === "room" || st === "village"
+        ? make(50, 120, 1.7, [S("dark", oval(25, 116, 13, 4)), S("dark", box(23.4, 40, 3.2, 76)), S("light", poly([[8, 42], [16, 16], [34, 16], [42, 42]]), -0.12)], [S("glow", poly([[13, 42], [18, 24], [32, 24], [37, 42]]))])
+        : make(60, 110, 1.5, [S("metal", poly([[16, 44], [44, 44], [38, 58], [22, 58]]), -0.2), S("metal", box(28, 56, 4, 40), -0.3), S("metal", poly([[14, 110], [28, 90], [32, 90], [46, 110], [41, 110], [30, 97], [19, 110]]), -0.3)], [S("glow", smooth([[18, 44], [16, 28], [26, 6], [32, 22], [42, 24], [43, 38], [40, 44]], 0.4))]);
       if (modern) return make(60, 150, st === "urban" ? 3.2 : 2.2, [S("dark", box(20, 140, 20, 10, 1), 0.1), S("dark", box(27, 26, 6, 118), 0.12), S("dark", poly([[14, 26], [46, 26], [40, 14], [20, 14]]), 0.12)], [S("glow", poly([[17, 26], [43, 26], [40, 34], [20, 34]]))]);
       if (st === "crystal" || st === "alien" || st === "sea" || st === "cave") return make(60, 60, 0.9, [S("cloth", poly([[8, 60], [4, 36], [16, 24], [24, 60]]), -0.2), S("cloth", poly([[36, 60], [44, 26], [56, 40], [52, 60]]), -0.2)], [S("glow", poly([[20, 60], [18, 26], [30, 4], [42, 28], [40, 60]]))]);
       return make(50, 110, 1.8, [S("wood", box(8, 10, 6, 100), -0.1), S("wood", box(8, 14, 30, 5)), S("metal", box(26, 24, 18, 4, 1)), S("metal", box(26, 46, 18, 4, 1)), S("dark", box(34, 18, 2, 8))], [S("glow", box(28, 28, 14, 18, 2))]);

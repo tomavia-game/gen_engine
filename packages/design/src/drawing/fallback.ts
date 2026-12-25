@@ -102,6 +102,8 @@ function make(ref: string, spec: GameSpec): Drawing | null {
         const w = drawFallback(slot.weapon(i.ref), spec);
         if (w) return showcase(w);
       }
+      const fitting = i?.kind === "block" ? /campfire|torch|bed\b|chest|altar|storage/.exec(words(i.name, lookWords(i.look)).toLowerCase())?.[0] : undefined;
+      if (fitting) return buildObject(fitting === "chest" ? "storage" : fitting, "", r, c);
       return buildItem(i?.kind ?? "collectible", words(i?.name, lookWords(i?.look)), r, c);
     }
     case "proj": {
@@ -117,7 +119,7 @@ function make(ref: string, spec: GameSpec): Drawing | null {
     case "objtype":
       return buildObject(id, "", r, { ...c, modern: MODERN_BIOMES.has(more) || c.modern });
     case "prop":
-      return buildProp(id, more as DecorCategory, seeded(`${key}:${place}:${state ?? ""}`), family);
+      return buildProp(id, more as DecorCategory, seeded(`${key}:${place}:${state ?? ""}`), family, place === "room");
     case "landmark": {
       const l = spec.regions.flatMap((g) => g.landmarks.map((k) => ({ ...k, biome: g.biome }))).find((x) => x.id === id);
       return buildPlace(words(l?.name, l?.tags), l?.poi, l?.biome ?? "forest", r, c);
