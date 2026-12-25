@@ -185,9 +185,10 @@ describe("runPipeline for open worlds (docs/OPENWORLD.md)", () => {
       const chain = spec.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.mission!.act!);
       expect([...chain].sort()).toEqual(chain);
       expect(spec.quests.find((q) => q.mission?.kind === "finale")!.mission!.act).toBe(3);
-      expect(story.endings.at(-1)!.if).toEqual([]);
+      const endings = spec.endings?.length ? spec.endings : story.endings;
+      expect(endings.at(-1)!.if).toEqual([]);
       expect(story.rival).toBe(fixture.open!.story!.rival);
-      expect(story.endings.map((e) => e.id)).toEqual(fixture.open!.story!.endings.map((e) => e.id));
+      expect(endings.map((e) => e.id)).toEqual(fixture.open!.story!.endings.map((e) => e.id));
       expect(models.calls).toContain(family === "city" ? "streets" : "wild");
       expect(models.calls).not.toContain(family === "city" ? "wild" : "streets");
       const actPrompt = models.requests.find((r) => r.label === "missions_act1")!.user;

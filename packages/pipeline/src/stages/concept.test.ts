@@ -119,10 +119,9 @@ describe("a whole game from a concept, without a model call", () => {
     expect(output.bundle.spec.look.art).toBeUndefined();
   });
 
-  it("an open world takes the look and the screen from its concept and nothing regional", async () => {
+  it("an open world takes the look and the screen from its concept, and no power", async () => {
     const open = OPEN_FIXTURES.open_saltmarrow!;
     const { models, output } = await play(open, { answers: { concept: () => ({ concepts: [boldConcept(open, { boss: open.bosses[0]?.name ?? "" })] }) } }, { PIPELINE_OPEN_WORLD: "1", PIPELINE_NO_IMAGES: "1" });
-    expect(models.calls).not.toContain("skeleton_idea");
     expect(output.bundle.spec.signature).toBeUndefined();
     expect(artFamilyOf(output.bundle.spec)).toBe("ink");
     expect(output.bundle.spec.meta.hud?.kit).toBe("made");

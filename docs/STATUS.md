@@ -4,12 +4,26 @@ What is solid, what is weak and what nobody has measured. Change a line here whe
 
 ## Decisions that stand
 
-- One art family, painted storybook. Variety comes from palettes, hue rotation and render treatments.
+- Four art families. Painted storybook uses the library; grit, ink and minimal are drawn by code (`packages/runtime/src/drawn/`) and need no generated image. A new game is storybook only when its idea asks for that.
 - Open worlds are 3D with a 2D fallback. Regional games are 2D; the 3D diorama for regional top view exists in the runtime, but compile never selects it.
 - A prompt that names a well-known game means "that kind of game": its structure and mechanics, never its names, characters, map or missions.
 - Fuller open worlds matter more than fast ones. The creator reviews the plan before it is built, with a skip.
 - The live limits are the owner's guards: games per address per day (`MAX_JOBS_PER_IP_PER_DAY`), a daily spend cap (`DAILY_SPEND_CAP_USD`), a spend cap per game past which no image is generated (`MAX_USD_PER_GAME`) and three edits per game (`REVISION_LIMITS`). Do not loosen them unasked.
 - Making a game needs the shared access code (`CREATE_ACCESS_CODE`). Playing and the gallery are public.
+
+## Before the new games can be released
+
+New games are invented around one unusual idea: a signature power, substances that react, a shape other than a journey, several endings, people who remember and places that change for good. All of it sits behind optional spec fields. It works in the example games and in a few games written by the stand-in models, and this is still to do.
+
+- **Release checks not run:** the replay gate, the open-world acceptance run, the browser flows, the HUD sheets on the merged tree and a fresh build of every variant set.
+- **No generated game has used a power yet**, and Claude has written none of the new games.
+- **Games are short.** Three of four ran 3 to 4 minutes when 12 to 14 were asked for.
+- **Model settings.** The stack keeps its stored model names, so `MODEL_MID` and `MODEL_TOP` must be set for one deploy. `verify-secrets.yml` and `pipeline-smoke.yml` still name the older models.
+- **Open worlds** get no powers or substances, and only a journey or a hold is offered (`SHAPES_PROVED_IN_OPEN_WORLDS` in `packages/pipeline/src/idea/switch.ts`). The bot gets stuck inside the bank of the heist fixture; clock and case have not been played.
+- **Balance.** Nothing eases a hold that is too hard: at Tough the test player lost 2 of 20.
+- **Looks nobody has checked in a picture:** substances in 3D and in the 2D top view, and most lasting changes in an open world. Fully charged metal burns out to near white in the side view, and some 3D night scenes are still too dark.
+- **No gallery picture.** `coverSvg` in `@gen/design` draws a cover, but the server and the site do not use it yet, so a drawn game has none.
+- **Docs.** The pages on the pipeline, the HUD, assets, the spec and open worlds do not describe all of this yet.
 
 ## Solid
 
