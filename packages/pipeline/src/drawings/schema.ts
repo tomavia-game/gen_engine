@@ -13,7 +13,7 @@ export const drawingsSchema = (refs: readonly string[]) =>
       parts: S.arr(S.obj({
         id: S.en(DRAWING_PARTS),
         px: S.num("x of its joint"), py: S.num("y of its joint"), z: S.int("order, far parts below zero"),
-        shapes: S.arr(S.obj({ d: S.str("closed path data, absolute commands"), fill: S.en(DRAWING_TOKENS), shade: S.num("-1 to 1"), line: S.num("outline weight, 0 for none") })),
+        shapes: S.arr(S.obj({ d: S.str("closed path data, absolute commands"), fill: S.en(DRAWING_TOKENS), shade: S.num("-1 to 1") })),
       })),
     }), "One for each thing asked for."),
   });

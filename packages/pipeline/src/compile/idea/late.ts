@@ -9,7 +9,7 @@ interface Late {
   limitsFor?: (power: PowerId, use: PowerUse) => readonly PowerLimit[];
   twistsFor?: (power: PowerId) => readonly SignatureTwist[];
   DRAWING_GUIDE?: string;
-  drawingIssues?: (d: Drawing) => readonly (string | { message: string })[];
+  drawingIssues?: (d: Drawing, ground?: string) => readonly string[];
   designHud?: (spec: GameSpec) => HudDesign;
   repairHudDesign?: (raw: unknown, spec: GameSpec) => HudDesign;
 }

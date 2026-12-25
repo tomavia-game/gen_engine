@@ -15,6 +15,7 @@ import type { Fix, IdeaFields, IdeaSection, IdeaWorld } from "./types";
 
 export { keepIdeaRefs } from "./refs";
 export { madeHud } from "./look";
+export { dropSilentRules } from "./rules";
 export type { IdeaFields, IdeaSection } from "./types";
 
 export const bossless = (idea: IdeaSection | null | undefined): boolean => !!idea?.concept && !idea.concept.boss.trim();

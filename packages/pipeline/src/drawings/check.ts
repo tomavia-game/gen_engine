@@ -16,17 +16,22 @@ export function settleDrawing(raw: DrawingOut): Drawing | null {
   const colors = Object.fromEntries((raw.colors ?? []).filter((c) => (DRAWING_TOKENS as readonly string[]).includes(c.token) && HEX.test(c.hex)).map((c) => [c.token, c.hex.toLowerCase()]));
   let left: number = L.total;
   const parts = (raw.parts ?? []).slice(0, L.parts).map((p) => {
-    const shapes = (p.shapes ?? []).filter((s) => s.d && s.d.length <= L.path).slice(0, Math.min(L.shapes, left)).map((s) => ({ d: s.d.replace(/\s+/g, " ").trim(), fill: s.fill, shade: n(s.shade, -1, 1, 0), line: n(s.line, 0, 4, 0) }));
+    const shapes = (p.shapes ?? []).filter((s) => s.d && s.d.length <= L.path).slice(0, Math.min(L.shapes, left)).map((s) => ({ d: s.d.replace(/\s+/g, " ").trim(), fill: s.fill, shade: n(s.shade, -1, 1, 0), line: 0 }));
     left -= shapes.length;
     return { id: p.id, px: n(p.px, -L.size, L.size * 2, 0), py: n(p.py, -L.size, L.size * 2, 0), z: Math.round(n(p.z, -20, 20, 0)), shapes };
   }).filter((p) => p.shapes.length);
   const r = Drawing.safeParse({ v: 1, kind: raw.kind, w: n(raw.w, 10, L.size, 100), h: n(raw.h, 10, L.size, 120), tiles: n(raw.tiles, 0.3, 8, 1.6), colors, parts, by: "model" });
-  return r.success ? r.data : null;
+  return r.success ? standing(r.data) : null;
 }
 
-export function issuesOf(raw: DrawingOut, d: Drawing | null): string[] {
+function standing(d: Drawing): Drawing {
+  const low = d.kind === "flyer" ? undefined : boundsOf(d)?.y1;
+  return low !== undefined && low >= 10 && low < d.h * 0.96 ? { ...d, h: Math.ceil(low) } : d;
+}
+
+export function issuesOf(raw: DrawingOut, d: Drawing | null, ground?: string): string[] {
   if (!d) return ["the drawing could not be read: every path needs only the letters M L H V C S Q T A Z and numbers, and every part needs a shape"];
-  if (late.drawingIssues) return late.drawingIssues(d).map((i) => (typeof i === "string" ? i : i.message));
+  if (late.drawingIssues) return [...late.drawingIssues(d, ground)];
   const out: string[] = [];
   const has = new Set<string>(d.parts.map((p) => p.id));
   const missing = (NEEDS[d.kind] ?? []).filter((id) => !has.has(id));

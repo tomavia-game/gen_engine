@@ -1,4 +1,6 @@
 import { TALLIES, type GameSpec } from "@gen/spec";
+import { flagUses } from "@gen/verify";
+import { late } from "./late";
 import type { Fix } from "./types";
 
 type Act = GameSpec["rules"][number]["do"][number];
@@ -24,4 +26,12 @@ export function leaveEndingToEngine(spec: GameSpec, fix: Fix): void {
     for (const c of n.choices) c.do = keep(c.do);
   }
   for (const q of spec.quests) for (const s of q.stages) s.then = keep(s.then);
+}
+
+export function dropSilentRules(spec: GameSpec, fix: Fix): void {
+  const set = new Set([...flagUses(spec).sets.map((s) => s.flag), ...(late.shapeFlags?.(spec) ?? [])]);
+  const silent = new Set(spec.rules.filter((r) => r.on === "flag_set" && !!r.ref && !set.has(r.ref)).map((r) => r.id));
+  if (!silent.size) return;
+  spec.rules = spec.rules.filter((r) => !silent.has(r.id));
+  fix(`rules ${[...silent].join(", ")}: left out, nothing in the game sets what they wait for`);
 }

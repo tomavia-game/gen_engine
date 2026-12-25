@@ -2,7 +2,8 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AssetManifest, PipelineHost, ReferenceCard } from "@gen/spec";
+import { fingerprint } from "@gen/design";
+import type { AssetManifest, GameBundle, PipelineHost, ReferenceCard } from "@gen/spec";
 import { runIntake, runPipelineDetailed } from "../src/index";
 import { slug } from "../src/util/text";
 
@@ -10,7 +11,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../..");
 
 function parseArgs(argv: string[]) {
-  const out = { prompt: "", noImages: false, outDir: "", refsDir: "", seed: 0, answers: {} as Record<string, string>, deadline: 0, mature: false, staticOnly: false, open: false, savant: false };
+  const out = { prompt: "", noImages: false, outDir: "", refsDir: "", recent: [] as string[], seed: 0, answers: {} as Record<string, string>, deadline: 0, mature: false, staticOnly: false, open: false, savant: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--no-images") out.noImages = true;
@@ -20,6 +21,7 @@ function parseArgs(argv: string[]) {
     else if (a === "--savant") out.savant = true;
     else if (a === "--out") out.outDir = argv[++i]!;
     else if (a === "--refs") out.refsDir = argv[++i]!;
+    else if (a === "--recent") out.recent.push(argv[++i]!);
     else if (a === "--seed") out.seed = Number(argv[++i]);
     else if (a === "--deadline") out.deadline = Number(argv[++i]);
     else if (a === "--answer") {
@@ -33,7 +35,7 @@ function parseArgs(argv: string[]) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.prompt) {
-    console.error('usage: gen.ts "<prompt>" [--no-images] [--out DIR] [--seed N] [--answer q=opt] [--mature] [--open] [--static] [--savant]');
+    console.error('usage: gen.ts "<prompt>" [--no-images] [--out DIR] [--seed N] [--answer q=opt] [--mature] [--open] [--static] [--savant] [--recent bundle.json]');
     process.exit(2);
   }
   const outDir = path.resolve(args.outDir || path.join(repo, "packages/pipeline/out", slug(args.prompt).slice(0, 40)));
@@ -65,6 +67,9 @@ async function main() {
       if (u.reveal) bits.push(`reveal ${JSON.stringify(u.reveal)}`);
       if (u.cost) bits.push(`$${u.cost.usd.toFixed(4)}`);
       console.log(bits.join(" "));
+    },
+    async recentGames() {
+      return Promise.all(args.recent.map(async (f) => fingerprint((JSON.parse(await readFile(f, "utf8")) as GameBundle).spec)));
     },
     async requestShots() {
       return null;

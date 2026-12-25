@@ -51,7 +51,7 @@ async function batch(run: Run, spec: GameSpec, family: ArtFamily, subjects: Subj
     left = left.filter((s) => {
       const raw = (out.drawings ?? []).find((d) => d.ref === s.ref) as DrawingOut | undefined;
       const d = raw ? settleDrawing(raw) : null;
-      const issues = raw ? issuesOf(raw, d) : ["it was not drawn"];
+      const issues = raw ? issuesOf(raw, d, art.ground) : ["it was not drawn"];
       if (!issues.length && d) {
         drawn[s.ref] = d;
         return false;
