@@ -2,9 +2,9 @@ import type { GameSpec } from "@gen/spec";
 import { CASE_SENSITIVE_NAMES, COMMON_PHRASE_NAMES, findProtectedNames } from "@gen/design";
 import { hash } from "./util/text";
 
-const TEXT_KEYS = new Set([
+export const TEXT_KEYS = new Set([
   "title", "tagline", "synopsis", "tone", "name", "text", "desc", "intro", "defeat", "bark", "role", "personality",
-  "voice", "wants", "tags", "loop", "fantasy", "twist", "goal",
+  "voice", "wants", "tags", "loop", "fantasy", "twist", "goal", "rule", "lesson", "question", "what",
 ]);
 
 const ON = ["br", "c", "d", "f", "g", "h", "k", "l", "m", "n", "p", "r", "s", "t", "th", "v", "w", "z", "st", "gr", "pl", "tr"];

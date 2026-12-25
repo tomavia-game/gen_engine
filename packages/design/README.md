@@ -5,12 +5,15 @@ Curated creative data that shapes every game. Used by the pipeline (prompts, def
 | File in `src/` | Holds |
 |---|---|
 | `palettes.ts` | `PALETTES`, `paletteById` |
-| `genres.ts` | Genre recipes: `GENRE_RECIPES`, `recipeFor`, `recipeForPrompt` |
+| `genres.ts` | Genre recipes: `GENRE_RECIPES`, `recipeFor`, `recipeForPrompt`. A model is shown ingredients, never a region plan or a boss phase it could copy |
+| `powers.ts` | What each signature power is called and says when no model wrote it (`powerWords`), the use that fits it (`fittingUse`), and the powers a game could have instead (`otherPowers`) |
+| `fingerprint.ts` | `fingerprint`: how a game is built, without its names; `sameness` and `samenessOf`: how alike two games or a set are, 0 to 1 |
+| `look.ts` | `LOOK_SHEET`: the sheet's question on how the game is drawn |
 | `onboarding.ts` | The design axes and what each answer implies, the design sheet (`designSheet`), the difficulty question (`DIFFICULTY_SHEET`) |
 | `voices.ts` | The voices a game's text can be written in (`VOICE_CARDS`), `pickTextStyle` (voice and density from genre, tone and amount of story), the sheet's two questions on words, `voiceBlock` for prompts |
 | `variety.ts` | The names and habits dealt to each job (`dealVariety`, `varietyBlock`), so that games do not share a cast |
 | `feel.ts`, `feel2d.ts` | `chooseFeel`: a game's handling model from its words, weapons and systems, the same for the same game; `feel2d.ts` holds the part for side view and top view ([docs/FEEL.md](../../docs/FEEL.md)) |
-| `hud.ts` | `chooseHud`: one of the six automatic HUD kits from genre, look, tone, camera and the mature flag, the same for the same game; `hudOf` is what a stored game shows; `HUD_SHEET` is the sheet's question ([docs/HUD.md](../../docs/HUD.md)) |
+| `hud.ts` | `chooseHud`: one of the six automatic HUD kits from genre, look, tone, camera and the mature flag, the same for the same game; `hudOf` is what a stored game shows; `HUD_SHEET` was the sheet's question; its answers are still read ([docs/HUD.md](../../docs/HUD.md)) |
 | `patterns.ts`, `cards/` | Pattern cards and their selection: `selectPatternCards`, `cardsForPrompt` |
 | `names.ts` | Protected names of existing games, characters and franchises: `findProtectedNames`, `isNameClean` |
 | `sandbox_refs.ts` | `namedSandbox`: maps a request that names a sandbox game to an open-world family |

@@ -2,6 +2,7 @@ import { SIDE_FEEL_MODELS, TOP_FEEL_MODELS, type GameSpec } from "@gen/spec";
 import { abilityLines, castLines, fightLines, lockLines, placeLines, questStepLines, renameLines, type NameChange } from "./changes-lost";
 import { beatNouns, CHALLENGE } from "./core";
 import { missionLines } from "./changes-missions";
+import { ideaLines } from "./idea-ladder";
 import { peaceBase, promiseNotes, unmet } from "./promises";
 
 const MAX = 12;
@@ -34,13 +35,15 @@ function endingLine(authored: GameSpec, spec: GameSpec): string[] {
   return cut ? [`The game now ends with "${cut.is}", not with "${cut.was}" as first written: that last step was removed to make the game playable.`] : [];
 }
 
+const shapeLost = (a: GameSpec, b: GameSpec) => (a.shape?.kind ?? "journey") !== (b.shape?.kind ?? "journey");
+
 export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { renamed?: NameChange[] } = {}): string[] {
-  const out: string[] = promiseNotes(authored, spec);
+  const out: string[] = [...ideaLines(authored, spec), ...promiseNotes(authored, spec)];
   out.push(...renameLines(extra.renamed ?? [], spec));
   const handling = handlingLine(authored, spec);
   if (handling) out.push(handling);
   authored = peaceBase(authored);
-  out.push(...endingLine(authored, spec));
+  if (!shapeLost(authored, spec)) out.push(...endingLine(authored, spec));
   const regions = authored.regions.filter((r) => !spec.regions.some((x) => x.id === r.id)).map((r) => r.name);
   if (regions.length) out.push(`${regions.length === 1 ? "A place was" : "Places were"} cut to make the game playable: ${list(regions)}.`);
   if (!spec.open) {

@@ -1,6 +1,7 @@
 import type { Asset, GameBundle, GameSpec, ResolvedAssets } from "@gen/spec";
 import { AssetJob } from "../assets/resolve";
 import { allNeeds } from "../assets/offline";
+import { drawingSubjects } from "../drawings/subjects";
 import type { SlotNeed } from "../assets/slots";
 import type { Run } from "../stages/context";
 
@@ -53,6 +54,14 @@ function stateSlots(_spec: GameSpec, slots: ResolvedAssets["slots"]): ResolvedAs
   return slots;
 }
 
+export function keptDrawings(before: GameBundle, spec: GameSpec): ResolvedAssets["drawings"] {
+  const had = before.assets?.drawings;
+  if (!had) return undefined;
+  const was = new Map(drawingSubjects(before.spec, Infinity).map((s) => [s.ref, s.what]));
+  const now = new Map(drawingSubjects(spec, Infinity).map((s) => [s.ref, s.what]));
+  return Object.fromEntries(Object.entries(had).filter(([ref]) => now.has(ref) && now.get(ref) === was.get(ref)));
+}
+
 export async function reviseAssets(run: Run, before: GameBundle, spec: GameSpec): Promise<RevisedArt> {
   const { kept, fresh } = keptSlots(before, spec);
   const job = new AssetJob(run);
@@ -70,7 +79,8 @@ export async function reviseAssets(run: Run, before: GameBundle, spec: GameSpec)
       if (a) embedded[id] = a;
     }
   }
-  const resolved: ResolvedAssets = { base: fin.resolved.base || before.assets?.base, slots, assets: { ...fin.resolved.assets, ...embedded } };
+  const drawings = keptDrawings(before, spec);
+  const resolved: ResolvedAssets = { base: fin.resolved.base || before.assets?.base, slots, assets: { ...fin.resolved.assets, ...embedded }, ...(drawings ? { drawings } : {}) };
   const newSlots = Object.keys(slots).filter((k) => !(k in kept)).length;
   const out: GameSpec = { ...fin.spec, look: { ...fin.spec.look, ...(kept.titlecard?.asset ? { titleCard: kept.titlecard.asset } : before.spec.look.titleCard ? { titleCard: before.spec.look.titleCard } : {}) } };
   return { spec: out, resolved, newSlots };

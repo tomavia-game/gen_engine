@@ -61,7 +61,7 @@ describe("genre recipes", () => {
       expect(story, r.id).toBeGreaterThanOrEqual(4);
       expect(story, r.id).toBeLessThanOrEqual(6);
       expect(r.open.missions.at(-1)!.kind, r.id).toBe("finale");
-      expect(recipeForPrompt(r, "top"), r.id).toContain("Missions in order:");
+      expect(recipeForPrompt(r, "top"), r.id).toContain("Kinds of jobs that work here, in no order");
     }
   });
 
@@ -89,6 +89,18 @@ describe("genre recipes", () => {
       expect(r.boss.phases.length).toBeGreaterThan(0);
       expect(r.boss.phases.length).toBeLessThanOrEqual(4);
       for (const ph of r.boss.phases) expect(ph.length).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it("hands a prompt ingredients: no region plan, no boss phases and no mission order to copy", () => {
+    for (const r of GENRE_RECIPES) {
+      for (const view of viewsOf(r.view)) {
+        const text = recipeForPrompt(r, view);
+        for (const p of r.regions.plan) if (p.beats.length > 3) expect(text, `${r.id} ${p.role}`).not.toContain(p.beats.join(" > "));
+        for (const ph of r.boss.phases) if (ph.length > 2) expect(text, r.id).not.toContain(`phase 1 ${ph.join(", ")}`);
+        for (const m of r.open?.missions ?? []) expect(text, r.id).not.toContain(m.shape);
+        expect(text).not.toMatch(/phase \d/);
+      }
     }
   });
 

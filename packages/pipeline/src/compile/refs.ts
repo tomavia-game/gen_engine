@@ -4,7 +4,7 @@ import { openAvailable } from "@gen/design";
 export type RefTable =
   | "region" | "landmark" | "weapon" | "enemy" | "boss" | "npc" | "item" | "upgrade" | "object" | "quest" | "dialogue"
   | "behavior" | "ability" | "mood" | "weather" | "lighting" | "enemy|boss" | "region|landmark" | "npc|object" | "landmark|object"
-  | "vehicle" | "faction" | "block" | "recipe" | "vehicle|enemy";
+  | "vehicle" | "faction" | "block" | "recipe" | "vehicle|enemy" | "scar";
 
 export interface RefUse {
   path: string;
@@ -17,15 +17,17 @@ const ACTION_TABLE: Partial<Record<Action["do"], RefTable>> = {
   start_quest: "quest", advance_quest: "quest", start_dialogue: "dialogue", set_music: "mood", set_weather: "weather",
   set_lighting: "lighting", teleport: "region", grant_ability: "ability", grant_upgrade: "upgrade",
   add_rep: "faction", give_vehicle: "vehicle", spawn_vehicle: "vehicle", unlock_recipe: "recipe", fail_quest: "quest",
+  scar: "scar", regard: "npc",
 };
-const COND_TABLE: Partial<Record<Cond["test"], RefTable>> = { has_item: "item", quest: "quest", in_region: "region", has_ability: "ability", rep: "faction", knows_recipe: "recipe" };
+const COND_TABLE: Partial<Record<Cond["test"], RefTable>> = { has_item: "item", quest: "quest", in_region: "region", has_ability: "ability", rep: "faction", knows_recipe: "recipe", scarred: "scar", regard: "npc" };
 const GATE_TABLE: Partial<Record<Gate["kind"], RefTable>> = { key: "item", items: "item", ability: "ability", quest: "quest", boss: "boss", rep: "faction" };
 const TRIGGER_TABLE: Record<string, RefTable> = {
   enter_region: "region", enter_landmark: "landmark", enemy_defeated: "enemy", boss_phase: "boss", boss_defeated: "boss",
   item_collected: "item", quest_started: "quest", quest_stage: "quest", quest_done: "quest", interact: "object", dialogue_ended: "dialogue",
   vehicle_entered: "vehicle", vehicle_wrecked: "vehicle", crafted: "item", block_mined: "block", block_placed: "block", mission_failed: "quest", rep_reached: "faction",
+  scarred: "scar", regard_reached: "npc",
 };
-const TRIGGER_OPTIONAL = new Set(["enemy_defeated", "vehicle_entered", "vehicle_wrecked", "crafted", "block_mined", "block_placed", "mission_failed"]);
+const TRIGGER_OPTIONAL = new Set(["enemy_defeated", "vehicle_entered", "vehicle_wrecked", "crafted", "block_mined", "block_placed", "mission_failed", "scarred"]);
 const OBJ_TABLE: Record<string, RefTable> = {
   reach: "region|landmark", defeat: "enemy|boss", collect: "item", talk: "npc", deliver: "item", activate: "object", defend: "object", clear: "region",
   chase: "vehicle|enemy", race: "landmark", escort: "npc", steal: "vehicle", gather: "item", craft: "item",
@@ -211,6 +213,7 @@ export function refExists(spec: GameSpec, table: RefTable, ref: string): boolean
     case "faction": return ids(spec.factions ?? []);
     case "block": return ids(spec.blocks ?? []);
     case "recipe": return ids(spec.recipes ?? []);
+    case "scar": return ids(spec.scars ?? []);
     case "mood": return (available(MUSIC_MOODS) as string[]).includes(ref);
     case "weather": return (available(WEATHER) as string[]).includes(ref);
     case "lighting": return (available(LIGHTING) as string[]).includes(ref);

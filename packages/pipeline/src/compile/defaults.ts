@@ -1,6 +1,6 @@
-import type { BossAttack, Look } from "@gen/spec";
+import { ELEMENTS, type BossAttack, type Look } from "@gen/spec";
 import { PALETTE_IDS, recipeFor, type Implies } from "@gen/design";
-import { hash } from "../util/text";
+import { hash, rng } from "../util/text";
 
 const BIOME_PALETTE: Record<string, string> = {
   forest: "verdant_dawn", meadow: "sunny_meadow", autumn_woods: "autumn_rust", jungle: "jungle_canopy",
@@ -55,20 +55,42 @@ function heuristicLook(tone: string, genre: string): Look {
   };
 }
 
-export function defaultPhases(bossId: string, toughness: number, minion: string): { untilHpPct: number; attacks: BossAttack[]; bark: string }[] {
-  const pools: BossAttack["pattern"][][] = [
-    ["charge", "fan", "sweep_melee"],
-    ["slam", "ring", "aimed_burst"],
-    ["leap", "spiral", "rain"],
-  ];
+type Pattern = BossAttack["pattern"];
+
+const HEAVY: readonly Pattern[] = ["slam", "leap", "laser_sweep", "spikes", "bomb_lob", "wall", "sweep_melee"];
+const QUICK: readonly Pattern[] = ["charge", "fan", "aimed_burst", "ring", "dash_combo", "teleport_strike", "rain"];
+const LATE: readonly Pattern[] = ["spiral", "rain", "wall", "dash_combo", "ring", "spikes"];
+const STILL: readonly Pattern[] = ["charge", "dash_combo", "leap"];
+
+export interface PhaseTheme {
+  seed: number;
+  movement: string;
+  element: string;
+}
+
+export function defaultPhases(bossId: string, toughness: number, minion: string, theme: PhaseTheme = { seed: 1, movement: "", element: "none" }): { untilHpPct: number; attacks: BossAttack[]; bark: string }[] {
   const n = toughness >= 4 ? 3 : 2;
-  const off = hash(bossId) % pools.length;
+  const next = rng(hash(`${theme.seed}|${bossId}|${theme.movement}`));
+  const used = new Set<Pattern>();
+  const take = (pool: readonly Pattern[]): Pattern => {
+    const fits = pool.filter((p) => theme.movement !== "stationary" || !STILL.includes(p));
+    const fresh = fits.filter((p) => !used.has(p));
+    const from = fresh.length ? fresh : fits;
+    const p = from[Math.floor(next() * from.length)]!;
+    used.add(p);
+    return p;
+  };
+  const element = Object.hasOwn(ELEMENTS, theme.element) ? (theme.element as BossAttack["element"]) : "none";
+  const known: Pattern[] = [];
   const phases = [];
   for (let i = 0; i < n; i++) {
-    const pool = pools[(off + i) % pools.length]!;
-    const attacks: BossAttack[] = pool.map((pattern) => ({ pattern, power: Math.min(5, 2 + i), speed: Math.min(5, 2 + i), element: "none", minion: "" }));
-    if (i === n - 1 && minion) attacks.push({ pattern: "summon", power: 2, speed: 2, element: "none", minion });
-    phases.push({ untilHpPct: i === n - 1 ? 0 : Math.round(100 - (100 / n) * (i + 1)), attacks, bark: "" });
+    const last = i === n - 1;
+    const fresh = [take(HEAVY), take(QUICK), ...(last ? [take(LATE)] : [])];
+    const back = known.length ? [known[Math.floor(next() * known.length)]!] : [];
+    known.push(...fresh);
+    const attacks: BossAttack[] = [...new Set([...fresh, ...(last ? [] : back)])].map((pattern) => ({ pattern, power: Math.min(5, 2 + i), speed: Math.min(5, 2 + i), element, minion: "" }));
+    if (last && minion && next() < 0.35) attacks.push({ pattern: "summon", power: 2, speed: 2, element: "none", minion });
+    phases.push({ untilHpPct: last ? 0 : Math.round(100 - (100 / n) * (i + 1)), attacks, bark: "" });
   }
   return phases;
 }

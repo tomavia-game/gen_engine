@@ -15,3 +15,6 @@ export * from "./hud";
 export * from "./voices";
 export * from "./variety";
 export * from "./drawing";
+export * from "./fingerprint";
+export { POWER_WORDS, SUBSTANCE_WORDS, powerWords, fittingUse, otherPowers, type PowerWords, type PowerPick } from "./powers";
+export { LOOK_SHEET, isArtFamily } from "./look";

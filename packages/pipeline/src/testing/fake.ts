@@ -7,6 +7,7 @@ import { missionLooks, missionTruth, truthOf } from "../text/comprehension";
 import { CostMeter } from "../providers/cost";
 import type { ImageRequest, ImageResult, JsonRequest, Models, Moderation, VisionRequest } from "../providers/types";
 import type { Clock } from "../util/clock";
+import { fakeConcepts, fakeDrawings, fakeParts } from "./fakeIdea";
 import { deflateSync } from "node:zlib";
 
 export class VirtualClock implements Clock {
@@ -64,7 +65,10 @@ export class FakeModels implements Models {
     const custom = this.opts.answers?.[req.label];
     if (custom) return custom(req) as T;
     const d = decompile(this.spec);
+    if (req.label.startsWith("drawings_")) return fakeDrawings(req) as T;
     const byLabel: Record<string, unknown> = {
+      concept: fakeConcepts(this.spec),
+      skeleton_idea: fakeParts(this.spec),
       intake: fakeIntake(this.spec.meta.view, {}, d.axes.genre),
       brief: d.brief,
       brief_mid: d.brief,

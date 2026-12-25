@@ -66,7 +66,7 @@ async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?:
   } satisfies Run;
   const t = Date.now();
   try {
-    const r = await verifyAndRepair(run, { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) });
+    const r = await verifyAndRepair(run, { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.idea ? { idea: d.idea } : {}), ...(d.open ? { open: d.open } : {}) });
     const L = r.ladder;
     dump(r.spec);
     console.log(`  ladder: ${L.path} in ${((Date.now() - t) / 1000).toFixed(1)} s, ${L.fullRuns} full runs, steps [${L.steps.join(" > ")}], regions ${r.spec.regions.length}/${L.authoredRegions}, ok ${r.report.ok}`);

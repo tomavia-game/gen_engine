@@ -1,5 +1,5 @@
 import type {
-  EngineCrash, FeelSpec, GameSpec, HudSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus, TextStyle,
+  EngineCrash, FeelSpec, GameFingerprint, GameSpec, HudSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus, TextStyle,
 } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
@@ -8,6 +8,9 @@ import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } fr
 import type { CostMeter } from "../providers/cost";
 import type { Models } from "../providers/types";
 import type { Clock, Deadline } from "../util/clock";
+import type { ReadyVocab } from "@gen/verify";
+import type { IdeaSection } from "../compile/idea/index";
+import type { Concept } from "../idea/concept";
 
 export interface Sections {
   brief: BriefOut;
@@ -25,6 +28,7 @@ export interface Sections {
   feel?: FeelSpec | null;
   hud?: HudSpec | null;
   text?: TextStyle | null;
+  idea?: IdeaSection;
 }
 
 export interface Run {
@@ -37,6 +41,10 @@ export interface Run {
   gameId: string;
   seed: number;
   axes: Axes;
+  concept?: Concept;
+  drawn?: boolean;
+  ready?: ReadyVocab;
+  recent?: GameFingerprint[];
   preferences: string[];
   textMode?: "fix" | "measure";
   open?: OpenFamily;
@@ -85,6 +93,11 @@ export function digest(spec: GameSpec): string {
     rules: spec.rules.map((r) => `${r.id}: on ${r.on} ${r.ref} -> ${r.do.map((a) => `${a.do} ${a.ref}`.trim()).join(", ")}`),
     upgrades: spec.upgrades.map((u) => u.id),
     win: spec.win,
+    ...(spec.signature ? { signature: { name: spec.signature.name, power: spec.signature.power, substance: spec.signature.substance, use: spec.signature.use, price: spec.signature.price, twists: spec.signature.twists, finale: spec.signature.finale } } : {}),
+    ...(spec.shape && spec.shape.kind !== "journey" ? { shape: spec.shape } : {}),
+    ...(spec.scars ? { lastingChanges: spec.scars } : {}),
+    ...(spec.endings ? { endings: spec.endings.map((e) => ({ id: e.id, title: e.title, if: e.if })) } : {}),
+    ...(spec.npcs.some((n) => n.memory) ? { remember: spec.npcs.filter((n) => n.memory).map((n) => ({ npc: n.id, minds: n.memory!.minds, leaves: n.memory!.leaves })) } : {}),
     ...(spec.open
       ? {
           open: { family: spec.open.family, home: spec.open.home, startVehicle: spec.open.startVehicle || undefined, law: spec.open.wanted.faction || undefined, layout: spec.open.layout === "islands" ? "islands" : undefined },

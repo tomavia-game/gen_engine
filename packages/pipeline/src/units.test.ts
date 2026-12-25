@@ -44,8 +44,8 @@ describe("cost", () => {
 describe("model routing", () => {
   it("defaults to Claude tiers when a key is present", () => {
     const r = resolveRouting({ ANTHROPIC_API_KEY: "k" });
-    expect(r.roles.top).toEqual({ provider: "anthropic", model: "claude-opus-5-5" });
-    expect(r.roles.mid.model).toBe("claude-sonnet-5-5");
+    expect(r.roles.top).toEqual({ provider: "anthropic", model: "claude-opus-5-6" });
+    expect(r.roles.mid.model).toBe("claude-sonnet-5-6");
     expect(r.roles.small.model).toBe("claude-haiku-5-5");
     expect(r.notes).toEqual([]);
   });

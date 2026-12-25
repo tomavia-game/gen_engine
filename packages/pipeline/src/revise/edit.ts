@@ -1,4 +1,5 @@
 import type { GameSpec, RevisionArea } from "@gen/spec";
+import { livingIds } from "../idea/living";
 import { OPEN_SKELETON_PARTS, SKELETON_PARTS, briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema, type OpenSections } from "../authoring/open";
 import { fullStreetsSchema, fullWildSchema } from "../authoring/flesh";
@@ -121,12 +122,12 @@ export function mergeTargets(ts: EditTarget[]): EditTarget[] {
   return out.filter((t) => t.keys.length);
 }
 
-function sectionSchema(run: Run, section: SectionId): JsonSchema {
+function sectionSchema(run: Run, section: SectionId, living: string[]): JsonSchema {
   const open = !!run.open;
   switch (section) {
     case "brief": return briefSchema(run.axes.view, open).json;
-    case "skeleton": return skeletonSchema(run.axes.view, open).json;
-    case "narrative": return narrativeSchema(open).json;
+    case "skeleton": return skeletonSchema(run.axes.view, open, living).json;
+    case "narrative": return narrativeSchema(open, living).json;
     case "encounters": return encountersSchema(open).json;
     case "tables": return tablesSchema().json;
     case "briefOpen": return briefOpenSchema().json;
@@ -278,7 +279,7 @@ export async function editSections(run: Run, current: Sections, input: EditInput
   const replies: { job: EditJob; out: Record<string, unknown> }[] = [];
   const sent: EditJob[] = [];
   await Promise.all(jobs.map(async (job) => {
-    const full = sectionSchema(run, job.section);
+    const full = sectionSchema(run, job.section, livingIds(input.spec));
     const picked = pick(full, job.keys);
     if (!Object.keys(picked.properties ?? {}).length) return;
     const schema: JsonSchema = { ...picked, properties: { ...picked.properties, remove: { type: "array", items: { type: "string" }, description: job.allow ? "Always []." : "Ids of entries to delete; [] for none." } }, required: [...(picked.required ?? []), "remove"] };

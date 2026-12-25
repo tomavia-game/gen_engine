@@ -1,4 +1,5 @@
 import type { GameSpec } from "@gen/spec";
+import { livingIds, livingVocab, shapeWork } from "../idea/living";
 import { encountersSchema, factsSchema, narrativeSchema, readingsSchema, tablesSchema, type BriefOut, type EncountersOut, type NarrativeOut, type TablesOut } from "../authoring/schemas";
 import { encountersSystem, encountersUser, narrativeSystem, narrativeUser, rulesUser, skeletonSystem, tablesSystem, tablesUser } from "../prompts/stages";
 import { skeletonSchema, type SkeletonOut } from "../authoring/schemas";
@@ -69,11 +70,13 @@ export async function stageNarrative(run: Run, brief: BriefOut, preview: GameSpe
   if (run.open) return openNarrative(run, brief, preview);
   return optional(run, "narrative", () =>
     run.models.json<NarrativeOut>({
-      role: "mid", label: "narrative", system: narrativeSystem(run.axes.view, !!run.open), user: narrativeUser(JSON.stringify(brief), digest(preview), characterBriefing(preview)),
-      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), NARRATIVE_CAP_MS * run.deadline.callScale),
+      role: "mid", label: "narrative", system: narrativeSystem(run.axes.view, !!run.open), user: withLiving(preview, narrativeUser(JSON.stringify(brief), digest(preview), characterBriefing(preview))),
+      schema: narrativeSchema(false, livingIds(preview)).json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), NARRATIVE_CAP_MS * run.deadline.callScale),
     }),
   );
 }
+
+const withLiving = (preview: GameSpec, user: string) => [user, livingVocab(livingIds(preview)), shapeWork(preview)].filter(Boolean).join("\n\n");
 
 export const NARRATIVE_GROUP = 6;
 
@@ -112,9 +115,9 @@ function keepOwn(out: NarrativeOut, ids: Set<string>): NarrativeOut {
 export async function stageRules(run: Run, brief: BriefOut, preview: GameSpec): Promise<Pick<SkeletonOut, "rules" | "facts" | "readings"> | null> {
   const subject = run.axes.facts;
   const reads = run.axes.reads ? readingsWanted(preview, run.axes.reads) : [];
-  const user = [rulesUser(JSON.stringify(brief), digest(preview)), subject ? factsBlock(subject, run.prompt, preview.regions) : "", reads.length ? readingsBlock(run.axes.reads!, run.prompt, reads) : ""].filter(Boolean).join("\n\n");
+  const user = [withLiving(preview, rulesUser(JSON.stringify(brief), digest(preview))), subject ? factsBlock(subject, run.prompt, preview.regions) : "", reads.length ? readingsBlock(run.axes.reads!, run.prompt, reads) : ""].filter(Boolean).join("\n\n");
   const extra = [...(subject ? [factsSchema().json] : []), ...(reads.length ? [readingsSchema().json] : [])];
-  const schema = extra.reduce((s, x) => join(s, x), pick(skeletonSchema(run.axes.view, !!run.open).json, ["rules"]));
+  const schema = extra.reduce((s, x) => join(s, x), pick(skeletonSchema(run.axes.view, !!run.open, livingIds(preview)).json, ["rules"]));
   return optional(run, "rules", () =>
     run.models.json<Pick<SkeletonOut, "rules" | "facts" | "readings">>({
       role: "mid", label: "rules", system: skeletonSystem(run.axes.view, !!run.open), user,

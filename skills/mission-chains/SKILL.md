@@ -29,7 +29,7 @@ The story missions are the spine of an open world, and the spine has a shape: th
 8. **Choices the endings read.** At most two choices in the whole story, each a flag set by a dialogue choice of a named character, and a `choice` stage that waits for it. Later lines, barks and the endings react to the flag, so the choice is seen. Two or three endings (four at most): those that read a flag first, the last with no condition so one always applies. A `set_ending` action names an ending that exists.
 9. **Calls carry the story between missions.** A giver, an ally or the rival may call when a stage begins or a mission ends: one line in the game's voice, news or a warning or a taunt, from someone alive. A call is never the step itself; the engine writes the step. At most three calls in the whole game.
 10. **Side content waits for mission one and belongs to an act:** one or two side missions or activities per act, each requiring a story mission of that act. Side jobs, properties, companions and animals are never required by a story mission unless a stage names them (`job`, `buy`, `tame`), and then they are open and affordable by that point.
-11. **The finale uses the systems the player learned** and introduces none: reach the finale region through the last gate and defeat the boss or the rival, with the key, the best gun or the fast car the chain gave.
+11. **The finale uses the systems the player learned** and introduces none: reach the finale region through the last gate and end it there the way this story asks for (a fight with the rival, an escape with what was taken, a theft, a rescue, a choice), with the key, the best gun or the fast car the chain gave. A boss is one way to end a story, not the only one.
 
 ## Checklist
 

@@ -23,6 +23,7 @@ export interface JsonRequest {
   maxTokens?: number;
   timeoutMs: number;
   noRetry?: boolean;
+  alternate?: string;
 }
 
 export interface ImageInput {

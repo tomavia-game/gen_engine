@@ -5,18 +5,12 @@ import { pick } from "../schema/builder";
 import { slug, uniqueSlug } from "../util/text";
 import { timed, type Run } from "./context";
 import { budgetOf } from "../util/budget";
-import { notesBlock } from "../prompts/story";
+import { withNotes } from "./notes";
 import { makingBlock, makingOf } from "./making";
 import { withReferenceBlock } from "../reference/block";
 import { briefCollisions, renameLine } from "../reference/names";
 import { storedContext } from "../context/stored";
 import { storyFaults } from "./fit";
-
-export function withNotes(user: string, notes: string | undefined): string {
-  const fresh = (notes ?? "").split("\n").map((l) => l.trim()).filter((l) => l && !user.includes(l)).join("\n");
-  const block = notesBlock(fresh || undefined);
-  return block ? `${user}\n\n${block}` : user;
-}
 
 export function designContext(run: Run): string {
   const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
@@ -24,6 +18,8 @@ export function designContext(run: Run): string {
   const lessons = lessonsBlock({ view: run.axes.view, ...(run.open ? { open: run.open } : {}), difficulty: run.axes.difficulty }, run.lessons ?? [], run.host.env);
   return lessons ? `${knowledge}\n\n${lessons}` : knowledge;
 }
+
+export { withNotes } from "./notes";
 
 const RENAME_RESERVE_MS = 120_000;
 
