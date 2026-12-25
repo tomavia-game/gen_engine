@@ -43,7 +43,7 @@ import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion, settleOpenGenVersion } from "./gen";
 import { joinChoiceFlags, settleBossChoice } from "./bosschoice";
 import { settleHud } from "./hud";
-import { attachIdea, bossless, buildIdea, dropSilentRules, madeHud, openIdea, type IdeaSection } from "./idea/index";
+import { attachIdea, bossless, buildIdea, choicesFirst, dropSilentRules, madeHud, openIdea, type IdeaSection } from "./idea/index";
 import { attachOrphans, dropHollowChoices, sourceNeededItems } from "./orphans";
 import { guardPylons } from "./guard";
 import { oneBossPerArena } from "./bossarena";
@@ -1137,6 +1137,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow && !judged) endEveryOption(spec as unknown as GameSpec, fix);
   if (!ow && !shaped) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   if (shaped) dropSilentRules(spec as unknown as GameSpec, fix);
+  if (!ow && idea) choicesFirst(spec as unknown as GameSpec, fix);
   if (!ow) sourceNeededItems(spec as unknown as GameSpec, fix);
   if (!ow && a.sim === undefined) settleGifts(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);

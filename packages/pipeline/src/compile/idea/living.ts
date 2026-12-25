@@ -1,4 +1,6 @@
-import type { GameSpec, NpcMemory } from "@gen/spec";
+import { mindsOf, plotPeople, type GameSpec, type NpcMemory } from "@gen/spec";
+import { itemRead } from "@gen/verify";
+import { canEarnGift } from "@gen/verify/solver/people";
 import type { Concept } from "../../idea/concept";
 import type { IdeaParts } from "../../idea/parts";
 import { clip, slug } from "../../util/text";
@@ -16,9 +18,15 @@ function rawScars(c: Concept | undefined, parts: IdeaParts): NonNullable<IdeaPar
 }
 
 export function scarsOf(c: Concept, parts: IdeaParts, ctx: Ctx, fix: Fix): GameSpec["scars"] {
+  const seen = new Set<string>();
   const out = rawScars(c, parts).flatMap((s, i) => {
     const region = ctx.t.region.resolve(s.region);
     const id = ctx.t.scar.ids[i];
+    if (region && seen.has(`${region} ${s.kind}`)) {
+      fix(`lasting change ${s.id}: ${region} is already ${s.kind} by another; left out`);
+      return [];
+    }
+    seen.add(`${region} ${s.kind}`);
     if (region && id) return [{ id, region, kind: s.kind, text: clip(s.text, 100) }];
     fix(`lasting change ${s.id}: no place called "${s.region}"; left out`);
     return [];
@@ -54,6 +62,30 @@ export function attachScars(spec: GameSpec, fix: Fix): void {
     if (!stage) continue;
     stage.then.push({ do: "scar", ref: s.id, n: 0, at: "", text: "" });
     fix(`lasting change ${s.id}: nothing caused it; it now happens when "${stage.text}" is done`);
+  }
+}
+
+const TAKEN = new Set(["chest", "pickup"]);
+
+export function settlePeople(spec: GameSpec, fix: Fix): void {
+  if (!spec.npcs.some((n) => n.memory)) return;
+  const plot = plotPeople(spec);
+  for (const n of spec.npcs) {
+    const m = n.memory;
+    if (!m) continue;
+    if (m.leaves && plot.has(n.id)) {
+      m.leaves = false;
+      fix(`${n.id}: the main story needs them, so they never leave`);
+    }
+    if (m.gift && !canEarnGift(spec, n)) {
+      m.minds = [...mindsOf(m), "help"];
+      fix(`${n.id}: nothing could earn ${m.gift}; helping them now does`);
+    }
+    if (!mindsOf(m).includes("theft") || spec.objects.some((o) => o.owner === n.id)) continue;
+    const theirs = spec.objects.find((o) => TAKEN.has(o.type) && o.region === n.region && !o.owner && !!o.item && !itemRead(spec, o.item));
+    if (!theirs) continue;
+    theirs.owner = n.id;
+    fix(`${theirs.id} belongs to ${n.id}, who minds theft`);
   }
 }
 

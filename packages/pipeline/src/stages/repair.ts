@@ -65,6 +65,7 @@ import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, raceWords, settleConsistency, toolTiers } from "./consistency";
 import { ideaSteps, keepIdea, orderIdeaSteps } from "./idea-ladder";
 import { rewordPower } from "./reword";
+import { livingIds } from "../idea/living";
 import { readyVocab } from "../idea/switch";
 import { textRepair } from "../text/pass";
 import { openCards } from "../text/cards";
@@ -171,9 +172,9 @@ export function targetsFor(issue: Issue, spec: GameSpec): Target[] {
   return out.filter((t) => (seen.has(`${t.stage}.${t.key}`) ? false : (seen.add(`${t.stage}.${t.key}`), true)));
 }
 
-const STAGE_SCHEMA: Record<Stage, (run: Run) => JsonSchema> = {
-  skeleton: (run) => skeletonSchema(run.axes.view, !!run.open).json,
-  narrative: () => narrativeSchema().json,
+const STAGE_SCHEMA: Record<Stage, (run: Run, living: string[]) => JsonSchema> = {
+  skeleton: (run, living) => skeletonSchema(run.axes.view, !!run.open, living).json,
+  narrative: (_, living) => narrativeSchema(false, living).json,
   encounters: (run) => encountersSchema(!!run.open).json,
   tables: () => tablesSchema().json,
 };
@@ -484,7 +485,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
         ladder.path = "simplified";
       }
     }
-    const idea = ideaSteps(spec, () => run.ready ?? readyVocab(run.host.env, spec.meta.view, false));
+    const idea = ideaSteps(spec, () => run.ready ?? readyVocab(run.host.env, spec.meta.view, false), blocking(v.report));
     for (const step of done ? [] : orderIdeaSteps(bossFirst(steps, blocking(v.report)), idea, blocking(v.report))) {
       if (done) break;
       const final = step.fix.name === "spine" || step.fix.name === "single" || step.fix.name === "no_power";
@@ -1190,7 +1191,7 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, allErro
   await Promise.all(
     jobs.map(async ({ stage, keys: wanted, issues: jobIssues }) => {
       const g = { issues: jobIssues };
-      const full = STAGE_SCHEMA[stage](run);
+      const full = STAGE_SCHEMA[stage](run, livingIds(spec));
       const keys = stage === "tables" ? Object.keys(full.properties ?? {}) : wanted;
       const schema = pick(full, keys);
       const current = (sections[stage] ?? {}) as Record<string, unknown>;

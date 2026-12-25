@@ -7,12 +7,13 @@ import { shapeStages } from "../compile/idea/quest";
 import { nameRegex, TEXT_KEYS } from "../protected";
 import type { Fix } from "./fixes";
 
-export type IdeaPart = "signature" | "shape" | "endings";
+export type IdeaPart = "signature" | "shape" | "endings" | "scars";
 
 const OF: readonly [IdeaPart, RegExp][] = [
   ["signature", /(^|\.)(signature|power|stuff)/],
   ["shape", /^(shape|heist|clock|case|hold)\b/],
   ["endings", /^endings?\b/],
+  ["scars", /^(world\.scar_breaks|scar\.)/],
 ];
 
 export const ideaPartOf = (i: Issue): IdeaPart | null => OF.find(([, re]) => re.test(i.code))?.[0] ?? null;
@@ -137,6 +138,15 @@ export const oneEndingFix: Fix = fix("one_ending", (s) => {
   return [`${n} endings -> one`];
 });
 
+export const dropScarsFix = (broken: readonly string[]): Fix => fix("drop_scar", (s) => {
+  const gone = (s.scars ?? []).filter((x) => !broken.length || broken.includes(x.region));
+  if (!gone.length) return [];
+  s.scars = s.scars!.filter((x) => !gone.includes(x));
+  return [`lasting change ${gone.map((x) => x.id).join(", ")} left out: the place could not be finished after it`, ...keepIdeaRefs(s)];
+});
+
+const brokenPlaces = (spec: GameSpec, issues: readonly Issue[]) => issues.filter((i) => i.code === "world.scar_breaks").flatMap((i) => spec.regions[Number(/^regions\[(\d+)\]/.exec(i.path)?.[1])]?.id ?? []);
+
 export const plainGameFix: Fix = fix("no_power", (s) => {
   const p = s.signature;
   if (!p) return [];
@@ -150,22 +160,24 @@ export interface IdeaStep {
   note: string;
 }
 
-export function ideaSteps(spec: GameSpec, ready: () => ReadyVocab): Record<IdeaPart | "last", IdeaStep[]> {
-  if (!hasIdea(spec) || spec.open) return { signature: [], shape: [], endings: [], last: [] };
+export function ideaSteps(spec: GameSpec, ready: () => ReadyVocab, issues: readonly Issue[] = []): Record<IdeaPart | "last", IdeaStep[]> {
+  if (!hasIdea(spec) || spec.open) return { signature: [], shape: [], endings: [], scars: [], last: [] };
   const tried = new Set<string>();
   const swap = () => ({ fix: swapFix(ready, spec.meta.view, tried), seeds: 2, note: "Trying another power" });
   return {
     signature: spec.signature ? [{ fix: easePowerFix, seeds: 1, note: "Making the power easier to use" }, { fix: plainPowerFix, seeds: 1, note: "Keeping the power simple" }, swap(), swap()] : [],
     shape: [{ fix: journeyFix, seeds: 2, note: "Telling it as one journey" }],
     endings: [{ fix: oneEndingFix, seeds: 1, note: "Keeping one ending" }],
+    scars: spec.scars?.length ? [{ fix: dropScarsFix(brokenPlaces(spec, issues)), seeds: 1, note: "Leaving out a change to a place" }] : [],
     last: spec.signature ? [{ fix: plainGameFix, seeds: 2, note: "Leaving the power out" }] : [],
   };
 }
 
 export function orderIdeaSteps<T extends IdeaStep>(around: T[], idea: Record<IdeaPart | "last", IdeaStep[]>, issues: readonly Issue[]): (T | IdeaStep)[] {
-  const all = [...idea.signature, ...idea.shape, ...idea.endings];
+  const all = [...idea.scars, ...idea.signature, ...idea.shape, ...idea.endings];
   if (!all.length) return around;
-  const first = ideaOnly(issues).flatMap((p) => idea[p]);
+  const scarred = issues.some((i) => ideaPartOf(i) === "scars") ? idea.scars : [];
+  const first = [...new Set([...scarred, ...ideaOnly(issues).flatMap((p) => idea[p])])];
   if (first.length) return [...first, ...around.filter((s) => !isSpine(s)), ...all.filter((s) => !first.includes(s)), ...idea.last, ...around.filter(isSpine)];
   return [...around.filter((s) => !isSpine(s)), ...all, ...idea.last, ...around.filter(isSpine)];
 }
@@ -185,6 +197,8 @@ export function ideaLines(authored: GameSpec, spec: GameSpec): string[] {
   }
   const was = authored.shape?.kind ?? "journey", is = spec.shape?.kind ?? "journey";
   if (was !== is) out.push(`The game was planned as ${SHAPE_NOUN[was] ?? was}. The test player could not finish it that way, so it is now a journey from place to place.`);
+  const lost = (authored.scars ?? []).filter((x) => !spec.scars?.some((y) => y.id === x.id) && spec.regions.some((r) => r.id === x.region));
+  if (lost.length) out.push(`${[...new Set(lost.map((x) => `"${spec.regions.find((r) => r.id === x.region)!.name}"`))].join(" and ")} no longer changes for good: the test player could not finish the game after it.`);
   const had = authored.endings?.length ?? 0, has = spec.endings?.length ?? 0;
   if (had > 1 && has < had) out.push(has > 1 ? `${had - has === 1 ? "One ending was" : `${had - has} endings were`} left out because nothing in the game decides ${had - has === 1 ? "it" : "them"} any more.` : `The game has one ending. The ${had} that were planned could not all be reached.`);
   return out;

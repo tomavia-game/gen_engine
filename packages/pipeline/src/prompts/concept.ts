@@ -33,7 +33,7 @@ export function ideaVocab(view: View, open: boolean, ready: ReadyVocab): string 
     ...powers,
     `## Shapes of a game\n${lines(SHAPES, ready.shapes)}`,
     ready.endings || open ? `## What an ending can count (few or many)\n${lines(TALLIES, all(TALLIES))}` : "",
-    `## How a place can change for good\n${lines(SCAR_KINDS, all(SCAR_KINDS))}`,
+    ready.scars ? `## How a place can change for good\n${lines(SCAR_KINDS, all(SCAR_KINDS))}` : `## How a place can change for good\nNo place changes for good in this game: leave changes empty, and promise none in the surprise or an ending.`,
     `## Looks\n${Object.entries(ART_FAMILIES).map(([k, f]) => `- ${k}: ${f.desc}`).join("\n")}`,
     `## Screen motifs (what the health, the power and the goal are drawn as)\n${plain(HUD_MOTIFS)}`,
   ].filter(Boolean).join("\n\n");

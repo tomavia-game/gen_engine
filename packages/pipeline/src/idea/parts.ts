@@ -1,4 +1,4 @@
-import { BUILD_KINDS, ENDING_TONES, SCAR_KINDS, SIGNATURE_TWISTS, TALLIES, type ShapeId } from "@gen/spec";
+import { BUILD_KINDS, DEEDS, ENDING_TONES, SCAR_KINDS, SIGNATURE_TWISTS, TALLIES, type ShapeId } from "@gen/spec";
 import type { ReadyVocab } from "@gen/verify";
 import { S, type Infer, type Sch } from "../schema/builder";
 import { hasPower, type Concept } from "./concept";
@@ -7,7 +7,6 @@ const ids = <T extends object>(t: T) => Object.keys(t) as (keyof T & string)[];
 const region = () => S.str("region id");
 const act = () => S.obj({ do: S.str("action id from the vocabulary"), ref: S.str("the id it acts on, or \"\""), n: S.num("amount, or 0"), text: S.str("words the player reads, or \"\"") });
 
-export const DEEDS = ["harm", "theft", "help", "broken_word", "waste", "kindness", "killing"] as const;
 export const ENDING_WHENS = ["otherwise", "choice", "scarred", "liked_by", "hated_by", ...ids(TALLIES)] as const;
 
 const powerPart = (ready: ReadyVocab) => ({

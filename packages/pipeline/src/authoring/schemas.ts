@@ -1,7 +1,7 @@
 import {
   ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS, ELEMENTS, EMOTES,
   ENEMY_ARCHETYPES, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS, OBJECTIVES, OBJECT_TYPES, SFX_KITS,
-  TREATMENTS, TRIGGERS, UI_THEMES, UPGRADE_STATS, WEATHER, WEAPON_KINDS as WEAPON_KINDS_LIST, ChecklistItem, BehaviorStep, BehaviorTransition, available, type View,
+  TREATMENTS, TRIGGERS, UI_THEMES, UPGRADE_STATS, WEATHER, WEAPON_KINDS as WEAPON_KINDS_LIST, ChecklistItem, BehaviorStep, BehaviorTransition, available, type View, type VocabEntry,
 } from "@gen/spec";
 import { PALETTE_IDS, vocabFor } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
@@ -85,17 +85,20 @@ export type BriefOut = Infer<ReturnType<typeof briefSchema>>;
 
 export const BRIEF_EXTRA_KEYS = ["checklist", "designNotes", "titleCard"] as const;
 
-const action = (open = false) =>
+const offered = (table: Record<string, VocabEntry>, open: boolean, living: readonly string[]) =>
+  vocabFor(table, undefined, open).filter((k) => table[k]!.prompt !== false || living.includes(k));
+
+const action = (open = false, living: readonly string[] = []) =>
   S.obj({
-    do: S.en(vocabFor(ACTIONS, undefined, open).filter((k) => ACTIONS[k]!.prompt !== false)),
+    do: S.en(offered(ACTIONS, open, living)),
     ref: S.str("id the action targets, or \"\""),
     n: S.num("amount, or 0"),
     at: S.str("landmark or object id, or \"\""),
     text: S.str("player-facing text, or \"\""),
   });
-const cond = (open = false) =>
+const cond = (open = false, living: readonly string[] = []) =>
   S.obj({
-    test: S.en(vocabFor(CONDITIONS, undefined, open).filter((k) => CONDITIONS[k]!.prompt !== false)),
+    test: S.en(offered(CONDITIONS, open, living)),
     ref: S.str(),
     op: S.en(OPS),
     n: S.num(),
@@ -107,7 +110,7 @@ const gate = (open = false) =>
     n: S.int(open ? "count for items gates, tool tier for tool gates, else 0" : "count for items gates, else 0"),
   });
 
-export const skeletonSchema = (view: View, open = false) =>
+export const skeletonSchema = (view: View, open = false, living: readonly string[] = []) =>
   S.obj({
     player: S.obj({
       name: S.str(),
@@ -183,8 +186,8 @@ export const skeletonSchema = (view: View, open = false) =>
       next: S.str("quest id started when this completes, or \"\""),
     })),
     rules: S.arr(S.obj({
-      id: S.str(), on: S.en(vocabFor(TRIGGERS, undefined, open).filter((k) => TRIGGERS[k]!.prompt !== false)), ref: S.str(), n: S.num(),
-      if: S.arr(cond(open)), do: S.arr(action(open)), once: S.bool(),
+      id: S.str(), on: S.en(offered(TRIGGERS, open, living)), ref: S.str(), n: S.num(),
+      if: S.arr(cond(open, living)), do: S.arr(action(open, living)), once: S.bool(),
     })),
     progression: S.obj({
       currency: S.str("currency item id or \"\""),
@@ -233,21 +236,21 @@ const barksSchema = () =>
     ref: S.str("the flag or mission id for when, the act number for act, or \"\""),
   }), "Open worlds: 2-4 lines per named character, one with when always.");
 
-export const narrativeSchema = (open = false) =>
+export const narrativeSchema = (open = false, living: readonly string[] = []) =>
   S.obj({
     ...(open ? { barks: barksSchema() } : {}),
     dialogues: S.arr(S.obj({
       id: S.str(),
       npc: S.str("npc id who owns this conversation"),
-      starts: S.arr(S.obj({ node: S.str(), if: S.arr(cond()) }), "Entry points checked in order; the last has no conditions."),
+      starts: S.arr(S.obj({ node: S.str(), if: S.arr(cond(false, living)) }), "Entry points checked in order; the last has no conditions."),
       nodes: S.arr(S.obj({
         id: S.str(),
         who: S.str("npc id, \"player\" or \"narrator\""),
         text: S.str("One to three whole, ordinary sentences of what the screen cannot show. Never the step itself."),
         emote: S.en(EMOTES),
         next: S.str("node id or \"end\" (ignored when choices exist)"),
-        choices: S.arr(S.obj({ text: S.str(), next: S.str(), if: S.arr(cond()), do: S.arr(action()) })),
-        do: S.arr(action()),
+        choices: S.arr(S.obj({ text: S.str(), next: S.str(), if: S.arr(cond(false, living)), do: S.arr(action(false, living)) })),
+        do: S.arr(action(false, living)),
       })),
     })),
   });

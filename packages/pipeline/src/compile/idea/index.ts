@@ -4,7 +4,7 @@ import type { Ctx } from "../logic";
 import { isIn } from "../view";
 import { endingsOf } from "./endings";
 import { late } from "./late";
-import { attachScars, memoryOf, registerScars, scarsOf } from "./living";
+import { attachScars, memoryOf, registerScars, scarsOf, settlePeople } from "./living";
 import { artOf } from "./look";
 import { savedFlags, shapeQuest } from "./quest";
 import { keepIdeaRefs } from "./refs";
@@ -15,6 +15,7 @@ import type { Fix, IdeaFields, IdeaSection, IdeaWorld } from "./types";
 
 export { keepIdeaRefs } from "./refs";
 export { madeHud } from "./look";
+export { choicesFirst } from "./starts";
 export { dropSilentRules } from "./rules";
 export type { IdeaFields, IdeaSection } from "./types";
 
@@ -64,6 +65,7 @@ export function attachIdea(spec: GameSpec, f: IdeaFields, final: boolean, fix: F
   if (!final) return;
   attachScars(spec, fix);
   savedFlags(spec, fix);
+  settlePeople(spec, fix);
 }
 
 export function ideaOf(spec: GameSpec): IdeaSection | undefined {

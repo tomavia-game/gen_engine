@@ -29,7 +29,7 @@ const steps = (codes: string[]) => {
 
 describe("the ladder protects the idea", () => {
   it("simplifies what surrounds the power first, then the power, then swaps it, and leaves it out last", () => {
-    expect(steps(["playtest.lost"])).toEqual([trimFix.name, layoutFix.name, "ease_power", "plain_power", "swap_power", "swap_power", "journey", "one_ending", "no_power", "spine", "single"]);
+    expect(steps(["playtest.lost"])).toEqual([trimFix.name, layoutFix.name, "drop_scar", "ease_power", "plain_power", "swap_power", "swap_power", "journey", "one_ending", "no_power", "spine", "single"]);
   });
 
   it("goes straight to the part that failed when nothing else did", () => {
@@ -79,5 +79,17 @@ describe("the ladder protects the idea", () => {
     expect(said).toMatch(/no special power/);
     expect(said).toMatch(/planned as a heist/);
     expect(said).toMatch(/one ending/);
+  });
+
+  it("a change to a place that breaks it is left out first, the power stays, and the creator is told", () => {
+    const spec = bold();
+    const at = spec.regions.findIndex((r) => r.id === spec.scars![0]!.region);
+    const broken: Issue = { code: "world.scar_breaks", severity: "error", path: `regions[${at}]`, message: "" };
+    const steps = orderIdeaSteps([{ fix: trimFix, seeds: 1, note: "" }], ideaSteps(spec, () => ALL_READY, [broken]), [broken, issue("softlock.x")]);
+    expect(steps[0]!.fix.name).toBe("drop_scar");
+    const out = steps[0]!.fix.apply(spec).spec;
+    expect(out.scars).toBeUndefined();
+    expect(out.signature).toEqual(spec.signature);
+    expect(ideaLines(spec, out).join(" ")).toContain("no longer changes for good");
   });
 });

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { isDrawn, parseSpec, type GameSpec } from "@gen/spec";
+import { runStatic } from "@gen/verify";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { decompile } from "../decompile";
 import { compile } from "../compile";
 import { boldConcept, boldParts } from "../../testing/ideas";
-import { bossless, keepIdeaRefs, type IdeaSection } from "./index";
+import { bossless, choicesFirst, keepIdeaRefs, type IdeaSection } from "./index";
 
 const side = FIXTURES.side_emberwake!;
 const top = FIXTURES.top_lanternfox!;
@@ -104,5 +105,35 @@ describe("a concept in compile", () => {
     ] as never } }).spec;
     expect(spec.rules.some((r) => r.id === "ends_it")).toBe(false);
     expect(spec.rules.flatMap((r) => r.do).some((a) => a.do === "win")).toBe(false);
+  });
+
+  it("somebody the story needs never leaves, a gift can be earned, and what they own can be stolen", () => {
+    const npc = side.npcs[0]!;
+    const gift = side.items[0]!.id;
+    const people = [{ npc: npc.id, minds: ["theft" as const], tells: [], leaves: true, gift, warm: "", cold: "", hates: "" }];
+    const plotted = structuredClone(side);
+    plotted.quests.find((q) => q.main)!.stages.unshift({ text: "Talk", objective: { type: "talk", ref: npc.id, to: "", n: 1 }, then: [] });
+    plotted.items.push({ ...plotted.items[0]!, id: "spare_balm", name: "Spare Balm", kind: "heal", ref: "" });
+    plotted.objects.push({ ...plotted.objects[0]!, id: "their_box", name: "Their Box", type: "chest", region: npc.region, item: "spare_balm", flag: "", at: "" });
+    delete plotted.objects[plotted.objects.length - 1]!.gate;
+    const first = made(plotted, { concept: boldConcept(side), parts: boldParts(side, { people }) }).spec;
+    const { spec } = compile({ seed: 7, ...decompile(first) });
+    const memory = spec.npcs.find((n) => n.id === npc.id)!.memory!;
+    expect(memory.leaves).toBe(false);
+    expect(memory.minds).toEqual(["theft", "help"]);
+    expect(spec.objects.filter((o) => o.owner === npc.id).length).toBe(1);
+    const codes = runStatic(spec).issues.map((i) => i.code);
+    for (const code of ["regard.gift_unearned", "regard.leaves_needed", "regard.forced_theft", "scar.never", "scar.same_twice"]) expect(codes).not.toContain(code);
+  });
+
+  it("the question the main quest waits for is not hidden by what is said to somebody carrying a thing", () => {
+    const start = (node: string, test?: string) => ({ node, if: test ? [{ test, ref: "x", op: "ge", n: 1 }] : [] });
+    const spec = {
+      quests: [{ main: true, stages: [{ objective: { type: "choice", ref: "picked" } }] }],
+      dialogues: [{ id: "d", starts: [start("thanks", "has_item"), start("ask", "flag"), start("hello")], nodes: [{ id: "ask", choices: [{ do: [{ do: "set_flag", ref: "picked" }] }] }, { id: "thanks", choices: [] }, { id: "hello", choices: [] }] }],
+    } as unknown as GameSpec;
+    choicesFirst(spec, () => {});
+    expect(spec.dialogues[0]!.starts.map((s) => s.node)).toEqual(["ask", "thanks", "hello"]);
+    expect(spec.dialogues[0]!.starts[0]!.if).toContainEqual({ test: "flag", ref: "picked", op: "not", n: 0 });
   });
 });
