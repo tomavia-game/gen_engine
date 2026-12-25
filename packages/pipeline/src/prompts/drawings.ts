@@ -1,5 +1,5 @@
 import { ART_FAMILIES, type ArtFamily, type ArtSpec, type GameSpec } from "@gen/spec";
-import { drawingGuide } from "../drawings/guide";
+import { DRAWING_GUIDE } from "@gen/design";
 import type { Subject } from "../drawings/subjects";
 
 const HAND: Record<ArtFamily, string> = {
@@ -13,7 +13,7 @@ export function drawingsSystem(family: ArtFamily): string {
   return `You draw the people, creatures and things of one game as vector parts. They are seen together on one screen, small and moving, by teenagers and adults.
 
 # How a drawing is made
-${drawingGuide()}
+${DRAWING_GUIDE}
 
 # The look of this game: ${ART_FAMILIES[family].label}
 ${ART_FAMILIES[family].desc} ${HAND[family]}
