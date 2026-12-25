@@ -1,4 +1,4 @@
-import { Button, Flag, NO_INPUT, Tile, type EntityView, type InputFrame, type PowerView, type Site, type SiteStep } from "@gen/spec";
+import { Button, Flag, NO_INPUT, SITE_TUNING, Tile, type EntityView, type InputFrame, type PowerView, type Site, type SiteStep } from "@gen/spec";
 import type { Bot } from "../bot";
 import { duelInput } from "./duel";
 import { findLeap, leap } from "./jump";
@@ -17,6 +17,9 @@ export interface SiteTry {
 }
 
 const STEP_SECONDS = 14;
+const HUMAN_STILL = 40;
+const SLIPS = 6;
+const PRESS_LAG = 30;
 const GIVE_UP = 14;
 
 export class SiteRunner {
@@ -31,6 +34,7 @@ export class SiteRunner {
   private from = { x: 0, y: 0 };
   private last = { x: 0, y: 0, t: 0 };
   private stillT = 0;
+  private slips = 0;
   private pauseUntil = -1;
   off = false;
   uses = 0;
@@ -157,8 +161,15 @@ export class SiteRunner {
     return Math.hypot(p.x - this.last.x, p.y - this.last.y) > 1.2 + (this.bot.tick - this.last.t) * 0.6;
   }
 
+  private slip(s: Site, why: string): void {
+    if (++this.slips > SLIPS) return this.again(s, this.tries.get(this.key(s))!, why);
+    this.bot.say(`site ${s.id}: ${why}`);
+    this.relocate(s);
+  }
+
   private again(s: Site, t: SiteTry, why: string): void {
     t.tries++;
+    this.slips = 0;
     t.note = why;
     this.bot.say(`site ${s.id}: ${why}`);
     this.relocate(s);
@@ -185,6 +196,7 @@ export class SiteRunner {
     this.at = this.bot.tick;
     this.seenAway = false;
     this.pressT = -99;
+    this.stillT = 0;
     const p = this.bot.me();
     this.from = { x: p.x, y: p.y };
   }
@@ -224,9 +236,12 @@ export class SiteRunner {
         return this.send({ ...NO_INPUT, moveX: Math.abs(q.x - p.x) < 0.25 ? 0 : Math.max(-1, Math.min(1, (q.x - p.x - p.vx * 0.12) / 0.8)) });
       }
       case "jump_to":
-        return this.hop(s, t, this.stone(q));
+        return this.hop(s, this.stone(q));
       case "want":
-        return this.want(q);
+        if (!this.missed(s)) return this.want(q);
+        this.go(this.i - 1);
+        this.pressT = bot.tick;
+        return;
       case "use":
         if (this.power.power === "recall" && Math.hypot(bot.me().x - this.from.x, bot.me().y - this.from.y) > 1) return this.next();
         if (this.power.ready && bot.tick - this.pressT > 12) return this.press();
@@ -247,7 +262,8 @@ export class SiteRunner {
         const fresh = e?.variant === "door" || this.seenAway;
         if (up !== (q.state === 1)) this.seenAway = true;
         else if (fresh) {
-          this.pauseUntil = bot.tick + Math.round((bot.human ? bot.human.reactionFor(0.6) * 0.7 : 0.08) * 60);
+          const seen = e?.variant === "span" ? SITE_TUNING.warn : 0;
+          this.pauseUntil = bot.tick + Math.round((bot.human ? Math.max(0.1, bot.human.reactionFor(0.6) * 0.7 - seen) : 0.08) * 60);
           return this.next();
         }
         return this.send(NO_INPUT);
@@ -268,18 +284,18 @@ export class SiteRunner {
     return e && e.flags & Flag.Stopped ? { x: e.x, y: e.y - e.h } : q;
   }
 
-  private hop(s: Site, t: SiteTry, q: { x: number; y: number }): void {
+  private hop(s: Site, q: { x: number; y: number }): void {
     const bot = this.bot;
     const p = bot.me();
     if (Math.abs(p.y - q.y) < 0.15 && Math.abs(p.x - q.x) < 0.9) return this.next();
     if (!(p.flags & Flag.Grounded)) return this.send(NO_INPUT);
     const l = findLeap(bot, q.x, q.y, this.extra());
     if (!l) {
-      if (bot.tick - this.at > 90) return this.again(s, t, `no leap to ${q.x.toFixed(1)},${q.y.toFixed(1)}`);
+      if (bot.tick - this.at > 90) return this.slip(s, `no leap to ${q.x.toFixed(1)},${q.y.toFixed(1)}`);
       return this.walk(q.x, p.y, 1);
     }
     if (leap(bot, l, q.x, q.y, this.extra())) return this.next();
-    if (bot.me().y > q.y + 0.5) this.again(s, t, "missed a leap");
+    if (bot.me().y > q.y + 0.5) this.slip(s, "missed a leap");
   }
 
   private thing(x: number, y: number, variant: string): EntityView | undefined {
@@ -320,6 +336,16 @@ export class SiteRunner {
     return !this.bot.side || (this.bot.me().flags & Flag.Grounded) !== 0;
   }
 
+  private missed(s: Site): boolean {
+    const w = s.plan[this.i - 1];
+    if (w?.do !== "wait" || this.power.power !== "time_stop") return false;
+    const e = this.thing(w.x, w.y, "span") ?? this.thing(w.x, w.y, "door");
+    if (!e || e.anim === "on" || e.anim === "tell" || e.anim === "closed") return false;
+    if (this.power.state === this.rest) return this.bot.tick >= this.pressT + PRESS_LAG;
+    this.press();
+    return true;
+  }
+
   private want(q: SiteStep): void {
     const v = this.power;
     const lasts = v.use !== "beat" || (v.beatIn ?? 0) >= Math.min((q.seconds ?? 0.6) + (this.bot.human ? 0.25 : 0), (v.beatEvery ?? 9) - 0.15);
@@ -332,7 +358,7 @@ export class SiteRunner {
     const v = this.power;
     switch (v.use) {
       case "tap":
-        if ((v.ready || state === this.rest) && this.bot.tick - this.pressT > 14) return this.press();
+        if ((v.ready || state === this.rest) && this.bot.tick - this.pressT > (this.bot.human ? PRESS_LAG : 14)) return this.press();
         break;
       case "hold":
         this.hold = state !== this.rest;
@@ -375,7 +401,7 @@ export class SiteRunner {
       return this.send({ ...NO_INPUT, moveX: (dx / (d || 1)) * k, moveY: (dy / (d || 1)) * k });
     }
     const moveX = Math.abs(dx) < r * 0.7 ? 0 : Math.sign(dx) * Math.min(1, Math.max(0.35, Math.abs(dx) / 0.9));
-    const stuck = this.stillT > 3 && moveX !== 0;
+    const stuck = this.stillT > (bot.human ? HUMAN_STILL : 3) && moveX !== 0;
     const rising = !(p.flags & Flag.Grounded) && (bot.held & Button.Jump) !== 0;
     this.send({ ...NO_INPUT, moveX, buttons: stuck || rising ? Button.Jump : 0 });
   }

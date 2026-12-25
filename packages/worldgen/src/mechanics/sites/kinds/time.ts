@@ -60,9 +60,9 @@ export const TIME_KINDS: Kind[] = [
   {
     id: "two_spans", power: "time_stop", views: ["side", "top"], uses: ["tap", "hold"],
     build(e) {
-      const on = 0.6;
+      const on = 0.7;
       const w = Math.ceil(e.fastest * on + e.lowGap * (e.view === "side" ? 1.5 : 1));
-      if (w > 14 || (w + 1.5) / e.run + 0.4 > e.away * 0.9 + 0.2) return null;
+      if (w > 18 || (w + 1.5) / e.run + 0.4 > e.away * 0.9 + 0.2) return null;
       const c = new Cut(e, this.id);
       c.start();
       for (let k = 0; k < 2; k++) {

@@ -5,7 +5,7 @@ import type { Task } from "../types";
 import type { SiteTry } from "./run";
 
 const STEP_SECONDS = 14;
-const LAST_SECONDS = 25;
+const LAST_SECONDS = 16;
 const REGROW = 9;
 const STREAM = 40;
 const GIVE_UP = 8;

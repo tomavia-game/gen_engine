@@ -12,6 +12,7 @@ Proves a game spec sound before it ships. `verify(spec, options)` runs named sta
 | `checklist` | The design brief's requirement checklist. "No fighting" passes only when nothing in the game is a fight (`peace.ts`) |
 | `world` | Builds the world per seed and counts the real copies of every item against gates, stages and prices (`dynamic/count.ts`) |
 | `playtest` | A goal-directed bot plays the whole game with the real sim on a freshly built world |
+| `signature` | For a game with a signature power: the places passed with it, its finale, and that each of those places is shut without it |
 | `inject` | Boss phases, gates and quest stages checked from injected situations, on a time budget. What the budget leaves unrun is reported, never a verdict |
 | `choices` | Plays every option of a deciding choice and requires at least two distinct outcomes |
 | `balance` | Measures damage with the mid-skill bot, derives the balance multipliers and confirms them with a replay |
@@ -47,6 +48,14 @@ The dynamic stages are skipped with `staticOnly`. A stage that throws becomes a 
 - **A check that says "impossible" about a game the bot finished is wrong** until proven otherwise. The item count (`dynamic/count.ts`) runs on regional games and on open worlds, where it accepts missions.
 - **Seeded, no clock.** The same game and seed give the same verdict. Budgets are the only wall-clock reads, and the report says what a budget left unrun.
 - Vitest's module transform slows the bots several fold, so the acceptance tests run their script in a child process.
+
+## The signature power
+
+- `src/signature.ts` repairs a signature whose use, limit, price, twist or second power does not fit (`signature.misfit`, `signature.region`).
+- `dynamic/sites/run.ts` (`SiteRunner`) plays a site's `plan` when the bot walks into one and gives the route back afterwards. It keeps count of tries, and the test player plays the same plan at its own reaction speed.
+- `dynamic/sites/without.ts` plays every required site with the power switched off and every ability the game can give: once by the plan and once by running, jumping and dashing at the goal. A site that opens is `signature.bypass`.
+- The `signature` stage fills `VerifyReport.signature` and fails a won game below `SIGNATURE_FLOOR` (`signature.floor`) or without its finale (`signature.finale`). `signature.hard` is a warning: the test player needed many tries.
+- `src/dynamic/fixtures/powers/` holds three small games written for this. `sites.test.ts` wins each one and shows that it cannot be won with the power off.
 
 ## Open worlds
 

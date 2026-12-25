@@ -27,7 +27,12 @@ function sources(area: Area, frame: Frame, at: number, s: Stamp, id: string): vo
   }
 }
 
-export function layStamp(area: Area, frame: Frame, at: number, id: string, s: Stamp, e: Pick<SiteEnv, "role" | "twist">): Site {
+const turnOf = (spec: GameSpec, substance: SubstanceId): 1 | 2 => {
+  const s = spec.signature!;
+  return s.power === "pour" && s.substance !== substance ? 2 : 1;
+};
+
+function layStamp(area: Area, frame: Frame, at: number, id: string, s: Stamp, e: Pick<SiteEnv, "role" | "twist">, spec: GameSpec): Site {
   const stuff = (area.stuff ??= new Array<number>(area.w * area.h).fill(Stuff.None));
   const solved = new Map(s.after);
   const cells: SiteCell[] = [];
@@ -59,7 +64,7 @@ export function layStamp(area: Area, frame: Frame, at: number, id: string, s: St
   const site: Site = {
     id, kind: s.kind, power: "pour", substance: s.substance, role: e.role, required: e.role !== "bonus",
     rect: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, entry: point(s.entry), goal: point(s.goal),
-    plan: s.plan.map((q) => ({ ...q, ...point(q) })), cells, spawns: [] as Spawn[],
+    plan: s.plan.map((q) => ({ ...q, ...point(q), ...(q.do === "aim_use" ? { state: turnOf(spec, q.state === 2 ? s.second! : s.substance) } : {}) })), cells, spawns: [] as Spawn[],
   };
   (area.sites ??= []).push(site);
   if (e.twist === "borrowed") sources(area, frame, at, s, id);
@@ -81,7 +86,7 @@ export function pieceOfStamp(spec: GameSpec, s: Stamp, e: Pick<SiteEnv, "role" |
       }
       return round2(t);
     },
-    place: (area, frame, at, id) => layStamp(area, frame, at, id, s, e),
+    place: (area, frame, at, id) => layStamp(area, frame, at, id, s, e, spec),
   };
 }
 
