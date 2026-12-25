@@ -40,7 +40,7 @@ export function isFleshVocab(table: Table, id: string): boolean {
   return FLESH.get(table)?.includes(id) ?? false;
 }
 
-export const DISABLED_ELSEWHERE: readonly string[] = ["neon", "tally", "regard", "scarred", "power_used", "regard_reached", "scar"];
+export const DISABLED_ELSEWHERE: readonly string[] = ["neon", "tally", "power_used"];
 
 const EXTRA = new Map<Table, readonly string[]>(OPEN_ADDITIONS);
 for (const t of OPEN_TABLES) EXTRA.set(t, ids(t).filter((id) => !isFleshVocab(t, id)));
@@ -58,14 +58,13 @@ export function openIds(table: Table, view?: View): string[] {
 export function openAvailable<T extends Table>(table: T, view?: View): (keyof T & string)[] {
   const extra = new Set(openIds(table, view));
   const on = new Set<string>(available(table, view));
-  return (Object.keys(table) as (keyof T & string)[]).filter((k) => on.has(k) || extra.has(k));
+  return (Object.keys(table) as (keyof T & string)[]).filter((k) => (on.has(k) || extra.has(k)) && !table[k]!.reserve);
 }
 
 export function regionalAvailable<T extends Table>(table: T, view?: View): (keyof T & string)[] {
   const extra = EXTRA.get(table);
   const flesh = FLESH.get(table);
-  if (!extra && !flesh) return available(table, view);
-  return available(table, view).filter((k) => !extra?.includes(k) && !flesh?.includes(k));
+  return available(table, view).filter((k) => !extra?.includes(k) && !flesh?.includes(k) && !table[k]!.reserve);
 }
 
 export function vocabFor<T extends Table>(table: T, view: View | undefined, open: boolean): (keyof T & string)[] {

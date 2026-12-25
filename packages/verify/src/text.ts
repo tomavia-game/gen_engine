@@ -42,6 +42,7 @@ export function collectText(spec: GameSpec): TextString[] {
     t(`${p}.name`, n.name, 40, true); t(`${p}.role`, n.role, 60, true); look(`${p}.look`, n.look);
     t(`${p}.bible.personality`, n.bible.personality, 200, true); t(`${p}.bible.voice`, n.bible.voice, 200, true); t(`${p}.bible.wants`, n.bible.wants, 200, true);
     (n.barks ?? []).forEach((b, j) => t(`${p}.barks[${j}].text`, b.text, 100));
+    (n.memory?.lines ?? []).forEach((l, j) => t(`${p}.memory.lines[${j}].text`, l.text, 160, true));
   });
   spec.items.forEach((it, i) => { t(`items[${i}].name`, it.name, 40, true); t(`items[${i}].desc`, it.desc, 140); look(`items[${i}].look`, it.look); });
   spec.upgrades.forEach((u, i) => { t(`upgrades[${i}].name`, u.name, 40, true); t(`upgrades[${i}].desc`, u.desc, 120, true); });
@@ -54,6 +55,7 @@ export function collectText(spec: GameSpec): TextString[] {
     t(`regions[${i}].name`, r.name, 40, true); t(`regions[${i}].intro`, r.intro, 80);
     r.landmarks.forEach((l, li) => { t(`regions[${i}].landmarks[${li}].name`, l.name, 40, true); t(`regions[${i}].landmarks[${li}].tags`, l.tags, 120, true); });
   });
+  spec.scars?.forEach((s, i) => t(`scars[${i}].text`, s.text, 100));
   spec.quests.forEach((q, i) => {
     t(`quests[${i}].title`, q.title, 50, true); t(`quests[${i}].desc`, q.desc, 200);
     q.stages.forEach((s, si) => t(`quests[${i}].stages[${si}].text`, s.text, 80, true));

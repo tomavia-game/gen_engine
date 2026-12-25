@@ -1,4 +1,4 @@
-import { splitSentences, type BuiltWorld, type GameSpec, type Item } from "@gen/spec";
+import { holdOf, splitSentences, type BuiltWorld, type GameSpec, type Item } from "@gen/spec";
 import { nameForms } from "./promises";
 import { namesPhrase, readableText, startsWithVerb } from "./text";
 import { forEachActionList } from "./view";
@@ -426,6 +426,7 @@ const GUARD_ORDER = /^(?:guard|protect|defend|keep)\b/i;
 function undefended(spec: Spec): { id: string; name: string }[] {
   const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
   if (spec.objects.some((o) => o.type === "pylon" && defended.has(o.id))) return [];
+  if (holdOf(spec)) return [];
   const byRule = new Set(spec.rules.filter((r) => r.do.some((a) => a.do === "lose")).map((r) => r.ref));
   const bosses = JSON.stringify(spec.bosses);
   const staged = new Set(spec.quests.flatMap((q) => q.stages.map((s) => s.objective.ref)));

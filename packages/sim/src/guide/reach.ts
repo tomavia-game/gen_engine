@@ -29,7 +29,7 @@ function openTiles(g: Game, area: string, doors: Int32Array, later: boolean): (c
 function flooded(g: Game, area: string, doors: Int32Array, from: Vec2, later: boolean): Uint8Array | null {
   const a = g.world.areas[area]!;
   const slot = `${area}|${later}`;
-  const key = [Object.keys(g.d.areas[area]?.tiles ?? {}).length, playerBreaks(g, "tiles"), g.has("swim"), g.has("dash")].join("|");
+  const key = [Object.keys(g.d.areas[area]?.tiles ?? {}).length, playerBreaks(g, "tiles"), g.has("swim"), g.has("dash"), g.d.state.scars?.length ?? 0].join("|");
   const free = openTiles(g, area, doors, later);
   let start = -1;
   const x0 = Math.floor(from.x);

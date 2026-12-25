@@ -2,7 +2,7 @@ import { Button, Flag, NO_INPUT, SITE_TUNING, Tile, type EntityView, type InputF
 import type { Bot } from "../bot";
 import { duelInput } from "./duel";
 import { findLeap, leap } from "./jump";
-import { around } from "./path";
+import { around, clearLine } from "./path";
 
 export type SitePlayer = (bot: Bot, site: Site) => boolean;
 
@@ -16,6 +16,7 @@ export interface SiteTry {
   role: string;
   region: string;
   passed: boolean;
+  behind: boolean;
   tries: number;
   seconds: number;
   note: string;
@@ -26,6 +27,7 @@ const HUMAN_STILL = 40;
 const SLIPS = 6;
 const PRESS_LAG = 30;
 const GIVE_UP = 14;
+const OVERRUN = 0.5;
 
 export class SiteRunner {
   readonly tries = new Map<string, SiteTry>();
@@ -75,7 +77,7 @@ export class SiteRunner {
       return this.onward();
     }
     const key = this.key(s);
-    const t = this.tries.get(key) ?? { id: s.id, kind: s.kind, role: s.role, region: bot.know.regionOf(bot.state.areaId), passed: false, tries: 1, seconds: 0, note: "" };
+    const t = this.tries.get(key) ?? { id: s.id, kind: s.kind, role: s.role, region: bot.know.regionOf(bot.state.areaId), passed: false, behind: this.behind(s), tries: 1, seconds: 0, note: "" };
     this.tries.set(key, t);
     if (this.site !== s) {
       this.site = s;
@@ -100,6 +102,11 @@ export class SiteRunner {
     t.seconds += (bot.tick - before) / 60;
     this.remember();
     return true;
+  }
+
+  private behind(s: Site): boolean {
+    const p = this.bot.me();
+    return Math.hypot(p.x - s.goal.x, p.y - s.goal.y) < Math.hypot(p.x - s.entry!.x, p.y - s.entry!.y);
   }
 
   settle(): void {
@@ -173,13 +180,19 @@ export class SiteRunner {
     const p = this.bot.me();
     const lever = s.plan.findIndex((q) => q.do === "act" || q.do === "use");
     const pulled = lever >= 0 && s.plan[lever]!.do === "act" && this.thing(s.plan[lever]!.x, s.plan[lever]!.y, "switch")?.anim === "on";
-    let best = 0;
+    let best = -1;
     let bd = 1.7;
+    const skip = (q: SiteStep, i: number) => q.do === "use" || q.do === "wait" || (lever >= 0 && !pulled && i > lever) || (pulled && i < lever);
     s.plan.forEach((q, i) => {
-      if (q.do === "use" || q.do === "wait" || (lever >= 0 && !pulled && i > lever) || (pulled && i < lever)) return;
+      if (skip(q, i)) return;
       const d = Math.hypot(q.x - p.x, q.y - p.y);
       if (d <= bd) (best = i), (bd = Math.max(0.6, d));
     });
+    if (best < 0 && !this.bot.side) s.plan.forEach((q, i) => {
+      const d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (q.do === "go" && !skip(q, i) && (best < 0 || d < bd) && clearLine(p, q, (x, y) => this.firm(s, x, y))) (best = i), (bd = d);
+    });
+    best = Math.max(0, best);
     while (best > 0 && s.plan[best]!.do !== "go" && s.plan[best]!.do !== "jump_to") best--;
     this.go(best);
     this.last = { x: p.x, y: p.y, t: this.bot.tick };
@@ -346,7 +359,13 @@ export class SiteRunner {
     const lasts = v.use !== "beat" || (v.beatIn ?? 0) >= Math.min((q.seconds ?? 0.6) + (this.bot.human ? 0.25 : 0), (v.beatEvery ?? 9) - 0.15);
     if (v.state === q.state && lasts && this.landed()) return this.next();
     if (v.state === q.state && v.use !== "beat") return this.send(NO_INPUT);
+    if (this.overran(q)) return this.walk(q.x, q.y, 0.2);
     this.turnTo(q.state!);
+  }
+
+  private overran(q: SiteStep): boolean {
+    const p = this.bot.me();
+    return !!this.bot.human && !this.bot.side && Math.hypot(q.x - p.x, q.y - p.y) > OVERRUN;
   }
 
   private turnTo(state: number): void {

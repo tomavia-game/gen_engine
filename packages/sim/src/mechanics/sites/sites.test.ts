@@ -67,6 +67,16 @@ describe("a site in the way", () => {
     expect(g.player.x).toBeLessThan(5);
   });
 
+  it("opens from behind for a player who walks along the wall", () => {
+    const w = world({ view: "top", map: HALL });
+    w.areas[w.startArea]!.sites = [site({ power: "world_swap", rect: { x: 4, y: 1, w: 22, h: 6 }, entry: { x: 24.5, y: 4.6 }, goal: { x: 6.5, y: 4.6 }, cells: cells(W, 12, 13, [1, 2, 3, 4, 5, 6], 1) })];
+    const g = game(bareSpec("top", (q) => { q.signature = signed({ power: "world_swap" }).signature; }), w);
+    run(g, 240, { moveX: 1 });
+    expect(Math.abs(g.player.y - 4.6)).toBeGreaterThan(SITE_TUNING.goalReach);
+    expect(g.player.x).toBeGreaterThan(14);
+    expect(passed(g)).toEqual([`${g.area.id}/s1`]);
+  });
+
   it("is where it was after a save, half way through", () => {
     const s = signed({ power: "world_swap" });
     const a = game(s, wall());

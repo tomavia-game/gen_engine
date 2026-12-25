@@ -23,12 +23,13 @@ export interface PlayOptions {
   maxBossAttempts?: number;
   human?: import("./human/human").Human;
   deadline?: number;
+  style?: import("./shape").ShapeStyle;
 }
 
 export function playthrough(spec: GameSpec, world: BuiltWorld, o: PlayOptions): { bot: Bot; run: PlaytestRun } {
   const sim = createSim({ spec, world, seed: o.seed, balance: o.balance });
   const tally = regionTally(sim);
-  const bot = new Bot(sim, spec, { onEvents: tally.take, seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human, ...(o.deadline !== undefined ? { deadline: o.deadline } : {}) });
+  const bot = new Bot(sim, spec, { onEvents: tally.take, seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human, style: o.style, ...(o.deadline !== undefined ? { deadline: o.deadline } : {}) });
   const run = bot.run();
   tally.attach(run.regions);
   return { bot, run };

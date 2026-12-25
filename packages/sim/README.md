@@ -28,4 +28,5 @@ pnpm --filter @gen/sim perf
 - **Every enemy and boss attack** goes through `startTell` and `endTell`.
 - **Engine sentences** use only spec names and world positions, never a spec id.
 - **A rule every game reads** ships switched on only when no stored game loses a playtest; otherwise it goes behind the next simulation version ([docs/SPEC.md](../../docs/SPEC.md#versions)). Words the test player reads count as play (`packages/verify/README.md`).
+- **People who remember** (`npc.memory`, `src/regard/`) and **places that change for good** (`spec.scars`, `src/scars/`) plug in through `src/mechanics/systems.ts`. A person the main story needs always does their part, however they feel, and never leaves. Once a place has changed, `game.world` is a copy that holds the changed area: read the area from `sim.world`, never from the world the game was built with.
 - **Open-world systems** plug in through `src/open/systems.ts` and never edit the kernel.

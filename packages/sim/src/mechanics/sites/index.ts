@@ -19,6 +19,18 @@ const at = (g: Game, q: { x: number; y: number }, r: number): boolean => {
   return Math.abs(p.x - q.x) <= r && Math.abs(p.y - q.y) <= (g.side ? 1.7 : r);
 };
 
+function crossed(g: Game, s: Site): boolean {
+  const p = g.player;
+  if (!g.side) {
+    const down = Math.abs(s.goal.y - s.entry!.y) >= Math.abs(s.goal.x - s.entry!.x);
+    const [along, across] = down ? [p.y - s.goal.y, p.x - s.goal.x] : [p.x - s.goal.x, p.y - s.goal.y];
+    return Math.abs(along) <= SITE_TUNING.goalReach && Math.abs(across) <= SITE_TUNING.goalAcross;
+  }
+  if (!at(g, s.goal, SITE_TUNING.goalReach)) return false;
+  const beyond = (p.x - s.goal.x) * Math.sign(s.goal.x - s.entry!.x) > 0;
+  return p.grounded || beyond || !sitesData(g).entered.includes(siteKey(g.area, s));
+}
+
 const inside = (g: Game, r: { x: number; y: number; w: number; h: number }): boolean => {
   const p = g.player;
   const y = g.side ? p.y - p.h / 2 : p.y;
@@ -59,7 +71,7 @@ function watch(g: Game): void {
     if (d.entered.includes(key) && !foesOf(g, s).length) return solve(g, s);
     return;
   }
-  if (at(g, s.goal, SITE_TUNING.goalReach) && (!g.side || g.player.grounded || !d.entered.includes(key))) return solve(g, s);
+  if (crossed(g, s)) return solve(g, s);
   trapped(g, s);
 }
 

@@ -14,7 +14,12 @@ export interface Reach {
 
 const BODY_H = 2;
 
-export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: number; y: number }): Reach {
+export interface ArcMemo {
+  known: Map<number, boolean>;
+  edits: readonly { x: number; y: number }[];
+}
+
+export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: number; y: number }, memo?: ArcMemo): Reach {
   const { w, h } = area;
   const swim = st.abilities.has("swim");
   const pound = st.abilities.has("ground_pound");
@@ -132,6 +137,16 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
   };
 
   const tryArc = (ax: number, ay: number, bx: number, by: number): boolean => {
+    if (!memo) return clearArc(ax, ay, bx, by);
+    const x0 = Math.min(ax, bx) - 1, x1 = Math.max(ax, bx) + 1, y0 = Math.min(ay, by) - maxUp - 4, y1 = Math.max(ay, by) + 1;
+    for (const e of memo.edits) if (e.x >= x0 && e.x <= x1 && e.y >= y0 && e.y <= y1) return clearArc(ax, ay, bx, by);
+    const key = (ay * w + ax) * w * h + by * w + bx;
+    let ok = memo.known.get(key);
+    if (ok === undefined) memo.known.set(key, (ok = clearArc(ax, ay, bx, by)));
+    return ok;
+  };
+
+  const clearArc = (ax: number, ay: number, bx: number, by: number): boolean => {
     const dir = bx >= ax ? 1 : -1;
     const dx = Math.abs(bx - ax);
     const rise = ay - by;

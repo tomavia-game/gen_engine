@@ -11,7 +11,7 @@ const requiredSites = (world: BuiltWorld): { area: string; site: Site }[] =>
 
 export function proofOf(spec: GameSpec, world: BuiltWorld, runner: SiteRunner, seed: number): { proof: SignatureProof; open: string[] } {
   const all = requiredSites(world);
-  const passed = [...runner.tries.values()].filter((t) => t.passed);
+  const passed = [...runner.tries.values()].filter((t) => t.passed && !t.behind);
   const finale = all.filter((x) => x.site.role === "finale");
   const open = all.filter((x) => passableWithout(spec, world, x.area, x.site, seed)).map((x) => `${x.site.kind} (${x.site.id})`);
   const proof: SignatureProof = {

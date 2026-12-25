@@ -20,6 +20,9 @@ export const ITEM_SOURCES: ItemSource[] = [];
 export type QuestStarter = (p: Planner, quest: string) => Plan | null;
 export const QUEST_STARTERS: QuestStarter[] = [];
 
+export type FlagGuide = (p: Planner, flag: string) => Plan | null | undefined;
+export const FLAG_GUIDES: FlagGuide[] = [];
+
 export type RouteGuide = (p: Planner, spot: Spot) => Plan | null | undefined;
 export const ROUTE_GUIDES: RouteGuide[] = [];
 

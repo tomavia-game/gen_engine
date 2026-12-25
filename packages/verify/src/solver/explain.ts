@@ -301,12 +301,14 @@ export class Explainer {
       case "recipe": return this.recipe(s.recipe);
       case "block": return this.mine(s.block);
       case "reward": return this.quest(s.quest);
+      case "gift": return this.npc(s.npc) ?? { steps: [`${s.npc} gives it only to a player they are loyal to, and nothing raises their regard that far`], cycle: false };
     }
   }
 
   home(h: ActionHome | { type: "object"; object: string } | { type: "behavior" } | { type: "next"; quest: string } | { type: "auto" } | { type: "mission"; quest: string }): Why | null {
     switch (h.type) {
       case "rule": return this.rule(h.rule);
+      case "shape": return { steps: [`the ${this.m.spec.shape?.kind ?? ""} shape never gets that far in any order of play`], cycle: false };
       case "dialogue": {
         const owners = this.m.spec.npcs.filter((n) => n.dialogue === h.dialogue).map((n) => n.id);
         const viaAction = this.m.spec.rules.some((r) => r.do.some((a) => a.do === "start_dialogue" && a.ref === h.dialogue));
@@ -479,6 +481,7 @@ export function describeSource(s: Source): string {
     case "recipe": return `recipe ${s.recipe}`;
     case "block": return `mining ${s.block}`;
     case "reward": return `mission ${s.quest}'s reward`;
+    case "gift": return `${s.npc}'s gift`;
   }
 }
 

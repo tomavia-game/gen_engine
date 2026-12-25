@@ -125,7 +125,7 @@ export function updateRooms(g: Game): void {
     if (e.kind === "enemy" || e.kind === "boss") e.room = g.roomOf(e.x, g.side ? e.y - e.h / 2 : e.y);
     const near = Math.abs(e.x - p.x) < FEEL.activeRangeX && Math.abs(e.y - p.y) < FEEL.activeRangeY;
     if (e.kind === "boss" && d.bossId === e.id) e.active = true;
-    else if (e.ai.boss) e.active = true;
+    else if (e.ai.boss || e.ai.always) e.active = true;
     else if (e.kind === "object" && e.obj?.always) e.active = true;
     else e.active = locked ? e.room === roomId || (e.room === "" && near) : near || (e.room !== "" && e.room === roomId);
     if (!e.active && g.spec.open) e.active = openActive(g, e);

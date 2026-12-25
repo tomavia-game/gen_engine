@@ -23,6 +23,7 @@ import { checkUnneededAbilities } from "./unneeded";
 import { checkShieldElsewhere } from "./shield";
 import { checkRules } from "./rules";
 import { checkPlainTextRules, checkTextRules } from "./text";
+import { checkPeople, checkScarsUsed } from "./people";
 import { checkPromises } from "./promises";
 import { checkProgress } from "./progress";
 import { checkWinLose } from "./winlose";
@@ -30,6 +31,7 @@ import { evaluateChecklist } from "./checklist";
 import { checkContentLimits, checkOpen, checkOpenProgress } from "./open";
 import { fixDifficultySteps } from "./ramp";
 import { checkVisualStates } from "./visuals/check";
+import { checkShape, fixShape } from "./shape/check";
 
 export interface Pass {
   name: string;
@@ -46,6 +48,7 @@ export const FIX_PASSES: Pass[] = [
   { name: "ramp", run: fixDifficultySteps },
   { name: "wave_text", run: fixWaveText },
   { name: "signature", run: fixSignature },
+  { name: "shape", run: fixShape },
   { name: "cleanup", run: cleanupEmpty },
 ];
 
@@ -72,9 +75,12 @@ export const CHECK_PASSES: Pass[] = [
   { name: "signature", run: checkSignature },
   { name: "waves", run: checkWaves },
   { name: "rules", run: checkRules },
+  { name: "people", run: checkPeople },
+  { name: "scars", run: checkScarsUsed },
   { name: "open", run: checkOpen },
   { name: "fairness", run: checkFairness },
   { name: "winlose", run: checkWinLose },
+  { name: "shape", run: checkShape },
   { name: "progress", run: checkProgress },
   { name: "open_progress", run: checkOpenProgress },
   { name: "checklist", run: checklistIssues },

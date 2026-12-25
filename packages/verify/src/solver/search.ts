@@ -1,4 +1,5 @@
 import type { Action, Cond, Gate, Objective, Recipe } from "@gen/spec";
+import { shapeBranches, shapeEager } from "./shape";
 import { INF, type Model } from "./model";
 import { GIVING_OBJECTS } from "../supply";
 import { isFactRule } from "../facts";
@@ -6,6 +7,7 @@ import { isReadRule } from "../reading";
 import { S } from "./state";
 import { repPoints, rewardMoney, type OpenModel } from "../open/model";
 import { discoverMet } from "../open/explore";
+import { feels, giftReady, helpWorth, minded, moveFeeling, peopleModel, refuses, type People } from "./people";
 
 export const CAP = 99;
 const MAX_DEPTH = 40;
@@ -48,7 +50,7 @@ export interface SearchResult {
 
 type Trigger = { on: string; ref?: string; n?: number; region?: string };
 
-const ANY_REF = new Set(["enemy_defeated", "property_bought", "job_done", "tamed", "discovered"]);
+const ANY_REF = new Set(["enemy_defeated", "property_bought", "job_done", "tamed", "discovered", "scarred", "regard_reached"]);
 
 const STAGE_TRIGGERS: Partial<Record<Objective["type"], string>> = { buy: "property_bought", job: "job_done", tame: "tamed", discover: "discovered" };
 
@@ -74,6 +76,7 @@ export class Engine {
     teachEarly: new Set(), tools: new Map(), vehicleKinds: new Set(), rep: new Map(), recipes: new Set(), mines: new Set(),
   };
   private readonly o?: OpenModel;
+  private readonly people: People | null;
   private readonly countedItems = new Set<string>();
   private readonly currency: string;
   private readonly regionFoes = new Map<string, string[]>();
@@ -92,6 +95,7 @@ export class Engine {
     spec.rules.forEach((r) => conds(r.if));
     for (const g of m.gates.values()) if (g.gate.kind === "items") this.countedItems.add(g.gate.ref);
     this.currency = spec.progression.currency;
+    this.people = peopleModel(spec);
     this.objectsById = new Map(m.objects.map((o) => [o.value.id, o]));
     for (const r of spec.regions) this.regionFoes.set(r.id, r.enemies.map((e) => e.enemy));
     this.o = m.open;
@@ -222,6 +226,8 @@ export class Engine {
       }
       case "has_ability": return c.op === "not" ? !s.abilities.has(c.ref) : s.abilities.has(c.ref);
       case "hp_pct": case "chance": return true;
+      case "scarred": return c.op === "not" ? !s.scars.has(c.ref) : s.scars.has(c.ref);
+      case "regard": return compare(feels(s, c.ref), c.op, c.n);
       case "rep": return compare(this.repOf(s, c.ref), c.op, c.n);
       case "knows_recipe": { const known = this.known(s, c.ref); return c.op === "not" ? !known : known; }
       case "in_vehicle": return c.op === "not" || (c.ref ? this.vehicleMatches(s, c.ref) : this.vehicleIds(s).size > 0);
@@ -242,14 +248,16 @@ export class Engine {
       const r = this.m.rules[i]!;
       if (isFactRule(this.m.spec, r) || isReadRule(this.m.spec, r)) continue;
       if (ANY_REF.has(t.on) ? r.ref && r.ref !== t.ref : r.ref !== (t.ref ?? r.ref)) continue;
+      if (t.on === "regard_reached" && r.n !== t.n) continue;
       if ((t.on === "boss_phase" || t.on === "quest_stage" || t.on === "wave_cleared" || t.on === "act_began") && r.n && r.n !== t.n) continue;
       states = states.flatMap((x) => {
         if (this.terminal(x)) return [x];
         if (r.once && x.fired.has(r.id)) return [x];
         if (!this.conds(r.if, x, t.region)) return [x];
+        const other = r.if.some(counted) ? [x.clone()] : [];
         if (r.once) x.fired.add(r.id);
         this.union.rules.add(i);
-        return this.run(x, r.do, t.region);
+        return [...this.run(x, r.do, t.region), ...other];
       });
     }
     this.depth--;
@@ -309,6 +317,7 @@ export class Engine {
     }
     return states.flatMap((x) => this.run(x, q.rewards))
       .flatMap((x) => (q.mission && this.o ? this.missionRewards(x, qid) : [x]))
+      .flatMap((x) => this.questHelped(x, qid))
       .flatMap((x) => this.fire(x, { on: "quest_done", ref: qid }))
       .flatMap((x) => (q.mission?.act ? this.actBegan(x) : [x]))
       .flatMap((x) => (q.next ? this.startQuest(x, q.next) : [x]));
@@ -364,10 +373,46 @@ export class Engine {
         if (a.text && this.m.ix.enemies.has(a.text)) s.spawned.add(a.text);
         return [s];
       case "unlock_recipe": if (this.o?.recipes.has(a.ref)) s.recipes.add(a.ref); return [s];
+      case "scar":
+        if (s.scars.has(a.ref) || !this.m.spec.scars?.some((x) => x.id === a.ref)) return [s];
+        s.scars.add(a.ref);
+        return this.fire(s, { on: "scarred", ref: a.ref });
+      case "regard": return this.feel(s, a.ref, a.n);
       case "win": return this.settleStages(s).map((x) => { x.won = this.winCondition(x) ? 1 : 2; return x; });
       case "lose": s.lost = true; return [s];
       default: void region; return [s];
     }
+  }
+
+  private feel(s: S, npc: string, by: number): S[] {
+    if (!this.people?.tracked.has(npc)) return [s];
+    let states = [s];
+    for (const n of moveFeeling(s, npc, by)) states = states.flatMap((x) => this.fire(x, { on: "regard_reached", ref: npc, n }));
+    return states;
+  }
+
+  private helped(s: S, npc: string, times = 1): S[] {
+    return times && this.people && minded(this.people, npc, "help") ? this.feel(s, npc, helpWorth * times) : [s];
+  }
+
+  private questHelped(s: S, qid: string): S[] {
+    const who = this.people?.givers.get(qid);
+    const brought = !!who && this.m.ix.quests.get(qid)!.stages.some((x) => x.objective.type === "deliver" && x.objective.to === who);
+    return who && !brought ? this.helped(s, who) : [s];
+  }
+
+  private gift(s: S, npc: string): S[] {
+    const ref = this.people ? giftReady(this.people, s, npc) : "";
+    if (!ref) return [s];
+    s.used.add(`gift:${npc}`);
+    if (this.m.ix.items.has(ref)) return this.give(s, ref, 1);
+    const g = this.m.objectGate.get(ref);
+    if (g) s.opened.add(g);
+    return [s];
+  }
+
+  private turnedAway(s: S, npc: string): boolean {
+    return !!this.people && refuses(this.people, s, npc, this.m.spec);
   }
 
   private runConvo(s: S, actions: Action[], at: Map<string, number>): S[] {
@@ -411,8 +456,10 @@ export class Engine {
     const d = this.m.ix.dialogues.get(id);
     if (!d || this.depth > MAX_DEPTH) return [s];
     const at = opened ?? new Map([...s.quests].filter(([q, k]) => k < (this.m.ix.quests.get(q)?.stages.length ?? 0)));
-    const start = d.starts.find((st) => this.conds(st.if, s));
-    if (!start) return [s];
+    const holding = d.starts.filter((st) => this.conds(st.if, s));
+    const sure = holding.findIndex((st) => !st.if.some(counted));
+    const starts = sure < 0 ? holding : holding.slice(0, sure + 1);
+    if (!starts.length) return [s];
     const nodes = new Map(d.nodes.map((x) => [x.id, x] as const));
     const end = (x: S) => this.fire(x, { on: "dialogue_ended", ref: id });
     this.depth++;
@@ -431,7 +478,7 @@ export class Engine {
         });
       });
     };
-    const out = walk(s, start.node, new Set());
+    const out = starts.flatMap((st, i) => walk(i === starts.length - 1 ? s : s.clone(), st.node, new Set()));
     this.depth--;
     return out;
   }
@@ -757,6 +804,8 @@ export class Engine {
 
     for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P, q)) return (x) => this.completeStage(x, q);
     if (this.o) { const step = this.eagerOpen(s); if (step) return step; }
+    const told = shapeEager(this, s);
+    if (told) return told;
 
     for (const c of m.conns) {
       if (s.regions.has(c.to) || !m.ix.regions.has(c.to) || !this.at(P, c.from, c.pos)) continue;
@@ -796,7 +845,7 @@ export class Engine {
       }
     }
     for (const n of m.npcs) {
-      if (!n.value.shop.length || !this.at(P, n.region, n.pos)) continue;
+      if (!n.value.shop.length || !this.at(P, n.region, n.pos) || this.turnedAway(s, n.value.id)) continue;
       const rich = !!this.currency && s.count(this.currency) >= INF / 2;
       for (const e of n.value.shop) {
         if (!m.ix.items.has(e.item) || s.count(e.item) >= INF / 2) continue;
@@ -864,6 +913,8 @@ export class Engine {
     for (const n of m.npcs) {
       if (!this.at(P, n.region, n.pos)) continue;
       const npc = n.value;
+      if (this.people?.wrongable.has(npc.id) && feels(s, npc.id) > -3 && this.canDamage(s)) out.push({ label: `wrong ${npc.id}`, run: (x) => this.feel(x, npc.id, -6) });
+      if (this.turnedAway(s, npc.id)) continue;
       out.push({ label: `talk to ${npc.id}`, run: (x) => this.talk(x, npc.id) });
       if (this.currency && s.count(this.currency) < INF / 2) {
         for (const e of npc.shop) {
@@ -891,6 +942,7 @@ export class Engine {
       if (relevant) out.push({ label: `use ${ob.type} ${ob.id}`, run: (x) => this.interact(x, ob.id) });
     }
 
+    out.push(...shapeBranches(this, s));
     if (this.o) this.branchesOpen(s, P, out);
     if (this.canDamage(s)) {
       for (const [id, b] of m.bossAt) {
@@ -901,6 +953,7 @@ export class Engine {
     }
 
     const occasions = ["timer", "at_time", "player_hp_below", "player_died", "object_destroyed"];
+    if (m.spec.signature) occasions.push("power_used");
     if (this.o) {
       occasions.push("time_of_day", "night_began", "day_began");
       if (this.o.wanted) occasions.push("crime", "wanted_changed");
@@ -931,10 +984,10 @@ export class Engine {
     const npc = this.m.ix.npcs.get(npcId)!;
     const talked = (o: Objective) => o.type === "talk" && o.ref === npcId;
     const handIn = (o: Objective) => o.type === "deliver" && o.to === npcId;
-    if (!npc.dialogue) { this.handIn(s, npcId); return this.completeAt(s, talked, handIn); }
     const at = new Map([...s.quests].filter(([q, k]) => k < (this.m.ix.quests.get(q)?.stages.length ?? 0)));
-    this.handIn(s, npcId);
-    return this.completeAt(s, talked, handIn)
+    const met = this.gift(s, npcId).flatMap((x) => this.helped(x, npcId, this.handIn(x, npcId))).flatMap((x) => this.completeAt(x, talked, handIn)).flatMap((x) => this.gift(x, npcId));
+    if (!npc.dialogue) return met;
+    return met
       .flatMap((x) => (this.terminal(x) ? [x] : this.dialogue(x, npc.dialogue!, at)))
       .flatMap((x) => this.completeAt(x, talked, handIn));
   }
@@ -970,7 +1023,8 @@ export class Engine {
     return s.got.get(`${q}#${k}`) ?? 0;
   }
 
-  private handIn(s: S, to: string): void {
+  private handIn(s: S, to: string): number {
+    let first = 0;
     for (const [id, k] of s.quests) {
       const q = this.m.ix.quests.get(id);
       if (!q) continue;
@@ -981,10 +1035,12 @@ export class Engine {
         const have = s.count(o.ref);
         if (need <= 0 || have <= 0) continue;
         const got = Math.min(need, have);
+        if (!s.got.has(`${id}#${i}`)) first++;
         this.take(s, o.ref, got);
         s.got.set(`${id}#${i}`, this.handed(s, id, i) + got);
       }
     }
+    return first;
   }
 
   private handedLater(s: S, q: string, item: string): number {
@@ -1063,6 +1119,8 @@ export class Engine {
     }
   }
 }
+
+const counted = (c: Cond) => c.test === "tally";
 
 export function objectiveTargets(o: Objective, objId: string): boolean {
   if (o.type === "activate") return o.ref === objId || (!!o.ref && objId.startsWith(o.ref));

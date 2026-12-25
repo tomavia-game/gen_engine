@@ -113,7 +113,7 @@ function updateSwing(g: Game): void {
   if (sw.t >= sw.dur) P.swing = null;
 }
 
-function inShape(sw: Swing, dx: number, dy: number, tr: number): boolean {
+export function inShape(sw: Swing, dx: number, dy: number, tr: number): boolean {
   const d = Math.hypot(dx, dy);
   switch (sw.shape) {
     case "cone":

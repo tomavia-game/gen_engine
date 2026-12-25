@@ -42,6 +42,7 @@ With `spec.signature`, `src/mechanics/sites/` puts places that need the power on
 - `registerSiteMaker(power, make)` adds the sites of another power: return a `Piece` for a region and a role.
 - `siteLab(spec, { kind, seed })` builds a world with one site, for tests.
 - With `world_swap`, `src/mechanics/versions.ts` also puts enemies on the open road in one version or the other, never one a quest names or one in a locked room, and only on cells that hold no tile, because a phase cell takes its tile out of the other version.
+- A heist's ways in never open inside a site (`waysOf`), and each starts beyond a site of the region outside when there is room (`beforeSites`), so every way in needs the power. Lasting changes leave sites and the finale area alone.
 
 ## Open worlds: what the sim, renderers and bots rely on
 
