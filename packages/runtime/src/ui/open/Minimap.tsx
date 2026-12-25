@@ -1,8 +1,10 @@
-import { useEffect, useRef, type ReactElement } from "react";
+import { useEffect, useMemo, useRef, type ReactElement } from "react";
 import { Tile, type Area, type SimState } from "@gen/spec";
 import { useHud } from "../context";
 import { decodeExplored, mapView, markerPoint, routeGoal, routeTo, paletteFor, type Pt } from "./geo";
 import { chunkCanvases, drawGround, drawLabel, drawMarker, drawPlayer, drawRoute, drawSearch, fitCanvas, toScreen, type Cam } from "./mapdraw";
+import { washGround } from "./map/wash";
+import { madeInk } from "./map/inks";
 import { markerStyle } from "./markers";
 import { lockMarkers } from "./locks";
 import { fleshMarkers, restyleMarkers } from "./fleshMarkers";
@@ -24,12 +26,14 @@ export function useRouteMemo() {
 }
 
 export function Minimap({ onRoute, shape = "round" }: { onRoute?(r: RouteInfo | null): void; shape?: "round" | "square" }): ReactElement {
-  const { store, spec, world, camera } = useHud();
+  const { store, spec, world, camera, kit } = useHud();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const memo = useRouteMemo();
   const routeCb = useRef(onRoute);
   routeCb.current = onRoute;
   const pal = paletteFor(spec.look.uiTheme);
+  const design = kit?.design;
+  const ink = useMemo(() => (design ? madeInk(design) : undefined), [design]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -73,9 +77,10 @@ export function Minimap({ onRoute, shape = "round" }: { onRoute?(r: RouteInfo | 
       if (shape === "square") ctx.rect(0, 0, w, h);
       else ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
       ctx.clip();
-      ctx.fillStyle = pal.dark ? "#0b1020" : "#d9ccb0";
+      ctx.fillStyle = ink ? ink.back[0] : pal.dark ? "#0b1020" : "#d9ccb0";
       ctx.fillRect(0, 0, w, h);
-      drawGround(ctx, cam, cc, fog, pal.dark ? "rgba(8,10,18,.92)" : "rgba(120,104,80,.85)");
+      drawGround(ctx, cam, cc, fog, ink ? ink.fog[0] : pal.dark ? "rgba(8,10,18,.92)" : "rgba(120,104,80,.85)");
+      if (ink) washGround(ctx, ink, design!.accent, w, h);
 
       const ws = o.wanted?.search;
       if (ws && o.wanted && o.wanted.level > 0) drawSearch(ctx, cam, ws, o.wanted.searching && Math.floor(performance.now() / 450) % 2 === 0);
@@ -134,7 +139,7 @@ export function Minimap({ onRoute, shape = "round" }: { onRoute?(r: RouteInfo | 
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [store, spec, world, camera, pal, memo, shape]);
+  }, [store, spec, world, camera, pal, memo, shape, ink, design]);
 
   return <canvas ref={canvasRef} className="gx-ow-minimap-canvas" aria-hidden />;
 }
