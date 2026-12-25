@@ -7,7 +7,8 @@ import { Bot } from "../bot";
 import { POWER_GAMES } from "../fixtures/powers";
 import { playthrough } from "../playtest";
 import { runLab } from "./lab";
-import { proofIssues, proofOf } from "./stage";
+import type { SiteRunner } from "./run";
+import { HARD_TRIES, hardSiteIssues, proofIssues, proofOf } from "./stage";
 import { unpowered } from "./without";
 
 const lab = (view: "side" | "top", power: PowerId, extra: Partial<Signature> = {}): GameSpec => {
@@ -73,6 +74,9 @@ describe("the proof", () => {
     expect(codes({ passed: 1, regions: 1 })).toEqual(["signature.floor"]);
     expect(codes({ finale: false })).toEqual(["signature.finale"]);
     expect(codes({}, ["ghost_walls (a_site1)"])).toEqual(["signature.bypass"]);
+    const tried = (tries: number) => ({ tries: new Map([["a", { id: "a", kind: "vault", role: "test", region: "a", passed: true, tries, seconds: 9, note: "" }]]) }) as unknown as SiteRunner;
+    expect(hardSiteIssues(spec, tried(HARD_TRIES)).map((i) => i.code)).toEqual(["signature.hard"]);
+    expect(hardSiteIssues(spec, tried(HARD_TRIES - 1))).toEqual([]);
     expect(codes({ passed: 1, regions: 1, finale: false }, [], false)).toEqual([]);
   });
 });

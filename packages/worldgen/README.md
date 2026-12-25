@@ -37,11 +37,11 @@ Seeded level generators. `buildWorld(spec, seed)` turns each spec region into on
 With `spec.signature`, `src/mechanics/sites/` puts places that need the power on the main route of every region.
 
 - A kind (`sites/kinds/`) draws a `Cut` in local coordinates: forward and up in side view, forward and across in top view. `pieceOf` turns it into a `Piece`, and `placeSlab` sets one or more pieces into an area as a new slab at the arrival edge, or part of the way along a `side_linear` level. Existing rooms are not carved.
-- `siteEnv` holds the widest gap, highest rise and longest dash the player can ever have in that game, with every ability it hands out. A kind uses it to be impassable without the power and returns `null` when it cannot be; the next kind is tried.
+- `siteEnv` holds the widest gap, highest rise and longest dash the player can ever have in that game, with every ability it hands out. A kind uses it to be impassable without the power and returns `null` when it cannot be; the next kind is tried. A region takes the kinds the game has shown least.
 - The first region teaches, later ones test or twist, and the finale is an area of its own, `<region>__finale`. `buildFinale` picks its shape from `signature.finale`.
 - `registerSiteMaker(power, make)` adds the sites of another power: return a `Piece` for a region and a role.
 - `siteLab(spec, { kind, seed })` builds a world with one site, for tests.
-- With `world_swap`, `src/mechanics/versions.ts` also puts enemies on the open road in one version or the other, never one a quest names or one in a locked room.
+- With `world_swap`, `src/mechanics/versions.ts` also puts enemies on the open road in one version or the other, never one a quest names or one in a locked room, and only on cells that hold no tile, because a phase cell takes its tile out of the other version.
 
 ## Open worlds: what the sim, renderers and bots rely on
 

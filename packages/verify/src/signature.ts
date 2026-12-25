@@ -5,7 +5,7 @@ const fights = (spec: GameSpec): boolean =>
   [spec.player.primary, spec.player.secondary].some((id) => spec.weapons.some((w) => w.id === id && w.kind !== "none" && w.kind !== "heal_pulse"));
 
 const powerWorks = (s: Pick<Signature, "power" | "substance">, spec: GameSpec): boolean =>
-  signatureFits({ ...s, use: usesFor(s.power)[0]! }, spec.meta.view);
+  signatureFits({ power: s.power, use: usesFor(s.power)[0]!, ...(s.substance ? { substance: s.substance } : {}) }, spec.meta.view);
 
 export function fixSignature(ctx: Ctx): void {
   const { spec } = ctx;

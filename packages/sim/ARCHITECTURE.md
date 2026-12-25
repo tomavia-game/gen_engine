@@ -74,7 +74,7 @@ Movement forgiveness (coyote time, jump buffer, corner correction, ledge snap) o
 - **Refusal.** A swap, a growth or a turn that would leave the player in a wall or falling into open sky does nothing and sends a `power` event with state `empty`.
 - **Sites.** `area.tiles` holds a site as it is once it is solved. Until then the simulation paints `site.cells` over it and spawns `site.spawns`. Reaching `site.goal` solves it for good, and the way stays open in both directions. Cells and spans that come and go never become a safe spot.
 - **Traps.** `site.traps` are rooms the player can leave only with the power. If it cannot take them out for `SITE_TUNING.trapped` seconds, the site starts again with the player at its entry.
-- **The finale.** Winning is held until the area named `<region>__finale` is passed (`sites/finale.ts`). An escape has a front that eats the floor behind the player and starts again at the current site's entry after a hit; a duel's opponent is shielded except for `DUEL_TUNING.open` seconds after the power is used within reach.
+- **The finale.** Winning is held until the area named `<region>__finale` is passed (`sites/finale.ts`). An escape has a front that eats the floor behind the player and starts again at the current site's entry after a hit; a duel's opponent is shielded except for `DUEL_TUNING.open` seconds after the power is used within reach. In the finale the mechanic's `guide` hook writes the instruction in place of the quest's.
 
 ## Adding an enemy archetype
 

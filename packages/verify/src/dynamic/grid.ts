@@ -18,7 +18,7 @@ export class LiveGrid {
         if (live && !isSolidTile(st)) this.t[i] = Tile.Solid;
         else if (!live && isSolidTile(st)) this.t[i] = Tile.Empty;
       }
-    const passed = sim.state.power?.passed ?? [];
+    const passed = area.sites?.length ? (sim.state.power?.passed ?? []) : [];
     for (const s of area.sites ?? []) {
       if (passed.includes(`${area.id}/${s.id}`)) continue;
       for (let y = s.rect.y; y < s.rect.y + s.rect.h; y++)
