@@ -89,7 +89,7 @@ export interface WaveStat {
 }
 
 export class Bot {
-  readonly know: WorldKnowledge;
+  know: WorldKnowledge;
   readonly skill: Skill;
   readonly rng: BotRng;
   readonly brain: Brain;
@@ -683,7 +683,13 @@ export class Bot {
 
   syncArea(): void {
     const st = this.sim.state;
-    if (!this.area || this.area.id !== st.areaId || !this.nav) this.enterArea();
+    this.lookAround(st.areaId);
+  }
+
+  private lookAround(here: string): void {
+    const changed = this.know.world !== this.sim.world;
+    if (changed) this.know = new WorldKnowledge(this.spec, this.sim.world);
+    if (!this.nav || this.area.id !== here || (changed && this.area !== this.know.area(here))) this.enterArea();
   }
 
   private enterArea(): void {
@@ -720,7 +726,7 @@ export class Bot {
 
   private play(): string | null {
     const st = this.sim.state;
-    if (!this.area || this.area.id !== st.areaId || !this.nav) this.enterArea();
+    this.lookAround(st.areaId);
     if ((st.tick & 7) === 0) this.observe();
     if (this.human && (st.tick & 15) === 0) {
       const g = st.guide;

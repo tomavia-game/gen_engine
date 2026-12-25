@@ -402,7 +402,7 @@ export class Renderer3D implements Renderer {
 
   async setArea(area: Area): Promise<void> {
     const seq = ++this.areaSeq;
-    if (this.cur?.area.id === area.id) {
+    if (this.cur?.area === area) {
       this.fadeTarget = 0;
       return;
     }

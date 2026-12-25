@@ -87,9 +87,9 @@ export async function runShots({ sim, world, renderer, plan = DEFAULT_SHOTS, max
   const step = async (render: boolean): Promise<boolean> => {
     sim.step(scriptedInput(tick++, sim.state, side));
     const events: SimEvent[] = sim.drainEvents();
-    if (sim.state.areaId !== area && world.areas[sim.state.areaId]) {
+    if (sim.world.areas[sim.state.areaId] && (sim.state.areaId !== area || events.some((e) => e.t === "scar"))) {
       area = sim.state.areaId;
-      await renderer.setArea(world.areas[area]!);
+      await renderer.setArea(sim.world.areas[area]!);
     }
     if (render) renderer.frame(sim.state, events, 1, 1 / 60);
     return sim.state.mode !== "won" && sim.state.mode !== "lost";

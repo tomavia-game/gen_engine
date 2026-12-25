@@ -3,7 +3,7 @@ export { paidMoves, type Payment } from "./paid";
 export { paymentFaults, type PaymentFault } from "./check/paid";
 export { buildWorld, GENERATORS } from "./build";
 export { listSlots } from "./slots";
-export { checkWorld, checkArea, progress, type CheckIssue, type CheckReport } from "./check";
+export { checkWorld, checkScars, checkArea, progress, type CheckIssue, type CheckReport } from "./check";
 export { renderAscii, renderPpm } from "./preview";
 export { checkOpenWorld, unlockedDistricts, type OpenCheckReport, type SupplyCount } from "./check/open";
 export { renderOpenPpm } from "./open/preview";

@@ -52,6 +52,8 @@ export function textKinds(spec: Spec): KindedText[] {
     });
   });
   spec.npcs.forEach((n, i) => (n.barks ?? []).forEach((b, j) => said(`npcs[${i}].barks[${j}].text`, b.text, "bark", n.name)));
+  spec.npcs.forEach((n, i) => (n.memory?.lines ?? []).forEach((l, j) => said(`npcs[${i}].memory.lines[${j}].text`, l.text, "dialogue", n.name)));
+  spec.scars?.forEach((s, i) => shown(`scars[${i}].text`, s.text, "banner"));
   (spec.peds ?? []).forEach((p, i) => (p.lines ?? []).forEach((l, j) => said(`peds[${i}].lines[${j}]`, l, "smallTalk", p.name || undefined)));
   spec.regions.forEach((r, i) => shown(`regions[${i}].intro`, r.intro, "banner"));
   forEachActionList(spec, (arr, path) => (arr as { do: string; ref?: string; text?: string }[]).forEach((a, i) => {
