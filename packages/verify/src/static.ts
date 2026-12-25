@@ -16,6 +16,7 @@ import { checkChests } from "./chests";
 import { checkPeaceEnemies } from "./peace-enemies";
 import { checkStoryDoors } from "./storydoors";
 import { checkFinale } from "./finale";
+import { checkSignature, fixSignature } from "./signature";
 import { checkGifts } from "./gifts";
 import { checkUnshownClues } from "./clues";
 import { checkUnneededAbilities } from "./unneeded";
@@ -44,6 +45,7 @@ export const FIX_PASSES: Pass[] = [
   { name: "bosses", run: fixBossPhases },
   { name: "ramp", run: fixDifficultySteps },
   { name: "wave_text", run: fixWaveText },
+  { name: "signature", run: fixSignature },
   { name: "cleanup", run: cleanupEmpty },
 ];
 
@@ -67,6 +69,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "clues", run: checkUnshownClues },
   { name: "unneeded", run: checkUnneededAbilities },
   { name: "shield", run: checkShieldElsewhere },
+  { name: "signature", run: checkSignature },
   { name: "waves", run: checkWaves },
   { name: "rules", run: checkRules },
   { name: "open", run: checkOpen },

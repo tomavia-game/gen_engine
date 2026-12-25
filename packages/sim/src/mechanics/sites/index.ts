@@ -10,7 +10,7 @@ import { foesOf, openedBy, tickDuel } from "./duel";
 import { putBack, resetSite } from "./back";
 import { removeSite, restoreSite, spawnSite } from "./spawn";
 import { siteShots } from "./shots";
-import { clearSite, currentSite, openSites, paintSites, siteKey, sitesData } from "./state";
+import { clearSite, currentSite, markLoose, openSites, paintSites, siteKey, sitesData } from "./state";
 import { siteHints } from "./hints";
 import "./span";
 
@@ -32,6 +32,7 @@ function solve(g: Game, s: Site): void {
   if (d.entered.includes(key) && !d.passed.includes(key)) d.passed.push(key);
   removeSite(g, s);
   clearSite(g, s);
+  markLoose(g);
   if (hasPhases(g)) paintPhase(g, powerData(g).on);
   for (const o of openSites(g)) restoreSite(g, o);
   fitPlayer(g, true);
@@ -42,6 +43,7 @@ function watch(g: Game): void {
   const d = sitesData(g);
   const s = currentSite(g);
   const key = s ? siteKey(g.area, s) : "";
+  g.calm = s?.role === "teach";
   if (key !== d.here) {
     d.here = key;
     d.hereT = 0;
@@ -66,6 +68,10 @@ function trapped(g: Game, s: Site): void {
   const t = s.traps?.find((r) => inside(g, r));
   if (!t) return void (d.trapT = 0);
   if (t.soft) return putBack(g, s);
+  if (!g.side || (g.player.grounded && !g.player.groundRef)) {
+    g.d.pl.safeX = g.player.x;
+    g.d.pl.safeY = g.player.y;
+  }
   const pd = powerData(g);
   const out = pd.power === "recall" ? recallMark(g, pd) : null;
   const saves = !!out && !(out.x >= t.x && out.x < t.x + t.w && out.y > t.y && out.y <= t.y + t.h);
@@ -83,6 +89,7 @@ registerMechanic({
   on: (spec) => !!spec.signature && !spec.open,
   load(g, fromSave) {
     paintSites(g);
+    markLoose(g);
     const d = sitesData(g);
     if (fromSave) for (const s of openSites(g)) restoreSite(g, s);
     else {

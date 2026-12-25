@@ -1,8 +1,9 @@
 import type { BuiltWorld, GameSpec, SiteRole } from "@gen/spec";
 import { hashSeed, Rng } from "../../rng";
 import { siteEnv } from "./env";
-import { cutsArea } from "./finale";
+import { slabArea } from "./finale";
 import { KINDS } from "./pick";
+import { pieceOf } from "./place";
 
 export interface LabAsk {
   kind: string;
@@ -17,9 +18,9 @@ export function siteLab(spec: GameSpec, o: LabAsk): BuiltWorld | null {
   const env = siteEnv(spec, { power: kind.power, region: region.id, role: o.role ?? "test", rng: new Rng(hashSeed(o.seed, "lab", o.kind)) });
   const cut = kind.views.includes(env.view) && kind.uses.includes(env.use) ? kind.build(env) : null;
   if (!cut) return null;
-  const area = cutsArea({
+  const area = slabArea({
     regionId: region.id, view: spec.meta.view, layout: region.layout, biome: region.biome, palette: region.palette ?? "", lighting: region.lighting,
     weather: region.weather, backdrop: [],
-  }, spec, [cut], region.id);
+  }, [pieceOf(cut)], region.id);
   return { seed: o.seed, areas: { [area.id]: area }, startArea: area.id, startAnchor: "start" };
 }

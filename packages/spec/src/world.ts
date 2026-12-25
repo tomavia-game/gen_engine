@@ -65,6 +65,7 @@ export interface Spawn {
     clock?: SiteClock;
     keep?: boolean;
     heavy?: boolean;
+    cuts?: string;
   };
 }
 

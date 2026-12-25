@@ -673,6 +673,10 @@ function pressSwitch(g: Game, e: Entity): void {
   evt(g, e, "use");
 }
 
+function letGo(g: Game, flag: string): void {
+  for (const x of g.d.state.entities as Entity[]) if (x.variant === "pressure_plate" && x.obj?.flag === flag && x.obj.on) x.obj.left = 0;
+}
+
 function toggleSwitch(g: Game, e: Entity): void {
   const o = e.obj!;
   if (o.clock) delete o.left;
@@ -682,6 +686,7 @@ function toggleSwitch(g: Game, e: Entity): void {
   evt(g, e, on ? "on" : "off");
   if (o.flag) setFlagValue(g, o.flag, on);
   if (on) countUse(g, e);
+  if (on && o.cuts) letGo(g, o.cuts);
   g.signal("interact", e.ref, 0);
 }
 
@@ -874,7 +879,7 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
     travel: type === "crusher" ? props.h ?? 0 : 0,
     sealRoom: type === "door" ? sp.room ?? "" : "",
   };
-  for (const k of ["clock", "keep", "heavy"] as const) if (props[k]) e.obj[k] = props[k];
+  for (const k of ["clock", "keep", "heavy", "cuts"] as const) if (props[k]) e.obj[k] = props[k];
   if (type === "chest" && g.area.rooms.find((r) => r.id === sp.room)?.beat === "secret") e.obj.secret = true;
   if (props.dir !== undefined) e.dir = props.dir;
   const saved = sp.uid ? memory(g, g.area.id).objs[sp.uid] : undefined;

@@ -60,3 +60,19 @@ export function clearSite(g: Game, s: Site): void {
 }
 
 export const phaseCellsOf = (g: Game): SiteCell[] => openSites(g).flatMap((s) => (s.cells ?? []).filter((c) => c[2]));
+
+export function markLoose(g: Game): void {
+  const cells = new Set<number>();
+  g.area.phase?.forEach((p, i) => p && cells.add(i));
+  for (const s of openSites(g)) {
+    for (const [i, , p] of s.cells ?? []) if (p) cells.add(i);
+    for (const sp of s.spawns ?? []) if (sp.objectType === "span") {
+      const w = sp.props?.w ?? 1;
+      const h = sp.props?.h ?? 1;
+      const top = g.side ? sp.y - h : sp.y - h / 2;
+      for (let y = Math.floor(top + 0.01); y < top + h - 0.01; y++)
+        for (let x = Math.floor(sp.x - w / 2 + 0.01); x < sp.x + w / 2 - 0.01; x++) cells.add(y * g.area.w + x);
+    }
+  }
+  g.loose = cells.size ? cells : null;
+}

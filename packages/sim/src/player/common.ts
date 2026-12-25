@@ -26,13 +26,21 @@ function nearDanger(g: Game, x: number, y: number): boolean {
   return false;
 }
 
+function onLoose(g: Game): boolean {
+  if (!g.loose?.size) return false;
+  const e = g.player;
+  const y = Math.floor(g.side ? e.y + 0.05 : e.y);
+  for (const x of [e.x - e.w / 2, e.x, e.x + e.w / 2]) if (g.loose.has(y * g.grid.w + Math.floor(x))) return true;
+  return false;
+}
+
 export function trackSafeSpot(g: Game): void {
   const e = g.player;
   const P = g.d.pl;
   let ok: boolean;
   if (g.side) ok = e.grounded && e.groundRef === 0 && !nearDanger(g, e.x, e.y + 0.5) && !nearDanger(g, e.x, e.y - 0.5);
   else ok = !nearDanger(g, e.x, e.y) && !P.inWater;
-  if (!ok || g.powerAway) {
+  if (!ok || g.powerAway || onLoose(g)) {
     P.groundT = 0;
     return;
   }

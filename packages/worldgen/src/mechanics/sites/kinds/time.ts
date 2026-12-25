@@ -60,9 +60,9 @@ export const TIME_KINDS: Kind[] = [
   {
     id: "two_spans", power: "time_stop", views: ["side", "top"], uses: ["tap", "hold"],
     build(e) {
-      const on = 0.8;
+      const on = 0.6;
       const w = Math.ceil(e.fastest * on + e.lowGap * (e.view === "side" ? 1.5 : 1));
-      if (w > 12 || (w + 1.5) / e.run + 0.4 > e.away * 0.9 + 0.2) return null;
+      if (w > 14 || (w + 1.5) / e.run + 0.4 > e.away * 0.9 + 0.2) return null;
       const c = new Cut(e, this.id);
       c.start();
       for (let k = 0; k < 2; k++) {
@@ -76,6 +76,29 @@ export const TIME_KINDS: Kind[] = [
         c.want(1, x + w + 1.2);
         if (!k) c.room(4);
       }
+      return c.end();
+    },
+  },
+  {
+    id: "shot_steps", power: "time_stop", views: ["side"], uses: ["tap", "hold"],
+    build(e) {
+      const apart = 3.6;
+      const n = Math.max(2, Math.ceil((e.gap - 2) / apart));
+      if (n > 6 || (n + 2) * 0.72 + 0.4 > e.away * 0.95) return null;
+      const w = Math.ceil(n * apart + 1.4);
+      const speed = Math.min(5, e.run * 0.7);
+      const c = new Cut(e, this.id);
+      c.start();
+      const x = c.w;
+      c.hall(w, 5);
+      c.pit(x, w);
+      c.shots.push({ x: x + w - 0.9, y: 1, dirX: -1, dirY: 0, every: Math.round((apart / speed) * 1000) / 1000, at: 0, speed, range: w - 2.2, w: 1.5, h: 0.5 });
+      const first = x + 1.9;
+      c.step("wait", first, 1, { state: 1 });
+      c.want(2, x - 1);
+      for (let k = 0; first + k * apart < x + w - 1.2; k++) c.step("jump_to", first + k * apart, 0.5);
+      c.step("jump_to", x + w + 1);
+      c.want(1, x + w + 1);
       return c.end();
     },
   },

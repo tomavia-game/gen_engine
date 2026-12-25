@@ -441,6 +441,9 @@ export class Bot {
           if (e.state === "done" && !this.questsDone.includes(e.quest)) this.questsDone.push(e.quest);
           this.progress();
           break;
+        case "power":
+          if (this.sites && (e.state === "on" || e.state === "use")) this.sites.uses++;
+          break;
         case "area":
           this.say(`area ${e.from} -> ${e.to}`);
           this.progress();
@@ -611,6 +614,7 @@ export class Bot {
       stuck = this.stuckInfo("bot error");
     }
     const st = this.sim.state;
+    this.sites?.settle();
     const bossFights: PlaytestResult["bossFights"] = {};
     for (const [ref, f] of Object.entries(this.fights)) bossFights[ref] = { won: f.won, seconds: round1(f.seconds || (this.tick - f.start) / 60), hpLostPct: round1(f.hpLostPct), attempts: f.attempts };
     this.lastFights = this.fights;
@@ -924,7 +928,7 @@ export class Bot {
     return (b & ~edge) | (b & edge & ~this.prevButtons);
   }
 
-  stepFight(f: ReturnType<Combat["update"]>): void {
+  stepFight(f: ReturnType<Combat["update"]>, hold?: (dx: number, dy: number) => boolean): void {
     const me = this.me();
     let input: InputFrame = { ...NO_INPUT };
     if (f.move) {
@@ -938,6 +942,7 @@ export class Bot {
       }
     }
     if (this.side && this.nav instanceof SideNav && input.moveX !== 0 && !this.nav.safeStep(Math.sign(input.moveX))) input.moveX = 0;
+    if (hold && (input.moveX || input.moveY) && !hold(input.moveX, input.moveY)) input.moveX = input.moveY = 0;
     if (f.jump && this.side && (!(me.flags & Flag.Grounded) || !(this.held & Button.Jump))) input.buttons |= Button.Jump;
     input = Combat.merge(input, f, this.side);
     if (this.side && f.move && Math.abs(input.moveX) < 0.2 && f.aim) input.moveX = Math.sign(f.aim.x) * 0.25;

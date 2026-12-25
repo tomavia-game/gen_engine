@@ -1,4 +1,4 @@
-import { Phase, Tile, type SiteStep, type SiteTrap, type SpawnProps } from "./types";
+import { Phase, Tile, type SiteLauncher, type SiteStep, type SiteTrap, type SpawnProps } from "./types";
 import type { SiteEnv } from "./env";
 
 export interface Thing {
@@ -18,6 +18,7 @@ export class Cut {
   readonly things: Thing[] = [];
   readonly plan: SiteStep[] = [];
   readonly traps: SiteTrap[] = [];
+  readonly shots: SiteLauncher[] = [];
   duel?: { x: number; y: number; w: number; h: number; hp: number };
   private flags = 0;
   readonly side: boolean;

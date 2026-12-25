@@ -2,6 +2,7 @@ import { RECALL_TUNING, trailTiles } from "@gen/spec";
 import type { Game } from "../../game";
 import { overlapsSolid } from "../../world/collide";
 import { registerPower } from "./registry";
+import { siteAt } from "./where";
 import type { PowerContext, PowerData } from "./types";
 
 interface Trail {
@@ -72,7 +73,11 @@ registerPower({
     const { g, d } = c;
     const t = trailOf(d);
     const p = g.player;
-    if (!t.pts.length) restart(g, d);
+    const site = siteAt(g)?.id ?? "";
+    if (!t.pts.length || d.bag.at !== site) {
+      d.bag.at = site;
+      return restart(g, d);
+    }
     if (g.side && !p.grounded && !g.d.pl.climbing) return;
     if (++t.n < RECALL_TUNING.every) return;
     t.n = 0;

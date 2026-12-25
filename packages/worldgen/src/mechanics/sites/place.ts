@@ -1,31 +1,61 @@
-import { Phase, Tile, slot, type Area, type Exit, type GameSpec, type Site, type SiteCell, type Spawn, type Vec2 } from "@gen/spec";
+import { Phase, Tile, slot, type Area, type Exit, type Site, type SiteCell, type SiteRole, type Spawn, type Vec2 } from "@gen/spec";
 import { round2 } from "../../canvas";
 import type { Cut } from "./cut";
 import { SOURCE_STEP } from "./env";
+
+export interface Piece {
+  kind: string;
+  role: SiteRole;
+  w: number;
+  up: number;
+  down: number;
+  seconds(run: number): number;
+  place(area: Area, frame: Frame, at: number, id: string): Site;
+}
 
 export interface Slab {
   w: number;
   up: number;
   down: number;
-  cuts: { cut: Cut; at: number }[];
+  pieces: { piece: Piece; at: number }[];
 }
 
 const WAY = 3;
 
-export function slabOf(cuts: Cut[]): Slab {
+export function slabOf(list: readonly Piece[]): Slab {
   let w = 0;
-  const placed = cuts.map((cut) => {
+  const pieces = list.map((piece) => {
     const at = w;
-    w += cut.w;
-    return { cut, at };
+    w += piece.w;
+    return { piece, at };
   });
+  return { w, up: Math.max(...list.map((p) => p.up)) + 2, down: Math.max(...list.map((p) => p.down)) + 2, pieces };
+}
+
+export function pieceOf(cut: Cut): Piece {
   let up = 0;
   let down = 0;
-  for (const { cut } of placed) for (const c of cut.cells.values()) {
+  for (const c of cut.cells.values()) {
     up = Math.max(up, -c.y);
     down = Math.max(down, c.y);
   }
-  return { w, up: up + 2, down: down + 2, cuts: placed };
+  return {
+    kind: cut.kind, role: cut.e.role, w: cut.w, up, down,
+    seconds: (run) => planSeconds(cut, run),
+    place: (area, frame, at, id) => placeCut(area, cut, at, frame, id),
+  };
+}
+
+function planSeconds(cut: Cut, run: number): number {
+  let t = 0;
+  let x = 1.5;
+  let y = 0;
+  for (const s of cut.plan) {
+    t += Math.hypot(s.x - x, s.y - y) / run + (s.do === "go" ? 0.1 : s.do === "wait" ? 2 : 0.7);
+    x = s.x;
+    y = s.y;
+  }
+  return t;
 }
 
 export interface Frame {
@@ -38,6 +68,12 @@ export const sideFrame = (left: number, floor: number, w: number, mirror: boolea
   flip: mirror,
   cell: (x, y) => [mirror ? left + w - 1 - x : left + x, floor + y],
   point: (x, y) => ({ x: round2(mirror ? left + w - x : left + x), y: round2(floor + y) }),
+});
+
+export const topDownFrame = (cx: number, top: number): Frame => ({
+  flip: true,
+  cell: (f, l) => [cx - l, top + f],
+  point: (f, l) => ({ x: round2(cx + 1 - l), y: round2(top + f) }),
 });
 
 export const topFrame = (cx: number, bottom: number): Frame => ({
@@ -70,7 +106,7 @@ export const setCell = (area: Area, x: number, y: number, t: number): void => {
 
 const onWay = (side: boolean, y: number): boolean => (side ? y >= -WAY && y < 0 : y >= -1 && y <= 1);
 
-export function placeCut(area: Area, spec: GameSpec, cut: Cut, at: number, frame: Frame, id: string, required: boolean): Site {
+function placeCut(area: Area, cut: Cut, at: number, frame: Frame, id: string): Site {
   const side = area.view === "side";
   const cells: SiteCell[] = [];
   let x0 = Infinity;
@@ -107,6 +143,7 @@ export function placeCut(area: Area, spec: GameSpec, cut: Cut, at: number, frame
     const p = props && {
       ...props, ...turned,
       ...(props.flag ? { flag: own(props.flag) } : {}),
+      ...(props.cuts ? { cuts: own(props.cuts) } : {}),
       ...(props.gate ? { gate: { ...props.gate, ref: own(props.gate.ref) } } : {}),
     };
     spawns.push(kind === "object" ? { uid, kind, ref: uid, objectType: type, ...q, ...(p && Object.keys(p).length ? { props: p } : {}) } : { uid, kind, ref: type, ...q });
@@ -130,15 +167,19 @@ export function placeCut(area: Area, spec: GameSpec, cut: Cut, at: number, frame
   };
   const mid = side ? 0 : 0.5;
   const site: Site = {
-    id, kind: cut.kind, power: cut.e.power, role: cut.e.role, required,
+    id, kind: cut.kind, power: cut.e.power, role: cut.e.role, required: cut.e.role !== "bonus",
     rect: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 },
     entry: frame.point(at + 1.5, mid), goal: frame.point(at + cut.w - 1.5, mid), plan, cells, spawns,
   };
+  if (cut.shots.length) site.shots = cut.shots.map((l) => {
+    const a = frame.point(at + l.x, l.y);
+    const b = frame.point(at + l.x + l.dirX, l.y + l.dirY);
+    return { ...l, ...a, dirX: Math.sign(Math.round(b.x - a.x)), dirY: Math.sign(Math.round(b.y - a.y)) };
+  });
   if (cut.traps.length) site.traps = cut.traps.map((t) => ({ ...box(t), soft: t.soft }));
   if (cut.duel) site.duel = { ...box(cut.duel), hp: cut.duel.hp };
   (area.sites ??= []).push(site);
   area.spawns.push({ uid: `${id}_rest`, kind: "object", ref: `${id}_rest`, objectType: "checkpoint", ...site.entry! });
-  void spec;
   return site;
 }
 
@@ -162,6 +203,7 @@ function shiftArea(area: Area, from: { x: number; y: number }, dx: number, dy: n
     s.plan.forEach(move);
     s.spawns?.forEach(move);
     s.traps?.forEach(move);
+    s.shots?.forEach(move);
     if (s.duel) move(s.duel);
   }
 }
@@ -201,8 +243,14 @@ export function growArea(area: Area, at: number, cols: number, rowsBelow: number
 
 const isArrival = (name: string): boolean => name === "start" || name.startsWith("from:");
 
-export function insertArrival(area: Area, spec: GameSpec, cuts: Cut[], backs: ReadonlySet<string>, ids: string[]): Site[] {
-  return area.view === "side" ? sideArrival(area, spec, cuts, backs, ids) : topArrival(area, spec, cuts, backs, ids);
+export interface Extra {
+  piece: Piece;
+  id: string;
+  gift?: string;
+}
+
+export function insertArrival(area: Area, pieces: Piece[], backs: ReadonlySet<string>, ids: string[], extra?: Extra): Site[] {
+  return area.view === "side" ? sideArrival(area, pieces, backs, ids, extra) : topArrival(area, pieces, backs, ids, extra);
 }
 
 function arrivalOf(area: Area): Vec2 {
@@ -218,11 +266,11 @@ function moveArrival(area: Area, was: Vec2, now: Vec2, backs: ReadonlySet<string
   });
 }
 
-const place = (area: Area, spec: GameSpec, slab: Slab, frame: Frame, ids: string[]): Site[] =>
-  slab.cuts.map(({ cut, at }, k) => placeCut(area, spec, cut, at, frame, ids[k]!, cut.e.role !== "bonus"));
+export const placeSlab = (area: Area, slab: Slab, frame: Frame, ids: readonly string[]): Site[] =>
+  slab.pieces.map(({ piece, at }, k) => piece.place(area, frame, at, ids[k]!));
 
-function sideArrival(area: Area, spec: GameSpec, cuts: Cut[], backs: ReadonlySet<string>, ids: string[]): Site[] {
-  const slab = slabOf(cuts);
+function sideArrival(area: Area, pieces: Piece[], backs: ReadonlySet<string>, ids: string[], extra?: Extra): Site[] {
+  const slab = slabOf(pieces);
   const arrive = { ...arrivalOf(area) };
   const right = arrive.x > area.w / 2;
   const floor = Math.round(arrive.y);
@@ -235,18 +283,31 @@ function sideArrival(area: Area, spec: GameSpec, cuts: Cut[], backs: ReadonlySet
     if (area.tiles[floor * area.w + x] !== Tile.Solid) setCell(area, x, floor, Tile.Solid);
   }
   const frame = sideFrame(left, floor, slab.w, right);
-  const sites = place(area, spec, slab, frame, ids);
+  const sites = placeSlab(area, slab, frame, ids);
   const now = frame.point(2, 0);
   const edge = right ? area.w - 1 : 0;
   moveArrival(area, { x: arrive.x + (right ? 0 : slab.w), y: arrive.y }, now, backs, () => ({
     rect: { x: edge, y: floor - 4, w: 1, h: 4 }, anchor: frame.point(1.2, 0),
   }));
   area.route.unshift(now, ...sites.map((s) => ({ ...s.goal })));
+  if (extra && !backs.size) sideExtra(area, extra, right, floor);
   return sites;
 }
 
-function topArrival(area: Area, spec: GameSpec, cuts: Cut[], backs: ReadonlySet<string>, ids: string[]): Site[] {
-  const slab = slabOf(cuts);
+function giveAt(area: Area, extra: Extra, frame: Frame, at: Vec2): void {
+  extra.piece.place(area, frame, 0, extra.id);
+  if (extra.gift) area.spawns.push({ uid: `${extra.id}_gift`, kind: "pickup", ref: extra.gift, ...at });
+}
+
+function sideExtra(area: Area, extra: Extra, right: boolean, floor: number): void {
+  const { w, down } = slabOf([extra.piece]);
+  growArea(area, right ? area.w : 0, w + 1, Math.max(0, floor + down - area.h), Tile.Solid);
+  const frame = sideFrame(right ? area.w - w - 1 : 1, floor, w, !right);
+  giveAt(area, extra, frame, frame.point(w - 1.5, 0));
+}
+
+function topArrival(area: Area, pieces: Piece[], backs: ReadonlySet<string>, ids: string[], extra?: Extra): Site[] {
+  const slab = slabOf(pieces);
   const arrive = { ...arrivalOf(area) };
   const was = area.h;
   const need = Math.max(slab.up, 3) + Math.max(slab.down, 3) + 2;
@@ -257,7 +318,7 @@ function topArrival(area: Area, spec: GameSpec, cuts: Cut[], backs: ReadonlySet<
   for (let y = Math.floor(arrive.y); y < was; y++) for (let x = ax - 1; x <= ax + 1; x++) if (area.tiles[y * area.w + x] !== Tile.Empty) setCell(area, x, y, Tile.Empty);
   for (let x = Math.min(ax, cx) - 1; x <= Math.max(ax, cx) + 1; x++) for (let y = was - 2; y < was; y++) if (area.tiles[y * area.w + x] !== Tile.Empty) setCell(area, x, y, Tile.Empty);
   const frame = topFrame(cx, area.h - 1);
-  const sites = place(area, spec, slab, frame, ids);
+  const sites = placeSlab(area, slab, frame, ids);
   for (let x = cx - 1; x <= cx + 1; x++) setCell(area, x, area.h - 1, backs.size ? Tile.Empty : Tile.Solid);
   const now = frame.point(1.5, 0.5);
   const n = Math.max(1, area.exits.filter((e) => backs.has(e.toArea)).length);
@@ -265,16 +326,26 @@ function topArrival(area: Area, spec: GameSpec, cuts: Cut[], backs: ReadonlySet<
     rect: { x: cx - 1 + (3 * k) / n, y: area.h - 1, w: 3 / n, h: 1 }, anchor: frame.point(0.8, -0.5 + k),
   }));
   area.route.unshift(now, ...sites.map((s) => ({ ...s.goal })));
+  if (extra && !backs.size) topExtra(area, extra, cx);
   return sites;
 }
 
-export function insertMid(area: Area, spec: GameSpec, cut: Cut, share: number, id: string): Site | null {
-  const slab = slabOf([cut]);
+function topExtra(area: Area, extra: Extra, cx: number): void {
+  const { w, up, down } = slabOf([extra.piece]);
+  if (cx - down < 1 || cx + up > area.w - 1) return;
+  const top = area.h - 1;
+  growArea(area, area.w, 0, w + 1, Tile.Solid);
+  const frame = topDownFrame(cx, top);
+  giveAt(area, extra, frame, frame.point(w - 1.5, 0.5));
+}
+
+export function insertMid(area: Area, piece: Piece, share: number, id: string): Site | null {
+  const slab = slabOf([piece]);
   const at = flatCut(area, share);
   if (!at) return null;
   growArea(area, at.x, slab.w, Math.max(0, at.floor + slab.down - area.h), Tile.Solid);
   const frame = sideFrame(at.x, at.floor, slab.w, false);
-  const [site] = place(area, spec, slab, frame, [id]);
+  const [site] = placeSlab(area, slab, frame, [id]);
   const i = area.route.findIndex((r) => r.x > at.x);
   area.route.splice(i < 0 ? area.route.length : i, 0, { ...site!.entry! }, { ...site!.goal });
   return site!;

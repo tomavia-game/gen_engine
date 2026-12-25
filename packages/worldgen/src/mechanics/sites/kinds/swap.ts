@@ -73,8 +73,8 @@ export const SWAP_KINDS: Kind[] = [
   {
     id: "tower", power: "world_swap", views: ["side"], uses: ["tap", "hold"], calm: true,
     build(e) {
-      if (e.climbs || e.rise > 6.4) return null;
-      const steps = e.rise > 5.9 ? 3 : 2;
+      const steps = Math.max(2, Math.ceil(e.rise / 2) - 1);
+      if (e.climbs || steps > 5) return null;
       const top = 2 * (steps + 2);
       const c = new Cut(e, this.id);
       const h = top + 4;

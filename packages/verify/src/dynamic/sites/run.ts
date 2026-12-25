@@ -1,4 +1,4 @@
-import { Button, Flag, NO_INPUT, type EntityView, type InputFrame, type PowerView, type Site, type SiteStep } from "@gen/spec";
+import { Button, Flag, NO_INPUT, Tile, type EntityView, type InputFrame, type PowerView, type Site, type SiteStep } from "@gen/spec";
 import type { Bot } from "../bot";
 import { duelInput } from "./duel";
 import { findLeap, leap } from "./jump";
@@ -31,6 +31,7 @@ export class SiteRunner {
   private stillT = 0;
   private pauseUntil = -1;
   off = false;
+  uses = 0;
 
   constructor(private readonly bot: Bot) {}
 
@@ -56,15 +57,11 @@ export class SiteRunner {
   play(): boolean {
     const bot = this.bot;
     const s = this.power ? this.current() : undefined;
-    for (const [k, t] of this.tries) if (!t.passed && this.power?.passed?.includes(k)) {
-      t.passed = true;
-      bot.headway();
-      bot.say(`site ${t.id} (${t.kind}) passed after ${t.tries} tries`);
-    }
+    this.settle();
     if (!s) {
       this.site = undefined;
       this.hold = false;
-      return false;
+      return this.onward();
     }
     const key = this.key(s);
     const t = this.tries.get(key) ?? { id: s.id, kind: s.kind, role: s.role, region: bot.know.regionOf(bot.state.areaId), passed: false, tries: 1, seconds: 0, note: "" };
@@ -79,11 +76,58 @@ export class SiteRunner {
     if (t.tries > GIVE_UP) return false;
     if (bot.tick - this.at > STEP_SECONDS * 60 && s.plan[this.i]?.do !== "strike") this.again(s, t, `step ${this.i} (${s.plan[this.i]?.do}) took too long`);
     const before = bot.tick;
+    if (this.fend(s)) {
+      this.at += bot.tick - before;
+      t.seconds += (bot.tick - before) / 60;
+      return this.remember(), true;
+    }
     this.act(s, t);
     if (bot.tick === before) this.send(NO_INPUT);
     t.seconds += (bot.tick - before) / 60;
     this.remember();
     return true;
+  }
+
+  settle(): void {
+    for (const [k, t] of this.tries) if (!t.passed && this.power?.passed?.includes(k)) {
+      t.passed = true;
+      this.bot.headway();
+      this.bot.say(`site ${t.id} (${t.kind}) passed after ${t.tries} tries`);
+    }
+  }
+
+  private onward(): boolean {
+    const next = this.bot.area.sites?.some((s) => s.role === "finale") ? this.bot.area.sites.find((s) => !this.power.passed?.includes(this.key(s))) : undefined;
+    if (!next || !this.power) return false;
+    const before = this.bot.tick;
+    this.walk(next.entry!.x, next.entry!.y, 0.3);
+    if (this.bot.tick === before) this.send(NO_INPUT);
+    return true;
+  }
+
+  private atRest(): boolean {
+    const v = this.power;
+    return v.power === "recall" || v.use === "land" || v.use === "beat" || v.state === (v.twist === "reversed" ? 2 : 1);
+  }
+
+  private fend(s: Site): boolean {
+    const bot = this.bot;
+    if (s.duel || !this.atRest() || (bot.side && !(bot.me().flags & Flag.Grounded))) return false;
+    const me = bot.me();
+    const near = bot.state.entities.some((e) => (e.kind === "enemy" || (e.kind === "projectile" && e.variant !== "site_shot")) && (e.flags & Flag.Hostile) !== 0 && e.hp >= 0 && !(e.flags & Flag.Hidden) && Math.abs(e.x - me.x) < 6 && Math.abs(e.y - me.y) < 4);
+    if (!near) return false;
+    const f = bot.combat.update(null, { engageR: 6 });
+    if (!f.engaged && !f.dodging) return false;
+    bot.stepFight(f, (dx, dy) => this.firm(s, me.x + Math.sign(dx) * 1.1, me.y + (bot.side ? 0.2 : Math.sign(dy) * 1.1)));
+    return true;
+  }
+
+  private firm(s: Site, x: number, y: number): boolean {
+    const { area, sim, side } = this.bot;
+    const i = Math.floor(y) * area.w + Math.floor(x);
+    const raw = s.cells?.filter((c) => c[0] === i) ?? [];
+    if (raw.some((c) => c[1] === Tile.Hazard || c[1] === Tile.Pit || (side && c[1] === Tile.Empty))) return false;
+    return side ? sim.solidAt(x, y) : !sim.solidAt(x, y);
   }
 
   private remember(): void {
@@ -106,15 +150,15 @@ export class SiteRunner {
 
   private relocate(s: Site): void {
     const p = this.bot.me();
+    const lever = s.plan.findIndex((q) => q.do === "act" || q.do === "use");
+    const pulled = lever >= 0 && s.plan[lever]!.do === "act" && this.thing(s.plan[lever]!.x, s.plan[lever]!.y, "switch")?.anim === "on";
     let best = 0;
     let bd = 1.7;
     s.plan.forEach((q, i) => {
-      if (q.do === "use" || q.do === "wait") return;
+      if (q.do === "use" || q.do === "wait" || (lever >= 0 && !pulled && i > lever) || (pulled && i < lever)) return;
       const d = Math.hypot(q.x - p.x, q.y - p.y);
       if (d <= bd) (best = i), (bd = Math.max(0.6, d));
     });
-    const lever = s.plan.findIndex((q) => q.do === "act" || q.do === "use");
-    if (lever >= 0) best = Math.min(best, lever);
     while (best > 0 && s.plan[best]!.do !== "go" && s.plan[best]!.do !== "jump_to") best--;
     this.go(best);
     this.last = { x: p.x, y: p.y, t: this.bot.tick };
@@ -157,19 +201,13 @@ export class SiteRunner {
       case "go":
         if (this.walkTo(q)) this.next();
         return;
-      case "jump_to": {
+      case "drop": {
         const p = bot.me();
-        if (Math.abs(p.y - q.y) < 0.15 && Math.abs(p.x - q.x) < 1.2) return this.next();
-        if (!(p.flags & Flag.Grounded)) return this.send(NO_INPUT);
-        const l = findLeap(bot, q.x, q.y, this.extra());
-        if (!l) {
-          if (bot.tick - this.at > 90) return this.again(s, t, `no leap to ${q.x.toFixed(1)},${q.y.toFixed(1)}`);
-          return this.walk(q.x, p.y, 1);
-        }
-        if (leap(bot, l, q.x, q.y, this.extra())) return this.next();
-        if (bot.me().y > q.y + 0.5) this.again(s, t, "missed a leap");
-        return;
+        if (Math.abs(p.y - q.y) < 0.3 && p.flags & Flag.Grounded) return this.next();
+        return this.send({ ...NO_INPUT, moveX: Math.abs(q.x - p.x) < 0.25 ? 0 : Math.max(-1, Math.min(1, (q.x - p.x - p.vx * 0.12) / 0.8)) });
       }
+      case "jump_to":
+        return this.hop(s, t, this.stone(q));
       case "want":
         return this.want(q);
       case "use":
@@ -187,8 +225,8 @@ export class SiteRunner {
         return this.send(NO_INPUT);
       }
       case "wait": {
-        const e = this.thing(q.x, q.y, "span") ?? this.thing(q.x, q.y, "door");
-        const up = !!e && (e.anim === "on" || e.anim === "tell" || e.anim === "closed");
+        const e = this.thing(q.x, q.y, "span") ?? this.thing(q.x, q.y, "door") ?? this.shotAt(q);
+        const up = !!e && (e.anim === "on" || e.anim === "tell" || e.anim === "closed" || e.kind === "projectile");
         const fresh = e?.variant === "door" || this.seenAway;
         if (up !== (q.state === 1)) this.seenAway = true;
         else if (fresh) {
@@ -202,6 +240,29 @@ export class SiteRunner {
       default:
         return this.next();
     }
+  }
+
+  private shotAt(q: SiteStep, reach = 0.4): EntityView | undefined {
+    return this.bot.state.entities.find((e) => e.kind === "projectile" && e.variant === "site_shot" && Math.abs(e.x - q.x) < reach && Math.abs(e.y - q.y) < 1);
+  }
+
+  private stone(q: SiteStep): { x: number; y: number } {
+    const e = this.shotAt(q, 1.9);
+    return e && e.flags & Flag.Stopped ? { x: e.x, y: e.y - e.h } : q;
+  }
+
+  private hop(s: Site, t: SiteTry, q: { x: number; y: number }): void {
+    const bot = this.bot;
+    const p = bot.me();
+    if (Math.abs(p.y - q.y) < 0.15 && Math.abs(p.x - q.x) < 0.9) return this.next();
+    if (!(p.flags & Flag.Grounded)) return this.send(NO_INPUT);
+    const l = findLeap(bot, q.x, q.y, this.extra());
+    if (!l) {
+      if (bot.tick - this.at > 90) return this.again(s, t, `no leap to ${q.x.toFixed(1)},${q.y.toFixed(1)}`);
+      return this.walk(q.x, p.y, 1);
+    }
+    if (leap(bot, l, q.x, q.y, this.extra())) return this.next();
+    if (bot.me().y > q.y + 0.5) this.again(s, t, "missed a leap");
   }
 
   private thing(x: number, y: number, variant: string): EntityView | undefined {

@@ -33,6 +33,7 @@ function* frames(bot: Bot, l: Leap, x: number, extra: number): Generator<InputFr
 
 export function findLeap(bot: Bot, x: number, y: number, extra: number): Leap | null {
   const good: Leap[] = [];
+  if (bot.trialsLeft < 60) return null;
   for (const back of [0, 1.2]) {
     for (const run of RUNS)
       for (const hold of HOLDS) {

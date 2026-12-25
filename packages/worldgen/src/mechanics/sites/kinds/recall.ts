@@ -3,19 +3,20 @@ import { Tile } from "../types";
 import type { SiteEnv } from "../env";
 
 const UPPER = -4;
+const TOP_DECK = -6;
 
-function deck(c: Cut, len: number): { x: number; end: number } {
+function deck(c: Cut, len: number, up = UPPER): { x: number; end: number } {
   const x = 6;
-  c.block(x, UPPER - 3, len, 3, Tile.Empty);
-  c.block(0, UPPER - 3, x, 7, Tile.Empty);
-  c.block(2, -2, 2, 1, Tile.OneWay);
-  c.block(x, UPPER, len, 1, Tile.Solid);
+  c.block(x, up - 3, len, 3, Tile.Empty);
+  c.block(0, up - 3, x, 3 - up, Tile.Empty);
+  for (let k = 1; k < -up / 2; k++) c.block(k * 2, -2 * k, 2, 1, Tile.OneWay);
+  c.block(x, up, len, 1, Tile.Solid);
   return { x, end: x + len };
 }
 
-function climbUp(c: Cut, x: number): void {
-  c.step("jump_to", 3, -2);
-  c.step("jump_to", x + 0.7, UPPER);
+function climbUp(c: Cut, x: number, up = UPPER): void {
+  for (let k = 1; k < -up / 2; k++) c.step("jump_to", k * 2 + 1, -2 * k);
+  c.step("jump_to", x + 0.7, up);
 }
 
 function sideBranch(c: Cut, len: number): { x: number; end: number } {
@@ -67,10 +68,10 @@ export const RECALL_KINDS: Kind[] = [
   {
     id: "drop_lever", power: "recall", views: ["side"], uses: ["tap"], calm: true,
     build(e) {
-      if (e.climbs) return null;
-      const deep = Math.ceil(e.rise) + e.rng.int(1, 2);
-      const w = Math.min(e.leap, 5);
-      if (deep > 13 || w < 3) return null;
+      const spiked = e.climbs;
+      const deep = Math.ceil(e.rise) + (spiked ? 3 : 1) + e.rng.int(0, 1);
+      const w = Math.min(e.leap, spiked ? 6 : 5);
+      if (deep > 14 || w < (spiked ? 4 : 3) || e.trail * 0.95 < deep + w + 1) return null;
       const c = new Cut(e, this.id);
       const f = c.flag();
       c.start(5);
@@ -80,9 +81,13 @@ export const RECALL_KINDS: Kind[] = [
       c.block(x, 0, w, deep, Tile.Empty);
       c.block(x, deep - 3, wide, 3, Tile.Empty);
       c.block(x, deep, wide, 1, Tile.Solid);
+      if (spiked) {
+        c.block(x, 2, 1, deep - 6, Tile.Hazard);
+        c.block(x + w - 1, 2, 1, deep - 6, Tile.Hazard);
+      }
       c.thing("switch", x + wide - 0.7, deep, { flag: f, keep: true });
       c.traps.push({ x, y: 1.6, w: wide, h: deep, soft: false });
-      c.go(x + w / 2, deep);
+      c.step("drop", x + w / 2, deep);
       c.step("act", x + wide - 0.7, deep);
       c.step("use", x - 1);
       c.go(x - 1.1);
@@ -94,43 +99,52 @@ export const RECALL_KINDS: Kind[] = [
     },
   },
   {
-    id: "vault", power: "recall", views: ["side", "top"], uses: ["tap"],
-    build(e) {
-      const len = 9 + e.rng.int(0, 2);
-      const side = e.view === "side";
-      if (e.trail < len + 1) return null;
-      const c = new Cut(e, this.id);
-      const a = c.flag();
-      const b = c.flag();
-      const on = Math.round((4.5 / e.run + 0.5) * 100) / 100;
-      const deckY = side ? UPPER : 4.5;
-      let x: number;
-      let end: number;
-      if (side) {
-        c.hall(6);
-        ({ x, end } = deck(c, len + 1));
-        climbUp(c, x);
-      } else {
-        c.hall(5);
-        ({ x, end } = sideBranch(c, len));
-        c.go(2.5, 4.5);
-      }
-      const gate = { w: 1, h: 3, gate: { kind: "flag", ref: a, n: 1 } };
-      c.thing("pressure_plate", x + 1.7, deckY, { flag: a, clock: { every: 0, on, at: 0 } });
-      c.thing("door", x + 4.5, deckY, gate);
-      c.thing("switch", end - 0.7, deckY, { flag: b, keep: true });
-      c.traps.push({ x: x + 5, y: side ? UPPER - 3 : 3, w: end - x - 5, h: side ? 3.2 : 3, soft: false });
-      c.go(x + 1.7, deckY);
-      c.go(end - 1.5, deckY);
-      c.step("act", end - 0.7, deckY);
-      c.step("wait", x + 4.5, side ? UPPER - 1 : 4.5, { state: 1 });
-      c.step("use", x);
-      const d = c.hall(1, 3);
-      c.door(d, b, 3);
-      c.go(side ? 3.5 : 2.5);
-      c.go(d + 2);
-      c.hall(len + 1, 3);
-      return c.end();
-    },
+    id: "vault", power: "recall", views: ["side", "top"], uses: ["tap"], calm: true,
+    build: (e) => sideRoom(e, "vault"),
+  },
+  {
+    id: "burnt_bridge", power: "recall", views: ["side", "top"], uses: ["tap"],
+    build: (e) => sideRoom(e, "burnt_bridge"),
   },
 ];
+
+function sideRoom(e: SiteEnv, id: "vault" | "burnt_bridge"): Cut | null {
+  const side = e.view === "side";
+  const gulf = id === "vault" ? 1 : Math.ceil(e.gap) + e.rng.int(0, 1);
+  const len = id === "vault" ? 9 + e.rng.int(0, 3) : gulf + 6;
+  if (e.trail * 0.85 < len + 1) return null;
+  const c = new Cut(e, id);
+  const a = c.flag();
+  const b = c.flag();
+  const on = Math.round(((gulf + 3.5) / e.run + 1.2) * 100) / 100;
+  const up = id === "vault" ? UPPER : TOP_DECK;
+  const y = side ? up : 4.5;
+  c.hall(side ? 6 : 5);
+  const { x, end } = side ? deck(c, len + 1, up) : sideBranch(c, len);
+  if (side) climbUp(c, x, up);
+  else c.go(2.5, 4.5);
+  c.thing("pressure_plate", x + 1.7, y, { flag: a, clock: { every: 0, on, at: 0 } });
+  const gate = { kind: "flag", ref: a, n: 1 };
+  const from = id === "vault" ? x + 4 : x + 3;
+  if (id === "vault") c.thing("door", from + 0.5, y, { w: 1, h: 3, gate });
+  else {
+    c.thing("span", from + gulf / 2, side ? y + 1 : y, { w: gulf, h: side ? 1 : 3, gate });
+    c.block(from, side ? y : 3, gulf, side ? 1 : 3, side ? Tile.Empty : Tile.Pit);
+    if (side) {
+      c.block(from, y + 1, gulf, 1, Tile.Hazard);
+      c.block(0, y - 3, end, 3, Tile.Empty);
+    }
+  }
+  c.thing("switch", end - 0.7, y, { flag: b, keep: true, cuts: a });
+  c.traps.push({ x: from + gulf, y: side ? y - 3 : 3, w: end - from - gulf, h: side ? 3.2 : 3, soft: false });
+  c.go(x + 1.7, y);
+  c.go(end - 1.5, y);
+  c.step("act", end - 0.7, y);
+  c.step("use", x);
+  const d = c.hall(1, 3);
+  c.door(d, b, 3);
+  c.go(side ? 3.5 : 2.5);
+  c.go(d + 2);
+  c.hall(len + 1, 3);
+  return c.end();
+}
