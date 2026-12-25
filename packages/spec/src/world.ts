@@ -1,3 +1,6 @@
+import type { ScarChange } from "./living";
+import type { Site } from "./signature";
+
 export interface Vec2 {
   x: number;
   y: number;
@@ -105,6 +108,11 @@ export interface Area {
   route: Vec2[];
   open?: OpenArea;
   parent?: string;
+  phase?: number[];
+  stuff?: number[];
+  sites?: Site[];
+  scars?: Record<string, ScarChange>;
+  pads?: { id: string; x: number; y: number }[];
 }
 
 export interface DistrictInfo {

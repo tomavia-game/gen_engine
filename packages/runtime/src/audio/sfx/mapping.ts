@@ -167,6 +167,11 @@ export const EVENT_SOUNDS: EventSounds = {
     return [call(e.state === "started" ? "quest_start" : e.state === "advanced" ? "quest_advance" : "quest_done", 8)];
   },
   toast: () => [call("toast", 4)],
+  power: (e, c) => [placed(c, e.x, e.y, e.state === "empty" ? "gun_empty" : "ability", 6, { vol: e.state === "beat" ? 0.4 : 0.8 })],
+  stuff: (e, c) => [placed(c, e.x, e.y, e.what === "collapse" ? "explosion" : "spawn", 4)],
+  scar: () => [call("banner", 8)],
+  remember: () => [call("hint", 5)],
+  shape: (e) => [call(e.what === "trouble" || e.what === "moment" ? "boss_phase" : "quest_advance", 7)],
   banner: () => [call("banner", 7)],
   hint: () => [call("hint", 4)],
   dialogue: (e) => [call(e.state === "open" ? "dialogue_open" : e.state === "node" ? "dialogue_node" : "dialogue_close", 5)],

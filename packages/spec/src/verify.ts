@@ -40,6 +40,7 @@ export interface VerifyReport {
   kept?: string[];
   retuned?: Retune[];
   crashes?: EngineCrash[];
+  signature?: import("./signature").SignatureProof;
 }
 
 export interface EngineCrash {

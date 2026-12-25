@@ -47,6 +47,8 @@ const TAME_SIM = "../../sim/src/open/wild/tame.ts";
 const CITYH = "ui/open/flesh/CityHud.tsx", EXPLH = "ui/open/flesh/ExploreHud.tsx", CLARH = "ui/open/flesh/ClarityHud.tsx";
 
 const FX4 = { r2d: F2, r3d: F3, open3d: F3, open2d: F2 } as const;
+const SOON = G("signature powers, scars and shapes are not drawn yet");
+const SOON4 = { r2d: SOON, r3d: SOON, open3d: SOON, open2d: SOON } as const;
 const NW4 = { r2d: NW, r3d: NW, open3d: NW, open2d: NW } as const;
 
 export const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
@@ -115,6 +117,11 @@ export const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   sell: { t: "sell", item: "hide", n: 2, money: 30 },
   lesson: { t: "lesson", about: "move", state: "show" },
   feel: { t: "feel", fx: "draw", id: 1, x: 10, y: 5, n: 0.4 },
+  power: { t: "power", power: "world_swap", state: "on", x: 10, y: 5 },
+  stuff: { t: "stuff", what: "ignite", x: 11, y: 5, n: 1 },
+  scar: { t: "scar", id: "mill_burned", region: "mill", kind: "burned", text: "The mill has burned down." },
+  remember: { t: "remember", npc: "rook", name: "Rook", n: 1, because: "you brought the boat back" },
+  shape: { t: "shape", what: "clue", id: "wet_boots", text: "Wet Boots" },
 };
 
 export const SAMPLE_ENTITY: EntityView = {
@@ -165,6 +172,11 @@ const EVENT_ROWS: Row[] = [
   ev("checkpoint", null, { ...FX4, audio: A, hud: H }),
   ...(["started", "advanced", "done"] as const).map((s) => ev("quest", s, { ...NW4, audio: A, hud: H })),
   ev("toast", null, { ...NW4, audio: A, hud: H }),
+  ...(["on", "off", "use", "empty", "ready", "beat"] as const).map((x) => ev("power", x, { ...SOON4, audio: A, hud: SOON })),
+  ev("stuff", null, { ...SOON4, audio: A, hud: IN_WORLD }),
+  ev("scar", null, { ...NW4, audio: A, hud: SOON }),
+  ev("remember", null, { ...NW4, audio: A, hud: SOON }),
+  ev("shape", null, { ...NW4, audio: A, hud: SOON }),
   ev("banner", null, { ...NW4, audio: A, hud: H }),
   ev("hint", null, { ...NW4, audio: A, hud: H }),
   ...(["open", "node", "close"] as const).map((s) => ev("dialogue", s, { ...NW4, audio: A, hud: S("ui/screens/Dialogue.tsx", /dialogue_advance/, "the dialogue box follows state.dialogue") })),

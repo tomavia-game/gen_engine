@@ -97,6 +97,7 @@ export const CONTROL_ACTIONS: readonly ControlAction[] = [
   act("secondary", "Second weapon", "button", "actions", ALL, ALL, BOTH, FOOT_VEHICLE),
   act("special", "Special", "button", "actions", ALL, ALL, BOTH, EVERY),
   act("dash", "Dash or sprint", "button", "actions", ALL, ALL, BOTH, FOOT_BUILD),
+  act("power", "Use your power", "button", "actions", ALL, [], BOTH, FOOT_BUILD),
   act("interact", "Talk and use", "button", "actions", ALL, ALL, BOTH, FOOT_BUILD),
   act("item", "Use item", "button", "actions", ALL, ALL, BOTH, EVERY),
   act("reload", "Reload", "button", "actions", OPEN, OPEN, BOTH, EVERY),
@@ -171,19 +172,26 @@ const KEY_COMMON: Record<string, string[]> = {
   item: ["KeyF"],
   help: ["KeyH"],
   pause: ["KeyP"],
+  power: [],
+};
+
+export const POWER_BINDINGS: Record<ControlKind, { keyboard: string[]; gamepad: string[] }> = {
+  side: { keyboard: ["KeyR"], gamepad: ["RS"] },
+  top: { keyboard: ["KeyR"], gamepad: ["RS"] },
+  open: { keyboard: ["KeyN"], gamepad: [] },
 };
 
 export const CONTROL_DEFAULTS: Record<ControlKind, Defaults> = {
   side: {
     keyboard: KEY_COMMON,
     gamepad: {
-      jump: ["A"], attack: ["X", "RT"], secondary: ["RB"], special: ["Y"], dash: ["B"], interact: ["LT"], item: ["LB"],
+      jump: ["A"], attack: ["X", "RT"], secondary: ["RB"], special: ["Y"], dash: ["B"], interact: ["LT"], item: ["LB"], power: [],
     },
   },
   top: {
     keyboard: KEY_COMMON,
     gamepad: {
-      jump: [], attack: ["X", "RT"], secondary: ["RB"], special: ["Y"], dash: ["B"], interact: ["A"], item: ["LB"],
+      jump: [], attack: ["X", "RT"], secondary: ["RB"], special: ["Y"], dash: ["B"], interact: ["A"], item: ["LB"], power: [],
     },
   },
   open: {
@@ -192,6 +200,7 @@ export const CONTROL_DEFAULTS: Record<ControlKind, Defaults> = {
       jump: ["KeyG", "Space"],
       special: ["KeyL", "Mouse1"],
       dash: ["ShiftLeft", "ShiftRight", "Space"],
+      power: [],
       reload: ["KeyR"],
       next: ["KeyV"],
       prev: [],
@@ -214,7 +223,7 @@ export const CONTROL_DEFAULTS: Record<ControlKind, Defaults> = {
     gamepad: {
       jump: ["B"], attack: ["X", "RT"], secondary: ["LT"], special: ["Y"], dash: ["B"], interact: ["A"], item: ["Down"],
       reload: ["Left"], next: ["RB"], prev: ["LB"], sneak: ["LS"], option: ["X"], option2: ["Y"],
-      craft: ["Up"], inventory: [], build: ["Right"], view: ["RS"],
+      craft: ["Up"], inventory: [], build: ["Right"], view: ["RS"], power: [],
       exit: ["A"], handbrake: ["B"], horn: ["RS"], place: ["X", "RT"], mine: ["LT"],
     },
   },

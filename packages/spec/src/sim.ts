@@ -1,6 +1,9 @@
 import type { GameSpec } from "./spec";
 import type { BuiltWorld } from "./world";
 import type { FeelFx, FeelView } from "./feel";
+import type { PowerView, StuffView } from "./signature";
+import type { EndingView, ShapeView, TallyId } from "./shape";
+import type { RegardView, ScarView } from "./living";
 
 export const TICK_HZ = 60;
 export const DT = 1 / TICK_HZ;
@@ -17,6 +20,7 @@ export const Button = {
   Prev: 1 << 8,
   Reload: 1 << 9,
   Sneak: 1 << 10,
+  Power: 1 << 11,
 } as const;
 
 export type OpenMenu = "map" | "inventory" | "craft" | "weapons";
@@ -45,7 +49,11 @@ export type UiCommand =
   | { type: "buy_property"; property: string }
   | { type: "shop_sell"; item: string; n: number }
   | { type: "eat"; item: string }
-  | { type: "call_dismiss" };
+  | { type: "call_dismiss" }
+  | { type: "approach"; id: string }
+  | { type: "accuse"; npc: string }
+  | { type: "raise"; pad: string; build: string }
+  | { type: "begin_round" };
 
 export interface InputFrame {
   moveX: number;
@@ -248,6 +256,13 @@ export interface SimState {
   deathText?: string;
   deathTitle?: string;
   feel?: FeelView;
+  power?: PowerView;
+  stuff?: StuffView;
+  shape?: ShapeView;
+  tally?: Partial<Record<TallyId, number>>;
+  regard?: RegardView[];
+  scars?: ScarView[];
+  ending?: EndingView;
 }
 
 export interface ClockView {
@@ -557,6 +572,11 @@ export type SimEvent =
   | { t: "eat"; item: string }
   | { t: "tame"; creature: string; name: string }
   | { t: "grown"; block: string; x: number; y: number }
+  | { t: "power"; power: string; state: "on" | "off" | "use" | "empty" | "ready" | "beat"; x: number; y: number }
+  | { t: "stuff"; what: "ignite" | "douse" | "freeze" | "melt" | "charge" | "socket" | "collapse" | "smoke"; x: number; y: number; n: number }
+  | { t: "scar"; id: string; region: string; kind: string; text: string }
+  | { t: "remember"; npc: string; name: string; n: number; because: string }
+  | { t: "shape"; what: "intel" | "approach" | "trouble" | "moment" | "saved" | "round" | "clue" | "accused" | "raised" | "razed" | "heart"; id: string; text: string }
   | { t: "fish"; state: "cast" | "bite" | "catch" | "miss"; item: string }
   | { t: "job"; job: string; state: "start" | "step" | "done" | "failed"; pay: number; text: string }
   | { t: "property"; property: string; state: "bought" | "income"; n: number }

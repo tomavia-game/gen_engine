@@ -10,7 +10,7 @@ import { STORYBOOK_CSS } from "./css/storybook";
 import { PIXEL_CSS } from "./css/pixel";
 
 const SKINS: Record<Exclude<HudKitId, "classic">, string> = {
-  ghost: GHOST_CSS, tactical: TACTICAL_CSS, arcade: ARCADE_CSS, diegetic: DIEGETIC_CSS, storybook: STORYBOOK_CSS, pixel: PIXEL_CSS,
+  ghost: GHOST_CSS, tactical: TACTICAL_CSS, arcade: ARCADE_CSS, diegetic: DIEGETIC_CSS, storybook: STORYBOOK_CSS, pixel: PIXEL_CSS, made: TACTICAL_CSS,
 };
 
 const ROOT = ".gx-root.gk";

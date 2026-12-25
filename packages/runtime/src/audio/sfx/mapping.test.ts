@@ -72,6 +72,11 @@ const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   sell: { t: "sell", item: "hide", n: 2, money: 30 },
   lesson: { t: "lesson", about: "move", state: "show" },
   feel: { t: "feel", fx: "draw", id: 1, x: 10, y: 5, n: 0.4 },
+  power: { t: "power", power: "world_swap", state: "on", x: 10, y: 5 },
+  stuff: { t: "stuff", what: "ignite", x: 11, y: 5, n: 1 },
+  scar: { t: "scar", id: "mill_burned", region: "mill", kind: "burned", text: "The mill has burned down." },
+  remember: { t: "remember", npc: "rook", name: "Rook", n: 1, because: "you brought the boat back" },
+  shape: { t: "shape", what: "clue", id: "wet_boots", text: "Wet Boots" },
 };
 
 const SILENT = new Set([

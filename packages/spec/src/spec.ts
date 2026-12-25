@@ -4,6 +4,10 @@ import { ControlsSpec } from "./controls";
 import { FeelSpec } from "./feel";
 import { HudSpec } from "./hud";
 import { TextStyle } from "./textStyle";
+import { Signature } from "./signature";
+import { ENDING_TONES, Shape } from "./shape";
+import { GUIDANCE, NpcMemory, Scar } from "./living";
+import { ArtSpec } from "./drawing";
 import {
   ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS,
   ELEMENTS, EMOTES, ENEMY_ARCHETYPES, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS,
@@ -44,6 +48,7 @@ export const Look = z.object({
   }),
   titleCard: z.string().optional(),
   gore: z.boolean().optional(),
+  art: ArtSpec.optional().catch(undefined),
 });
 export type Look = z.infer<typeof Look>;
 
@@ -187,6 +192,7 @@ export const Npc = z.object({
   at: z.string().default(""),
   faction: z.string().optional(),
   barks: z.array(z.object({ if: z.array(Cond).max(2).default([]), text: Text(100) })).max(6).optional(),
+  memory: NpcMemory.optional(),
 });
 export type Npc = z.infer<typeof Npc>;
 
@@ -526,6 +532,7 @@ export const Ending = z.object({
   title: Text(50),
   text: Text(240),
   if: z.array(Cond).max(3).default([]),
+  tone: z.enum(ENDING_TONES).optional(),
 });
 export type Ending = z.infer<typeof Ending>;
 
@@ -655,6 +662,7 @@ export const GameSpec = z.object({
     runs: z.number().int().min(2).max(RUNS_MAX).optional(),
     hud: HudSpec.optional().catch(undefined),
     text: TextStyle.optional(),
+    guidance: z.enum(GUIDANCE).optional(),
   }),
   brief: z.object({
     loop: Text(300),
@@ -688,6 +696,10 @@ export const GameSpec = z.object({
   open: OpenWorld.optional(),
   controls: ControlsSpec.optional().catch(undefined),
   feel: FeelSpec.optional().catch(undefined),
+  signature: Signature.optional(),
+  shape: Shape.optional(),
+  scars: z.array(Scar).max(8).optional(),
+  endings: z.array(Ending).min(2).max(5).optional(),
   progression: z.object({
     currency: z.string().default(""),
     xp: z.boolean().default(false),

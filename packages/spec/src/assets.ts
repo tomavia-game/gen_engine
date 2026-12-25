@@ -1,3 +1,5 @@
+import type { Drawing } from "./drawing";
+
 export type AssetKind =
   | "character"
   | "enemy"
@@ -74,4 +76,5 @@ export interface ResolvedAssets {
     url?: string;
   }>;
   assets: Record<string, Asset>;
+  drawings?: Record<string, Drawing>;
 }

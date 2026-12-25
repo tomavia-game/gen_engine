@@ -300,4 +300,4 @@ const pixel: KitDef = {
   flow: { intro: "captions", deadGuardMs: 350 },
 };
 
-export const KITS: Readonly<Record<HudKitId, KitDef>> = { classic, ghost, tactical, arcade, diegetic, storybook, pixel };
+export const KITS: Readonly<Record<HudKitId, KitDef>> = { classic, ghost, tactical, arcade, diegetic, storybook, pixel, made: { ...tactical, id: "made" } };
