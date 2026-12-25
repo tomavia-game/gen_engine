@@ -494,6 +494,56 @@ export function resetControls(controls: ControlsSpec | null | undefined, device?
   return next;
 }
 
+export interface PowerHolder {
+  signature?: unknown;
+  controls?: ControlsSpec | null | undefined;
+}
+
+const POWER_SPARE: Record<ControlDevice, readonly string[]> = {
+  keyboard: ["KeyR", "KeyN", "KeyC", "KeyV", "KeyX", "KeyG", "KeyT", "KeyB", "KeyU", "KeyO", "KeyI", "KeyZ", "KeyY", "KeyM", "Period", "Comma", "Slash", "Semicolon"],
+  gamepad: ["RS", "LS", "Left", "Right", "Up", "Down", "LB", "RB", "Y", "B", "X", "A"],
+};
+
+function powerInput(kind: ControlKind, device: ControlDevice, resolved: Record<string, string[]>): { input: string; from: string[] } | null {
+  const tries = [...new Set([...POWER_BINDINGS[kind][device], ...POWER_SPARE[device]])]
+    .filter((x) => validInput(device, x) && !reservedInput(kind, device, x));
+  const holders = (input: string) => Object.keys(resolved).filter((id) => id !== "power" && resolved[id]!.includes(input) && !mayHoldTogether(kind, device, id, "power"));
+  const free = tries.find((x) => !holders(x).length);
+  if (free) return { input: free, from: [] };
+  const spare = tries.find((x) => holders(x).every((id) => !BY_ID.get(id)?.required.includes(kind) || resolved[id]!.length > 1));
+  return spare ? { input: spare, from: holders(spare) } : null;
+}
+
+export function withPower(kind: ControlKind, controls: ControlsSpec | null | undefined): ControlsSpec {
+  let out: ControlsSpec = { ...(controls ?? {}) };
+  for (const device of CONTROL_DEVICES) {
+    const resolved = resolveControls(kind, out)[device];
+    if (resolved.power?.length) continue;
+    const at = powerInput(kind, device, resolved);
+    if (!at) continue;
+    const next: Record<string, string[]> = { ...(out[device] ?? {}), power: [at.input] };
+    for (const id of at.from) next[id] = resolved[id]!.filter((x) => x !== at.input);
+    out = { ...out, [device]: next };
+  }
+  return out;
+}
+
+export function controlsOf(kind: ControlKind, spec: PowerHolder, fitted: ControlsSpec | null | undefined = spec.controls): ControlsSpec {
+  return spec.signature ? withPower(kind, fitted) : { ...(fitted ?? {}) };
+}
+
+export function hasPower(kind: ControlKind, controls: ControlsSpec | null | undefined): boolean {
+  const r = resolveControls(kind, controls);
+  return CONTROL_DEVICES.some((d) => !!r[d].power?.length);
+}
+
+export function powerIssues(kind: ControlKind, controls: ControlsSpec | null | undefined): ControlIssue[] {
+  const r = resolveControls(kind, controls);
+  return CONTROL_DEVICES.filter((d) => !r[d].power?.length).map((device) => ({
+    code: "unbound", device, action: "power", message: `Your power needs a ${device === "keyboard" ? "key" : "button"}.`,
+  }));
+}
+
 export interface ControlPreset {
   id: string;
   device: ControlDevice;
@@ -553,7 +603,7 @@ export function applyPreset(kind: ControlKind, controls: ControlsSpec | null | u
 }
 
 export function matchingPreset(kind: ControlKind, device: ControlDevice, controls: ControlsSpec | null | undefined): string | null {
-  const mine = sparseControls(kind, controls)[device] ?? {};
+  const { power: _power, ...mine } = sparseControls(kind, controls)[device] ?? {};
   for (const p of CONTROL_PRESETS) {
     if (p.device !== device) continue;
     const theirs = presetControls(p.id, kind)[device] ?? {};

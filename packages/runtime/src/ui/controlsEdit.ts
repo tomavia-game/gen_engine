@@ -1,10 +1,11 @@
 import {
   CONTROL_DEFAULTS, CONTROL_DEVICES, CONTROL_MAX_INPUTS, CONTROL_PRESETS, applyPreset, assignInput, clearInput, controlAction, setBinding,
-  controlActions, controlIssues, inputLabel, inputLabels, mergeControls, resolveControls,
+  controlActions, controlIssues, hasPower, inputLabel, inputLabels, mergeControls, powerIssues, resolveControls, withPower,
   type ControlDevice, type ControlGroupId, type ControlIssue, type ControlKind, type ControlsSpec, type GameSpec, type TouchOptions,
 } from "@gen/spec";
 import type { InputKind } from "../contracts";
 import { ACTION_BUTTON, type Action } from "../input/bindings";
+import { powerPressed } from "../input/relevance";
 
 export type ControlsTab = ControlDevice | "touch";
 
@@ -66,6 +67,11 @@ function padFixed(kind: ControlKind, id: string): string[] | null {
 }
 
 export function usedActions(spec: GameSpec, relevant: number): (id: string) => boolean {
+  const used = usedInGame(spec, relevant);
+  return (id) => (id === "power" ? powerPressed(spec) : used(id));
+}
+
+function usedInGame(spec: GameSpec, relevant: number): (id: string) => boolean {
   if (spec.open) {
     const vehicles = (spec.vehicles?.length ?? 0) > 0;
     const blocks = (spec.blocks?.length ?? 0) > 0;
@@ -93,7 +99,7 @@ export function usedActions(spec: GameSpec, relevant: number): (id: string) => b
 
 export function controlRows(
   kind: ControlKind, device: ControlDevice, inForce: { keyboard: Record<string, string[]>; gamepad: Record<string, string[]> },
-  used: (id: string) => boolean = () => true,
+  used: (id: string) => boolean = () => true, names: Partial<Record<string, string>> = {},
 ): ControlGroup[] {
   const binds = inForce[device];
   const defaults = CONTROL_DEFAULTS[kind][device];
@@ -116,7 +122,7 @@ export function controlRows(
       if (!editable && !inputs.length) continue;
       if (editable && !inputs.length && !(defaults[a.id]!.length) && device === "gamepad" && kind !== "open") continue;
       const caps = capGroups(device, inputs);
-      push(a.group, { id: a.id, name: a.name, inputs, labels: caps.map((c) => c.label), capInputs: caps.map((c) => c.inputs), editable });
+      push(a.group, { id: a.id, name: names[a.id] || a.name, inputs, labels: caps.map((c) => c.label), capInputs: caps.map((c) => c.inputs), editable });
       continue;
     }
     if (device === "gamepad") {
@@ -158,7 +164,7 @@ const keysText = (device: ControlDevice, inputs: readonly string[]) => inputLabe
 const noKey = (device: ControlDevice) => (device === "keyboard" ? "key" : "button");
 
 function edit(kind: ControlKind, game: ControlsSpec | null | undefined, next: ControlsSpec, message: string): ControlsEdit {
-  const issues = controlIssues(kind, next);
+  const issues = [...controlIssues(kind, next), ...(hasPower(kind, game) ? powerIssues(kind, next) : [])];
   return { player: playerLayer(kind, game, next), issues, message: issues.length ? issues[0]!.message : message };
 }
 
@@ -217,7 +223,8 @@ export function unbindAll(
 export function presetEdit(kind: ControlKind, game: ControlsSpec | null | undefined, player: ControlsSpec | null | undefined, presetId: string): ControlsEdit {
   const merged = mergeControls(game, player);
   const p = CONTROL_PRESETS.find((x) => x.id === presetId);
-  const next = applyPreset(kind, merged, presetId);
+  const plain = applyPreset(kind, merged, presetId);
+  const next = hasPower(kind, game) ? withPower(kind, plain) : plain;
   return edit(kind, game, next, p ? `You are using the ${p.name} layout now.` : "Nothing changed.");
 }
 

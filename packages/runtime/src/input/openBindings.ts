@@ -159,7 +159,7 @@ export function isOpenAction(s: string): s is OpenAction {
   return (OPEN_CONTROL_TOKENS as readonly string[]).includes(s) || s === "select" || s === "target" || s === "view";
 }
 
-const CLASSIC_ACTIONS = new Set(["jump", "attack", "secondary", "special", "dash", "interact", "item", "pause", "confirm", "back", "move", "aim"]);
+const CLASSIC_ACTIONS = new Set(["jump", "attack", "secondary", "special", "dash", "interact", "item", "power", "pause", "confirm", "back", "move", "aim"]);
 
 export function controlLabel(
   action: Action | "confirm" | "back" | "move" | "aim" | OpenAction,

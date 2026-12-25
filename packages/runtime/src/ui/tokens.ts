@@ -2,7 +2,7 @@ import type { View } from "@gen/spec";
 import type { InputKind } from "../contracts";
 import { controlLabel, OPEN_CONTROL_TOKENS, type BindingProfile, type OpenAction } from "../input/openBindings";
 
-export const CONTROL_TOKENS = ["move", "jump", "attack", "secondary", "special", "dash", "interact", "item"] as const;
+export const CONTROL_TOKENS = ["move", "jump", "attack", "secondary", "special", "dash", "interact", "item", "power"] as const;
 export type ControlToken = (typeof CONTROL_TOKENS)[number] | OpenAction;
 
 const KNOWN = new Set<string>(CONTROL_TOKENS);

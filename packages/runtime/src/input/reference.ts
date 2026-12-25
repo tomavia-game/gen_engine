@@ -39,6 +39,7 @@ export function openControlGroups(
   const sights = !!H?.weapons.sights && arsenal && !state.player.weapons.secondary;
   if (has(Button.Secondary)) foot.push(row("secondary", sights ? (blocks ? "Aim down the sights or mine" : "Aim down the sights") : blocks ? "Second weapon or mine" : "Second weapon"));
   if (has(Button.Special)) foot.push(row("special", "Special"));
+  if (has(Button.Power)) foot.push(row("power", spec.signature?.name || "Use your power"));
   if (has(Button.Dash)) foot.push(row("dash", "Sprint or dodge"));
   foot.push(row("interact", vehicles ? "Talk, use, get in" : "Talk, use"));
   if ((spec.jobs?.length ?? 0) > 0 || (spec.properties?.length ?? 0) > 0 || !!spec.open?.life) {

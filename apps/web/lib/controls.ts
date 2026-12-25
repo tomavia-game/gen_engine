@@ -46,6 +46,7 @@ export function controlRows(kind: ControlKind, device: ControlDevice, controls: 
   const changed = new Set(changedActions(kind, device, controls));
   const rows: ControlRow[] = [];
   for (const a of controlActions(kind)) {
+    if (a.id === "power" && !resolved.power?.length) continue;
     if (a.follows) {
       const followed = controlAction(a.follows)!;
       if (device === "gamepad" && a.padFixed) {
