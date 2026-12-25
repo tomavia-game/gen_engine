@@ -9,6 +9,7 @@ import { contacts } from "./contact";
 import { Role, StuffField, type FieldSave } from "./field";
 import { watchSites, resetAll } from "./reset";
 import { chargeStep, fireStep, flowStep, linkStep, smokeStep, timedStep } from "./steps";
+import { timeStopped } from "../power/time";
 import { overlapsSolid } from "../../world/collide";
 
 interface StuffData {
@@ -82,7 +83,7 @@ function sink(g: Game, f: StuffField): boolean {
 function world(g: Game): void {
   const f = fieldOf(g);
   contacts(g, f);
-  if (!f) return;
+  if (!f || timeStopped(g)) return;
   const d = data(g);
   let fell = false;
   for (let k = before.events; k < g.events.length; k++) if (g.events[k]!.t === "respawn") fell = true;

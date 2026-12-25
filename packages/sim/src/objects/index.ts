@@ -97,7 +97,7 @@ function pathPos(path: { x: number; y: number }[], u: number): { x: number; y: n
 
 function rhythm(g: Game, e: Entity): number {
   const period = e.obj!.period || 3;
-  return ((g.d.playTime + (e.obj!.offset ?? 0)) % period) / period;
+  return ((g.d.playTime - (g.d.still ?? 0) + (e.obj!.offset ?? 0)) % period) / period;
 }
 
 function doorShouldOpen(g: Game, e: Entity): boolean {
@@ -261,11 +261,12 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
           placeBlock(g, e);
           persist(g, e, "px", o.cx);
           persist(g, e, "py", o.cy);
-          if (g.side && !g.grid.blocked(o.cx, o.cy + 1, 0) && g.grid.at(o.cx, o.cy + 1) !== Tile.OneWay) moveBlock(g, e, 0, 1);
+          if (looseBlock(g, e)) moveBlock(g, e, 0, g.flipped ? -1 : 1);
           else if (!g.side) o.stuck = blockStuck(g, e);
         }
         return;
       }
+      if (g.spec.signature && looseBlock(g, e)) return moveBlock(g, e, 0, g.flipped ? -1 : 1);
       const p = g.player;
       if (o.stuck && resetBlock(g, e)) return;
       const mx = g.input.moveX;
@@ -703,6 +704,13 @@ function moveBlock(g: Game, e: Entity, dx: number, dy: number): void {
   o.slide = 0.2;
   g.grid.set(o.cx, o.cy, Tile.Solid);
   evt(g, e, "use");
+}
+
+function looseBlock(g: Game, e: Entity): boolean {
+  if (!g.side) return false;
+  const { cx, cy } = e.obj!;
+  if (g.flipped) return cy > 1 && !g.grid.blocked(cx, cy - 1, 0) && !blockAt(g, cx, cy - 1, e);
+  return !g.grid.blocked(cx, cy + 1, 0) && g.grid.at(cx, cy + 1) !== Tile.OneWay;
 }
 
 function plateAt(g: Game, cx: number, cy: number): boolean {

@@ -18,6 +18,7 @@ export interface Throw {
   strength: number;
   share?: number;
   speed?: number;
+  dmg?: number;
 }
 
 const power = (strength: number) => POUR_STRENGTH[Math.max(1, Math.min(5, Math.round(strength))) as 1 | 2 | 3 | 4 | 5];
@@ -27,7 +28,7 @@ export function throwSubstance(g: Game, o: Throw): Entity {
   const k = power(o.strength);
   const e = spawnShot(g, {
     owner: o.owner, team: o.team, x: o.x, y: o.y, dir: o.dir, speed: o.speed ?? P.speed, range: P.range * k,
-    dmg: t5(WEAPON_DAMAGE, 3) * P.damage * k * (o.share ?? 1), element: P.element, kb: o.substance === "water" ? 4 : 1, variant: `glob_${o.substance}`, r: 0.22,
+    dmg: o.dmg ?? t5(WEAPON_DAMAGE, 3) * P.damage * k * (o.share ?? 1), element: P.element, kb: o.substance === "water" ? 4 : 1, variant: `glob_${o.substance}`, r: 0.22,
   });
   e.ai.pour = o.substance;
   e.ai.pourK = k * (o.share ?? 1);
@@ -82,12 +83,12 @@ function surfaceFreeze(g: Game, f: StuffField, at: number, k: number): void {
   }
 }
 
-export function splash(g: Game, f: StuffField | null, x: number, y: number, substance: SubstanceId, k: number, team: number, owner: number): void {
+export function splash(g: Game, f: StuffField | null, x: number, y: number, substance: SubstanceId, k: number, team: number, owner: number, hit?: number): void {
   const P = POUR[substance];
   const r = P.splash * Math.max(0.6, k);
   const cx = Math.floor(x);
   const cy = Math.floor(y);
-  const dmg = t5(WEAPON_DAMAGE, 3) * P.damage * k;
+  const dmg = hit ?? t5(WEAPON_DAMAGE, 3) * P.damage * k;
   if (P.damage > 0 && substance !== "fire") areaDamage(g, x, y, r, dmg, team, P.element, 0.5, owner);
   if (!f || cx < 0 || cy < 0 || cx >= f.w || cy >= f.h) return;
   if (team === Team.Player) f.mine = true;
@@ -118,7 +119,7 @@ export function flyGlob(g: Game, f: StuffField | null, e: Entity): void {
   const y = g.side ? e.y - p.r : e.y;
   const k = e.ai.pourK as number;
   if (e.gone) {
-    if (!e.ai.pourDone) splash(g, f, x, y, substance, k, p.team, p.owner);
+    if (!e.ai.pourDone) splash(g, f, x, y, substance, k, p.team, p.owner, p.dmg);
     e.ai.pourDone = true;
     return;
   }
@@ -139,7 +140,7 @@ export function flyGlob(g: Game, f: StuffField | null, e: Entity): void {
   }
   if (what && answers(f, i, what)) {
     e.ai.pourDone = true;
-    splash(g, f, x, y, substance, k, p.team, p.owner);
+    splash(g, f, x, y, substance, k, p.team, p.owner, p.dmg);
     g.remove(e);
   }
 }

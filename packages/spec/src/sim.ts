@@ -102,6 +102,8 @@ export const Flag = {
   Sneaking: 1 << 21,
   Raised: 1 << 22,
   Wrecked: 1 << 23,
+  Flipped: 1 << 24,
+  Stopped: 1 << 25,
 } as const;
 
 export interface Telegraph {
