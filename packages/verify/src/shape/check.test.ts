@@ -1,15 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { applyShape, clockSpan, momentAt, type CaseShape, type ClockShape, type GameSpec, type HeistShape, type HoldShape } from "@gen/spec";
 import { shapeFixtures } from "@gen/spec/fixtures/shapes";
+import { CODES } from "../codes";
 import { staticCheck } from "../static";
 import { errandTimes } from "./times";
 
 type Name = keyof typeof shapeFixtures;
 
+const met = new Set<string>();
+
 const changed = (name: Name, change: (spec: GameSpec) => void) => {
   const spec = structuredClone(shapeFixtures[name]()) as GameSpec;
   change(spec);
-  return staticCheck(spec);
+  const r = staticCheck(spec);
+  for (const i of r.issues) met.add(i.code);
+  return r;
 };
 const left = (r: ReturnType<typeof staticCheck>) => r.issues.filter((i) => !i.fixed && i.severity === "error").map((i) => i.code);
 const mended = (r: ReturnType<typeof staticCheck>) => r.issues.filter((i) => i.fixed).map((i) => i.code);
@@ -43,7 +48,7 @@ describe("a case", () => {
       c.need = 6;
       c.clues = c.clues.slice(0, 5);
     });
-    expect(mended(r)).toEqual(expect.arrayContaining(["shape.case_suspect", "shape.case_order"]));
+    expect(mended(r)).toEqual(expect.arrayContaining(["shape.case_suspect", "shape.case_order", "shape.case_need"]));
     expect(kase(r.spec).suspects).toContain(kase(r.spec).culprit);
     expect(kase(r.spec).need).toBeLessThanOrEqual(kase(r.spec).clues.length);
     expect(left(r)).not.toContain("win.unreachable");
@@ -57,6 +62,14 @@ describe("a case", () => {
 describe("a heist", () => {
   it("must leave a way in open to everybody", () => {
     expect(left(changed("heist_top", (s) => heist(s).approaches.forEach((a) => { a.item = s.items[0]!.id; })))).toContain("shape.heist_ways");
+  });
+  it("must not ask for a thing that is only found inside", () => {
+    expect(left(changed("heist_top", (s) => { heist(s).approaches[0]!.item = heist(s).target; }))).toContain("shape.heist_item");
+  });
+  it("lets a sign hold what there is to learn, and finds its region", () => {
+    const r = changed("heist_top", (s) => { const i = heist(s).intel.find((x) => s.objects.some((o) => o.id === x.from))!; i.region = s.regions.find((x) => x.id !== i.region)!.id; });
+    expect(mended(r)).toContain("shape.region");
+    expect(left(r)).toEqual([]);
   });
   it("must need going in and getting out", () => {
     expect(left(changed("heist_top", (s) => { heist(s).out = heist(s).place; }))).toContain("shape.heist_place");
@@ -92,6 +105,9 @@ describe("a hold", () => {
     const r = changed("hold_top", (s) => hold(s).builds.forEach((b) => { b.cost = 5; }));
     expect(mended(r)).toContain("shape.hold_builds");
   });
+  it("must have attackers of two kinds", () => {
+    expect(changed("hold_top", (s) => { for (const x of s.regions) x.enemies = x.enemies.slice(0, 1); }).issues.map((i) => i.code)).toContain("shape.hold_enemies");
+  });
   it("puts the heart where the attacks come", () => {
     const r = changed("hold_top", (s) => { s.objects[0]!.type = "altar"; });
     expect(mended(r)).toContain("shape.hold_heart");
@@ -115,4 +131,8 @@ it("a game that only has endings keeps every quest as written", () => {
   const spec = shapeFixtures.case_top();
   const plain: GameSpec = { ...spec, shape: undefined };
   expect(applyShape(plain)).toBe(plain);
+});
+
+it("every fault a shape can have is shown by one of these games", () => {
+  expect(Object.keys(CODES).filter((k) => /^(?:shape|ending)\./.test(k) && !met.has(k))).toEqual([]);
 });

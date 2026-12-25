@@ -62,7 +62,7 @@ function checkCase(ctx: Ctx, c: CaseShape): void {
 
 function fixHeist(ctx: Ctx, h: HeistShape): void {
   h.intel.forEach((x, i) => {
-    const home = x.from ? ctx.spec.npcs.find((n) => n.id === x.from)?.region : x.at ? ctx.spec.regions.find((r) => r.landmarks.some((l) => l.id === x.at))?.id : undefined;
+    const home = x.from ? (ctx.spec.npcs.find((n) => n.id === x.from) ?? ctx.spec.objects.find((o) => o.id === x.from))?.region : x.at ? ctx.spec.regions.find((r) => r.landmarks.some((l) => l.id === x.at))?.id : undefined;
     rightRegion(ctx, x, home, `shape.intel[${i}].region`, `What the player learns from ${x.from || x.at}`);
   });
 }
