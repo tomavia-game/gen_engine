@@ -1,4 +1,4 @@
-import type { GameSpec, Severity } from "@gen/spec";
+import { shapeFlags, type GameSpec, type Severity } from "@gen/spec";
 import type { Ctx } from "./context";
 import { usedEnemies } from "./structure";
 import { flagUses } from "./dialogue";
@@ -118,7 +118,7 @@ export function checkQuests(ctx: Ctx): void {
         break;
       }
       case "choice":
-        if (o.ref && !choiceFlags.has(o.ref)) {
+        if (o.ref && !choiceFlags.has(o.ref) && !shapeFlags(spec).includes(o.ref)) {
           ctx.add("quest.choice_flag_unset", `${path}.ref`,
             anyFlags.has(o.ref) ? `Quest ${q.id} waits on choice flag ${o.ref}, which is set but not by a dialogue choice.` : `Quest ${q.id} waits on choice flag ${o.ref}, which nothing sets.`,
             `Add { do: "set_flag", ref: "${o.ref}" } to a dialogue choice's do list.`, anyFlags.has(o.ref) ? "warn" : sev(q.main));

@@ -89,9 +89,9 @@ export const BUILD_TUNING: Record<BuildKind, BuildTuning> = {
 export const COST_PAYS_MORE = 0.12;
 
 export const BUILD_LOOK: Record<string, string> = {
-  build_pad: "pressure_plate",
+  build_pad: "build_pad",
   build_wall: "breakable",
-  build_turret: "pylon",
+  build_turret: "build_turret",
   build_trap: "spikes",
   build_lamp: "torch",
   build_mender: "altar",

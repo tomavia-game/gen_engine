@@ -60,7 +60,7 @@ export function placePad(g: Game, pad: { id: string; x: number; y: number }): vo
   const old = g.get(d.entity);
   if (old) g.remove(old);
   const b = d.build ? buildOf(g, d.build) : undefined;
-  const t = b ? BUILD_TUNING[b.kind] : { w: 1, h: g.side ? 0.3 : 1, hp: 0 };
+  const t = b ? BUILD_TUNING[b.kind] : { w: 1, h: g.side ? 0.3 : 1 };
   const e = g.newEntity("object", b ? b.id : pad.id, pad.x, pad.y, t.w, g.side ? t.h : t.w);
   e.variant = b ? variantOf(b.kind) : PAD;
   e.team = Team.Neutral;

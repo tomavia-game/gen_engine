@@ -72,16 +72,23 @@ export function shapeStages(spec: GameSpec): QuestStage[] {
   const clock = clockOf(spec);
   if (clock) return [clock.mode === "loop"
     ? stage("Save everybody within one day", "choice", SHAPE_FLAG.clockBroken)
-    : stage(clock.what, "choice", SHAPE_FLAG.clockOver)];
+    : stage("Save what you can in time", "choice", SHAPE_FLAG.clockOver)];
   const mystery = caseOf(spec);
   if (mystery) return [
-    stage(mystery.question, "choice", SHAPE_FLAG.caseReady),
+    stage("Find out who did it", "choice", SHAPE_FLAG.caseReady),
     stage(`Tell ${npcName(spec, mystery.hearer)} who did it`, "choice", SHAPE_FLAG.caseNamed),
   ];
   const hold = holdOf(spec);
   if (hold) return [stage(`Keep ${objectName(spec, hold.heart)} standing through ${hold.rounds} attacks`, "choice", SHAPE_FLAG.holdDone)];
   return [];
 }
+
+const TITLE = {
+  heist: (_: GameSpec, made: readonly QuestStage[]) => made[1]!.text,
+  clock: (_: GameSpec, made: readonly QuestStage[]) => made[0]!.text,
+  case: (_: GameSpec, made: readonly QuestStage[]) => made[0]!.text,
+  hold: (spec: GameSpec) => `Keep ${objectName(spec, holdOf(spec)!.heart)} standing`,
+};
 
 const isShapeStage = (made: readonly QuestStage[], s: QuestStage) => made.some((m) => m.objective.type === s.objective.type && m.objective.ref === s.objective.ref);
 
@@ -94,7 +101,7 @@ export function shapeQuests(spec: GameSpec, finale?: readonly QuestStage[]): Que
   const kept = made.map((m) => main?.stages.find((s) => isShapeStage([m], s)) ?? m);
   const quest: Quest = main
     ? { ...main, main: true, auto: true, stages: [...kept, ...after] }
-    : { id: "shape_main", title: clip(spec.meta.title, 50), desc: "", main: true, auto: true, stages: [...kept, ...after], rewards: [], next: "" };
+    : { id: "shape_main", title: clip(TITLE[spec.shape!.kind as keyof typeof TITLE](spec, made), 60), desc: "", main: true, auto: true, stages: [...kept, ...after], rewards: [], next: "" };
   return main ? spec.quests.map((q) => (q === main ? quest : q)) : [quest, ...spec.quests];
 }
 
@@ -106,15 +113,31 @@ function holdRegion(spec: GameSpec, r: Region): Region {
   return { ...rest, layout: spec.meta.view === "side" ? "side_arena" : "top_arena", boss: "", beats: beats.length ? beats : [{ beat: "intro", ref: "" }] };
 }
 
+function tooLateToSave(spec: GameSpec, c: ClockShape): GameSpec["dialogues"] {
+  const late = new Map(c.moments.filter((m) => m.saved).map((m) => [m.saved, clockLostFlag(m.id)]));
+  return spec.dialogues.map((d) => ({
+    ...d,
+    nodes: d.nodes.map((n) => ({
+      ...n,
+      choices: n.choices.map((x) => {
+        const lost = x.do.flatMap((a) => (a.do === "set_flag" && late.has(a.ref) ? [late.get(a.ref)!] : [])).filter((f) => !x.if.some((i) => i.test === "flag" && i.ref === f));
+        return lost.length ? { ...x, if: [...x.if, ...lost.map((ref) => ({ test: "flag" as const, ref, op: "not" as const, n: 0 }))] } : x;
+      }),
+    })),
+  }));
+}
+
 export function applyShape(spec: GameSpec, finale?: readonly QuestStage[]): GameSpec {
   if (!spec.shape || spec.shape.kind === "journey") return spec;
   const quests = shapeQuests(spec, finale);
   const main = quests.find((q) => q.id === spec.win.ref && q.main) ?? quests.find((q) => q.main)!;
   const chained = spec.win.kind === "flag" || spec.win.kind === "boss" || quests.some((q) => q.id === spec.win.ref && q !== main);
   const hold = holdOf(spec);
+  const clock = clockOf(spec);
   return {
     ...spec,
     quests,
+    dialogues: clock ? tooLateToSave(spec, clock) : spec.dialogues,
     win: chained ? spec.win : { ...spec.win, kind: "quest", ref: main.id },
     regions: hold ? spec.regions.map((r) => (r.id === hold.region ? holdRegion(spec, r) : r)) : spec.regions,
   };
