@@ -28,12 +28,12 @@ export type HudOffers = (typeof HUD_OFFERS)[number];
 
 export const HUD_MOTIFS = {
   instrument: "Dials, needles and engraved ticks: submarines, trains, aircraft, engines.",
-  blueprint: "Thin drafting lines, measurements and corner marks: heists, building, engineering.",
+  blueprint: "Thin drafting lines, measurements and corner marks: heists, building sites, machines.",
   dossier: "Typed labels, clips, stamps and photographs: detectives, spies, police.",
   signal: "Scan lines, waveforms and broken transmission: radio, horror, deep space.",
   stencil: "Sprayed letters, tape and scuffed plates: war, riots, salvage, survival.",
   ledger: "Ruled columns and small figures: trade, crime families, debts.",
-  carved: "Cut stone and worn edges, no colour but shadow: ruins, temples, old gods.",
+  carved: "Cut stone with worn edges and deep shadow: ruins, temples, old gods.",
   glass: "Clear layers and light edges: laboratories, cities to come, dreams.",
   poster: "Huge letters, blocks of colour and hard angles: revolutions, chases, sports.",
   thread: "One fine line that everything hangs from: quiet, strange and lonely games.",
