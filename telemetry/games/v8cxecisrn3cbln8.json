@@ -1,0 +1,743 @@
+{
+  "v": 1,
+  "game": "v8cxecisrn3cbln8",
+  "generatedAt": "2026-12-25",
+  "confidence": "low",
+  "fared": {
+    "game": "v8cxecisrn3cbln8",
+    "version": 2,
+    "epoch": 2,
+    "kind": "open_city",
+    "difficulty": "standard",
+    "sessions": 1,
+    "wins": 0,
+    "winRate": 0,
+    "minutes": 0.243,
+    "minutesToWin": null,
+    "fallsPer": 0,
+    "stuckPer": 0,
+    "helpPer": 0,
+    "pastFirst": 0,
+    "quitAt": null,
+    "quitShare": 0,
+    "people": 1,
+    "confidence": "low"
+  },
+  "all": {
+    "versions": [2],
+    "sessions": 1,
+    "wins": 0,
+    "minutes": 0.245
+  },
+  "notes": [
+    "Sessions, wins, how many reached and finished each stage, falls, stuck events, help opens and boss attempts are exact counts of what arrived.",
+    "Median times come from histograms with buckets a fifth apart, so they are within about a tenth of the true median.",
+    "Minutes per session is the median time played when each session ended, or else at its last quit; a session whose last batch never arrived is missing from it, and one that restarted after a loss counts at both.",
+    "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
+    "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
+    "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt.",
+    "Shares of time are of all the time the page was open, the time it was hidden included; idle is play without any input for ten seconds or more.",
+    "Mission counts (offered, started, passed, failed, retried, abandoned) count events, not sessions: a mission offered or failed several times in one session counts each time, and a mission given up after a fail counts as both failed and abandoned."
+  ],
+  "stages": [],
+  "bosses": [],
+  "quits": [],
+  "missions": [
+    {
+      "quest": "borrowed_horse",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "steal",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "stagecoach_road_job",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "collect",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 4,
+          "objective": "deliver",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "powder_for_pike",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "the_couriers_trail",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "collect",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a1_horseshoe_dash",
+      "kind": "activity",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "race",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a_roof_of_your_own",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "buy",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "witness_ride",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "escort",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "who_holds_the_ledger",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a2_rattler_bounty",
+      "kind": "activity",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "wagon_fire",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "destroy",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "get_sam_out",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "tail",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "escort",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a3_tin_star_hunt",
+      "kind": "side",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "discover",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "collect",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "showdown_at_the_high_span",
+      "kind": "finale",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "clear",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "defeat",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    }
+  ],
+  "replayed": [],
+  "hotspots": [],
+  "heat": [
+    {
+      "area": "open",
+      "size": 12,
+      "w": 22,
+      "h": 22,
+      "rows": [
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "................9.....",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
+        "......................"
+      ]
+    }
+  ],
+  "devices": {
+    "device": { "desktop": 1 },
+    "input": { "keyboard": 1 },
+    "renderer": { "3d": 1 },
+    "camera": { "first": 1 },
+    "fps": { "58+": 0.933, "<20": 0.0667 },
+    "actions": { "attack": 13 },
+    "rebound": {},
+    "screen": { "l": 1 },
+    "load": { "ok": 1 }
+  },
+  "time": { "hidden": 0, "idle": 0, "menu": 0 },
+  "uses": {
+    "vehicles": {},
+    "weapons": { "dart_revolver": 9 },
+    "damage": {}
+  },
+  "lostBatches": 0,
+  "cursor": { "day": "2026-12-25", "key": "" },
+  "releases": 1,
+  "automated": {
+    "sessions": 0,
+    "wins": 0,
+    "stages": [],
+    "bosses": [],
+    "quits": []
+  },
+  "acc": {
+    "game": "v8cxecisrn3cbln8",
+    "v": 1,
+    "versions": {
+      "2": {
+        "acts": { "attack": 13 },
+        "again": {},
+        "batches": 3,
+        "began": 1,
+        "bosses": {},
+        "cam": { "first": 1 },
+        "dev": { "desktop": 1 },
+        "diff": { "standard": 1 },
+        "endLost": {},
+        "endWon": {},
+        "fallArea": {},
+        "fallBy": {},
+        "falls": 0,
+        "fallsBoss": 0,
+        "fps": [1, 0, 0, 0, 14],
+        "grid": {
+          "open": {
+            "c": { "462": 15 },
+            "cs": 6,
+            "h": 43,
+            "n": 3,
+            "w": 43
+          }
+        },
+        "gridDrop": 0,
+        "help": 0,
+        "helpEarly": 0,
+        "hot": {},
+        "inp": { "keyboard": 1 },
+        "kind": { "open_city": 1 },
+        "lost": 0,
+        "page": {
+          "dmg": {},
+          "faults": {},
+          "hid10": 0,
+          "idle10": 0,
+          "load": { "ok": 1 },
+          "lost": 0,
+          "menu10": 0,
+          "panels": {},
+          "scr": { "l": 1 },
+          "veh10": {},
+          "wpn": { "dart_revolver": 9 }
+        },
+        "people": 1,
+        "played10": 147,
+        "posHeld": 0,
+        "quests": {},
+        "quitHist": { "19": 1 },
+        "quits": 1,
+        "r": { "3d": 1 },
+        "rebound": {},
+        "restarts": 0,
+        "resumes": 0,
+        "resumesBare": 0,
+        "ses": 1,
+        "stages": {},
+        "stuck": 0,
+        "stuckBy": {},
+        "wall10": 199,
+        "won": 0
+      }
+    }
+  }
+}

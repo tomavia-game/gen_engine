@@ -1,0 +1,59 @@
+{
+  "v": 1,
+  "game": "v8cxecisrn3cbln8",
+  "generatedAt": "2026-12-25",
+  "epoch": 2,
+  "version": 2,
+  "kind": "open_city",
+  "difficulty": "standard",
+  "sessions": [
+    {
+      "id": "7b64177ec932",
+      "day": "2026-12-25",
+      "gv": 2,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["3d"],
+      "cam": ["first"],
+      "scr": "l",
+      "load": "ok",
+      "fps": [1, 0, 0, 0, 14],
+      "played": 14.7,
+      "wall": 19.9,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-2",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "quit",
+      "acts": { "attack": 13 },
+      "rebound": [],
+      "wpn": { "dart_revolver": 9 },
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 4 }
+          ]
+        },
+        {
+          "q": 2,
+          "ev": [
+            { "e": "quit", "t": 19, "a": "open", "played": 14.6, "x": 192, "y": 64, "how": "closed" }
+          ]
+        }
+      ],
+      "path": [
+        {
+          "a": "open",
+          "p": [4, 192, 64, 9, 192, 64, 15, 192, 64]
+        }
+      ],
+      "cut": 0
+    }
+  ],
+  "rotated": 0,
+  "notes": ["Each entry is one play: its checked events in order, with the seconds since the play began, and its totals. An id is a hash made by the export; it leads to no person and no address.", "Nothing here says which plays are the same person's. The people counts in the game's summary count addresses per day, not persons.", "A play marked auto was made by a script (the study's players, flow checks), not by a person.", "cut counts the events left out of a long play: the first 100 and the newest are kept, 600 in all.", "missing counts the batches of a play that never arrived, so events can be absent there; lost counts the batches the page itself gave up on.", "rotated counts the plays removed to keep the newest 60 of people and 12 automated ones; plays of versions before the current content go first."]
+}

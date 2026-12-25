@@ -676,6 +676,51 @@
       ],
       "cut": 0,
       "game": "3pfqqjq8su849r2u"
+    },
+    {
+      "id": "cc477fbe2c1e",
+      "day": "2026-12-25",
+      "gv": 1,
+      "auto": true,
+      "probe": true,
+      "dev": "desktop",
+      "inp": ["keyboard"],
+      "r": ["2d"],
+      "played": 3,
+      "wall": 3,
+      "hidden": 0,
+      "idle": 0,
+      "menu": 0,
+      "seqs": "0-2",
+      "missing": 0,
+      "lost": 0,
+      "began": true,
+      "end": "quit",
+      "acts": {},
+      "rebound": [],
+      "b": [
+        {
+          "q": 0,
+          "ev": [
+            { "e": "begin", "t": 0 }
+          ]
+        },
+        {
+          "q": 1,
+          "ev": [
+            { "e": "stage", "t": 1, "q": "the_route", "i": 0, "k": "talk", "n": 1, "main": true }
+          ]
+        },
+        {
+          "q": 2,
+          "ev": [
+            { "e": "quit", "t": 3, "a": "lowmarsh", "played": 3, "q": "the_route", "i": 0, "k": "talk" }
+          ]
+        }
+      ],
+      "path": [],
+      "cut": 0,
+      "game": "vo844j40xmau9y38"
     }
   ],
   "rotated": 0

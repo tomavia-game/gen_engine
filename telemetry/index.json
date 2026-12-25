@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "generatedAt": "2026-12-24",
-  "sessions": 2,
+  "generatedAt": "2026-12-25",
+  "sessions": 3,
   "games": [
     {
       "game": "r4zx9szfzm9mz7wx",
@@ -13,6 +13,26 @@
       "wins": 0,
       "winRate": 0,
       "minutes": 0.0393,
+      "minutesToWin": null,
+      "fallsPer": 0,
+      "stuckPer": 0,
+      "helpPer": 0,
+      "pastFirst": 0,
+      "quitAt": null,
+      "quitShare": 0,
+      "people": 1,
+      "confidence": "low"
+    },
+    {
+      "game": "v8cxecisrn3cbln8",
+      "version": 2,
+      "epoch": 2,
+      "kind": "open_city",
+      "difficulty": "standard",
+      "sessions": 1,
+      "wins": 0,
+      "winRate": 0,
+      "minutes": 0.243,
       "minutesToWin": null,
       "fallsPer": 0,
       "stuckPer": 0,

@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "games": [
     {
       "game": "3vtkf3v6r7q2ia2n",
@@ -73,6 +73,20 @@
       }
     },
     {
+      "game": "v8cxecisrn3cbln8",
+      "title": "Dust and Iron",
+      "sessions": 1,
+      "serious": 0,
+      "findings": 1,
+      "worst": {
+        "id": "first_minute",
+        "kind": "first_minute",
+        "title": "1 of 1 session ended in the first minute of play, or never began",
+        "hurt": 1,
+        "of": 1
+      }
+    },
+    {
       "game": "v9aa35oubwmvcgp3",
       "title": "Emberwake",
       "sessions": 2,
@@ -133,10 +147,10 @@
     {
       "kind": "first_minute",
       "subject": "start and frames",
-      "games": ["r4zx9szfzm9mz7wx", "vettamqh973zj8ll"],
-      "hurt": 2,
-      "of": 2,
-      "note": "The same kind of trouble in 2 games is more likely the engine than each game's content, whatever the single briefs say.",
+      "games": ["r4zx9szfzm9mz7wx", "v8cxecisrn3cbln8", "vettamqh973zj8ll"],
+      "hurt": 3,
+      "of": 3,
+      "note": "The same kind of trouble in 3 games is more likely the engine than each game's content, whatever the single briefs say.",
       "read": [
         "packages/runtime/src/player/controller.ts: loading, starting and the renderer choice",
         "packages/runtime/src/ui/screens: the title and intro screens",

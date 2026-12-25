@@ -2,7 +2,7 @@
 
 Findings across every game with enough play, written by the telemetry export from the numbers in `lessons.json`; do not edit by hand. Each finding has at least 20 plays in 2 games; "low confidence" means fewer than 30 plays or 3 games.
 
-Updated 2026-12-24 from 0 sessions in 0 games.
+Updated 2026-12-25 from 0 sessions in 0 games.
 
 Scripted play is not counted here: 71 automated sessions in 26 games (the study's players, flow checks) are kept apart in each game's file and feed no lesson and no calibration number.
 
