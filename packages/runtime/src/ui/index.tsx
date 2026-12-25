@@ -25,6 +25,7 @@ import { boardKey } from "./shape/keys";
 import { designStyle, designTone } from "./kits/made/design";
 import { HELP_PAD_BUTTON, HELP_PAD_HOLD_BUTTON, isHelpKey } from "./HelpGlyph";
 import { BACK_HOLD_MS } from "../input/openBindings";
+import { boundInputs } from "../input/inForce";
 import { OpenScreen, OpenTitle, OpenTouch } from "./open";
 import { KitHud } from "./kits/KitHud";
 import { useKitFlow } from "./kits/flow";
@@ -222,6 +223,26 @@ function useBoardControls(b: BoardControls, spec: GameSpec, state: SimState): vo
   }, [choosing, b.ready]);
 }
 
+function useMapHold(spec: GameSpec, store: HudStore): void {
+  useEffect(() => {
+    if (spec.meta.guidance !== "goal" || !spec.open) return;
+    let timer = 0;
+    const release = () => window.clearTimeout(timer);
+    const down = (e: KeyboardEvent) => {
+      if (e.repeat || !boundInputs(controlKind(spec), "keyboard", "map").includes(e.code) || isTextEntry(document.activeElement)) return;
+      release();
+      timer = window.setTimeout(() => store.ask?.(), BACK_HOLD_MS);
+    };
+    window.addEventListener("keydown", down, true);
+    window.addEventListener("keyup", release, true);
+    return () => {
+      release();
+      window.removeEventListener("keydown", down, true);
+      window.removeEventListener("keyup", release, true);
+    };
+  }, [spec, store]);
+}
+
 export function Hud(props: HudProps): ReactElement {
   const { store, spec, assets, input, paused, onPauseToggle, onRestart, onVolume } = props;
   const soundRef = useRef(props.onSound);
@@ -281,11 +302,12 @@ export function Hud(props: HudProps): ReactElement {
     const l = live.current;
     if (l.help || (l.mode !== "playing" && l.mode !== "transition")) return;
     notices.dismissSeenBriefing();
+    store.ask?.();
     sound("ui_select");
     setHelp(true);
     helpRef.current?.();
     if (!l.paused) l.onPauseToggle();
-  }, [notices, sound]);
+  }, [notices, sound, store]);
   const closeHelp = useCallback(() => {
     setHelp(false);
     if (live.current.paused) live.current.onPauseToggle();
@@ -305,6 +327,7 @@ export function Hud(props: HudProps): ReactElement {
   }, []);
   useBoardControls({ ready: !paused && state.mode === "playing", open: board, openBoard, closeBoard }, spec, state);
   useHelpControls(rootRef, notices, { open: openHelp, close: closeHelp, live }, spec);
+  useMapHold(spec, store);
   useControlsVersion(props.controls);
 
   const kit = useMemo(() => kitRuntime(spec, { touch: kind === "touch", force: forcedKit() }), [spec, kind]);

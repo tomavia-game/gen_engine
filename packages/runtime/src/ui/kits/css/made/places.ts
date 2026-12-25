@@ -70,6 +70,7 @@ ${at("rim", ".gk-mr .gx-pw")}{flex-direction:column;align-items:flex-end;text-al
 ${at("rim", ".gk-mr .gx-pw-head")}{flex-direction:column;align-items:flex-end;gap:.1em}
 ${at("rim", ".gk-mr .gx-pw-beat")}{min-width:8em}
 ${at("corners", ".gx-ui:not([data-kind=touch]) .gk-flesh")}{--gk-fl-colbottom:18em}
+${at("rim", ".gk-mr>.gk-toasts")}{margin-right:var(--gx-er)}
 ${at("rim", ".gk-objective")}{text-align:center}
 ${at("rim", ".gk-objective .gk-obj-line")}{justify-content:center}
 

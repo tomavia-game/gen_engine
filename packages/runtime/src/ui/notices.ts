@@ -77,6 +77,12 @@ function shapeName(spec: GameSpec, id: string): string {
   return list.find((x) => x.id === id)?.name ?? "";
 }
 
+export function regardNews(name: string, n: number, because: string): Pick<NoticeInput, "title" | "sub"> {
+  const feels = `${name} ${FEELS[regardOf(n)]}`;
+  if (!because || because.startsWith(`${name} thinks `)) return { title: `${feels}.` };
+  return because.startsWith(`${name} `) ? { title: because } : { title: because, sub: feels };
+}
+
 export const humanize = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 export function cardRank(n: Pick<Notice, "key" | "kind" | "tone">): number {
@@ -409,7 +415,7 @@ export class Notices {
           else this.push("minor", { title: `Wave ${e.n} cleared`, tone: "good" });
           break;
         case "remember":
-          this.push("minor", { key: `remember:${e.npc}`, replace: true, title: e.because, sub: `${e.name} ${FEELS[regardOf(e.n)]}`, tone: e.n > 0 ? "good" : "default" });
+          this.push("minor", { key: `remember:${e.npc}`, replace: true, ...regardNews(e.name, e.n, e.because), tone: e.n > 0 ? "good" : "default" });
           break;
         case "scar": {
           const place = spec.regions.find((r) => r.id === e.region)?.name ?? "";

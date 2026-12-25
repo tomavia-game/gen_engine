@@ -312,7 +312,7 @@ export class Renderer2D implements Renderer {
   }
 
   async setArea(area: Area): Promise<void> {
-    if (this.cur?.area.id === area.id) return;
+    if (this.cur?.area === area) return;
     this.fadeTarget = 1;
     const job = (async () => {
       const load = this.lib.preload(areaSlotKeys(this.spec, area));

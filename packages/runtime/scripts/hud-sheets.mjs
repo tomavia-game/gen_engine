@@ -78,7 +78,7 @@ const SCENES = {
   people: { query: "state=playing&extra=regard", act: async (page, press) => { await pause(page); await press("[data-gx-board]"); const tab = page.locator(".sb-tab", { hasText: "People" }); if (await tab.count()) await tab.first().click(); } },
   ending: "state=won&extra=ending",
   scar: "state=playing&extra=scar",
-  remember: "state=playing&extra=remember",
+  remember: { query: "state=playing&extra=remember", act: (page) => page.locator(".gx-toast", { hasText: "likes you" }).first().waitFor({ timeout: 12000 }) },
   rotate: { query: "state=playing", keepRotate: true },
 };
 

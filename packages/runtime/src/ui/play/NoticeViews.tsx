@@ -93,7 +93,7 @@ export function Toasts(): ReactElement | null {
           {t.format === "pickup" ? (
             <span><b>+{t.count}</b> {t.title}</span>
           ) : (
-            <span>{t.sub ? <b>{t.sub}: </b> : null}<TokenText text={t.title} />{t.count > 1 ? <b> ×{t.count}</b> : null}</span>
+            <span>{t.sub ? <b>{t.sub.replace(/[.:]$/, "")}: </b> : null}<TokenText text={t.title} />{t.count > 1 ? <b> ×{t.count}</b> : null}</span>
           )}
         </div>
       ))}

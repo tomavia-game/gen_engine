@@ -16,6 +16,8 @@ export class S {
   spawnedVehicles = new Set<string>();
   rep = new Map<string, number>();
   got = new Map<string, number>();
+  regard = new Map<string, number>();
+  scars = new Set<string>();
   won: 0 | 1 | 2 = 0;
   lost = false;
 
@@ -38,6 +40,8 @@ export class S {
     s.spawnedVehicles = new Set(this.spawnedVehicles);
     s.rep = new Map(this.rep);
     s.got = new Map(this.got);
+    if (this.regard.size) s.regard = new Map(this.regard);
+    if (this.scars.size) s.scars = new Set(this.scars);
     s.won = this.won;
     s.lost = this.lost;
     return s;
@@ -53,6 +57,7 @@ export class S {
       mapKey(this.quests, true), setKey(this.bosses), setKey(this.spawned), setKey(this.opened), setKey(this.used),
       setKey(this.fired), setKey(this.revealed), this.won, this.lost ? 1 : 0,
       setKey(this.recipes), setKey(this.vehicles), setKey(this.spawnedVehicles), mapKey(this.rep, true), mapKey(this.got, false),
+      mapKey(this.regard, false), setKey(this.scars),
     ].join("|");
   }
 }
