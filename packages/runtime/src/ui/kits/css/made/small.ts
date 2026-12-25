@@ -87,4 +87,5 @@ export const MADE_SMALL = css`
   &[data-motif="poster"] .gx-ui[data-kind="touch"] .mo-copy{padding-right:.6em;min-width:0}
   &[data-motif="poster"] .gx-ui[data-kind="touch"] .mo-copy .gk-obj-line{flex-wrap:wrap;gap:0 .5em}
 }
+@container (max-width:400px){& .gx-wp-label{white-space:normal;max-width:8.4em;line-height:1.15}}
 `;
