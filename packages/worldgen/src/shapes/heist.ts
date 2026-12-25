@@ -1,7 +1,7 @@
 import { HEIST, Tile, heistOf, heistOpenFlag, slot, type Area, type BuiltWorld, type Exit, type GameSpec, type HeistShape, type Vec2 } from "@gen/spec";
 import { registerWorldMechanic } from "../mechanics/systems";
 import { Rng, hashSeed } from "../rng";
-import { mouthOf, reachedFrom, waysOf, type Way } from "./ways";
+import { beforeSites, mouthOf, reachedFrom, waysOf, type Way } from "./ways";
 
 export const wayAnchor = (approach: string) => `way:${approach}`;
 export const outAnchor = (approach: string) => `out:${approach}`;
@@ -107,7 +107,10 @@ export function addWays(built: BuiltWorld, spec: GameSpec, seed: number): void {
   if (back) (back.gate = gate(first.id)), (back.name = first.name);
   const arrive = place.anchors[into.toAnchor]!;
   const start = front.id === built.startArea ? front.anchors[built.startAnchor]! : front.anchors[Object.keys(front.anchors).find((k) => k.startsWith("from:")) ?? ""] ?? front.route[0]!;
-  const outer = waysOf(spec, front, start);
+  const every = waysOf(spec, front, start);
+  const early = beforeSites(spec, front, start);
+  const powered = every.filter((w) => !early(w.at));
+  const outer = powered.length ? powered : every;
   const outTaken = [front.anchors[`to:${place.id}`] ?? { x: into.rect.x, y: into.rect.y }];
   const inTaken = [arrive];
   const loot = targetSpots(spec, place, h.target);

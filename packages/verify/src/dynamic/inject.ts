@@ -79,6 +79,14 @@ export function checkBossPhases(spec: GameSpec, world: BuiltWorld, seed: number,
 }
 
 function approach(area: Area, x: number, y: number): { x: number; y: number } {
+  const p = standNear(area, x, y);
+  const s = area.sites?.find(({ rect: r }) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y <= r.y + r.h);
+  if (!s?.entry) return p;
+  const nearer = Math.hypot(x - s.entry.x, y - s.entry.y) <= Math.hypot(x - s.goal.x, y - s.goal.y) ? s.entry : s.goal;
+  return { x: nearer.x, y: nearer.y };
+}
+
+function standNear(area: Area, x: number, y: number): { x: number; y: number } {
   const side = area.view === "side";
   const loose = new Set((area.sites ?? []).flatMap((s) => (s.cells ?? []).map(([i]) => i)));
   for (const d of [5, -5, 4, -4, 6, -6, 3, -3, 8, -8]) {

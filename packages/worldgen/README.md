@@ -44,6 +44,7 @@ With `spec.signature`, `src/mechanics/sites/` puts places that need the power on
 - **Pour.** `src/mechanics/pour/` is the site maker for `pour`. A kind in `side.ts` or `top.ts` draws a `Stamp` of tiles, materials and links; `table.ts` lists the kinds with their substance, second substance, views and roles. `pourLab(spec, kind, seed)` builds one alone.
 - **Materials everywhere else.** With `pour`, `pour/scatter.ts` lays brush, planks, metal, oil and puddles by the region's look (`dressFor`), away from exits, people, sites and boss rooms. A pond can freeze only when the ice reaches no new ground. `spentIssues` checks the world again with everything burnt and melted, and loose planks go if the way would not hold.
 - With `world_swap`, `src/mechanics/versions.ts` also puts enemies on the open road in one version or the other, never one a quest names or one in a locked room, and only on cells that hold no tile, because a phase cell takes its tile out of the other version.
+- A heist's ways in never open inside a site (`waysOf`), and each starts beyond a site of the region outside when there is room (`beforeSites`), so every way in needs the power. Lasting changes leave sites and the finale area alone.
 
 ## Open worlds: what the sim, renderers and bots rely on
 

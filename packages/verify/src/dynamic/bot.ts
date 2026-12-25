@@ -768,7 +768,7 @@ export class Bot {
         this.human.pause(this.human.readGuide(g!.instruction, g!.reason ?? "", g!.how ?? ""));
       }
     }
-    if (this.sites?.play()) return null;
+    if (!this.turnsBack() && this.sites?.play()) return null;
     if (this.dirty || st.tick - this.taskT > 30) {
       const prevKey = taskKey(this.task);
       const own = this.sites?.task ?? this.forced;
@@ -991,6 +991,14 @@ export class Bot {
     const f = this.combat.update(null, {});
     if (f.engaged) this.stepFight(f);
     else this.step(NO_INPUT);
+  }
+
+  private turnsBack(): boolean {
+    const site = this.sites?.current();
+    const task = this.forced;
+    if (!site?.entry || !task || task.kind === "stuck" || task.area === this.sim.state.areaId) return false;
+    const out = this.resolve(task);
+    return !!out && Math.hypot(out.x - site.entry.x, out.y - site.entry.y) < Math.hypot(out.x - site.goal.x, out.y - site.goal.y);
   }
 
   private findInteract(task: Task): EntityView | undefined {
