@@ -21,6 +21,7 @@ export interface PipelineHost {
   loadReferences?(): Promise<import("./reference").ReferenceCard[]>;
   saveReference?(card: import("./reference").ReferenceCard): Promise<void>;
   playData?(): Promise<{ lessons?: unknown; calibration?: unknown; index?: unknown } | null>;
+  recentGames?(): Promise<import("./fingerprint").GameFingerprint[]>;
 }
 
 export interface IntakeOutput {
