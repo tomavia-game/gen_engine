@@ -49,7 +49,7 @@ export function fingerprint(spec: GameSpec): Fingerprint {
     opening: verbs[0] ?? "",
     ending: s ? `${s.finale}:${last}` : last,
     endings: spec.endings?.length ?? 1,
-    bosses: spec.bosses.map((b) => [...new Set(b.phases.flatMap((p) => [`move:${p.movement}`, ...p.attacks.map((a) => a.pattern as string)]))].sort()),
+    bosses: spec.bosses.map((b) => [...new Set([`move:${b.movement}`, ...b.phases.flatMap((p) => p.attacks.map((a) => a.pattern as string))])].sort()),
     layouts: spec.regions.map((r) => r.layout as string).sort(),
     graph: graphOf(spec),
     lasting: [...new Set([...actions.filter((a) => !SPOKEN.has(a)), ...(spec.scars ?? []).map((x) => `scar:${x.kind}`), ...(spec.npcs.some((n) => n.memory) ? ["memory"] : [])])].sort(),
