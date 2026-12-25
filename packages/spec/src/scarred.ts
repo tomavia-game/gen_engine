@@ -1,3 +1,4 @@
+import { changedOpen } from "./scarredOpen";
 import type { Area } from "./world";
 
 export function scarredArea(area: Area, ids: readonly string[]): Area {
@@ -22,5 +23,7 @@ export function scarredArea(area: Area, ids: readonly string[]): Area {
   const spawns = [...area.spawns, ...changes.flatMap((c) => c.spawns)].filter((s) => !hide.has(s.uid));
   const decor = [...area.decor.filter((_, i) => !hideDecor.has(i)), ...changes.flatMap((c) => c.decor ?? [])];
   const scars = Object.fromEntries(Object.entries(area.scars ?? {}).filter(([id]) => !ids.includes(id)));
-  return { ...area, scars, scarred: changes.map((c) => c.kind), tiles, mat, ...(floor ? { floor } : {}), spawns, decor, lighting, weather };
+  const next: Area = { ...area, scars, scarred: changes.map((c) => c.kind), tiles, mat, ...(floor ? { floor } : {}), spawns, decor, lighting, weather };
+  if (area.open) next.open = changedOpen(next, area.open, changes);
+  return next;
 }

@@ -43,7 +43,9 @@ function label(tiles: ArrayLike<number>, w: number, h: number, shut: Uint8Array,
   return out;
 }
 
-export const labelsOf = (area: Area, tiles: ArrayLike<number>, shut: Uint8Array): TopLabels => STATES.map((s) => label(tiles, area.w, area.h, shut, s.swim, s.dash));
+export const labelsFor = (area: Area, tiles: ArrayLike<number>, shut: Uint8Array, states: readonly { swim: boolean; dash: boolean }[]): TopLabels =>
+  states.map((s) => label(tiles, area.w, area.h, shut, s.swim, s.dash));
+export const labelsOf = (area: Area, tiles: ArrayLike<number>, shut: Uint8Array): TopLabels => labelsFor(area, tiles, shut, STATES);
 
 export function sameWays(before: TopLabels, after: TopLabels): boolean {
   return before.every((a, k) => {

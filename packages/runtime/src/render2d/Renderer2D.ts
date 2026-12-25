@@ -261,7 +261,7 @@ export class Renderer2D implements Renderer {
     let open: OpenScene | undefined;
     let cover: AreaScene["cover"];
     if (area.open) {
-      open = buildOpenScene(ctx, this.world, this.entities.layer, { fx: this.fx, overlay: this.entities.overlay });
+      open = buildOpenScene(ctx, this.world, this.entities.layer, { fx: this.fx, overlay: this.entities.overlay }, scars?.open);
       terrain = open;
       containers.push(open.ground, this.entities.layer, this.particles.normal, this.particles.add);
     } else if (view === "side") {

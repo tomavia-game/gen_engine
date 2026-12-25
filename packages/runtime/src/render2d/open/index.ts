@@ -15,6 +15,8 @@ import { MarkLayer } from "./marks";
 import { FleshLayer } from "./flesh2d/layer";
 import type { FleshFx } from "./flesh2d/events";
 import { PropLayer } from "./props";
+import { ScarPatches } from "./scars";
+import type { OpenScars } from "../../scars/open";
 import { VehicleLayer } from "./vehicles";
 import { VehFxLayer, vehEvent, type VehEmitters } from "./vehfx";
 
@@ -39,14 +41,14 @@ export const CHUNK_CAP = { high: 16, low: 9 } as const;
 
 const NO_EVENTS: readonly SimEvent[] = [];
 
-export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">, layer: Container, flesh?: { fx: OpenFx; overlay: Container }): OpenScene {
+export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">, layer: Container, flesh?: { fx: OpenFx; overlay: Container }, scars?: OpenScars): OpenScene {
   const area = ctx.area;
   const grid: OpenGrid = classifyArea(area, world, ctx.spec);
   const blockIds = world.blocks ?? [""];
   const q = ctx.quality;
   const streets = drawnStreets(ctx);
-  const chunks = new ChunkCache({ ctx, area, grid, markings: roadMarkings(area), ppt: CHUNK_PPT[q], blockIds, streets }, CHUNK_CAP[q], q === "low" ? 4 : 6);
-  const props = new PropLayer(ctx, area, grid, blockIds, layer);
+  const chunks = new ChunkCache({ ctx, area, grid, markings: roadMarkings(area), ppt: CHUNK_PPT[q], blockIds, streets, scars: scars ? new ScarPatches(scars) : null }, CHUNK_CAP[q], q === "low" ? 4 : 6);
+  const props = new PropLayer(ctx, area, grid, blockIds, layer, scars);
   const vfx = flesh ? new VehFxLayer(ctx.lib, flesh.fx, ctx.tex.particle.shard, q) : null;
   const ground = new PixiContainer();
   ground.addChild(chunks.container);

@@ -128,6 +128,7 @@ export interface DistrictInfo {
   safe: boolean;
   traffic: number;
   peds: number;
+  scarred?: ScarKind[];
 }
 
 export interface RoadNode {

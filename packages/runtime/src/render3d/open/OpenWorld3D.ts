@@ -43,6 +43,8 @@ import { Decals3, skidCanvas } from "./decals";
 import { SKID, TREE_FALL_S, TREE_LAND_AT, ownMarkColor, treeFall } from "./feedback";
 import type { DynCard } from "./crowd";
 import { FxArt3 } from "./fxArt";
+import { ScarCovers, scarTint } from "./scarCover";
+import type { OpenScars } from "../../scars/open";
 import { MAX_CUT, cutUniforms, makeWaterMaterial, makeWorldMaterial, type WaterUniforms, type WorldUniforms } from "./worldMaterial";
 
 export interface OpenInit {
@@ -58,6 +60,7 @@ export interface OpenInit {
   fx: Fx3;
   glowTex: THREE.Texture;
   anisotropy: number;
+  scars?: OpenScars | null;
 }
 
 interface ChunkEntry {
@@ -101,6 +104,7 @@ export class OpenWorld3D {
   private streamer: ChunkStreamer;
   private chunks = new Map<number, ChunkEntry>();
   private worldMat: THREE.MeshLambertMaterial;
+  private scarCovers: ScarCovers | null = null;
   private waterMat: THREE.ShaderMaterial;
   private wu: WorldUniforms = { uLayers: { value: null }, uNight: { value: 0 }, uLit: { value: 0.4 }, ...cutUniforms() };
   private water: WaterUniforms;
@@ -146,7 +150,8 @@ export class OpenWorld3D {
     this.skyVoid = SkyVoid.of(area, this.heights);
     this.layers = new LayerSet(o.quality === "high" ? 256 : 128, this.layerSpecs(), o.lib, o.anisotropy);
     this.wu.uLayers.value = this.layers.tex;
-    this.worldMat = makeWorldMaterial(o.shared, this.wu, litWindows(drawnFamily(spec)));
+    this.worldMat = makeWorldMaterial(o.shared, this.wu, litWindows(drawnFamily(spec)), !!o.scars);
+    this.scarCovers = o.scars ? new ScarCovers(o.scars) : null;
     const look = this.lookOf(area.biome);
     this.water = {
       uTime: { value: 0 },
@@ -527,7 +532,9 @@ export class OpenWorld3D {
       g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
       return g;
     };
-    const m = new THREE.Mesh(geo(data.opaque), this.worldMat);
+    const solid = geo(data.opaque);
+    if (this.o.scars) solid.setAttribute("aScar", new THREE.BufferAttribute(scarTint(data.opaque, this.o.scars), 4));
+    const m = new THREE.Mesh(solid, this.worldMat);
     m.receiveShadow = this.o.quality === "high";
     m.castShadow = this.o.quality === "high";
     group.add(m);
@@ -537,6 +544,10 @@ export class OpenWorld3D {
       w.renderOrder = 2;
       group.add(w);
       meshes.push(w);
+    }
+    for (const cover of this.scarCovers?.meshes(data.opaque) ?? []) {
+      group.add(cover);
+      meshes.push(cover);
     }
     const lamps: ChunkEntry["lamps"] = [];
     const cards = this.chunkCards(ci, data.cards, lamps);
@@ -555,7 +566,7 @@ export class OpenWorld3D {
     e.group.removeFromParent();
     for (const m of e.meshes) {
       m.geometry.dispose();
-      if (m.material !== this.worldMat && m.material !== this.waterMat) {
+      if (m.material !== this.worldMat && m.material !== this.waterMat && !this.scarCovers?.owns(m.material)) {
         (m.material as THREE.Material).dispose();
         (m as THREE.Mesh & { customDepthMaterial?: THREE.Material }).customDepthMaterial?.dispose();
       }
@@ -1010,6 +1021,7 @@ export class OpenWorld3D {
     this.sky.dispose();
     this.layers.dispose();
     this.worldMat.dispose();
+    this.scarCovers?.dispose();
     this.waterMat.dispose();
     this.group.removeFromParent();
   }

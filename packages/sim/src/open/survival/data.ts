@@ -127,6 +127,10 @@ export function resetSurvivalCache(g: Game): SurvivalCache {
   return c;
 }
 
+export function forgetBlocks(g: Game): void {
+  caches.delete(g);
+}
+
 export function hasSurvival(g: Game): boolean {
   return !!g.spec.open && ((g.spec.blocks?.length ?? 0) > 0 || (g.spec.recipes?.length ?? 0) > 0);
 }

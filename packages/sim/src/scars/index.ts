@@ -1,10 +1,15 @@
-import { SCARS, scarredArea, type Area, type BuiltWorld, type ScarChange, type Vec2 } from "@gen/spec";
+import { SCARS, districtAt, scarredArea, type Area, type BuiltWorld, type ScarChange, type Vec2 } from "@gen/spec";
 import { memory, spawnFrom } from "../area";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { ACTION_IMPLS, COND_IMPLS, TRIGGER_IMPLS } from "../logic";
 import { mechData, registerMechanic } from "../mechanics/systems";
 import { OBJECT_IMPLS, restoreObject } from "../objects";
+import { onScreen } from "../open/core/safety";
+import { forgetBlocks } from "../open/survival/data";
+import { openLoad } from "../open/systems";
+import { joinTraffic, park } from "../open/vehicles/ai";
+import { rejoinSidewalk } from "../open/vehicles/peds";
 import { Grid } from "../world/grid";
 
 const ID = "scars";
@@ -75,10 +80,12 @@ function nearest(g: Game, was: Grid, e: { mask: number; w: number; h: number }, 
 }
 
 const MOVED = new Set(["player", "enemy", "boss", "npc", "pickup"]);
+const MOVED_OPEN = new Set([...MOVED, "vehicle", "ped", "creature"]);
 
 function freeEveryone(g: Game, was: Grid): void {
+  const moved = g.area.open ? MOVED_OPEN : MOVED;
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.gone || !MOVED.has(e.kind)) continue;
+    if (e.gone || !moved.has(e.kind)) continue;
     const body = e.kind === "npc" || e.kind === "pickup" ? { mask: g.player.mask, w: 0.6, h: 0.6 } : e;
     if (fits(g, body, e.x, e.y)) continue;
     const at = nearest(g, was, body, e);
@@ -122,8 +129,13 @@ function changeHere(g: Game, area: Area, change: ScarChange): void {
     restoreObject(g, e);
   }
   for (const m of g.mechanics) if (m.id !== ID) m.load?.(g, true);
+  if (area.open) {
+    forgetBlocks(g);
+    openLoad(g, true);
+  }
   freeEveryone(g, was);
   settleCheckpoint(g, area, was);
+  if (area.open) return settleStreets(g, change);
   for (const sp of change.spawns) {
     if (memory(g, area.id).gone.includes(sp.uid)) continue;
     const e = spawnFrom(g, sp, false);
@@ -134,6 +146,21 @@ function changeHere(g: Game, area: Area, change: ScarChange): void {
   s.lighting = change.lighting ?? s.lighting;
   s.weather = change.weather ?? s.weather;
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
+}
+
+function settleStreets(g: Game, change: ScarChange): void {
+  const { district, peds, traffic } = change.open!;
+  const here = (e: Entity) => districtAt(g.area, e.x, e.y) === district && !onScreen(g, e.x, e.y);
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e.gone || !e.alive) continue;
+    if (e.kind === "ped" && peds < 0 && here(e)) g.remove(e);
+    else if (e.kind === "ped") rejoinSidewalk(g, e);
+    else if (e.kind === "vehicle" && e.ai.c?.m === "traffic") {
+      if (traffic < 0 && here(e)) g.remove(e);
+      else if (!joinTraffic(g, e)) park(e);
+    }
+  }
+  g.d.guideT = -1e9;
 }
 
 function offstageCheckpoint(g: Game, area: Area, before: Area): void {

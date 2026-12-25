@@ -31,6 +31,7 @@ export * from "./shapeTuning";
 export * from "./shapePlan";
 export * from "./living";
 export * from "./scarred";
+export * from "./scarredOpen";
 export * from "./plot";
 export * from "./drawing";
 export * from "./fingerprint";

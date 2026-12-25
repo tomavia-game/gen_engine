@@ -6,6 +6,7 @@ import { makeCanvas } from "../../assets/procedural";
 import { T, type SceneCtx } from "../context";
 import { flat, mergeRects, roundLoop, toShapes, traceLoops } from "../terrain/contours";
 import { surfaceFill, type SurfaceFill } from "../terrain/surfaces";
+import type { ScarPatches } from "./scars";
 import { Cell, UPRIGHT_BLOCKS, type CellKind, type Marking, type OpenGrid } from "./classify";
 import type { Streets } from "../../drawn/streets";
 import { isUrban, openBiomeLook, roofColor, surfaceColors } from "./looks";
@@ -18,6 +19,7 @@ export interface PaintEnv {
   ppt: number;
   blockIds: string[];
   streets?: Streets | null;
+  scars?: ScarPatches | null;
 }
 
 const lookOf = (env: PaintEnv, biome: string) => env.streets?.look(biome) ?? openBiomeLook(biome);
@@ -195,6 +197,8 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
     rock.rect(x * T, (y + 0.4) * T, T, 0.2 * T).fill(darken(c, 0.1)).rect(x * T + 0.1 * T, (y + 0.2) * T, 0.14 * T, 0.6 * T).fill(lighten(c, 0.1));
   }
 
+  env.scars?.ground(world, env, rx, ry, n);
+
   const blocks = new Graphics();
   world.addChild(blocks);
   const shadowsUpright = new Graphics();
@@ -221,6 +225,7 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
   const bodyG = new Graphics();
   world.addChild(shadowG, bodyG);
   for (const bi of [...near].sort((a, b) => a - b)) drawBuilding(shadowG, bodyG, env, bi, rx, ry, n);
+  env.scars?.roofs(world, env, near);
 }
 
 function drawMarkings(g: Graphics, env: PaintEnv, rx: number, ry: number, n: number): void {

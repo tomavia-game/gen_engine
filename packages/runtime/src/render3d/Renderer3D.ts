@@ -29,7 +29,7 @@ import { ROOM_H, buildTerrain, type TerrainBuild } from "./terrain";
 import { PCELL, TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
 import { Weather3 } from "./weather";
 import { OpenWorld3D } from "./open/OpenWorld3D";
-import { parkOnLeave, parkedFate } from "./open/park";
+import { parkOnLeave, parkedFate, sameScars } from "./open/park";
 import { CameraRig } from "./open/rig";
 import { StartFace } from "./open/startFace";
 import { projectPoint } from "./project";
@@ -211,7 +211,7 @@ export class Renderer3D implements Renderer {
     const scars = scarScene(this.spec, area, this.world.areas[area.id]);
     this.lib.scars = scars?.art ?? null;
     const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, scars?.area ?? area);
-    if (area.open) return this.buildOpen(area, ctx);
+    if (area.open) return this.buildOpen(area, ctx, scars);
     const cards = new CardCollector();
     const glows = new CardCollector();
     const staticBlobs = new BlobLayer(this.blobTex, Math.max(16, area.decor.length + 8), new THREE.Color(hex(ctx.palette.shadow)).multiplyScalar(0.3), 0.015);
@@ -259,14 +259,14 @@ export class Renderer3D implements Renderer {
     });
   }
 
-  private buildOpen(area: Area, ctx: Ctx3): void {
+  private buildOpen(area: Area, ctx: Ctx3, scars: ScarScene | null): void {
     const open = new OpenWorld3D({
-      spec: this.spec, world: this.world, area, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality,
+      spec: this.spec, world: this.world, area: scars?.area ?? area, scars: scars?.open ?? null, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality,
       lighting: this.lighting, blobs: this.blobs, fx: this.fx, glowTex: this.glowTex, anisotropy: Math.min(8, this.r.capabilities.getMaxAnisotropy()),
     });
     this.openGen = this.tex.gen;
     const staticBlobs = new BlobLayer(this.blobTex, 16, new THREE.Color(hex(ctx.palette.shadow)).multiplyScalar(0.3), 0.015);
-    this.attachOpen(open, { area, ctx, terrain: null, sky: null, batches: [], staticBlobs, lights: [] });
+    this.attachOpen(open, { area, ctx, terrain: null, sky: null, batches: [], staticBlobs, lights: [], ...(scars?.smoke.length ? { smoke: this.smoke(scars.smoke) } : {}) });
   }
 
   private attachOpen(open: OpenWorld3D, scene: AreaScene): void {
@@ -423,7 +423,7 @@ export class Renderer3D implements Renderer {
       this.fadeTarget = 0;
       return;
     }
-    if (this.parked && parkedFate(this.parked.scene.area.id, area) === "resume") {
+    if (this.parked && parkedFate(this.parked.scene.area.id, area) === "resume" && sameScars(this.parked.scene.area, area)) {
       this.lib.enter(area);
       this.resumeOpen();
       this.lib.retainOnly(areaSlotKeys(this.spec, area));
@@ -443,7 +443,7 @@ export class Renderer3D implements Renderer {
     }
     await load;
     if (this.destroyed || seq !== this.areaSeq) return;
-    if (this.parked && parkedFate(this.parked.scene.area.id, area) === "drop") this.dropParked();
+    if (this.parked && parkedFate(this.parked.scene.area.id, area) !== "keep") this.dropParked();
     this.build(area);
     const keep = areaSlotKeys(this.spec, area);
     if (this.parked) for (const k of areaSlotKeys(this.spec, this.parked.scene.area)) keep.add(k);

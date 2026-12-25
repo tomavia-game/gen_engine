@@ -180,7 +180,6 @@ export const CODES = {
   "regard.forced_theft": { severity: "warn", desc: "Something the game needs can only be had by taking it from its owner." },
   "scar.never": { severity: "warn", desc: "A lasting change of a place that no action causes." },
   "scar.same_twice": { severity: "warn", desc: "Two lasting changes of the same kind in one region." },
-  "scar.open_world": { severity: "warn", desc: "Lasting changes in an open world: they are remembered, but the ground stays the same." },
   "world.scar_breaks": { severity: "error", desc: "With a lasting change applied, something in the built world can no longer be reached." },
   "world.check": { severity: "warn", desc: "The world generator's own reachability check flagged a spawn, anchor or exit." },
   "playtest.softlock": { severity: "error", desc: "The bot made no progress for a long time; the location and objective are named." },

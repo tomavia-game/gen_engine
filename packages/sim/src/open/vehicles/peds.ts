@@ -40,6 +40,10 @@ function joinSidewalk(g: Game, e: Entity): void {
   e.ai.st = "walk";
 }
 
+export function rejoinSidewalk(g: Game, e: Entity): void {
+  if (e.ai.amb === "ped" && e.ai.st === "walk") joinSidewalk(g, e);
+}
+
 export function pedsNear(g: Game, x: number, y: number, r: number, out: Entity[] = []): Entity[] {
   out.length = 0;
   const list = g.spatial.query(x - r, y - r, x + r, y + r, g.q3);

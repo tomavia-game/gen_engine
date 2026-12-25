@@ -9,6 +9,7 @@ import type { TerrainLight } from "../terrain/side";
 import { chunksFor } from "./classify";
 import type { OpenGrid } from "./classify";
 import { isUrban, openBiomeLook } from "./looks";
+import { NO_LIGHTS, type OpenScars } from "../../scars/open";
 
 interface Prop {
   sprite: Sprite;
@@ -34,7 +35,7 @@ export class PropLayer {
   readonly lights: TerrainLight[] = [];
   readonly windows: TerrainLight[] = [];
 
-  constructor(private ctx: SceneCtx, private area: Area, private grid: OpenGrid, private blockIds: string[], private layer: Container) {}
+  constructor(private ctx: SceneCtx, private area: Area, private grid: OpenGrid, private blockIds: string[], private layer: Container, private scars?: OpenScars) {}
 
   update(t: number, view: ViewRect, player: { x: number; y: number } | null): void {
     const { grid } = this;
@@ -90,6 +91,8 @@ export class PropLayer {
       const b = area.open!.buildings[bi]!;
       const fx = b.rect.x + b.rect.w / 2, fy = b.rect.y + b.rect.h;
       if (Math.floor(fx / C) * C !== cx || Math.floor((fy - 0.5) / C) * C !== cy) continue;
+      const kind = this.scars?.kindAt(fx, fy - 0.5);
+      if (kind && NO_LIGHTS.has(kind)) continue;
       for (let wx = b.rect.x + 1; wx < b.rect.x + b.rect.w - 0.5; wx += 2.5) {
         if (hashStr(`${wx}:${b.rect.y}`) % 100 < 45) continue;
         out.windows.push({ x: wx, y: fy + 0.2, r: 1.5 + Math.min(1.5, b.floors * 0.15), color: hashStr(`${b.rect.y}:${wx}`) % 3 ? 0xffd08a : 0xcfe4ff });
@@ -134,7 +137,7 @@ export class PropLayer {
       fallbackKey = "ph:open:streetlamp";
     }
     const v = ctx.lib.visual(force === "-" ? `${d.key}:none` : d.key, fallbackKey, () => (cat === "light" ? streetLampArt() : propArt(cat, look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`)), d.x, d.y, force === "-" ? undefined : force);
-    const hTiles = (cat === "light" ? 1.9 : cat === "tall" ? 2.8 : cat === "structure" ? 2.4 : 1) * (d.scale || 1);
+    const hTiles = d.key.startsWith("scar:") ? v.tiles * v.scale * (d.scale || 1) : (cat === "light" ? 1.9 : cat === "tall" ? 2.8 : cat === "structure" ? 2.4 : 1) * (d.scale || 1);
     this.add(out, v, d.x, d.y, hTiles, d.sway || cat === "tall" ? 0.02 : 0, d.flip);
     const light = d.light ?? v.light;
     if (light) out.lights.push({ x: d.x, y: d.y - hTiles * 0.8, r: light.r, color: hex(light.color, 0xffd9a0) });
