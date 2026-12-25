@@ -8,6 +8,7 @@ import { attachScars, memoryOf, registerScars, scarsOf } from "./living";
 import { artOf } from "./look";
 import { savedFlags, shapeQuest } from "./quest";
 import { keepIdeaRefs } from "./refs";
+import { leaveEndingToEngine } from "./rules";
 import { shapeOf } from "./shape";
 import { signatureOf } from "./signature";
 import type { Fix, IdeaFields, IdeaSection, IdeaWorld } from "./types";
@@ -57,6 +58,7 @@ export function attachIdea(spec: GameSpec, f: IdeaFields, final: boolean, fix: F
   if (f.guidance) spec.meta.guidance = f.guidance;
   if (f.art) spec.look.art = structuredClone(f.art);
   for (const n of spec.npcs) if (f.memory?.[n.id]) n.memory = structuredClone(f.memory[n.id]!);
+  leaveEndingToEngine(spec, fix);
   keepIdeaRefs(spec, fix);
   if (!final) return;
   attachScars(spec, fix);

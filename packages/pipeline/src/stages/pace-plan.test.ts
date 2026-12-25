@@ -6,6 +6,7 @@ import { SUBQ_PROFILE } from "../providers/subq";
 import { prepareRun, PipelineError, runPipelineDetailed } from "../run";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import type { IntakeState } from "../authoring/axes";
+import { OPEN_BUDGET } from "../util/budget";
 import { intake } from "./intake";
 import { decide, DEFAULT_WALL_MS, paceLine, projectSeconds, SLOW_FAIL, SLOW_FAIL_CODE, SLOW_OPEN_CHANGE, wallMs } from "./pace-plan";
 
@@ -132,7 +133,7 @@ describe("a Savant run decides before the brief", () => {
     const { run, deadline, pace } = await prepareRun({ jobId: "j", gameId: "g", prompt: "p", answers: {}, intake: { ...state, pace: at(30).snapshot() }, seed: 1 }, h.host, { models, meter, clock, log: (l) => lines.push(l) });
     expect(run.open).toBe("city");
     expect(pace).toBeUndefined();
-    expect(deadline.totalMs).toBe(360_000);
+    expect(deadline.totalMs).toBe(OPEN_BUDGET.deadlineMs + OPEN_BUDGET.conceptMs);
     expect(lines.filter((l) => l.startsWith("[models]"))).toEqual([]);
   });
 });

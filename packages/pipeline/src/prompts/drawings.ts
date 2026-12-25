@@ -23,11 +23,12 @@ Draw each thing asked for, once, under its own ref. Follow its description: who 
 }
 
 export function drawingsUser(spec: GameSpec, art: ArtSpec, subjects: readonly Subject[], cast: readonly Subject[], problems?: string): string {
-  const colours = (["ground", "dark", "light", "accent", "second"] as const).flatMap((k) => (art[k] ? [`${k} ${art[k]}`] : [])).join(", ");
+  const colours = (["dark", "light", "accent", "second"] as const).flatMap((k) => (art[k] ? [`${k} ${art[k]}`] : [])).join(", ");
   const others = cast.filter((s) => !subjects.includes(s));
   return [
     `The game: ${spec.meta.title}. ${spec.meta.synopsis} (${spec.meta.tone})`,
     colours ? `The game's colours: ${colours}. Keep to them and to quieter colours beside them.` : "",
+    art.ground ? `The place behind them is ${art.ground}: nothing you draw may have that colour, or it looks like a hole.` : "",
     `Draw:\n${subjects.map((s) => `- ${s.ref}: ${s.what}`).join("\n")}`,
     others.length ? `Somebody else draws these at the same time, so make yours different from them:\n${others.map((s) => `- ${s.what}`).join("\n")}` : "",
     problems ?? "",

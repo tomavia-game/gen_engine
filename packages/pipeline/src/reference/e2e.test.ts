@@ -11,7 +11,7 @@ async function make(spec: GameSpec, gameId: string, library: ReferenceCard[] | n
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter, {});
-  const h = fakeHost(mode === null ? {} : { env: { PIPELINE_REFERENCES: mode } });
+  const h = fakeHost({ env: { PIPELINE_CONCEPT: "0", ...(mode === null ? {} : { PIPELINE_REFERENCES: mode }) } });
   let loads = 0;
   if (library) {
     h.host.loadReferences = async () => {

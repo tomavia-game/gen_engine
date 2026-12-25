@@ -56,6 +56,7 @@ ${ideaVocab(view, open, ready)}
 You are the person who decides what this game is, before anything else is written. Write several concepts for the request, each a different game, and code will take the one that fits the engine best and is least like the studio's recent games.
 A good concept is familiar with one big surprise: a player knows what to do in the first ten seconds, and a minute later the game does something they have never seen and lets them do it with their own hands.
 - Start from what is particular in the request: the work somebody does there, what they are afraid of, what the place is made of. The power is something that person or that place would have. If the request names a mechanic, that is the surprise: take the power, use or shape closest to it and never replace it with a cleverer one.
+- Promise only what this engine can show. The player ${view === "side" ? "runs, jumps, climbs, " : "walks and dodges (never jumps or climbs in this view), "}hits things, uses the power, works switches and doors, picks things up and hands them over, talks and chooses. Places have ledges, hazards, moving platforms, locked ways and enemies. Nothing is pushed along, ridden, thrown, steered or put together by hand unless the power or the shape says so, and enemies do not steal, carry or drop scenery to climb on.
 - One big idea. The power, the shape, the finale and the endings all come from it, and everything else stays ordinary so that it stands out.
 - The use, the limit and the price are design choices, not decoration. A power that costs health in a hospital says something; a power that works on a beat in a dance hall plays differently from one that is held.
 - The steps of the main story are a rhythm of different things to do. No kind twice in a row, no familiar pattern of reach, collect, defeat, and no opening conversation unless the talk itself is the game.
@@ -63,6 +64,7 @@ A good concept is familiar with one big surprise: a player knows what to do in t
 - The endings are told apart by how the player played, and the player can feel which way they are going.
 - Places change because of what the player did, and people remember it. Say what the player did, not that "the world reacts".
 - The game is for teenagers and adults. Cute, soft and storybook only when the request asks for it. Otherwise pick the look the subject would have in a graphic novel, a film or a modern design book, with colours taken from that place: a dark, a light and one accent strong enough to find in a dark room.
+- The concepts do not share a look: use at least two of the grown-up looks between them, and grounds of different hue and brightness (chalk, rust, snow glare, wet asphalt, nicotine yellow), chosen from the materials and the light of the place. Dark teal with an orange light is what everybody draws first, so leave it out unless the place is exactly that.
 - The screen belongs to this world: the motif, the gauge and the three words come from the job people do there.
 - The player's own explicit wishes always win over everything above.
 

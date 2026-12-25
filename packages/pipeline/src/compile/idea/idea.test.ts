@@ -94,4 +94,15 @@ describe("a concept in compile", () => {
     expect(spec.signature!.power).toBe("time_stop");
     expect(spec.signature!.twists).toEqual([]);
   });
+
+  it("a rule never ends a game whose ending the engine judges, and a rule that only did that is gone", () => {
+    const d = decompile(top);
+    const rule = (id: string, acts: object[]) => ({ id, on: "flag_set", ref: "chose_a", n: 0, if: [], do: acts.map((a) => ({ ref: "", n: 0, at: "", text: "", ...a })), once: true });
+    const spec = compile({ seed: 7, ...d, hud: undefined, idea: { concept: boldConcept(top, { shape: "clock" }), parts: boldParts(top) }, skeleton: { ...d.skeleton, rules: [
+      rule("ends_it", [{ do: "win" }, { do: "add_var", ref: "right", n: 1 }]),
+      rule("shuts_it", [{ do: "win" }, { do: "spawn_enemy", ref: top.enemies[0]!.id, n: 1, at: top.start }]),
+    ] as never } }).spec;
+    expect(spec.rules.some((r) => r.id === "ends_it")).toBe(false);
+    expect(spec.rules.flatMap((r) => r.do).some((a) => a.do === "win")).toBe(false);
+  });
 });

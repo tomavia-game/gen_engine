@@ -81,7 +81,7 @@ export function conceptBlock(c: Concept, open = false): string {
     `Opening: ${c.opening}`,
     `Finale: ${c.finale}`,
     c.boss ? `Boss: ${c.boss}` : "Boss: none. Nobody waits at the end to be fought: leave every boss list empty and use no boss beat, boss gate or defeat-the-boss step.",
-    c.endings.length > 1 ? `Endings: ${c.endings.map((e) => `"${e.title}" (${e.tone}; ${e.when === "otherwise" ? "otherwise" : e.when === "choice" ? "decided by a choice" : `${e.side} ${e.when}`}): ${e.what}`).join(" | ")}` : "",
+    c.endings.length > 1 ? `Endings: ${c.endings.map((e) => `"${e.title}" (${e.tone}; ${e.when === "otherwise" ? "otherwise" : e.when === "choice" ? "decided by a choice" : `${e.side} ${e.when}`}): ${e.what}`).join(" | ")}. The engine counts, judges and shows the ending: no rule, step or line of dialogue wins the game or sets one of these counts.` : "",
     c.changes.length ? `Places that change for good: ${c.changes.map((x) => `${x.where} is ${x.kind}: ${x.why}`).join(" | ")}` : "",
     c.people ? `People remember: ${c.people}` : "",
     `Look: ${ART_FAMILIES[c.look.family as ArtFamily]?.label ?? c.look.family}. ${ART_FAMILIES[c.look.family as ArtFamily]?.desc ?? ""}`,
