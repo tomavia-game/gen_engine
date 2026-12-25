@@ -1,4 +1,4 @@
-import { ABILITIES, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
+import { ABILITIES, SCAR_STATES, regardOf, type GameSpec, type Regard, type ScarKind, type SimEvent, type SimState } from "@gen/spec";
 
 export type Lane = "major" | "minor" | "hint" | "quest" | "bark";
 
@@ -53,6 +53,7 @@ const LANE_IDS = Object.keys(LANES) as Lane[];
 
 export const BRIEFING_MS = 9000;
 const BRIEFING_COVERS_MS = 2000;
+const FEELS: Record<Regard, string> = { hates: "hates you", cold: "does not trust you", even: "has no quarrel with you", warm: "likes you", loyal: "is on your side" };
 
 export const humanize = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -385,6 +386,15 @@ export class Notices {
           if (e.state === "start") this.push("major", { title: e.of ? `Wave ${e.n} of ${e.of}` : `Wave ${e.n}`, tone: "wave" });
           else this.push("minor", { title: `Wave ${e.n} cleared`, tone: "good" });
           break;
+        case "remember":
+          this.push("minor", { key: `remember:${e.npc}`, replace: true, title: e.because, sub: `${e.name} ${FEELS[regardOf(e.n)]}`, tone: e.n > 0 ? "good" : "default" });
+          break;
+        case "scar": {
+          const place = spec.regions.find((r) => r.id === e.region)?.name ?? "";
+          const state = SCAR_STATES[e.kind as ScarKind];
+          this.push("major", { key: `scar:${e.id}`, title: place || state, sub: e.text || state });
+          break;
+        }
         case "checkpoint":
           this.push("minor", { key: "checkpoint", title: "Checkpoint reached", tone: "good" });
           break;

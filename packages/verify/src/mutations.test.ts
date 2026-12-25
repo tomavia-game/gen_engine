@@ -1048,6 +1048,21 @@ const cases: Case[] = [
     mutate: (s) => { s.brief.checklist.push({ id: "c_glide", text: "The player can glide", check: "has_ability", ref: "glide", n: 0 }); },
     want: [{ code: "checklist.fail", path: "brief.checklist[4]" }],
   },
+  {
+    name: "a person who remembers but cannot be pleased, and whom the story needs", fixture: L,
+    mutate: (s) => {
+      s.npcs[0]!.memory = { minds: ["harm"], tells: [], lines: [{ regard: "cold", text: "You again." }, { regard: "cold", text: "Be quick." }], leaves: true, gift: "heart_bun" };
+    },
+    want: [
+      { code: "regard.gift_unearned", path: "npcs[0].memory.gift" }, { code: "regard.leaves_needed", path: "npcs[0].memory.leaves" },
+      { code: "regard.line_twice", path: "npcs[0].memory.lines" },
+    ],
+  },
+  {
+    name: "lasting changes that nothing causes, two of one kind", fixture: L,
+    mutate: (s) => { s.scars = [{ id: "fire", region: "marsh_road", kind: "burned", text: "" }, { id: "blaze", region: "marsh_road", kind: "burned", text: "" }]; },
+    want: [{ code: "scar.never", path: "scars[0]" }, { code: "scar.same_twice", path: "scars[1]" }],
+  },
 ];
 
 const truncated = createStaticCheck({ maxStates: 3 });
@@ -1081,6 +1096,7 @@ describe("mutation suite", () => {
       "text.condition_unkept", "text.stray_item", "text.stray_place",
       "visual.state_uncovered",
       "stealth.nothing_to_pass",
+      "regard.forced_theft", "scar.open_world",
       ...Object.keys(CODES).filter((k) => k === "text.wrong_direction" || k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
       ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);

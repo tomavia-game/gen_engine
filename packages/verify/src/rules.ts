@@ -37,6 +37,12 @@ export function checkRules(ctx: Ctx): void {
       case "var_reached":
         if (r.ref && !varsSet.has(r.ref)) impossible(`nothing sets or adds to variable ${r.ref}`, `Add a set_var or add_var action for ${r.ref}.`);
         break;
+      case "scarred":
+        if (r.ref && !hasAction(spec, "scar", r.ref)) impossible(`nothing causes the lasting change ${r.ref}`, `Add a scar action for ${r.ref}.`);
+        break;
+      case "regard_reached":
+        if (r.n < -3 || r.n > 3) impossible(`regard ${r.n} is out of -3..3`, "Set n between -3 and 3.");
+        break;
       case "interact": {
         const o = ix.objects.get(r.ref);
         if (o && HAZARDS.has(o.type)) impossible(`${r.ref} is a ${o.type}, which the player cannot use`, "Trigger on a switch, altar, torch or sign.");
@@ -93,6 +99,7 @@ function raised(actions: Action[]): string[] {
       case "give_item": case "spawn_item": out.push(`item_collected:${a.ref}`); break;
       case "start_quest": out.push(`quest_started:${a.ref}`); break;
       case "advance_quest": out.push(`quest_stage:${a.ref}`, `quest_done:${a.ref}`); break;
+      case "scar": out.push(`scarred:${a.ref}`); break;
       case "teleport": out.push(`enter_region:${a.ref}`); break;
       case "start_dialogue": out.push(`dialogue_ended:${a.ref}`); break;
       case "set_var": case "add_var": out.push(`var_reached:${a.ref}`); break;

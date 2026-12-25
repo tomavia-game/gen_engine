@@ -1,4 +1,4 @@
-import type { Action, Area, BuiltWorld, GameSpec, Spawn } from "@gen/spec";
+import { scarredArea, type Action, type Area, type BuiltWorld, type GameSpec, type Spawn } from "@gen/spec";
 import { isFlying } from "../content";
 import { jumper } from "../physics";
 import { planWorld, type RegionPlan } from "../plan";
@@ -64,6 +64,18 @@ export function checkWorld(spec: GameSpec, world: BuiltWorld): CheckReport {
     issues.push(...peopleIssues(spec, area));
   }
   return { ok: issues.length === 0, issues };
+}
+
+export function checkScars(spec: GameSpec, world: BuiltWorld): CheckIssue[] {
+  const ids = (spec.scars ?? []).map((s) => s.id).filter((id) => Object.values(world.areas).some((a) => a.scars?.[id]?.tiles.length));
+  if (!ids.length) return [];
+  const key = (i: CheckIssue) => `${i.area}|${i.kind}|${i.what}`;
+  const before = new Set(checkWorld(spec, world).issues.map(key));
+  const after = (set: readonly string[]): BuiltWorld => ({
+    ...world, areas: Object.fromEntries(Object.entries(world.areas).map(([k, a]) => [k, a.scars ? scarredArea(a, set.filter((id) => a.scars![id])) : a])),
+  });
+  return [...(ids.length > 1 ? [ids] : []), ...ids.map((id) => [id])]
+    .flatMap((set) => checkWorld(spec, after(set)).issues.filter((i) => !before.has(key(i))).map((i) => ({ ...i, what: `after ${set.join(" and ")}: ${i.what}` })));
 }
 
 const personName = (spec: GameSpec, id: string) => spec.npcs.find((n) => n.id === id)?.name ?? id;

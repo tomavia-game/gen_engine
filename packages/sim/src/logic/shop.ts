@@ -1,4 +1,5 @@
 import type { Game } from "../game";
+import { mechPrice } from "../mechanics/systems";
 import { giveItem, takeItem } from "./items";
 
 function currency(g: Game): string {
@@ -17,7 +18,7 @@ export function openShop(g: Game, npcId: string): void {
   if (!npc || !npc.shop.length) return;
   const s = g.d.state;
   s.mode = "shop";
-  s.shop = { npc: npcId, items: npc.shop.map((x) => ({ item: x.item, price: x.price, affordable: false })) };
+  s.shop = { npc: npcId, items: npc.shop.map((x) => ({ item: x.item, price: mechPrice(g, npcId, x.item, x.price), affordable: false })) };
   refreshShop(g);
 }
 

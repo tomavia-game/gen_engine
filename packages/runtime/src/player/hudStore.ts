@@ -3,7 +3,7 @@ import type { HudStore } from "../contracts";
 
 const HUD_EVENTS = new Set<SimEvent["t"]>([
   "toast", "banner", "hint", "quest", "dialogue", "boss", "wave", "ability", "levelup", "upgrade",
-  "pickup", "end", "checkpoint", "area", "respawn", "player_hurt", "ambience",
+  "remember", "scar", "pickup", "end", "checkpoint", "area", "respawn", "player_hurt", "ambience",
 ]);
 
 const MAX_BUFFER = 128;
@@ -21,7 +21,7 @@ export class HudStoreImpl implements HudStore {
   private subs = new Set<() => void>();
   private lastPublish = -Infinity;
 
-  constructor(initial: SimState, private intervalMs = 120) {
+  constructor(initial: SimState, private intervalMs = 120, readonly ask: () => void = () => {}) {
     this.snap = snapshot(initial);
   }
 

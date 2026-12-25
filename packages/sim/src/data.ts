@@ -115,7 +115,7 @@ export interface GameData {
   quests: QuestData[];
   rulesFired: string[];
   ruleTimers: Record<string, number>;
-  dialogue: { id: string; node: string; npc?: string; at?: Record<string, number> } | null;
+  dialogue: { id: string; node: string; npc?: string; at?: Record<string, number>; then?: string; refused?: boolean } | null;
   introLine: number;
   drafts: number;
   modeAfter: string;
