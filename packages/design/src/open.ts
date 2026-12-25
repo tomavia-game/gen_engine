@@ -58,14 +58,13 @@ export function openIds(table: Table, view?: View): string[] {
 export function openAvailable<T extends Table>(table: T, view?: View): (keyof T & string)[] {
   const extra = new Set(openIds(table, view));
   const on = new Set<string>(available(table, view));
-  return (Object.keys(table) as (keyof T & string)[]).filter((k) => on.has(k) || extra.has(k));
+  return (Object.keys(table) as (keyof T & string)[]).filter((k) => (on.has(k) || extra.has(k)) && !table[k]!.reserve);
 }
 
 export function regionalAvailable<T extends Table>(table: T, view?: View): (keyof T & string)[] {
   const extra = EXTRA.get(table);
   const flesh = FLESH.get(table);
-  if (!extra && !flesh) return available(table, view);
-  return available(table, view).filter((k) => !extra?.includes(k) && !flesh?.includes(k));
+  return available(table, view).filter((k) => !extra?.includes(k) && !flesh?.includes(k) && !table[k]!.reserve);
 }
 
 export function vocabFor<T extends Table>(table: T, view: View | undefined, open: boolean): (keyof T & string)[] {

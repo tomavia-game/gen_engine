@@ -10,7 +10,7 @@ import { canWalk, walkMask } from "../world/reach";
 import type { Act, Placement } from "./knowledge";
 import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemName, itemOne, itemPlural, landmarkName, npcName, questName, takeNeed } from "./names";
 import { districtSpot, doorPhrase, type Ctx } from "./places";
-import { GATE_GUIDES, HOW_GUIDES, ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS, ROUTE_GUIDES, type HowCtx } from "./registry";
+import { FLAG_GUIDES, GATE_GUIDES, HOW_GUIDES, ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS, ROUTE_GUIDES, type HowCtx } from "./registry";
 import { capitalize, compass, definite, indefinite, inPlace, plural, progressOf, sentence } from "./words";
 
 export interface Spot {
@@ -639,6 +639,10 @@ export class Planner {
 
   setFlag(flag: string): Plan | null {
     if (this.g.d.state.flags[flag] && !this.c.loose(flag)) return null;
+    for (const guide of FLAG_GUIDES) {
+      const plan = guide(this, flag);
+      if (plan !== undefined) return plan;
+    }
     const k = this.k;
     const spots = (k.flagSpots.get(flag) ?? []).filter((p) => this.c.alive(p));
     const p = this.c.nearest(spots);

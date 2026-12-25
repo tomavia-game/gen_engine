@@ -2,6 +2,7 @@ import { Flag, SIM_PICKUP_GATE, type Action, type Cond, type GameSpec, type Obje
 import { buildModel, type Model } from "../solver/model";
 import type { GateRef, Placement, WorldKnowledge } from "./knowledge";
 import type { Task } from "./types";
+import { shapeTask, type ShapeStyle } from "./shape";
 
 export interface PlanHints {
   flags: Set<string>;
@@ -16,6 +17,7 @@ export interface BrainHost {
   readonly blockers: Map<string, GateRef[]>;
   readonly failed: Map<string, number>;
   readonly tick: number;
+  readonly style: ShapeStyle;
 }
 
 const MAX_DEPTH = 7;
@@ -43,10 +45,10 @@ export class Brain {
     this.model = buildModel(spec);
   }
 
-  private get st(): SimState {
+  get st(): SimState {
     return this.host.state;
   }
-  private has(item: string, n = 1): boolean {
+  has(item: string, n = 1): boolean {
     return (this.st.player.inventory[item] ?? 0) >= n;
   }
   private hasAbility(a: string): boolean {
@@ -102,7 +104,7 @@ export class Brain {
     return { task: t, label: obj.label };
   }
 
-  private forObjective(o: Objective, depth: number): Task {
+  forObjective(o: Objective, depth: number): Task {
     const k = this.model.ix;
     switch (o.type) {
       case "reach": {
@@ -148,7 +150,7 @@ export class Brain {
     }
   }
 
-  private playerPos(): { x: number; y: number } {
+  playerPos(): { x: number; y: number } {
     const p = this.st.entities.find((e) => e.id === this.st.player.entity);
     return p ? { x: p.x, y: p.y } : { x: 0, y: 0 };
   }
@@ -166,7 +168,7 @@ export class Brain {
     return this.ensure({ kind: "talk", area: pl.area, npc, x: pl.spawn.x, y: pl.spawn.y, why }, depth);
   }
 
-  private useObject(ref: string, why: string, depth: number): Task {
+  useObject(ref: string, why: string, depth: number): Task {
     const all = this.host.know.placements(ref, "object");
     const prefixed = all.length ? all : [...this.host.know.byRef.values()].flat().filter((p) => p.spawn.kind === "object" && p.spawn.ref.startsWith(ref));
     const fresh = prefixed.filter((p) => !this.host.consumed.has(`${p.area}:${p.spawn.uid}`));
@@ -183,7 +185,7 @@ export class Brain {
     return this.ensure({ kind: "boss", area: pl.area, ref, x: pl.spawn.x, y: pl.spawn.y, why: `defeat ${ref}` }, depth);
   }
 
-  private hunt(refs: string[], why: string, depth: number, area?: string): Task {
+  hunt(refs: string[], why: string, depth: number, area?: string): Task {
     const here = this.st.areaId;
     const live = this.st.entities.some((e) => e.kind === "enemy" && refs.includes(e.ref) && e.hp > 0);
     if (live || area === here) return this.ensure({ kind: "hunt", area: here, refs, x: 0, y: 0, why }, depth);
@@ -193,8 +195,10 @@ export class Brain {
     return this.ensure({ kind: "hunt", area: pl.area, refs, x: pl.spawn.x, y: pl.spawn.y, why }, depth);
   }
 
-  private setFlag(flag: string, depth: number, why: string): Task {
+  setFlag(flag: string, depth: number, why: string): Task {
     if (depth > MAX_DEPTH) return stuck(why, `Requirement chain too deep at flag ${flag}.`);
+    const shaped = shapeTask(this, flag, depth, why);
+    if (shaped) return shaped;
     for (const p of [...this.host.know.byRef.values()].flat()) {
       if (p.spawn.kind !== "object") continue;
       const def = this.spec.objects.find((o) => o.id === p.spawn.ref);
@@ -474,7 +478,7 @@ export class Brain {
   }
 }
 
-function stuck(why: string, note: string): Task {
+export function stuck(why: string, note: string): Task {
   return { kind: "stuck", why, note };
 }
 

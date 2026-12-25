@@ -6,6 +6,7 @@ export interface VocabEntry {
   views?: readonly View[];
   enabled?: boolean;
   prompt?: boolean;
+  reserve?: boolean;
 }
 
 const v = <T extends Record<string, VocabEntry>>(t: T): { readonly [K in keyof T]: VocabEntry } => t;
@@ -333,7 +334,7 @@ export const TRIGGERS = v({
 export type TriggerType = keyof typeof TRIGGERS;
 
 export const CONDITIONS = v({
-  tally: { desc: "How the game was played so far: tally ref (deaths, kills, helped, harmed, saved, lost, powers, clues, alarms, built, right) compared to n with op.", enabled: false },
+  tally: { desc: "How the game was played so far: tally ref (deaths, kills, helped, harmed, saved, lost, powers, clues, alarms, built, right) compared to n with op.", prompt: false, reserve: true },
   regard: { desc: "How NPC ref feels about the player, from -3 (hates) to 3 (loyal), compared to n with op.", enabled: false },
   scarred: { desc: "Lasting change ref has happened (op 'is') or not (op 'not').", enabled: false },
   flag: { desc: "Flag ref is set (op 'is') or not set (op 'not')." },

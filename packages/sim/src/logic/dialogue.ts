@@ -81,7 +81,7 @@ export function advanceDialogue(g: Game): void {
   }
   if (cur.id === "sign") return endDialogue(g);
   const node = nodeOf(g, cur.id, cur.node);
-  if (!node) return endDialogue(g);
+  if (!node) return g.d.state.dialogue?.choices.length ? undefined : endDialogue(g);
   if (node.choices.length) return;
   goTo(g, node.next);
 }
@@ -113,7 +113,7 @@ function runConversationActions(g: Game, at: Record<string, number> | undefined,
   }
 }
 
-function endDialogue(g: Game): void {
+export function endDialogue(g: Game): void {
   const cur = g.d.dialogue;
   const s = g.d.state;
   g.d.dialogue = null;

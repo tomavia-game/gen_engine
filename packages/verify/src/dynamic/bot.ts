@@ -6,6 +6,7 @@ import { createSim } from "@gen/sim";
 import { Brain, taskKey, type PlanHints } from "./brain";
 import { Combat } from "./combat";
 import { planDodge } from "./dodge";
+import { shapeChoice, shapeCommand, type ShapeStyle } from "./shape";
 import type { GateRef } from "./knowledge";
 import { WorldKnowledge } from "./knowledge";
 import { TopNav, type DoorCell } from "./nav-top";
@@ -30,6 +31,7 @@ export interface BotOptions {
   human?: Human;
   onEvents?: (events: readonly SimEvent[]) => void;
   deadline?: number;
+  style?: ShapeStyle;
 }
 
 export interface PlaytestRun {
@@ -95,9 +97,10 @@ export class Bot {
   readonly brain: Brain;
   readonly combat: Combat;
   readonly side: boolean;
-  readonly opts: Required<Omit<BotOptions, "hints" | "human" | "onEvents" | "deadline">> & { hints?: PlanHints; deadline?: number };
+  readonly opts: Required<Omit<BotOptions, "hints" | "human" | "onEvents" | "deadline" | "style">> & { hints?: PlanHints; deadline?: number };
   clockCut = false;
   readonly human: Human | null;
+  readonly style: ShapeStyle;
   private dangerT = -99;
   private danger = false;
   situation: (() => { danger?: boolean; busy?: boolean }) | null = null;
@@ -163,6 +166,7 @@ export class Bot {
     this.know = new WorldKnowledge(spec, sim.world);
     this.wallet.currency = spec.progression.currency || spec.items.find((i) => i.kind === "currency")?.id || "";
     this.human = opts.human ?? null;
+    this.style = opts.style ?? {};
     this.onEvents = opts.onEvents;
     this.skill = this.human ? { ...SKILLS[this.opts.skill], attackGap: 0, fumble: 0, slip: 0 } : SKILLS[this.opts.skill];
     this.rng = new BotRng(opts.seed * 7919 + this.opts.skill.length);
@@ -653,7 +657,7 @@ export class Bot {
           }
         }
         if (d && d.choices.length) {
-          const i = this.brain.choose(d.id, d.choices);
+          const i = shapeChoice(this, d) ?? this.brain.choose(d.id, d.choices);
           this.step({ ...NO_INPUT, ui: { type: "dialogue_choice", index: i } });
         } else this.step({ ...NO_INPUT, ui: { type: "dialogue_advance" } });
         return null;
@@ -743,6 +747,12 @@ export class Bot {
         this.say(`task ${this.task.kind}: ${this.task.why}${this.task.kind === "stuck" ? ` (${this.task.note})` : ""}`);
         this.best = { key: k, d: Infinity };
       }
+    }
+    const order = this.spec.shape ? shapeCommand(this) : null;
+    if (order) {
+      this.step({ ...NO_INPUT, ui: order });
+      this.dirty = true;
+      return null;
     }
     const task = this.task;
     if (task.kind === "stuck") {
