@@ -29,7 +29,7 @@ export const SWAP_KINDS: Kind[] = [
     },
   },
   {
-    id: "split_bridge", power: "world_swap", views: ["side", "top"], uses: ["tap", "hold", "beat"], both: true,
+    id: "split_bridge", power: "world_swap", views: ["side", "top"], uses: ["tap", "hold", "land", "beat"], both: true,
     build(e) {
       const c = new Cut(e, this.id);
       c.start();
@@ -38,7 +38,7 @@ export const SWAP_KINDS: Kind[] = [
       for (let k = 0; k < n; k++) {
         const w = Math.ceil(e.lowGap) + e.rng.int(0, 1);
         const need = crossing(e, w);
-        if (w > 11 || need > Math.min(e.beat, e.away) * 0.85) return null;
+        if (w > 14 || need > Math.min(e.beat, e.away) * 0.85) return null;
         const x = c.hall(w, 2);
         c.pit(x, w, p);
         c.want(p, x - 1.2, c.mid, need);
@@ -50,7 +50,7 @@ export const SWAP_KINDS: Kind[] = [
     },
   },
   {
-    id: "thorn_halls", power: "world_swap", views: ["side", "top"], uses: ["tap", "hold", "beat"], both: true,
+    id: "thorn_halls", power: "world_swap", views: ["side", "top"], uses: ["tap", "hold", "land", "beat"], both: true,
     build(e) {
       const c = new Cut(e, this.id);
       c.start();
@@ -59,7 +59,7 @@ export const SWAP_KINDS: Kind[] = [
       for (let k = 0; k < n; k++) {
         const w = Math.ceil(e.lowGap) + e.rng.int(0, 2);
         const need = crossing(e, w);
-        if (w > 11 || need > Math.min(e.beat, e.away) * 0.85) return null;
+        if (w > 14 || need > Math.min(e.beat, e.away) * 0.85) return null;
         const x = c.hall(w, 2);
         c.thorns(x, w, p);
         c.want(other(p), x - 1.4, c.mid, need);

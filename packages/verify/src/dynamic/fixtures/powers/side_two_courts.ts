@@ -21,27 +21,27 @@ export const sideTwoCourts = {
   objects: [{ id: "scale", type: "altar", name: "Judge's Scale", look: { tags: "tall brass scale" }, region: "judge_room", at: "bench", gate: { kind: "key", ref: "ledger" } }],
   regions: [
     {
-      id: "gallery", name: "The Long Gallery", biome: "ruins", layout: "side_linear", size: "S", difficulty: 2, palette: "ember_dusk", lighting: "dusk",
+      id: "gallery", name: "The Long Gallery", biome: "ruins", layout: "side_linear", size: "M", difficulty: 2, palette: "ember_dusk", lighting: "dusk",
       beats: [{ beat: "intro" }, { beat: "platforming" }, { beat: "rest" }, { beat: "exit" }],
       enemies: [{ enemy: "ash_hound", weight: 1 }], connections: [{ to: "archive" }],
     },
     {
-      id: "archive", name: "The Archive", biome: "ruins", layout: "side_hub", size: "S", difficulty: 4, palette: "frost_moon", lighting: "dark",
-      beats: [{ beat: "intro" }, { beat: "combat_room" }, { beat: "treasure", ref: "ledger" }, { beat: "exit" }],
+      id: "archive", name: "The Archive", biome: "ruins", layout: "side_hub", size: "M", difficulty: 4, palette: "frost_moon", lighting: "dark",
+      beats: [{ beat: "intro" }, { beat: "gauntlet" }, { beat: "treasure", ref: "ledger" }, { beat: "exit" }],
       enemies: [{ enemy: "court_guard", weight: 1 }], connections: [{ to: "judge_room" }],
     },
     {
-      id: "judge_room", name: "The Judge's Room", biome: "ruins", layout: "side_linear", size: "S", difficulty: 5, palette: "frost_moon", lighting: "night",
-      beats: [{ beat: "intro" }, { beat: "combat_room" }, { beat: "landmark", ref: "bench" }],
+      id: "judge_room", name: "The Judge's Room", biome: "ruins", layout: "side_linear", size: "M", difficulty: 5, palette: "frost_moon", lighting: "night",
+      beats: [{ beat: "intro" }, { beat: "gauntlet" }, { beat: "landmark", ref: "bench" }],
       enemies: [{ enemy: "court_guard", weight: 1 }, { enemy: "ash_hound", weight: 1 }], landmarks: [{ id: "bench", name: "The Bench", tags: "judge's bench of black wood" }],
     },
   ],
   start: "gallery",
   quests: [{
-    id: "weigh_it", title: "Weigh the Ledger", desc: "The ledger names who locked the doors.", main: true, auto: true,
+    id: "weigh_it", title: "Bring the Ledger to the Judge", desc: "The ledger names who locked the doors.", main: true, auto: true,
     stages: [
       { text: "Find the Salt Ledger", objective: { type: "collect", ref: "ledger" } },
-      { text: "Put the ledger on the Judge's Scale", objective: { type: "activate", ref: "scale" } },
+      { text: "Use the Judge's Scale", objective: { type: "activate", ref: "scale" } },
     ],
   }],
   signature: {

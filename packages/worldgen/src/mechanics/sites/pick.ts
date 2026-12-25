@@ -20,6 +20,7 @@ export interface Asked {
   rng: Rng;
   turn: number;
   not?: ReadonlySet<string>;
+  seen?: ReadonlyMap<string, number>;
 }
 
 export type SiteMaker = (spec: GameSpec, o: Asked) => Piece | null;
@@ -37,7 +38,9 @@ export function cutSite(spec: GameSpec, o: Asked): Cut | null {
   const from = calm.length ? calm : fit;
   if (!from.length) return null;
   const turned = from.map((_, i) => from[(i + o.turn) % from.length]!);
-  const order = [...turned.filter((k) => !o.not?.has(k.id)), ...turned.filter((k) => o.not?.has(k.id)), ...fit.filter((k) => !from.includes(k))];
+  const seen = (k: Kind) => o.seen?.get(k.id) ?? 0;
+  const fresh = [...turned].sort((a, b) => seen(a) - seen(b));
+  const order = [...fresh.filter((k) => !o.not?.has(k.id)), ...fresh.filter((k) => o.not?.has(k.id)), ...fit.filter((k) => !from.includes(k))];
   for (const k of order)
     for (let n = 0; n < TRIES; n++) {
       const cut = k.build({ ...e, rng: o.rng.fork(k.id, n) });

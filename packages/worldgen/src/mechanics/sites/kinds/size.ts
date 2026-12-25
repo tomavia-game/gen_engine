@@ -56,7 +56,7 @@ export const SIZE_KINDS: Kind[] = [
     },
   },
   {
-    id: "thin_floor", power: "size_shift", views: ["side", "top"], uses: ["tap", "hold", "beat"],
+    id: "thin_floor", power: "size_shift", views: ["side", "top"], uses: ["tap", "hold", "land", "beat"],
     build(e) {
       const c = new Cut(e, this.id);
       c.start();
@@ -64,7 +64,7 @@ export const SIZE_KINDS: Kind[] = [
       for (let k = 0; k < n; k++) {
         const w = Math.ceil(e.lowGap) + e.rng.int(0, 2);
         const need = time(e, w);
-        if (w > 11 || need > Math.min(e.beat, e.away) * 0.85) return null;
+        if (w > 14 || need > Math.min(e.beat, e.away) * 0.85) return null;
         const x = c.hall(w, 2);
         c.pit(x, w, Phase.Second);
         c.want(2, x - 1.2, c.mid, need);

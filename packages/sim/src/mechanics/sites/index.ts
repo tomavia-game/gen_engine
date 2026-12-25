@@ -5,7 +5,7 @@ import { fitPlayer } from "../power/fit";
 import { paintPhase, hasPhases } from "../power/phase";
 import { powerData } from "../power/core";
 import { recallMark } from "../power/recall";
-import { chaseOf, chaseTick, finaleTick, holdForFinale } from "./finale";
+import { chaseOf, chaseTick, finaleGuide, finaleTick, holdForFinale } from "./finale";
 import { foesOf, openedBy, tickDuel } from "./duel";
 import { putBack, resetSite } from "./back";
 import { removeSite, restoreSite, spawnSite } from "./spawn";
@@ -119,6 +119,7 @@ registerMechanic({
     }
   },
   holdEnd: holdForFinale,
+  guide: finaleGuide,
 });
 
 registerMechanic({

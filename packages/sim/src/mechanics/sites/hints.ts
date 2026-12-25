@@ -32,6 +32,7 @@ const STUCK: Record<string, string> = {
   burnt_bridge: "The lever drops the bridge behind you. Pull it, then snap back to the side you came from.",
   drop_lever: "Drop down, pull the lever, and snap back up.",
   vault: "The door shuts behind you. Pull the lever inside, then snap back out.",
+  twin_vaults: "Both rooms shut behind you. Pull the lever in one, snap back out, then do the other.",
   ghost_walls: "Each wall is only there in one version of the place. Swap at every wall.",
   split_bridge: "Each stretch of the bridge is only there in one version. Swap on the solid ground between them.",
   thorn_halls: "The thorns are only there in one version of the place. Swap before each row.",

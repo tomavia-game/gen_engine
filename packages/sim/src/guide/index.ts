@@ -12,6 +12,7 @@ import { bossName, enemyCount, itemCount, itemOne, landmarkName, npcName } from 
 import { sentence } from "./words";
 import { nightGuide } from "./night";
 import { briefLine } from "./brief";
+import { mechGuide } from "../mechanics/systems";
 
 const REFRESH_TICKS = 30;
 export const NAG_SECONDS = 45;
@@ -140,6 +141,8 @@ function mainGoal(g: Game): { o: Objective; q: QuestData | null; fallback: strin
 
 function computeGuide(c: Ctx): GuideView | null {
   const g = c.g;
+  const own = mechGuide(g);
+  if (own) return own;
   const goal = mainGoal(g);
   let plan: Plan | null = null;
   const p = new Planner(c, true);
@@ -160,10 +163,10 @@ function computeGuide(c: Ctx): GuideView | null {
     return view;
   }
   if (!goal) return null;
-  const own = goal.q ? instructionIn(c, goal.o, goal.q, goal.fallback) : { text: sentence(goal.fallback), target: null };
-  if (!own.text) return null;
-  const view: GuideView = { instruction: own.text, reason: "", target: own.target };
-  if (g.spec.open) openExtras(c, view, { text: own.text, reason: "", spot: null }, goal, "");
+  const line = goal.q ? instructionIn(c, goal.o, goal.q, goal.fallback) : { text: sentence(goal.fallback), target: null };
+  if (!line.text) return null;
+  const view: GuideView = { instruction: line.text, reason: "", target: line.target };
+  if (g.spec.open) openExtras(c, view, { text: line.text, reason: "", spot: null }, goal, "");
   return view;
 }
 

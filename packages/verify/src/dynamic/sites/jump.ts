@@ -10,6 +10,8 @@ export interface Leap {
 const HOLDS = [8, 13, 18, 24, 34];
 const RUNS = [0, 5, 10, 16, 24];
 const LONG = 110;
+const REST = 24;
+const hopeless = new WeakMap<Bot, number>();
 
 const near = (bot: Bot, x: number, y: number): boolean => {
   const p = bot.me();
@@ -33,7 +35,7 @@ function* frames(bot: Bot, l: Leap, x: number, extra: number): Generator<InputFr
 
 export function findLeap(bot: Bot, x: number, y: number, extra: number): Leap | null {
   const good: Leap[] = [];
-  if (bot.trialsLeft < 60) return null;
+  if (bot.trialsLeft < 60 || bot.tick < (hopeless.get(bot) ?? 0)) return null;
   for (const back of [0, 1.2]) {
     for (const run of RUNS)
       for (const hold of HOLDS) {
@@ -50,6 +52,7 @@ export function findLeap(bot: Bot, x: number, y: number, extra: number): Leap | 
       }
     if (good.length) break;
   }
+  if (!good.length) hopeless.set(bot, bot.tick + REST);
   return good.length ? good[Math.floor(good.length / 2)]! : null;
 }
 

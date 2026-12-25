@@ -8,6 +8,12 @@ import { pieceOf, placeSlab, setCell, sideFrame, slabOf, topFrame, type Piece } 
 const EDGE = 2;
 const DUEL_ROOM = 22;
 
+const kindCounts = (built: BuiltWorld): Map<string, number> => {
+  const n = new Map<string, number>();
+  for (const a of Object.values(built.areas)) for (const s of a.sites ?? []) if (s.required) n.set(s.kind, (n.get(s.kind) ?? 0) + 1);
+  return n;
+};
+
 export function lastRegion(spec: GameSpec, order: readonly string[]): string {
   const w = spec.win;
   const region = w.kind === "boss" ? spec.regions.find((r) => r.boss === w.ref)?.id : undefined;
@@ -41,14 +47,15 @@ function duelRoom(spec: GameSpec, region: string, e: SiteEnv, foes: string[]): C
   return c.end();
 }
 
-function finalePieces(spec: GameSpec, region: string, kind: FinaleKind, rng: Rng): Piece[] {
+function finalePieces(built: BuiltWorld, spec: GameSpec, region: string, kind: FinaleKind, rng: Rng): Piece[] {
   const s = spec.signature!;
   const powers: PowerId[] = s.second ? [s.power, s.second.power] : [s.power];
   const used = new Set<string>();
+  const seen = kindCounts(built);
   const out: Piece[] = [];
   const add = (n: number) => {
     for (let k = 0; k < n; k++) {
-      const piece = buildSite(spec, { power: powers[k % powers.length]!, region, role: "finale", rng: rng.fork("finale", k), turn: k, not: used });
+      const piece = buildSite(spec, { power: powers[k % powers.length]!, region, role: "finale", rng: rng.fork("finale", k), turn: k, not: used, seen });
       if (!piece) continue;
       used.add(piece.kind);
       out.push(piece);
@@ -94,7 +101,7 @@ export function slabArea(like: Look, pieces: Piece[], id: string): Area {
 }
 
 export function buildFinale(built: BuiltWorld, spec: GameSpec, seed: number, region: string): Area | null {
-  const pieces = finalePieces(spec, region, spec.signature!.finale, new Rng(hashSeed(seed >>> 0, "sites", "finale")));
+  const pieces = finalePieces(built, spec, region, spec.signature!.finale, new Rng(hashSeed(seed >>> 0, "sites", "finale")));
   if (!pieces.length) return null;
   const area = slabArea(built.areas[region]!, pieces, `${region}${FINALE}`);
   if (spec.signature!.finale === "escape") addChase(area, spec, pieces);

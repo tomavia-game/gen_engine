@@ -1,4 +1,5 @@
-import { FIXTURES, signatureFits, type GameSpec, type PowerId, type Signature } from "@gen/spec";
+import { FIXTURES } from "@gen/spec/fixtures";
+import { signatureFits, type GameSpec, type PowerId, type Signature } from "@gen/spec";
 import { SITE_KINDS, buildWorld, siteLab } from "@gen/worldgen";
 import { createSim } from "@gen/sim";
 import { describe, expect, it } from "vitest";
@@ -7,6 +8,7 @@ import { POWER_GAMES } from "../fixtures/powers";
 import { playthrough } from "../playtest";
 import { runLab } from "./lab";
 import { proofIssues, proofOf } from "./stage";
+import { unpowered } from "./without";
 
 const lab = (view: "side" | "top", power: PowerId, extra: Partial<Signature> = {}): GameSpec => {
   const spec = structuredClone(view === "side" ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!);
@@ -48,7 +50,7 @@ describe("a whole game", () => {
     expect(proof.passed).toBe(proof.sites);
     expect(proofIssues(spec, proof, open, true)).toEqual([]);
 
-    const without = new Bot(createSim({ spec, world, seed }), spec, { seed, hints: { flags: new Set(), steps: [] } });
+    const without = new Bot(createSim({ spec: unpowered(spec), world, seed }), spec, { seed, hints: { flags: new Set(), steps: [] } });
     without.sites!.off = true;
     const end = 90 * 60;
     while (without.tick < end && without.state.mode !== "won") {

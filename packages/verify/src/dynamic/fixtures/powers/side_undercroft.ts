@@ -21,32 +21,32 @@ export const sideUndercroft = {
   objects: [{ id: "sluice", type: "altar", name: "Main Sluice", look: { tags: "iron wheel on a pipe" }, region: "pump_hall", at: "wheel", gate: { kind: "key", ref: "wheel_key" } }],
   regions: [
     {
-      id: "cellar", name: "The Cellars", biome: "dungeon", layout: "side_linear", size: "S", difficulty: 2, palette: "frost_moon", lighting: "dark",
+      id: "cellar", name: "The Cellars", biome: "dungeon", layout: "side_linear", size: "M", difficulty: 2, palette: "frost_moon", lighting: "dark",
       beats: [{ beat: "intro" }, { beat: "platforming" }, { beat: "rest" }, { beat: "exit" }],
       enemies: [{ enemy: "drain_rat", weight: 1 }], connections: [{ to: "pipe_shaft" }],
     },
     {
-      id: "pipe_shaft", name: "The Pipe Shaft", biome: "dungeon", layout: "side_vertical", size: "S", difficulty: 4, palette: "frost_moon", lighting: "dark",
+      id: "pipe_shaft", name: "The Pipe Shaft", biome: "dungeon", layout: "side_vertical", size: "M", difficulty: 4, palette: "frost_moon", lighting: "dark",
       beats: [{ beat: "intro" }, { beat: "vertical" }, { beat: "treasure", ref: "wheel_key" }, { beat: "exit" }],
       enemies: [{ enemy: "drain_rat", weight: 2 }, { enemy: "loose_valve", weight: 1 }], connections: [{ to: "pump_hall" }],
     },
     {
-      id: "pump_hall", name: "The Pump Hall", biome: "dungeon", layout: "side_hub", size: "S", difficulty: 5, palette: "frost_moon", lighting: "dark",
+      id: "pump_hall", name: "The Pump Hall", biome: "dungeon", layout: "side_hub", size: "M", difficulty: 5, palette: "frost_moon", lighting: "dark",
       beats: [{ beat: "intro" }, { beat: "gauntlet" }, { beat: "landmark", ref: "wheel" }],
       enemies: [{ enemy: "loose_valve", weight: 1 }], landmarks: [{ id: "wheel", name: "Sluice Wheel", tags: "iron wheel on a pipe" }],
     },
   ],
   start: "cellar",
   quests: [{
-    id: "shut_it", title: "Shut the Sluice", desc: "The river is coming through the pump hall.", main: true, auto: true,
+    id: "shut_it", title: "Close the Sluice", desc: "The river is coming through the pump hall.", main: true, auto: true,
     stages: [
       { text: "Find the Wheel Key", objective: { type: "collect", ref: "wheel_key" } },
-      { text: "Shut the Main Sluice", objective: { type: "activate", ref: "sluice" } },
+      { text: "Use the wheel on the Main Sluice", objective: { type: "activate", ref: "sluice" } },
     ],
   }],
   signature: {
     name: "The Turn", rule: "Down can be changed.", lesson: "", power: "gravity_flip", use: "tap", limit: "free", strength: 3, price: "none",
-    twists: [{ region: "pump_hall", twist: "foes_have_it" }], finale: "escape",
+    twists: [{ region: "pipe_shaft", twist: "borrowed" }], finale: "escape",
   },
   win: { kind: "quest", ref: "shut_it", text: "The sluice is shut and Inge is out." },
   lose: { death: "respawn", text: "Inge is hurt." },

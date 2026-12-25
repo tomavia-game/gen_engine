@@ -1,5 +1,6 @@
 import { POWERS, signatureFits, twistIn, twistsFor, type Area, type GameSpec, type PowerId, type SiteRole, type View } from "@gen/spec";
 import { registerWorldMechanic, type AreaPassContext } from "../systems";
+import type { WorldPlan } from "../../plan";
 import { buildFinale, lastRegion } from "./finale";
 import { buildSite, siteMaker } from "./pick";
 import { insertArrival, insertMid, type Extra, type Piece } from "./place";
@@ -28,6 +29,14 @@ function bonus(ctx: AreaPassContext, power: PowerId, used: ReadonlySet<string>):
   return piece ? { piece, id: `${plan.region.id}_bonus`, gift } : undefined;
 }
 
+const SEEN = new WeakMap<WorldPlan, Map<string, number>>();
+
+function seenIn(world: WorldPlan): Map<string, number> {
+  const m = SEEN.get(world) ?? new Map<string, number>();
+  SEEN.set(world, m);
+  return m;
+}
+
 function layIn(area: Area, ctx: AreaPassContext): Area {
   const { spec, plan, rng, world } = ctx;
   const region = plan.region.id;
@@ -36,11 +45,13 @@ function layIn(area: Area, ctx: AreaPassContext): Area {
   const roles = siteRoles(plan.order, world.ordered.length, !!twist && twistsFor(power).includes(twist));
   if (power !== spec.signature!.power) roles[0] = "teach";
   const used = new Set<string>();
+  const seen = seenIn(world);
   const pieces: Piece[] = [];
   roles.forEach((role, k) => {
-    const piece = buildSite(spec, { power, region, role, rng: rng.fork("site", k), turn: spec.meta.seed + plan.order * 2 + k, not: used });
+    const piece = buildSite(spec, { power, region, role, rng: rng.fork("site", k), turn: spec.meta.seed + plan.order * 2 + k, not: used, seen });
     if (!piece) return;
     used.add(piece.kind);
+    seen.set(piece.kind, (seen.get(piece.kind) ?? 0) + 1);
     pieces.push(piece);
   });
   const backs = new Set(plan.exits.filter((e) => e.back).map((e) => e.to));
@@ -52,6 +63,7 @@ function layIn(area: Area, ctx: AreaPassContext): Area {
     if (!insertMid(area, piece, share, ids[k + 1]!)) first.push(piece);
   });
   if (first.length) insertArrival(area, first, backs, first.map((p) => ids[pieces.indexOf(p)]!), plan.order === 0 ? bonus(ctx, power, used) : undefined);
+  area.sites?.sort((a, b) => Number(!a.required) - Number(!b.required) || (a.id < b.id ? -1 : 1));
   return area;
 }
 

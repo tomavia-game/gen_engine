@@ -1,4 +1,5 @@
-import { FIXTURES, Phase, signatureFits, type GameSpec, type PowerId, type Signature } from "@gen/spec";
+import { FIXTURES } from "@gen/spec/fixtures";
+import { Phase, signatureFits, type GameSpec, type PowerId, type Signature } from "@gen/spec";
 import { describe, expect, it } from "vitest";
 import { buildWorld, checkWorld } from "../../index";
 import { FINALE, KINDS, siteLab } from "./index";
