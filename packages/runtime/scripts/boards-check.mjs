@@ -37,11 +37,12 @@ async function expectSent(what, want) {
 
 const click = (sel) => page.locator(sel).first().click({ timeout: 2000, force: true });
 const FLOWS = {
-  "a way in is chosen": async (kit) => {
+  "a way in is chosen only after a second press": async (kit) => {
     await open(kit, "heist");
     await click(".sh-open");
     await click(".sb-way[aria-disabled=true]");
     await click(".sb-way[aria-disabled=false]");
+    await click(".sb-sure .sb-yes");
     return [{ type: "approach", id: "shaft" }];
   },
   "somebody is named only after a second yes": async (kit) => {
@@ -70,6 +71,62 @@ const FLOWS = {
     return [{ type: "begin_round" }];
   },
 };
+
+async function real(kit, game, moment) {
+  await page.goto(`${base}?bare=1&real=${game}&moment=${moment}&${kit}`);
+  await page.waitForTimeout(700);
+}
+
+const sees = async (sel, text) => {
+  await page.locator(sel, { hasText: text }).first().waitFor({ timeout: 5000 });
+};
+const GAMES = {
+  "the heist: the plan never opens by itself, and the chosen way in is the only one left": async (kit) => {
+    await real(kit, "heist_top", "scouted");
+    if (await page.locator(".sb-board").count()) throw new Error("the plan opened by itself");
+    await click(".sh-open");
+    await click(".sb-way:nth-child(2)");
+    await click(".sb-sure .sb-yes");
+    await sees(".sh-strip", "Coal Hatch");
+    await sees(".gx-toast,.gx-banner", "Every other way is shut");
+  },
+  "the heist: after the alarm the plan names the way out": async (kit) => {
+    await real(kit, "heist_top", "out");
+    await click(".sh-open");
+    await sees(".sb-ways", "Your way out");
+    if (await page.locator(".sb-way", { hasText: "Coal Hatch" }).count()) throw new Error("the shut way is still offered");
+  },
+  "the case: the name you give reaches the game": async (kit) => {
+    await real(kit, "case_top", "ready");
+    await click(".sh-open");
+    await click('[data-suspect="runa"]');
+    await click(".sb-accuse .gx-btn");
+    await click(".sb-yes");
+    await page.locator(".gx-end,.gx-end-made").first().waitFor({ timeout: 9000 });
+    await sees(".gx-end,.gx-end-made", await page.evaluate(() => window.__dev.sim.state.ending.title));
+  },
+  "the hold: a key raises a build and the button starts the attack": async (kit) => {
+    await real(kit, "hold_top", "start");
+    await page.keyboard.press("Digit1");
+    await sees(".sh-build", "Built");
+    await click(".sh-go");
+    await sees(".sh-strip", "left");
+  },
+  "the loop: the day starts again from the board": async (kit) => {
+    await real(kit, "loop_top", "start");
+    await click(".sh-open");
+    await click(".sb-clock .gx-btn");
+    await sees(".sh-strip", "Day 2");
+  },
+};
+
+for (const kit of ["hud=classic", "hud=made"]) {
+  for (const [what, run] of Object.entries(GAMES)) {
+    const fault = await run(kit).then(() => "", (e) => String(e).split("\n")[0]);
+    if (fault) failed++;
+    console.log(`${fault ? "FAIL" : "PASS"} ${kit}: ${what}${fault ? `: ${fault}` : ""}`);
+  }
+}
 
 for (const kit of ["hud=classic", "hud=tactical", "hud=made&design=heist", "hud=made&design=snow"]) {
   for (const [what, run] of Object.entries(FLOWS)) {

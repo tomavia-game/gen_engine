@@ -128,13 +128,22 @@ const strip = css`
 .sh-build-t small{font-size:.8em;line-height:1.2;color:var(--p-dim)}
 .sh-build-c{font-weight:700}
 .sh-build-item[aria-disabled="true"] .sh-build-c{color:var(--p-bad)}
+.sh-build-item .sh-build-c.is-whole{color:inherit;font-weight:400}
+.sh-build[data-state="attack"] small{display:none}
+.sh-build[data-state="attack"] .sh-build-item{width:auto;padding:.3em .6em}
+.gx-ui:not([data-kind="touch"]) .sh-build-list:has(>:nth-child(5)){flex-wrap:nowrap}
+.gx-ui:not([data-kind="touch"]) .sh-build:has(.sh-build-item:nth-child(5)){width:max-content}
+.gx-ui:not([data-kind="touch"]) .sh-build-list:has(>:nth-child(5))>*{width:13em;flex:0 1 auto}
+.gx-ui:not([data-kind="touch"]) .sh-build[data-state="attack"] .sh-build-item{width:auto;white-space:nowrap}
 .gx-ui[data-kind="touch"] .sh-build{bottom:auto;top:calc(var(--gx-et) + 9.5em);font-size:.86em}
 .gx-ui[data-kind="touch"] .sh-build{max-width:min(28em,46cqw)}
 .gx-ui[data-kind="touch"] .sh-build-item{width:12em}
 .gx-ui[data-kind="touch"] .sh-build-t small{display:none}
+.gx-ui[data-kind="touch"] .sh-build:has(.sh-build-item:nth-child(5)){width:max-content}
+.gx-ui[data-kind="touch"] .sh-build-list:has(>:nth-child(5)) .sh-build-item{width:10.4em;padding:.4em .5em;gap:.1em .4em}
 .gx-ui[data-kind="touch"] .sh-strip{width:min(14em,100%);font-size:.92em}
 .gx-ui[data-now="dialogue"] .sh-go{display:none}
-.gx-ui[data-kind="touch"]:has(.sh-build) :is(.gk-hint,.gk-toasts,.gk-bark,.gk-objective,.gx-quests){display:none}
+.gx-ui[data-kind="touch"]:has(.sh-build) :is(.gk-hint,.gk-toasts,.gk-bark,.gk-banner,.gk-objective,.gx-quests){display:none}
 .gx-root[data-kit="classic"] .gx-tr:has(.sh-strip){max-width:58cqw}
 .gx-root[data-kit="classic"] .gx-tr>.sh-strip{min-width:13em}
 @container (max-aspect-ratio:3/4){
@@ -227,10 +236,17 @@ const board = css`
 .sb-accuse p{margin:0}
 .sb-hold{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"top top" "coming ground" "menu ground";grid-template-rows:auto auto 1fr;gap:.9em 1.6em}
 .sb-ground{grid-area:ground;display:flex;flex-direction:column;gap:.5em;min-height:0}
-.sb-key{margin:0;display:flex;align-items:center;gap:.4em;font-size:.88em;color:var(--p-bad)}
+.sb-key{margin:0;display:flex;flex-wrap:wrap;gap:.2em 1.2em;font-size:.88em;color:var(--p-bad)}
+.sb-key span{display:flex;align-items:center;gap:.4em}
+.sb-key .is-heart{color:var(--p-ink)}
+.sb-key .is-heart .gx-icon{color:var(--gx-accent)}
 .sb-key .gx-icon{width:1.2em;height:1.2em}
 .sb-hold-top{grid-area:top;display:flex;gap:1.2em;align-items:center}
 .sb-hold-top .sh-heart{flex:1;height:.8em}
+.sb-sure{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.8em}
+.sb-pads.is-flat{flex:none;height:12em;min-height:0}
+.sb-heart{position:absolute;transform:translate(-50%,-50%);color:var(--gx-accent)}
+.sb-heart .gx-icon{width:2em;height:2em}
 .sb-pads{position:relative;flex:1;min-height:16em;border:1px solid ${LINE(28)};background:repeating-linear-gradient(0deg,${LINE(7)} 0 1px,transparent 1px 2em),repeating-linear-gradient(90deg,${LINE(7)} 0 1px,transparent 1px 2em)}
 .sb-pad{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.2em}
 .sb-pad i{position:relative;width:1.8em;height:1.8em;border:2px dashed ${LINE(60)};box-sizing:border-box;overflow:hidden}
@@ -261,6 +277,8 @@ const board = css`
   .sb-heist{grid-template-columns:minmax(0,1fr);grid-template-areas:"steps" "ways" "intel"}
   .sb-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sb-hold{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "coming" "ground" "menu";grid-template-rows:auto}
+  .sb-hold.is-at{grid-template-areas:"top" "coming" "menu" "ground"}
+  .sb-suspects{padding:3px}
   .sb-hold-top{flex-wrap:wrap}
   .sb-suspects{display:grid;grid-template-columns:repeat(auto-fit,minmax(4em,1fr));gap:.5em}
   .sb-suspect{width:auto;min-width:0;font-size:.9em;padding:.4em .15em}
@@ -268,7 +286,7 @@ const board = css`
   .sb-face{width:3.3em;height:3.3em}
   .sb-pads{min-height:12em}
 }
-@container (max-height:420px){.sb-board{font-size:.84em}.sb-face{width:3.4em;height:3.4em}.sb-pads{min-height:10em}}
+@container (max-height:420px){.gx-dlg.is-thing .gx-dlg-choices:has(>:nth-child(5)){display:grid;grid-template-columns:1fr 1fr}.sb-board{font-size:.84em}.sb-face{width:3.4em;height:3.4em}.sb-pads{min-height:10em}}
 `;
 
 export const PARTS_CSS = gauges + power + strip + board;

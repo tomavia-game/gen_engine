@@ -32,6 +32,16 @@ export function cluesShort(c: Pick<CaseView, "clues" | "need">): number {
   return Math.max(0, c.need - c.clues.length);
 }
 
+export function wayShown(h: Pick<HeistView, "step" | "approaches">): HeistView["approaches"][number] | undefined {
+  return (h.step === "out" ? h.approaches.find((a) => a.open) : undefined) ?? h.approaches.find((a) => a.chosen);
+}
+
+export function buildOffer(h: Pick<HoldView, "pads" | "at">, o: HoldView["menu"][number]): { name: string; cost: string; whole: boolean } {
+  const here = h.pads.find((p) => p.id === h.at);
+  if (!here || here.built !== o.build) return { name: o.name, cost: String(o.cost), whole: false };
+  return o.cost > 0 ? { name: `Mend ${o.name}`, cost: String(o.cost), whole: false } : { name: o.name, cost: "Built", whole: true };
+}
+
 export function heartFill(h: Pick<HoldView, "heart">): number {
   return h.heart.maxHp > 0 ? Math.max(0, Math.min(1, h.heart.hp / h.heart.maxHp)) : 0;
 }

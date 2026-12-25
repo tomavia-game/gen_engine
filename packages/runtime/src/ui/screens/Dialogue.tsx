@@ -101,6 +101,7 @@ function DialoguePanel({ d, active, onPause }: { d: DialogueView; active: boolea
   const hasChoices = d.choices.length > 0;
   const choosing = tw.done && hasChoices;
   const narrator = d.who === "narrator";
+  const thing = d.who === "sign" && d.id !== "sign";
   const name = d.name || (d.who === "player" ? spec.player.name : "");
 
   useEffect(() => {
@@ -152,8 +153,8 @@ function DialoguePanel({ d, active, onPause }: { d: DialogueView; active: boolea
 
   return (
     <div className="gx-screen gx-dlgwrap" {...{ [UI_ATTR]: "" }} onClick={choosing ? undefined : confirm}>
-      <div className={`gx-dlg${narrator ? " is-narrator" : ""}`} role="dialog" aria-label={name ? `${name} says` : "Narration"}>
-        {!narrator ? (
+      <div className={`gx-dlg${narrator ? " is-narrator" : ""}${thing ? " is-thing" : ""}`} role="dialog" aria-label={thing ? name : name ? `${name} says` : "Narration"}>
+        {!narrator && !thing ? (
           <div className="gx-dlg-portrait" data-emote={d.emote}>
             <Portrait key={d.who} who={d.who} name={name} />
             {d.emote && d.emote !== "neutral" && EMOTE_MARK[d.emote] ? (

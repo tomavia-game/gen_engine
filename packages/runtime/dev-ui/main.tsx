@@ -14,6 +14,7 @@ import { OPEN_SCENARIOS, openScenario, openUi, type OpenScenario, type OpenSetup
 import { Scene, WorldScene } from "./Scene";
 import { EXTRAS, dressSetup, withExtra, worldAssets, worldById, WORLDS, type Extra } from "./worlds";
 import { memoryControls } from "./controlsMock";
+import { RealSim, realGame } from "./realGames";
 
 const q = new URLSearchParams(location.search);
 const openName = (OPEN_SCENARIOS as readonly string[]).includes(q.get("state") ?? "") ? (q.get("state") as OpenScenario) : null;
@@ -70,7 +71,8 @@ function App(): ReactElement {
     () => (theme && theme in UI_THEMES ? { ...fixture, look: { ...fixture.look, uiTheme: theme as GameSpec["look"]["uiTheme"] } } : fixture),
     [],
   );
-  const setup: ScenarioSetup & Partial<OpenSetup> = useMemo(() => dressed(withText(((): ScenarioSetup & Partial<OpenSetup> => {
+  const real = useMemo(() => realGame(q.get("real"), q.get("moment")), []);
+  const setup: ScenarioSetup & Partial<OpenSetup> = useMemo(() => real ?? dressed(withText(((): ScenarioSetup & Partial<OpenSetup> => {
     if (!openName) return scenario(base, name);
     const o = openScenario(openName, q.get("game"));
     const themed = theme && theme in UI_THEMES ? { ...o.spec, look: { ...o.spec.look, uiTheme: theme as GameSpec["look"]["uiTheme"] } } : o.spec;
@@ -83,7 +85,7 @@ function App(): ReactElement {
     const cast = openName ? own : worldAssets(own, world, __CAST__);
     return { ...cast, assets: { ...cast.assets, card: { ...cast.assets.card!, file: `../../packages/runtime/dev-ui/dist/cards/${world.id}.jpg`, w: 1280, h: 720, frames: {} } } };
   }, [spec]);
-  const sim = useMemo(() => new MockSim(spec, setup, openName ? openUi : undefined), [spec, setup]);
+  const sim = useMemo(() => (real ? new RealSim(real) : new MockSim(spec, setup, openName ? openUi : undefined)), [spec, setup]);
   const controls = useMemo(() => {
     const mode = q.get("controls");
     if (!mode) return undefined;

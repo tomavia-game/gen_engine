@@ -212,15 +212,6 @@ function useBoardControls(b: BoardControls, spec: GameSpec, state: SimState): vo
       cancelAnimationFrame(raf);
     };
   }, [has, flat, spec]);
-  const choosing = state.shape?.kind === "heist" && state.shape.step === "choose" && !state.shape.approaches.some((a) => a.chosen);
-  const offered = useRef(false);
-  useEffect(() => {
-    if (!choosing) offered.current = false;
-    else if (!offered.current && b.ready) {
-      offered.current = true;
-      ref.current.openBoard();
-    }
-  }, [choosing, b.ready]);
 }
 
 function useMapHold(spec: GameSpec, store: HudStore): void {

@@ -17,6 +17,11 @@ const flag = (name) => process.argv.includes(`--${name}`);
 const DESIGNS = ["submarine", "heist", "case", "station", "barricade", "smugglers", "temple", "clinic", "racers", "snow"];
 const KITS = arg("kits", ["classic", "ghost", "tactical", "arcade", "diegetic", "storybook", "pixel", ...DESIGNS.map((d) => `made:${d}`)].join(","))
   .split(",").flatMap((k) => (k === "made" ? DESIGNS.map((d) => `made:${d}`) : [k]));
+const REAL = [
+  "heist_top:start", "heist_side:scouted", "heist_top:ask", "heist_side:job", "heist_top:out", "clock_top:start", "clock_side:late", "loop_top:start",
+  "case_top:start", "case_side:some", "case_top:ready", "hold_top:start", "hold_side:built", "hold_top:menu", "hold_top:attack",
+];
+const realQuery = (k) => `hud=${arg("wear", "made")}&real=${k.split(":")[0]}&moment=${k.split(":")[1]}`;
 const kitQuery = (k) => (k.startsWith("made:") ? `hud=made&design=${k.slice(5)}` : `hud=${k}`);
 const touch = (width, height) => ({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const SIZES = {
@@ -78,6 +83,8 @@ const SCENES = {
   people: { query: "state=playing&extra=regard", act: async (page, press) => { await pause(page); await press("[data-gx-board]"); const tab = page.locator(".sb-tab", { hasText: "People" }); if (await tab.count()) await tab.first().click(); } },
   ending: "state=won&extra=ending",
   scar: "state=playing&extra=scar",
+  games: { query: "state=playing", real: true },
+  gameboards: { query: "state=playing", real: true, act: async (page, press) => { await page.waitForTimeout(300); if (await page.locator(".gx-dlg-box").count()) return; await press(".sh-open"); } },
   remember: { query: "state=playing&extra=remember", act: (page) => page.locator(".gx-toast", { hasText: "likes you" }).first().waitFor({ timeout: 12000 }) },
   rotate: { query: "state=playing", keepRotate: true },
 };
@@ -200,9 +207,9 @@ for (const size of sizes) {
   for (const scene of scenes) {
     const def = typeof SCENES[scene] === "object" ? SCENES[scene] : { query: SCENES[scene] ?? scene };
     const tiles = [];
-    for (const kit of KITS) {
+    for (const kit of def.real ? REAL : KITS) {
       errors.length = 0;
-      await page.goto(`${page0}?${def.query}&${kitQuery(kit)}&bare=1${spec.hasTouch ? "&kind=touch" : ""}`);
+      await page.goto(`${page0}?${def.query}&${def.real ? realQuery(kit) : kitQuery(kit)}&bare=1${spec.hasTouch ? "&kind=touch" : ""}`);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(500);
       const press = (sel) => (spec.hasTouch ? page.locator(sel).first().tap({ timeout: 2000 }) : page.locator(sel).first().click({ timeout: 2000 }));

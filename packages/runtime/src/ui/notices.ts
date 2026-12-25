@@ -446,7 +446,7 @@ export class Notices {
           const said = SHAPE_NOTICE[e.what];
           const title = said.title ?? (said.named ? shapeName(spec, e.id) : "");
           const text = e.what === "clue" && title ? "New clue" : e.text;
-          if (title || text) this.push(said.lane, { key: said.once ? `shape:${e.what}` : `shape:${e.what}:${e.id}`, title: title || text, ...(title && text ? { sub: text } : {}), tone: said.tone });
+          if (title || text) this.push(said.lane, { key: said.once ? `shape:${e.what}` : `shape:${e.what}:${e.id}`, title: title || text, ...(title && text ? (said.lane === "major" ? { body: text } : { sub: text }) : {}), tone: said.tone });
           break;
         }
         case "end":

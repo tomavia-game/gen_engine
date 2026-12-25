@@ -3,7 +3,7 @@ import type { HudStore } from "../contracts";
 
 const HUD_EVENTS = new Set<SimEvent["t"]>([
   "toast", "banner", "hint", "quest", "dialogue", "boss", "wave", "ability", "levelup", "upgrade",
-  "remember", "scar", "pickup", "end", "checkpoint", "area", "respawn", "player_hurt", "ambience",
+  "remember", "scar", "shape", "pickup", "end", "checkpoint", "area", "respawn", "player_hurt", "ambience",
 ]);
 
 const MAX_BUFFER = 128;

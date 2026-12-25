@@ -17,7 +17,7 @@ const options = {
   target: "es2022",
   jsx: "automatic",
   sourcemap: "inline",
-  define: { "process.env.NODE_ENV": '"development"', __CAST__: JSON.stringify(cast) },
+  define: { "process.env": "{}", "process.env.NODE_ENV": '"development"', __CAST__: JSON.stringify(cast) },
   logLevel: "info",
 };
 

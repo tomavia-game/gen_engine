@@ -5,7 +5,7 @@ import { useHud } from "../context";
 import { Icon, type IconName } from "../icons";
 import { formatTime } from "../labels";
 import { boardKeyLabel, digitIndex } from "./keys";
-import { BOARD_NAME, HEIST_STEP, HEIST_STEPS, clockLeft, cluesShort, heartFill, momentAt, type CaseView, type ClockView, type HeistView, type HoldView } from "./words";
+import { BOARD_NAME, HEIST_STEP, HEIST_STEPS, buildOffer, clockLeft, cluesShort, heartFill, momentAt, wayShown, type CaseView, type ClockView, type HeistView, type HoldView } from "./words";
 
 const uiAttr = { [UI_ATTR]: "" };
 const SHAPE_ICON: Record<string, IconName> = { heist: "plan", clock: "clock", case: "eye", hold: "wall" };
@@ -14,14 +14,14 @@ const LATE = 30;
 function HeistStrip({ v }: { v: HeistView }): ReactElement {
   const at = HEIST_STEPS.indexOf(v.step);
   const found = v.intel.filter((i) => i.found).length;
-  const way = v.approaches.find((a) => a.chosen);
+  const way = wayShown(v);
   return (
     <>
       <span className="sh-line"><b>{HEIST_STEP[v.step]}</b>{v.trouble ? <em className="sh-alert">Trouble</em> : null}</span>
       <span className="sh-steps" role="img" aria-label={`Step ${at + 1} of ${HEIST_STEPS.length}`}>{HEIST_STEPS.map((s, i) => <i key={s} className={i < at ? "is-done" : i === at ? "is-at" : ""} />)}</span>
       {v.step === "scout" || v.step === "choose"
         ? v.intel.length ? <span className="sh-small">{found} of {v.intel.length} things learned</span> : null
-        : way ? <span className="sh-small">{way.name}</span> : null}
+        : way ? <span className="sh-small">{v.step === "out" && !way.chosen ? "Way out: " : ""}{way.name}</span> : null}
     </>
   );
 }
@@ -123,14 +123,14 @@ export function BuildMenu(): ReactElement | null {
   if (!v || !live) return null;
   const pad = v.pads.find((p) => p.id === v.at);
   return (
-    <div className="sh-build" data-gx-avoid="" role="group" aria-label="Build here">
+    <div className="sh-build" data-state={v.state} data-gx-avoid="" role="group" aria-label="Build here">
       <span className="sh-build-k">{pad?.built ? "Build something else here" : "Build here"}</span>
       <div className="sh-build-list">
-        {v.menu.map((o, i) => (
+        {v.menu.map((o) => ({ o, said: buildOffer(v, o) })).map(({ o, said }, i) => (
           <button key={o.build} type="button" className="sh-build-item" {...uiAttr} aria-disabled={!o.can} onClick={() => pick(i)} title={o.desc}>
             <span className="sh-build-n gk-num">{i + 1}</span>
-            <span className="sh-build-t"><b>{o.name}</b><small>{o.desc}</small></span>
-            <span className="sh-build-c gk-num">{o.cost}</span>
+            <span className="sh-build-t"><b>{said.name}</b><small>{o.desc}</small></span>
+            <span className={`sh-build-c gk-num${said.whole ? " is-whole" : ""}`}>{said.cost}</span>
           </button>
         ))}
       </div>

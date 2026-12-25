@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { HUD_GAUGES, HUD_KIT_IDS, type GameSpec, type HudKitId, type ShapeView, type SimEvent, type SimState } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { InputKind, InputSource } from "../../contracts";
+import { HudStoreImpl } from "../../player/hudStore";
 import { HudContext, type HudCtx } from "../context";
 import { Director } from "../director";
 import { KitHud } from "../kits/KitHud";
@@ -153,13 +154,23 @@ describe("people, scars and endings", () => {
     expect(html).toContain("Hates you");
   });
 
+  it("a notice of each kind gets from the game to the screen", () => {
+    const start = state();
+    const live = new HudStoreImpl(start);
+    const sent: SimEvent[] = [
+      { t: "remember", npc: "nell", name: "Nell", n: 2, because: "" }, { t: "scar", id: "s", region: spec.regions[0]!.id, kind: "burned", text: "" }, { t: "shape", what: "clue", id: "boots", text: "Wet boots" },
+    ];
+    live.publish(start, sent, true);
+    expect(live.drainEvents()).toEqual(sent);
+  });
+
   it("tells the player about each in one notice", () => {
     const said = (e: SimEvent): string => {
       const n = new Notices(() => 0);
       n.handle([e], spec);
       const shown = [...n.visible("major"), ...n.visible("minor")];
       expect(shown).toHaveLength(1);
-      return `${shown[0]!.title} | ${shown[0]!.sub ?? ""}`;
+      return `${shown[0]!.title} | ${shown[0]!.body ?? shown[0]!.sub ?? ""}`;
     };
     expect(said({ t: "remember", npc: "nell", name: "Nell", n: 2, because: "You brought back the keys." })).toBe("You brought back the keys. | Nell is on your side");
     expect(said({ t: "scar", id: "s", region: spec.regions[0]!.id, kind: "burned", text: "" })).toBe(`${spec.regions[0]!.name} | Burned`);
