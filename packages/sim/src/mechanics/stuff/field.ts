@@ -16,6 +16,7 @@ export interface FieldSave {
 }
 
 export const SETTLED = 100;
+const STRIDE = 9;
 const inside = (r: { x: number; y: number; w: number; h: number }, i: number, w: number): boolean => {
   const x = i % w;
   const y = Math.floor(i / w);
@@ -194,6 +195,10 @@ export class StuffField implements StuffView {
     return (this.role[i]! & Role.Flame) !== 0 && (this.kind[i] === Stuff.Water || (!holdsFluid(this.kind[i]!) && this.level[i]! > 0));
   }
 
+  private ground(i: number): number {
+    return this.home[i]! * 16 + this.base[i]!;
+  }
+
   damp(i: number): boolean {
     return this.level[i]! > 0 && !holdsFluid(this.kind[i]!);
   }
@@ -258,7 +263,7 @@ export class StuffField implements StuffView {
     const cells: number[] = [];
     for (let i = 0; i < this.n; i++) {
       if (!this.differs(i)) continue;
-      cells.push(i, this.kind[i]!, this.under[i]!, this.amount[i]!, this.level[i]!, this.fireT[i]!, this.chargeT[i]!, this.smoke[i]!);
+      cells.push(i, this.ground(i), this.kind[i]!, this.under[i]!, this.amount[i]!, this.level[i]!, this.fireT[i]!, this.chargeT[i]!, this.smoke[i]!);
     }
     return {
       acc: this.acc, shape: this.shape, steps: this.steps, cells, wires: this.wires.slice(), hung: this.hung.slice(), solved: this.solved.slice(),
@@ -268,15 +273,16 @@ export class StuffField implements StuffView {
 
   decode(s: FieldSave): void {
     const c = s.cells;
-    for (let k = 0; k + 7 < c.length; k += 8) {
+    for (let k = 0; k + STRIDE <= c.length; k += STRIDE) {
       const i = c[k]!;
-      this.kind[i] = c[k + 1]!;
-      this.under[i] = c[k + 2]!;
-      this.amount[i] = c[k + 3]!;
-      this.level[i] = c[k + 4]!;
-      this.fireT[i] = c[k + 5]!;
-      this.chargeT[i] = c[k + 6]!;
-      this.smoke[i] = c[k + 7]!;
+      if (c[k + 1] !== this.ground(i)) continue;
+      this.kind[i] = c[k + 2]!;
+      this.under[i] = c[k + 3]!;
+      this.amount[i] = c[k + 4]!;
+      this.level[i] = c[k + 5]!;
+      this.fireT[i] = c[k + 6]!;
+      this.chargeT[i] = c[k + 7]!;
+      this.smoke[i] = c[k + 8]!;
       this.drawFire(i);
       this.drawCharge(i);
       this.track(i);

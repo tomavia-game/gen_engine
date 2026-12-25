@@ -138,7 +138,7 @@ describe("a kit draws a game's HUD", () => {
 
 describe("the whole HUD, today's included, draws the director's words", () => {
   const ui = join(__dirname, "..");
-  const WRITERS = new Set(["director.ts", "objectives.ts"]);
+  const WRITERS = new Set(["director.ts", "objectives.ts", "veil.ts"]);
   const banned = /\b(nextStep|questLine|introLines|goalText)\b|guide\??\.(how|after|instruction|reason|brief)|open\??\.tutorial|event\??\.text|\bq\??\.fails\b|\.instruction\b/;
   const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : /\.tsx?$/.test(e.name) && !e.name.endsWith(".test.ts") ? [join(dir, e.name)] : []));
 

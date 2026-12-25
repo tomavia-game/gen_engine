@@ -10,6 +10,7 @@ import { requestTransition } from "../../modes";
 import { core, emitSave, openArea, pin, unpin, worldPoint } from "../core";
 import { openInject } from "../systems";
 import { missions, questDef, stageDef, stageOf, type StageData } from "./data";
+import { mechSignal } from "../../mechanics/systems";
 import { missionDeps, tierOf, vehicleSpeed } from "./deps";
 import { beginEscort, endEscort } from "./escort";
 import { dropStoredSpawns, removeSpawned } from "./connect";
@@ -338,6 +339,7 @@ export function abandonMission(g: Game): void {
   q.progress = 0;
   q.timer = 0;
   q.base = 0;
+  mechSignal(g, "mission_abandoned", quest, 0);
   g.emit({ t: "mission", quest, state: "abandoned", title: qd.title, text: `${qd.title} is back on the map.`, reward: 0 });
   g.d.guideDirty = true;
 }

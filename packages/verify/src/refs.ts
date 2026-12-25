@@ -3,6 +3,7 @@ import {
   type Action, type Cond, type GameSpec, type Gate,
 } from "@gen/spec";
 import { failKind, openSites } from "./open/refs";
+import { shapeSites } from "./shape/refs";
 import { type Ctx, type Index } from "./context";
 
 export type RefKind =
@@ -11,7 +12,7 @@ export type RefKind =
   | "ability" | "teach" | "mood" | "weather" | "lighting" | "node" | "state" | "who" | "name"
   | "objective_type" | "archetype" | "layout" | "weapon_kind" | "item_kind"
   | "vehicle" | "faction" | "block" | "recipe" | "vehicle_kind" | "tool_kind" | "vehicle_or_kind"
-  | "enemy_or_vehicle" | "destroy_target" | "crime";
+  | "enemy_or_vehicle" | "destroy_target" | "crime" | "scar" | "gift";
 
 export interface RefSite {
   path: string;
@@ -57,6 +58,8 @@ export const actionKinds = (a: Action): { ref: RefKind | null; at: RefKind | nul
     case "spawn_vehicle": return { ref: "vehicle", at: "place" };
     case "unlock_recipe": return { ref: "recipe", at: null };
     case "fail_quest": return { ref: "quest", at: null };
+    case "scar": return { ref: "scar", at: null };
+    case "regard": return { ref: "npc", at: null };
     case "mark": case "unmark": return { ref: null, at: "place" };
     default: return { ref: null, at: null };
   }
@@ -68,7 +71,7 @@ const condKind = (c: Cond): RefKind | null =>
       : c.test === "quest" ? "quest"
         : c.test === "in_region" ? "region"
           : c.test === "has_ability" ? "ability"
-            : c.test === "rep" ? "faction"
+            : c.test === "regard" ? "npc" : c.test === "scarred" ? "scar" : c.test === "rep" ? "faction"
               : c.test === "knows_recipe" ? "recipe"
                 : c.test === "in_vehicle" ? "vehicle_or_kind"
                   : null;
@@ -89,6 +92,8 @@ export function triggerKind(on: string): { kind: RefKind | null; optional: boole
     case "crafted": return { kind: "item", optional: true };
     case "block_mined": case "block_placed": return { kind: "block", optional: true };
     case "mission_failed": return { kind: "quest", optional: true };
+    case "scarred": return { kind: "scar", optional: true };
+    case "regard_reached": return { kind: "npc", optional: true };
     case "rep_reached": return { kind: "faction", optional: false };
     default: return { kind: null, optional: true };
   }
@@ -227,6 +232,12 @@ export function refSites(spec: GameSpec): RefSite[] {
     site(n as Holder, "at", `${np}.at`, "landmark", true, { region: n.region, drop: clearDrop(n as Holder, "at", "the landmark placement") });
     n.shop.forEach((s, i) =>
       site(s as Holder, "item", `${np}.shop[${i}].item`, "item", false, { drop: removeDrop(n.shop, i, "the shop entry") }));
+    const m = n.memory;
+    if (!m) return;
+    site(m as Holder, "gift", `${np}.memory.gift`, "gift", true, { drop: clearDrop(m as Holder, "gift", "the gift") });
+    m.tells.forEach((t, i) => push({
+      path: `${np}.memory.tells[${i}]`, kind: "npc", value: t, optional: false, set: (v) => { m.tells[i] = v; }, drop: removeDrop(m.tells, i, "the person they tell"),
+    }));
   });
 
   spec.items.forEach((it, ii) => {
@@ -241,9 +252,12 @@ export function refSites(spec: GameSpec): RefSite[] {
     site(o as Holder, "region", `${op}.region`, "region", false);
     site(o as Holder, "at", `${op}.at`, "landmark", true, { region: o.region, drop: clearDrop(o as Holder, "at", "the landmark placement") });
     gate(o.gate, `${op}.gate`);
+    if (o.owner !== undefined) site(o as Holder, "owner", `${op}.owner`, "npc", true, { drop: { what: "the owner", apply: () => { delete o.owner; } } });
     site(o as Holder, "item", `${op}.item`, "item", true, { drop: clearDrop(o as Holder, "item", "the object's item") });
     if (o.type === "portal") site(o as Holder, "text", `${op}.text`, "region", false);
   });
+
+  spec.scars?.forEach((s, i) => site(s as Holder, "region", `scars[${i}].region`, "region", false, { drop: removeDrop(spec.scars!, i, "the lasting change") }));
 
   spec.quests.forEach((q, qi) => {
     const qp = `quests[${qi}]`;
@@ -330,6 +344,8 @@ export function refSites(spec: GameSpec): RefSite[] {
     set: (v) => { pr.draft[i] = v; }, drop: removeDrop(pr.draft, i, "the draft entry"),
   }));
 
+  shapeSites(spec, { site, push, clearDrop, removeDrop, actions });
+  spec.endings?.forEach((e, ei) => conds(e.if, `endings[${ei}].if`));
   openSites(spec, { site, push, clearDrop, removeDrop, actions, gate });
 
   const w = spec.win;
@@ -394,6 +410,8 @@ export function resolves(site: RefSite, spec: GameSpec, ix: Index): boolean {
     case "vehicle_or_kind": return has(spec.vehicles, v) || Object.hasOwn(VEHICLE_KINDS, v);
     case "enemy_or_vehicle": return ix.enemies.has(v) || has(spec.vehicles, v);
     case "destroy_target": return ix.objects.has(v) || spec.objects.some((o) => o.id.startsWith(v)) || has(spec.vehicles, v);
+    case "scar": return has(spec.scars, v);
+    case "gift": return ix.items.has(v) || ix.objects.has(v) || ix.bosses.has(v) || ix.regions.has(v);
     case "crime": return (CRIMES as readonly string[]).includes(v);
   }
 }
@@ -411,7 +429,8 @@ const KIND_WORD: Record<RefKind, string> = {
   item_kind: "item kind",
   vehicle: "vehicle", faction: "faction", block: "block", recipe: "recipe", vehicle_kind: "vehicle kind", tool_kind: "tool kind",
   vehicle_or_kind: "vehicle or vehicle kind", enemy_or_vehicle: "enemy or vehicle",
-  destroy_target: "object, object id prefix or vehicle", crime: "crime kind",
+  destroy_target: "object, object id prefix or vehicle", crime: "crime kind", scar: "lasting change",
+  gift: "item, object, boss or region",
 };
 
 function candidates(site: RefSite, spec: GameSpec, ix: Index): string[] {
@@ -446,6 +465,8 @@ function candidates(site: RefSite, spec: GameSpec, ix: Index): string[] {
     case "enemy_or_vehicle": return [...ix.enemies.keys(), ...(spec.vehicles ?? []).map((x) => x.id)];
     case "destroy_target": return [...ix.objects.keys(), ...(spec.vehicles ?? []).map((x) => x.id)];
     case "crime": return [...CRIMES];
+    case "scar": return (spec.scars ?? []).map((x) => x.id);
+    case "gift": return [...ix.items.keys(), ...ix.objects.keys(), ...ix.bosses.keys()];
     default: return [];
   }
 }

@@ -44,6 +44,7 @@ export class SiteRunner {
   private slips = 0;
   private pauseUntil = -1;
   off = false;
+  asleep = false;
   uses = 0;
 
   private readonly pours: PourRunner;
@@ -53,7 +54,7 @@ export class SiteRunner {
   }
 
   get task(): Task | null {
-    return this.pours.task;
+    return this.asleep ? null : this.pours.task;
   }
 
   private get power(): PowerView {
@@ -76,6 +77,7 @@ export class SiteRunner {
   }
 
   play(): boolean {
+    if (this.asleep) return false;
     const bot = this.bot;
     const s = this.power ? this.current() : undefined;
     this.settle();

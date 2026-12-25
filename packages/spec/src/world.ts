@@ -86,6 +86,7 @@ export interface Exit {
   toArea: string;
   toAnchor: string;
   gate?: { kind: string; ref: string; n: number };
+  name?: string;
 }
 
 export interface Area {

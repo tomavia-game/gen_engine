@@ -142,6 +142,18 @@ export const MESSAGE_POLICY: Record<TextDensity, MessagePolicy> = {
   },
 };
 
+export interface RevealPolicy {
+  wanderSeconds: number;
+  wanderTiles: number;
+  stillSeconds: number;
+  spotSeconds: number;
+  fightSeconds: number;
+  closeTiles: number;
+  stride: number;
+}
+
+export const REVEAL_POLICY: RevealPolicy = { wanderSeconds: 45, wanderTiles: 60, stillSeconds: 90, spotSeconds: 30, fightSeconds: 4, closeTiles: 6, stride: 4 };
+
 export function wordCount(text: string): number {
   const t = text.trim();
   return t ? t.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length : 0;

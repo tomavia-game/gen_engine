@@ -1,11 +1,12 @@
 import {
-  Button, Flag, MELEE_REACH, NO_INPUT, RANGED_RANGE, t5, type Area, type BuiltWorld, type EntityView, type GameSpec,
+  Button, Flag, MELEE_REACH, NO_INPUT, RANGED_RANGE, SHAPE_FLAG, t5, type Area, type BuiltWorld, type EntityView, type GameSpec,
   type Injection, type InputFrame, type PlaytestResult, type Sim, type SimEvent,
 } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import { Brain, taskKey, type PlanHints } from "./brain";
 import { Combat } from "./combat";
 import { planDodge } from "./dodge";
+import { clockWaits, shapeChoice, shapeCommand, type ShapeStyle } from "./shape";
 import type { GateRef } from "./knowledge";
 import { WorldKnowledge } from "./knowledge";
 import { TopNav, type DoorCell } from "./nav-top";
@@ -33,6 +34,7 @@ export interface BotOptions {
   human?: Human;
   onEvents?: (events: readonly SimEvent[]) => void;
   deadline?: number;
+  style?: ShapeStyle;
 }
 
 export interface PlaytestRun {
@@ -92,16 +94,17 @@ export interface WaveStat {
 }
 
 export class Bot {
-  readonly know: WorldKnowledge;
+  know: WorldKnowledge;
   readonly skill: Skill;
   readonly rng: BotRng;
   readonly brain: Brain;
   readonly combat: Combat;
   readonly side: boolean;
   readonly sites: SiteRunner | null;
-  readonly opts: Required<Omit<BotOptions, "hints" | "human" | "onEvents" | "deadline">> & { hints?: PlanHints; deadline?: number };
+  readonly opts: Required<Omit<BotOptions, "hints" | "human" | "onEvents" | "deadline" | "style">> & { hints?: PlanHints; deadline?: number };
   clockCut = false;
   readonly human: Human | null;
+  readonly style: ShapeStyle;
   private dangerT = -99;
   private danger = false;
   situation: (() => { danger?: boolean; busy?: boolean }) | null = null;
@@ -170,6 +173,7 @@ export class Bot {
     this.know = new WorldKnowledge(spec, sim.world);
     this.wallet.currency = spec.progression.currency || spec.items.find((i) => i.kind === "currency")?.id || "";
     this.human = opts.human ?? null;
+    this.style = opts.style ?? {};
     this.onEvents = opts.onEvents;
     this.skill = this.human ? { ...SKILLS[this.opts.skill], attackGap: 0, fumble: 0, slip: 0 } : SKILLS[this.opts.skill];
     this.rng = new BotRng(opts.seed * 7919 + this.opts.skill.length);
@@ -472,6 +476,14 @@ export class Bot {
         case "dialogue":
           if (e.state === "close") this.dirty = true;
           break;
+        case "shape":
+          this.say(`${e.what} ${e.id}: ${e.text}`);
+          this.progress();
+          if (e.what === "round" && this.spec.shape?.kind === "clock") {
+            this.consumed.clear();
+            this.failed.clear();
+          }
+          break;
         default:
           break;
       }
@@ -577,7 +589,7 @@ export class Bot {
       for (;;) {
         const st = this.sim.state;
         if (st.mode === "won") {
-          outcome = "won";
+          outcome = st.flags[SHAPE_FLAG.holdLost] ? "lost" : "won";
           break;
         }
         if (st.mode === "lost") {
@@ -673,7 +685,7 @@ export class Bot {
           }
         }
         if (d && d.choices.length) {
-          const i = this.brain.choose(d.id, d.choices);
+          const i = shapeChoice(this, d) ?? this.brain.choose(d.id, d.choices);
           this.step({ ...NO_INPUT, ui: { type: "dialogue_choice", index: i } });
         } else this.step({ ...NO_INPUT, ui: { type: "dialogue_advance" } });
         return null;
@@ -703,7 +715,13 @@ export class Bot {
 
   syncArea(): void {
     const st = this.sim.state;
-    if (!this.area || this.area.id !== st.areaId || !this.nav) this.enterArea();
+    this.lookAround(st.areaId);
+  }
+
+  private lookAround(here: string): void {
+    const changed = this.know.world !== this.sim.world;
+    if (changed) this.know = new WorldKnowledge(this.spec, this.sim.world);
+    if (!this.nav || this.area.id !== here || (changed && this.area !== this.know.area(here))) this.enterArea();
   }
 
   private enterArea(): void {
@@ -740,7 +758,7 @@ export class Bot {
 
   private play(): string | null {
     const st = this.sim.state;
-    if (!this.area || this.area.id !== st.areaId || !this.nav) this.enterArea();
+    this.lookAround(st.areaId);
     if ((st.tick & 7) === 0) this.observe();
     if (this.human && (st.tick & 15) === 0) {
       const g = st.guide;
@@ -771,7 +789,14 @@ export class Bot {
       this.step(flee);
       return null;
     }
+    const order = this.spec.shape ? shapeCommand(this) : null;
+    if (order) {
+      this.step({ ...NO_INPUT, ui: order });
+      this.dirty = true;
+      return null;
+    }
     const task = this.task;
+    if (clockWaits(task)) this.progress();
     if (task.kind === "stuck") {
       if (this.stuckSince < 0) this.stuckSince = st.tick;
       if (st.tick - this.stuckSince > 5 * 60) return task.note || task.why;

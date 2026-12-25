@@ -1,4 +1,4 @@
-import type { Action, Boss, GameSpec, Gate, Npc, Rule, WorldObject } from "@gen/spec";
+import { holdOf, shapeFlags, type Action, type Boss, type GameSpec, type Gate, type Npc, type Rule, type WorldObject } from "@gen/spec";
 import { buildIndex, type Index } from "../context";
 import { forEachActionList } from "../view";
 import { GIVING_OBJECTS, scatterRegions } from "../supply";
@@ -44,7 +44,8 @@ export interface Treasure {
 export type ActionHome =
   | { type: "rule"; rule: number }
   | { type: "dialogue"; dialogue: string; node: string; choice?: number }
-  | { type: "quest"; quest: string; stage?: number; begin?: boolean };
+  | { type: "quest"; quest: string; stage?: number; begin?: boolean }
+  | { type: "shape" };
 
 export type Source =
   | { type: "start" }
@@ -59,7 +60,8 @@ export type Source =
   | { type: "scatter"; regions: string[] }
   | { type: "recipe"; recipe: string; path: string }
   | { type: "block"; block: string; path: string }
-  | { type: "reward"; quest: string; path: string };
+  | { type: "reward"; quest: string; path: string }
+  | { type: "gift"; npc: string; path: string };
 
 export const INF = 1_000_000;
 const NON_DAMAGING = new Set(["none", "heal_pulse"]);
@@ -101,6 +103,7 @@ export function homeOf(path: string, spec: GameSpec): ActionHome {
     const d = spec.dialogues[Number(m[1])]!;
     return { type: "dialogue", dialogue: d.id, node: d.nodes[Number(m[2])]!.id, choice: m[3] === undefined ? undefined : Number(m[3]) };
   }
+  if (path.startsWith("shape")) return { type: "shape" };
   m = /^quests\[(\d+)\](?:\.stages\[(\d+)\](\.begin)?)?/.exec(path);
   const q = spec.quests[Number(m![1])]!;
   const home: ActionHome = { type: "quest", quest: q.id, stage: m![2] === undefined ? undefined : Number(m![2]) };
@@ -234,6 +237,7 @@ export function buildModel(spec: GameSpec): Model {
   const flagSources: Model["flagSources"] = new Map();
   const addFlag = (f: string, s: Model["flagSources"] extends Map<string, (infer U)[]> ? U : never) =>
     flagSources.set(f, [...(flagSources.get(f) ?? []), s]);
+  for (const f of shapeFlags(spec)) addFlag(f, { home: { type: "shape" }, path: "shape" });
   const questStarters: Model["questStarters"] = new Map();
   const addStarter = (q: string, s: Model["questStarters"] extends Map<string, (infer U)[]> ? U : never) =>
     questStarters.set(q, [...(questStarters.get(q) ?? []), s]);
@@ -241,6 +245,8 @@ export function buildModel(spec: GameSpec): Model {
   const scatter = scatterRegions(spec);
 
   spec.player.items.forEach((it) => addItem(it.item, { type: "start" }));
+  const hold = holdOf(spec);
+  if (hold && ix.items.has(hold.material)) addItem(hold.material, { type: "start" });
   for (const [item, regions] of scatter) addItem(item, { type: "scatter", regions: [...regions] });
   for (const t of treasures) addItem(t.item, { type: "treasure", region: t.region, pos: t.pos, path: t.path });
   spec.objects.forEach((o, oi) => {
@@ -250,6 +256,7 @@ export function buildModel(spec: GameSpec): Model {
   spec.enemies.forEach((e, ei) => e.drops.forEach((d, di) => { if (d.chance > 0) addItem(d.item, { type: "enemy_drop", enemy: e.id, path: `enemies[${ei}].drops[${di}]` }); }));
   spec.bosses.forEach((b, bi) => b.drops.forEach((d, di) => { if (d.chance > 0) addItem(d.item, { type: "boss_drop", boss: b.id, chance: d.chance, path: `bosses[${bi}].drops[${di}]` }); }));
   spec.npcs.forEach((n, ni) => n.shop.forEach((s, si) => addItem(s.item, { type: "shop", npc: n.id, price: s.price, path: `npcs[${ni}].shop[${si}]` })));
+  spec.npcs.forEach((n, ni) => { if (n.memory?.gift && ix.items.has(n.memory.gift)) addItem(n.memory.gift, { type: "gift", npc: n.id, path: `npcs[${ni}].memory.gift` }); });
   forEachActionList(spec, (arr, path) => (arr as Action[]).forEach((a, i) => {
     const p = `${path}[${i}]`;
     if (a.do === "give_item" || a.do === "spawn_item") addItem(a.ref, { type: "action", home: homeOf(path, spec), n: Math.max(1, a.n), path: p });

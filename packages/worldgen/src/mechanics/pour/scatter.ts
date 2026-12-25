@@ -18,6 +18,7 @@ function quiet(area: Area): Uint8Array {
     if (room) mark(room.rect.x, room.rect.y, room.rect.x + room.rect.w, room.rect.y + room.rect.h + 1);
     round(b, SPACED.boss);
   }
+  for (const p of area.pads ?? []) round(p, SPACED.object);
   for (const s of area.sites ?? []) mark(s.rect.x - SPACED.site, s.rect.y - SPACED.site, s.rect.x + s.rect.w + SPACED.site, s.rect.y + s.rect.h + SPACED.site);
   return off;
 }
@@ -145,7 +146,7 @@ function ponds(g: Ground, reach: Reached): void {
   }
 }
 
-export function scatter(area: Area, substances: readonly SubstanceId[], rng: Rng, reach: Reached): void {
+export function scatter(area: Area, substances: readonly SubstanceId[], rng: Rng, reach: Reached, planks = true): void {
   const size = area.w * area.h;
   const stuff = area.stuff ?? new Array<number>(size).fill(Stuff.None);
   const g: Ground = { area, stuff, links: area.links ?? [], off: quiet(area), rng };
@@ -158,7 +159,7 @@ export function scatter(area: Area, substances: readonly SubstanceId[], rng: Rng
     return dress[0]![0];
   };
   if (substances.some((s) => s === "cold" || s === "charge")) ponds(g, reach);
-  if (side && dress.some(([k]) => k === Stuff.Timber)) platforms(g);
+  if (planks && side && dress.some(([k]) => k === Stuff.Timber)) platforms(g);
   const foes = rng.shuffle(area.spawns.filter((s) => s.kind === "enemy"));
   let room = 0;
   for (let i = 0; i < size; i++) if (area.tiles[i] === Tile.Empty && (!side || area.tiles[i + area.w] === Tile.Solid)) room++;

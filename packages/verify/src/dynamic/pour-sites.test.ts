@@ -27,6 +27,19 @@ for (const view of ["side", "top"] as const)
       }, 240_000);
   });
 
+describe("pour sites, played by the average test player", () => {
+  for (const view of ["side", "top"] as const)
+    it(`${view}: every kind within two tries`, () => {
+      const hard: string[] = [];
+      for (const k of POUR_SITES.filter((x) => x.views.includes(view)))
+        for (let seed = 1; seed <= 6; seed++) {
+          const r = playPourSite(view, k, seed, false, true);
+          if (r && (!r.passed || r.tries[0]!.tries > 2)) hard.push(`${k.kind} ${k.substance} ${seed}: ${r.tries[0]?.tries} tries, ${r.tries[0]?.note}`);
+        }
+      expect(hard).toEqual([]);
+    }, 240_000);
+});
+
 describe("pour sites, played without the power", () => {
   for (const view of ["side", "top"] as const)
     it(`${view}: nobody gets through by the plan or by running and jumping`, () => {

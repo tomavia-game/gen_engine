@@ -5,6 +5,7 @@ import { conditionsHold, runActions } from "./index";
 import { openShop } from "./shop";
 import { completeStage, tryDeliver, updateQuests } from "./quests";
 import { releaseEnd } from "../modes";
+import { mechGreet, type Greeting } from "../mechanics/systems";
 
 export function interactNpc(g: Game, npc: Entity): void {
   const def = g.spec.npcs.find((n) => n.id === npc.ref);
@@ -15,7 +16,9 @@ export function interactNpc(g: Game, npc: Entity): void {
   tryDeliver(g, npc.ref);
   g.signal("interact", npc.ref, 0);
   if (g.d.state.mode !== "playing") return;
-  if (def.dialogue && g.spec.dialogues.some((d) => d.id === def.dialogue)) startDialogue(g, def.dialogue, npc.ref, at);
+  const said = mechGreet(g, npc.ref);
+  if (said && (said.refuses || !g.spec.dialogues.some((d) => d.id === def.dialogue))) greet(g, npc.ref, said, "");
+  else if (def.dialogue && g.spec.dialogues.some((d) => d.id === def.dialogue)) startDialogue(g, def.dialogue, npc.ref, at, said);
   else if (def.shop.length) openShop(g, npc.ref);
   else g.emit({ t: "toast", text: `${def.name} has nothing to say.` });
   updateQuests(g);
@@ -27,7 +30,17 @@ function questStages(g: Game): Record<string, number> {
   return at;
 }
 
-export function startDialogue(g: Game, id: string, npc: string, at?: Record<string, number>): void {
+const GREETING = "greeting";
+
+function greet(g: Game, npc: string, said: Greeting, then: string): void {
+  const s = g.d.state;
+  s.mode = "dialogue";
+  g.d.dialogue = { ...(then ? g.d.dialogue! : { id: GREETING, node: "", npc }), then, refused: said.refuses };
+  s.dialogue = { id: g.d.dialogue.id, who: npc, name: speakerName(g, npc), text: said.text, emote: said.refuses ? "angry" : "neutral", choices: [] };
+  g.emit({ t: "dialogue", state: then ? "node" : "open", id: g.d.dialogue.id });
+}
+
+export function startDialogue(g: Game, id: string, npc: string, at?: Record<string, number>, said?: Greeting): void {
   const dlg = g.spec.dialogues.find((d) => d.id === id);
   if (!dlg) {
     g.warnOnce(`dlg:${id}`, `unknown dialogue "${id}"`);
@@ -41,7 +54,8 @@ export function startDialogue(g: Game, id: string, npc: string, at?: Record<stri
   const snap = (wasOpen ? g.d.dialogue?.at : undefined) ?? at ?? questStages(g);
   g.d.dialogue = { id, node: "", npc: npc || g.d.dialogue?.npc || "", at: snap };
   if (!wasOpen) g.emit({ t: "dialogue", state: "open", id });
-  goTo(g, start.node);
+  if (said) greet(g, npc, said, start.node);
+  else goTo(g, start.node);
 }
 
 function nodeOf(g: Game, id: string, node: string): DialogueNode | undefined {
@@ -79,9 +93,14 @@ export function advanceDialogue(g: Game): void {
     endDialogue(g);
     return;
   }
-  if (cur.id === "sign") return endDialogue(g);
+  if (cur.id === "sign" || cur.id === GREETING) return endDialogue(g);
+  if (cur.then) {
+    const then = cur.then;
+    delete cur.then;
+    return goTo(g, then);
+  }
   const node = nodeOf(g, cur.id, cur.node);
-  if (!node) return endDialogue(g);
+  if (!node) return g.d.state.dialogue?.choices.length ? undefined : endDialogue(g);
   if (node.choices.length) return;
   goTo(g, node.next);
 }
@@ -113,7 +132,7 @@ function runConversationActions(g: Game, at: Record<string, number> | undefined,
   }
 }
 
-function endDialogue(g: Game): void {
+export function endDialogue(g: Game): void {
   const cur = g.d.dialogue;
   const s = g.d.state;
   g.d.dialogue = null;
@@ -121,8 +140,8 @@ function endDialogue(g: Game): void {
   if (s.mode === "dialogue") s.mode = "playing";
   if (!cur) return;
   g.emit({ t: "dialogue", state: "close", id: cur.id });
-  if (cur.id !== "sign") g.signal("dialogue_ended", cur.id, 0);
+  if (cur.id !== "sign" && cur.id !== GREETING) g.signal("dialogue_ended", cur.id, 0);
   releaseEnd(g);
-  const npc = cur.npc ? g.spec.npcs.find((n) => n.id === cur.npc) : undefined;
+  const npc = cur.npc && !cur.refused ? g.spec.npcs.find((n) => n.id === cur.npc) : undefined;
   if (npc?.shop.length && s.mode === "playing") openShop(g, npc.id);
 }

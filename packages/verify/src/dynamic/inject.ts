@@ -1,4 +1,4 @@
-import { Tile, type Area, type BuiltWorld, type GameSpec, type Injection, type Issue, type Sim } from "@gen/spec";
+import { NO_INPUT, shapeStageSeconds, Tile, type Area, type BuiltWorld, type GameSpec, type Injection, type Issue, type Sim } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
 import { Bot } from "./bot";
@@ -80,10 +80,12 @@ export function checkBossPhases(spec: GameSpec, world: BuiltWorld, seed: number,
 
 function approach(area: Area, x: number, y: number): { x: number; y: number } {
   const side = area.view === "side";
+  const loose = new Set((area.sites ?? []).flatMap((s) => (s.cells ?? []).map(([i]) => i)));
   for (const d of [5, -5, 4, -4, 6, -6, 3, -3, 8, -8]) {
     const px = x + d;
     const cx = Math.floor(px);
     if (cx < 1 || cx >= area.w - 1) continue;
+    if ((side ? [Math.round(y), Math.round(y) - 1] : [Math.floor(y)]).some((r) => loose.has(r * area.w + cx))) continue;
     if (side) {
       const row = Math.round(y);
       const below = area.tiles[row * area.w + cx];
@@ -116,6 +118,22 @@ function standable(area: Area, x: number, y: number): boolean {
   }
   return area.tiles[Math.floor(y) * area.w + cx] === Tile.Empty;
 }
+
+const wayStart = (area: Area, exit: string) => (exit.startsWith("way_") ? area.anchors[`way:${exit.slice(4)}`] : undefined);
+
+const straight = <T extends { bot: Bot }>(made: T): T => {
+  if (made.bot.sites) made.bot.sites.asleep = true;
+  return made;
+};
+
+const endsTheGame = (spec: GameSpec, world: BuiltWorld, seed: number, at: Injection, hints: PlanHints) => {
+  if (!spec.shape) return false;
+  const { sim } = fresh(spec, world, seed, at, hints);
+  const last = Object.values(world.areas).find((a) => a.id !== at.area && a.sites?.some((s) => s.role === "finale"))?.id;
+  const on = () => sim.state.mode === "playing" || (!!last && sim.state.mode === "transition");
+  for (let i = 0; i < (last ? 180 : 60) && on() && sim.state.areaId !== last; i++) sim.step(NO_INPUT);
+  return sim.state.mode === "won" || (!!last && sim.state.areaId === last);
+};
 
 export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, lim = INJECT_LIMITS, budgetEnd = Infinity): InjectResult {
   const out: InjectResult = { issues: [], checks: [], skipped: [] };
@@ -154,6 +172,7 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       const label = `${gate.kind} gate (${gate.ref}) door ${s.ref} in ${areaId}`;
       const task: Task = { kind: "go", area: areaId, x: b.x, y: b.y, r: 0.4, why: `pass ${label}` };
       const base: Injection = { area: areaId, pos: a, godMode: true, clearEnemies: true };
+      if (endsTheGame(spec, world, seed, { ...base, ...req }, hints)) continue;
       const without = fresh(spec, world, seed, base, hints);
       without.sim.inject({ items: gate.kind === "key" || gate.kind === "items" ? { [gate.ref]: 0 } : undefined });
       without.bot.runUntil(() => crossed(without.sim), lim.gateSeconds, task);
@@ -181,15 +200,16 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       if (!req) continue;
       if (performance.now() > budgetEnd) { out.skipped!.push("gated exit"); continue; }
       const anchor = area.anchors[`to:${e.toArea}`] ?? { x: e.rect.x + e.rect.w / 2, y: e.rect.y + e.rect.h };
-      const start = approach(area, anchor.x, anchor.y);
+      const start = wayStart(area, e.id) ?? approach(area, anchor.x, anchor.y);
       const left = (sim: Sim) => sim.state.areaId !== areaId || sim.state.mode === "transition";
       const task: Task = { kind: "go", area: e.toArea, x: 0, y: 0, r: 1e9, why: `leave through ${e.id}` };
       const base: Injection = { area: areaId, pos: start, godMode: true, clearEnemies: true };
-      const without = fresh(spec, world, seed, base, hints);
+      if (endsTheGame(spec, world, seed, { ...base, ...req }, hints)) continue;
+      const without = straight(fresh(spec, world, seed, base, hints));
       without.sim.inject({ items: gate.kind === "key" || gate.kind === "items" ? { [gate.ref]: 0 } : undefined });
       without.bot.runUntil(() => left(without.sim), lim.gateSeconds, { kind: "go", area: areaId, x: e.rect.x + e.rect.w / 2, y: e.rect.y + e.rect.h / 2, r: 0.2, why: "walk into the exit" });
       const leaked = left(without.sim);
-      const withReq = fresh(spec, world, seed, { ...base, ...req }, hints);
+      const withReq = straight(fresh(spec, world, seed, { ...base, ...req }, hints));
       withReq.bot.runUntil(() => left(withReq.sim), lim.gateSeconds * 2, task);
       const opened = left(withReq.sim);
       const label = `${gate.kind} gate (${gate.ref}) on the exit from ${areaId} to ${e.toArea}`;
@@ -244,6 +264,7 @@ export function stageCap(spec: GameSpec, o: { type: string; ref: string; n: numb
     const wave = Math.max(...(own ? [own] : waved).map((r) => r.waves!.seconds));
     return lim.stageSeconds + o.n * (wave + WAVE_BREAK_ALLOWANCE);
   }
+  if (o.type === "choice") return lim.stageSeconds + shapeStageSeconds(spec, o.ref);
   if (o.type === "defend") return lim.stageSeconds + 2 * o.n;
   if (o.type === "defeat" && spec.bosses.some((b) => b.id === o.ref)) return lim.stageSeconds + lim.bossSeconds;
   return lim.stageSeconds;

@@ -8,6 +8,7 @@ import { Role, StuffField, type FieldSave } from "./field";
 import { smokeHides } from "./sight";
 import { paintHome, resetAll, watchSites } from "./reset";
 import { chargeStep, fireStep, flowStep, linkStep, smokeStep, timedStep } from "./steps";
+import { isSolved } from "../sites/state";
 import { timeStopped } from "../power/time";
 import { overlapsSolid } from "../../world/collide";
 
@@ -33,11 +34,27 @@ function load(g: Game, fromSave: boolean): void {
     if (s.stuff) delete s.stuff;
     return;
   }
-  const saved = fromSave ? (held as FieldSave | undefined) : data(g).areas[g.area.id];
+  const live = held instanceof StuffField ? held : undefined;
+  const saved = fromSave ? (live ? live.encode() : (held as FieldSave | undefined)) : data(g).areas[g.area.id];
   const f = new StuffField(g.area, g.grid.tiles, saved?.solved);
   paintHome(g, f);
   if (saved && Array.isArray(saved.cells)) f.decode(saved);
+  if (live) {
+    f.rev = live.rev + 1;
+    f.shape = live.shape + 1;
+  }
   delete data(g).areas[g.area.id];
+  s.stuff = f as StuffView;
+}
+
+export function forgetStuff(g: Game): void {
+  const s = g.d.state;
+  const held = s.stuff as unknown as StuffField | undefined;
+  if (!held) return;
+  data(g).areas = {};
+  const f = new StuffField(g.area, g.grid.tiles, (g.area.sites ?? []).filter((x) => x.power === "pour" && isSolved(g, x)).map((x) => x.id));
+  f.rev = held.rev + 1;
+  f.shape = held.shape + 1;
   s.stuff = f as StuffView;
 }
 

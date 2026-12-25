@@ -68,15 +68,28 @@ const bare = (area: Area): void => {
   area.stuff = area.stuff!.map((k, i) => (k === Stuff.Timber && !inSite(area, i) ? Stuff.None : k));
 };
 
+const TILES: Partial<Record<number, readonly number[]>> = {
+  [Stuff.Brush]: [Tile.Empty], [Stuff.Oil]: [Tile.Empty], [Stuff.Water]: [Tile.Empty, Tile.Water], [Stuff.Metal]: [Tile.Empty, Tile.Solid],
+};
+
+function lieDown(area: Area): void {
+  area.stuff = area.stuff!.map((k, i) => {
+    if (!k || inSite(area, i)) return k;
+    const on = k === Stuff.Timber ? (area.view === "side" ? [Tile.OneWay] : [Tile.Empty]) : TILES[k];
+    return !on || on.includes(area.tiles[i]! as never) ? k : Stuff.None;
+  });
+}
+
 registerWorldMechanic({
   id: "stuff",
-  order: 45,
+  order: 80,
   on: (spec) => !spec.open && substancesOf(spec).length > 0,
   area(area, { spec, plan, rng }) {
     const used = substancesOf(spec, plan.region.id);
-    if (used.length) scatter(area, used, rng, reachIn(area, spec));
+    if (used.length) scatter(area, used, rng, reachIn(area, spec), !spec.scars?.some((s) => s.region === area.regionId));
   },
   world(built, spec) {
+    for (const area of Object.values(built.areas)) if (area.stuff) lieDown(area);
     if (!Object.values(built.areas).some((a) => a.stuff && planks(a))) return;
     const bad = new Set(spentIssues(spec, built).map((i) => i.area));
     if (!bad.size) return;

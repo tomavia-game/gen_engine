@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BIOMES, SUBSTANCES, Stuff, Tile, parseSpec, type GameSpec, type SubstanceId } from "@gen/spec";
+import { BIOMES, SCAR_KINDS, SUBSTANCES, type ScarKind, Stuff, Tile, parseSpec, type GameSpec, scarredArea, type SubstanceId } from "@gen/spec";
 import { REGIONAL_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "../../build";
 import { checkWorld } from "../../check";
@@ -62,4 +62,30 @@ describe("stuff laid over a whole game", () => {
     expect(spentIssues(spec, world).length).toBeGreaterThan(0);
     expect(spentWorld(world).areas[area.id]!.tiles).not.toContain(Tile.OneWay);
   });
+});
+
+describe("stuff in a place that changes for good", () => {
+  for (const [id, spec] of GAMES)
+    it(`${id}: no change touches a chamber or a torch, and the way holds changed and burned together`, () => {
+      const kinds = Object.keys(SCAR_KINDS) as ScarKind[];
+      const regions = spec.regions.map((r) => r.id);
+      for (let k = 0; k < kinds.length; k++) {
+        const game = poured(spec, k % 2 ? "cold" : "fire");
+        const region = regions[k % regions.length]!;
+        game.scars = [{ id: "a", region, kind: kinds[k]!, text: "It is not the same place." }, { id: "b", region, kind: kinds[(k + 3) % kinds.length]!, text: "It has changed again." }];
+        const world = buildWorld(game, k + 1);
+        for (const area of Object.values(world.areas)) {
+          if (!area.scars) continue;
+          const kept = new Set([...(area.links ?? []).flatMap((l) => l.cells), ...(area.sites ?? []).flatMap((s) => (s.cells ?? []).map(([i]) => i))]);
+          for (const change of Object.values(area.scars)) expect(change.tiles.filter(([i]) => kept.has(i)), `${kinds[k]} ${area.id}`).toEqual([]);
+        }
+        for (const ids of [["a"], ["b"], ["a", "b"]]) {
+          const areas = Object.fromEntries(Object.entries(world.areas).map(([n, a]) => [n, scarredArea(a, ids.filter((x) => a.scars?.[x]))]));
+          for (const a of Object.values(areas)) if (a.stuff) for (let i = 0; i < a.stuff.length; i++) {
+            if (a.stuff[i] === Stuff.Brush && a.tiles[i] !== Tile.Empty) throw new Error(`${kinds[k]} ${ids}: brush inside ${a.tiles[i]} at ${i} in ${a.id}`);
+          }
+          expect(spentIssues(game, { ...world, areas }), `${kinds[k]} ${ids}`).toEqual([]);
+        }
+      }
+    });
 });
