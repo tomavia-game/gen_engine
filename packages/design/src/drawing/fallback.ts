@@ -66,6 +66,7 @@ function withinLimits(d: Drawing | null): Drawing | null {
   };
 }
 
+const FITTED = 0.62;
 const STREET = 0.84, ON_FOOT = /^(player|npc|ped|enemy|boss):?/;
 
 function streetSize(d: Drawing | null, ref: string, spec: GameSpec): Drawing | null {
@@ -145,7 +146,10 @@ function make(ref: string, spec: GameSpec): Drawing | null {
     case "landmark": {
       const l = spec.regions.flatMap((g) => g.landmarks.map((k) => ({ ...k, biome: g.biome }))).find((x) => x.id === id);
       const fitting = l && !l.poi ? fittingOf(l.name, l.tags, more === "room") : null;
-      if (fitting) return buildFitting(fitting, r, c.modern);
+      if (fitting) {
+        const d = buildFitting(fitting, r, c.modern);
+        return { ...d, tiles: Math.round(d.tiles * FITTED * 100) / 100 };
+      }
       return buildPlace(words(l?.name, l?.tags), l?.poi, l?.biome ?? "forest", r, c);
     }
     case "scar":

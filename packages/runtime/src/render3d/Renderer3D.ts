@@ -9,7 +9,7 @@ import type { Renderer, RendererInit } from "../contracts";
 import type { AssetLibrary } from "../assets/library";
 import { isRoom } from "../assets/biomes";
 import { hex, mix } from "../assets/color";
-import { glowCanvas, particleCanvas } from "../assets/procedural";
+import { glowCanvas } from "../assets/procedural";
 import { areaSlotKeys } from "../render2d/Renderer2D";
 import { CardCollector, SEE_PERSON_R, makeShared, personToShow, type SharedUniforms } from "./billboard";
 import { BlobLayer } from "./blobs";
@@ -144,7 +144,7 @@ export class Renderer3D implements Renderer {
     this.tex = new TexBridge(this.lib, Math.min(8, r.capabilities.getMaxAnisotropy()));
     this.glowTex = this.tex.canvas("glow", () => glowCanvas(128));
     this.blobTex = this.tex.canvas("blob", blobCanvas);
-    const atlas = this.tex.canvas("particles", particleAtlas);
+    const atlas = this.tex.canvas("particles", () => particleAtlas((s) => this.lib.mote(s)));
     this.post = new Post3(r, high);
 
     const start = init.world.areas[init.world.startArea];
@@ -199,7 +199,7 @@ export class Renderer3D implements Renderer {
       blobs: this.blobs,
       quality: this.quality,
       glowTex: this.glowTex,
-      ringTex: this.tex.canvas("ring", () => particleCanvas("ring")),
+      ringTex: this.tex.canvas("ring", () => this.lib.mote("ring")),
       markerTex: this.tex.canvas(`marker:${palette.accent}`, () => markerCanvas(palette.accent)),
       darkness: DARKNESS[area.lighting] ?? 0,
     };

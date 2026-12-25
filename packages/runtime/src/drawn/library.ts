@@ -3,6 +3,8 @@ import { isDrawn, type Area, type ArtFamily, type Asset, type Drawing, type Game
 import { blend, drawFallback, wield, type PoseName, type Tones } from "@gen/design";
 import { AssetLibrary, type SlotChoice, type Visual, type VisualFrame } from "../assets/library";
 import { hash2, hashStr } from "../assets/hash";
+import type { ParticleShape } from "../assets/procedural";
+import { drawnMote } from "./motes";
 import type { PlaceholderArt } from "../assets/placeholders";
 import { isRoom, type Surface } from "../assets/biomes";
 import { areaLook, areaTones, css } from "./look";
@@ -61,6 +63,10 @@ export class DrawnLibrary extends AssetLibrary {
     this.tones = areaTones(this.spec, area);
     this.room = isRoom(area) || areaLook(this.spec, area).indoor || /dungeon|chambers/.test(area.layout);
     this.sig = `${this.room ? "room" : ""}${(area.scarred ?? []).join("+")}${this.tones.ground}${this.tones.dark}${this.tones.light}${this.tones.accent}${this.tones.key}`;
+  }
+
+  override mote(shape: ParticleShape): HTMLCanvasElement {
+    return drawnMote(shape, this.tones.family) ?? super.mote(shape);
   }
 
   drawing(key: string, variant = 0): Drawing | null {

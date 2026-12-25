@@ -1,4 +1,4 @@
-import type { ArtFamily, Drawing } from "@gen/spec";
+import type { ArtFamily, Drawing, DrawingShape } from "@gen/spec";
 import type { Rand } from "../rand";
 import { limb, oval, poly, smooth, type Pt } from "../shapes";
 import { blend, sink } from "../tint";
@@ -6,10 +6,10 @@ import { colorIn } from "../words";
 import { S, drawing, part } from "./kit";
 import { glowFor } from "./weapon";
 
-export type BeastForm = "wolf" | "cat" | "bear" | "boar" | "horse" | "deer" | "rat" | "lizard" | "spider" | "crab" | "brute" | "fish";
+export type BeastForm = "wolf" | "cat" | "bear" | "boar" | "horse" | "deer" | "rat" | "lizard" | "spider" | "crab" | "beetle" | "brute" | "fish";
 
 const FORMS: readonly (readonly [RegExp, BeastForm])[] = [
-  [/fish|trout|salmon|shark|carp|perch|eel\b|pike\b|squid|whale|dolphin/, "fish"], [/spider|scorpion|arachn|tick|beetle|ant\b|roach|centipede/, "spider"], [/crab|lobster|crust/, "crab"], [/horse|pony|unicorn|steed|mule|camel|donkey|ostrich/, "horse"], [/deer|elk|stag|moose|antelope|goat|sheep|ram\b|llama/, "deer"],
+  [/fish|trout|salmon|shark|carp|perch|eel\b|pike\b|squid|whale|dolphin/, "fish"], [/spider|scorpion|arachn|\btick/, "spider"], [/beetle|scarab|\bants?\b|roach|weevil|centipede|millipede|\bbugs?\b|insect/, "beetle"], [/crab|lobster|crust/, "crab"], [/horse|pony|unicorn|steed|mule|camel|donkey|ostrich/, "horse"], [/deer|elk|stag|moose|antelope|goat|sheep|ram\b|llama/, "deer"],
   [/bear|gorilla|ape|yeti/, "bear"], [/boar|pig|hog|rhino|bull|\box\b|bison|cow|buffalo/, "boar"], [/rat\b|mouse|weasel|ferret|rabbit|hare|squirrel|raccoon/, "rat"], [/lizard|croc|gator|raptor|dino|gecko|salamander|newt|dragon|iguana|turtle|frog|toad/, "lizard"],
   [/cat\b|panther|lion|tiger|leopard|lynx|jaguar|puma|fox/, "cat"], [/wolf|hound|dog\b|jackal|hyena|coyote|mutt|warg/, "wolf"],
 ];
@@ -37,7 +37,7 @@ interface Shape {
 }
 
 const G = 88;
-const BODIES: Record<Exclude<BeastForm, "spider" | "crab" | "fish">, Shape> = {
+const BODIES: Record<Exclude<BeastForm, "spider" | "crab" | "beetle" | "fish">, Shape> = {
   wolf: { tiles: 1.15, back: 34, belly: 56, chest: 15, rump: 11, leg: 5, neck: [112, 26], snout: 17, skull: 9, ear: "point", tail: "brush", mane: true, color: "#5b5752" },
   cat: { tiles: 1.1, back: 37, belly: 56, chest: 11.5, rump: 11, leg: 5, neck: [112, 30], snout: 9, skull: 8.4, ear: "round", tail: "thin", mane: false, color: "#7a6046" },
   bear: { tiles: 1.55, back: 24, belly: 63, chest: 20, rump: 21, leg: 9, neck: [116, 33], snout: 13, skull: 12, ear: "round", tail: "stub", mane: false, color: "#4d3b2e" },
@@ -55,6 +55,7 @@ export function buildBeast(text: string, form: BeastForm, r: Rand, family: ArtFa
   const big = /giant|huge|great|massive|alpha|dire|towering/.test(t) ? 1.3 : /small|tiny|young|cub|pup/.test(t) ? 0.75 : 1;
   const glow = /glow|spectral|demon|ember|fire|cyber|void|undead|cursed|toxic/.test(t);
   if (form === "spider") return spider(t, r, big, plain, glow);
+  if (form === "beetle") return beetle(t, r, big, plain, glow);
   if (form === "crab") return crab(t, r, big, plain);
   if (form === "fish") return fish(t, big, plain);
   const b = BODIES[form];
@@ -134,6 +135,29 @@ function spider(t: string, r: Rand, big: number, plain: boolean, glow: boolean):
     legSet("leg_back", 74, -1), legSet("leg_front", 84, 1),
     part("body", 70, 52, 2, [S("cloth", smooth([[64, 42], [54, 27], [38, 24], [24, 36], [27, 53], [44, 60], [62, 54]], 0.55)), !plain && S("hair", smooth([[38, 28], [50, 31], [51, 41], [41, 45], [32, 38]], 0.5)), S("accent", poly([[36, 32], [42, 36], [48, 32], [45, 39], [48, 46], [42, 42], [35, 46], [39, 38]])), S("cloth", smooth([[58, 38], [74, 32], [90, 38], [92, 52], [76, 58], [60, 54]], 0.5), 0.08)]),
     part("head", 88, 46, 3, [S("cloth", oval(97, 47, 10, 9), 0.1), S("dark", smooth([[101, 52], [109, 56], [107, 66], [103, 58]], 0.4)), S("dark", smooth([[95, 54], [101, 59], [98, 67], [94, 59]], 0.4), 0.2), S(glow ? "glow" : "accent", oval(102, 43.6, 2.2)), S(glow ? "glow" : "accent", oval(97, 41, 1.5)), S(glow ? "glow" : "accent", oval(105, 47.6, 1.4)), r.chance(0.4) && S("light", oval(102.6, 43, 0.8))]),
+  ]);
+}
+
+function beetle(t: string, r: Rand, big: number, plain: boolean, glow: boolean): Drawing {
+  const hide = colorIn(t) ?? "#3f4a44", horned = r.chance(0.6);
+  const leg = (x: number, d: number, by: number): DrawingShape => S("dark", poly([[x - 3, 52], [x + d * 11, 45], [x + d * 17, 77], [x + d * 22, 79], [x + d * 15, 79], [x + d * 8, 51], [x + 3, 57]]), by);
+  return drawing("beast", 140, 80, 0.95 * big, { cloth: hide, hair: sink(hide, 0.35), dark: "#191719", light: "#cfc4b0", accent: "#c4492b", ...(glow ? { glow: glowFor(t) } : {}) }, [
+    part("leg_back", 52, 52, -1, [leg(36, -1, 0.12), leg(58, -1, 0.2)]),
+    part("leg_front", 92, 52, 3, [leg(80, 1, 0.12), leg(98, 1, 0.2)]),
+    part("body", 66, 58, 1, [
+      S("hair", smooth([[12, 54], [50, 62], [92, 60], [104, 52], [88, 66], [48, 69], [20, 63]], 0.4)),
+      S("cloth", smooth([[8, 56], [12, 36], [32, 19], [58, 14], [82, 22], [94, 40], [92, 57], [50, 62]], 0.5)),
+      S("cloth", smooth([[90, 56], [84, 30], [94, 25], [108, 34], [112, 52], [102, 59]], 0.45), 0.12),
+      S("hair", smooth([[86, 24], [92, 38], [93, 58], [90, 58], [89, 40], [82, 24]], 0.4)),
+      !plain && S("hair", smooth([[14, 45], [40, 30], [84, 27], [84, 29.5], [42, 33], [15, 48]], 0.4)),
+      !plain && S("light", smooth([[28, 27], [48, 19], [66, 20], [48, 23], [32, 31]], 0.45), -0.12),
+    ]),
+    part("head", 108, 48, 2, [
+      S("cloth", smooth([[106, 40], [118, 39], [126, 47], [122, 57], [108, 58]], 0.45), -0.12),
+      horned ? S("dark", smooth([[112, 42], [118, 28], [130, 16], [139, 13], [130, 24], [123, 36], [122, 44]], 0.4)) : S("dark", smooth([[114, 42], [122, 30], [134, 24], [125, 32], [117, 43]], 0.4)),
+      S("dark", smooth([[122, 52], [134, 50], [138, 56], [131, 55], [122, 58]], 0.4)),
+      S(glow ? "glow" : "accent", oval(117.5, 46.5, 2.2)),
+    ]),
   ]);
 }
 

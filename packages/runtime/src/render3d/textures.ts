@@ -272,9 +272,9 @@ export function frameOf(f: VisualFrame, t: THREE.Texture): Frame3 {
 export const PARTICLE_SHAPES: ParticleShape[] = ["dot", "spark", "ring", "smoke", "leaf", "petal", "flake", "streak", "star", "slash", "square", "bubble", "shard"];
 export const PCELL: Record<ParticleShape | "glow", number> = Object.fromEntries([...PARTICLE_SHAPES.map((s, i) => [s, i]), ["glow", 15]]) as Record<ParticleShape | "glow", number>;
 
-export function particleAtlas(): HTMLCanvasElement {
+export function particleAtlas(mote: (s: ParticleShape) => HTMLCanvasElement = particleCanvas): HTMLCanvasElement {
   const [c, g] = makeCanvas(256, 256);
-  PARTICLE_SHAPES.forEach((s, i) => g.drawImage(particleCanvas(s), (i % 4) * 64, Math.floor(i / 4) * 64, 64, 64));
+  PARTICLE_SHAPES.forEach((s, i) => g.drawImage(mote(s), (i % 4) * 64, Math.floor(i / 4) * 64, 64, 64));
   g.drawImage(glowCanvas(64), 3 * 64, 3 * 64, 64, 64);
   return c;
 }

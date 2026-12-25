@@ -3,6 +3,7 @@ import type { AnimName, Area, Asset, ResolvedAssets } from "@gen/spec";
 import { MAX_ALTS, assetUrl, chooseSlot, slotEntry, slotPool, usesAlts, type SlotChoice } from "./slots";
 import { hex } from "./color";
 import type { Surface } from "./biomes";
+import { particleCanvas, type ParticleShape } from "./procedural";
 import { bakeRecolor } from "./recolor";
 import type { PlaceholderArt } from "./placeholders";
 import type { ScarArt } from "../scars/art";
@@ -66,6 +67,10 @@ export class AssetLibrary {
   }
 
   enter(_area: Area): void {}
+
+  mote(shape: ParticleShape): HTMLCanvasElement {
+    return particleCanvas(shape);
+  }
 
   scars: ScarArt | null = null;
 
